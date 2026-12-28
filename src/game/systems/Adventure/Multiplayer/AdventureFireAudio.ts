@@ -13,7 +13,8 @@ type Packet = {seq:number; sent:number; phase:"start"|"finish"|"interrupt"|"sync
 export class AdventureFireAudio {
     private sequence=0
     private queued?:Packet
-    private previous=new Set<number>()
+    // Occurrence IDs increase on the host. Omission for visibility does not undo an onset.
+    private presented=new WeakMap<Creature,number>()
     constructor(private game:Game, private session:AdventureSession,private actors:Creature[]){
         if(session.host)game.events.on("fire-transition",this.transition)
     }
@@ -67,6 +68,8 @@ export class AdventureFireAudio {
         for(const row of p.rows){
             const {id,key}=row
             const actor=this.actors[row.actor], victim=row.victim===undefined?undefined:this.actors[row.victim]
+            const last=this.presented.get(actor)??0
+            if(id>last)this.presented.set(actor,id)
             const remaining=(key==="lavaBody"?400:row.remaining)-age
             if(!actor || !visible(actor) || (row.victim!==undefined && (!victim || !visible(victim))) || !(remaining>0)){
                 audio.fire.end(id)
@@ -78,10 +81,9 @@ export class AdventureFireAudio {
                 else audio.fire.end(id)
                 continue
             }
-            const resumed=p.phase==="sync" || this.previous.has(id) || age>100
+            const resumed=p.phase==="sync" || id<=last || age>100
             if(key!=="flameSlashDraw" || !resumed)audio.fire.add({id,key,actor,victim,resumed,until:now+remaining})
         }
-        this.previous=new Set(p.rows.map(r=>r.id))
     }
     reset(){
         this.queued=undefined

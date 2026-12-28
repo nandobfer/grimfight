@@ -40,12 +40,30 @@ it("duas canalizações independentes, prioridade local e término imediato",()=
     expect(events.listenerCount("postupdate")).toBe(0)
 })
 it("cancelar antes da decodificação impede início tardio",async()=>{
-    const {actor,victim,cache,start}=setup()
+    const {actor,victim,cache,start,events}=setup()
+    const metric=vi.fn()
+    events.on("audio-metric",metric)
     cache.ready.mockReturnValue(undefined)
     const stop=beginFire(actor,"fireRayFlow",victim,200)
     stop()
     await Promise.resolve()
     expect(start).not.toHaveBeenCalled()
+    expect(metric).not.toHaveBeenCalledWith("skill_fire_channels")
+})
+it("conta um residual da mesma fase mesmo quando a última tentativa foi substituída",()=>{
+    const {actor,victim,voices,events}=setup()
+    const metric=vi.fn()
+    events.on("audio-metric",metric)
+    const stop=beginFire(actor,"fireRayFlow",victim,200)
+    const [first]=voices
+    first.onRelease?.()
+    vi.spyOn(performance,"now").mockReturnValue(performance.now()+1000)
+    events.emit("postupdate")
+    expect(voices.size).toBe(2)
+    stop()
+    expect([...voices]).toEqual([first])
+    expect(metric).toHaveBeenCalledWith("skill_fire_channels")
+    expect(metric).toHaveBeenCalledWith("skill_fire_residual")
 })
 it("lava discreta acompanha a unidade até sua morte e retorna no renascimento",()=>{
     const {scene,events,unit,voices}=setup()
@@ -86,8 +104,7 @@ it("pausa e retomada não repetem a assinatura nem mantêm loop após o fim",()=
     expect(voices.size).toBe(0)
     expect(metric.mock.calls.filter(([k])=>k.startsWith("skill_fire"))).toEqual([["skill_fire_played"],["skill_fire_channels"]])
 })
-it("canal cheio preserva o aviso real, o contato e a morte locais",()=>{
-    const {d,victim,actor}=setup()
+function sharedMixer(d:AudioDirector){
     const param=()=>({value:0,cancelScheduledValues:vi.fn(),setTargetAtTime:vi.fn()})
     const node={connect:vi.fn(),disconnect:vi.fn()}
     const ctx={state:"running",currentTime:0,createGain:()=>({...node,gain:param()}),
@@ -96,6 +113,33 @@ it("canal cheio preserva o aviso real, o contato e a morte locais",()=>{
     const mixer=d.mixer=new AudioMixer(ctx as unknown as AudioContext,node as unknown as AudioNode,vi.fn())
     mixer.apply(defaults)
     vi.spyOn(mixer.cache,"ready").mockReturnValue({} as AudioBuffer)
+    return mixer
+}
+it("três Ragnaros preservam as duas vozes até uma vaga ficar livre",()=>{
+    const {scene,unit,events,d}=setup()
+    const mixer=sharedMixer(d)
+    const actors=Array.from({length:3},()=>unit("ragnaros"))
+    Object.assign(scene,{playerTeam:{getChildren:()=>actors}})
+    const clock=vi.spyOn(performance,"now").mockReturnValue(0)
+    events.emit("postupdate")
+    const initial=[...mixer.voices]
+    expect(initial).toHaveLength(2)
+    for(const t of [500,1000,1500]){
+        clock.mockReturnValue(t)
+        events.emit("postupdate")
+        for(const v of initial)expect(mixer.voices.has(v)).toBe(true)
+    }
+    actors[0].active=false
+    clock.mockReturnValue(2000)
+    events.emit("postupdate")
+    expect(mixer.voices.size).toBe(2)
+    expect(mixer.voices.has(initial[0])).toBe(false)
+    expect(mixer.voices.has(initial[1])).toBe(true)
+    mixer.dispose()
+})
+it("canal cheio preserva o aviso real, o contato e a morte locais",()=>{
+    const {d,victim,actor}=setup()
+    const mixer=sharedMixer(d)
     const warning=d.play("royal-strike-warning",actor,actor,false,{priority:1})
     for(let i=0;i<budget.combat;i++){
         const k=(["orbHit","flameSlashHit","lavaHit","empowerHit","fireHit"] as const)[i%5]

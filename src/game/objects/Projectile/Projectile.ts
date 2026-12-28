@@ -234,7 +234,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         }
         const contact = wall?.impact ?? projectileContactPosition(this)
         this.scene?.onHitFx(this.damageType, contact.x, contact.y)
-        if(this.contactCue==="shatter" || (this.launchCue==="fireball" && this.contactCue!=="orbHit"))
+        if(this.contactCue==="shatter" || this.launchCue==="fireball")
             this.scene?.audioDirector?.emit(this.contactCue ?? "fireHit",contact,this.owner)
 
         if (resolveWallPolicy(this.destroyOnWallHit) === "destroy") {

@@ -272,7 +272,7 @@ export class AdventureCombatEvents {
                 const sound=fireSounds[event as FireCue]
                 if(!u || sound.mode==="persistent" || event==="flameSlashDraw" ||
                    (event!=="empowerHit" && u.name!==sound.owner) ||
-                   (event!=="orbIgnite" && event!=="empowerCast" && e.victim===undefined))return
+                   (event!=="orbIgnite" && event!=="empowerCast" && event!=="orbHit" && e.victim===undefined))return
             }
             if (typeof event !== "string" || !Object.prototype.hasOwnProperty.call(sounds,event) || !sounds[event].spatial || sounds[event].channel !== "combat" || sounds[event].pack===dungeonPack ||
                 !point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || Math.max(Math.abs(point.x),Math.abs(point.y))>1e5 ||

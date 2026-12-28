@@ -324,6 +324,12 @@ export class AudioDirector {
         if (key in navigationSounds) return
         const def = sounds[key]
         const { loop, victim } = options
+        if(key==="lavaBody"){
+            // Reserve slots during decoding too. Keep existing sources until they leave.
+            let occupied=0
+            for(const voice of this.loops.values())
+                if(voice.key===key && ++occupied>=def.limit)return
+        }
         if (def.mode === "persistent" && loop === undefined) return
         if (this.life.disposed || this.debug || this.paused) return options.trade?.("dropped", key)
         if (this.silent() || !audioSettings.read()[def.channel]) return options.trade?.("muted", key)
@@ -407,6 +413,7 @@ export class AudioDirector {
             voice.result = true
         }
         if (loop !== undefined) {
+            voice.loopId=loop
             this.loops.set(loop, voice)
             voice.onRelease = () => {
                 settleSkill()

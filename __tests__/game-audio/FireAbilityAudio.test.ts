@@ -17,8 +17,10 @@ import {EventBus} from "../../src/game/tools/EventBus"
 import {Banguela} from "../../src/game/creature/classes/Banguela"
 import {Fandral} from "../../src/game/creature/classes/Fandral"
 import {Dot} from "../../src/game/objects/StatusEffect/Dot"
+import {AdventureCombatEvents} from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
+import type {AdventureSession} from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 
-afterEach(()=>EventBus.emit("gamestate","idle"))
+afterEach(()=>{EventBus.emit("gamestate","idle");vi.restoreAllMocks()})
 function arena(name:string){
     const world=createCombatArena(),{scene}=world
     const emit=vi.fn(),add=vi.fn(),end=vi.fn()
@@ -39,6 +41,46 @@ it.each(["alvo","parede","congelamento"])("Banguela: uma ignição, cancelamento
     if(reason==="congelamento")hero.emit("frozen")
     step(1500)
     expect(cues()).toEqual(["orbIgnite"])
+})
+it("mantém vários orbes em espera silenciosa com alvo válido até a soltura e o contato",()=>{
+    const {hero,enemy,cues,frame,resolveProjectiles}=arena("banguela")
+    Object.assign(enemy,{control:{decide:vi.fn()}})
+    const caster=hero as Banguela
+    Object.assign(hero,{control:{decide:vi.fn(),clearLine:()=>true,wallContact:()=>undefined}})
+    const delay=500
+    vi.spyOn(Phaser.Math,"FloatBetween").mockReturnValue(delay)
+    caster.castAbility()
+    const count=caster.preparing.size
+    expect(count).toBeGreaterThan(1)
+    for(let i=0;i<4;i++){
+        frame(delay/5)
+        expect(caster.preparing.size).toBe(count)
+        expect(cues()).toEqual(["orbIgnite"])
+    }
+    frame(delay/5)
+    expect(caster.preparing.size).toBe(0)
+    expect(cues()).toEqual(["orbIgnite",...Array(count).fill("orbLaunch")])
+    resolveProjectiles()
+    expect(cues().filter(k=>k==="orbHit")).toHaveLength(count)
+})
+it("orbe em voo confirma a parede uma vez e a réplica exige visibilidade do contato",()=>{
+    const {hero,enemy,scene,emit,cues}=arena("banguela")
+    const shot=(hero as Banguela).orbShot().fire(enemy)
+    const point={x:32,y:8}
+    shot.onHitWall({position:{x:20,y:0},impact:point})
+    shot.onHitWall()
+    expect(cues()).toEqual(["orbLaunch","orbHit"])
+    expect(emit.mock.calls[1]).toEqual(["orbHit",point,hero])
+    const play=vi.fn(),canHear=vi.fn(()=>false)
+    Object.assign(scene.audioDirector!,{play,canHear})
+    const replica=new AdventureCombatEvents(scene,{host:false} as AdventureSession,[hero],new Map(),vi.fn())
+    replica.revealAudio(1,new Set([hero]))
+    const packet={action:"action",event:"orbHit",index:0,point,world:1}
+    replica.receive({...packet,seq:1})
+    expect(play).not.toHaveBeenCalled()
+    canHear.mockReturnValue(true)
+    replica.receive({...packet,seq:2})
+    expect(play).toHaveBeenCalledWith("orbHit",point,hero,false,{victim:undefined,occurrence:undefined})
 })
 it("restaurar um disparo em voo não repete a partida e preserva o contato",()=>{
     const {hero,cues,resolveProjectiles}=arena("banguela")

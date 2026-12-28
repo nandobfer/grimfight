@@ -6,8 +6,8 @@ import type {Creature} from "../../src/game/creature/Creature"
 import type {Game} from "../../src/game/scenes/Game"
 import type {FirePhase} from "../../src/game/systems/Audio/FireAbilityAudio"
 
-function setup(){
-    const actors=["yue","zombie"].map(name=>({name,active:true,visible:true,x:20,y:10}) as Creature)
+function setup(owner="yue"){
+    const actors=[owner,"zombie"].map(name=>({name,active:true,visible:true,x:20,y:10}) as Creature)
     const phases=new Map<number,FirePhase>()
     const fire={phases,add:vi.fn((p:FirePhase)=>phases.set(p.id,p)),end:vi.fn((id:number)=>phases.delete(id)),clear:()=>phases.clear()}
     const game={events:new EventEmitter(),audioDirector:{fire,sees:()=>true}} as unknown as Game
@@ -20,6 +20,25 @@ function setup(){
     }
     return {send,row,actors,fire,hostAge,channel,game}
 }
+it("omitir o corte por um quadro não autoriza outra preparação ao reaparecer",()=>{
+    const {send,row,fire}=setup("fandral")
+    const slash={...row,key:"flameSlashDraw",remaining:80}
+    send(1,[slash])
+    expect(fire.add).toHaveBeenCalledOnce()
+    send(2,[],"update")
+    expect(fire.phases.size).toBe(0)
+    send(3,[slash],"update")
+    expect(fire.add).toHaveBeenCalledOnce()
+    send(4,[{...slash,id:slash.id+1}])
+    expect(fire.add).toHaveBeenCalledTimes(2)
+})
+it("ao reaparecer, o feixe retoma somente o corpo",()=>{
+    const {send,fire}=setup()
+    send(1)
+    send(2,[],"update")
+    send(3,undefined,"update")
+    expect(fire.add.mock.calls.map(([phase])=>phase.resumed)).toEqual([false,true])
+})
 it("preserva vítima e sequência entre snapshots e encerramento confiável",()=>{
     const {send,actors,fire}=setup()
     send(1)

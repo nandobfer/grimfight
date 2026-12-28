@@ -73,6 +73,7 @@ export class BufferCache {
 }
 
 export interface Voice {
+    loopId?: string
     layer?: {point?:Point;level:number}
     move?: (pan:number,volume:number)=>void
     result?: boolean

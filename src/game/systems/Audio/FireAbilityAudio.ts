@@ -1,7 +1,6 @@
 import type { Creature } from "../../creature/Creature"
 import type { Game } from "../../scenes/Game"
 import type { AudioDirector } from "./AudioDirector"
-import type { Voice } from "./AudioMixer"
 import { occurrenceId } from "./CombatAudio"
 import { fireKeys, fireSounds } from "./FireAudioCatalog"
 
@@ -13,7 +12,7 @@ export type FirePhase = {
     until:number
     resumed:boolean
 }
-type State = FirePhase & {voice?:Voice; retry?:number; generation?:number}
+type State = FirePhase & {started?:boolean; retry?:number; generation?:number}
 // Adventure restores pending actions before installing the director.
 const pending = new WeakMap<Game,Set<FirePhase>>()
 export function beginFire(actor:Creature,key:"fireRayFlow"|"flameSlashDraw",victim:Creature|undefined,duration:number,resumed=false){
@@ -56,11 +55,14 @@ export class FireAbilityAudio {
         this.phases.delete(id)
         if(state.key==="lavaBody")this.lava.delete(state.actor)
         if(!this.scene.isAdventureReplica)this.scene.events.emit("fire-transition",state,completed?"finish":"interrupt")
-        this.director.stopPersistent(`fire:${id}`)
-        if(state.key==="fireRayFlow" && state.voice && !this.director.debug){
+        const loop=`fire:${id}`
+        this.director.stopPersistent(loop)
+        if(state.key==="fireRayFlow" && state.started && !this.director.debug){
             this.scene.events.emit("audio-metric","skill_fire_channels")
-            if(this.director.mixer?.voices.has(state.voice))
+            for(const voice of this.director.mixer?.voices??[])if(voice.loopId===loop){
                 this.scene.events.emit("audio-metric","skill_fire_residual")
+                break
+            }
         }
     }
     private tick(){
@@ -102,11 +104,12 @@ export class FireAbilityAudio {
         if(s.generation===d.generation && s.retry && performance.now()<s.retry)return
         s.generation=d.generation
         s.retry=performance.now()+400
-        s.voice=d.play(key,actor,actor,false,{loop,victim,resumed:s.resumed,
+        d.play(key,actor,actor,false,{loop,victim,resumed:s.resumed,
+            started:()=>{s.started=true},
             priority:key==="lavaBody"?4:undefined,
             valid:()=>this.phases.get(id)===s && actor.active && actor.visible &&
                 (!victim || victim.visible) && (!this.scene.isAdventureReplica || performance.now()<s.until),
-            timing:s.resumed?()=>({offset:.1}):undefined}) || undefined
+            timing:s.resumed?()=>({offset:.1}):undefined})
         s.resumed=true
     }
 }
