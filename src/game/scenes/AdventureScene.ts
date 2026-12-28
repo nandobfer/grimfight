@@ -2,6 +2,7 @@ import Phaser from "phaser"
 import { navigateSound } from "../systems/Audio/NavigationAudio"
 import { Game } from "./Game"
 import { AudioDirector } from "../systems/Audio/AudioDirector"
+import { AdventureAudioGroups } from "../systems/Audio/BestiaryMetrics"
 import { DungeonAudio } from "../systems/Audio/DungeonAudio"
 import { DungeonAudioSources } from "../systems/Audio/DungeonAudioSources"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
@@ -232,6 +233,7 @@ export class AdventureScene extends Game {
         const definitions = MonsterRegistry.definitions()
         const reference = definitions.find((d) => d.name === "skeleton")!.challengeRating
         const sources: SourceXP[] = []
+        const soundGroups = new AdventureAudioGroups()
         const plans = materialized?.encounters ?? encounters(map, this.settings, definitions)
         for (const plan of plans) {
             const group = new AdventureEnemySimulation()
@@ -240,6 +242,7 @@ export class AdventureScene extends Game {
             for (const member of plan.members) {
                 const enemy = MonsterRegistry.create(member.name, this)
                 enemy.id = this.encounter.id + ":enemy:" + member.id
+                soundGroups.register(enemy,String(member.id),group)
                 this.enemyTeam.add(enemy)
                 const strong = definitions.find((d) => d.name === member.name)!.challengeRating > reference
                 this.economy.register(enemy, member.id, strong)
@@ -358,6 +361,8 @@ export class AdventureScene extends Game {
         this.publish()
         if (this.game?.events) this.audioDirector = new AudioDirector(this, {
             hero:this.hero, focus:()=>this.focus,
+            isPartyHero:actor=>this.party.some(p=>p.unit===actor),
+            group:(actor,victim,step)=>soundGroups.resolve(actor,victim,step),
             sees:p=>this.sight.sees(this.focus,p) || this.living.some(a=>a.active && this.sight.sees(a,p)),
         })
         this.audioDirector?.warmWarnings(this.expedition.plan.attacks)

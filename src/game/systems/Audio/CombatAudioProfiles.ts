@@ -1,10 +1,11 @@
+import { bestiary } from "./BestiaryAudio"
 import type { Surface, Weapon } from "./CombatAudioCatalog"
 
 export interface Profile {
     weapon?: Weapon
     surface: Surface
     flight: boolean
-    death: "death" | "crumble" | "vanish"
+    death: "death" | "crumble" | "vanish" | NonNullable<ReturnType<typeof bestiary.get>>["death"]
 }
 export const profiles = new Map<string, Profile>()
 function assign(names:string, weapon?:Weapon, surface:Surface="flesh", flight=false, death:Profile["death"]="death"){
@@ -42,10 +43,11 @@ assign("celestial_sentinel seraph","sword","metal")
 assign("solar_construct","fist","metal",false,"crumble")
 assign("kobold_raider","axe")
 assign("kobold_bomber","throw")
+for (const [name, entry] of bestiary) profiles.get(name)!.death = entry.death
 
 export function profile(u:{name:string; druidForm?:string}, animation?:string):Profile {
     const key=u.name==="helyna" && u.druidForm && u.druidForm!=="human" ? `druid_${u.druidForm}` : u.name
-    const base=profiles.get(key) ?? profiles.get("slime")!
+    const base=profiles.get(key) ?? profiles.get("silvia")!
     if(animation==="attacking2"){
         if(key==="druid_cat"||key==="fandral"||key==="zombie") return {...base,weapon:"bite"}
         if(key==="drake"||key==="elder_dragon") return {...base,weapon:"claw"}
