@@ -27,26 +27,38 @@ function valid(u:Creature,s:Strike){
         [s.duration,s.remaining,s.angle,s.length,s.radius].every(Number.isFinite) &&
         s.duration>0 && s.remaining>0 && s.remaining<=s.duration && s.length>=0 && s.radius>=0
 }
-type Cast={
-    sound:BossStrikeAudio; sequence:number; strike:Strike; due:number; restored:boolean; confirmed:boolean; floor:number
-}
+type Cast={sound:BossStrikeAudio; sequence:number; due:number; floor:number} &
+    ({confirmed:false; strike:Strike; restored:boolean} | {confirmed:true})
+type Impact={floor:number;sequence:number;sentAt:number;position?:Point}
 
 const impactWindow=150
 
 /** Replicas hear the locally visible part of an authoritative native cast. */
 export class TempleAbyssAudio {
     private casts=new Map<Creature,Cast>()
-    private outbound=new Map<Creature,{floor:number;sequence:number;sentAt:number}>()
-    private pending=new Map<Creature,{floor:number;sequence:number;sentAt:number}>()
-    queueImpact(u:Creature,sequence:number,floor:number){
+    private outbound=new Map<Creature,Impact>()
+    private pending=new Map<Creature,Impact>()
+    queueImpact(u:Creature,sequence:number,floor:number,s:Strike){
         if(!u.active || !u.visible) return
-        this.outbound.set(u,{floor,sequence,sentAt:performance.now()})
+        let p=u.name==="abyssal_crawler"?s.landing:
+            u.name==="void_watcher" || u.name==="solar_construct"?s.points[0]:s.origin
+        if(!p || !point(p)) return
+        if(!u.scene.audioDirector?.sees(p)){
+            if(u.name!=="solar_construct") return
+            p=u
+        }
+        this.outbound.set(u,{floor,sequence,sentAt:performance.now(),position:{x:p.x,y:p.y}})
     }
     // AdventureScene updates shared party sight in postupdate, after the impact.
     publish(session:AdventureSession,floor:number){
         for(const [u,event] of this.outbound){
-            if(event.floor===floor && u.active && u.visible && performance.now()-event.sentAt<=impactWindow)
-                session.send("common-impact",{...event,actor:u.id,species:u.name})
+            if(event.floor!==floor || !u.active || !u.visible || performance.now()-event.sentAt>impactWindow) continue
+            let position=event.position
+            if(!position || !u.scene.audioDirector?.sees(position)){
+                if(u.name!=="solar_construct") continue
+                position={x:u.x,y:u.y}
+            }
+            session.send("common-impact",{...event,position,actor:u.id,species:u.name})
         }
         this.outbound.clear()
     }
@@ -66,6 +78,7 @@ export class TempleAbyssAudio {
         const clock=u.scene.combatClock
         const due=clock.nowMs+s.remaining-age*clock.speed
         if(prior && prior.sequence===seq && !full){
+            if(prior.confirmed) return
             prior.due=Math.min(prior.due,due)
             prior.strike=s
             return
@@ -73,13 +86,14 @@ export class TempleAbyssAudio {
         this.drop(u)
         this.casts.set(u,{sound:new BossStrikeAudio(),sequence:seq,strike:s,due,restored:full,confirmed:false,floor:u.scene.floor})
     }
-    confirm(u:Creature,seq:number,age:number){
+    confirm(u:Creature,seq:number,age:number,position?:Point){
+        if(position!==undefined && !point(position)) return
         const cast=this.casts.get(u)
         if(!Number.isSafeInteger(seq) || seq<1 || !Number.isFinite(age) || age<0 || age>impactWindow ||
             cast && (seq<cast.sequence || seq===cast.sequence && cast.confirmed)) return
         const prior=this.pending.get(u)
         if(prior && prior.sequence>=seq) return
-        this.pending.set(u,{floor:u.scene.floor,sequence:seq,sentAt:performance.now()-age})
+        this.pending.set(u,{floor:u.scene.floor,sequence:seq,sentAt:performance.now()-age,position})
     }
     reveal(uncertainty=0){
         const now=performance.now()
@@ -90,14 +104,25 @@ export class TempleAbyssAudio {
                 this.pending.delete(u)
                 continue
             }
-            if(!c || event.sequence!==c.sequence || !u.visible) continue
+            if(!u.visible) continue
+            if(!c || event.sequence!==c.sequence){
+                const p=event.position, audio=u.scene.audioDirector
+                if(!p || !nativeStrike(u.name) || !audio?.canHear(u,p) || !audio.sees(p)) continue
+                this.pending.delete(u)
+                if(!u.active || u.frozen || u.health<=0) continue
+                this.drop(u)
+                const sound=new BossStrikeAudio()
+                this.casts.set(u,{sound,sequence:event.sequence,floor:event.floor,due:u.scene.combatClock.nowMs,confirmed:true})
+                if(audio.audible("combat")) sound.playImpact(u,u.name,p)
+                continue
+            }
             this.pending.delete(u)
             if(c.floor!==event.floor || c.confirmed || !u.active || u.frozen || u.health<=0) continue
             // Reconcile identity even if the reliable packet overtook the first reveal.
             // A confirmed impact leaves zero time for either introductory phase.
             c.sound.update(u,u.name,c.strike,c.sequence,true,Math.min(c.due,u.scene.combatClock.nowMs))
             c.sound.resolve(u,u.name,c.strike,c.sequence,age)
-            c.confirmed=true
+            this.casts.set(u,{sound:c.sound,sequence:c.sequence,due:c.due,floor:c.floor,confirmed:true})
         }
         for(const [u,c] of this.casts){
             if(c.floor!==u.scene.floor || !u.active || u.frozen || u.health<=0 || u.scene.combatClock.nowMs>c.due+1500){

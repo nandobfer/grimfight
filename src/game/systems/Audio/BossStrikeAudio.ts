@@ -1,5 +1,5 @@
 import type { Creature } from "../../creature/Creature"
-import { hit, type Strike } from "../MonsterAttacks/StrikeGeometry"
+import { hit, type Point, type Strike } from "../MonsterAttacks/StrikeGeometry"
 import { sounds } from "./AudioCatalog"
 import { royal, type Royal } from "./DungeonAudioCatalog"
 import type { Voice } from "./AudioMixer"
@@ -151,6 +151,12 @@ export class BossStrikeAudio {
             id==="unholy-grave" ? s.points.find(p=>audio.sees(p) &&
             (!victim || Math.hypot(victim.x-p.x,victim.y-p.y)<=s.radius))??s.origin :
             id==="royal-execution" && s.points[0] && audio.sees(s.points[0])?s.points[0]:s.origin
+        this.playImpact(actor,id,point,victim)
+    }
+    // A reliable native impact may be the only observation of this attack.
+    playImpact(actor:Creature,id:Royal|TempleStrike,point:Point,victim?:Creature){
+        const audio=actor.scene.audioDirector
+        if(!audio) return
         const token=this.token
         const valid=()=>this.token===token && actor.visible
         this.burst=audio.play(`${id}-burst`,point,actor,false,{victim,valid,started:()=>{

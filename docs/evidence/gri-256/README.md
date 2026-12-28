@@ -79,6 +79,12 @@ Na rodada de correção, `TempleAbyssReplication.test.ts` passou com 13 casos, `
 - A entrada com Ambiente em zero conta uma vez. Após 30 s em silêncio e 42 ms de decodificação, `load_ms` registra 42 ms. A medição começa na solicitação elegível da camada que iniciou.
 - Quatro intervalos de cinco segundos com DNT ativo e 5 FPS ficaram fora da janela. O resumo fechou após 12 amostras permitidas a 56 FPS, na faixa 50–59.
 
+### Revisão 2
+
+`TempleAbyssReplication.test.ts`: 15 casos aprovados na execução individual. Com relógio e rede simulados, o pacote confiável do Observador traz apenas `position: {x, y}` além dos identificadores e do instante. O teste aplica a confirmação, aceita o quadro 11 sem aviso e rejeita o quadro 10 com aviso pela sequência de `AdventureReplication`. O impacto e a cauda já tocaram uma vez no ponto anunciado antes da chegada do quadro 10. A confirmação duplicada não reinicia a sequência. O ponto oculto do Olhar não é enviado.
+
+Sem o aviso, a reprodução usa somente o ponto confirmado e não infere uma vítima pela geometria ausente. Quando o aviso está disponível, continua valendo a avaliação de ameaça pela geometria do golpe.
+
 ## Telemetria · audio / templo-abismo
 
 No `play_summary` somar `audio_temple_*` e `audio_abyss_*` separadamente por deploy, modo e composição. Janelas de até 12 amostras de cinco segundos ativos e fechamento parcial. Calcular `active/entries`, `load_ms/loads`, `timely/announced`, `missed/announced` e `residual/exits` após somar os campos e apenas com denominador positivo. Cancelamentos não entram em `missed`. `samples` e `fps` dão cobertura e faixa de desempenho. `overflow` aponta saturação; não interpretar o total saturado como exato. Sem nomes, arquivos, posições, seeds ou eventos por golpe. Desktop, offline, DNT, debug, prévia, bloqueios e encerramentos incompletos limitam a amostra.

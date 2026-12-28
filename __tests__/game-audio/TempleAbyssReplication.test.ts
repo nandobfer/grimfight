@@ -1,4 +1,15 @@
 import {afterEach,it,expect,vi} from "vitest"
+const runtime=await vi.hoisted(async()=>{
+    const {createPhaserRuntimeStub}=await import("../support/phaserRuntimeStub")
+    return Object.assign(globalThis,{Phaser:createPhaserRuntimeStub()}).Phaser
+})
+vi.mock("phaser",()=>new Proxy({__esModule:true},{
+    get:(target,k)=>k==="default"?runtime:k in target?Reflect.get(target,k):Reflect.get(runtime,k),has:()=>true,
+}))
+import "../../src/game/scenes/Game"
+import {ExpeditionRuntime} from "../../src/game/systems/Adventure/Expedition/ExpeditionRuntime"
+import {AdventureReplication} from "../../src/game/systems/Adventure/Multiplayer/AdventureReplication"
+import {Sequence} from "../../src/game/systems/Adventure/Multiplayer/AdventurePrediction"
 import type {AdventureSession} from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import {TempleAbyssAudio,markNative,wireWarning,bodyAction} from "../../src/game/systems/Audio/TempleAbyssAudio"
 import type {Creature} from "../../src/game/creature/Creature"
@@ -44,21 +55,71 @@ it.each(Object.keys(nativeNames) as (keyof typeof nativeNames)[])("%s: omissão,
     expect(play.mock.calls.at(-1)![4].valid()).toBe(false)
 })
 it("o host só publica ao grupo o impacto visível após a revelação do quadro",()=>{
-    const {actor,replica:host}=setup("void_watcher")
+    const {actor,replica:host,s}=setup("void_watcher")
     const send=vi.fn()
     const session={send} as unknown as AdventureSession
-    host.queueImpact(actor,4,1)
+    host.queueImpact(actor,4,1,s)
     actor.visible=false
     host.publish(session,1)
-    host.queueImpact(actor,4,1)
+    host.queueImpact(actor,4,1,s)
     actor.visible=true
     host.publish(session,1)
     expect(send).not.toHaveBeenCalled()
-    host.queueImpact(actor,5,1)
+    host.queueImpact(actor,5,1,s)
     host.publish(session,1)
     host.publish(session,1)
     expect(send).toHaveBeenCalledTimes(1)
     expect(send).toHaveBeenCalledWith("common-impact",expect.objectContaining({actor:"enemy",sequence:5,species:actor.name,floor:1}))
+})
+it("confirmação confiável → quadro N+1 sem aviso → N rejeitado: uma ruptura no ponto anunciado",()=>{
+    const now=vi.spyOn(performance,"now").mockReturnValue(100)
+    const {actor,wire,replica,play}=setup("void_watcher")
+    actor.control!.warning=undefined
+    wire.points=[{x:45,y:28}]
+    const host=new TempleAbyssAudio(),send=vi.fn()
+    host.queueImpact(actor,4,1,wire)
+    host.publish({send} as unknown as AdventureSession,1)
+    const [kind,data]=send.mock.calls[0]
+    expect(kind).toBe("common-impact")
+    expect(data).toEqual({actor:"enemy",species:"void_watcher",floor:1,sequence:4,sentAt:100,position:{x:45,y:28}})
+    const expedition=Object.assign(Object.create(ExpeditionRuntime.prototype),{
+        nativeAudio:replica,economy:{authority:false},config:{floor:1},flow:{phase:"explore"},
+        session:{hostAge:(at:number)=>performance.now()-at},game:{enemyTeam:{getChildren:()=>[actor]}}
+    }) as ExpeditionRuntime
+    const applyWorld=vi.fn((frame:{warning?:Strike})=>{
+        actor.control!.warning=frame.warning
+        replica.observe(actor,frame.warning,false,0)
+    })
+    const net=Object.assign(Object.create(AdventureReplication.prototype),{
+        ready:true,frames:new Sequence(),sight:{geo:{doors:[]}},applyWorld,
+        combat:{noteAudioFrame:vi.fn()},fire:{receive:vi.fn()}
+    })
+    now.mockReturnValue(110)
+    expedition.applyCommonImpact(data)
+    const frame={actors:[],shots:[],doors:[],full:false}
+    now.mockReturnValue(120)
+    net.apply({...frame,seq:11},true)
+    replica.reveal()
+    expect(play.mock.calls.map(c=>c[0])).toEqual(["void_watcher-burst","void_watcher-tail"])
+    expect(play.mock.calls[0][1]).toEqual(wire.points[0])
+    now.mockReturnValue(130)
+    net.apply({...frame,seq:10,warning:wire},true)
+    expect(applyWorld).toHaveBeenCalledTimes(1)
+    expedition.applyCommonImpact(data)
+    replica.reveal()
+    expect(play).toHaveBeenCalledTimes(2)
+})
+it("não expõe o ponto oculto do Olhar e rejeita posições inválidas ou invisíveis no convidado",()=>{
+    const {actor,wire,replica,play}=setup("void_watcher")
+    const send=vi.fn()
+    vi.spyOn(actor.scene.audioDirector!,"sees").mockReturnValue(false)
+    replica.queueImpact(actor,4,1,wire)
+    replica.publish({send} as unknown as AdventureSession,1)
+    expect(send).not.toHaveBeenCalled()
+    replica.confirm(actor,4,10,{x:Infinity,y:1})
+    replica.confirm(actor,4,10,wire.points[0])
+    replica.reveal()
+    expect(play).not.toHaveBeenCalled()
 })
 it.each(["antes","entre"])("impacto %s os passos de observação e revelação só inicia ruptura e cauda",order=>{
     const now=vi.spyOn(performance,"now").mockReturnValue(100)
