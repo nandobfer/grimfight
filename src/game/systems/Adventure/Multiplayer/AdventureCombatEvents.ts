@@ -7,6 +7,8 @@ import { sounds, type Cue } from "../../Audio/AudioCatalog"
 import { traitCue } from "../../Audio/TraitSounds"
 import { manifestations } from "../../Audio/TraitAudioMap"
 import { iceOwners, signature } from "../../Audio/IceLightningSounds"
+import { acceptsSpeciesCue, nativeSpecies, preparation14 } from "../../Audio/InfernoNecropolisAudio"
+import { underworldPack } from "../../Audio/InfernoNecropolisCatalog"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
 import { fatal } from "../../Audio/CombatAudioResolver"
 import { combatNow } from "../../CombatClock"
@@ -75,6 +77,7 @@ type CombatEvent = {
     occurrence?:number
     step?:number
     stopCue?:boolean
+    floor?:number
     world?: number
     sentAt?: number
     route?: (Point & { actor: number })[]
@@ -119,7 +122,7 @@ function validEmission(value: Emission): value is NonNullable<Emission> {
     )
 }
 
-const timedSkill = (event:Cue, step?:number) => traitCue(event) || !!arcane(event) || !!iceOwners[event] || (event==="shatter" && step===0)
+const timedSkill = (event:Cue, step?:number) => traitCue(event) || !!arcane(event) || !!iceOwners[event] || (event==="shatter" && step===0) || sounds[event].pack===underworldPack
 
 /** Observe sprites when added to the display list. Some ability effects (e.g.
  * Explosion) own their lifetime and are not in perRoundFx. Peers only create
@@ -248,7 +251,7 @@ export class AdventureCombatEvents {
     private stopCue = (occurrence:number, completed=false) => {
         this.barriers.delete(occurrence)
         if(!this.announced.delete(occurrence) || completed) return
-        this.send({action:"action",index:0,stopCue:true,occurrence,world:this.nextWorld()})
+        this.send({action:"action",index:0,stopCue:true,occurrence,world:this.nextWorld(),floor:this.game.floor})
     }
     private action = (actor: Creature, event:Cue, point:Point, volley:boolean, target?: Creature, occurrence?:number,step?:number,allies?:Creature[],decision?:Resolution,outcome?:Outcome) => {
         const summon=actor.master && /^summon:\d+$/.test(actor.id)?actor.id:undefined
@@ -262,6 +265,7 @@ export class AdventureCombatEvents {
             this.announced.add(occurrence)
         const recipients=allies?.filter(u=>u.visible && !u.master).map(u=>this.actors.indexOf(u)).filter(i=>i>=0)
         const packet={action:"action" as const,index,event,point,volley,recipients,decision,outcome,
+            ...(sounds[event].pack===underworldPack?{floor:this.game.floor}:{}),
             sentAt: timedSkill(event,step) ? performance.now() : undefined,
             world: this.nextWorld(), summon,victimSummon,occurrence,step,victim: victim >= 0 ? victim : undefined}
         if ((event==="flaskPrime" || event==="alchemyPrime") && occurrence) {
@@ -340,6 +344,11 @@ export class AdventureCombatEvents {
     }
     private tryAction(e: CombatEvent, actor: Creature) {
         const local=this.game.audioDirector?.hero
+        if(e.event && e.event===preparation14(actor.name) && Array.isArray(e.recipients) && local){
+            const index=this.actors.indexOf(local)
+            if(index>=0 && e.recipients.includes(index) && local.team!==actor.team && this.audible(local,e.point!))
+                e={...e,victim:index,victimSummon:undefined}
+        }
         if(heroGroups.has(e.event!) && Array.isArray(e.recipients) && e.victim!==undefined){
             const original=this.actors[e.victim]
             if(!original || original.team!==actor.team)return false
@@ -392,7 +401,8 @@ export class AdventureCombatEvents {
             ...(stale ? {stale:true} : {}),
         }
         this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true,
-            isPoison(e.event!)?{...options,valid:()=>e.world!>this.resync && this.actionReady(e,actor)}:options)
+            isPoison(e.event!) || sounds[e.event!].pack===underworldPack
+                ?{...options,valid:()=>e.world!>this.resync && (!valid || valid()) && this.actionReady(e,actor)}:options)
         return true
     }
     private actionReady(e:CombatEvent, actor:Creature){
@@ -413,7 +423,17 @@ export class AdventureCombatEvents {
         }
         const owner=arcane(e.event!)?.owner??iceOwners[e.event!]
         if(owner && (actor.name!==owner || e.summon)) return false
-        if(isPoison(e.event!)){
+        const regional=sounds[e.event!].pack===underworldPack
+        if(regional){
+            if(!Number.isSafeInteger(e.floor) || e.floor!==this.game.floor)return false
+            const victim=e.victim===undefined?undefined:this.actors[e.victim]
+            if(e.summon && (!victim || nativeSpecies(victim.name)?.reaction!==e.event))return false
+            if(!acceptsSpeciesCue(e.event!,actor.name,victim?.name,e.occurrence))return false
+            if(e.event==="lichGuard" && (!victim?.id.startsWith("king:summon:") || victim.master!==actor || actor.id!=="king"))return false
+            if(e.event==="spectralReturn" && victim!==actor)return false
+            if(fatal(e.event!) && victim!==actor)return false
+        }
+        if(isPoison(e.event!) || regional){
             // The first accepted state at or beyond the event bounds its lifetime,
             // even if the unreliable channel skipped the requested sequence.
             if(e.world!>this.world || e.world!<=this.expiredThrough) return false
@@ -480,6 +500,7 @@ export class AdventureCombatEvents {
             return
         }
         if (e.action==="action") {
+            if(e.floor!==undefined && e.floor!==this.game.floor)return
             if(e.stopCue===true) {
                 if(!Number.isSafeInteger(e.occurrence) || e.occurrence!<=0 || !Number.isSafeInteger(e.world) || e.world!<=this.resync) return
                 for(const [id,p] of this.pending) if(p.event.occurrence===e.occurrence) this.pending.delete(id)

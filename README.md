@@ -10,6 +10,8 @@ A música adaptativa da Torre está em [avaliação privada](docs/evidence/gri-2
 
 **Áudio** no menu inicial ou na pausa controla os volumes e o silêncio ao perder foco. **Debug → Sons** permite comparar as três variações de cada efeito. [Audio Rig e produção offline](docs/audio-rig.md).
 
+[Roteiro de escuta do Trono Infernal e da Necrópole](docs/evidence/gri-255/README.md): seeds para encontrar o Arquidemônio, o Lich e o Necromante, comparar avisos e conferir a troca de andar.
+
 Para comparar o fogo de Banguelo, Fendral, Magmaros, Yue e Melisande, busque `fogo-lava-01` ou o nome da habilidade. [Roteiro de escuta](docs/evidence/gri-245/README.md).
 
 O volume **Interface** controla os sons de navegação, seleção de heróis e convites. Para comparar esses efeitos, procure `navegacao-01` em **Debug → Sons**.
