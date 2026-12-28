@@ -1,4 +1,7 @@
 import { clipIce } from "./Expedition/IceVisibility"
+import { markNative, wireWarning } from "../Audio/TempleAbyssAudio"
+import { nativeStrike } from "../Audio/TempleAbyssAudioCatalog"
+import { BossStrikeAudio } from "../Audio/BossStrikeAudio"
 import { announce, occurrenceId } from "../Audio/CombatAudio"
 import { preparation14 } from "../Audio/InfernoNecropolisAudio"
 import { speciesSound } from "../Audio/FrostForestAudio"
@@ -42,8 +45,10 @@ export class AdventureSpeciesAbility {
     private readyAt = 0
     private announcedAt = 0
     private sequence = 0
-    private sound?:number
+    private frostOccurrence?:number
     private readonly accepts = (target:Creature) => isStrikeVictim(target) && this.clearLine(this.actor,target)
+    private sound?:BossStrikeAudio
+    private restored=false
     constructor(
         private readonly actor: Creature,
         private readonly nav: DungeonNavigation,
@@ -54,12 +59,19 @@ export class AdventureSpeciesAbility {
         actor.on("frozen", interrupt).on("died", interrupt)
         actor.once("destroy", () => {
             this.cancel()
+            this.sound?.restore()
             actor.off("frozen", interrupt).off("died", interrupt)
         })
     }
     cancel() {
-        if(this.sound)this.actor.scene?.audioDirector?.cancelCue?.(this.sound)
-        this.sound=undefined
+        if(this.frostOccurrence)this.actor.scene?.audioDirector?.cancelCue?.(this.frostOccurrence)
+        this.frostOccurrence=undefined
+        this.sound?.cancel()
+        this.release()
+    }
+    // A resolved cast drops its telegraph without cancelling the impact still to be confirmed.
+    private release() {
+        this.frostOccurrence=undefined
         if(this.warning && preparation14(this.actor.name))this.actor.scene?.audioDirector?.cancelCue?.(occurrenceId(this.warning))
         this.warning = undefined
     }
@@ -74,19 +86,27 @@ export class AdventureSpeciesAbility {
             const s = this.warning
             u.stopMoving()
             s.remaining = s.duration - (now - this.announcedAt)
-            if (s.remaining > 0) return true
-            this.sound=undefined
-            this.cancel()
+            if (s.remaining > 0) {
+                this.sound?.update(u,u.name,s,this.sequence,this.restored)
+                return true
+            }
+            this.release()
             this.readyAt = now + 3900
             const p = s.landing ?? s.points[0]
-            if (u.name === 'abyssal_crawler' && !isFreeLanding(p, bodyExtentsOf(u), landingWorld(u))) return true
-            if (wolf && (u.rooted || !nav.clear(u, p, bodyExtentsOf(u)))) return true
+            if ((u.name === 'abyssal_crawler' && !isFreeLanding(p, bodyExtentsOf(u), landingWorld(u))) ||
+                (wolf && (u.rooted || !nav.clear(u, p, bodyExtentsOf(u))))) {
+                this.sound?.cancel()
+                return true
+            }
             if (wolf) u.teleportTo(p.x, p.y)
             speciesSound(u,s,targets,"land",occurrenceId(s),this.accepts)
             u.idle()
             if (usesAreaStrike(u.name)) {
                 if (s.dragonArt) u.scene?.events?.emit('common-impact', u, s)
-                resolveUnderworld(u,s,targets,t=>this.clearLine(u,t))
+                const victims=nativeStrike(u.name)?new Set<Creature>():undefined
+                if(victims) this.sound?.resolve(u,u.name,s,this.sequence)
+                resolveUnderworld(u,s,targets,t=>this.clearLine(u,t),victims)
+                if(victims) u.scene?.events?.emit("common-impact",u,wireWarning(s),victims)
                 return true
             }
             applyStrikeImpact(u, s, targets, {
@@ -128,12 +148,21 @@ export class AdventureSpeciesAbility {
         this.announcedAt = now
         const id=occurrenceId(this.warning)
         const native=speciesSound(u,this.warning,targets,"warn",id,this.accepts)
-        if(native)this.sound=id
-        announce(u,this.warning,targets,native)
+        if(native)this.frostOccurrence=id
+        announce(u,this.warning,targets,native || nativeStrike(u.name))
+        this.startAudio(this.warning,false)
         u.stopMoving()
         u.facing = facingFromAngle(angle)
         this.animate(this.warning.duration)
         return true
+    }
+    private startAudio(s:Strike,restoring:boolean){
+        const u=this.actor
+        if(!nativeStrike(u.name))return
+        this.restored=restoring
+        markNative(s,++this.sequence)
+        this.sound??=new BossStrikeAudio()
+        this.sound.update(u,u.name,s,this.sequence,restoring)
     }
     private animate(duration: number) {
         const u = this.actor
@@ -159,6 +188,7 @@ export class AdventureSpeciesAbility {
         this.readyAt = now + (s.cooldown ?? 0)
         this.warning = structuredClone(s.warning)
         if (this.warning?.dragonArt) this.warning.commonSequence = ++this.sequence
+        if(this.warning) this.startAudio(this.warning,true)
         if (this.warning) this.announcedAt = now + this.warning.remaining - this.warning.duration
     }
 }

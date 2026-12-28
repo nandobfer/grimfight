@@ -1,0 +1,9 @@
+Templo Celestial e Vazio Abissal · S15 · Astra · revisão 01
+Estéreo 44100 Hz, matriz PCM 24 bits externa, MP3 160 kbit/s.
+Componentes: síntese modal e granular, ar filtrado, gestos de frequência,
+gravações V1 e reflexões estéreo. Receita e reprodução: docs/audio-rig.md.
+Cada fonte e seu SHA-256 estão em conferencia.json; pares em sources.json.
+Gravações CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Versilian Studios · VSCO 2 CE · https://github.com/sgossner/VSCO-2-CE
+Kenney · RPG Sounds · https://opengameart.org/content/50-rpg-sound-effects
+A licença das amostras não se estende ao jogo.

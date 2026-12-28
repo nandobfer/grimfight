@@ -26,7 +26,7 @@ export function underworldStrike(owner: Creature, target: Point, adventure: bool
         angle: Math.atan2(target.y-owner.y,target.x-owner.x) }
 }
 
-export function resolveUnderworld(owner: Creature, s: Strike, targets: readonly Creature[], clear: (t:Creature)=>boolean) {
+export function resolveUnderworld(owner: Creature, s: Strike, targets: readonly Creature[], clear: (t:Creature)=>boolean, victims?:Set<Creature>) {
     const n = owner.name
     if (!usesAreaStrike(n)) return
     const raw = owner.attackDamage * towerCommonAbilities[n].attackDamageRatio
@@ -38,7 +38,8 @@ export function resolveUnderworld(owner: Creature, s: Strike, targets: readonly 
         type: "normal", requireCaster: true,
         accepts: t => t.active && t.health > 0 && !t.isInvulnerable && clear(t),
         roll: () => ({ value: raw, crit: false }),
-        afterHit: () => {
+        afterHit: target => {
+            victims?.add(target)
             if(n!=="wraith" || !owner.active || owner.health<=0)return
             const before=owner.health
             drainReturn(owner,raw*.35,owner,occurrenceId(s),!returned)

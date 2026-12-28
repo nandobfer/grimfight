@@ -15,6 +15,14 @@ export class DungeonAudioSources {
             if([1,-1,map.width,-map.width].some(offset=>map.channels.has(cell+offset)))
                 add({x:(cell%map.width+.5)*tile,y:(Math.floor(cell/map.width)+.5)*tile})
         }
+        if(theme==="celestial-temple" || theme==="abyssal-void") for(const cell of map.channels??[]){
+            const x=cell%map.width,y=Math.floor(cell/map.width)
+            for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+                if(!map.free(x+dx,y+dy)) continue
+                add({x:(x+dx+.5)*tile,y:(y+dy+.5)*tile})
+                break
+            }
+        }
         for(const r of map.rooms){
             const sign=((map.art^r.id)&1)?1:-1
             let x=r.x
@@ -31,6 +39,12 @@ export class DungeonAudioSources {
     }
     readonly drops:Point[]=[]
     readonly links:Point[]=[]
+    private index(p:Point){
+        const key=Math.floor(p.x/400)+Math.floor(p.y/400)*1024
+        const bucket=this.buckets.get(key)??[]
+        bucket.push(p)
+        this.buckets.set(key,bucket)
+    }
     nearest(center:Point,current:Point|undefined,sees:(p:Point)=>boolean){
         const bx=Math.floor(center.x/400),by=Math.floor(center.y/400)
         let best:Point|undefined, score=385

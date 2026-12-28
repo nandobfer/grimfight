@@ -8,6 +8,8 @@ import { sounds, type Cue } from "../../Audio/AudioCatalog"
 import { traitCue } from "../../Audio/TraitSounds"
 import { manifestations } from "../../Audio/TraitAudioMap"
 import { iceOwners, signature } from "../../Audio/IceLightningSounds"
+import { bodyAction } from "../../Audio/TempleAbyssAudio"
+import { templePack } from "../../Audio/TempleAbyssAudioCatalog"
 import { acceptsSpeciesCue, nativeSpecies, preparation14 } from "../../Audio/InfernoNecropolisAudio"
 import { underworldPack } from "../../Audio/InfernoNecropolisCatalog"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
@@ -126,10 +128,10 @@ function validEmission(value: Emission): value is NonNullable<Emission> {
     )
 }
 
-// actions-10: only the sound index crosses the wire. Changing this order requires a protocol bump.
+// actions-11: only the sound index crosses the wire. Changing this order requires a protocol bump.
 const gearCues = Object.keys(gear) as Gear[]
-const timedSkill = (event:Cue, step?:number) => isGear(event) || traitCue(event) || !!arcane(event) || !!iceOwners[event] ||
-    (event==="shatter" && step===0) || sounds[event]?.pack===forestPack || sounds[event]?.pack===underworldPack
+const timedSkill = (event:Cue, step?:number) => sounds[event]?.pack===templePack || sounds[event]?.pack===forestPack || sounds[event]?.pack===underworldPack ||
+    isGear(event) || traitCue(event) || !!arcane(event) || !!iceOwners[event] || (event==="shatter" && step===0)
 
 /** Observe sprites when added to the display list. Some ability effects (e.g.
  * Explosion) own their lifetime and are not in perRoundFx. Peers only create
@@ -279,8 +281,9 @@ export class AdventureCombatEvents {
             this.announced.add(occurrence)
         const recipients=allies?.filter(u=>u.visible && !u.master).map(u=>this.actors.indexOf(u)).filter(i=>i>=0)
         const cue = isGear(event) ? {sound:gearCues.indexOf(event)} : {event}
+        const pack = sounds[event].pack
         const packet={action:"action" as const,index,...cue,point,volley,recipients,decision,outcome,
-            ...(sounds[event].pack===underworldPack?{floor:this.game.floor}:{}),
+            ...(pack===templePack || pack===underworldPack?{floor:this.game.floor}:{}),
             sentAt: timedSkill(event,step) ? performance.now() : undefined,
             world: this.nextWorld(), summon,victimSummon,occurrence,step,victim: victim >= 0 ? victim : undefined}
         if ((event==="flaskPrime" || event==="alchemyPrime") && occurrence) {
@@ -415,6 +418,7 @@ export class AdventureCombatEvents {
                         : this.actionReady(e,actor))
                 : e.world!>this.resync &&
                     this.session.hostAge(e.sentAt,spell?"estimate":"upper") < 200 &&
+                    (sounds[e.event!].pack!==templePack || this.actionReady(e,actor)) &&
                     (!traitCue(e.event!) || (this.actors[e.index]===actor &&
                         this.actors[e.victim!]===victim && this.actionReady(e,actor)))
             : undefined
@@ -473,6 +477,9 @@ export class AdventureCombatEvents {
                 (e.index!==e.victim || e.summon!==e.victimSummon))return false
             if(cue==="clericSouls" && e.victimSummon)return false
         }
+        if(sounds[e.event!].pack===templePack && (e.floor!==this.game.floor || e.summon || e.victimSummon ||
+            !bodyAction(e.event!,actor.name,e.victim===undefined?undefined:this.actors[e.victim]?.name) ||
+            fatal(e.event!) && e.index!==e.victim)) return false
         const owner=arcane(e.event!)?.owner??iceOwners[e.event!]
         if(owner && (actor.name!==owner || e.summon)) return false
         const regional=sounds[e.event!].pack===underworldPack
@@ -506,7 +513,8 @@ export class AdventureCombatEvents {
         }
         const death=fatal(e.event!)
         if(!this.audible(actor,point) && !(death && !e.summon && actor.visible && this.game.audioDirector?.canHear(actor,point))) return false
-        if(e.victim!==undefined && (!this.actors[e.victim] || !this.audible(this.actors[e.victim],point))) return false
+        const selfDeath=death && sounds[e.event!].pack===templePack && e.victim===e.index
+        if(!selfDeath && e.victim!==undefined && (!this.actors[e.victim] || !this.audible(this.actors[e.victim],point))) return false
         // A death identifies the same summon and master on both sides. The state
         // channel may already have removed it, even before its first snapshot.
         const mark=cue==="deathMark" && !!e.summon

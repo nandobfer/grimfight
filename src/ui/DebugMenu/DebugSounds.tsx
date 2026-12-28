@@ -1,3 +1,4 @@
+import { templeExamples } from "../../game/systems/Audio/TempleAbyssAudioCatalog"
 import { fireHeroes, fireKeys, fireSounds } from "../../game/systems/Audio/FireAudioCatalog"
 import { characterDisplayName } from "../../game/creature/CharacterDisplayName"
 import { bestiary } from "../../game/systems/Audio/BestiaryAudio"
@@ -137,7 +138,7 @@ export function DebugSounds() {
                 {["Catedral","Floresta","Bestiário","Chefes"].map(label=>
                     <Button key={label} onClick={()=>set(label)}>{label}</Button>)}
             </Stack>
-            {Object.entries(examples).filter(([name,keys])=>fold(`${name} ${sounds[keys[0]].pack}`).includes(fold(query)) ||
+            {Object.entries({...examples,...templeExamples}).filter(([name,keys])=>fold(`${name} ${sounds[keys[0]].pack}`).includes(fold(query)) ||
                 keys.some(key=>matches.includes(key) || (sounds[key].pack===underworldPack?searchText.get(key):fold(sounds[key].title))?.includes(fold(query)))).map(([label,keys])=>
                 <Button key={label} disabled={!mixer} onClick={()=>void audio?.example(keys,repeat)}>Ouvir fases · {label}</Button>)}
             {!matches.length && "Nenhum som encontrado"}
