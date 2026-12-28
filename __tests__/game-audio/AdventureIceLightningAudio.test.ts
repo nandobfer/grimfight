@@ -33,6 +33,29 @@ it("aceita o salto do quadro perdido só enquanto recente, visível e posterior 
     } finally {now.mockRestore()}
 })
 
+it.each([false,true])("preserva o prazo do salto após expirar o predecessor, com limpeza: %s",cleanup=>{
+    const a=iceArena(),actors=[a.hero("statikk"),a.enemy]
+    const replica=new AdventureCombatEvents(a.scene,{host:false} as AdventureSession,actors,new Map(),vi.fn())
+    const now=vi.spyOn(performance,"now").mockReturnValue(1000)
+    try {
+        const observed=new Set(actors)
+        replica.revealAudio(41,observed)
+        now.mockReturnValue(1100)
+        replica.revealAudio(43,observed)
+        if(cleanup){
+            now.mockReturnValue(1200)
+            replica.revealAudio(45,observed)
+        }
+        const event={action:"action",event:"sparkJump",index:0,victim:1,seq:1,world:42,point:{x:50,y:20},step:1,occurrence:8}
+        now.mockReturnValue(1205)
+        replica.receive(event)
+        expect(a.play).toHaveBeenCalledOnce()
+        now.mockReturnValue(1250)
+        replica.receive({...event,seq:2,step:2})
+        expect(a.play).toHaveBeenCalledOnce()
+    } finally {now.mockRestore()}
+})
+
 it("o sucessor atrasado não renova a confirmação do quadro perdido",()=>{
     const a=iceArena(),actors=[a.hero("statikk"),a.enemy]
     const replica=new AdventureCombatEvents(a.scene,{host:false} as AdventureSession,actors,new Map(),vi.fn())

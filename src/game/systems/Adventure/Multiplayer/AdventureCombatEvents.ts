@@ -214,21 +214,25 @@ export class AdventureCombatEvents {
     /** State packets can overtake reliable combat packets between two renders. */
     noteAudioFrame(seq:number){
         const now=performance.now()
+        // Keep the last expired observation as a timing anchor for a gap.
+        let expired:number|undefined
         for(const [frame,expires] of this.recentFrames){
             if(expires>now) break
-            this.recentFrames.delete(frame)
+            if(expired!==undefined) this.recentFrames.delete(expired)
+            expired=frame
         }
         this.recentFrames.set(seq,now+200)
     }
     private recentSkillFrame(seq:number) {
-        // Infer a lost snapshot only between two still-recent observations.
-        // A delayed successor alone cannot reopen the audio window.
+        // Project both deadlines to the missing frame. The earlier projection
+        // prevents a delayed successor from extending the playback window.
         const now=performance.now()
-        let previousExpires=0
+        const interval=1000/stateFrequency
+        let fromPrevious=-Infinity
         for(const [frame,expires] of this.recentFrames){
             if(frame===seq) return now<expires
-            if(frame>seq) return now<previousExpires && now+(frame-seq)*1000/stateFrequency < expires
-            previousExpires=expires
+            if(frame>seq) return now<Math.min(fromPrevious,expires-(frame-seq)*interval)
+            fromPrevious=expires+(seq-frame)*interval
         }
         return false
     }
