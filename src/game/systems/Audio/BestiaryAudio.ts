@@ -1,3 +1,4 @@
+import { thematic, nativeStrike, speciesNames, type TempleSpecies } from "./TempleAbyssAudioCatalog"
 import { nativeSpecies } from "./InfernoNecropolisAudio"
 import { species14 } from "./InfernoNecropolisCatalog"
 import type { Cue } from "./AudioCatalog"
@@ -25,11 +26,19 @@ export const bestiary = new Map<MonsterName, Signature>([
     ["slime", { label:"Slime", step:"stepGel", death:"fallGel", attack:"gelStrike", effects:["gelHit","gelCrit","gelBloom","gelSplit"] }],
     ["demonic", { label:"Demoníaco", step:"stepAsh", death:"fallAsh", attack:"hellBolt", effects:["hellVolley","ashHit"] }],
 ])
+const themed=new Map<string,{step:Cue;attack:Cue;death:Cue;effects:Cue[]}>()
+for(const name of Object.keys(speciesNames) as TempleSpecies[]){
+    themed.set(name,{
+        step:`step-${name}`,attack:`attack-${name}`,death:`fall-${name}`,
+        effects:nativeStrike(name)?[`${name}-warning`]:[],
+    })
+}
 export function signature(name: string) {
-    return bestiary.get(name as MonsterName) ?? nativeSpecies(name)
+    return bestiary.get(name as MonsterName) ?? themed.get(name) ?? nativeSpecies(name)
 }
 
 export function reaction(name: string, crit: boolean): Cue | undefined {
+    if(thematic(name) && !crit) return `react-${name}`
     if (name === "slime") return crit ? "gelCrit" : "gelHit"
     if (name === "demonic" && !crit) return "ashHit"
     return nativeSpecies(name)?.reaction

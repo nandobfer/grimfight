@@ -182,6 +182,7 @@ export class Game extends Scene {
         this.background = this.arenaRig.apply(appearance,theme=>{
             try{bind(theme)}catch(error){bind(previous);throw error}
         })
+        if(this.appearance.theme!==appearance.theme) this.dungeonAudio?.close()
         this.arenaDebug.appearance = { ...appearance }
         if(this.preparation)this.preparation.resize()
         else this.reframe()

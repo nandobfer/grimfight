@@ -19,6 +19,7 @@ import { AdventureSpeciesAbility } from "../AdventureSpeciesAbility"
 import { StrikePreparation } from '../../MonsterAttacks/StrikePreparation'
 import type { SkeletonCryomancer } from "../../../creature/monsters/SkeletonCryomancer"
 
+import { solarStrikes, voidStrikes } from "../../MonsterAttacks/MonsterAttackPatterns"
 import { bossBalance, royalStrikes, type BindKind, type BossAttack } from "./AdventureBalance"
 import { hit, type Strike } from "./AdventureStrike"
 import { applyStrikeImpact } from "../../MonsterAttacks/StrikeResolver"
@@ -340,7 +341,8 @@ export class AdventureBoss extends AdventureCombat {
                 else if (shape==='cone'||(attack.shape==='strip'&&attack.layout)) warning.angle += Math.PI/4
             }
         } else clipIce(rotation.strike, this.walls)
-        announce(u,rotation.strike,valid,bossCatalog.some(entry=>entry.attack===attack && announcedAttack(entry.id)),true)
+        announce(u,rotation.strike,valid,royalStrikes.some(a=>a===attack)||solarStrikes.includes(attack)||voidStrikes.includes(attack)||
+            bossCatalog.some(entry=>entry.attack===attack && announcedAttack(entry.id)),true)
         if (attack.preparation) rotation.preparation = new StrikePreparation(u,rotation.strike)
         u.facing=facingFromAngle(rotation.strike.angle)
         this.animate(animation, duration)

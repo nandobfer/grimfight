@@ -1,3 +1,4 @@
+import { realm, templePack, type Realm } from "./TempleAbyssAudioCatalog"
 import type { Creature } from "../../creature/Creature"
 import type { Game } from "../../scenes/Game"
 import type { Point } from "./AudioCatalog"
@@ -15,6 +16,8 @@ export class DungeonAudio {
     private sparse=0
     private index=0
     private entered=false
+    private realm?:Realm
+    private arenaPoint?:Point
     private active=false
     private pressure=0
     private generation=0
@@ -73,6 +76,14 @@ export class DungeonAudio {
         this.floor=floor
         this.region=regionFor(theme)
         const region=this.region
+        const r=this.realm=realm(theme)
+        const tag=r??region
+        if(r && !sources){
+            this.arenaPoint??={x:center.x+(r==="temple"?145:-145),y:center.y}
+            if(fight) for(const u of game.playerTeam.getChildren())
+                this.walk(u,u.x,u.y,!u.moving || u.moveLocked)
+            else if(this.positions.size) this.resetSteps()
+        }
         const step=this.step
         this.step=undefined
         const generation=this.generation
@@ -87,13 +98,20 @@ export class DungeonAudio {
         this.next=now+100
         if(!this.entered){
             this.entered=true
-            audio.dungeonMetric(region?`${region}_entries`:"dungeon_entries")
+            audio.dungeonMetric(tag?`${tag}_entries`:"dungeon_entries")
         }
         this.pressure=Math.min(1,Math.max(0,this.pressure+(fight ? .25 : -.14)))
-        audio.layer(profile.bed,profile.bed,undefined,1-this.pressure*profile.duck,()=>{
-            if(!this.active && valid()){this.active=true;audio.dungeonMetric(region?`${region}_active`:"dungeon_active")}
+        audio.layer(profile.bed,profile.bed,undefined,1-this.pressure*profile.duck,elapsedMs=>{
+            if(!this.active && valid()){
+                this.active=true
+                audio.dungeonMetric(tag?`${tag}_active`:"dungeon_active")
+                if(r){
+                    audio.dungeonMetric(`${r}_loads`)
+                    audio.dungeonMetric(`${r}_load_ms`,Math.round(elapsedMs))
+                }
+            }
         })
-        const fire=sources?sources.nearest(center,this.fire,this.sees):region?this.arenaSource(center):undefined
+        const fire=sources?sources.nearest(center,this.fire,this.sees):r?this.arenaPoint:region?this.arenaSource(center):undefined
         const layer=this.pressure>0?profile.battle:fire || !sources?profile.source:undefined
         if(this.layer && (layer!==this.layer || (layer===profile.source && fire!==this.fire))) audio.stopPersistent(this.layer,!!region)
         this.fire=fire
@@ -106,7 +124,7 @@ export class DungeonAudio {
         if(!this.sparse) this.sparse=now+1800
         if(now<this.sparse) return
         this.sparse=now+(fight?8500:3100)+(++this.index*1879%3600)
-        if((sources || region) && this.index%3===0){
+        if((sources || region || r && fight) && this.index%3===0){
             const enemy=game.enemyTeam.getChildren(true).find(u=>u.active && u.visible && u.health>0 &&
                 Math.hypot(u.x-center.x,u.y-center.y)<230 && audio.canHear(u,u))
             if(enemy){
@@ -125,18 +143,22 @@ export class DungeonAudio {
         this.resetSteps()
         const {bed,source,battle}=this.profile
         for(const id of [bed,source,battle]) this.audio.stopPersistent(id)
-        const region=this.region
+        const region=this.region, r=this.realm
+        const tag=r??region
+        // Regional and realm packs also drop their one-shots on exit.
+        const whole=!!tag
         if(region)this.audio.endUnderworld?.()
-        let residual=0
+        if(r) this.audio.invalidateTheme()
         for(const voice of this.audio.mixer?.voices??[]){
             const def=sounds[voice.key]
-            if(def.pack!==sounds[bed].pack || voice.preview || (!region && def.channel!=="ambient")) continue
-            if(region || def.mode==="persistent") residual++
+            if(def.pack!==sounds[bed].pack || voice.preview || (!whole && def.channel!=="ambient")) continue
             voice.stop()
         }
-        this.audio.dungeonMetric(region?`${region}_exits`:"dungeon_exits")
-        if(residual) this.audio.dungeonMetric(region?`${region}_residual`:"dungeon_residual",residual)
-        this.profile=undefined
+        let residual=0
+        for(const v of this.audio.mixer?.voices??[]) if(!v.preview && sounds[v.key].pack===sounds[bed].pack && (whole || sounds[v.key].mode==="persistent")) residual++
+        this.audio.dungeonMetric(tag?`${tag}_exits`:"dungeon_exits")
+        if(residual) this.audio.dungeonMetric(tag?`${tag}_residual`:"dungeon_residual",residual)
+        this.profile=this.realm=this.arenaPoint=this.region=undefined
         this.entered=this.active=false
         this.next=this.sparse=this.pressure=0
         this.layer=this.fire=undefined

@@ -1,5 +1,7 @@
 # Audio Rig · efeitos do Grim Fight
 
+**S15 · Templo Celestial e Vazio Abissal.** Pesquise `templo-abismo-15`, uma espécie ou um golpe em **Debug → Sons**. Use A/B/C para as variantes, **Repetir** para as camadas e **Ouvir fases** para comparar os quatro arquivos de um golpe. Na partida, o relógio de combate determina o trecho de preparação e a execução confirma o impacto. [Mapa de sons, produção offline e escuta](evidence/gri-256/README.md).
+
 ## Itens, artefatos e aprimoramentos · S12
 
 `ArtifactAudioCatalog` relaciona os registros às manifestações de combate, escolhas de preparação e silêncios intencionais. A ordem de `gear` define os índices de som no protocolo de Aventura `actions-10`. Ao mudar essa ordem, atualize a compatibilidade da sala. A seleção de variante é local.

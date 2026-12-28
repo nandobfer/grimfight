@@ -1,5 +1,11 @@
 # Áudio
 
+## Templo Celestial e Vazio Abissal
+
+`TempleAbyssAudioCatalog` registra a S15 em `AudioCatalog`. `DungeonAudio` escolhe o ambiente pela arena, `BestiaryAudio` escolhe o corpo pela espécie e `BossStrikeAudio` acompanha o golpe do portador pela sequência. Na Torre o índice aponta para a rotação original e na Aventura para `plan.attacks`. A habilidade nativa tem apresentador independente. A aterrissagem depende da execução válida do salto.
+
+Na Aventura, `AdventureCombatEvents` aceita da S15 apenas ações corporais compatíveis com origem e vítima. `wireWarning` acrescenta a sequência nativa à cópia de rede do aviso. `TempleAbyssAudio` acompanha a janela local após revelação e `ExpeditionRuntime` confirma o impacto pelo evento confiável `common-impact`. A sincronização integral descarta vozes antigas e retoma apenas o trecho contínuo restante. Nenhuma chave sonora entra no save. [Evidência S15](../docs/evidence/gri-256/README.md).
+
 ## Manifestações de equipamento e aprimoramento
 
 Na ruptura com dano à vida, o contato de equipamento conserva a defesa e a assinatura da mesma ocorrência. Absorção integral toca apenas a defesa. `audio_artifact_evicted` registra vozes já iniciadas que o mixer expulsou por saturação, sem alterar o total elegível.

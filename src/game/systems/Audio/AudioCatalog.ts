@@ -1,3 +1,4 @@
+import { templeSounds } from "./TempleAbyssAudioCatalog.ts"
 import { artifactSounds } from "./ArtifactAudioCatalog.ts"
 import { underworldSounds } from "./InfernoNecropolisCatalog.ts"
 import { traitSounds } from "./TraitSounds.ts"
@@ -94,6 +95,7 @@ export const sounds = {
     ...arcaneSounds,
     ...poisonSounds,
     ...bestiarySounds,
+    ...templeSounds,
     ...underworldSounds,
 }
 export type Cue = keyof typeof sounds
