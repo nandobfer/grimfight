@@ -104,7 +104,7 @@ it("preserva o encontro e cursor nos dois quadros integrais de pausa, mas limpa 
     snapshot(2,false)
     tick(timing.confirm+2)
     await settle()
-    expect(resetAudio.mock.calls).toEqual([[1],[2]])
+    expect(resetAudio.mock.calls).toEqual([[1,false],[2,false]])
     expect(reset).not.toHaveBeenCalled()
     expect(d.sounding("flight")).toBe(true)
     expect(d.cursor("flight")).toBe(2)

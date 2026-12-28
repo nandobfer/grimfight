@@ -4,6 +4,10 @@
 
 `AdventureMusicCatalog` separa exploração por tema e chefe por espécie. Só consultar a espécie em batalha. `tracks` e `musicPaths` filtram as gravações distribuíveis para créditos e empacotamento. A fonte privada é local, temporária e validada por bloco. [Evidência S23](../docs/evidence/gri-253/README.md).
 
+`BestiaryAudio` associa as espécies originais aos sons de movimento, execução, habilidade e morte. `BestiaryMovement` mede deslocamento em `Monster.update` com o relógio de combate; reposicionamentos invalidam a referência. `CombatAudio.confirm` resolve uma resposta por contato, com defesa antes da habilidade e do material. O projétil mantém a identidade do disparo. `resumeFlight` conserva a posição salva e suprime o som da partida.
+
+`AudioDirector` acompanha vozes vinculadas ao ator e ao identificador de ocorrência. O cancelamento invalida também a decodificação pendente. A Aventura encaminha `stopCue` somente para ocorrências anunciadas, sem nova exposição de posição ou conteúdo de áudio. O convidado resolve índices após a revelação do mundo e descarta pendências na ressincronização. `BestiaryMetrics` mede inícios de voz, simultaneidade e cobertura local, consolidada no `play_summary`. [Evidência, limitações e escuta](../docs/evidence/gri-243/README.md).
+
 `NavigationAudio` é o único dono do `AudioContext` e do mixer, na navegação e na música. `AudioSession` acompanha o mixer ativo (`onMixer`) e conduz o `MusicDirector` sobre ele. Após hidratação, `Game` e `AdventureScene` vinculam o mixer ao destino do gerenciador via `AudioDirector`; a trilha de menu encerra na entrada do jogo e recomeça sobre o mixer do menu no retorno.
 
 `MainMenu` informa a intenção a `MusicDirector`. `MusicPlayer` agenda os trechos do `MusicCatalog` no relógio do contexto e `MusicLoader` não usa o cache de efeitos. A seleção e o lobby compartilham uma intenção. A prévia musical é exclusiva com a de efeitos e termina ao fechar Sons. Ver [Music Rig](../docs/music-rig.md).

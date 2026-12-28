@@ -1,5 +1,7 @@
 # Game Monsters
 
+O [bestiário sonoro](game-audio.md) acompanha o elenco original de `MonsterRegistry.normalDefinitions()` e `towerMonsters`. A ação de jogo confirma cada emissão. A divisão acontece uma vez após posicionar a metade; o ritual depende de uma invocação aceita. Drenagem acompanha o vínculo e a cura efetiva. Abóbora e Nevasca têm preparação cancelável, execução por área e contatos agrupados. Restaurar uma ocorrência só permite ouvir os acontecimentos futuros.
+
 Desde a sexta versão do catálogo, a Torre só sorteia uma espécie criada para a Aventura na arena do tema dela. Os monstros originais continuam em todas as arenas. Os parágrafos seguintes sobre versões anteriores descrevem o que cada uma acrescentou; elas ignoram o tema e só servem para reproduzir andares de saves antigos.
 
 A quinta versão do catálogo da Torre acrescenta `kobold_raider`, `drake` e `kobold_bomber` aos comuns e reserva `elder_dragon` aos andares de chefe. As versões anteriores excluem a família. `DragonStrike` fixa as posições das habilidades comuns, `UnderworldStrike` as resolve e `dragonStrikes` descreve a rotação original compartilhada. Na Aventura, a composição do andar vem de `AdventureBossPlan`.

@@ -44,6 +44,15 @@ Web Audio e rede simulados. Na réplica, `arrowHit` do inimigo 0 contra o herói
 
 GitHub Actions pendente: suíte completa, TypeScript, build, `music:check`, inventários público e dist, regressões gerais PWA e desktop. Sem push ou PR nesta etapa.
 
+## Revisão adversarial · rodada 1
+
+- **F1:** integração local da S20 e da atualização da S04 até `61bb8124`. A descrição inicial de derrota acima foi substituída: `terminal(party)` escolhe a morte recente de um integrante ou `gameOver`; restauração usa `suppressedResult("restore")`. A trilha fecha antes de `idle` e pausa. A pausa da cena preserva apenas a voz terminal; a vitória e decodificações pendentes são canceladas. O descarte encerra a trilha e cancela a progressão.
+- **F2:** no teste, o dano sombrio de Dranho usa `CreatureCombat.takeDamage` sem ataque básico nem emissão de som. O impacto do ator 0 na vítima 1 só alimenta a música após confirmação do quadro e visibilidade de ambos. Três contatos visíveis iniciaram No Way Back; contato oculto, duplicatas, pacote anterior à sincronização e índice inválido foram ignorados pela música.
+- **F3:** os dois quadros integrais de suspensão e retomada limpam eventos atrasados. A faixa continua no cursor de 2 s após 40 s de pausa, com um encontro elegível. Perder o vínculo limpa o confronto.
+- **F4:** o coletor só aceita cobertura para uma elegibilidade aceita do mesmo encontro. A identidade é local e não entra no resumo. Início offline seguido de reprodução online: zero elegíveis e zero cobertos. Início online seguido de reprodução na janela seguinte: um elegível e um coberto.
+
+Vitest individual nesta rodada: `__tests__/game-audio/AudioLifecycle.test.ts` (59), `__tests__/game-audio/AdventureProgressionAudio.test.ts` (11), `__tests__/game-audio/AdventureMusicReplication.test.ts` (3), `__tests__/game-audio/AdventureMusic.test.ts` (2), `__tests__/game-audio/AdventureMusicLifecycle.test.ts` (5), `__tests__/deployment/analytics.test.ts` (17). Total: 97. Suíte completa, TypeScript e build ficam para o GitHub Actions.
+
 ## Pendências humanas
 
 1. **A1:** o relatório V3 traz `approved: false`. Confirmar permissão e crédito de Passos antes de promover a gravação ao pacote público.

@@ -1,5 +1,5 @@
 import Phaser from "phaser"
-import { attackFrame, confirm, healing } from "../../systems/Audio/CombatAudio"
+import { attackFrame, confirm, confirmHealing } from "../../systems/Audio/CombatAudio"
 import { damageMeterType } from '../../tools/RecountLedger'
 import { DamageType, showDamageText } from "../../ui/DamageNumbers"
 import { RNG } from "../../tools/RNG"
@@ -207,7 +207,7 @@ export class CreatureCombat {
         owner.health = healedHealth(owner.health, owner.maxHealth, value)
         owner.hud?.showHealth()
         const healedValue = owner.health - beforeHealingHealth
-        if (healedValue > 0) owner.scene.audioDirector?.emit(healing(plot),owner,plot?.healer??owner,false,owner)
+        if (healedValue > 0) confirmHealing(owner, plot)
 
         if (plot) {
             this.plotHealing(plot, healedValue, "healed")
