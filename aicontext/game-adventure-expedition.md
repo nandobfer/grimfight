@@ -1,5 +1,7 @@
 # Expedições
 
+O áudio de progressão acompanha a entrada confirmada na sala e a vitória resolvida pelo grupo do chefe. A réplica consome as marcas de transição do [protocolo](../docs/adventure-multiplayer.md); retomada, voto, abertura do HUD e descida não repetem o resultado. A derrota ao vivo promove a morte recente de um humano do grupo antes da pausa, com `gameOver` na ausência de voz elegível. Ver [áudio](game-audio.md).
+
 O Covil acrescenta os IDs `dragon-bite`, `elder-breath`, `tail-sweep` e `ember-rain` exclusivamente ao seu sorteio. `bossPlan` preserva os catálogos anteriores e `floorBossPlan` recupera a composição materializada. A seed de uma expedição pode produzir um chefe diferente do Dragão Ancião.
 
 Serafim e Devorador são os originais do Templo e do Vazio. A seleção procedural preserva o conjunto anterior nos temas anteriores. O aviso serializado carrega a preparação e a fração da proteção ainda disponível; a retomada usa o escudo do ator como limite e não conjura novamente. O Salto da Fenda escolhe o primeiro ponto livre e alcançável na ordem de preferência da Torre, guarda a aterrissagem separada da faixa de dano e revalida percurso e ocupação no impacto.
