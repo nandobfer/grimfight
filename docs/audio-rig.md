@@ -22,11 +22,17 @@ pnpm audio:check
 
 `audio:generate` imprime o caminho das matrizes e dos MP3 regenerados. `audio:import` verifica o acervo antes de copiar os MP3 sem recodificação. Ambos conferem os arquivos contra os hashes individuais, as amostras contra `conferencia.json` e executam `measure.py` para canais, taxa, duração, sinal, extremos e pico interpolado. A verificação rejeita outras revisões. Preserve as matrizes, bancos, ZIPs e montagens fora do repositório.
 
+## Combate universal 01
+
+Com as mesmas variáveis e o `uv` no PATH, execute `pnpm audio:generate combate-universal-01`. Guarde a pasta impressa, com matrizes, MP3 e medições. Para publicar uma revisão local, aponte `SFX_COMBAT` para essa pasta e execute `pnpm audio:import combate-universal-01`. A importação lê novamente os pares WAV/MP3 e confere as medições, amostras e hashes antes da cópia. A geração sem argumento continua dedicada ao piloto.
+
+`CombatAudioCatalog` define os movimentos, contatos e respostas; as durações alimentam também a receita. Em **Debug → Sons**, procure a chave, o material, a arma ou o nome interno do combatente. A busca inclui famílias compatíveis. A manifestação concreta pode substituir uma família, como nos projéteis de fogo. Veja o [roteiro de escuta S02](evidence/gri-237/README.md).
+
 ## Autoria
 
 1. Crie um pacote próprio sob `assets-src/audio/packages/`. Registre autoria, revisão, licença e SHA-256 de cada fonte. Consulte o [guia V1](../assets-src/audio/packages/piloto-01/guia.txt) para as seis origens CC0. A licença das amostras não constitui licença sobre o jogo.
 2. Na receita de referência `forja.py`, `sample`, `filt`, `fade`, `speed`, `noise`, `osc` e `hall` formam as camadas. `render` inicia o gerador local por família e variante. `save` exporta o MP3 e mede o pico. Preserve a semente e a ordem das camadas ao reproduzir um pacote. Versione novos timbres em outro pacote, mantendo `sources.json` V1 intacto.
-3. Declare o efeito em `src/game/systems/Audio/AudioCatalog.ts` com arquivos, título, canal, duração, posição, marcador de impacto em segundos, ganho, prioridade, intervalo de agrupamento, limite e modo. Registre a receita do pacote em `scripts/audio-rig/rig.ts` antes de importar. O inventário e a aba usam o catálogo comum.
+3. Declare o efeito em `src/game/systems/Audio/AudioCatalog.ts` ou em um catálogo incorporado a ele, com arquivos, título, canal, duração, posição, marcador de impacto em segundos, ganho, prioridade, intervalo de agrupamento, limite e modo. Registre a receita ou a conferência do novo pacote em `scripts/audio-rig/rig.ts` antes de importar. O inventário e a aba usam o catálogo comum.
 4. Emita o acontecimento após confirmação da regra. Para combate, use `audioDirector?.emit` com posição e ator; para uma confirmação já replicada use `play`. Não use nomes de arquivos no combate. Teste silêncio, duplicatas, interrupção, visibilidade e restauração. Valide o balanço com outros sons tocando.
 
 Veja [contratos e mapa](../aicontext/game-audio.md) e [evidências e roteiro de escuta](evidence/gri-236/README.md).

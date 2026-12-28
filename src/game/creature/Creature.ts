@@ -1,4 +1,5 @@
 // src/game/creature/Creature.ts
+import { profile as audioProfile } from "../systems/Audio/CombatAudioProfiles"
 import Phaser from "phaser"
 import { Game } from "../scenes/Game"
 import { DamageType } from "../ui/DamageNumbers"
@@ -1130,7 +1131,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     die() {
-        if (this.active && this.health <= 0) this.scene.audioDirector?.emit("death",this,this)
+        if (this.active && this.health <= 0) this.scene.audioDirector?.emit(audioProfile(this).death,this,this,false,this)
         const pose = deathPose(this.facing)
         this.facing = pose.facing
         this.setRotation(pose.rotation)

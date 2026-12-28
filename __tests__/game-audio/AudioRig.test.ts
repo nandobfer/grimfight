@@ -5,7 +5,7 @@ import { it, expect, vi } from "vitest"
 import { runtimePaths } from "../../vite/pwaInventory.mjs"
 import { audioPaths, cues, sounds, Variations } from "../../src/game/systems/Audio/AudioCatalog"
 
-it.each([["piloto-01", 15], ["comercio-18", 29]] as const)("distribui %s com duração, hash e URL versionada", (pack, count) => {
+it.each([["piloto-01", 15], ["comercio-18", 29], ["combate-universal-01", 76]] as const)("distribui %s com duração, hash e URL versionada", (pack, count) => {
     const dir = `assets-src/audio/packages/${pack}/`
     const hashes = JSON.parse(readFileSync(dir + "sources.json", "utf8"))
     const refs = JSON.parse(readFileSync(dir + "conferencia.json", "utf8"))
@@ -22,6 +22,9 @@ it.each([["piloto-01", 15], ["comercio-18", 29]] as const)("distribui %s com dur
     }
     for (const key of keys) {
         const s = sounds[key]
+        const dir = `assets-src/audio/packages/${s.pack}/`
+        const hashes = JSON.parse(readFileSync(dir + "sources.json", "utf8"))
+        const refs = JSON.parse(readFileSync(dir + "conferencia.json", "utf8"))
         expect(s.files).toHaveLength(3)
         for (const file of s.files) {
             const slug = basename(file, ".mp3")
@@ -36,6 +39,11 @@ it.each([["piloto-01", 15], ["comercio-18", 29]] as const)("distribui %s com dur
     }
     expect(unique.size).toBe(count*3)
     expect([...inventory].filter((p) => p.startsWith("assets/audio/"))).toHaveLength(audioPaths.length)
+})
+
+it("não repete o mesmo arquivo entre pacotes", () => {
+    const hashes = audioPaths.map((file) => createHash("sha256").update(readFileSync("public/assets/" + file)).digest("hex"))
+    expect(new Set(hashes).size).toBe(audioPaths.length)
 })
 
 it("alterna todas as variantes por família sem consumir sorteios", () => {

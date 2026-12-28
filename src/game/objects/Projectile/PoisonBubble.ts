@@ -68,6 +68,7 @@ export class PoisonBubble extends Projectile {
         if (this.triggerOnHit && !this.owner.beginBasicHit(target)) return this.destroy(true)
         if (this.lifecycle.disposed) return
 
+        if(target.health>0 && !target.isInvulnerable) this.scene.audioDirector?.emit("cloud",target,this.owner,false,target)
         new Dot({
             damageType: "poison",
             duration: LUCIO_POISON_BUBBLE_DURATION_MS,

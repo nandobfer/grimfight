@@ -376,6 +376,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
     private pullTargetToFront(target: Creature, fx: SilviaChainsFx,state?:ReturnType<Silvia['chains']>[number]): void {
         const destination = state?.destination??getSilviaPullDestination({ x: this.x, y: this.y }, { x: target.x, y: target.y }, this.facing)
         if(this.control?.canPull?.(target,destination)===false){fx.destroy();return}
+        if(!state) this.scene.audioDirector?.emit("pull",target,this,false,target)
         let cleaned = false
         let tween: Phaser.Tweens.Tween | undefined
         const previousMoveLocked = target.moveLocked
