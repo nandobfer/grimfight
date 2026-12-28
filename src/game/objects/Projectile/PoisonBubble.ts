@@ -1,3 +1,4 @@
+import { follow, signal } from "../../systems/Audio/PoisonAbilityAudio"
 import type { Creature } from "../../creature/Creature"
 import {
     calculateLucioPoisonBubbleTickDamage,
@@ -15,6 +16,7 @@ const halfTexture = 8
 const radius = 21
 
 export class PoisonBubble extends Projectile {
+    protected override get individualShot(){return false}
     override speed = 150
     override destroyOnWallHit = true
     protected override readonly lightUpdateEvent = "postupdate"
@@ -30,13 +32,14 @@ export class PoisonBubble extends Projectile {
         y: number,
         owner: Creature,
         abilityName: string,
-        options: { multiplier?: number; triggerOnHit?: boolean } = {},
+        options: { multiplier?: number; triggerOnHit?: boolean; nova?:object } = {},
     ) {
         PoisonBubble.ensureTexture(scene)
         super(scene, x, y, owner, poisonBubbleTextureKey, "poison", { flipX: false })
         this.abilityName = abilityName
         this.multiplier = options.multiplier ?? 1
         this.triggerOnHit = options.triggerOnHit ?? false
+        this.audioOccurrence=options.nova??{}
         this.setAlpha(0)
         this.setScale(1)
         this.setCircle(radius)
@@ -59,6 +62,8 @@ export class PoisonBubble extends Projectile {
         // Before Arcade's first step, body.center still reflects the construction position.
         this.flight?.destroy()
         this.flight = new PoisonBubbleFx(this, angle, radius - halfTexture)
+        if(!this.triggerOnHit) this.lifecycle.track(follow(this.owner,"novaFlow",this.audioOccurrence!,this.body.center,this.flight.film))
+        else if(!this.restoringFlight) signal(this.owner,"bubbleShot",this,this.owner.target??undefined,this.audioOccurrence,()=>!this.lifecycle.disposed)
         return this
     }
 
@@ -68,7 +73,7 @@ export class PoisonBubble extends Projectile {
         if (this.triggerOnHit && !this.owner.beginBasicHit(target)) return this.destroy(true)
         if (this.lifecycle.disposed) return
 
-        if(target.health>0 && !target.isInvulnerable) this.scene.audioDirector?.emit("cloud",target,this.owner,false,target)
+        if(target.health>0 && !target.isInvulnerable) signal(this.owner,"bubblePop",this.body.center,target,this.audioOccurrence)
         new Dot({
             damageType: "poison",
             duration: LUCIO_POISON_BUBBLE_DURATION_MS,
@@ -91,6 +96,7 @@ export class PoisonBubble extends Projectile {
 
     override onHitWall(): void {
         if (!this.splash()) return
+        signal(this.owner,"bubblePop",this.body.center,undefined,this.audioOccurrence)
         this.setVelocity(0)
         this.destroy(true)
     }

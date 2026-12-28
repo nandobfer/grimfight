@@ -1,0 +1,9 @@
+GRI-246 · S07 · Astra — Veneno, alquimia e criaturas
+Composição e síntese originais. Receita e saídas sob a licença do projeto.
+Variações A/B/C: sementes por nome, mudanças de entonação, densidade, ataques e sala.
+Os créditos e hashes individuais estão em conferencia.json.
+Gravações sob CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Kenney · RPG Sounds https://opengameart.org/content/50-rpg-sound-effects
+Till Behrend · Glass Break https://opengameart.org/content/glass-break
+Versilian Studios · VSCO 2 CE https://github.com/sgossner/VSCO-2-CE
+Produção offline e escuta: docs/audio-rig.md e docs/evidence/gri-246/README.md.
