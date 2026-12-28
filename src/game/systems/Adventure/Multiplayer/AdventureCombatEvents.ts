@@ -62,6 +62,7 @@ type CombatEvent = {
     occurrence?:number
     step?:number
     world?: number
+    sentAt?: number
     route?: (Point & { actor: number })[]
     outcome?: Outcome
     frame?: string
@@ -102,7 +103,7 @@ function validEmission(value: Emission): value is NonNullable<Emission> {
     )
 }
 
-export const stateFrequency = 20
+const timedSkill = (event:Cue, step?:number) => !!iceOwners[event] || (event==="shatter" && step===0)
 
 /** Observe sprites when added to the display list. Some ability effects (e.g.
  * Explosion) own their lifetime and are not in perRoundFx. Peers only create
@@ -203,6 +204,7 @@ export class AdventureCombatEvents {
         const victim = target?.visible ? this.actors.indexOf(victimSummon?target.master!:target) : -1
         if(target && victim<0) return
         if (index>=0 && actor.visible) this.send({action:"action",index,event,point,volley,
+            sentAt: timedSkill(event,step) ? performance.now() : undefined,
             world: this.nextWorld(), summon,victimSummon,occurrence,step,victim: victim >= 0 ? victim : undefined})
     }
     resetAudio(seq = this.world) {
@@ -214,27 +216,11 @@ export class AdventureCombatEvents {
     /** State packets can overtake reliable combat packets between two renders. */
     noteAudioFrame(seq:number){
         const now=performance.now()
-        // Keep the last expired observation as a timing anchor for a gap.
-        let expired:number|undefined
         for(const [frame,expires] of this.recentFrames){
             if(expires>now) break
-            if(expired!==undefined) this.recentFrames.delete(expired)
-            expired=frame
+            this.recentFrames.delete(frame)
         }
         this.recentFrames.set(seq,now+200)
-    }
-    private recentSkillFrame(seq:number) {
-        // Project both deadlines to the missing frame. The earlier projection
-        // prevents a delayed successor from extending the playback window.
-        const now=performance.now()
-        const interval=1000/stateFrequency
-        let fromPrevious=-Infinity
-        for(const [frame,expires] of this.recentFrames){
-            if(frame===seq) return now<expires
-            if(frame>seq) return now<Math.min(fromPrevious,expires-(frame-seq)*interval)
-            fromPrevious=expires+(seq-frame)*interval
-        }
-        return false
     }
     /** Called after reveal(), when both the world snapshot and local sight agree. */
     revealAudio(seq: number, observed: ReadonlySet<Creature>) {
@@ -255,7 +241,11 @@ export class AdventureCombatEvents {
     }
     private playAction(e: CombatEvent, actor: Creature) {
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
-        this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {victim,occurrence:e.occurrence,step:e.step})
+        // Private snapshots also advance world. Check the host clock after
+        // visibility resolves and again when the decoded voice can start.
+        const valid = timedSkill(e.event!,e.step) ? () => this.session.hostAge(e.sentAt)<200 : undefined
+        if(valid && !valid()) return
+        this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {victim,occurrence:e.occurrence,step:e.step,valid})
     }
     private actionReady(e:CombatEvent, actor:Creature){
         const owner=iceOwners[e.event!]
@@ -298,8 +288,7 @@ export class AdventureCombatEvents {
                 (e.victimSummon && e.victim===undefined)) return
             if(sounds[event].mode==="persistent" || (iceOwners[event] && u && u.name!==iceOwners[event]) ||
                 (signature.has(event) && !e.occurrence) ||
-                ((iceOwners[event] || (event==="shatter" && e.step===0)) && e.world!<=this.world &&
-                    !this.recentSkillFrame(e.world!)) ||
+                (timedSkill(event,e.step) && (!Number.isFinite(e.sentAt) || e.sentAt!<0)) ||
                 (e.step!==undefined && !["lightning","sparkJump","icePillar","frostCut","frostWide","shatter"].includes(event)) ||
                 (e.step!==undefined && (!Number.isSafeInteger(e.step)||e.step<0)) ||
                 (["lightning","sparkJump"].includes(event) && (!e.occurrence || e.step===undefined ||

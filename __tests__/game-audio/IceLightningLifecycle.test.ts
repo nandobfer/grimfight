@@ -108,10 +108,10 @@ it("a réplica destaca uma única vez o escudo do convidado ao lado do companhei
     Object.defineProperty(a.scene,"isAdventureReplica",{value:true})
     const {start,mixer}=listen(a,local)
     const actors=[host,other,local]
-    const replica=new AdventureCombatEvents(a.scene,{host:false} as AdventureSession,actors,new Map(),vi.fn())
+    const replica=new AdventureCombatEvents(a.scene,{host:false,hostAge:()=>0} as AdventureSession,actors,new Map(),vi.fn())
     replica.revealAudio(42,new Set(actors))
     const shield=(victim:number)=>({
-        action:"action",event:"frostShield",index:0,world:42,seq:victim,victim,
+        action:"action",event:"frostShield",sentAt:performance.now(),index:0,world:42,seq:victim,victim,
         point:{x:actors[victim].x,y:actors[victim].y},
     })
     replica.receive(shield(1))
