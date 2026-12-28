@@ -1,5 +1,9 @@
 # Áudio
 
+`AdventureScene` cria `AdventureMusic` por tentativa e andar. Após a revelação, combina o último contato novo da autoridade com as ações validadas por `AudioDirector` e `AdventureCombatEvents`. O relógio de combate alimenta `AdventureMusicState`; o contexto compartilhado agenda os blocos e modula um ganho por player. Sincronização integral e desconexão invalidam transientes, pausa guarda o cursor e a saída descarta o controlador. A vitória depende de uma mudança de fase com avanço de revisão. A derrota preserva `AudioDirector.result`.
+
+`AdventureMusicCatalog` separa exploração por tema e chefe por espécie. Só consultar a espécie em batalha. `tracks` e `musicPaths` filtram as gravações distribuíveis para créditos e empacotamento. A fonte privada é local, temporária e validada por bloco. [Evidência S23](../docs/evidence/gri-253/README.md).
+
 `HeroAbilityAudioCatalog` descreve a S09. `signature` delimita a execução para telemetria; os outros sons são fases, efeitos passivos ou contatos. `HeroAbilityAudio.healingPlot` identifica a cura exata por objeto e `confirmHealing` a confirma após ganho real de vida. `collective` escolhe um beneficiário audível por execução e comunica o grupo para que cada convidado priorize seu próprio herói. Os pulsos de `Hot` usam a fonte registrada pelo efeito. `during` especializa o contato sem suprimir a resposta de defesa universal.
 
 `AudioDirector` usa o ciclo da zona de Edno para manter a camada da barreira, independentemente da vida do dono e do escudo pessoal. Correntes, deslocamento de Dracula e anúncios de aura usam cancelamento por ocorrência. Os quadros integrais da Aventura transportam apenas as barreiras vigentes para retomada após revelação. Nenhum estado sonoro entra no save. [Cobertura e aceite S09](../docs/evidence/gri-248/README.md).

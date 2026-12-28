@@ -6,11 +6,12 @@ import { MusicLoader } from "./MusicLoader"
 export type MusicMetric = "attempt" | "start" | "interrupt" | "cache" | "decode" | "load" | "bytes"
 type Intent = {
     position:number
-    started:(position:number,ms:number)=>void
+    started?:(position:number,ms:number)=>void
     interrupted?:(position:number)=>void
     overlap?:()=>void
     ended?:()=>void
     short?:boolean
+    failed?:()=>void
 }
 interface MusicOwner {
     close():void
@@ -39,10 +40,17 @@ export class MusicDirector {
         if (this.enabled) for (const key of ["ascent","breath"] as const) this.loader.prepare(music[key].chunks[0])
     }
     ready(key:Track) { return this.enabled && !!this.loader.ready(music[key].chunks[0]) }
-    preload(key:Track,position:number) {
-        const track=music[key]
-        const block=track.chunks.find(b=>(b.start+b.frames)/track.rate>position)
+    preload(key?:Track,position=0) {
+        const block=key && music[key].chunks.find(b=>(b.start+b.frames)/music[key].rate>position)
         if (block && this.enabled) this.loader.anticipate(block)
+        else this.loader.clear()
+    }
+    private level = 1
+    sounding(key:Track) { return this.enabled && this.current?.key===key && this.current.playing }
+    intensity(value:number) {
+        this.level=value
+        this.pending?.intensity(value)
+        if(this.current?.key===this.target) this.current?.intensity(value)
     }
     cursor(key:Track) {
         if (this.current?.key===key) return this.current.position()
@@ -108,7 +116,7 @@ export class MusicDirector {
         if (this.outgoing?.key===key) this.clearOutgoing()
         if (this.current?.key === key) {
             this.current.repeat = this.loop
-            this.intent?.started(this.current.position(),0)
+            this.intent?.started?.(this.current.position(),0)
             return
         }
         const since = performance.now()
@@ -121,8 +129,8 @@ export class MusicDirector {
             this.pending = undefined
             const elapsed = Math.round(performance.now() - since)
             this.notify("start", elapsed)
-            intent?.started(scheduled,elapsed)
-            if (this.anticipate && !intent) this.loader.anticipate(music[key === "grimfight" ? "gathering" : "grimfight"].chunks[0])
+            intent?.started?.(scheduled,elapsed)
+            if (this.anticipate && !intent && (key==="grimfight" || key==="gathering")) this.loader.anticipate(music[key === "grimfight" ? "gathering" : "grimfight"].chunks[0])
         }, error => {
             if (this.current === player && this.target === key) {
                 this.saved = player.position()
@@ -136,6 +144,10 @@ export class MusicDirector {
             if (intent?.ended) {
                 this.stop()
                 intent.ended()
+            } else if (intent?.failed) {
+                // The owner reports the failure; recovery waits for an explicit or online retry.
+                this.retire(.45)
+                intent.failed()
             } else if (intent && this.intent===intent) {
                 this.retire(.25)
                 this.recovery=setTimeout(()=>{
@@ -154,7 +166,11 @@ export class MusicDirector {
                 this.intent=undefined
             } else this.stop()
             intent?.ended?.()
-        }, this.loop, () => this.notify("interrupt"), this.loader,intent?.short,intent?.overlap)
+        }, this.loop, () => {
+            this.notify("interrupt")
+            if (this.current===player && this.target===key) intent?.failed?.()
+        }, this.loader,intent?.short,intent?.overlap)
+        player.intensity(this.level)
         this.pending = player
         player.start(this.saved)
     }
@@ -191,15 +207,16 @@ export class MusicDirector {
         this.current?.dispose()
         this.current = this.pending = undefined
     }
-    stop(fade = false) {
+    stop(fade = false, seconds=.45) {
         clearTimeout(this.recovery)
         this.intent=undefined
+        this.level=1
         this.loader.clear()
         if (fade) this.anticipate = false
         this.target = undefined
         this.paused = this.error = false
         this.saved = 0
-        if (fade) this.retire(.45)
+        if (fade) this.retire(seconds)
         else this.release()
         this.pending?.dispose()
         this.pending = undefined

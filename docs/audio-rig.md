@@ -19,6 +19,8 @@ SFX_PHYSICAL="$diretorio_gerado" pnpm audio:import tecnicas-fisicas-08
 
 `scripts/audio-rig/rig.ts` fixa as versões e executa a receita com `uv run --offline --no-project`. A medição confere a procedência CC0, as matrizes, o pico interpolado, a duração e as emendas dos MP3 decodificados. A importação copia os arquivos finais e os dois manifestos. Guarde os WAV e bancos fora do repositório.
 
+Na Aventura, `AudioDirector` entrega ataques e contatos visíveis com vítima ao [Music Rig](music-rig.md) antes do filtro do canal Combate. A música respeita a atenuação do mixer para os avisos do chefe. Em derrota a última morte continua sendo a única voz de resultado.
+
 **S09 · Proteção, cura e necromancia.** Em Debug → Sons, escolha **Heróis S09** ou pesquise `herois-09`. Os filtros **Curas**, **Proteções**, **Formas**, **Correntes**, **Caçada e drenagem** e **Invocações** isolam as comparações. [Receita, medições, telemetria e roteiro de escuta](evidence/gri-248/README.md).
 
 ## Audição do piloto

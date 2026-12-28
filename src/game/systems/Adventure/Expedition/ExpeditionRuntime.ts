@@ -147,6 +147,9 @@ export class ExpeditionRuntime {
     }
     get ruler(){return this.king}
     get phase(){return this.flow.phase}
+    get musicRevision(){return this.flow.revision}
+    get furious(){return this.economy.authority ? this.boss.enraged : !!this.view?.rage}
+    get gateBounds(){return this.gate.bounds}
     snapshot(){
         const now=this.game.combatClock.nowMs,vote=this.flow.vote
         return {phase:this.flow.phase,revision:this.flow.revision,boss:this.boss.snapshot(),group:this.group.snapshot() as BossGroupState|undefined,
@@ -766,6 +769,7 @@ export class ExpeditionRuntime {
             this.replicaDue=clock.nowMs+v.strike.remaining-this.session.hostAge(v.sentAt)*clock.speed
         }
         if(v.full){
+            this.game.audioDirector?.adventureMusic?.reset()
             this.sound.restore()
             this.restored=sequence
             this.heardRage=v.rage

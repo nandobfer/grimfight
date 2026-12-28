@@ -16,6 +16,18 @@ import { AdventureCombatState } from "../../src/game/systems/Adventure/Adventure
 import { Lifetime } from "../../src/game/tools/Lifetime"
 import type { Game } from "../../src/game/scenes/Game"
 import type { Creature } from "../../src/game/creature/Creature"
+import { AdventureMusic } from "../../src/game/systems/Audio/AdventureMusic"
+
+it("entrega a vítima à música antes do filtro de efeitos silenciados",()=>{
+    const {director,actor}=fixture()
+    const enemy={team:{}} as Creature
+    const score=director.adventureMusic=new AdventureMusic("necropolis",actor,vi.fn())
+    const action=vi.spyOn(score,"action")
+    audioSettings.update({combat:0},false)
+    director.play("arrowHit",actor,enemy,false,{victim:actor,occurrence:8})
+    expect(action).toHaveBeenCalledWith(expect.any(Number),"arrowHit",enemy,actor,8)
+})
+
 it("S09: contato no herói local sobrevive a uma voz comum com orçamento ocupado",async()=>{
     const {director,actor}=fixture()
     const enemy=Object.assign(new EventEmitter(),{active:true,x:15,y:0}) as unknown as Creature

@@ -8,6 +8,7 @@ import { signature, scopedCues } from "./BestiaryAudio"
 import { bestiaryPack } from "./BestiaryAudioCatalog"
 import { BestiaryMetrics, type BestMetric } from "./BestiaryMetrics"
 import type { Game } from "../../scenes/Game"
+import type { AdventureMusic } from "./AdventureMusic"
 import type { Creature } from "../../creature/Creature"
 import { Lifetime } from "../../tools/Lifetime"
 import { sounds, progressionSounds, Variations, type Cue, type Point } from "./AudioCatalog"
@@ -32,6 +33,7 @@ import { isPoison, poisonSounds, type PoisonCue } from "./PoisonAudioCatalog"
 
 type Listener = { focus: () => Point; sees: (p: Point, surface?:boolean) => boolean; hero: Creature; isPartyHero?:(actor:Creature)=>boolean; group?:(actor?:Creature,victim?:Creature,step?:boolean)=>object|undefined }
 type Playback = {
+    stale?:boolean
     unavailable?:()=>void
     resumed?: boolean
     layer?: Voice["layer"]
@@ -68,6 +70,7 @@ export function preparation(remainingMs: number, speed: number) {
     return { duration, offset: sounds.explosion.impact - duration }
 }
 export class AudioDirector {
+    adventureMusic?:AdventureMusic
     tower?:TowerMusic
     readonly ice: IceLightningAudio
     private seenSkills = new Set<string>()
@@ -236,6 +239,8 @@ export class AudioDirector {
         })
         life.on(scene.events,"update",this.moveBarriers)
         life.add(() => {
+            this.adventureMusic?.close()
+            this.adventureMusic=undefined
             this.stopPrime()
             this.poison.clear()
             this.forgetBarriers()
@@ -280,6 +285,7 @@ export class AudioDirector {
         for (const events of [scene.events, scene.game.events]) {
             life.on(events, "pause", () => {
                 suspended.add(events)
+                this.adventureMusic?.pause()
                 this.paused = true
                 if (!this.debug && AudioDirector.current===this) audioSession.music?.gamePause(true)
                 this.clear(events === scene.events && !!this.terminalVoice && this.resultVoice === this.terminalVoice, true)
@@ -401,6 +407,7 @@ export class AudioDirector {
     }
     setAudition(active: boolean) {
         if (AudioDirector.current!==this || this.life.disposed) return
+        this.adventureMusic?.audition(active)
         if (active) this.tower?.audition(true)
         this.debug = active
         audioSession.music?.gamePause(!active && this.paused)
@@ -665,6 +672,8 @@ export class AudioDirector {
         }
         if (def.mode === "persistent" && loop === undefined) return
         if (this.life.disposed || this.debug || this.paused) return options.trade?.("dropped", key)
+        if(actor && victim && this.adventureMusic && !options.stale && !options.resumed)
+            this.adventureMusic.action(combatNow(this.scene),key,actor,victim,options.occurrence)
         if (this.silent() || !audioSettings.read()[def.channel]) return options.trade?.("muted", key)
         if (point && !this.sees(point,key)) return options.trade?.("dropped", key)
         this.metric("requests")

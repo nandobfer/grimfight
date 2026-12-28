@@ -1,4 +1,13 @@
 import { expect, it, vi, afterEach } from "vitest"
+import { runtimePaths } from "../../vite/pwaInventory.mjs"
+import { music } from "../../src/game/systems/Audio/MusicCatalog"
+
+it("inclui somente blocos S23 autorizados",()=>{
+    const paths=runtimePaths("s23")
+    for(const key of ["king","flight","steps"] as const)
+        for(const block of music[key].chunks)
+            expect(paths.has(`assets/${block.file}?v=s23`)).toBe(key!=="steps")
+})
 import { readPwa, startPwa, musicPackage, observeMusicPackage } from "../../src/pwa/PwaRegistration"
 
 afterEach(()=>{vi.unstubAllEnvs();vi.unstubAllGlobals()})
