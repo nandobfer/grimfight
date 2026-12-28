@@ -1,5 +1,6 @@
 // src/objects/Arrow.ts
 import { during } from "../../systems/Audio/CombatAudio"
+import { arcaneFlights, windup } from "../../systems/Audio/ArcaneAudio"
 import { signature } from "../../systems/Audio/BestiaryAudio"
 import type { Cue } from "../../systems/Audio/AudioCatalog"
 import { profile } from "../../systems/Audio/CombatAudioProfiles"
@@ -51,6 +52,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     alreadyOverlaped = new Set<Creature>()
     protected readonly lifecycle: ProjectileLifecycle
     private readonly onGameState = () => this.destroy()
+    private stopFlightSound?:()=>void
     protected lightTween?: Phaser.Tweens.Tween
     protected readonly lightUpdateEvent: "update" | "postupdate" = "update"
     private lightUpdateHandler?: () => void
@@ -211,7 +213,11 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
             const cue=this.heroShot?.launch ?? this.specialLaunch ?? (this.contactCue==="orbHit"?"orbLaunch":undefined)
                 ?? this.launchSound() ?? (this.launchCue && signature(this.owner.name)?.attack)
                 ?? (this.launchCue==="fireball"?"fireball":release(weapon))
-            this.scene.audioDirector?.emit(cue,this,this.owner,false,victim??this.owner.target)
+            const contactVictim=victim??this.owner.target
+            if(arcaneFlights.has(cue)){
+                this.stopFlightSound?.()
+                this.stopFlightSound=windup(this.owner,cue,contactVictim,this)
+            } else this.scene.audioDirector?.emit(cue,this,this.owner,false,contactVictim)
         }
 
         return this
@@ -236,6 +242,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
     onHitWall(wall?: WallContact) {
         if (!this.lifecycle.claimWallHit()) return
+        this.stopFlightSound?.()
+        this.stopFlightSound=undefined
 
         if (this.owner.control) {
             const pose = flightPosition(this, this.body.prevFrame, wall?.position ?? this.body.position)
@@ -346,6 +354,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         if (this.lifecycle.disposed) return
 
         this.lifecycle.dispose()
+        this.stopFlightSound?.()
+        this.stopFlightSound=undefined
         super.destroy(fromScene)
     }
 }

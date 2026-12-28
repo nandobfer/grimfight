@@ -1,14 +1,17 @@
 import { versionRuntimeAsset } from "../../creature/visual/runtimeAssetUrl"
 import { sounds, type Channel, type Cue, type Point } from "./AudioCatalog"
 import type { Settings } from "./AudioSettings"
+import { dungeonPack } from "./DungeonAudioCatalog"
 import { isPoison } from "./PoisonAudioCatalog"
 import { navigationSounds } from "./NavigationSounds"
+import { arcane } from "./ArcaneAudioCatalog"
+import type { Resolution } from "./ArcaneAudio"
 
 export const budget = { total: 16, combat: 12, interface: 4, ambient: 3, music: 2, bytes: 24 * 1024 * 1024, late: 100, merchantLate: 200, radius: 96 }
 export type DungeonMetric = `dungeon_${"entries"|"active"|"announced"|"timely"|"exits"|"residual"}`
 export type Metric = DungeonMetric | "attempt" | "activated" | "played" | "volume" | "load" | "decode" | "requests" | "dropped" | "impact_played" | "impact_grouped" | "impact_dropped"
     | "result_confirmed" | "result_duplicate" | "result_conflict" | "result_played" | "result_dropped" | "level_grouped"
-    | "result_restored" | "result_repeat_suppressed"
+    | "result_restored" | "result_repeat_suppressed" | "skill_early"
     | `poison_${"eligible"|"played"|"grouped"|"dropped"}`
 export class BufferCache {
     /** One observer per physical load, including warm-ups, never cache hits or waiters. */
@@ -33,12 +36,15 @@ export class BufferCache {
     status(file: string) {
         return this.failures.get(file) ?? (this.pending.has(file) ? "carregando" : this.buffers.has(file) ? "pronto" : "sob demanda")
     }
+    available(file:string) {
+        return (this.retryAt.get(file)??0)<=performance.now()
+    }
     get(file: string, retry = false) {
         const hit = this.ready(file)
         if (hit) return Promise.resolve(hit)
         const job = this.pending.get(file)
         if (job) return job
-        if (!retry && (this.retryAt.get(file) ?? 0) > performance.now()) return Promise.resolve(undefined)
+        if (!retry && !this.available(file)) return Promise.resolve(undefined)
         this.failures.delete(file)
         const next = this.load(file).finally(() => this.pending.delete(file))
         this.pending.set(file, next)
@@ -82,6 +88,8 @@ export class BufferCache {
 }
 
 export interface Voice {
+    occurrence?:number
+    resolution?:Resolution
     loopId?: string
     position?: {pan:number;volume:number}
     layer?: {point?:Point;level:number}
@@ -197,7 +205,7 @@ export class AudioMixer {
             source.loopEnd=sounds[voice.key].duration-margin
         }
         panner.pan.value = pan
-        const fadeIn=margin && (voice.channel==="ambient" || voice.key==="aegisHum" || isPoison(voice.key))
+        const fadeIn=margin && (voice.channel==="ambient" || voice.key==="aegisHum" || isPoison(voice.key) || sounds[voice.key].pack===dungeonPack || !!arcane(voice.key))
         gain.gain.value = fadeIn?0:volume
         voice.move=(position,level)=>{
             panner.pan.setTargetAtTime(position,this.ctx.currentTime,.045)
@@ -237,14 +245,21 @@ export class AudioMixer {
         this.balance()
         try {
             source.start(0, offset, duration)
-            return true
         } catch {
             release()
             return false
         }
+        // Audit actual starts independently of the director's admission check.
+        if(!voice.preview && arcane(voice.key)?.role==="result"){
+            const result=voice.resolution
+            if(!result || !voice.occurrence || result.key!==voice.key || result.occurrence!==voice.occurrence ||
+                !Number.isFinite(result.at) || result.at>performance.now()) this.metric("skill_early")
+        }
+        return true
     }
-    stop(preview?: boolean, preserve?: Voice, keepNavigation = false) {
+    stop(preview?: boolean, preserve?: Voice, keepNavigation = false, tails?:ReadonlyMap<Voice,number>) {
         for (const v of this.voices) {
+            if(tails?.has(v)) continue
             if (keepNavigation && !v.preview && v.key in navigationSounds) continue
             if (v !== preserve && (preview === undefined || preview === v.preview)) v.stop()
         }

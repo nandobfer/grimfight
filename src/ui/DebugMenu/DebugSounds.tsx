@@ -6,7 +6,8 @@ import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
 import { examples as iceExamples } from "../../game/systems/Audio/IceLightningExamples"
 import { phases14, species14, underworldNames, underworldStrikeIds, infernal } from "../../game/systems/Audio/InfernoNecropolisCatalog"
-import { sounds, cues } from "../../game/systems/Audio/AudioCatalog"
+import { arcaneExamples } from "../../game/systems/Audio/ArcaneAudio"
+import { sounds, cues, type Cue } from "../../game/systems/Audio/AudioCatalog"
 import { DebugMusicPlayer } from "./DebugMusicPlayer"
 import { audioSession } from "../../game/systems/Audio/AudioSession"
 import { profiles } from "../../game/systems/Audio/CombatAudioProfiles"
@@ -16,7 +17,7 @@ import { surfaces, weapons, type Surface } from "../../game/systems/Audio/Combat
 
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack,sounds[k].channel,sounds[k].mode,...sounds[k].files].join(" "))]))
-const examples:typeof iceExamples={...iceExamples}
+const examples:Record<string,readonly Cue[]>={...iceExamples,...arcaneExamples}
 for(const id of underworldStrikeIds){
     examples[underworldNames[id]]=phases14.map(phase=>`${id}-${phase}` as const)
     for(const key of examples[underworldNames[id]])searchText.set(key,`${searchText.get(key)} ${infernal.has(id)?"archdemon":"lich"}`)
@@ -103,7 +104,7 @@ export function DebugSounds() {
                 />
                 <Button onClick={() => audio?.stopPreview()}>Parar</Button>
             </Stack>
-            {Object.entries(examples).filter(([name,keys])=>fold(name).includes(fold(query)) ||
+            {Object.entries(examples).filter(([name,keys])=>fold(`${name} ${sounds[keys[0]].pack}`).includes(fold(query)) ||
                 keys.some(key=>searchText.get(key)?.includes(fold(query)))).map(([label,keys])=>
                 <Button key={label} disabled={!mixer} onClick={()=>void audio?.example(keys,repeat)}>Ouvir fases · {label}</Button>)}
             {!matches.length && "Nenhum som encontrado"}

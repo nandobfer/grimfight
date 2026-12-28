@@ -9,7 +9,7 @@ import { contact, release, impact } from "./CombatAudioResolver"
 import type { Weapon } from "./CombatAudioCatalog"
 import { hit, type Strike } from "../MonsterAttacks/StrikeGeometry"
 
-type Manifestation={weapon?:Weapon; specific?:Cue; victim?:Creature; silent?:boolean; consumed?:boolean; occurrence?:object; point?:{x:number;y:number}}
+type Manifestation={weapon?:Weapon; specific?:Cue; victim?:Creature; silent?:boolean; defensesOnly?:boolean; consumed?:boolean; occurrence?:object; point?:{x:number;y:number}}
 const occurrences=new WeakMap<object,number>()
 let serial=0
 export function occurrenceId(event:object){
@@ -35,6 +35,7 @@ export function pulse<T extends object>(plot:T):T{
 }
 export function confirmHealing(unit: Creature, plot?:{source:string;healer:Creature}){
     if(heroHeal(unit,plot))return
+    if(plot && plot.healer?.name==="rokmora" && periodicHealing.has(plot)) return
     if(plot && periodicHealing.has(plot) && plot.healer.name==="helyna"){
         const key=plot.source==="Rejuvenation"?"sprout":plot.source==="Regeneração Frenética"?"bearPulse":undefined
         if(key)return unit.scene.audioDirector?.emit(key,unit,plot.healer,false,unit)
@@ -103,6 +104,7 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     if(direct && ctx.silent) return
     if(actor.name==="megumin" && source===actor.abilityName) return
     const defense=r.type==="block" || r.absorbed>0
+    if(direct && ctx.defensesOnly && !defense) return
     if(!basic && !defense && !direct && hitFxType!=="fire") return
     if(direct && ctx.victim) ctx.consumed=true
     const w=(direct && ctx.weapon) || profile(actor).weapon || "spirit"

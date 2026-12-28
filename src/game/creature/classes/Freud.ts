@@ -53,7 +53,9 @@ Passiva - [primary.main:Mente Afiada]: acertos críticos causam [info.main:${Mat
                 const additionalDamage = this.calculateDamage(this.abilityPower * 0.5, true)
                 const damageDealt = target.takeDamage(additionalDamage.value, this, "dark", true, true, "Mente Afiada")
                 if (damageDealt > 0) {
+                    const before=this.shield
                     this.gainShield(damageDealt, { healer: this, source: "Mente Afiada" })
+                    if(this.shield>before) this.scene.audioDirector?.emit("psiShield",this,this,false,target)
                 }
             }
 

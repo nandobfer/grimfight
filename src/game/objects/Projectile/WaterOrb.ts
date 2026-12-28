@@ -16,6 +16,8 @@ export interface WaterOrbConfig {
 }
 
 export class WaterOrb extends Projectile {
+    protected override launchSound() { return this.config.damage===undefined ? "fateOrb" as const : "fateWater" as const }
+    protected override contactSound() { return this.config.damage===undefined ? "fateDrop" as const : "fateSplash" as const }
     override speed = 420
     protected override readonly lightUpdateEvent = "postupdate"
     override destroyOnWallHit = true
