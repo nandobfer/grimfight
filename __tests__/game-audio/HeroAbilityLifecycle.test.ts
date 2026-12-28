@@ -2,8 +2,37 @@ import { it,expect,vi,afterEach } from "vitest"
 import { EventEmitter } from "node:events"
 import { fixture,settle } from "../support/audioFixture"
 import { AudioDirector } from "../../src/game/systems/Audio/AudioDirector"
+import { sounds } from "../../src/game/systems/Audio/AudioCatalog"
 vi.mock("../../src/game/tools/EventBus",()=>({EventBus:new EventEmitter()}))
 afterEach(()=>{AudioDirector.current?.dispose();vi.unstubAllGlobals();vi.restoreAllMocks()})
+it.each([true,false])("três zonas mantêm as vozes em curso até abrir vaga (cache pronto: %s)",async(warm)=>{
+    const {director,actor,events,sources}=fixture()
+    const mixer=director.mixer!
+    const clock=vi.spyOn(performance,"now").mockReturnValue(0)
+    if(warm)await Promise.all(sounds.aegisHum.files.map(file=>mixer.cache.get(file)))
+    const start=vi.spyOn(mixer,"start")
+    const limit=sounds.aegisHum.limit
+    for(let id=1;id<=limit+1;id++)director.emit("aegisHum",{x:id,y:0},actor,false,undefined,id)
+    await settle()
+    const initial=[...mixer.voices]
+    expect(initial).toHaveLength(limit)
+    for(let time=600;time<=3000;time+=600){
+        clock.mockReturnValue(time)
+        events.emit("update")
+        await settle()
+        for(const voice of initial)expect(mixer.voices.has(voice)).toBe(true)
+    }
+    expect(sources).toHaveLength(limit)
+    expect(start).toHaveBeenCalledTimes(limit)
+    director.cancelCue(1)
+    clock.mockReturnValue(3600)
+    events.emit("update")
+    await settle()
+    expect(mixer.voices.size).toBe(limit)
+    expect(sources).toHaveLength(limit+1)
+    director.cancelCue(limit+1)
+    expect(mixer.voices.size).toBe(limit-1)
+})
 it("recupera o loop após falha de decode com intervalo, sem repetir formação ou reviver zona descartada",async()=>{
     const {director,actor,events,context}=fixture()
     await settle()

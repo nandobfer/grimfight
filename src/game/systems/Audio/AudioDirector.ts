@@ -469,7 +469,7 @@ export class AudioDirector {
             this.barriers.set(token,barrier)
             // The zone can outlive its caster. Retry only the local layer, never the announcement.
             this.sustained.set(id,()=>{
-                if(!this.sees(point))return
+                if(!this.sees(point) || !this.mixer?.hasFreeSlot(key))return
                 barrier.retryAt=performance.now()+500
                 this.play(key,point,undefined,false,{loop:id})
                 const voice=this.loops.get(id)
@@ -654,6 +654,11 @@ export class AudioDirector {
         }
         const start = (buffer?: AudioBuffer) => {
             if (loop !== undefined && this.loops.get(loop) !== voice) return
+            // Another barrier may have taken the last slot while this one decoded.
+            if(key==="aegisHum" && buffer && !mixer.hasFreeSlot(key)){
+                voice.onRelease?.()
+                return
+            }
             const representative=members && Array.from(members.values()).find(member=>member.valid())
             const heard=voice.layer ? voice.layer.point : point
             if (

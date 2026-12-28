@@ -52,7 +52,7 @@ Validação local restrita aos arquivos individuais da tarefa, com Phaser, Web A
 | Arquivo executado individualmente com `pnpm exec vitest run` | Aprovados |
 |---|---:|
 | `__tests__/game-audio/HeroAbilityAudio.test.ts` | 15 |
-| `__tests__/game-audio/HeroAbilityLifecycle.test.ts` | 6 |
+| `__tests__/game-audio/HeroAbilityLifecycle.test.ts` | 8 |
 | `__tests__/game-audio/AdventureHeroAbilityAudio.test.ts` | 4 |
 | `__tests__/game-audio/HeroAbilityRig.test.ts` | 1 |
 | `__tests__/game-audio/AudioLifecycle.test.ts` | 59 |
@@ -60,3 +60,5 @@ Validação local restrita aos arquivos individuais da tarefa, com Phaser, Web A
 | `__tests__/deployment/analytics.test.ts` | 15 |
 
 Na primeira revisão, foram reexecutados apenas os três primeiros arquivos. Os testes reproduzem a ativação da aura antes da instalação da replicação e do áudio, o silêncio na retomada e a escolha do beneficiário local com o aliado original fora de vista. O salto só toca após movimento, é interrompido por raiz e pode terminar em um quadro. A sustentação de Edno se recupera de falha de decodificação sem repetir a formação. Ao renovar pela habilidade real, o mixer manteve uma única camada; simulando falha ao parar a voz anterior, o teste observou duas camadas e uma ocorrência de `ability_overlap`.
+
+Na segunda revisão, apenas `HeroAbilityLifecycle.test.ts` foi executado. Com três zonas simultâneas, os dois casos novos reproduziram a troca indevida de vozes antes da correção. Com cache pronto e com decodificação concorrente, as mesmas duas vozes agora permanecem durante cinco intervalos do relógio simulado. A terceira zona começa a tocar quando uma vaga é liberada.

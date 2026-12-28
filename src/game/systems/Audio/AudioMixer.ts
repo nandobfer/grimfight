@@ -134,6 +134,17 @@ export class AudioMixer {
             else gain.setTargetAtTime((this.settings[name] / 100) * (lower ? 0.45 : 1), this.ctx.currentTime, lower ? 0.015 : 0.12)
         }
     }
+    /** Whether a layer can start without evicting any existing voice. */
+    hasFreeSlot(key:Cue) {
+        if(this.voices.size>=budget.total)return false
+        const {channel,limit}=sounds[key]
+        let familyCount=0, channelCount=0
+        for(const voice of this.voices){
+            if(voice.key===key && ++familyCount>=limit)return false
+            if(voice.channel===channel && ++channelCount>=budget[channel])return false
+        }
+        return true
+    }
     start(
         voice: Voice,
         buffer: AudioBuffer,
