@@ -1,6 +1,6 @@
 # Aventura cooperativa · GRI-179
 
-Em `expedition-9`, o retrato confiável do anfitrião marca a entrada em batalha, a vitória e a reposição integral (`transition`: `battle`, `won`, `restore`). O quadro integral de encerramento ao vivo traz `liveEnd: true`; a reposição de uma partida encerrada omite a marca. O cliente reproduz localmente apenas a transição nova. A evolução usa a formação já aceita pela economia, cujo retrato inclui `floor` para descartar entregas de outro andar. Mantenha todos os participantes na mesma versão.
+Em `expedition-11`, o retrato confiável do anfitrião marca a entrada em batalha, a vitória e a reposição integral (`transition`: `battle`, `won`, `restore`). O quadro integral de encerramento ao vivo traz `liveEnd: true`; a reposição de uma partida encerrada omite a marca. O cliente reproduz localmente apenas a transição nova. A evolução usa a formação já aceita pela economia, cujo retrato inclui `floor` para descartar entregas de outro andar. Mantenha todos os participantes na mesma versão.
 
 O `economy-state` incremental pode trazer `trade` privado para o autor da operação, ligado à sequência do pedido. Recusas também consomem sequência. A soltura pública informa `placed`, a referência ao objeto criado no chão. Cada cliente verifica a visão local para reproduzir o contato. Os campos são opcionais: um anfitrião antigo deixa essas confirmações silenciosas. Sincronização integral descarta pendências.
 

@@ -77,6 +77,7 @@ import {ArenaDebugSession,EncounterReplay} from '../systems/Arena/ArenaDebugSess
 import { RodolfoFxScenario, type FatePreview } from '../systems/Debug/RodolfoFxScenario'
 
 import { AudioDirector } from "../systems/Audio/AudioDirector"
+import { DungeonAudio } from "../systems/Audio/DungeonAudio"
 export type GameState = "fighting" | "idle"
 
 /** Active while the debug soak script runs: keeps rounds comparable and the history clean. */
@@ -130,6 +131,7 @@ const encounterCatalogCheck: EncounterCatalogCheck = {
 
 export class Game extends Scene {
     audioDirector?: AudioDirector
+    dungeonAudio?: DungeonAudio
     version = "v1.1.0"
     readonly arenaDebug = new ArenaDebugSession()
     rodolfoDemo?: RodolfoFxScenario
@@ -482,6 +484,8 @@ export class Game extends Scene {
         this.arenaDebug?.ready()
 
         if (this.game?.events) this.audioDirector = new AudioDirector(this)
+        if(this.audioDirector) this.dungeonAudio=new DungeonAudio(this,this.audioDirector)
+        this.audioDirector?.life.on(EventBus,"game-audio-exit",()=>this.dungeonAudio?.close())
         this.installSceneBindings()
         this.rodolfoDemo?.play()
     }
@@ -558,6 +562,8 @@ export class Game extends Scene {
     disposeSceneBindings() {
         if (this.sceneBindingsDisposed) return
         this.sceneBindingsDisposed = true
+        this.dungeonAudio?.close()
+        this.dungeonAudio=undefined
         this.audioDirector?.dispose()
         this.audioDirector = undefined
 
@@ -1575,6 +1581,7 @@ export class Game extends Scene {
     }
 
     update(_time: number, delta: number): void {
+        this.dungeonAudio?.tick(this.state==="fighting",this.cameras.main.midPoint)
         const speed=this.graphicsQuality?.profile.arena.speed??1
         this.preparation?.update()
         this.shopkeeper?.animate(delta,speed)

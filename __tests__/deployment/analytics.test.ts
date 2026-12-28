@@ -25,6 +25,24 @@ function browser() {
     return { script, appendChild, track, bus, scene }
 }
 
+it("agrega masmorra em jogo ativo, limita excedentes e fecha sem revelar dados de cena",()=>{
+    const {script,track,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"continue"},bus)
+    script.onload!()
+    bus.emit("game-ready",{...scene,appearance:{theme:"dark-dungeon"}})
+    for(const key of ["entries","active","announced","timely","private"]) scene.events.emit("audio-metric",`dungeon_${key}`)
+    vi.advanceTimersByTime(55000)
+    expect(track).toHaveBeenCalledTimes(2)
+    vi.advanceTimersByTime(5000)
+    expect(track.mock.calls[2][0]).toMatchObject({data:{audio_dungeon_entries:1,audio_dungeon_active:1,audio_dungeon_announced:1,
+        audio_dungeon_timely:1,audio_dungeon_samples:12,audio_dungeon_fps:"30-49"}})
+    expect(JSON.stringify(track.mock.calls)).not.toContain("private")
+    scene.events.emit("audio-metric","dungeon_exits")
+    scene.events.emit("audio-metric","dungeon_residual",65537)
+    stop()
+    expect(track.mock.calls[3][0]).toMatchObject({data:{audio_dungeon_exits:1,audio_dungeon_residual:65535,audioOverflow:2}})
+})
+
 it("resume o menu uma vez e leva apenas contadores fechados para a partida", () => {
     const {track,script,bus} = browser()
     const a = startAnalytics(true)!

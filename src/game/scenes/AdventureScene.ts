@@ -2,6 +2,8 @@ import Phaser from "phaser"
 import { navigateSound } from "../systems/Audio/NavigationAudio"
 import { Game } from "./Game"
 import { AudioDirector } from "../systems/Audio/AudioDirector"
+import { DungeonAudio } from "../systems/Audio/DungeonAudio"
+import { DungeonAudioSources } from "../systems/Audio/DungeonAudioSources"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
 import { AdventureRoster, AdventurePersistence, previewMode } from "../systems/Adventure/Expedition/AdventurePersistence"
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
@@ -358,6 +360,14 @@ export class AdventureScene extends Game {
             hero:this.hero, focus:()=>this.focus,
             sees:p=>this.sight.sees(this.focus,p) || this.living.some(a=>a.active && this.sight.sees(a,p)),
         })
+        this.audioDirector?.warmWarnings(this.expedition.plan.attacks)
+        if(this.audioDirector && this.settings.theme==="dark-dungeon")
+            this.dungeonAudio=new DungeonAudio(this,this.audioDirector,new DungeonAudioSources(this.layout,tile))
+        if(this.dungeonAudio && !this.isAdventureReplica) for(const {unit:u} of this.party)
+            this.audioDirector?.life.on(u,"move",(_actor:Creature,x?:number)=>{
+                if(x!==undefined) this.dungeonAudio?.walk(u,u.x,u.y,true)
+            })
+        this.audioDirector?.life.on(EventBus,"game-audio-exit",()=>this.dungeonAudio?.close())
         EventBus.emit("current-scene-ready", this)
         EventBus.emit("game-ready", this)
         if (this.confirmRestart) {
@@ -517,6 +527,16 @@ export class AdventureScene extends Game {
         this.formation.flushExperience()
         this.reveal()
         this.expedition.afterReveal()
+        const ambient=this.dungeonAudio
+        if(ambient && !this.loading){
+            const phase=this.expedition.phase
+            if(phase==="lost" || phase==="loading" || this.encounter.phase==="defeat") ambient.close()
+            else if(this.encounter.phase==="playing"){
+                if(!this.isAdventureReplica) for(const {unit:u} of this.party) ambient.walk(u,u.x,u.y)
+                ambient.tick(phase==="battle" || (phase==="explore" && this.living.some(u=>u.active &&
+                    (u.adventureCombat?.fighting || (this.isAdventureReplica && u.target?.visible && u.target.active)))),this.focus)
+            }
+        }
         if(this.autosave&&!this.loading&&this.encounter.phase==='playing'){
             const a=this.economy.authority!
             const change=`${a.revision}:${a.consumed}:${this.expedition.phase}:${this.economy.gear.consumptionCount}:${this.geometry.revision}`
@@ -669,6 +689,7 @@ export class AdventureScene extends Game {
         this.menu = false
         this.autosave?.cancel()
         this.expedition.defeat()
+        this.dungeonAudio?.close()
         if (live) this.audioDirector?.terminal(this.party)
         else this.audioDirector?.suppressedResult("restore")
         this.loading = false
@@ -734,6 +755,8 @@ export class AdventureScene extends Game {
         }
     }
     private cleanup = () => {
+        this.dungeonAudio?.close()
+        this.dungeonAudio=undefined
         this.audioDirector?.dispose()
         this.audioDirector=undefined
         this.autosave?.cancel()

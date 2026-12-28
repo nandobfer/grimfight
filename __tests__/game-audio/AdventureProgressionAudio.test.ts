@@ -40,7 +40,7 @@ function replica(director?: ReturnType<typeof fixture>["director"]) {
     const flow = new AdventureExpedition()
     const runtime = Object.assign(Object.create(ExpeditionRuntime.prototype), {
         game: {audioDirector:director ?? {progression,resetProgression:progression.cancel,suppressedResult}}, config:{floor:2}, flow, resolved:-1,
-        room:vi.fn(), plan:{monster:"slime"}, economy:{local:{seat:1}},
+        room:vi.fn(), plan:{monster:"slime"}, economy:{local:{seat:1}}, sound:{cancel:vi.fn(), restore:vi.fn()},
     }) as InstanceType<typeof ExpeditionRuntime>
     return {progression, runtime, suppressedResult}
 }

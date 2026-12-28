@@ -1,5 +1,6 @@
 import { commerceSounds } from "./CommerceSounds.ts"
 import { combatSounds } from "./CombatAudioCatalog.ts"
+import { dungeonSounds } from "./DungeonAudioCatalog.ts"
 import { navigationSounds } from "./NavigationSounds.ts"
 
 export type Channel = "combat" | "interface" | "music" | "ambient"
@@ -73,6 +74,7 @@ export const sounds = {
     death: pilot("15-morte", "Morte", 2.12, { priority: 2 }),
     ...navigationSounds,
     ...combatSounds,
+    ...dungeonSounds,
     ...commerceSounds,
 }
 export type Cue = keyof typeof sounds

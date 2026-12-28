@@ -25,10 +25,11 @@ export function healing(plot?:{source:string}){
     return plot && periodicHealing.has(plot)?"pulse":plot?.source==="Lifesteal"?"drain":"heal"
 }
 const threatened=new WeakMap<Strike,Set<Creature>>()
-export function announce(actor:Creature,strike:Strike,targets:readonly Creature[]){
+export function announce(actor:Creature,strike:Strike,targets:readonly Creature[],specialized=false){
     if(!actor.scene?.audioDirector) return
     const inside=targets.filter(t=>t.active && t.health>0 && !t.isInvulnerable && hit(strike,t))
     threatened.set(strike,new Set(inside))
+    if(specialized) return
     const weapon=profile(actor).weapon??"spirit"
     actor.scene.audioDirector.emit(`ready-${weapon}`,actor,actor,false,inside[0])
 }

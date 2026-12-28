@@ -2,6 +2,8 @@ import { EventEmitter } from "node:events"
 import { fixture, settle } from "../support/audioFixture"
 import { it, expect, vi, afterEach } from "vitest"
 import { AudioDirector, preparation, spatial } from "../../src/game/systems/Audio/AudioDirector"
+import { BossStrikeAudio } from "../../src/game/systems/Audio/BossStrikeAudio"
+import { DungeonAudio } from "../../src/game/systems/Audio/DungeonAudio"
 import { AudioSettings, audioSettings, defaults } from "../../src/game/systems/Audio/AudioSettings"
 import { sounds } from "../../src/game/systems/Audio/AudioCatalog"
 import { budget } from "../../src/game/systems/Audio/AudioMixer"
@@ -11,12 +13,122 @@ vi.mock("../../src/game/ui/Preparation/PreparationCharacterSprite", () => ({Prep
 vi.mock("../../src/game/tools/EventBus", () => ({EventBus: new EventEmitter()}))
 import { AdventureCombatState } from "../../src/game/systems/Adventure/AdventureCombatState"
 import { Lifetime } from "../../src/game/tools/Lifetime"
+import type { Game } from "../../src/game/scenes/Game"
 import type { Creature } from "../../src/game/creature/Creature"
+it("inicia fogo e pressão com o último ganho solicitado durante a decodificação",async()=>{
+    const {director,actor}=fixture()
+    const start=vi.spyOn(director.mixer!,"start")
+    director.layer("embers","embers",{x:20,y:0},.8)
+    const point={x:300,y:20}
+    director.layer("embers","embers",point,.15)
+    director.layer("tension","tension",undefined,.25)
+    await settle()
+    const pos=spatial(point,actor,400,true)
+    expect(start.mock.calls.find(([voice])=>voice.key==="embers")?.slice(2,4))
+        .toEqual([pos.pan,pos.volume*sounds.embers.gain*.15])
+    expect(start.mock.calls.find(([voice])=>voice.key==="tension")?.[3]).toBeCloseTo(sounds.tension.gain*.25)
+})
+it.each(["integral","ator","salto"])("descarta passo ainda em decodificação após reset %s",async reset=>{
+    const {director,actor,scene}=fixture()
+    Object.assign(actor,{visible:true,health:100})
+    const dungeon=new DungeonAudio(Object.assign(scene,{appearance:{theme:"dark-dungeon"}}) as unknown as Game,director)
+    const start=vi.spyOn(director.mixer!,"start")
+    dungeon.walk(actor,0,0)
+    dungeon.walk(actor,30,0)
+    dungeon.tick(false,actor)
+    expect(director.mixer!.cache.status(sounds.stoneStep.files[0])).toBe("carregando")
+    if(reset==="integral") dungeon.resetSteps()
+    dungeon.walk(actor,reset==="salto"?180:32,0,reset==="ator")
+    await settle()
+    expect(director.mixer!.cache.ready(sounds.stoneStep.files[0])).toBeDefined()
+    expect(start.mock.calls.some(([v])=>v.key==="stoneStep")).toBe(false)
+})
+it("aquece A/B/C ao sair do mudo e inicia os três avisos sem aguardar rede",async()=>{
+    const {director,fetch}=fixture()
+    audioSettings.update({...defaults,muted:true},false)
+    director.warmWarnings(["royal-strike"])
+    audioSettings.update(defaults,false)
+    await settle()
+    const now=vi.spyOn(performance,"now")
+    fetch.mockClear()
+    try {
+        const key="royal-strike-warning"
+        for(const [index,file] of sounds[key].files.entries()){
+            now.mockReturnValue(index*1000)
+            const started=vi.fn()
+            const voice=director.play(key,undefined,undefined,false,{started})
+            now.mockReturnValue(index*1000+150)
+            expect(voice?.file).toBe(file)
+            expect(started).toHaveBeenCalledOnce()
+            voice?.stop()
+        }
+        expect(fetch).not.toHaveBeenCalled()
+    } finally {now.mockRestore()}
+})
+it("conta o anúncio bloqueado uma vez, exclui silêncio voluntário e mede só a voz iniciada",async()=>{
+    const {director,context,scene,actor}=fixture()
+    Object.assign(actor,{visible:true,health:100,scene:Object.assign(scene,{audioDirector:director})})
+    director.warmWarnings(["royal-strike"])
+    await settle()
+    const metrics=vi.spyOn(director,"dungeonMetric")
+    const sound=new BossStrikeAudio()
+    const s={kind:0,origin:actor,points:[actor],angle:0,radius:30,length:0,duration:900,remaining:900}
+    context.state="suspended"
+    sound.update(actor,"royal-strike",s,1)
+    sound.update(actor,"royal-strike",s,1)
+    context.state="running"
+    audioSettings.update({...defaults,muted:true},false)
+    sound.update(actor,"royal-strike",s,2)
+    audioSettings.update(defaults,false)
+    sound.update(actor,"royal-strike",s,3)
+    expect(metrics.mock.calls.flat()).toEqual(["dungeon_announced","dungeon_announced","dungeon_timely"])
+})
+it("move a fonte em loop, retoma uma vez e cancela a decodificação pendente",async()=>{
+    const {director,sources,events}=fixture()
+    const started=vi.fn()
+    director.layer("embers","embers",{x:20,y:0},1,started)
+    director.stopPersistent("embers")
+    await settle()
+    expect(sources).toHaveLength(0)
+    director.layer("embers","embers",{x:20,y:0},1,started)
+    await settle()
+    const v=[...director.mixer!.voices][0]
+    const move=vi.spyOn(v,"move")
+    director.layer("embers","embers",{x:80,y:0},.2,started)
+    expect(move).toHaveBeenCalledOnce()
+    expect(sources[0]).toMatchObject({loop:true,loopStart:.1,loopEnd:sounds.embers.duration-.1})
+    events.emit("pause")
+    expect(sources[0].stop).toHaveBeenCalledOnce()
+    events.emit("resume")
+    for(let i=0;i<2;i++) director.layer("embers","embers",{x:80,y:0},1,started)
+    await settle()
+    expect(started).toHaveBeenCalledTimes(2)
+    director.debug=true
+    expect(director.mixer!.voices.size).toBe(0)
+})
 afterEach(() => {
     navigation.metric = undefined
     AudioDirector.current?.dispose()
     audioSettings.update(defaults, false)
     vi.unstubAllGlobals()
+})
+
+it("reserva a ameaça ao herói mesmo com o canal de combate saturado",async()=>{
+    const {director,actor,scene}=fixture()
+    Object.assign(actor,{visible:true,health:100})
+    const boss=Object.assign({active:true,visible:true,health:100,x:10,y:0},{scene:Object.assign(scene,{audioDirector:director})}) as unknown as Creature
+    const point={x:5,y:3}
+    const s={kind:0,origin:point,points:[point],angle:0,radius:30,length:0,duration:900,remaining:900}
+    const fill=()=>{for(const key of ["gold","chest","death","heal","slash","arrow","steel","arrowHit","fireball","lightning","freeze","shatter"] as const)
+        director.play(key,point,actor,false,{victim:actor})}
+    fill()
+    await settle()
+    expect(director.mixer!.voices.size).toBe(budget.combat)
+    new BossStrikeAudio().update(boss,"royal-strike",s,1)
+    await settle()
+    fill()
+    await settle()
+    expect([...director.mixer!.voices].find(v=>v.key==="royal-strike-warning")?.priority).toBe(1)
 })
 
 it("na pausa somente a navegação responde e a escuta individual a silencia", async () => {

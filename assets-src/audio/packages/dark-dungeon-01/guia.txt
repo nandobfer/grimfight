@@ -1,0 +1,14 @@
+Grim Fight · Dark Dungeon 01 · GRI-242 · revisão 01
+Composição e receitas: Astra. Síntese modal, ruído filtrado, percussão,
+fragmentos e reflexões estéreo produzidos offline com as fontes do acervo V1.
+
+Gravações CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Versilian Studios · VSCO 2 Community Edition · https://github.com/sgossner/VSCO-2-CE
+Kenney · RPG Sounds · https://opengameart.org/content/50-rpg-sound-effects
+artisticdude · Battle Sound Effects (opção CC0) · https://opengameart.org/content/battle-sound-effects
+
+forja.py associa as camadas de cada efeito às gravações. conferencia.json
+identifica os originais por caminho e SHA-256 e registra seed e medições por
+variante. sources.json identifica WAV e MP3 por SHA-256. Todos os efeitos
+são estéreo a 44,1 kHz, matriz PCM 24 bits e MP3 a 160 kbit/s.
+As licenças dos insumos não se estendem ao jogo.
