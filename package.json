@@ -21,6 +21,9 @@
         "typescript"
     ],
     "scripts": {
+        "music:generate": "node scripts/music-rig/rig.ts generate",
+        "music:import": "node scripts/music-rig/rig.ts import",
+        "music:check": "node scripts/music-rig/rig.ts check",
         "audio:import": "node scripts/audio-rig/rig.ts import",
         "audio:generate": "node scripts/audio-rig/rig.ts generate",
         "audio:check": "node scripts/audio-rig/rig.ts check",

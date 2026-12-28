@@ -163,7 +163,9 @@ Todos esses assets são cobertos pela licença do repositório (seção 3.5).
 
 ### 3.3 Sons e músicas
 
-Os efeitos sonoros combinam síntese própria e amostras CC0 1.0. As fontes e licenças estão no [guia do piloto](../../assets-src/audio/packages/piloto-01/guia.txt) e nos [créditos do combate universal](../../assets-src/audio/packages/combate-universal-01/guia.txt). As receitas de áudio são executadas offline. Distribuem-se os MP3 finais, sem bancos e sem trilha musical.
+Os efeitos sonoros combinam síntese própria e amostras CC0 1.0. As fontes e licenças estão no [guia do piloto](../../assets-src/audio/packages/piloto-01/guia.txt) e nos [créditos do combate universal](../../assets-src/audio/packages/combate-universal-01/guia.txt). As receitas de áudio são executadas offline. Distribuem-se os MP3 finais, sem bancos.
+
+**S21:** Grimfight e The Gathering, geradas com Astra (IA). Partituras em `assets-src/audio/music/`, gravações em `public/assets/music/`, [CC BY 4.0](../../LICENSE-MUSIC), inclusive para distribuição comercial na Steam, com atribuição e indicação de alterações. Exceção à licença geral da seção seguinte. Síntese e VSCO 2 CE (Versilian Studios, CC0 1.0); sem distribuição do banco. [Inventário por trecho e hashes das matrizes](../../src/game/systems/Audio/MusicBlocks.json).
 
 `navegacao-01`: 48 efeitos compostos offline com assistência de Astra, síntese e nove amostras CC0 de Kenney, artisticdude e Versilian Studios. [Origens e licença](../../assets-src/audio/packages/navegacao-01/guia.txt) · [Materiais por variante](../../assets-src/audio/packages/navegacao-01/conferencia.json). O jogo reproduz apenas os MP3 finais.
 
@@ -234,7 +236,7 @@ Texto pronto para o formulário de divulgação de conteúdo gerado por IA da St
 >
 > **Conteúdo gerado em tempo real:** nenhum. O jogo não gera imagens, textos nem áudio com IA durante a partida.
 >
-> **Áudio:** efeitos sonoros pré-renderizados por síntese e combinação de amostras CC0. Sem trilha musical.
+> **Áudio:** efeitos sonoros pré-renderizados por síntese e combinação de amostras CC0. Duas composições geradas com IA (Astra), orquestradas e renderizadas offline com síntese e amostras CC0.
 
 ---
 

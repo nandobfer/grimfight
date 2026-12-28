@@ -1,0 +1,50 @@
+import { createHash } from "node:crypto"
+import { execFileSync } from "node:child_process"
+import { copyFileSync, createReadStream, existsSync, mkdirSync, readFileSync } from "node:fs"
+import { resolve } from "node:path"
+import { music, tracks } from "../../src/game/systems/Audio/MusicCatalog.ts"
+
+const mode = process.argv[2]
+const source = process.env.MUSIC_SOURCE
+if (mode === "generate") {
+    if (!source) throw Error("Set MUSIC_SOURCE to the private master directory")
+    const archive = process.env.SFX_VSCO
+    const sha = createHash("sha256")
+    if (archive) for await (const part of createReadStream(archive)) sha.update(part)
+    if (!archive || sha.digest("hex") !== "aa94aaf77fadd5f893654eab905ac3df218c3037a6a2ab6f1b587d4d573bea38")
+        throw Error("Provide the VSCO 2 CE archive via SFX_VSCO")
+    const render = (...args:string[]) => execFileSync("uv", ["run", "--offline", "--no-project", "--with", "numpy==2.5.5", "--with", "scipy==1.18.1",
+        "--with", "soundfile==0.14.0", "--with", "imageio-ffmpeg==0.8.2", "python", "-B",
+        ...args], { stdio: "inherit", env: {...process.env, OPENBLAS_NUM_THREADS:"1", OMP_NUM_THREADS:"1",
+            PYTHONPATH:resolve("scripts/music-rig"), MUSIC_SOURCE:resolve(source), SFX_VSCO:resolve(archive)} })
+    mkdirSync(source, {recursive:true})
+    render("scripts/music-rig/orchestra.py")
+    for (const id of tracks) render(music[id].recipe)
+    render("scripts/music-rig/export.py", source, resolve(source, "music"))
+} else if (mode !== "check" && mode !== "import") throw Error("Invalid command")
+const root = mode === "check" ? "public/assets" : source
+if (!root) throw Error("Set MUSIC_SOURCE")
+const files = new Set<string>()
+for (const id of tracks) {
+    const track = music[id]
+    if (!track.distributable || !existsSync(track.recipe) || track.terms !== "CC-BY-4.0" ||
+        !readFileSync(track.license,"utf8").includes("CC BY 4.0") || !track.instruments.includes("CC0") ||
+        track.markers.some((frame,i)=>frame < 0 || frame >= track.frames || (i>0 && frame <= track.markers[i-1])))
+        throw Error(`Invalid production metadata: ${id}`)
+    if (mode === "generate" && createHash("sha256").update(readFileSync(resolve(root,id+".wav"))).digest("hex") !== track.master)
+        throw Error(`Different master: ${id}`)
+    let at = 0
+    for (const block of track.chunks) {
+        const data = readFileSync(resolve(root, block.file))
+        if (files.has(block.file) || block.start !== at || block.frames <= 0 || data.length !== block.bytes ||
+            createHash("sha256").update(data).digest("hex") !== block.hash) throw Error(block.file)
+        files.add(block.file)
+        at += block.frames
+    }
+    if (at !== track.frames || !track.chunks.some(b => b.start === track.loop)) throw Error(id)
+}
+if (mode === "import") {
+    mkdirSync("public/assets/music", {recursive:true})
+    for (const file of files) copyFileSync(resolve(root, file), resolve("public/assets", file))
+}
+console.log(`${tracks.length} tracks, ${files.size} verified blocks`)
