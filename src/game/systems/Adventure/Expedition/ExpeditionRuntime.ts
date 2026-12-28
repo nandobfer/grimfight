@@ -123,7 +123,8 @@ export class ExpeditionRuntime {
             else if(!this.view?.impact || host) this.sound.cancel()
             if(!this.heardRage && (host?this.boss.enraged:this.view?.rage)){
                 this.heardRage=true
-                const key=actor && (actor.name==="seraph"?"seraphRage":actor.name==="devourer"?"devourerRage":rageSound(actor.name))
+                const key=actor && (actor.name==="seraph"?"seraphRage":actor.name==="devourer"?"devourerRage":
+                    actor.name==="glacial_guardian"?"ice-rage":actor.name==="ancient_ent"?"wood-rage":rageSound(actor.name))
                 if(this.flow.phase==="battle" && actor?.visible && actor.active && key)
                     this.game.audioDirector.play(key,actor,actor)
             }

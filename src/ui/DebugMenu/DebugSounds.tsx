@@ -11,6 +11,7 @@ import { phases14, species14, underworldNames, underworldStrikeIds, infernal, un
 import { manifestations, transitions } from "../../game/systems/Audio/TraitAudioMap"
 import { TraitsRegistry } from "../../game/systems/Traits/TraitsRegistry"
 import { arcaneExamples } from "../../game/systems/Audio/ArcaneAudio"
+import { forestPack,strikes13,type Strike13 } from "../../game/systems/Audio/FrostForestAudioCatalog"
 import { sounds, cues, type Cue } from "../../game/systems/Audio/AudioCatalog"
 import { DebugMusicPlayer } from "./DebugMusicPlayer"
 import { audioSession } from "../../game/systems/Audio/AudioSession"
@@ -47,6 +48,13 @@ for(const [name,s] of Object.entries(species14)){
 for(const {name,entry} of TraitsRegistry.entries()){
     const aliases=fold([name,...entry.comp,...entry.comp.map(n=>characterDisplayName(n))].join(" "))
     for(const key of [...transitions,...manifestations[name]??[]])searchText.set(key,`${searchText.get(key)} ${aliases}`)
+}
+for(const id of Object.keys(strikes13) as Strike13[])
+    examples[strikes13[id]]=[`${id}-warning`,`${id}-build`,`${id}-burst`,`${id}-tail`]
+for(const k of cues)if(sounds[k].pack===forestPack){
+    const theme=/ice|glacial|crystal|winter/.test(k)?"Catedral Congelada Frozen Cathedral":"Floresta Esquecida Forgotten Forest"
+    const group=/-(warning|build|burst|tail|rage)$/.test(k)?"Chefes":k.includes("_")||k.endsWith("-hold")?"Bestiário":"Ambiente"
+    searchText.set(k,`${searchText.get(k)} ${fold(theme+" "+group)}`)
 }
 for(const key of Object.keys(poisonSounds) as PoisonCue[]){
     const {owner,role}=poisonSounds[key]
@@ -126,8 +134,12 @@ export function DebugSounds() {
                 />
                 <Button onClick={() => audio?.stopPreview()}>Parar</Button>
             </Stack>
+            <Stack direction="row" flexWrap="wrap">
+                {["Catedral","Floresta","Bestiário","Chefes"].map(label=>
+                    <Button key={label} onClick={()=>set(label)}>{label}</Button>)}
+            </Stack>
             {Object.entries({...examples,...templeExamples}).filter(([name,keys])=>fold(`${name} ${sounds[keys[0]].pack}`).includes(fold(query)) ||
-                keys.some(key=>(sounds[key].pack===underworldPack?searchText.get(key):fold(sounds[key].title))?.includes(fold(query)))).map(([label,keys])=>
+                keys.some(key=>matches.includes(key) || (sounds[key].pack===underworldPack?searchText.get(key):fold(sounds[key].title))?.includes(fold(query)))).map(([label,keys])=>
                 <Button key={label} disabled={!mixer} onClick={()=>void audio?.example(keys,repeat)}>Ouvir fases · {label}</Button>)}
             {!matches.length && "Nenhum som encontrado"}
             {matches.map((k) => {

@@ -4,6 +4,7 @@ import { nativeStrike } from "../Audio/TempleAbyssAudioCatalog"
 import { BossStrikeAudio } from "../Audio/BossStrikeAudio"
 import { announce, occurrenceId } from "../Audio/CombatAudio"
 import { preparation14 } from "../Audio/InfernoNecropolisAudio"
+import { speciesSound } from "../Audio/FrostForestAudio"
 import { crawlerReach, usesAreaStrike, underworldStrike, resolveUnderworld } from "../MonsterAttacks/UnderworldStrike"
 import type { Creature } from "../../creature/Creature"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
@@ -12,7 +13,7 @@ import { freeLanding, isFreeLanding, landingWorld, placedBody } from '../Monster
 import type { Point } from "./AdventureTypes"
 import type { DungeonNavigation } from "./Dungeon/DungeonNavigation"
 import type { Strike } from "./Expedition/AdventureStrike"
-import { applyStrikeImpact } from "../MonsterAttacks/StrikeResolver"
+import { applyStrikeImpact, isStrikeVictim } from "../MonsterAttacks/StrikeResolver"
 import type { BindKind } from "../MonsterAttacks/MonsterAttackPatterns"
 
 const species = ['kobold_raider','drake','kobold_bomber',"forest_wolf", "forest_spider", "ice_elemental", "infernal_brute", "wraith", "celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher"] as const
@@ -44,6 +45,8 @@ export class AdventureSpeciesAbility {
     private readyAt = 0
     private announcedAt = 0
     private sequence = 0
+    private frostOccurrence?:number
+    private readonly accepts = (target:Creature) => isStrikeVictim(target) && this.clearLine(this.actor,target)
     private sound?:BossStrikeAudio
     private restored=false
     constructor(
@@ -61,11 +64,14 @@ export class AdventureSpeciesAbility {
         })
     }
     cancel() {
+        if(this.frostOccurrence)this.actor.scene?.audioDirector?.cancelCue?.(this.frostOccurrence)
+        this.frostOccurrence=undefined
         this.sound?.cancel()
         this.release()
     }
     // A resolved cast drops its telegraph without cancelling the impact still to be confirmed.
     private release() {
+        this.frostOccurrence=undefined
         if(this.warning && preparation14(this.actor.name))this.actor.scene?.audioDirector?.cancelCue?.(occurrenceId(this.warning))
         this.warning = undefined
     }
@@ -93,6 +99,7 @@ export class AdventureSpeciesAbility {
                 return true
             }
             if (wolf) u.teleportTo(p.x, p.y)
+            speciesSound(u,s,targets,"land",occurrenceId(s),this.accepts)
             u.idle()
             if (usesAreaStrike(u.name)) {
                 if (s.dragonArt) u.scene?.events?.emit('common-impact', u, s)
@@ -104,7 +111,7 @@ export class AdventureSpeciesAbility {
             }
             applyStrikeImpact(u, s, targets, {
                 type: ice ? "cold" : "normal",
-                accepts: (t) => t.active && t.health > 0 && !t.isInvulnerable && this.clearLine(u, t),
+                accepts: this.accepts,
                 roll: () => ({ value: u.attackDamage * 1.3, crit: false }),
                 afterHit: wolf ? undefined : (t) => this.bind?.(u, t, speciesBind(u.name)),
             })
@@ -139,7 +146,10 @@ export class AdventureSpeciesAbility {
         if (u.name === 'abyssal_crawler') this.warning.landing = p
         if (usesAreaStrike(u.name)) clipIce(this.warning,nav.geo)
         this.announcedAt = now
-        announce(u,this.warning,targets,nativeStrike(u.name))
+        const id=occurrenceId(this.warning)
+        const native=speciesSound(u,this.warning,targets,"warn",id,this.accepts)
+        if(native)this.frostOccurrence=id
+        announce(u,this.warning,targets,native || nativeStrike(u.name))
         this.startAudio(this.warning,false)
         u.stopMoving()
         u.facing = facingFromAngle(angle)

@@ -72,6 +72,7 @@ it.each(["livre","raiz","congelamento","morte","fim"])("Salto da Fenda na Torre:
     const hero=arena.spawn("zombie","player",264,200)
     actor.visible=hero.visible=true
     const play=vi.fn((_k,_point,_actor,_volley,o)=>{o.started?.();return {stop:vi.fn()}})
+    Object.defineProperty(arena.scene,"appearance",{value:{theme:"abyssal-void"}})
     Object.assign(arena.scene,{audioDirector:{hero,play,emit:vi.fn(),sees:()=>true,canHear:()=>true,
         audible:()=>true,dungeonMetric:vi.fn()}})
     const cast=arena.untilCast(actor)!

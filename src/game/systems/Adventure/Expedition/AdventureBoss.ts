@@ -21,6 +21,7 @@ import type { SkeletonCryomancer } from "../../../creature/monsters/SkeletonCryo
 
 import { solarStrikes, voidStrikes } from "../../MonsterAttacks/MonsterAttackPatterns"
 import { bossBalance, royalStrikes, type BindKind, type BossAttack } from "./AdventureBalance"
+import { isStrike13 } from "../../Audio/FrostForestAudioCatalog"
 import { hit, type Strike } from "./AdventureStrike"
 import { applyStrikeImpact } from "../../MonsterAttacks/StrikeResolver"
 export { hit, type Strike } from "./AdventureStrike"
@@ -342,7 +343,7 @@ export class AdventureBoss extends AdventureCombat {
             }
         } else clipIce(rotation.strike, this.walls)
         announce(u,rotation.strike,valid,royalStrikes.some(a=>a===attack)||solarStrikes.includes(attack)||voidStrikes.includes(attack)||
-            bossCatalog.some(entry=>entry.attack===attack && announcedAttack(entry.id)),true)
+            bossCatalog.some(entry=>entry.attack===attack && (announcedAttack(entry.id) || isStrike13(entry.id))),true)
         if (attack.preparation) rotation.preparation = new StrikePreparation(u,rotation.strike)
         u.facing=facingFromAngle(rotation.strike.angle)
         this.animate(animation, duration)

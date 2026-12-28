@@ -12,6 +12,8 @@ import { BossStrikeAudio } from "../Audio/BossStrikeAudio"
 import { legacyAttacks } from "../Adventure/Expedition/AdventureBossCatalog"
 import { BOSS_SPECIES, isBossSpecies } from "./MonsterAttackPatterns"
 import { announcedAttack, preparation14 } from "../Audio/InfernoNecropolisAudio"
+import { isStrike13 } from "../Audio/FrostForestAudioCatalog"
+import { speciesSound } from "../Audio/FrostForestAudio"
 import { bodyExtentsOf } from "../Movement/ArenaBounds"
 import type { BossAttack, BossPattern } from "./MonsterAttackPatterns"
 import { BossStrikeEffects, drawStrike, type BossVisualTheme } from "./StrikeEffects"
@@ -110,8 +112,13 @@ export class TowerMonsterAbility {
         const { strike } = cast
         const species=owner.name
         const id=isBossSpecies(species)?legacyAttacks(BOSS_SPECIES[species].theme)[strike.kind]:undefined
-        this.soundId=announcedAttack(id) || templeStrike(id)?id:nativeStrike(species)?species:undefined
-        if(scene.audioDirector && !restoring && left===strike.duration) announce(owner,strike,enemiesOf(owner),!!this.soundId)
+        this.soundId=announcedAttack(id) || isStrike13(id) || templeStrike(id)?id:nativeStrike(species)?species:undefined
+        if(scene.audioDirector && !restoring && left===strike.duration){
+            const targets=enemiesOf(owner)
+            const native=speciesSound(owner,strike,targets,"warn",occurrenceId(strike))
+            if(native)life.add(()=>scene.audioDirector?.cancelCue?.(occurrenceId(strike)))
+            announce(owner,strike,targets,!!this.soundId || native)
+        }
         if(scene.audioDirector && this.soundId){
             this.sound??=new BossStrikeAudio()
             this.sound.update(owner,this.soundId,pending.view,this.sequence,restoring || left!==strike.duration)
@@ -212,7 +219,9 @@ function enemiesOf(owner: Creature): Creature[] {
 }
 
 function hitAll(owner: Creature, strike: Strike, type: DamageType, raw: number, after?: (target: Creature) => void, origin?: "basic-attack") {
-    applyStrikeImpact(owner, strike, enemiesOf(owner), {
+    const enemies=enemiesOf(owner)
+    speciesSound(owner,strike,enemies,"land",occurrenceId(strike))
+    applyStrikeImpact(owner, strike, enemies, {
         type,
         origin,
         requireCaster: true,

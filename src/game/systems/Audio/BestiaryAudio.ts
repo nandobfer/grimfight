@@ -1,3 +1,4 @@
+import { animal, thematic as frostSpecies } from "./FrostForestAudio"
 import { thematic, nativeStrike, speciesNames, type TempleSpecies } from "./TempleAbyssAudioCatalog"
 import { nativeSpecies } from "./InfernoNecropolisAudio"
 import { species14 } from "./InfernoNecropolisCatalog"
@@ -34,10 +35,12 @@ for(const name of Object.keys(speciesNames) as TempleSpecies[]){
     })
 }
 export function signature(name: string) {
-    return bestiary.get(name as MonsterName) ?? themed.get(name) ?? nativeSpecies(name)
+    return animal(name) ?? bestiary.get(name as MonsterName) ?? themed.get(name) ?? nativeSpecies(name)
 }
 
 export function reaction(name: string, crit: boolean): Cue | undefined {
+    const beast=animal(name)
+    if(beast)return beast.reaction
     if(thematic(name) && !crit) return `react-${name}`
     if (name === "slime") return crit ? "gelCrit" : "gelHit"
     if (name === "demonic" && !crit) return "ashHit"
@@ -47,3 +50,7 @@ export function reaction(name: string, crit: boolean): Cue | undefined {
 export const bestiaryContacts = new Set<Cue>(["gelHit","gelCrit","ashHit","rotBite","shadeHit","boneSlam","piercingHit"])
 for(const species of Object.values(species14))bestiaryContacts.add(species.reaction)
 export const scopedCues = new Set<Cue>(["snowWarning","pumpkinFuse","soulLink","soulSip","soulReturn","hammerLift","spectralDraw"])
+for(const s of frostSpecies.values()){
+    bestiaryContacts.add(s.reaction)
+    if(s.effects.length)scopedCues.add(s.effects[0])
+}

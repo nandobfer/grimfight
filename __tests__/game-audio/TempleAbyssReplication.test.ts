@@ -125,7 +125,7 @@ it("confirmação confiável → quadro N+1 sem aviso → N rejeitado: uma ruptu
     })
     const net=Object.assign(Object.create(AdventureReplication.prototype),{
         ready:true,frames:new Sequence(),sight:{geo:{doors:[]}},applyWorld,
-        combat:{noteAudioFrame:vi.fn()},fire:{receive:vi.fn()}
+        combat:{noteAudioFrame:vi.fn()},fire:{receive:vi.fn()},forest:{receive:vi.fn()},
     })
     now.mockReturnValue(110)
     expedition.applyCommonImpact(data)

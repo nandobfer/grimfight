@@ -34,6 +34,18 @@ No protocolo `actions-10`, a ação do D6 carrega a face, a ocorrência e a vít
 
 `ArcaneMetrics` compartilha a família `audio_skill_*` com S05. O diretor conta a assinatura da execução e os agrupamentos quando o mixer inicia a voz. A [evidência](../docs/evidence/gri-249/README.md) detalha a escuta e os limites da medição.
 
+## Catedral e Floresta · S13
+
+`DungeonAudio` escolhe o perfil pela aparência efetiva, acompanha deslocamentos e invalida fontes antigas na troca de tema. Na réplica os passos usam as posições aceitas antes da reconciliação. `BestiaryAudio.signature` consulta `thematic` e a coleção compartilhada em separado. `CombatAudio` mantém o registro de ameaças para a esquiva mesmo quando o aviso especializado substitui a preparação genérica. O contato passa pelo resolvedor comum, com precedência das defesas.
+
+`BossStrikeAudio` acompanha sequência, portador e golpe. O identificador vem da rotação da espécie na Torre e do plano da expedição na Aventura. `AdventureCombatEvents` transporta os eventos de espécie, vítimas, ocorrências e cancelamentos. O cliente valida visibilidade, origem e idade antes de tocar. `WoodlandBind` registra a camada pelo alvo e a encerra ao expirar. A restauração recria apenas a sustentação. `AdventureFrostForestAudio` reconcilia o identificador, alvo, tipo e tempo restante publicados pelo anfitrião com o controle visível e o relógio local. O áudio não acrescenta campos ao save.
+
+### Telemetria · audio / gelo-mata
+
+A carga começa na primeira tentativa com ambiente habilitado e contexto em execução. Se a cena ou o jogo pausar antes do início do fundo, a medição recomeça na próxima tentativa elegível. O encerramento pelo menu de pausa contabiliza a saída e as persistências que sobreviveram ao descarte do pacote, inclusive teias e raízes, sem gerar amostras de jogo ativo.
+
+Em `play_summary`, `audio_ice_` e `audio_wood_` separam os temas. Agrupe por deploy e modo, somando antes de dividir: `active / entries` mede fundos iniciados, `ms / active` mede a carga média até o início, `(announced - timely) / announced` mede avisos de chefe perdidos e `residual / exits` mede fontes persistentes residuais por saída. Os avisos pertencem ao tema de origem do golpe. Entradas e respostas podem cair em janelas diferentes. Avalie `fps` com `samples` e descarte estimativas sem denominador ou com amostragem insuficiente. `audioOverflow` indica saturação compartilhada. Até doze amostras de cinco segundos ativos, com descarga parcial no encerramento. Cobertura limitada à produção web elegível; desktop, offline, DNT, bloqueadores, debug e prévia deixam lacunas.
+
 ## Sinergias · S11
 
 Cada `AudioDirector` possui um `TraitAudio`. `TraitAudioMap` classifica os nomes do registro, compara estágios positivos e reduz ganhos e perdas simultâneos a uma troca. `baseline` invalida confirmações pendentes e registra o estado inicial, restaurado ou integral em silêncio. Na Torre, `prepare` consolida os recálculos síncronos da preparação em uma microtarefa. Na Aventura, `AdventureEconomyReplication.apply` compara a composição após aceitar a formação incremental. A confirmação de Interface é local.

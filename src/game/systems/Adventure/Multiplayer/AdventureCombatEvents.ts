@@ -13,6 +13,8 @@ import { templePack } from "../../Audio/TempleAbyssAudioCatalog"
 import { acceptsSpeciesCue, nativeSpecies, preparation14 } from "../../Audio/InfernoNecropolisAudio"
 import { underworldPack } from "../../Audio/InfernoNecropolisCatalog"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
+import { forestPack } from "../../Audio/FrostForestAudioCatalog"
+import { animal } from "../../Audio/FrostForestAudio"
 import { fatal } from "../../Audio/CombatAudioResolver"
 import { combatNow } from "../../CombatClock"
 import { heroScopes, heroGroups, needsRecipient, heroCue } from "../../Audio/HeroAbilityAudioCatalog"
@@ -126,9 +128,9 @@ function validEmission(value: Emission): value is NonNullable<Emission> {
     )
 }
 
-// actions-10: only the sound index crosses the wire. Changing this order requires a protocol bump.
+// actions-11: only the sound index crosses the wire. Changing this order requires a protocol bump.
 const gearCues = Object.keys(gear) as Gear[]
-const timedSkill = (event:Cue, step?:number) => sounds[event]?.pack===templePack || sounds[event]?.pack===underworldPack ||
+const timedSkill = (event:Cue, step?:number) => sounds[event]?.pack===templePack || sounds[event]?.pack===forestPack || sounds[event]?.pack===underworldPack ||
     isGear(event) || traitCue(event) || !!arcane(event) || !!iceOwners[event] || (event==="shatter" && step===0)
 
 /** Observe sprites when added to the display list. Some ability effects (e.g.
@@ -377,6 +379,10 @@ export class AdventureCombatEvents {
     }
     private tryAction(e: CombatEvent, actor: Creature, finalImpact = false) {
         const local=this.game.audioDirector?.hero
+        if(local && Array.isArray(e.recipients) && animal(actor.name)?.effects.includes(e.event!) &&
+            e.victim!==undefined && this.actors[e.victim]?.team===local.team && actor.team!==local.team &&
+            e.recipients.some(i=>Number.isSafeInteger(i) && i>=0 && this.actors[i]===local) && this.audible(local,e.point!))
+            e={...e,victim:this.actors.indexOf(local),victimSummon:undefined}
         if(e.event && e.event===preparation14(actor.name) && Array.isArray(e.recipients) && local){
             const index=this.actors.indexOf(local)
             if(index>=0 && e.recipients.includes(index) && local.team!==actor.team && this.audible(local,e.point!))
@@ -452,6 +458,14 @@ export class AdventureCombatEvents {
             const attacker=this.actors[e.attacker!]
             return e.world!<=this.world && this.recentAction(e.world!) &&
                 !!attacker && this.audible(actor,actor) && this.audible(attacker,actor)
+        }
+        if(sounds[e.event!].pack===forestPack){
+            const s=animal(actor.name)
+            const target=e.victim===undefined?undefined:this.actors[e.victim]
+            const key=e.event!
+            if(!(target && animal(target.name)?.reaction===key) &&
+                (e.summon || !(key===s?.step || (key===s?.death && target===actor) ||
+                (key===s?.attack && target) || (s?.effects.includes(key) && e.occurrence))))return false
         }
         const cue=e.event!
         if(traitCue(cue)){

@@ -3,6 +3,7 @@ import { artifactSounds } from "./ArtifactAudioCatalog.ts"
 import { underworldSounds } from "./InfernoNecropolisCatalog.ts"
 import { traitSounds } from "./TraitSounds.ts"
 import { arcaneSounds } from "./ArcaneAudioCatalog.ts"
+import { forestSounds } from "./FrostForestAudioCatalog.ts"
 import { poisonSounds } from "./PoisonAudioCatalog.ts"
 import { heroSounds, type HeroCue } from "./HeroAbilityAudioCatalog.ts"
 import { fireSounds } from "./FireAudioCatalog.ts"
@@ -69,6 +70,7 @@ export const progressionSounds = {
 export const sounds = {
     ...artifactSounds,
     ...traitSounds,
+    ...forestSounds,
     ...heroSounds as Record<HeroCue,SoundDefinition>,
     ...progressionSounds,
     slash: pilot("01-espada", "Corte de espada · Maximus", 0.64),

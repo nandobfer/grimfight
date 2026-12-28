@@ -93,6 +93,16 @@ Com os mesmos insumos e o ambiente offline acima, rode `pnpm audio:generate dark
 
 Vento, pressão e fogo têm uma sobreposição de potência constante e margens para a codificação. O mixer repete o intervalo de 0,1 s até 0,1 s antes do fim. `measure.py` verifica a diferença entre as amostras da emenda após decodificar o MP3, comparando-a às diferenças internas do trecho. Em **Debug → Sons**, pesquise `dark-dungeon-01`, marque **Repetir** e escolha uma variante individual para ouvir a emenda. **Comparar** percorre os arquivos inteiros. Veja o [roteiro com as seeds do Rei](evidence/gri-242/README.md).
 
+## Catedral Congelada e Floresta Esquecida · S13
+
+`gelo-mata-13` (revisão 01) acrescenta 76 famílias com variantes A/B/C. `DungeonAudioProfiles` associa os temas ao fundo, fonte próxima, pressão de combate, passos, aproximação e dois detalhes esparsos. Na Catedral ouve-se vento ressonante, corrente fria, fissuras e ecos. Na Floresta, copas, folhagem, galhos e fauna. O confronto reduz o fundo e substitui a fonte próxima; ao terminar, a pressão recua gradualmente.
+
+`FrostForestAudioCatalog` registra movimento, ataque, reação e morte do Elemental de Gelo, Guardião Glacial, Lobo, Aranha e Ent. Ruptura, Bote e Teia têm preparação e resolução; a resolução do Bote exige pouso confirmado. Teia e raiz usam aplicação e dissipação universais e camada própria durante o controle. Fúria segue a espécie do portador. A Nevasca continua no bestiário compartilhado.
+
+Cada golpe tem aviso, preparação sincronizada, impacto e dissipação. O Guardião fornece Martelo Glacial, Galerias de Gelo, Prisão Cristalina e Sentença Invernal; o Ent fornece Esmagamento, Raízes Rastejantes, Emaranhado e Ira da Floresta. A rotação procedural pode misturar os dois grupos. Em Debug → Sons, selecione Catedral, Floresta, Chefes ou Bestiário, ou procure `gelo-mata-13`. Use **Ouvir fases** para a sequência e os controles de variante para comparar timbres.
+
+[Produção offline, medidas, créditos e roteiro de escuta](evidence/gri-254/README.md).
+
 ## Autoria
 
 1. Crie um pacote próprio sob `assets-src/audio/packages/`. Registre autoria, revisão, licença e SHA-256 de cada fonte. Consulte o [guia V1](../assets-src/audio/packages/piloto-01/guia.txt) para as seis origens CC0. A licença das amostras não constitui licença sobre o jogo.

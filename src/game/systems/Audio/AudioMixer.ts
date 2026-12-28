@@ -8,7 +8,7 @@ import { arcane } from "./ArcaneAudioCatalog"
 import type { Resolution } from "./ArcaneAudio"
 
 export const budget = { total: 16, combat: 12, interface: 4, ambient: 3, music: 2, bytes: 24 * 1024 * 1024, late: 100, merchantLate: 200, radius: 96 }
-export type DungeonMetric = import("./TempleAbyssAudioCatalog").RealmMetric | `dungeon_${"entries"|"active"|"announced"|"timely"|"exits"|"residual"}`
+export type DungeonMetric = import("./TempleAbyssAudioCatalog").RealmMetric | `${"dungeon"|"ice"|"wood"}_${"entries"|"active"|"announced"|"timely"|"exits"|"residual"}` | `${"ice"|"wood"}_ms`
 export type Metric = DungeonMetric | "attempt" | "activated" | "played" | "volume" | "load" | "decode" | "requests" | "dropped" | "impact_played" | "impact_grouped" | "impact_dropped"
     | `artifact_${"played"|"grouped"|"dropped"|"suppressed"|"duplicate"|"residual"|"evicted"}`
     | "result_confirmed" | "result_duplicate" | "result_conflict" | "result_played" | "result_dropped" | "level_grouped"
@@ -40,6 +40,10 @@ export class BufferCache {
     available(file:string) {
         return (this.retryAt.get(file)??0)<=performance.now()
     }
+    needsRecovery(file: string) {
+        // Keep recognizing retries while a shared request is still in flight.
+        return this.retryAt.has(file)
+    }
     get(file: string, retry = false) {
         const hit = this.ready(file)
         if (hit) return Promise.resolve(hit)
@@ -64,6 +68,7 @@ export class BufferCache {
             stage = "decode"
             const b = await this.ctx.decodeAudioData(bytes)
             if (signal.aborted) return
+            this.retryAt.delete(file)
             this.bytes += b.length * b.numberOfChannels * 4
             this.buffers.set(file, b)
             complete?.(Math.round(performance.now()-began))
