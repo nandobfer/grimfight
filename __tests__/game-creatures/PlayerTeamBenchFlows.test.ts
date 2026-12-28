@@ -85,7 +85,7 @@ function makeScene() {
     const bag: FakeItem[] = []
     const tweenQueue: Array<{ onComplete?: () => void }> = []
     const scene = {
-        audioDirector: { play: vi.fn(), commerce: { report: vi.fn() } },
+        audioDirector: { play: vi.fn(), level: vi.fn(), commerce: { report: vi.fn() } },
         tweenQueue,
         tweens: { add: vi.fn((config: { onComplete?: () => void }) => void tweenQueue.push(config)) },
         input: { setDraggable: vi.fn() },

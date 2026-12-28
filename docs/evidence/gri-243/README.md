@@ -78,6 +78,8 @@ Na revisão 3, `PilotCombatAudio` reproduziu a derrota sem aviso com a fragmenta
 
 Na abertura do PR, a `main` com as entregas S19, S03 e S21 foi integrada por merge, preservando as entradas dos dois lados. A contagem acima é a da implementação. Depois do merge passaram, entre outros: `BestiaryAudio` 20, `BestiaryLifecycle` 2, `AdventureBestiaryAudio` 6, `AudioRig` 7, `PilotCombatAudio` 37, `AudioLifecycle` 50 e `analytics` 14.
 
+Na integração da S20, o aviso de derrota da réplica passou a ser escolhido por `terminal`, como no jogo solo: a morte recente de um herói é reaproveitada; sem ela, toca `gameOver`. O quadro final apenas protege da limpeza a voz de morte ainda tocando.
+
 ## Operação `audio / bestiario`
 
 Com o canal habilitado e os filtros de coleta satisfeitos, pedidos sem mixer ou com contexto suspenso contam como solicitações e descartes. O encontro permanece elegível. Uma expulsão por orçamento soma um descarte à família da voz removida e mantém o início já registrado. Fim natural e parada voluntária de voz iniciada apenas liberam a vaga. Por isso, inícios e descartes podem incluir a mesma voz.

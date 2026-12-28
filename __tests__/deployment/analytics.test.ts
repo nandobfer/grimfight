@@ -191,6 +191,11 @@ it.each([
     vi.advanceTimersByTime(40)
     scene.events.emit("audio-metric","played")
     scene.events.emit("audio-metric","private")
+    scene.events.emit("audio-metric","result_confirmed")
+    scene.events.emit("audio-metric","result_restored")
+    scene.events.emit("audio-metric","result_repeat_suppressed")
+    scene.events.emit("audio-metric","result_played")
+    scene.events.emit("audio-metric","level_grouped")
     scene.events.emit("audio-metric","trade_gestures")
     scene.events.emit("audio-metric","trade_accepted")
     scene.events.emit("audio-metric","trade_confirmed")
@@ -199,6 +204,7 @@ it.each([
     for(const count of batches) scene.events.emit("audio-metric","impact_dropped",count)
     scene.events.emit("audio-metric","requests")
     audioDirector.debug=true
+    scene.events.emit("audio-metric","result_played")
     scene.events.emit("audio-metric","trade_confirmed")
     scene.events.emit("audio-metric","requests")
     audioDirector.debug=false
@@ -209,6 +215,8 @@ it.each([
     expect(track).toHaveBeenCalledTimes(3)
     expect(track.mock.calls[2][0]).toMatchObject({name:"play_summary",data:{
         audio_attempt:1,audio_activated:1,audio_played:1,audioFirstMs:40,audio_requests:1,
+        audio_result_confirmed:1,audio_result_played:1,audio_level_grouped:1,
+        audio_result_restored:1,audio_result_repeat_suppressed:1,
         audio_trade_gestures:1,audio_trade_accepted:1,audio_trade_confirmed:1,
         audio_impact_eligible:65535,audio_impact_played:1,audio_impact_grouped:3,audio_impact_dropped:65531,
         audio_impact_samples:0,audio_impact_fps:"unknown",audioOverflow:overflow

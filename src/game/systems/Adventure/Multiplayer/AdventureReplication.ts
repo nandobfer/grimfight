@@ -75,6 +75,7 @@ type Frame = {
     lines?:Line[]
     halt: boolean
     end: boolean
+    liveEnd?: boolean
     full: boolean
 }
 const frequency = { command: 30, state: 20 }
@@ -111,7 +112,7 @@ export class AdventureReplication {
         private resume: () => void,
         private pause: () => void,
         private restart: () => void,
-        private defeat: () => void,
+        private defeat: (live?: boolean) => void,
         private economy: import("./AdventureEconomyReplication").AdventureEconomyReplication,
     ) {
         this.actors = [...party.map((p) => p.unit), ...game.enemyTeam.getChildren()]
@@ -282,7 +283,7 @@ export class AdventureReplication {
                 const to = typeof data === "string" ? data : undefined
                 this.ready = true
                 this.memory(true, to)
-                this.economy.expedition?.sync(to,undefined,true)
+                this.economy.expedition?.sync(to, undefined, true, "restore")
                 this.economy.sync(to)
                 this.snapshot(true, to)
                 if (!to && !s.suspended && !this.ended) this.resume()
@@ -364,7 +365,7 @@ export class AdventureReplication {
         }
         return true
     }
-    private snapshot(full: boolean, to?: string) {
+    private snapshot(full: boolean, to?: string, liveEnd?: boolean) {
         const actors: Actor[] = [],
             shots = this.combat.capture(full)
         this.actors.forEach((u, i) => {
@@ -411,6 +412,7 @@ export class AdventureReplication {
             lines:linesOf(this.game),
             doors: this.sight.geo.doors.map((d) => d.elapsed),
             end: this.ended,
+            liveEnd,
             halt: this.session.suspended,
             full,
         }
@@ -446,7 +448,7 @@ export class AdventureReplication {
             this.special.resetSummonAudio()
             this.ready = true
             this.session.suspended = f.halt
-            if (f.end) this.defeat()
+            if (f.end) this.defeat(f.liveEnd === true)
             else if (f.halt) this.pause()
             else this.resume()
         }
@@ -620,7 +622,7 @@ export class AdventureReplication {
     }
     finish() {
         this.ended = true
-        if (this.session.host) this.snapshot(true)
+        if (this.session.host) this.snapshot(true, undefined, true)
     }
     dispose() {
         this.combat.dispose()

@@ -385,12 +385,12 @@ it.each([false,true])("quadro final confirma derrota com morte pendente e fragme
     const director=new AudioDirector(scene,{hero:local,focus:()=>local,sees:()=>local.visible,isPartyHero:u=>u===local})
     const voices=new Set<Voice>()
     const start=vi.fn((voice:Voice)=>{voices.add(voice);return true})
-    Object.assign(director,{mixer:{voices,ctx:{state:"running"},cache:{ready:()=>({})},stop:vi.fn(),start}})
+    Object.assign(director,{mixer:{voices,ctx:{state:"running"},cache:{ready:()=>({}),get:async()=>({})},stop:vi.fn(),start}})
     scene.audioDirector=director
     const session={host:false,id:"guest"} as AdventureSession
     const participant={unit:local,encounter:{playerId:"guest"}} as unknown as Participant
     const sight={geo:{doors:[],applyDoors:vi.fn()}} as unknown as DungeonVisibility
-    const defeat=vi.fn(()=>director.result("defeat","death"))
+    const defeat=vi.fn(()=>director.terminal([participant]))
     const replication=new AdventureReplication(session,scene,[participant],sight,vi.fn(),vi.fn(),vi.fn(),vi.fn(),defeat,
         {} as AdventureEconomyReplication)
     const clock=vi.spyOn(performance,"now").mockReturnValue(1000)
@@ -415,8 +415,27 @@ it.each([false,true])("quadro final confirma derrota com morte pendente e fragme
         session.onPacket!("host",{kind:"combat",data:{...death,seq:3}} as never,false)
         expect(defeat).toHaveBeenCalledOnce()
         expect(start).toHaveBeenCalledTimes(Number(fragment)+1)
-        expect([...voices].filter(v=>v.result).map(v=>v.key)).toEqual(["death"])
+        expect([...voices].filter(v=>v.result).map(v=>v.key)).toEqual(["gameOver"])
     } finally { clock.mockRestore(); replication.dispose(); director.dispose() }
+})
+
+it("o resultado da réplica reaproveita a morte do herói que o quadro final encontra tocando",()=>{
+    const {hero,scene}=arena()
+    const local=hero("zairon")
+    Object.defineProperty(scene,"isAdventureReplica",{value:true})
+    Object.assign(scene,{game:{events:new EventEmitter()},events:new EventEmitter(),sound:{},
+        cameras:{main:{midPoint:local,worldView:{width:800}}}})
+    const director=new AudioDirector(scene,{hero:local,focus:()=>local,sees:()=>true,isPartyHero:u=>u===local})
+    const voices=new Set<Voice>()
+    const start=vi.fn((voice:Voice)=>{voices.add(voice);return true})
+    Object.assign(director,{mixer:{voices,ctx:{state:"running"},cache:{ready:()=>({})},stop:vi.fn(),start}})
+    try {
+        director.play("death",local,local)
+        director.resetRemoteAudio(true)
+        director.terminal([{unit:local}])
+        expect(start).toHaveBeenCalledOnce()
+        expect([...voices].map(v=>[v.key,v.result])).toEqual([["death",true]])
+    } finally { director.dispose() }
 })
 
 it("AdventureReplication entrega contato do esqueleto de Zairon recrutado só com o mestre registrado",()=>{

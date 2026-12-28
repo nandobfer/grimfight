@@ -52,6 +52,8 @@ function loadTracker() {
 }
 
 const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
+    "result_confirmed","result_played","result_duplicate","result_conflict","result_dropped","level_grouped",
+    "result_restored","result_repeat_suppressed",
     "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics,...bestMetrics] as const
 type AudioField = typeof audioFields[number]
 class GameAnalytics {
