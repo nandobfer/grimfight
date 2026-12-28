@@ -1,3 +1,4 @@
+import { during } from "../../systems/Audio/CombatAudio"
 import Phaser from "phaser"
 import type { Creature } from "../../creature/Creature"
 import { calculateCloverDarkCleaveDamage, CLOVER_DARK_CLEAVE_SPEED, doesCloverDarkCleaveSegmentHit, getCloverWallContact, type CloverPoint, type CloverWallBounds } from "../../creature/classes/CloverDarkCleave"
@@ -17,14 +18,14 @@ export class DarkCleave extends Projectile {
     private lifespan?: Phaser.Time.TimerEvent
     private readonly stopSlash = () => this.destroy()
 
-    constructor(scene: Game, owner: Creature, origin: CloverPoint, angle: number, multiplier: number, hit:Creature[]=[]) {
+    constructor(scene: Game, owner: Creature, origin: CloverPoint, angle: number, multiplier: number, hit?:Creature[]) {
         super(scene, origin.x, origin.y, owner, necromancyVisuals.cleave.textureKey, "dark", { flipX: false, autoPlayVisual: true })
         // Clip swept movement against walls before resolving enemy hits.
         for (const collider of this.colliders) collider.destroy()
         this.colliders.length = 0
         this.previous = { ...origin }
         this.multiplier = multiplier
-        for(const enemy of hit)this.alreadyOverlaped.add(enemy)
+        for(const enemy of hit??[])this.alreadyOverlaped.add(enemy)
         this.walls = owner.control?[]:scene.walls.getChildren().map((wall) => {
             const body = (wall as Phaser.Physics.Arcade.Sprite).body as Phaser.Physics.Arcade.StaticBody
             return { left: body.left, right: body.right, top: body.top, bottom: body.bottom }
@@ -41,6 +42,9 @@ export class DarkCleave extends Projectile {
         owner.once("destroy", this.stopSlash)
         // Safety only: normal lifetime ends on the arena walls.
         this.lifespan = scene.time.delayedCall(safetyLifetime, this.stopSlash)
+        if(!hit && owner.target)scene.audioDirector?.emit("cleaveCast",origin,owner,false,owner.target)
+        const stop=scene.audioDirector?.physical?.follow("cleaveWave",owner,this)
+        if(stop)this.lifecycle.track(stop)
         this.sweep()
     }
 
@@ -84,13 +88,14 @@ export class DarkCleave extends Projectile {
         this.previous.y = end.y
         if (hitWall && this.active) {
             this.setPosition(end.x, end.y)
+            this.scene.audioDirector?.emit("cleaveBreak",end,this.owner)
             this.destroy()
         }
     }
 
     override onHit(target: Creature): void {
         const damage = this.owner.calculateDamage(calculateCloverDarkCleaveDamage(this.owner.attackDamage, this.multiplier))
-        target.takeDamage(damage.value, this.owner, "dark", damage.crit, true, "Dark Cleave")
+        during(this.owner,{victim:target,specific:"cleaveCut",occurrence:this},()=>target.takeDamage(damage.value, this.owner, "dark", damage.crit, true, "Dark Cleave"))
         this.owner.onHit(target)
     }
 

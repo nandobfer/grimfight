@@ -1,3 +1,5 @@
+import { technique, type PhysicalCue } from "../../Audio/PhysicalHeroAudioCatalog"
+import type { AdventureA10Events } from "./AdventureA10Events"
 import { validLine, type Line } from "./AdventureLines"
 import { sounds, type Cue } from "../../Audio/AudioCatalog"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
@@ -9,6 +11,9 @@ import {
     nalaVisuals,
     poisonVisuals,
     lightningVisuals,
+    necromancyVisuals,
+    iagoWhirlwindVisual,
+    chichiVisuals,
     vaniaVisuals,
 } from "../../../fx/visual/EffectVisualRegistry"
 import Phaser from "phaser"
@@ -29,6 +34,13 @@ type Outcome =
     | { kind: "fate" | "reward" | "summon"; roll?: number; face?: number; variant?: string }
 
 type Hit = Parameters<Game["onHitFx"]>[0]
+type Binding={id:number; key:PhysicalCue; owner:number; shot?:number; summon?:string; victim?:number|string}
+const flightTextures:Partial<Record<PhysicalCue,string>>={
+    silverFlight:vaniaVisuals.bolt.textureKey,
+    cleaveWave:necromancyVisuals.cleave.textureKey,
+    kiFlight:chichiVisuals.razor.textureKey,
+    tempestWind:iagoWhirlwindVisual.textureKey,
+}
 // These are ordinary sprites owned by the parent effect, outside perRoundFx.
 const companionParts = new Set([
     ...[
@@ -202,6 +214,7 @@ export class AdventureCombatEvents {
             world: this.nextWorld(), summon,victimSummon,occurrence,victim: victim >= 0 ? victim : undefined})
     }
     resetAudio(seq = this.world) {
+        if(!this.session.host)this.game.audioDirector?.physical?.reset()
         this.pending.clear()
         this.recentFrames.clear()
         this.observed = undefined
@@ -244,7 +257,8 @@ export class AdventureCombatEvents {
         if(e.victim!==undefined && !this.audible(this.actors[e.victim],point)) return false
         // A death identifies the same summon and master on both sides. The state
         // channel may already have removed it, even before its first snapshot.
-        const terminal=death && !!e.summon && e.summon===e.victimSummon && e.index===e.victim
+        const terminal=(death && !!e.summon && e.summon===e.victimSummon && e.index===e.victim) ||
+            (e.event==="kiLeaves" && !!e.summon)
         if(death && (e.summon || e.victimSummon) && !terminal) return false
         const recent=e.world!>this.world || (this.recentFrames.get(e.world!)??0)>performance.now()
         if(e.summon && !this.summonVisible?.(e.summon,e.index,terminal,recent)) return false
@@ -267,6 +281,10 @@ export class AdventureCombatEvents {
         const u = this.actors[e.index]
         if (e.action==="action") {
             const {event,point}=e
+            const skill=typeof event==="string" && technique(event)
+            if(skill && (u?.name!==skill.hero || sounds[event!].mode==="persistent" ||
+                (["contact","arrival"].includes(skill.phase) || ["shadowOut","silverShot","tempestCast","cleaveCast","frostChain","kiLaunch"].includes(event!)) && e.victim===undefined ||
+                (["kiLeaves","kiGuard","kiSpawn"].includes(event!)!==!!e.summon)))return
             if (typeof event !== "string" || !Object.prototype.hasOwnProperty.call(sounds,event) || !sounds[event].spatial || sounds[event].channel !== "combat" || sounds[event].pack===dungeonPack ||
                 !point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || Math.max(Math.abs(point.x),Math.abs(point.y))>1e5 ||
                 !Number.isSafeInteger(e.world) || e.world! <= this.resync ||
@@ -312,6 +330,53 @@ export class AdventureCombatEvents {
             u.hud?.setVisible(false)
         }
         if (e.frame && u.texture.has(e.frame)) u.setFrame(e.frame)
+    }
+    /** Bind to presentation identities already in this frame. No predicted paths. */
+    bindings(){
+        const result:Binding[]=[]
+        const physical=this.game.audioDirector?.physical
+        if(!physical)return result
+        for(const [id,t] of physical.tracks){
+            if(!physical.visible(t))continue
+            const owner=this.actors.indexOf(t.actor.master??t.actor)
+            if(owner<0)continue
+            const summon=t.actor.master?t.actor.id:undefined
+            const shot=t.source===t.actor?undefined:this.tracked.get(t.source as Phaser.GameObjects.Sprite)
+            if(t.source!==t.actor && !shot)continue
+            const victim=t.target && ("master" in t.target && t.target.master ? (t.target as Creature).id : this.actors.indexOf(t.target as Creature))
+            if(victim===-1)continue
+            result.push({id,key:t.key,owner,summon,shot,victim})
+        }
+        return result
+    }
+    reconcile(rows:Binding[]|undefined,special:AdventureA10Events,observed:ReadonlySet<Creature>){
+        const audio=this.game.audioDirector?.physical
+        if(!audio || this.session.host)return
+        const live=new Set<number>()
+        if(Array.isArray(rows))for(const row of rows){
+            if(!row || !Number.isSafeInteger(row.id) || row.id<=0 || !Number.isSafeInteger(row.owner))continue
+            const {id,key,owner,shot,summon,victim}=row
+            const actor=this.actors[owner]
+            if(!actor?.visible || !observed.has(actor) || typeof key!=="string" || technique(key)?.hero!==actor.name ||
+                sounds[key]?.mode!=="persistent" || live.has(id))continue
+            const clone=["kiMist","kiGather","kiDash"].includes(key)
+            const flight=flightTextures[key]!==undefined
+            if(clone!==(summon!==undefined) || flight!==(shot!==undefined))continue
+            if(shot!==undefined && (!Number.isSafeInteger(shot) || shot<=0 ||
+                this.displayed.get(shot)?.texture.key!==flightTextures[key]))continue
+            if(summon!==undefined && (typeof summon!=="string" || !/^summon:\d{1,16}$/.test(summon) ||
+                !this.summonVisible?.(summon,owner,false,false) || special.minions.get(summon)?.unit.name!=="chichi"))continue
+            if(key==="kiMist" && special.minions.get(summon!)?.unit.mist!==victim)continue
+            const source=shot!==undefined?this.displayed.get(shot):summon?special.minions.get(summon)?.sprite:actor
+            const target=typeof victim==="string"?special.minions.get(victim)?.sprite:
+                typeof victim==="number" && Number.isSafeInteger(victim) && observed.has(this.actors[victim])?this.actors[victim]:undefined
+            if(!source?.active || !source.visible || !Number.isFinite(source.x) || !Number.isFinite(source.y) ||
+                (victim!==undefined && (!target?.visible || !Number.isFinite(target.x) || !Number.isFinite(target.y))) ||
+                ["kiMist","kiDash","frostRush"].includes(key)!==(victim!==undefined))continue
+            audio.bind(id,key,actor,source,target)
+            live.add(id)
+        }
+        for(const id of audio.tracks.keys())if(!live.has(id))audio.stop(id)
     }
     capture(full = false) {
         const shots: Shot[] = full ? [] : this.brief.splice(0)

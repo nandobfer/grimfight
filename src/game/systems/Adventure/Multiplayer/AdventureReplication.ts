@@ -72,6 +72,7 @@ type Frame = {
     actors: Actor[]
     doors: number[]
     shots: Shot[]
+    techniques?:ReturnType<AdventureCombatEvents["bindings"]>
     lines?:Line[]
     halt: boolean
     end: boolean
@@ -409,6 +410,7 @@ export class AdventureReplication {
             seq: ++this.tick,
             actors,
             shots,
+            techniques:this.combat.bindings(),
             lines:linesOf(this.game),
             doors: this.sight.geo.doors.map((d) => d.elapsed),
             end: this.ended,
@@ -558,6 +560,7 @@ export class AdventureReplication {
         }
         this.combat.apply(f.shots,f.lines)
         if(f.special)this.special.apply(f.special)
+        if(!f.full)this.combat.reconcile(f.techniques,this.special,this.observed)
     }
     before(delta: number) {
         const { session: s, game: g } = this,

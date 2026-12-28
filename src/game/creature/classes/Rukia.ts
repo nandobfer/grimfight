@@ -1,3 +1,4 @@
+import { during } from "../../systems/Audio/CombatAudio"
 import { Game } from "../../scenes/Game"
 import type {Creature} from '../Creature'
 import { RNG } from "../../tools/RNG"
@@ -43,10 +44,12 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
 
     arrive(target:Creature){
         const physical=this.calculateDamage(this.attackDamage), cold=this.calculateDamage(this.abilityPower*0.1)
+        during(this,{victim:target,specific:"frostCut"},()=>{
         target.takeDamage(physical.value,this,'normal',physical.crit,true,this.abilityName)
         if(!this.active||this.frozen)return
         if(target.active)target.takeDamage(cold.value,this,'cold',cold.crit,true,this.abilityName)
         if(this.active&&!this.frozen)this.onHit(target)
+        })
     }
     override castAbility(): boolean | void {
         if(this.control?.motion&&this.target&&this.control.destination)return this.control.motion.start(this.target,this.control.destination,Rukia.abilityAttacksCount)
@@ -65,6 +68,9 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
         this.casting = true
 
         const originalTarget = this.target
+        let stopSound:(()=>void)|undefined
+        let first=true
+        cast.add(()=>stopSound?.())
         const enemies = this.scene.enemyTeam.getChildren(true, true)
 
         const dashDuration = (to: { x: number; y: number }) => {
@@ -80,6 +86,7 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
             unlock()
             const target = originalTarget?.randomPointAround()
             if (!target) return cast.dispose()
+            stopSound=scene.audioDirector?.physical?.follow("frostReturn",this,this)
 
             const tween = scene.tweens.add({
                 targets: this,
@@ -127,16 +134,25 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
                     x: position.x,
                     y: position.y,
                     ease: "Expo.easeOut",
+                    onStart:()=>{
+                        if(!running())return
+                        if(first)scene.audioDirector?.emit("frostChain",this,this,false,target)
+                        first=false
+                        stopSound=scene.audioDirector?.physical?.follow("frostRush",this,this,target)
+                    },
                     onComplete: () => {
+                        stopSound?.()
                         if (!running()) return
                         this.emit("move", this, position.x, position.y)
                         if (!running()) return
                         const physicalDamage = this.calculateDamage(this.attackDamage)
                         const coldDamage = this.calculateDamage(this.abilityPower * 0.1)
+                        during(this,{victim:target,specific:"frostCut"},()=>{
                         target.takeDamage(physicalDamage.value, this, "normal", physicalDamage.crit, true, this.abilityName)
                         if (!running()) return
                         target.takeDamage(coldDamage.value, this, "cold", coldDamage.crit, true, this.abilityName)
                         if (running()) this.onHit(target)
+                        })
                     },
                 },
             ])

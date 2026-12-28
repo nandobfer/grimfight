@@ -1,3 +1,4 @@
+import { physicalPack } from "./PhysicalHeroAudioCatalog"
 import { versionRuntimeAsset } from "../../creature/visual/runtimeAssetUrl"
 import { sounds, type Channel, type Cue, type Point } from "./AudioCatalog"
 import type { Settings } from "./AudioSettings"
@@ -78,6 +79,7 @@ export class BufferCache {
 export interface Voice {
     layer?: {point?:Point;level:number}
     move?: (pan:number,volume:number)=>void
+    fade?:()=>void
     result?: boolean
     onRelease?: () => void
     key: Cue
@@ -168,18 +170,19 @@ export class AudioMixer {
         const gain = this.ctx.createGain()
         source.buffer = buffer
         source.loop = loop
-        const dungeonLoop=loop && sounds[voice.key].pack===dungeonPack
-        if(dungeonLoop){
+        const physicalLoop=loop && sounds[voice.key].pack===physicalPack
+        const seamless=physicalLoop || (loop && sounds[voice.key].pack===dungeonPack)
+        if(seamless){
             source.loopStart=.1
             source.loopEnd=sounds[voice.key].duration-.1
         }
         panner.pan.value = pan
-        gain.gain.value = dungeonLoop?0:volume
+        gain.gain.value = seamless?0:volume
         voice.move=(position,level)=>{
             panner.pan.setTargetAtTime(position,this.ctx.currentTime,.045)
-            gain.gain.setTargetAtTime(level,this.ctx.currentTime,.095)
+            gain.gain.setTargetAtTime(level,this.ctx.currentTime,physicalLoop?.018:.095)
         }
-        if(dungeonLoop) voice.move(pan,volume)
+        if(seamless) voice.move(pan,volume)
         source.connect(panner)
         panner.connect(gain)
         gain.connect(this.channels[voice.channel])
@@ -204,6 +207,11 @@ export class AudioMixer {
         source.onended = () => {
             release()
             done?.()
+        }
+        if(voice.key==="rageHeart" && loop)voice.fade=()=>{
+            const now=this.ctx.currentTime
+            gain.gain.setTargetAtTime(0,now,.014)
+            source.stop(now+.075)
         }
         this.voices.add(voice)
         this.balance()

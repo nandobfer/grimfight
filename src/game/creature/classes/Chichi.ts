@@ -1,3 +1,4 @@
+import { during } from "../../systems/Audio/CombatAudio"
 import { Hot } from "../../objects/StatusEffect/Hot"
 import { Game } from "../../scenes/Game"
 import {resolveSpawn} from '../../systems/Movement/Spawn'
@@ -52,7 +53,9 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         this.destroyHealingBeam()
         const beam = new RenewingMistChannel(target, this)
         this.soothingMist = beam
+        const finish=this.scene.audioDirector?.physical?.follow("kiMist",this,this,target)
         beam.once("destroy", () => {
+            finish?.()
             if (this.soothingMist === beam) this.soothingMist = undefined
         })
         this.scene.perRoundFx.add(beam)
@@ -117,9 +120,11 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         }))
 
         const placement = this.getPlacement()
+        const audio=remaining===undefined?this.scene.audioDirector:undefined
 
         switch (placement) {
             case "front":
+                audio?.emit("kiGuard",clone,clone,false,this.target)
                 if (this.target) {
                     this.clone.target = this.target
                     this.target.target = this.clone
@@ -133,7 +138,12 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
                 if(target&&this.control&&remaining===undefined)this.control.approach?.(this.clone,target)
                 else if (target&&!this.control) {
                     const position = target.randomPointAround()
-                    this.clone.dashTo(position.x, position.y)
+                    const stop=audio?.physical?.follow("kiDash",clone,clone,target)
+                    if(stop){
+                        life.add(stop)
+                        life.once(clone,"frozen",stop)
+                    }
+                    this.clone.dashTo(position.x, position.y,stop)
                     this.clone.target = target
                 }
                 this.landAttack = this.dpsAttack.bind(this)
@@ -153,7 +163,10 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
 
                 break
         }
-        if(remaining===undefined)new LeavesFx(this.scene, this.clone.x, this.clone.y, "arrival")
+        if(remaining===undefined){
+            audio?.emit("kiSpawn",clone,clone)
+            new LeavesFx(this.scene, this.clone.x, this.clone.y, "arrival")
+        }
 
         this.casting = false
         return clone
@@ -181,12 +194,14 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
             const life = this.invocation
             const { x, y } = state??clone.randomPointAround(false, true)
             const razor = new WindRazor(this.scene, clone.x, clone.y, clone).setVisible(true)
+            const finish=this.scene.audioDirector?.physical?.follow("kiGather",clone,clone)
             this.scene.perRoundFx.add(razor)
             const cancel = () => razor.destroy()
             life?.add(cancel)
             let cancelled = false
             const timer = this.scene.scheduleRoundCall(state?.remaining??Phaser.Math.FloatBetween(200, 800), () => {
                 if (cancelled) return
+                finish?.()
                 this.orbs.delete(razor)
                 razor.off("destroy", stopPreparation)
                 clone.off("frozen", cancel)
@@ -205,6 +220,7 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
                 razor.once('destroy',()=>this.orbs.delete(razor))
             }
             function stopPreparation() {
+                finish?.()
                 cancelled = true
                 clone.off("frozen", cancel)
                 timer.remove(false)
@@ -219,7 +235,7 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         razor.onHit = (target) => {
             razor.destroy(true)
             const { value, crit } = this.calculateDamage(this.abilityPower * 0.5 + this.attackDamage)
-            target.takeDamage(value, this, "normal", crit, true, "Ki Orb")
+            during(this,{victim:target,specific:"kiHit"},()=>target.takeDamage(value, this, "normal", crit, true, "Ki Orb"))
         }
     }
     healerAttack() {
@@ -296,7 +312,10 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
         const clone = this.clone
         if (!clone) return
         this.releaseClone(clone)
-        if (inCombat && this.scene?.state === "fighting") new LeavesFx(this.scene, clone.x, clone.y, "departure")
+        if (inCombat && this.scene?.state === "fighting") {
+            if(clone.active)this.scene.audioDirector?.emit("kiLeaves",clone,clone)
+            new LeavesFx(this.scene, clone.x, clone.y, "departure")
+        }
         clone.destroy(true)
         if (inCombat) this.wipeCheck()
     }

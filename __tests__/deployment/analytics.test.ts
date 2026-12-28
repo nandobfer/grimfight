@@ -179,9 +179,14 @@ it.each([
     scene.events.emit("audio-metric","trade_confirmed")
     scene.events.emit("audio-metric","impact_played")
     scene.events.emit("audio-metric","impact_grouped",3)
+    scene.events.emit("audio-metric","skill_played")
+    scene.events.emit("audio-metric","skill_grouped",2)
+    scene.events.emit("audio-metric","skill_dropped",4)
+    scene.events.emit("audio-metric","skill_motion",5)
     for(const count of batches) scene.events.emit("audio-metric","impact_dropped",count)
     scene.events.emit("audio-metric","requests")
     audioDirector.debug=true
+    scene.events.emit("audio-metric","skill_played")
     scene.events.emit("audio-metric","result_played")
     scene.events.emit("audio-metric","trade_confirmed")
     scene.events.emit("audio-metric","requests")
@@ -197,6 +202,7 @@ it.each([
         audio_result_restored:1,audio_result_repeat_suppressed:1,
         audio_trade_gestures:1,audio_trade_accepted:1,audio_trade_confirmed:1,
         audio_impact_eligible:65535,audio_impact_played:1,audio_impact_grouped:3,audio_impact_dropped:65531,
+        audio_skill_family:"physical",audio_skill_eligible:7,audio_skill_played:1,audio_skill_grouped:2,audio_skill_dropped:4,audio_skill_motion:5,
         audio_impact_samples:0,audio_impact_fps:"unknown",audioOverflow:overflow
     }})
     expect(JSON.stringify(track.mock.calls)).not.toContain("private")

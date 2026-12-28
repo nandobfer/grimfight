@@ -18,6 +18,8 @@ export class Barbarian extends Character {
     bonusAttackSpeed = 0
     bonusSpeed = 0
     missingHealthMultiplier = 1
+    private raging?:boolean
+    private endPulse?:()=>void
 
     constructor(scene: Game, id: string) {
         super(scene, "grok", id)
@@ -38,7 +40,24 @@ export class Barbarian extends Character {
         const missingHealthPercent = this.getMissingHealthFraction()
         const multiplier = 2 - missingHealthPercent
 
-        if (missingHealthPercent <= 0.4) {
+        const rage=missingHealthPercent<=.4
+        const audio=this.scene?.audioDirector
+        if(audio && !this.scene.isAdventureReplica && this.scene.state==="fighting" && this.active && this.health>0){
+            if(rage && !this.raging){
+                if(this.raging===false)audio.emit("rageStart",this,this)
+                this.endPulse=audio.physical?.follow("rageHeart",this,this)
+            }
+            if(!rage && this.raging){
+                this.endPulse?.()
+                this.endPulse=undefined
+            }
+            this.raging=rage
+        }else if(this.raging && (!this.active || this.health<=0 || this.scene?.state!=="fighting")){
+            this.endPulse?.()
+            this.endPulse=undefined
+            this.raging=undefined
+        }
+        if (rage) {
             this.setTint(0xff0000)
         } else {
             this.clearTint()
@@ -48,6 +67,9 @@ export class Barbarian extends Character {
     }
 
     override refreshStats(): void {
+        this.endPulse?.()
+        this.endPulse=undefined
+        this.raging=undefined
         super.refreshStats()
         this.bonusAttackSpeed = this.attackSpeed
         this.bonusSpeed = this.speed

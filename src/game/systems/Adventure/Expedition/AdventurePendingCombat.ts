@@ -190,7 +190,7 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
         } else if (kind === "orb" && u instanceof Chichi) {
             const shot = new WindRazor(u.scene, x, y, u)
             u.armOrb(shot)
-            shot.fireAtAngle(angle, x, y)
+            shot.resumeFlight(angle, x, y)
             continue
         } else if (kind === "holy") {
             const bolt = new Holybolt(u.scene, x, y, u).fireAtAngle(angle, x, y)
@@ -245,7 +245,7 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
                 { x, y },
                 angle,
                 multiplier ?? 1,
-                hit?.flatMap((k) => units.get(k) ?? []),
+                hit?.flatMap((k) => units.get(k) ?? [])??[],
             )
         else if (kind === "shield") {
             const shield = new HolyShield(u.scene, x, y, u)
@@ -492,7 +492,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
             target = units.get(s.step.target ?? ""),
             original = units.get(s.step.original ?? "")
         if (target?.active && original) {
-            u.control.motion.start(target, end, count, original)
+            u.control.motion.start(target, end, count, original,true)
             u.control.motion.step!.remaining = remaining
         }
     }

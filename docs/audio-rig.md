@@ -1,5 +1,26 @@
 # Audio Rig · efeitos do Grim Fight
 
+## S08 · Técnicas físicas
+
+Em **Debug → Sons**, busque `tecnicas-fisicas-08`, a habilidade, o personagem ou a arma. Os atalhos filtram os sons para comparar na mesma lista. Use A/B/C para ouvir cada tomada. O [roteiro de escuta](evidence/gri-247/README.md) inclui os testes em grupo e na Aventura.
+
+`PhysicalHeroAudioCatalog` associa os sete heróis às armas da S02 e às fases de cada técnica. `AudioCatalog.audioPaths` inclui o pacote na distribuição offline. A presença do herói antecipa uma variante por efeito. As demais entram sob demanda no cache compartilhado.
+
+Para reproduzir a revisão 01 com o cache offline do `uv` preparado:
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+export SFX_SOURCE="$HOME/grimfight-maddox/sfx-piloto"
+export SFX_VSCO="$HOME/dndicas-maddox/acervo-dnd-105-v2/fontes/vsco.zip"
+pnpm audio:generate tecnicas-fisicas-08
+# Use o caminho externo impresso pelo comando acima.
+SFX_PHYSICAL="$diretorio_gerado" pnpm audio:import tecnicas-fisicas-08
+```
+
+`scripts/audio-rig/rig.ts` fixa as versões e executa a receita com `uv run --offline --no-project`. A medição confere a procedência CC0, as matrizes, o pico interpolado, a duração e as emendas dos MP3 decodificados. A importação copia os arquivos finais e os dois manifestos. Guarde os WAV e bancos fora do repositório.
+
+## Audição do piloto
+
 O pacote `piloto-01` distribui o material do acervo `sfx-piloto` V1. Para ouvir, entre na Torre ou na Aventura e abra **Debug → Sons**. Busque por habilidade, personagem, nome, chave ou pacote. Use A/B/C, **Comparar**, **Repetir** e **Parar**. A comparação reproduz o arquivo integral e respeita o canal e o silêncio geral. A aba mostra as vozes, o estado do contexto e o carregamento por variante. Toque novamente para repetir um download que falhou.
 
 **Áudio** está no menu inicial e nos menus das duas partidas. O [Music Rig](music-rig.md) usa o canal de música e o mesmo mixer dos efeitos. O navegador pode exigir outro toque após uma interrupção.

@@ -1,3 +1,5 @@
+import { PhysicalHeroAudio } from "./PhysicalHeroAudio"
+import { physicalKeys, technique } from "./PhysicalHeroAudioCatalog"
 import type { Game } from "../../scenes/Game"
 import type { Creature } from "../../creature/Creature"
 import { Lifetime } from "../../tools/Lifetime"
@@ -76,12 +78,38 @@ export class AudioDirector {
     dropped = 0
     mixer?: AudioMixer
     static current?: AudioDirector
+    readonly physical=new PhysicalHeroAudio(this)
+    private restoring=false
+    restore(actions:()=>void){
+        this.restoring=true
+        try {actions()} finally {this.restoring=false}
+    }
+    skillMetric(key:"played"|"grouped"|"dropped"|"motion"|"orphan",count=1){
+        if(!this.debug && !this.life.disposed)this.scene.events.emit("audio-metric",`skill_${key}`,count)
+    }
+    fadePhysical(id:string){
+        const voice=this.loops.get(id)
+        if(!voice?.fade)return this.stopPersistent(id)
+        this.loops.delete(id)
+        voice.fade()
+    }
+    movePhysical(id:string,point:Point,gain:number){
+        const voice=this.loops.get(id)
+        if(!voice)return false
+        if(voice.move){
+            const {pan,volume}=this.layerPosition(point)
+            voice.move(pan,volume*gain)
+        }
+        return true
+    }
     constructor(
         private scene: Game,
         private listener?: Listener,
     ) {
         const life = this.life
         AudioDirector.current = this
+        life.on(scene.events,"postupdate",this.physical.tick)
+        life.add(this.physical.reset)
         life.add(() => {
             this.progression.cancel()
             this.collective.clear()
@@ -91,6 +119,7 @@ export class AudioDirector {
         })
         life.bindTo(scene.events, ["shutdown", "destroy"])
         life.on(scene.events, "gamestate", (state: string) => {
+            this.physical.reset()
             this.recent.clear()
             this.collective.clear()
             if (state === "fighting") {
@@ -271,6 +300,7 @@ export class AudioDirector {
         for(const team of [this.scene.playerTeam,this.scene.enemyTeam]){
             for(const u of team?.getChildren?.()??[]){
                 const w=profile(u).weapon
+                for(const key of physicalKeys)if(technique(key)?.hero===u.name)void mixer.cache.get(this.variants.peek(key))
                 if(w) void mixer.cache.get(sounds[`ready-${w}`].files[0])
             }
         }
@@ -356,6 +386,7 @@ export class AudioDirector {
         return !this.listener || (this.listener.sees(point) && this.listener.sees(actor))
     }
     emit(key: Cue, point: Point, actor: Creature, volley = false, victim?: Creature, occurrence?:number) {
+        if(this.restoring)return
         if (key in navigationSounds) return
         if (this.life.disposed || this.scene.isAdventureReplica || this.scene.state !== "fighting") return
         const p = { x: point.x, y: point.y }
@@ -367,6 +398,7 @@ export class AudioDirector {
         this.play(key, p, actor, volley, { victim,occurrence })
     }
     play(key: Cue, point?: Point, actor?: Creature, volley = false, options: Playback = {}) {
+        if(this.restoring)return
         if (key in navigationSounds) return
         const def = sounds[key]
         const { loop, victim } = options
@@ -377,11 +409,14 @@ export class AudioDirector {
         this.metric("requests")
         const mixer = this.mixer
         if (!mixer || mixer.ctx.state !== "running") {
+            if(technique(key)?.phase==="signature")this.skillMetric("dropped")
             if (options.result) this.metric("result_dropped")
             options.trade?.("dropped", key)
             return this.drop()
         }
         const measured=impact(key) && !!victim
+        const skill=technique(key)
+        const signature=skill?.phase==="signature"
         const local = actor && (this.listener ? actor === this.listener.hero : actor.team === this.scene.playerTeam)
         const camera = this.scene.cameras.main
         const { pan, volume } =
@@ -409,8 +444,8 @@ export class AudioDirector {
             loop === undefined && !options.result && !options.trade && last &&
             last.volley === volley &&
             !fatal(key) &&
-            (id!==undefined || (priority >= last.priority && at - last.at < def.groupMs &&
-                (!point || Math.hypot(point.x - last.point.x, point.y - last.point.y) < budget.radius)))
+            (id!==undefined && !skill || !point || Math.hypot(point.x-last.point.x,point.y-last.point.y)<budget.radius) &&
+            (id!==undefined || (priority >= last.priority && at - last.at < def.groupMs))
         ) {
             // Choose one representative across timbres in the same physics step.
             // After dispatch only a newly threatened local player can break through.
@@ -422,6 +457,10 @@ export class AudioDirector {
                 this.grouped++
                 if(measured) {
                     if(last.started) this.metric("impact_grouped")
+                    else last.followers++
+                }
+                if(signature){
+                    if(last.started)this.skillMetric("grouped")
                     else last.followers++
                 }
                 return
@@ -457,11 +496,25 @@ export class AudioDirector {
             if(this.recent.get(group)===batch) this.recent.delete(group)
             if(id!==undefined && this.collective.get(id)===batch) this.collective.delete(id)
             if(measured) this.metric("impact_dropped",1+batch.followers)
+            if(signature)this.skillMetric("dropped",1+batch.followers)
             voice.onRelease?.()
             this.drop()
         }
-        const start = (buffer?: AudioBuffer) => {
+        const start = (buffer?: AudioBuffer):void => {
             if (loop !== undefined && this.loops.get(loop) !== voice) return
+            if(skill?.phase==="contact" && epoch!==this.epoch)this.skillMetric("orphan")
+            if(skill && buffer && !this.variants.candidates(key).includes(voice.file)){
+                // Concurrent casts can share a decode. Select a different take after the first starts.
+                const alternatives=this.variants.candidates(key)
+                const other=alternatives.find(f=>mixer.cache.ready(f)) ?? alternatives.find(f=>!mixer.cache.failures.has(f))
+                if(!other || this.life.disposed || epoch!==this.epoch)return failed()
+                voice.file=other
+                buffer=mixer.cache.ready(other)
+                if(!buffer){
+                    void mixer.cache.get(other).then(start).catch(failed)
+                    return
+                }
+            }
             const source=voice.layer ? voice.layer.point : point
             if (
                 !buffer || (options.valid && !options.valid()) ||
@@ -498,6 +551,14 @@ export class AudioDirector {
                 )
                     return failed()
                 this.metric("played")
+                if(skill){
+                    this.variants.played(key,voice.file)
+                    void mixer.cache.get(this.variants.peek(key))
+                }
+                if(signature){
+                    this.skillMetric("played")
+                    if(batch.followers)this.skillMetric("grouped",batch.followers)
+                }
                 if (voice.result) this.metric("result_played")
                 options.started?.()
                 observeStart?.(voice.key)
@@ -514,8 +575,12 @@ export class AudioDirector {
         const dispatch=()=>{
             if(id!==undefined && !batch.pending) return
             batch.pending=false
-            if(this.life.disposed || (!voice.result && epoch!==this.epoch)) return failed()
-            const file = voice.file = prepared ?? this.variants.next(key)
+            if(this.life.disposed || (!voice.result && epoch!==this.epoch)){
+                if(skill?.phase==="contact")this.skillMetric("orphan")
+                return failed()
+            }
+            const choices=skill?this.variants.candidates(key):undefined
+            const file = voice.file = prepared ?? choices?.find(f=>mixer.cache.ready(f)) ?? choices?.find(f=>!mixer.cache.failures.has(f)) ?? choices?.[0] ?? this.variants.next(key)
             const cached = mixer.cache.ready(file)
             if (cached) start(cached)
             else void mixer.cache.get(file).then(start).catch(failed)

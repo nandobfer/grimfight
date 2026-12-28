@@ -1,5 +1,17 @@
 # Áudio
 
+## Técnicas físicas (S08)
+
+`PhysicalHeroAudioCatalog.physicalCoverage` relaciona arma S02, modos e fases de cada técnica. O início de Shadow Step antecede o teletransporte e a chegada usa a posição final. A pulsação de Grok acompanha o estado da tintura. Frozen Blades acompanha cada tween ou `AdventureDisplacement`, com retorno sem contato. A onda de Clover e o tornado de Iago compartilham a ocorrência entre vítimas da mesma execução. Só o virote de prata troca a soltura da besta. Ki Clone acompanha a invocação, a postura, a preparação e o voo de cada orbe e o vínculo de cura. As curas efetivas continuam passando pela S02.
+
+`CombatAudio.during` associa a manifestação à vítima. `CreatureCombat` confirma o resultado e o resolvedor prioriza bloqueio, absorção e ruptura. O objeto de jogo determina a vida da voz. `PhysicalHeroAudio` atualiza panorama e ganho em `postupdate`, depois que o combate move a fonte. A preparação de orbe termina na soltura ou no cancelamento; em voo, o projétil controla seu próprio descarte. A névoa acompanha o ponto médio entre os participantes visíveis.
+
+O protocolo `actions-4` usa ações confirmadas para sons pontuais e `Frame.techniques` para vínculos ativos. A réplica valida o herói observado, a vítima, a invocação e a textura do projétil ou efeito. A ausência da execução no quadro seguinte encerra a voz. Um retrato integral invalida os vínculos anteriores; o próximo quadro normal reconcilia os ativos. Na restauração local, `AudioDirector.restore` permite vincular as fontes sem emitir ações históricas. IDs transitórios ficam fora dos saves.
+
+Em `play_summary`, filtre `audio_skill_family=physical` e compare por implantação, modo e composição do grupo. Divida a soma de `audio_skill_played` pela soma de `audio_skill_eligible` quando houver denominador. Uma assinatura conta uma execução; `grouped` e `dropped` completam o denominador. `motion` conta deslocamentos iniciados, sem contar retomadas da mesma voz local. `orphan` sinaliza início residual ou tentativa de contato descartada depois que a execução foi invalidada. Confira `audioOverflow`, `audio_skill_samples` e `audio_skill_fps`. As amostras consideram janelas ativas com atividade da família. A coleta segue as restrições do resumo da partida e mede apenas o início técnico da voz.
+
+## Mixer compartilhado
+
 `NavigationAudio` é o único dono do `AudioContext` e do mixer, na navegação e na música. `AudioSession` acompanha o mixer ativo (`onMixer`) e conduz o `MusicDirector` sobre ele. Após hidratação, `Game` e `AdventureScene` vinculam o mixer ao destino do gerenciador via `AudioDirector`; a trilha de menu encerra na entrada do jogo e recomeça sobre o mixer do menu no retorno.
 
 `MainMenu` informa a intenção a `MusicDirector`. `MusicPlayer` agenda os trechos do `MusicCatalog` no relógio do contexto e `MusicLoader` não usa o cache de efeitos. A seleção e o lobby compartilham uma intenção. A prévia musical é exclusiva com a de efeitos e termina ao fechar Sons. Ver [Music Rig](../docs/music-rig.md).

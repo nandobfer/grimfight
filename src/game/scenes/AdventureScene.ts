@@ -344,7 +344,14 @@ export class AdventureScene extends Game {
         this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncIndicators)
         this.state = session && !session.host ? "idle" : "fighting"
         this.events.emit("gamestate", this.state)
-        restoreActions?.()
+        if (this.game?.events) this.audioDirector = new AudioDirector(this, {
+            hero:this.hero, focus:()=>this.focus,
+            sees:p=>this.sight.sees(this.focus,p) || this.living.some(a=>a.active && this.sight.sees(a,p)),
+        })
+        if(restoreActions){
+            if(this.audioDirector)this.audioDirector.restore(restoreActions)
+            else restoreActions()
+        }
         this.sample()
         this.syncIndicators()
         this.events.on("preupdate", this.sample)
@@ -356,10 +363,6 @@ export class AdventureScene extends Game {
         EventBus.on("dungeon-jump", this.jump)
         if(!session&&heroPreview())EventBus.on('a08-hero',this.switchPreview)
         this.publish()
-        if (this.game?.events) this.audioDirector = new AudioDirector(this, {
-            hero:this.hero, focus:()=>this.focus,
-            sees:p=>this.sight.sees(this.focus,p) || this.living.some(a=>a.active && this.sight.sees(a,p)),
-        })
         this.audioDirector?.warmWarnings(this.expedition.plan.attacks)
         if(this.audioDirector && this.settings.theme==="dark-dungeon")
             this.dungeonAudio=new DungeonAudio(this,this.audioDirector,new DungeonAudioSources(this.layout,tile))

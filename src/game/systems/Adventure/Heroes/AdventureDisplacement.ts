@@ -38,13 +38,20 @@ export function landing(u: Creature, t: Creature, walls: Obstacles) {
 
 export type Step = { target: Creature; end: Point; remaining: number; count: number; original: Creature }
 export class AdventureDisplacement {
+    private stopSound?:()=>void
     step?: Step
     constructor(
         private u: Creature,
         private walls: Obstacles,
     ) {}
-    start(target: Creature, end: Point, count = 1, original = target) {
+    start(target: Creature, end: Point, count = 1, original = target, restored=false) {
         const u = this.u
+        this.stopSound?.()
+        const audio=u.scene.audioDirector
+        if(u.name==="rukia"){
+            if(!restored && !this.step && count)audio?.emit("frostChain",u,u,false,target)
+            this.stopSound=audio?.physical?.follow(count?"frostRush":"frostReturn",u,u,count?target:undefined)
+        }else if(u.name==="chichi" && u.master)this.stopSound=audio?.physical?.follow("kiDash",u,u,target)
         if (!this.step) {
             u.once("frozen", this.stop).once("died", this.stop).once("destroy", this.stop)
             u.animator.stop()
@@ -64,6 +71,8 @@ export class AdventureDisplacement {
     }
     stop = () => {
         if (!this.step) return
+        this.stopSound?.()
+        this.stopSound=undefined
         this.step = undefined
         this.u.casting = false
         if (this.u.name === "rukia") this.u.manaLocked = false

@@ -1,3 +1,4 @@
+import { physicalSounds } from "./PhysicalHeroAudioCatalog.ts"
 import { commerceSounds } from "./CommerceSounds.ts"
 import { combatSounds } from "./CombatAudioCatalog.ts"
 import { dungeonSounds } from "./DungeonAudioCatalog.ts"
@@ -56,6 +57,7 @@ export const progressionSounds = {
     gameOver: progression("fim", "Fim da partida", 1.86, 1, .95),
 }
 export const sounds = {
+    ...physicalSounds,
     ...progressionSounds,
     slash: pilot("01-espada", "Corte de espada · Maximus", 0.64),
     steel: pilot("02-aco", "Impacto no aço · Maximus", 0.83),

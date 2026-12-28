@@ -27,6 +27,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     protected launchCue?: "arrow" | "fireball"
     protected contactCue?: "arrowHit" | "shatter"
     private restoringFlight = false
+    protected get techniqueShot():"silver"|"ki"|undefined {return undefined}
+    private stopFlightSound?:()=>void
     private audioWeapon?: ReturnType<typeof profile>["weapon"]
     audioOccurrence?:object
     protected get individualShot() { return true }
@@ -164,7 +166,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
         this.alreadyOverlaped.add(enemy)
         const weapon=this.audioWeapon??profile(this.owner).weapon
-        during(this.owner,{weapon,victim:enemy,occurrence:this.audioOccurrence,specific:this.contactCue==="shatter"?"shatter":undefined},()=>this.onHit(enemy))
+        const specific=this.techniqueShot==="silver"?"silverHit":this.contactCue==="shatter"?"shatter":undefined
+        during(this.owner,{weapon,victim:enemy,occurrence:this.audioOccurrence,specific},()=>this.onHit(enemy))
     }
 
     get flightRemaining(){return this.lifecycle.remaining}
@@ -199,7 +202,14 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         this.scene.physics.velocityFromRotation(angle, this.speed, this.body.velocity)
         this.lifecycle.armFlight(projectileFlightLimitMs(this.speed, this.maxFlightDistance()))
         this.audioWeapon=this.launchCue==="arrow" && this.owner.name!=="vania"?"bow":profile(this.owner).weapon??"staff"
-        if(this.individualShot && !this.restoringFlight){
+        const shot=this.techniqueShot
+        if(shot){
+            const actor=this.owner.master??this.owner
+            const audio=this.scene.audioDirector
+            if(!this.restoringFlight && this.owner.target)audio?.emit(shot==="silver"?"silverShot":"kiLaunch",this,actor,false,this.owner.target)
+            this.stopFlightSound=audio?.physical?.follow(shot==="silver"?"silverFlight":"kiFlight",actor,this)
+            if(this.stopFlightSound)this.lifecycle.track(this.stopFlightSound)
+        }else if(this.individualShot && !this.restoringFlight){
             const weapon=this.audioWeapon
             const cue=this.launchCue==="fireball"?"fireball":release(weapon)
             this.scene.audioDirector?.emit(cue,this,this.owner,false,this.owner.target)
@@ -232,6 +242,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
             this.setPosition(pose.x, pose.y)
         }
         const contact = wall?.impact ?? projectileContactPosition(this)
+        this.stopFlightSound?.()
+        if(this.techniqueShot==="silver")this.scene.audioDirector?.emit("silverWall",this.owner.control?this:contact,this.owner)
         this.scene?.onHitFx(this.damageType, contact.x, contact.y)
         if(this.contactCue==="shatter" || this.launchCue==="fireball")
             this.scene?.audioDirector?.emit(this.contactCue ?? "fireHit",contact,this.owner)

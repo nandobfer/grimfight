@@ -1,3 +1,4 @@
+import { physicalCoverage } from "../../game/systems/Audio/PhysicalHeroAudioCatalog"
 import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
@@ -19,6 +20,19 @@ for(const [name,{weapon,death}] of profiles){
     }
     for(const k of keys) searchText.set(k,`${searchText.get(k)} ${name} ${fold(weapons[weapon])}`)
 }
+for(const {weapon,modes,phases} of physicalCoverage){
+    for(const {phase,cues} of phases)for(const key of cues)
+        searchText.set(key,`${searchText.get(key)} ${phase} ${weapon} ${fold(modes.join(" "))}`)
+}
+const comparisons = {
+    "Arco e besta":["arrow","release-crossbow","silverShot"],
+    "Fúria":["release-axe","rageStart","rageHeart"],
+    "Teletransporte":["shadowOut","shadowIn","shadowCut"],
+    "Investidas":["frostRush","frostCut","frostReturn"],
+    "Onda e tornado":["cleaveWave","tempestWind"],
+    "Posturas":["kiGuard","kiDash","kiMist"],
+} as const
+for(const [group,keys] of Object.entries(comparisons))for(const key of keys)searchText.set(key,`${searchText.get(key)} ${fold(group)}`)
 export function DebugSounds() {
     const [query, set] = useState("")
     const [repeat, toggle] = useState(false)
@@ -41,6 +55,9 @@ export function DebugSounds() {
         <Stack gap={1} onKeyDown={(e) => e.stopPropagation()}>
             <DebugMusicPlayer />
             <TextField size="small" label="Buscar som ou habilidade" value={query} onChange={(e) => set(e.target.value)} />
+            <Stack direction="row" flexWrap="wrap">
+                {Object.keys(comparisons).map(group=><Button key={group} size="small" onClick={()=>set(group)}>{group}</Button>)}
+            </Stack>
             <Typography variant="caption" role="status">
                 {mixer ? (mixer.ctx.state === "running" ? "Áudio ativo" : "Bloqueado · toque para ativar") : "Web Audio indisponível"}
                 {" · "}

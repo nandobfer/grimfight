@@ -1,3 +1,4 @@
+import { technique } from "./PhysicalHeroAudioCatalog"
 import type { Cue } from "./AudioCatalog"
 import type { Contact, Surface, Weapon } from "./CombatAudioCatalog"
 import type { ResolvedDamage } from "../../creature/components/CreatureDamage"
@@ -19,5 +20,5 @@ export function contact(w:Weapon,m:Surface,crit:boolean,r:Pick<ResolvedDamage,"t
     return key
 }
 export const fatal=(key:Cue)=>key==="death" || key==="crumble" || key==="vanish"
-export const impact=(key:Cue)=>key.startsWith("hit-")||key.startsWith("critical-")||
+export const impact=(key:Cue)=>technique(key)?.phase==="contact"||key.startsWith("hit-")||key.startsWith("critical-")||
     ["steel","arrowHit","fireHit","absorb","breach","block","shatter","cloud"].includes(key)
