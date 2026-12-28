@@ -212,6 +212,9 @@ export class CreatureCombat {
         if (plot) {
             this.plotHealing(plot, healedValue, "healed")
             owner.emit("healed", healedValue, plot.healer)
+        } else if (healedValue > 0) {
+            // Potions restore health without crediting a healer or triggering on-heal bonuses.
+            owner.emit("uncredited-heal", healedValue)
         }
     }
 

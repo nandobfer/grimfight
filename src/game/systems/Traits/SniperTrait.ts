@@ -46,7 +46,10 @@ export class SniperTrait extends Trait {
         const state=character.adventureCombat
         if(state?.sniperSpent)return
         applyThresholdUntargetable(character, {
-            onSpend:state?()=>{state.sniperSpent=true}:undefined,
+            onSpend:()=>{
+                if(state)state.sniperSpent=true
+                character.scene?.audioDirector?.traits?.signal("sniperEscape",character)
+            },
             key: this.thresholdKey,
             threshold: values.untargetableThreshold,
             duration: values.untargetableDuration,

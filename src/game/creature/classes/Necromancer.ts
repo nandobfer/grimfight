@@ -55,7 +55,7 @@ Skeleton: Max health: [success.main:${Math.round(skeleton.baseMaxHealth + sheet.
         })
 
         if(!skeleton){this.casting=false;return}
-        this.blessSkeleton(skeleton)
+        if(this.blessSkeleton(skeleton))this.scene.audioDirector?.traits?.signal("deathSummon",skeleton)
         if(skeleton.active)this.scene.audioDirector?.emit("graveRaise",skeleton,this,false,skeleton)
         if(this.control)this.scene.events.emit('adventure-result',this,{kind:'summon',variant:skeleton.name})
         this.casting = false
@@ -66,8 +66,9 @@ Skeleton: Max health: [success.main:${Math.round(skeleton.baseMaxHealth + sheet.
         const deathEater = this.team.activeTraits.find((trait) => trait.name === "Deatheater") as DeathEaterTrait | undefined
         if (deathEater) {
             deathEater.applyModifier(skeleton)
+            return deathEater.activeStage>0
         }
-
+        return false
     }
 
     override refreshStats(): void {

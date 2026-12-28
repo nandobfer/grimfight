@@ -4,6 +4,8 @@ import { isPoison,poisonSounds } from "../../Audio/PoisonAudioCatalog"
 import { validLine, type Line } from "./AdventureLines"
 import { fireSounds, type FireCue } from "../../Audio/FireAudioCatalog"
 import { sounds, type Cue } from "../../Audio/AudioCatalog"
+import { traitCue } from "../../Audio/TraitSounds"
+import { manifestations } from "../../Audio/TraitAudioMap"
 import { iceOwners, signature } from "../../Audio/IceLightningSounds"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
 import { fatal } from "../../Audio/CombatAudioResolver"
@@ -117,7 +119,7 @@ function validEmission(value: Emission): value is NonNullable<Emission> {
     )
 }
 
-const timedSkill = (event:Cue, step?:number) => !!arcane(event) || !!iceOwners[event] || (event==="shatter" && step===0)
+const timedSkill = (event:Cue, step?:number) => traitCue(event) || !!arcane(event) || !!iceOwners[event] || (event==="shatter" && step===0)
 
 /** Observe sprites when added to the display list. Some ability effects (e.g.
  * Explosion) own their lifetime and are not in perRoundFx. Peers only create
@@ -174,7 +176,7 @@ export class AdventureCombatEvents {
         private targets: Map<Phaser.GameObjects.Sprite, { x: number; y: number }>,
         private openDoor: (index: number) => void,
         private nextWorld: () => number = () => 1,
-        private summonVisible?: (id:string,owner:number,terminal:boolean,recent:boolean)=>boolean,
+        private summonVisible?: (id:string,owner:number,terminal:boolean,recent:boolean,removedOnly?:boolean)=>boolean,
         private summonSprite?: (id:string)=>Phaser.GameObjects.Sprite | undefined,
     ) {
         this.poison=new AdventurePoisonAudio(game,actors)
@@ -346,6 +348,7 @@ export class AdventureCombatEvents {
             if(preferred!==undefined && local)
                 e={...e,victim:preferred,point:{x:local.x,y:local.y},victimSummon:undefined}
         }
+        if(traitCue(e.event!) && e.world!>this.world)return false
         if(!this.actionReady(e,actor))return false
         if(e.action==="impact"){
             const attacker=this.actors[e.attacker!]
@@ -358,7 +361,10 @@ export class AdventureCombatEvents {
         const spell=arcane(e.event!)
         // resync rejects history by world; live S10 uses estimated transit, not the full probe RTT.
         const valid = timedSkill(e.event!,e.step)
-            ? () => e.world!>this.resync && this.session.hostAge(e.sentAt,spell?"estimate":"upper") < 200
+            ? () => e.world!>this.resync &&
+                this.session.hostAge(e.sentAt,spell?"estimate":"upper") < 200 &&
+                (!traitCue(e.event!) || (this.actors[e.index]===actor &&
+                    this.actors[e.victim!]===victim && this.actionReady(e,actor)))
             : undefined
         // A late voice must not suppress a visible die in a current world frame.
         const timely = !valid || valid()
@@ -381,7 +387,7 @@ export class AdventureCombatEvents {
         const stale=e.world!<this.world && (this.recentFrames.get(e.world!)??0)<=performance.now()
         const summon = e.summon && !fatal(e.event!) ? this.summonSprite?.(e.summon) : undefined
         const options = {
-            victim, occurrence:e.occurrence, step:e.step, valid, summon, summonId:fatal(e.event!) ? e.summon : undefined,
+            victim, occurrence:e.occurrence, step:e.step, valid, summon, summonId:fatal(e.event!) || e.event==="deathMark" ? e.summon : undefined,
             resolution:result,
             ...(stale ? {stale:true} : {}),
         }
@@ -394,6 +400,16 @@ export class AdventureCombatEvents {
             const attacker=this.actors[e.attacker!]
             return e.world!<=this.world && this.recentAction(e.world!) &&
                 !!attacker && this.audible(actor,actor) && this.audible(attacker,actor)
+        }
+        const cue=e.event!
+        if(traitCue(cue)){
+            if(!this.game.playerTeam.activeTraits.some(t=>t.activeStage>0 && t.comp.includes(actor.name) &&
+                manifestations[t.name]?.includes(cue)))return false
+            if(e.summon && (actor.name!=="zairon" || !["deathSummon","deathMark","deathRebirth"].includes(cue)))return false
+            if(cue==="deathSummon" && !e.summon)return false
+            if(cue!=="holyMend" && cue!=="clericSouls" && cue!=="incendiaryIgnite" &&
+                (e.index!==e.victim || e.summon!==e.victimSummon))return false
+            if(cue==="clericSouls" && e.victimSummon)return false
         }
         const owner=arcane(e.event!)?.owner??iceOwners[e.event!]
         if(owner && (actor.name!==owner || e.summon)) return false
@@ -421,10 +437,11 @@ export class AdventureCombatEvents {
         if(e.victim!==undefined && (!this.actors[e.victim] || !this.audible(this.actors[e.victim],point))) return false
         // A death identifies the same summon and master on both sides. The state
         // channel may already have removed it, even before its first snapshot.
-        const terminal=death && !!e.summon && e.summon===e.victimSummon && e.index===e.victim
+        const mark=cue==="deathMark" && !!e.summon
+        const terminal=(death || mark) && !!e.summon && e.summon===e.victimSummon && e.index===e.victim
         if(death && (e.summon || e.victimSummon) && !terminal) return false
         const recent=e.world!>this.world || (this.recentFrames.get(e.world!)??0)>performance.now()
-        if(e.summon && !this.summonVisible?.(e.summon,e.index,terminal,recent)) return false
+        if(e.summon && !this.summonVisible?.(e.summon,e.index,terminal,recent,mark)) return false
         return terminal || !e.victimSummon || !!this.summonVisible?.(e.victimSummon,e.victim!,false,false)
     }
     private lightning = (follow: Creature[], points: Point[]) => {
@@ -505,6 +522,7 @@ export class AdventureCombatEvents {
                 (["venom","catalysis","snakeCast","snakeBite","eggPlant","hatch","bubbleShot","flaskShot","alchemyShot"].includes(event) && e.victim===undefined))) return
             if((sounds[event].mode==="persistent" && event!=="aegisHum") || (iceOwners[event] && u && u.name!==iceOwners[event]) ||
                 (signature.has(event) && !e.occurrence) ||
+                (traitCue(event) && (this.session.host || !e.occurrence || e.victim===undefined || e.index<0)) ||
                 (timedSkill(event,e.step) && (!Number.isFinite(e.sentAt) || e.sentAt!<0)) ||
                 (e.step!==undefined && !["lightning","sparkJump","icePillar","frostCut","frostWide","shatter"].includes(event)) ||
                 (e.step!==undefined && (!Number.isSafeInteger(e.step)||e.step<0)) ||

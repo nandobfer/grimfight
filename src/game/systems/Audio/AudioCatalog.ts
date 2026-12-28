@@ -1,3 +1,4 @@
+import { traitSounds } from "./TraitSounds.ts"
 import { arcaneSounds } from "./ArcaneAudioCatalog.ts"
 import { poisonSounds } from "./PoisonAudioCatalog.ts"
 import { heroSounds, type HeroCue } from "./HeroAbilityAudioCatalog.ts"
@@ -63,6 +64,7 @@ export const progressionSounds = {
     gameOver: progression("fim", "Fim da partida", 1.86, 1, .95),
 }
 export const sounds = {
+    ...traitSounds,
     ...heroSounds as Record<HeroCue,SoundDefinition>,
     ...progressionSounds,
     slash: pilot("01-espada", "Corte de espada · Maximus", 0.64),

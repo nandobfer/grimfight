@@ -3,6 +3,7 @@ import { navigateSound } from "../systems/Audio/NavigationAudio"
 import { Game } from "./Game"
 import { restoringFlows } from "../systems/Audio/PoisonAbilityAudio"
 import { AudioDirector } from "../systems/Audio/AudioDirector"
+import { FeralTrait } from "../systems/Traits/FeralTrait"
 import { audioSession } from "../systems/Audio/AudioSession"
 import { AdventureMusic } from "../systems/Audio/AdventureMusic"
 import { discoveredGate } from "../systems/Audio/AdventureMusicState"
@@ -373,6 +374,12 @@ export class AdventureScene extends Game {
         })
         resumeFlows?.(this.audioDirector)
         this.audioDirector?.ice.sync()
+        this.audioDirector?.traits.baseline(this.playerTeam.activeTraits)
+        if(this.audioDirector && !this.isAdventureReplica){
+            const feral=this.playerTeam.activeTraits.find(t=>t.name==="Feral" && t.activeStage)
+            if(feral instanceof FeralTrait)for(const actor of this.playerTeam.getChildren())
+                if(feral.isThreatened(actor))this.audioDirector.traits.enter(actor,false)
+        }
         this.audioDirector?.warmWarnings(this.expedition.plan.attacks)
         if(this.audioDirector){
             this.audioDirector.adventureMusic=new AdventureMusic(this.settings.theme,this.hero,

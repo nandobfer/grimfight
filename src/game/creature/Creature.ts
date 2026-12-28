@@ -1,4 +1,5 @@
 // src/game/creature/Creature.ts
+import { rebirthHeal } from "../systems/Audio/CombatAudio"
 import { profile as audioProfile } from "../systems/Audio/CombatAudioProfiles"
 import Phaser from "phaser"
 import { Game } from "../scenes/Game"
@@ -1119,12 +1120,13 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     // ---- death ----
 
-    revive() {
+    revive(deatheater=false) {
         this.health = 1
         this.active = true
         this.emit("revived")
         this.markMovedOutsidePhysics()
-        this.heal(1)
+        if(deatheater)rebirthHeal(this)
+        else this.heal(1)
         this.updateDepth()
         this.setRotation(0)
         this.resetUi()
