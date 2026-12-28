@@ -1,3 +1,4 @@
+import { artifactSounds } from "./ArtifactAudioCatalog.ts"
 import { underworldSounds } from "./InfernoNecropolisCatalog.ts"
 import { traitSounds } from "./TraitSounds.ts"
 import { arcaneSounds } from "./ArcaneAudioCatalog.ts"
@@ -66,6 +67,7 @@ export const progressionSounds = {
     gameOver: progression("fim", "Fim da partida", 1.86, 1, .95),
 }
 export const sounds = {
+    ...artifactSounds,
     ...traitSounds,
     ...forestSounds,
     ...heroSounds as Record<HeroCue,SoundDefinition>,

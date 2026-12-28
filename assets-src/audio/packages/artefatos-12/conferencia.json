@@ -1,0 +1,874 @@
+{
+  "mp3": {
+    "anvil-a": {
+      "bytes": 15195,
+      "dBTP": -6.66,
+      "duration": 0.69,
+      "lead": 0,
+      "seam": 0.001642228488890396,
+      "tail": 537
+    },
+    "anvil-b": {
+      "bytes": 15195,
+      "dBTP": -6.74,
+      "duration": 0.69,
+      "lead": 2,
+      "seam": 0.0009328111200375133,
+      "tail": 551
+    },
+    "anvil-c": {
+      "bytes": 15195,
+      "dBTP": -6.65,
+      "duration": 0.69,
+      "lead": 0,
+      "seam": 0.002169587870412215,
+      "tail": 589
+    },
+    "bloodthirster-a": {
+      "bytes": 11537,
+      "dBTP": -6.67,
+      "duration": 0.51,
+      "lead": 0,
+      "seam": 0.00144925369579596,
+      "tail": 626
+    },
+    "bloodthirster-b": {
+      "bytes": 11537,
+      "dBTP": -6.36,
+      "duration": 0.51,
+      "lead": 2,
+      "seam": 0.0009417170291499133,
+      "tail": 602
+    },
+    "bloodthirster-c": {
+      "bytes": 11537,
+      "dBTP": -6.55,
+      "duration": 0.51,
+      "lead": 0,
+      "seam": 0.0012264057386346394,
+      "tail": 621
+    },
+    "bonushealth-a": {
+      "bytes": 18329,
+      "dBTP": -8.16,
+      "duration": 0.85,
+      "lead": 7,
+      "seam": 0.00045168340193413314,
+      "tail": 418
+    },
+    "bonushealth-b": {
+      "bytes": 18329,
+      "dBTP": -7.58,
+      "duration": 0.85,
+      "lead": 7,
+      "seam": 0.00015644108054857497,
+      "tail": 407
+    },
+    "bonushealth-c": {
+      "bytes": 18329,
+      "dBTP": -10.1,
+      "duration": 0.85,
+      "lead": 21,
+      "seam": 0.0006256120977923274,
+      "tail": 421
+    },
+    "bramblevest-a": {
+      "bytes": 6835,
+      "dBTP": -6.44,
+      "duration": 0.28,
+      "lead": 0,
+      "seam": 0.0075389860503491946,
+      "tail": 615
+    },
+    "bramblevest-b": {
+      "bytes": 6835,
+      "dBTP": -6.55,
+      "duration": 0.28,
+      "lead": 0,
+      "seam": 0.003273650295909647,
+      "tail": 631
+    },
+    "bramblevest-c": {
+      "bytes": 6835,
+      "dBTP": -6.72,
+      "duration": 0.28,
+      "lead": 0,
+      "seam": 0.00270474141871091,
+      "tail": 559
+    },
+    "clawArrival-a": {
+      "bytes": 7880,
+      "dBTP": -6.39,
+      "duration": 0.32,
+      "lead": 0,
+      "seam": 0.0024039044114942953,
+      "tail": 604
+    },
+    "clawArrival-b": {
+      "bytes": 7880,
+      "dBTP": -6.27,
+      "duration": 0.32,
+      "lead": 0,
+      "seam": 0.005543926375139563,
+      "tail": 607
+    },
+    "clawArrival-c": {
+      "bytes": 7880,
+      "dBTP": -6.66,
+      "duration": 0.32,
+      "lead": 0,
+      "seam": 0.00261228058298002,
+      "tail": 564
+    },
+    "colossus-a": {
+      "bytes": 15717,
+      "dBTP": -6.68,
+      "duration": 0.73,
+      "lead": 0,
+      "seam": 0.0017219078383732267,
+      "tail": 735
+    },
+    "colossus-b": {
+      "bytes": 15717,
+      "dBTP": -6.6,
+      "duration": 0.73,
+      "lead": 10,
+      "seam": 0.0008426248726607355,
+      "tail": 524
+    },
+    "colossus-c": {
+      "bytes": 15717,
+      "dBTP": -6.75,
+      "duration": 0.73,
+      "lead": 0,
+      "seam": 0.001450487288821023,
+      "tail": 728
+    },
+    "crownguard-a": {
+      "bytes": 11537,
+      "dBTP": -6.67,
+      "duration": 0.51,
+      "lead": 0,
+      "seam": 0.0015501509974455985,
+      "tail": 635
+    },
+    "crownguard-b": {
+      "bytes": 11537,
+      "dBTP": -6.57,
+      "duration": 0.51,
+      "lead": 0,
+      "seam": 0.0037379627974587493,
+      "tail": 572
+    },
+    "crownguard-c": {
+      "bytes": 11537,
+      "dBTP": -6.65,
+      "duration": 0.51,
+      "lead": 0,
+      "seam": 0.001363731133096735,
+      "tail": 624
+    },
+    "dawncore-a": {
+      "bytes": 11015,
+      "dBTP": -6.47,
+      "duration": 0.48,
+      "lead": 0,
+      "seam": 0.001599254672328243,
+      "tail": 634
+    },
+    "dawncore-b": {
+      "bytes": 11015,
+      "dBTP": -6.47,
+      "duration": 0.48,
+      "lead": 0,
+      "seam": 0.0022243638782128983,
+      "tail": 640
+    },
+    "dawncore-c": {
+      "bytes": 11015,
+      "dBTP": -6.7,
+      "duration": 0.48,
+      "lead": 0,
+      "seam": 0.0021188509890635032,
+      "tail": 562
+    },
+    "dragonclaw-a": {
+      "bytes": 9970,
+      "dBTP": -6.61,
+      "duration": 0.43,
+      "lead": 0,
+      "seam": 0.001985465798043151,
+      "tail": 576
+    },
+    "dragonclaw-b": {
+      "bytes": 9970,
+      "dBTP": -6.57,
+      "duration": 0.43,
+      "lead": 24,
+      "seam": 0.0005101592050777981,
+      "tail": 788
+    },
+    "dragonclaw-c": {
+      "bytes": 9970,
+      "dBTP": -6.79,
+      "duration": 0.43,
+      "lead": 10,
+      "seam": 0.0008765299298829632,
+      "tail": 724
+    },
+    "goldcollector-a": {
+      "bytes": 10493,
+      "dBTP": -6.29,
+      "duration": 0.46,
+      "lead": 0,
+      "seam": 0.0013884925192542141,
+      "tail": 549
+    },
+    "goldcollector-b": {
+      "bytes": 10493,
+      "dBTP": -6.57,
+      "duration": 0.46,
+      "lead": 0,
+      "seam": 0.0046375079950848885,
+      "tail": 660
+    },
+    "goldcollector-c": {
+      "bytes": 10493,
+      "dBTP": -6.57,
+      "duration": 0.46,
+      "lead": 0,
+      "seam": 0.004756110693961091,
+      "tail": 556
+    },
+    "hextechgunblade-a": {
+      "bytes": 8925,
+      "dBTP": -6.6,
+      "duration": 0.39,
+      "lead": 5,
+      "seam": 0.0006553791201895365,
+      "tail": 582
+    },
+    "hextechgunblade-b": {
+      "bytes": 8925,
+      "dBTP": -6.16,
+      "duration": 0.39,
+      "lead": 0,
+      "seam": 0.004780812706485449,
+      "tail": 558
+    },
+    "hextechgunblade-c": {
+      "bytes": 8925,
+      "dBTP": -6.48,
+      "duration": 0.39,
+      "lead": 1,
+      "seam": 0.0008802863430901198,
+      "tail": 558
+    },
+    "innervatinglocket-a": {
+      "bytes": 9970,
+      "dBTP": -8.21,
+      "duration": 0.44,
+      "lead": 0,
+      "seam": 0.004022001734483638,
+      "tail": 444
+    },
+    "innervatinglocket-b": {
+      "bytes": 9970,
+      "dBTP": -6.89,
+      "duration": 0.44,
+      "lead": 0,
+      "seam": 0.003429955846058874,
+      "tail": 535
+    },
+    "innervatinglocket-c": {
+      "bytes": 9970,
+      "dBTP": -8.89,
+      "duration": 0.44,
+      "lead": 0,
+      "seam": 0.0016989722455491574,
+      "tail": 613
+    },
+    "ionicspark-a": {
+      "bytes": 8925,
+      "dBTP": -6.86,
+      "duration": 0.37,
+      "lead": 2,
+      "seam": 0.0009629433507143403,
+      "tail": 474
+    },
+    "ionicspark-b": {
+      "bytes": 8925,
+      "dBTP": -6.34,
+      "duration": 0.37,
+      "lead": 0,
+      "seam": 0.0013366687580855796,
+      "tail": 637
+    },
+    "ionicspark-c": {
+      "bytes": 8925,
+      "dBTP": -7.49,
+      "duration": 0.37,
+      "lead": 0,
+      "seam": 0.006937965844372229,
+      "tail": 591
+    },
+    "item-a": {
+      "bytes": 13627,
+      "dBTP": -6.24,
+      "duration": 0.61,
+      "lead": 0,
+      "seam": 0.0014019567945524614,
+      "tail": 568
+    },
+    "item-b": {
+      "bytes": 13627,
+      "dBTP": -7.15,
+      "duration": 0.61,
+      "lead": 0,
+      "seam": 0.003646903649041633,
+      "tail": 568
+    },
+    "item-c": {
+      "bytes": 13627,
+      "dBTP": -6.3,
+      "duration": 0.61,
+      "lead": 0,
+      "seam": 0.003564239406841807,
+      "tail": 494
+    },
+    "lichbane-a": {
+      "bytes": 9970,
+      "dBTP": -6.65,
+      "duration": 0.42,
+      "lead": 0,
+      "seam": 0.0015780185822222847,
+      "tail": 569
+    },
+    "lichbane-b": {
+      "bytes": 9970,
+      "dBTP": -6.38,
+      "duration": 0.42,
+      "lead": 0,
+      "seam": 0.0018340179731239914,
+      "tail": 545
+    },
+    "lichbane-c": {
+      "bytes": 9970,
+      "dBTP": -7.16,
+      "duration": 0.42,
+      "lead": 0,
+      "seam": 0.00376047772988386,
+      "tail": 505
+    },
+    "ludenstempest-a": {
+      "bytes": 13627,
+      "dBTP": -8.37,
+      "duration": 0.62,
+      "lead": 7,
+      "seam": 0.0006177205600579327,
+      "tail": 573
+    },
+    "ludenstempest-b": {
+      "bytes": 13627,
+      "dBTP": -6.6,
+      "duration": 0.62,
+      "lead": 2,
+      "seam": 0.0008184233141435016,
+      "tail": 641
+    },
+    "ludenstempest-c": {
+      "bytes": 13627,
+      "dBTP": -8.1,
+      "duration": 0.62,
+      "lead": 33,
+      "seam": 0.0006372773586917901,
+      "tail": 597
+    },
+    "manazane-a": {
+      "bytes": 13105,
+      "dBTP": -6.69,
+      "duration": 0.58,
+      "lead": 0,
+      "seam": 0.00480468471914719,
+      "tail": 576
+    },
+    "manazane-b": {
+      "bytes": 13105,
+      "dBTP": -6.39,
+      "duration": 0.58,
+      "lead": 0,
+      "seam": 0.003090187270572642,
+      "tail": 587
+    },
+    "manazane-c": {
+      "bytes": 13105,
+      "dBTP": -6.66,
+      "duration": 0.58,
+      "lead": 0,
+      "seam": 0.003083154789692344,
+      "tail": 516
+    },
+    "morello-a": {
+      "bytes": 8925,
+      "dBTP": -7.05,
+      "duration": 0.37,
+      "lead": 1,
+      "seam": 0.0009097799966184539,
+      "tail": 510
+    },
+    "morello-b": {
+      "bytes": 8925,
+      "dBTP": -6.79,
+      "duration": 0.37,
+      "lead": 0,
+      "seam": 0.005325717662344687,
+      "tail": 447
+    },
+    "morello-c": {
+      "bytes": 8925,
+      "dBTP": -7.78,
+      "duration": 0.37,
+      "lead": 0,
+      "seam": 0.004076672101291479,
+      "tail": 518
+    },
+    "nashor-a": {
+      "bytes": 6835,
+      "dBTP": -7.25,
+      "duration": 0.28,
+      "lead": 0,
+      "seam": 0.0010610077451360667,
+      "tail": 649
+    },
+    "nashor-b": {
+      "bytes": 6835,
+      "dBTP": -7.35,
+      "duration": 0.28,
+      "lead": 0,
+      "seam": 0.0030297685980258393,
+      "tail": 663
+    },
+    "nashor-c": {
+      "bytes": 6835,
+      "dBTP": -7.05,
+      "duration": 0.28,
+      "lead": 0,
+      "seam": 0.0012878200525392458,
+      "tail": 496
+    },
+    "nightedge-a": {
+      "bytes": 11015,
+      "dBTP": -6.64,
+      "duration": 0.49,
+      "lead": 0,
+      "seam": 0.0017923704917848227,
+      "tail": 700
+    },
+    "nightedge-b": {
+      "bytes": 11015,
+      "dBTP": -6.84,
+      "duration": 0.49,
+      "lead": 0,
+      "seam": 0.003801353954258957,
+      "tail": 629
+    },
+    "nightedge-c": {
+      "bytes": 11015,
+      "dBTP": -7.22,
+      "duration": 0.49,
+      "lead": 2,
+      "seam": 0.0006371490698029447,
+      "tail": 589
+    },
+    "protectorsvow-a": {
+      "bytes": 11015,
+      "dBTP": -6.7,
+      "duration": 0.48,
+      "lead": 0,
+      "seam": 0.005616484946131095,
+      "tail": 602
+    },
+    "protectorsvow-b": {
+      "bytes": 11015,
+      "dBTP": -6.56,
+      "duration": 0.48,
+      "lead": 0,
+      "seam": 0.001456039376876106,
+      "tail": 653
+    },
+    "protectorsvow-c": {
+      "bytes": 11015,
+      "dBTP": -6.4,
+      "duration": 0.48,
+      "lead": 0,
+      "seam": 0.0013299748388817534,
+      "tail": 494
+    },
+    "prowlersclaw-a": {
+      "bytes": 6313,
+      "dBTP": -6.73,
+      "duration": 0.26,
+      "lead": 2,
+      "seam": 0.0006300652721620281,
+      "tail": 653
+    },
+    "prowlersclaw-b": {
+      "bytes": 6313,
+      "dBTP": -6.98,
+      "duration": 0.26,
+      "lead": 0,
+      "seam": 0.001385288321216649,
+      "tail": 710
+    },
+    "prowlersclaw-c": {
+      "bytes": 6313,
+      "dBTP": -6.56,
+      "duration": 0.26,
+      "lead": 0,
+      "seam": 0.002032544190626595,
+      "tail": 624
+    },
+    "redbuff-a": {
+      "bytes": 7358,
+      "dBTP": -6.74,
+      "duration": 0.31,
+      "lead": 0,
+      "seam": 0.001524688089261872,
+      "tail": 456
+    },
+    "redbuff-b": {
+      "bytes": 7358,
+      "dBTP": -6.54,
+      "duration": 0.31,
+      "lead": 0,
+      "seam": 0.008006584751456103,
+      "tail": 443
+    },
+    "redbuff-c": {
+      "bytes": 7358,
+      "dBTP": -6.97,
+      "duration": 0.31,
+      "lead": 0,
+      "seam": 0.002990534869240946,
+      "tail": 468
+    },
+    "spiritvisage-a": {
+      "bytes": 10493,
+      "dBTP": -6.39,
+      "duration": 0.46,
+      "lead": 0,
+      "seam": 0.00816790947425261,
+      "tail": 600
+    },
+    "spiritvisage-b": {
+      "bytes": 10493,
+      "dBTP": -6.58,
+      "duration": 0.46,
+      "lead": 1,
+      "seam": 0.0007133215399335313,
+      "tail": 606
+    },
+    "spiritvisage-c": {
+      "bytes": 10493,
+      "dBTP": -6.52,
+      "duration": 0.46,
+      "lead": 0,
+      "seam": 0.0032058191418400384,
+      "tail": 551
+    },
+    "steadfastheart-a": {
+      "bytes": 7880,
+      "dBTP": -6.87,
+      "duration": 0.32,
+      "lead": 1,
+      "seam": 0.0009299596626988205,
+      "tail": 381
+    },
+    "steadfastheart-b": {
+      "bytes": 7880,
+      "dBTP": -7.0,
+      "duration": 0.32,
+      "lead": 0,
+      "seam": 0.0016343509896614705,
+      "tail": 588
+    },
+    "steadfastheart-c": {
+      "bytes": 7880,
+      "dBTP": -7.43,
+      "duration": 0.32,
+      "lead": 0,
+      "seam": 0.002199990525696194,
+      "tail": 429
+    },
+    "sterak-a": {
+      "bytes": 10493,
+      "dBTP": -6.68,
+      "duration": 0.45,
+      "lead": 0,
+      "seam": 0.001440254984117928,
+      "tail": 651
+    },
+    "sterak-b": {
+      "bytes": 10493,
+      "dBTP": -6.6,
+      "duration": 0.45,
+      "lead": 5,
+      "seam": 0.0006751685086783255,
+      "tail": 582
+    },
+    "sterak-c": {
+      "bytes": 10493,
+      "dBTP": -6.61,
+      "duration": 0.45,
+      "lead": 2,
+      "seam": 0.0008879592983248585,
+      "tail": 644
+    },
+    "sunfire-a": {
+      "bytes": 8925,
+      "dBTP": -6.86,
+      "duration": 0.38,
+      "lead": 0,
+      "seam": 0.0018553213722043438,
+      "tail": 394
+    },
+    "sunfire-b": {
+      "bytes": 8925,
+      "dBTP": -7.04,
+      "duration": 0.38,
+      "lead": 0,
+      "seam": 0.0036715939631903893,
+      "tail": 596
+    },
+    "sunfire-c": {
+      "bytes": 8925,
+      "dBTP": -8.15,
+      "duration": 0.38,
+      "lead": 0,
+      "seam": 0.0015133514007175108,
+      "tail": 382
+    },
+    "talismanofascension-a": {
+      "bytes": 18852,
+      "dBTP": -6.94,
+      "duration": 0.88,
+      "lead": 0,
+      "seam": 0.00218782493902836,
+      "tail": 446
+    },
+    "talismanofascension-b": {
+      "bytes": 18852,
+      "dBTP": -7.28,
+      "duration": 0.88,
+      "lead": 0,
+      "seam": 0.0012586497734901059,
+      "tail": 476
+    },
+    "talismanofascension-c": {
+      "bytes": 18852,
+      "dBTP": -6.73,
+      "duration": 0.88,
+      "lead": 8,
+      "seam": 0.0006045353547960985,
+      "tail": 548
+    },
+    "thiefsgloves-a": {
+      "bytes": 9970,
+      "dBTP": -6.85,
+      "duration": 0.42,
+      "lead": 0,
+      "seam": 0.007955993221003155,
+      "tail": 664
+    },
+    "thiefsgloves-b": {
+      "bytes": 9970,
+      "dBTP": -6.95,
+      "duration": 0.42,
+      "lead": 0,
+      "seam": 0.0020466320929699577,
+      "tail": 488
+    },
+    "thiefsgloves-c": {
+      "bytes": 9970,
+      "dBTP": -6.81,
+      "duration": 0.42,
+      "lead": 0,
+      "seam": 0.002211627039287123,
+      "tail": 554
+    },
+    "titanichydra-a": {
+      "bytes": 11015,
+      "dBTP": -6.51,
+      "duration": 0.48,
+      "lead": 0,
+      "seam": 0.0011831238653030596,
+      "tail": 666
+    },
+    "titanichydra-b": {
+      "bytes": 11015,
+      "dBTP": -6.73,
+      "duration": 0.48,
+      "lead": 0,
+      "seam": 0.0017154492697954993,
+      "tail": 639
+    },
+    "titanichydra-c": {
+      "bytes": 11015,
+      "dBTP": -6.57,
+      "duration": 0.48,
+      "lead": 5,
+      "seam": 0.000167881300285444,
+      "tail": 659
+    },
+    "titanresolve-a": {
+      "bytes": 13627,
+      "dBTP": -6.64,
+      "duration": 0.62,
+      "lead": 0,
+      "seam": 0.0020582608790107315,
+      "tail": 706
+    },
+    "titanresolve-b": {
+      "bytes": 13627,
+      "dBTP": -6.58,
+      "duration": 0.62,
+      "lead": 4,
+      "seam": 0.0006062967789830509,
+      "tail": 651
+    },
+    "titanresolve-c": {
+      "bytes": 13627,
+      "dBTP": -6.58,
+      "duration": 0.62,
+      "lead": 0,
+      "seam": 0.0022762375694469483,
+      "tail": 761
+    },
+    "unendingdespair-a": {
+      "bytes": 11537,
+      "dBTP": -7.81,
+      "duration": 0.52,
+      "lead": 7,
+      "seam": 0.0006485992489615455,
+      "tail": 529
+    },
+    "unendingdespair-b": {
+      "bytes": 11537,
+      "dBTP": -7.65,
+      "duration": 0.52,
+      "lead": 0,
+      "seam": 0.0017603322824015777,
+      "tail": 594
+    },
+    "unendingdespair-c": {
+      "bytes": 11537,
+      "dBTP": -6.73,
+      "duration": 0.52,
+      "lead": 6,
+      "seam": 0.0006406164739019005,
+      "tail": 640
+    },
+    "voidstaff-a": {
+      "bytes": 7358,
+      "dBTP": -7.94,
+      "duration": 0.3,
+      "lead": 12,
+      "seam": 0.00015232722398650367,
+      "tail": 641
+    },
+    "voidstaff-b": {
+      "bytes": 7358,
+      "dBTP": -6.66,
+      "duration": 0.3,
+      "lead": 0,
+      "seam": 0.0018988616029673722,
+      "tail": 571
+    },
+    "voidstaff-c": {
+      "bytes": 7358,
+      "dBTP": -6.45,
+      "duration": 0.3,
+      "lead": 0,
+      "seam": 0.002481459826867649,
+      "tail": 513
+    },
+    "witsend-a": {
+      "bytes": 8403,
+      "dBTP": -6.31,
+      "duration": 0.35,
+      "lead": 0,
+      "seam": 0.0014363036575559818,
+      "tail": 527
+    },
+    "witsend-b": {
+      "bytes": 8403,
+      "dBTP": -6.53,
+      "duration": 0.35,
+      "lead": 0,
+      "seam": 0.002117264911703387,
+      "tail": 649
+    },
+    "witsend-c": {
+      "bytes": 8403,
+      "dBTP": -6.63,
+      "duration": 0.35,
+      "lead": 0,
+      "seam": 0.0019825402696369565,
+      "tail": 610
+    }
+  },
+  "samples": {
+    "Anvil_Hit1_v3_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/Anvil_Hit1_v3_Sum.wav",
+      "sha256": "ac62de051bfb948a022bb2b06e785f0f62dadd8ef39a11a8d5304869a013945a"
+    },
+    "BDrumNewhit_v6_rr1_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/BDrumNewhit_v6_rr1_Sum.wav",
+      "sha256": "bb8966b0478cf77e3ed7e484fcfb212c1b9df356cc9a56017e1d3b4c5f6341bc"
+    },
+    "Bow": {
+      "file": "battle_sound_effects/Bow.wav",
+      "sha256": "0dc8cf132cf583563936ac3a4d776e196210d5f6703b4ebdd7c68e8f35b9f3e3"
+    },
+    "fire": {
+      "file": "fire.wav",
+      "sha256": "85ca0cc60d0c037fff8b185e31ad1fcdbda6ce45eee17c3ee1318d1b8f59e330"
+    },
+    "fire-1_0": {
+      "file": "fire-1_0.ogg",
+      "sha256": "f922929805bc6afdf0a35727fa3998033db544c1b6f62ed3aeab94341ed6ddeb"
+    },
+    "glass_breaking": {
+      "file": "glass_breaking.wav",
+      "sha256": "37d29069c885afe3f7ca639293fa679fb6511a6a1e54316f0e403e4493f502b3"
+    },
+    "glock_medium_G5": {
+      "file": "VSCO-2-CE-master/Percussion/Glock/glock_medium_G5.wav",
+      "sha256": "7045c0ef7260e2f1ad11a64406cf7575ed898d1207a91104d33d78caefac63e4"
+    },
+    "gongscrape_pp": {
+      "file": "VSCO-2-CE-master/Percussion/gongscrape_pp.wav",
+      "sha256": "0166526b453fa54a2d978796f2c4e696a213ac947c9cf2ec105f6af16667bd9e"
+    },
+    "knifeSlice": {
+      "file": "OGG/knifeSlice.ogg",
+      "sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f"
+    },
+    "metalClick": {
+      "file": "OGG/metalClick.ogg",
+      "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3"
+    },
+    "swish_2": {
+      "file": "battle_sound_effects/swish_2.wav",
+      "sha256": "690725fd44a99a4abd32d59c0efe8e28486afb564d3f5710cca75a2c786cf0f1"
+    },
+    "swish_3": {
+      "file": "battle_sound_effects/swish_3.wav",
+      "sha256": "7767c7b6ba063d8d5de6e05ba29c037af5c4a19d02b00b6b5ff398f72732e1c9"
+    },
+    "swish_4": {
+      "file": "battle_sound_effects/swish_4.wav",
+      "sha256": "a53382f21d9c7e4d7a1d6e8cddc9ce9779740f9ad2ba4d9012ee20318c04f24c"
+    }
+  }
+}

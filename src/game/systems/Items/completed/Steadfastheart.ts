@@ -1,5 +1,6 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
+import { gearRecovery } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -28,7 +29,7 @@ export class Steadfastheart extends Item {
         const critGuard = (damage: number) => {
             const crit = creature.tryCrit()
             if (crit) {
-                creature.gainShield(damage * 0.5, { healer: creature, source: this.name })
+                creature.gainShield(damage * 0.5, gearRecovery("steadfastheart",{ healer: creature, source: this.name }))
             }
         }
 

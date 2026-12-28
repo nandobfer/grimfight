@@ -1,0 +1,21 @@
+Grim Fight · S12 · Artefatos em ação
+
+Composição e montagem: Astra, revisão 01. Cada família tem três interpretações
+estéreo a 44,1 kHz. A receita combina percussão, ruído filtrado, ressonadores
+e gravações verificadas contra os SHA-256 do piloto V1. Confira a lista exata
+de arquivos em conferencia.json e os hashes das matrizes e MP3 em sources.json.
+
+Gravações em CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Versilian Studios · VSCO 2 Community Edition · https://github.com/sgossner/VSCO-2-CE
+Kenney · RPG Sounds · https://opengameart.org/content/50-rpg-sound-effects
+artisticdude · Battle Sound Effects · https://opengameart.org/content/battle-sound-effects
+PagDev · Fireplace Sound Loop · https://opengameart.org/content/fireplace-sound-loop
+AntumDeluge · Fire Crackling · https://opengameart.org/content/fire-crackling
+Till Behrend · Glass Break · https://opengameart.org/content/glass-break
+
+Defina SFX_SOURCE para a pasta do piloto que contém amostras/ e SFX_VSCO
+para vsco.zip. Use o cache offline das versões de scripts/audio-rig/rig.ts.
+pnpm audio:generate artefatos-12 reproduz e verifica os pares de hashes.
+pnpm audio:import artefatos-12 atualiza os manifestos e copia os MP3 da receita.
+As matrizes WAV PCM 24 ficam no diretório externo impresso pelo comando.
+Em Debug → Sons, busque artefatos-12 para comparar as variantes e as fases.

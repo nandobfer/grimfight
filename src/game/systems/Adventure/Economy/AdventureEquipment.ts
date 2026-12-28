@@ -1,4 +1,5 @@
 import type { Creature } from "../../../creature/Creature"
+import { activate } from "../../Audio/ArtifactAudio"
 import { AdventureCombatState } from "../AdventureCombatState"
 import { AdventureCombatProgress } from "./AdventureCombatProgress"
 import { CreatureAttributes } from "../../../creature/components/CreatureAttributes"
@@ -127,7 +128,7 @@ export class AdventureEquipment {
     temporary(list: Copy[]) {
         return list[0]?.key === "thiefsgloves" ? this.loot.gloves(list[0].id) : []
     }
-    sync(u: Creature, list: Copy[]) {
+    sync(u: Creature, list: Copy[], incremental = false) {
         const next = ordered([...list, ...this.temporary(list)]),
             old = [...u.items]
         if (old.length === next.length && old.every((i, n) => i.id === next[n].id)) return
@@ -142,6 +143,8 @@ export class AdventureEquipment {
             if (!items.includes(i)) u.equipment.detach(i)
         }
         this.rebuild(u, items)
+        if (incremental && items.some(i=>i.temporarySource==="thiefsgloves" && !old.includes(i)))
+            activate(u,"thiefsgloves")
     }
     rebuild(u: Creature, items = [...u.items]) {
         if(!u.adventureCombat){

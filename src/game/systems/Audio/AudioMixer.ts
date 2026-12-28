@@ -10,6 +10,7 @@ import type { Resolution } from "./ArcaneAudio"
 export const budget = { total: 16, combat: 12, interface: 4, ambient: 3, music: 2, bytes: 24 * 1024 * 1024, late: 100, merchantLate: 200, radius: 96 }
 export type DungeonMetric = `${"dungeon"|"ice"|"wood"}_${"entries"|"active"|"announced"|"timely"|"exits"|"residual"}` | `${"ice"|"wood"}_ms`
 export type Metric = DungeonMetric | "attempt" | "activated" | "played" | "volume" | "load" | "decode" | "requests" | "dropped" | "impact_played" | "impact_grouped" | "impact_dropped"
+    | `artifact_${"played"|"grouped"|"dropped"|"suppressed"|"duplicate"|"residual"|"evicted"}`
     | "result_confirmed" | "result_duplicate" | "result_conflict" | "result_played" | "result_dropped" | "level_grouped"
     | "result_restored" | "result_repeat_suppressed" | "skill_early"
     | `poison_${"eligible"|"played"|"grouped"|"dropped"}`
@@ -262,11 +263,11 @@ export class AudioMixer {
         }
         return true
     }
-    stop(preview?: boolean, preserve?: Voice, keepNavigation = false, tails?:ReadonlyMap<Voice,number>) {
+    stop(preview?: boolean, preserve?: Voice, keepNavigation = false, tails?:ReadonlyMap<Voice,number>, impact?: Voice) {
         for (const v of this.voices) {
             if(tails?.has(v)) continue
             if (keepNavigation && !v.preview && v.key in navigationSounds) continue
-            if (v !== preserve && (preview === undefined || preview === v.preview)) v.stop()
+            if (v !== preserve && v !== impact && (preview === undefined || preview === v.preview)) v.stop()
         }
     }
     dispose() {

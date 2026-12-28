@@ -1,5 +1,6 @@
 import { Creature } from "../../../creature/Creature"
 import { Game, GameState } from "../../../scenes/Game"
+import { activate } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 import { ItemRegistry } from "../ItemRegistry"
@@ -30,9 +31,11 @@ export class Thiefsgloves extends Item {
             if (state === "idle") {
                 this.clearItems(creature)
             } else {
+                const before = this.items.size
                 this.equipRandomItem(creature)
                 this.equipRandomItem(creature)
                 creature.refreshStats()
+                if (this.items.size > before) activate(creature,"thiefsgloves")
             }
         }
 

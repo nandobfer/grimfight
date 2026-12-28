@@ -1,6 +1,7 @@
 import { Creature } from "../../../creature/Creature"
 import { Dot } from "../../../objects/StatusEffect/Dot"
 import { Game } from "../../../scenes/Game"
+import { activate } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -44,6 +45,7 @@ export class Sunfire extends Item {
                 })
                 this.burns.set(attacker, burn)
                 burn.start()
+                activate(creature,"sunfire",attacker)
             } else {
                 burn.resetDuration()
             }

@@ -1,5 +1,7 @@
 # Equipamentos da Aventura · matriz de compatibilidade
 
+O áudio de equipamento parte da autoridade. `AdventureEquipment.sync` distingue a entrega incremental das peças temporárias das luvas da hidratação e da reconstrução. `AdventureCombatEvents` transporta o índice da manifestação, ocorrência, quadro, posição e participantes. A réplica espera o quadro visível e revalida prazo e participantes antes de tocar. O progresso de cada cópia continua em `AdventureCombatProgress`; o save não armazena vozes.
+
 Sinergizer é exclusivo da Torre. `AdventureArtifacts` filtra o registro de artefatos para `AdventureInventory.supportedItems`, para o prêmio máximo de Sorita e para a [recompensa do chefe](game-adventure-economy.md). Os artefatos compatíveis podem circular pelo chão, mochila, equipamento e save. A projeção da ficha usa `expedition.preview` e não instala efeitos. Cada cópia real carrega o próprio progresso de combate.
 
 Character compartilha o seletor da mochila. A consulta preserva a época do painel econômico e usa o ID da cópia do NPC. A saída da formação devolve o foco ao herói. O destino de uma poção considera as áreas de aliados do HUD e do seletor antes de procurar alvos no cenário.
