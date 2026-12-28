@@ -228,7 +228,10 @@ export class PlayerTeam extends CreatureGroup {
                             }
                             keep.merging = false
                             keep.levelUp()
-                            if (!scene.isHydratingSavedRun) scene.audioDirector?.play("fusion", { x: keep.boardX, y: keep.boardY })
+                            if (!scene.isHydratingSavedRun) {
+                                scene.audioDirector?.play("fusion", { x: keep.boardX, y: keep.boardY })
+                                scene.audioDirector?.level()
+                            }
                             enable(keep)
                             this.resetTraits()
                             this.refreshAllStats()

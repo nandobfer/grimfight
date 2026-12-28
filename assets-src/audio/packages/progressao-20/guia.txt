@@ -1,0 +1,24 @@
+Grim Fight · S20 · progressao-20
+
+Desenho sonoro, síntese e composição das camadas: Astra, para Grim Fight.
+Receita e efeitos finais sob a licença do projeto (LICENSE na raiz).
+Cada linha tem três articulações A/B/C. As sementes estão em forja.py.
+
+inicio  · couro, bumbo, madeira e bigorna
+nivel   · glockenspiel, ascensão sintética e fragmentos de vidro sintetizados
+premio  · fecho metálico, ar filtrado e partículas ressonantes
+andar   · bigorna, bronze inarmônico e arrasto de pedra sintetizado
+vitoria · bumbo, metais sintetizados, bigorna e árvore de sinos
+derrota · metal abafado, couro e queda de ressonância
+fim     · bumbo, impacto metálico, gongo e dissipação grave
+
+Gravações CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Versilian Studios, VSCO 2 Community Edition, percussão e metal_hit2:
+https://github.com/sgossner/VSCO-2-CE
+Kenney, RPG Sounds, arquivos OGG de couro e metal:
+https://opengameart.org/content/50-rpg-sound-effects
+
+Nomes de origem e SHA-256 em conferencia.json, hashes finais em sources.json.
+O pacote reutiliza os componentes de síntese, sala e exportação da V1.
+Escuta: Debug → Sons → progressao-20. Conferir especialmente as bordas de
+premio-a e premio-b. Ver docs/evidence/gri-240/README.md.
