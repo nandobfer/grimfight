@@ -1,5 +1,6 @@
 // src/objects/Arrow.ts
 import { during } from "../../systems/Audio/CombatAudio"
+import { signature } from "../../systems/Audio/BestiaryAudio"
 import type { Cue } from "../../systems/Audio/AudioCatalog"
 import { profile } from "../../systems/Audio/CombatAudioProfiles"
 import { release } from "../../systems/Audio/CombatAudioResolver"
@@ -25,11 +26,12 @@ export interface ProjectileVisualOptions {
 }
 
 export class Projectile extends Phaser.Physics.Arcade.Sprite {
-    protected launchCue?: "arrow" | "fireball"
+    protected launchCue?: "arrow" | "fireball" | "darkBolt" | "iceCast"
+    protected get specialLaunch(): "hellVolley" | "piercingShot" | undefined { return undefined }
     protected contactCue?: "arrowHit" | "shatter"
-    protected launchSound():Cue|undefined { return this.launchCue==="fireball"?"fireball":undefined }
+    protected launchSound():Cue|undefined { return undefined }
     protected contactSound():Cue|undefined { return this.contactCue==="shatter"?"shatter":undefined }
-    private restoringFlight = false
+    protected restoringFlight = false
     private audioWeapon?: ReturnType<typeof profile>["weapon"]
     audioOccurrence?:object
     protected get individualShot() { return true }
@@ -167,7 +169,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
         this.alreadyOverlaped.add(enemy)
         const weapon=this.audioWeapon??profile(this.owner).weapon
-        during(this.owner,{weapon,victim:enemy,occurrence:this.audioOccurrence,specific:this.contactSound()},()=>this.onHit(enemy))
+        const specific=this.specialLaunch==="piercingShot"?"piercingHit":this.contactSound()
+        during(this.owner,{weapon,victim:enemy,occurrence:this.audioOccurrence,specific},()=>this.onHit(enemy))
     }
 
     get flightRemaining(){return this.lifecycle.remaining}
@@ -204,17 +207,19 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         this.audioWeapon=this.launchCue==="arrow" && this.owner.name!=="vania"?"bow":profile(this.owner).weapon??"staff"
         if(this.individualShot && !this.restoringFlight){
             const weapon=this.audioWeapon
-            const cue=this.launchSound()??release(weapon)
+            const cue=this.specialLaunch ?? this.launchSound() ?? (this.launchCue && signature(this.owner.name)?.attack)
+                ?? (this.launchCue==="fireball"?"fireball":release(weapon))
             this.scene.audioDirector?.emit(cue,this,this.owner,false,this.owner.target)
         }
 
         return this
     }
 
-    resumeFlight(angle:number,x:number,y:number,remaining?:number){
+    resumeFlight(angle:number,x=this.x,y=this.y,remaining?:number){
         this.restoringFlight=true
         try { this.fireAtAngle(angle,x,y) } finally { this.restoringFlight=false }
         if(remaining!==undefined&&this.active)this.lifecycle.armFlight(remaining)
+        return this
     }
 
     /** Longest straight line inside the visible arena. */

@@ -60,6 +60,8 @@ export class Summon {
         summon.updateDepth()
         summon.target = master.target
         if(master.control)master.scene.events.emit('adventure-summon',summon)
+        if(!resume && master.name==="skeleton_necromancer" && summon.scene && summon.active)
+            master.scene.audioDirector?.emit("raiseBones",summon,master)
 
         return summon
     }

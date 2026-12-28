@@ -7,6 +7,7 @@ import { Projectile } from "./Projectile"
 
 export class IceShard extends Projectile {
     protected override contactCue = "shatter" as const
+    protected override launchCue = "iceCast" as const
     lance=false
     protected override launchSound(){
         if(this.owner.name==="reno") return this.lance?"renoLance" as const:"renoShot" as const

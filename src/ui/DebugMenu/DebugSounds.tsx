@@ -1,3 +1,4 @@
+import { bestiary } from "../../game/systems/Audio/BestiaryAudio"
 import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
@@ -22,6 +23,11 @@ for(const [name,{weapon,death}] of profiles){
 }
 for(const [label,keys] of Object.entries(examples))
     for(const k of keys) searchText.set(k,`${searchText.get(k)} ${fold(label)}`)
+for (const [name, s] of bestiary) {
+    for (const key of [s.step,s.death,s.attack,...s.effects]) {
+        if (key) searchText.set(key, `${searchText.get(key)} ${name} ${name.replace(/_/g," ")} ${fold(s.label)}`)
+    }
+}
 export function DebugSounds() {
     const [query, set] = useState("")
     const [repeat, toggle] = useState(false)

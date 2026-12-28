@@ -167,6 +167,158 @@ it("conta uma assinatura por corrente e distingue repetição bloqueada",async()
     expect(director.mixer?.voices.size).toBe(3)
 })
 
+it.each([true,false])("preserva uma morte na derrota da réplica, buffer pronto=%s",async ready=>{
+    const {director,scene,actor,sources,events}=fixture()
+    scene.isAdventureReplica=true
+    if(ready) await settle()
+    director.play("death",actor,actor,false,{victim:actor})
+    expect(sources).toHaveLength(ready?1:0)
+    director.resetRemoteAudio(true)
+    director.result("defeat","death")
+    events.emit("gamestate","idle")
+    await settle()
+    expect(sources).toHaveLength(1)
+    expect(sources[0].stop).not.toHaveBeenCalled()
+    sources[0].onended?.()
+    expect(director.mixer!.voices.size).toBe(0)
+})
+
+it.each(["death","crumble"] as const)("morte de invocação (%s) não substitui a voz do herói do grupo",async key=>{
+    const {director,scene,actor}=fixture()
+    scene.isAdventureReplica=true
+    await settle()
+    director.play("death",actor,actor,false,{victim:actor})
+    const heroVoice=[...director.mixer!.voices][0]
+    director.play(key,actor,actor,false,{victim:actor,summonId:"summon:1"})
+    await settle()
+    expect(director.mixer!.voices.size).toBe(2)
+    director.resetRemoteAudio(true)
+    expect([...director.mixer!.voices]).toHaveLength(1)
+    expect(director.mixer!.voices.has(heroVoice)).toBe(true)
+    expect(heroVoice.result).toBe(true)
+})
+
+it.each([true,false])("remoção da invocação interrompe seu passo, iniciado=%s",async started=>{
+    const {director,scene,actor,sources}=fixture()
+    scene.isAdventureReplica=true
+    actor.visible=true
+    const sprite=Object.assign(new EventEmitter(),{active:true,visible:true})
+    director.play("stepBone",actor,actor,false,{summon:sprite as unknown as Phaser.GameObjects.Sprite})
+    if(started) await settle()
+    sprite.emit("destroy")
+    await settle()
+    expect(sources).toHaveLength(started?1:0)
+    if(started) expect(sources[0].stop).toHaveBeenCalledOnce()
+    expect(actor.active && actor.visible).toBe(true)
+    expect(sprite.listenerCount("destroy")).toBe(0)
+})
+
+it.each(["snowWarning","soulLink","pumpkinFuse"] as const)("agrupa %s até a última interrupção",async key=>{
+    const {director,actor,sources}=fixture()
+    const units=[actor,...[6,7].map(x=>Object.assign(new EventEmitter(),{x,y:3,active:true}) as unknown as Creature)]
+    units.forEach((u,i)=>director.emit(key,u,u,false,undefined,i+1))
+    director.cancelCue(1)
+    actor.active=false
+    await settle()
+    expect(sources).toHaveLength(1)
+    expect(director.grouped).toBe(2)
+    director.cancelCue(2)
+    expect(sources[0].stop).not.toHaveBeenCalled()
+    director.cancelCue(3)
+    expect(sources[0].stop).toHaveBeenCalledOnce()
+    for(const u of units) expect(u.listenerCount("destroy")).toBe(0)
+})
+
+it.each([true,false])("posiciona o aviso pela Nevasca restante com vítima visível=%s",async visible=>{
+    const {director,scene,actor,sources}=fixture()
+    scene.isAdventureReplica=true
+    const start=vi.spyOn(director.mixer!,"start")
+    const first={x:1,y:3}, second={x:80,y:3}
+    const other=Object.assign(new EventEmitter(),{x:50,y:3,active:true}) as unknown as Creature
+    const victim=Object.assign(new EventEmitter(),{x:2,y:3,active:true}) as unknown as Creature
+    const secondVictim=Object.assign(new EventEmitter(),{x:70,y:3,active:true}) as unknown as Creature
+    director.play("snowWarning",first,actor,false,{occurrence:1,victim})
+    director.play("snowWarning",second,other,false,{occurrence:2,victim:secondVictim})
+    expect(director.grouped).toBe(1)
+    director.cancelCue(1)
+    first.x=victim.x=-1
+    if(!visible) secondVictim.x=-1
+    await settle()
+    if(!visible) {
+        expect(sources).toHaveLength(0)
+        return
+    }
+    expect(sources).toHaveLength(1)
+    const expected=spatial(second,actor,scene.cameras.main.worldView.width/2,true)
+    expect(start.mock.calls[0][2]).toBeCloseTo(expected.pan)
+    expect(start.mock.calls[0][3]).toBeCloseTo(expected.volume*sounds.snowWarning.gain,6)
+})
+
+it("conta o encontro e os descartes sem assinatura durante suspensão",()=>{
+    const {director,context,events,actor}=fixture()
+    const metrics=vi.fn()
+    events.on("audio-metric",metrics)
+    context.state="suspended"
+    director.emit("stepBone",actor,actor)
+    director.emit("boneSlam",actor,actor)
+    events.emit("gamestate","idle")
+    const total=(key:string)=>metrics.mock.calls.filter(([k])=>k===key).reduce((n,[,v])=>n+v,0)
+    expect(total("best_eligible")).toBe(1)
+    expect(total("best_signed")).toBe(0)
+    expect(total("best_requests")).toBe(2)
+    expect(total("best_dropped")).toBe(2)
+})
+
+it("conta expulsão por orçamento sem incluir fim natural ou parada voluntária",async()=>{
+    const {director,events,sources,actor}=fixture()
+    const metrics=vi.fn()
+    events.on("audio-metric",metrics)
+    for(let i=0;i<=sounds.stepPlate.limit;i++) director.emit("stepPlate",{x:i*budget.radius,y:3},actor)
+    await settle()
+    expect(sources).toHaveLength(sounds.stepPlate.limit+1)
+    expect(sources.filter(s=>s.stop.mock.calls.length)).toHaveLength(1)
+    sources.find(s=>s.onended)?.onended?.()
+    director.mixer!.stop()
+    expect(metrics.mock.calls.filter(([k])=>k==="best_dropped")).toEqual([["best_dropped",1]])
+})
+
+it("falha em lote não confirma a assinatura e uma voz removida não volta após decodificação",async()=>{
+    const {director,actor,events,sources}=fixture()
+    const metrics=vi.fn()
+    events.on("audio-metric",metrics)
+    director.emit("stepPlate",actor,actor)
+    director.emit("stepPlate",actor,actor)
+    actor.emit("destroy")
+    await settle()
+    expect(sources).toHaveLength(0)
+    expect(metrics).toHaveBeenCalledWith("best_dropped",2)
+    expect(metrics.mock.calls.some(([k])=>k==="best_signed"||k==="best_grouped")).toBe(false)
+    events.emit("gamestate","idle")
+    expect(metrics).toHaveBeenCalledWith("best_eligible",1)
+})
+
+it("cancela uma preparação em decodificação e encerra só a ocorrência indicada",async()=>{
+    const {director,actor,events,sources}=fixture()
+    const metrics:string[]=[]
+    events.on("audio-metric",k=>metrics.push(k))
+    director.emit("snowWarning",actor,actor,false,undefined,1)
+    director.cancelCue(1)
+    await settle()
+    expect(sources).toHaveLength(0)
+    director.emit("snowWarning",actor,actor,false,undefined,2)
+    director.emit("snowWarning",actor,actor,false,undefined,2)
+    director.emit("soulLink",actor,actor,false,undefined,4)
+    await settle()
+    expect(sources).toHaveLength(2)
+    expect(metrics.filter(k=>k==="best_signed")).toHaveLength(1)
+    expect(metrics.filter(k=>k==="best_grouped")).toHaveLength(1)
+    director.cancelCue(2)
+    expect(sources.filter(s=>s.stop.mock.calls.length)).toHaveLength(1)
+    actor.emit("destroy")
+    expect(sources.every(s=>s.stop.mock.calls.length===1)).toBe(true)
+    expect(actor.listenerCount("died")).toBe(0)
+})
+
 it("silenciar só música mantém combate e o canal de avisos ativos", async () => {
     const {director, actor, sources} = fixture()
     audioSettings.update({music:0},false)
