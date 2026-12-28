@@ -243,10 +243,8 @@ export class Character extends Creature {
             const finish = (ev?: Event) => {
                 const cancelled = isCancelledDragEvent(ev)
                 ctrl.abort()
-                if (cancelled) {
-                    if (this.dragSession.isActive) this.scene.audioDirector?.commerce?.report("cancelled")
-                    this.dragSession.cancel({ notify: false })
-                }
+                if (cancelled && this.dragSession.isActive) this.scene.audioDirector?.commerce?.report("cancelled")
+                if (cancelled) this.dragSession.cancel({ notify: false })
             }
             window.addEventListener("pointerup", finish, { signal: ctrl.signal })
             window.addEventListener("pointercancel", finish, { signal: ctrl.signal })
@@ -277,10 +275,8 @@ export class Character extends Creature {
             const outcome = this.dragSession.end({ cancelled: pointer.wasCanceled || isCancelledDragEvent(pointer.event) })
             // "ignore": no active drag (already cancelled/ended); "abort": combat started, the
             // round owns the position; "revert": cancelled gesture, already back on its cell.
-            if (outcome !== "drop") {
-                if (outcome !== "ignore") this.scene.audioDirector?.commerce?.report("cancelled")
-                return
-            }
+            if (outcome !== "drop" && outcome !== "ignore") this.scene.audioDirector?.commerce?.report("cancelled")
+            if (outcome !== "drop") return
 
             const panel = this.scene.preparation?.targetAt(pointer.x, pointer.y)
             if (panel) {
