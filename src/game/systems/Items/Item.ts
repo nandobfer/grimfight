@@ -356,6 +356,7 @@ export class Item {
         this.dragListeners.on(this.sprite, "dragstart", (pointer: Phaser.Input.Pointer) => {
             // Items cannot be rearranged during combat: the whole gesture is ignored.
             if (!this.dragSession.begin(this.scene.state)) return
+            this.scene.audioDirector?.commerce?.touch("lift", this.key)
 
             this.scene.inventoryBag?.beginItemDrag(this, pointer)
             this.sprite.clearMask()
@@ -385,6 +386,7 @@ export class Item {
             const outcome = this.dragSession.finish(this.scene.state, pointer.wasCanceled)
             if (outcome === "ignore") return
             if (outcome === "cancel") {
+                this.scene.audioDirector?.commerce?.settle("cancelled")
                 this.restoreAfterDrag()
                 return
             }
@@ -412,9 +414,11 @@ export class Item {
                 const droppedOnBag = this.scene.inventoryBag?.blocksPoint(pointer.worldX, pointer.worldY) ?? false
                 const deposit: ItemDeposit = droppedOnBag ? { animate: false } : { from: { x: this.sprite.x, y: this.sprite.y } }
 
+                const fromOwner = !!this.user
                 this.user?.requestUnequip(this, deposit)
                 this.scene.availableItems.add(this, deposit)
-                this.scene.inventoryBag?.handleSlotDrop(this, pointer)
+                const moved = this.scene.inventoryBag?.handleSlotDrop(this, pointer)
+                if (!fromOwner) this.scene.audioDirector?.commerce?.settle(moved ? "move" : "cancelled", undefined, this.key)
             }
 
             this.resetTooltip()
@@ -457,6 +461,7 @@ export class Item {
      */
     cancelDrag() {
         if (!this.dragSession.cancel()) return
+        this.scene.audioDirector?.commerce?.settle("cancelled")
 
         this.restoreAfterDrag()
     }

@@ -65,6 +65,36 @@ afterEach(() => {
     vi.unstubAllGlobals()
 })
 
+it("confirma compras próximas só no início real; separa silêncio, falha, recuperação e visibilidade", async () => {
+    const {director, events, sources, context} = fixture()
+    const metrics: string[] = []
+    events.on("audio-metric", k => { if (k.startsWith("trade_")) metrics.push(k) })
+    const trade = director.commerce
+    trade.settle("buy")
+    trade.settle("buy")
+    expect(metrics).not.toContain("trade_confirmed")
+    await settle()
+    expect(sources).toHaveLength(2)
+    expect(metrics.filter(k=>k==="trade_confirmed")).toHaveLength(2)
+    audioSettings.update({interface:0}, false)
+    trade.settle("sell")
+    expect(metrics.at(-1)).toBe("trade_muted")
+    audioSettings.update(defaults, false)
+    trade.settle("drop",{x:-1,y:0},"bow")
+    expect(metrics.at(-1)).toBe("trade_dropped")
+    context.decodeAudioData.mockRejectedValueOnce(Error())
+    trade.settle("equip")
+    await settle()
+    expect(metrics.at(-1)).toBe("trade_dropped")
+    trade.settle("equip")
+    await settle()
+    expect(metrics.at(-1)).toBe("trade_confirmed")
+    trade.settle("remove")
+    director.dispose()
+    await settle()
+    expect(sources).toHaveLength(3)
+})
+
 it("valida preferências por campo e mantém as mudanças sem acesso ao disco", () => {
     const prefs = new AudioSettings()
     vi.stubGlobal("localStorage", {

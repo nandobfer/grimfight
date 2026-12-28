@@ -80,6 +80,7 @@ function makeScene() {
     const bag: FakeItem[] = []
     const tweenQueue: Array<{ onComplete?: () => void }> = []
     const scene = {
+        audioDirector: { play: vi.fn(), commerce: { settle: vi.fn() } },
         tweenQueue,
         tweens: { add: vi.fn((config: { onComplete?: () => void }) => void tweenQueue.push(config)) },
         input: { setDraggable: vi.fn() },
@@ -259,6 +260,7 @@ describe("benching a board unit", () => {
         const unit = addToBoard(team, makeUnit(scene, { id: "u", cell: 0, items: [sword, bow, stolen] }))
 
         expect(team.benchCharacter(unit as never)).toBe(true)
+        expect(scene.audioDirector.commerce.settle.mock.calls).toEqual([["reserve"]])
 
         expect(scene.bag).toEqual([sword, bow])
         expect(team.contains(unit as never)).toBe(false)
@@ -421,6 +423,7 @@ describe("ending a drag that started in the bench", () => {
         const selling = ghostSetup()
         expect(selling.team.settleBenchGhost("incoming", { cancelled: false, overShopkeeper: () => true, plan: vi.fn(), cellCenter })).toBe("sold")
         expect(selling.scene.playerGold).toBeGreaterThan(selling.before.gold)
+        expect(selling.scene.audioDirector.commerce.settle.mock.calls).toEqual([["sell"]])
         expect(persisted(selling.scene).bench).toEqual([])
 
         const swapping = ghostSetup()
@@ -434,6 +437,7 @@ describe("ending a drag that started in the bench", () => {
             }),
         ).toBe("entered")
         expect(swapping.team.getChildren().map((unit) => unit.id)).toEqual(["incoming"])
+        expect(swapping.scene.audioDirector.commerce.settle.mock.calls.map(([cue]) => cue)).toEqual(["deploy"])
     })
 })
 
@@ -494,7 +498,10 @@ describe("sell, rebuy and automatic merge", () => {
 
         // Buying the third copy summons it and starts the merge animation.
         team.store.buy(team.store.items[1].character.id, { kind: "board", cell: cells[2] })
+        expect(scene.audioDirector.commerce.settle.mock.calls.map(([cue]) => cue)).toEqual(["sell","buyBoard","buyBoard"])
+        expect(scene.audioDirector.play).not.toHaveBeenCalled()
         flushTweens(scene)
+        expect(scene.audioDirector.play.mock.calls.map(([cue]) => cue)).toEqual(["fusion"])
 
         const units = team.getChildren()
         expect(units).toHaveLength(1)
@@ -531,6 +538,7 @@ describe("buying from the store", () => {
             expect(team.getById(id)).toMatchObject({boardX:x,boardY:y})
             expect(team.store.buyAutomatic(id,i)).toEqual({reason:'stale'})
         }
+        expect(scene.audioDirector.commerce.settle.mock.calls.map(([cue]) => cue)).toEqual(["buyBoard","buyBoard"])
         expect(scene.playerGold).toBe(0)
         expect(scene.changePlayerGold).toHaveBeenCalledTimes(2)
     })
@@ -567,10 +575,12 @@ describe("buying from the store", () => {
         const before = savedBoard(scene)
         const random = vi.spyOn(RNG, "uuid")
         expect(team.store.plan("offer", request)?.destination.kind).toBe("bench")
+        expect(scene.audioDirector.commerce.settle).not.toHaveBeenCalled()
         expect(random).not.toHaveBeenCalled()
         expect(scene.changePlayerGold).not.toHaveBeenCalled()
         expect(team.bench.characters).toEqual([])
         expect(team.store.buy("offer", request)).toBe(true)
+        expect(scene.audioDirector.commerce.settle.mock.calls).toEqual([["buyBench", undefined]])
         expect(team.store.buy("offer", request)).toBe(false)
         expect(scene.changePlayerGold).toHaveBeenCalledExactlyOnceWith(0)
         expect(savedBoard(scene)).toEqual(before)
@@ -611,6 +621,8 @@ describe("buying from the store", () => {
         if (gesture === 'click') expect(team.store.buyAutomatic('offer',0)).toMatchObject({id:'final',merge:true,unit:undefined})
         else expect(team.store.buy("offer", request)).toBe(true)
         expect(team.bench.characters).toMatchObject([{ id: "final", level: 3 }])
+        expect(scene.audioDirector.play.mock.calls).toEqual([["fusion"]])
+        expect(scene.audioDirector.commerce.settle.mock.calls).toEqual([["buyBench", undefined]])
         expect(registry.load).not.toHaveBeenCalled()
     })
 
@@ -719,6 +731,7 @@ describe("buying from the store", () => {
         expect(team.store.shuffle(false)).toBe(false)
         expect(calls).toEqual(team.store.items.flatMap(() => ["name", "id", "level"]))
         expect(team.store.shuffle()).toBe(true)
+        expect(scene.audioDirector.commerce.settle.mock.calls).toEqual([["refreshOffers"],["refused"]])
         expect(scene.playerGold).toBe(0)
     })
     it("groups equal names, keeping B highlighted while selling C by id", () => {

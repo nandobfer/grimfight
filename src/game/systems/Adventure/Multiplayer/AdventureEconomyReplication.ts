@@ -5,7 +5,7 @@ import type { Creature } from "../../../creature/Creature"
 import { ItemRegistry } from "../../Items/ItemRegistry"
 import { EventBus } from "../../../tools/EventBus"
 import { Lifetime } from "../../../tools/Lifetime"
-import { AdventureEconomy, type Market, type Panel, type Action, requestValid } from "../Economy/AdventureEconomy"
+import { AdventureEconomy, type Market, type Panel, type Action, requestValid, isTrade } from "../Economy/AdventureEconomy"
 import { AdventureEquipment, heroProgress, preview, stats, statKeys, type Progress, type Stats } from "../Economy/AdventureEquipment"
 import { AdventureLoot, type Source } from "../Economy/AdventureLoot"
 import type { Copy, Wallet } from "../Economy/AdventureInventory"
@@ -67,6 +67,9 @@ export class AdventureEconomyReplication {
     private lifetime = new Lifetime()
     private sources = new Map<Creature, { source: Source; id: string }>()
     private counter = 0
+    private trades?: Map<number, Request>
+    private get trading() { return this.trades ??= new Map<number, Request>() }
+    get commerce() { return this.game.audioDirector?.commerce }
     get nextSequence() {
         return this.counter + 1
     }
@@ -181,6 +184,38 @@ export class AdventureEconomyReplication {
         p.unit.target = undefined
         if (p === this.local) this.clear()
     }
+    private feedback(s: Snapshot) {
+        const old = this.current
+        const request = this.trading.get(s.seq)
+        if (s.full || !old) this.trading.clear()
+        else for (const seq of this.trading.keys()) if (seq <= s.seq) this.trading.delete(seq)
+        if (!old || s.full) return
+        const fresh = s.revision > old.revision
+        const audio = this.game.audioDirector
+        if (fresh && s.panel !== old.panel && (s.panel === "bag" || s.panel === "shop")) {
+            if (s.panel === "shop") audio?.play("merchant")
+            audio?.warmPanel?.(["buy", "sell", "equip", "remove", "combine", "refused"])
+        }
+        const ground = fresh && s.placed ? s.market.ground.find(d => d.id === s.placed) : undefined
+        const point = ground?.kind === "item" ? { x: ground.x, y: ground.y } : undefined
+        const t = s.trade
+        if (!t) {
+            if (ground?.kind === "item" && point) this.commerce?.touch("land", ground.item.key, point)
+            return
+        }
+        if (s.seq <= old.seq && t.seq === s.seq) return this.commerce?.duplicate()
+        if (!request || t.seq !== request.seq || s.seq !== request.seq) return
+        const outcome = t.outcome
+        if (outcome === "refused" || outcome === "cancelled") {
+            this.commerce?.settle(outcome, undefined, undefined, request)
+            return
+        }
+        if (!fresh || !isTrade(outcome) || (outcome !== request.action.op &&
+            !(outcome === "combine" && request.action.op === "equip"))) return
+        if (outcome === "drop" && !point) return
+        if (t.key && outcome !== "move" && outcome !== "drop") this.commerce?.touch("land", t.key)
+        this.commerce?.settle(outcome, outcome === "drop" ? point : undefined, t.key, request)
+    }
     private apply(s: Snapshot) {
         if (!s || s.wallet?.playerId !== this.local.encounter.playerId || s.revision < (this.current?.revision ?? 0)) return
         // A refused formation is never published: the sheet keeps reading the last one the party accepted.
@@ -219,6 +254,9 @@ export class AdventureEconomyReplication {
             if (collectedGold(s, this.current.revision)) this.game.audioDirector?.play("gold")
         }
         delete s.openedChest
+        this.feedback(s)
+        delete s.trade
+        delete s.placed
         this.current = s
         this.publish()
         // Queries re-publish state, never transient feedback.
@@ -285,7 +323,7 @@ export class AdventureEconomyReplication {
     private broadcast(actor?: Participant, message?: string, receipt?: Receipt) {
         this.world.sync(this.authority!.market)
         for (const p of this.party)
-            this.send(p, p === actor ? message : undefined, false, p === actor ? receipt : { openedChest:receipt?.openedChest, share: receipt?.share, pooled: receipt?.pooled })
+            this.send(p, p === actor ? message : undefined, false, p === actor ? receipt : { placed: receipt?.placed, openedChest:receipt?.openedChest, share: receipt?.share, pooled: receipt?.pooled })
     }
     private execute(p: Participant, r: Request) {
         const a = this.authority!,
@@ -346,7 +384,7 @@ export class AdventureEconomyReplication {
         }
         const receipt: Receipt = {}
         const message = a.run(id, r.seq, action, this.access(p.unit, action.op === "use" ? action.id : undefined), receipt)
-        if (a.revision === before) return this.send(p, message)
+        if (a.revision === before) return this.send(p, message, false, receipt.trade ? receipt : undefined)
         const npc = action.target && action.op !== "drink" && formation?.companion(action.target)
         if (npc) this.gear.sync(npc.unit, npc.gear.equipped)
         else this.gear.sync(p.unit, wallet.equipped)
@@ -378,6 +416,7 @@ export class AdventureEconomyReplication {
         )
             return
         const r = { floor: this.config.floor, seq: ++this.counter, action }
+        if (isTrade(action.op)) this.trading.set(r.seq, r)
         if (this.authority) this.execute(p, r)
         else {
             if (
@@ -405,6 +444,7 @@ export class AdventureEconomyReplication {
             if (a.panels.delete(id)) p.epoch++
         }
         if (p === this.local) {
+            this.trading.clear()
             this.pending = false
             if (this.current) {
                 this.current.panel = ""
@@ -463,6 +503,7 @@ export class AdventureEconomyReplication {
         this.world.dispose()
         this.sources.clear()
         this.sent.clear()
+        this.trading.clear()
         this.current = undefined
     }
 }

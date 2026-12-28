@@ -1,5 +1,7 @@
 # Grim Fight no celular
 
+Os efeitos de comércio entram no pacote offline por `audioPaths`, com a mesma versão de build do catálogo. Para verificar, aguarde **Disponível offline**, desconecte e compare as variantes de `comercio-18` em Debug → Sons.
+
 O checkpoint da Aventura fica no armazenamento local da origem do anfitrião. Limpar os dados do site também apaga o progresso e as credenciais de retorno. A prévia `?preview=expedition` usa um checkpoint próprio.
 
 Em HTTPS, escolha **Instalar jogo** se o navegador oferecer instalação. No Safari do iPhone ou iPad, toque em Compartilhar → Adicionar à Tela de Início → Adicionar. Abra o jogo pelo ícone ainda com internet. O navegador pode separar o armazenamento do site e o do aplicativo, inclusive as partidas salvas.

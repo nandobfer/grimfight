@@ -128,6 +128,7 @@ export class PreparationDragController {
             }
             if (a.zone.tapOnly || !dto || !source) return this.cancel()
             a.state = "drag"
+            this.scene.audioDirector?.play("liftHero")
             EventBus.emit("preparation-drag", true)
             const size = a.zone.figure ? a.zone.figure.scaleX * 64 : this.hud.layout.guests[0].size
             a.figure = new PreparationCharacterSprite(this.scene, dto.name, p.x, p.y, size, 0)
@@ -219,7 +220,14 @@ export class PreparationDragController {
             if (a.zone.rect ? inside(a.zone.rect, p.x, p.y) : a.target.contains(document.elementFromPoint(e.clientX, e.clientY))) a.zone.tap()
         } else if (a.state === "scroll") this.hud.page(Math.sign(this.hud.layout.side ? a.y - e.clientY : a.x - e.clientX))
         else if (dto && source) {
-            const success = this.resolve(dto, source, p, e)?.commit()
+            const destination = this.resolve(dto, source, p, e)
+            const success = destination?.commit()
+            const audio = this.scene.audioDirector
+            if (success) audio?.play("landHero", destination?.cell ? destination.world : undefined)
+            else if (!destination || source === "bench") {
+                const origin = a.zone.rect && inside(a.zone.rect, p.x, p.y)
+                audio?.commerce?.settle(origin ? "cancelled" : "refused")
+            }
             this.clear(a, success ? 'accepted' : 'refused')
         }
     }
@@ -251,6 +259,7 @@ export class PreparationDragController {
     cancel = () => {
         const a = this.press
         if (a) {
+            if (a.state === "drag") this.scene.audioDirector?.commerce?.settle("cancelled")
             this.release(a)
             this.clear(a)
         }

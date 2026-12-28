@@ -233,7 +233,7 @@ export class AdventureCombatEvents {
         const u = this.actors[e.index]
         if (e.action==="action") {
             const {event,point}=e
-            if (typeof event !== "string" || !Object.prototype.hasOwnProperty.call(sounds,event) || !sounds[event].spatial ||
+            if (typeof event !== "string" || !Object.prototype.hasOwnProperty.call(sounds,event) || !sounds[event].spatial || sounds[event].channel !== "combat" ||
                 !point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || Math.max(Math.abs(point.x),Math.abs(point.y))>1e5 ||
                 !Number.isSafeInteger(e.world) || e.world! <= this.resync ||
                 (e.victim !== undefined && (!Number.isSafeInteger(e.victim) || e.victim < 0))) return

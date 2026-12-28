@@ -1,0 +1,82 @@
+import { expect, it, vi } from "vitest"
+const runtime = await vi.hoisted(async () => {
+    const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
+    return Object.assign(globalThis, { Phaser: createPhaserRuntimeStub() }).Phaser
+})
+vi.mock("phaser", () => new Proxy({ __esModule: true }, {
+    get: (o,k) => k === "default" ? runtime : k in o ? Reflect.get(o,k) : Reflect.get(runtime,k), has: () => true,
+}))
+import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
+import { AdventureEconomy, type Action, type Receipt } from "../../src/game/systems/Adventure/Economy/AdventureEconomy"
+import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
+import { AdventureEconomyReplication } from "../../src/game/systems/Adventure/Multiplayer/AdventureEconomyReplication"
+
+it("a autoridade diferencia compra, receita, equipamento de NPC, recusa e soltura", () => {
+    const loot = new AdventureLoot({size:"medium",floor:1,seed:42,theme:"dark-dungeon"},ItemRegistry)
+    const a = new AdventureEconomy(loot,new Map(),["a"])
+    const p = a.players.get("a")!, npc = {equipped:[] as typeof p.equipped}
+    const access = {position:{x:12,y:13},near:()=>true,place:()=>({x:12,y:13}),companion:()=>npc}
+    let seq=0
+    function run(op:Action["op"], id:string, target?:string) {
+        const receipt:Receipt={}
+        a.run("a",++seq,{op,id,target},access,receipt)
+        return receipt
+    }
+    run("use","shop")
+    const offer=a.market.offers[0], rev=a.revision
+    expect(run("buy",offer.id).trade?.outcome).toBe("refused")
+    expect(a.revision).toBe(rev)
+    p.gold=offer.price
+    const sale=run("buy",offer.id)
+    expect(sale.trade).toEqual({outcome:"buy",seq:sale.purchase?.seq,key:offer.key})
+    expect(run("sell",sale.purchase!.id).trade?.outcome).toBe("sell")
+    p.inventory.push({id:"i100",key:"bow"},{id:"i101",key:"sword"})
+    expect(run("equip","i100","npc").trade?.outcome).toBe("equip")
+    expect(run("equip","i101","npc").trade?.outcome).toBe("refused")
+    const confirmation:Receipt={}
+    a.run("a",++seq,{op:"combine",id:"i101",other:"i100",target:"npc"},access,confirmation)
+    expect(confirmation.trade?.outcome).toBe("combine")
+    const item=npc.equipped[0]
+    expect(run("remove",item.id,"npc").trade?.outcome).toBe("remove")
+    expect(run("drop",item.id).placed).toBe(a.market.ground.at(-1)?.id)
+    p.inventory.push({id:"i102",key:"bow"},{id:"i103",key:"sword"})
+    expect(run("equip","i102").trade?.outcome).toBe("equip")
+    expect(run("equip","i103").trade?.outcome).toBe("combine")
+})
+
+it("correlaciona pedidos simultâneos e ignora duplicata, estado antigo, outro jogador e reconexão", () => {
+    const commerce = {settle:vi.fn(),touch:vi.fn(),duplicate:vi.fn()}
+    const local = {unit:{active:true,stopMoving:vi.fn(),attributes:{damage:{reset:vi.fn()},power:{reset:vi.fn()}}},
+        controller:{clearInput:vi.fn()},encounter:{phase:"playing",playerId:"a"}}
+    const guest = Object.assign(Object.create(AdventureEconomyReplication.prototype),{
+        local,world:{sync:vi.fn()},counter:0,clear:vi.fn(),session:{send:vi.fn()},config:{floor:1},
+        game:{audioDirector:{commerce,play:vi.fn()}},
+    })
+    const receive=(seq:number,revision:number,outcome:string,full=false,playerId="a")=>{
+        const packet={wallet:{playerId,gold:0},seq,revision,full,panel:"shop",stats:{},market:{ground:[]},
+            trade:{seq,outcome,key:"bow"}}
+        guest.receive("host","economy-state",packet)
+    }
+    receive(0,1,"buy",true)
+    const buy=()=>guest.request({op:"buy",id:"offer"})
+    buy()
+    buy()
+    receive(1,2,"buy",false,"b")
+    expect(commerce.settle).not.toHaveBeenCalled()
+    receive(1,2,"buy")
+    receive(1,2,"buy")
+    expect(commerce.duplicate).toHaveBeenCalledTimes(1)
+    receive(2,2,"refused")
+    receive(1,1,"buy")
+    buy()
+    receive(3,3,"buy",true)
+    receive(3,4,"buy")
+    expect(commerce.settle.mock.calls.map(([k])=>k)).toEqual(["buy","refused"])
+    expect(guest.current.trade).toBeUndefined()
+    const packet = {wallet:{playerId:"a",gold:0},seq:3,revision:5,panel:"shop",stats:{},placed:"drop:1",
+        market:{ground:[{kind:"item",id:"drop:1",item:{key:"sword"},x:22,y:36}]}}
+    commerce.touch.mockClear()
+    guest.receive("host","economy-state",structuredClone(packet))
+    guest.receive("host","economy-state",structuredClone(packet))
+    expect(commerce.touch.mock.calls).toEqual([["land","sword",{x:22,y:36}]])
+})

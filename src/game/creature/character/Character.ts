@@ -189,6 +189,7 @@ export class Character extends Creature {
         this.inputListeners.on(this, "dragstart", (pointer: Phaser.Input.Pointer) => {
             if (this.merging) return
             if (!this.dragSession.start()) return
+            this.scene.audioDirector?.play("liftHero", { x: this.x, y: this.y })
 
             this.items.forEach((item) => item.sprite.setVisible(false))
 
@@ -239,7 +240,10 @@ export class Character extends Creature {
             const finish = (ev?: Event) => {
                 const cancelled = isCancelledDragEvent(ev)
                 ctrl.abort()
-                if (cancelled) this.dragSession.cancel({ notify: false })
+                if (cancelled) {
+                    if (this.dragSession.isActive) this.scene.audioDirector?.commerce?.settle("cancelled")
+                    this.dragSession.cancel({ notify: false })
+                }
             }
             window.addEventListener("pointerup", finish, { signal: ctrl.signal })
             window.addEventListener("pointercancel", finish, { signal: ctrl.signal })
@@ -270,28 +274,38 @@ export class Character extends Creature {
             const outcome = this.dragSession.end({ cancelled: pointer.wasCanceled || isCancelledDragEvent(pointer.event) })
             // "ignore": no active drag (already cancelled/ended); "abort": combat started, the
             // round owns the position; "revert": cancelled gesture, already back on its cell.
-            if (outcome !== "drop") return
+            if (outcome !== "drop") {
+                if (outcome !== "ignore") this.scene.audioDirector?.commerce?.settle("cancelled")
+                return
+            }
 
             const panel = this.scene.preparation?.targetAt(pointer.x, pointer.y)
             if (panel) {
+                const audio = this.scene.audioDirector
                 if (panel === "bench") EventBus.emit("bench-character-tavern", this)
                 if (panel === "store") EventBus.emit("sell-character-shopkeeper", this)
                 // Still alive means the sale was refused: go back to the confirmed cell.
-                if (this.scene) this.returnToBoardPosition()
+                if (this.scene) {
+                    audio?.commerce?.settle(panel === "block" ? "cancelled" : "refused")
+                    this.returnToBoardPosition()
+                } else audio?.play("landHero")
                 return
             }
 
             const grid = this.scene.grid
             if (sameCell(confirmedCell(grid.geometry(), this.boardX, this.boardY), grid.worldToCell(pointer.worldX, pointer.worldY))) {
+                this.scene.audioDirector?.commerce?.settle("cancelled")
                 this.returnToBoardPosition()
                 return
             }
             const snapped = this.scene.grid.snapCharacter(this, pointer.worldX, pointer.worldY)
             if (snapped) {
+                this.scene.audioDirector?.play("landHero", { x: this.boardX, y: this.boardY })
                 this.onPlacementChange()
                 this.refreshStats()
                 this.team.saveCurrentCharacters()
             } else {
+                this.scene.audioDirector?.commerce?.settle("refused")
                 this.returnToBoardPosition()
             }
 
@@ -341,6 +355,7 @@ export class Character extends Creature {
      * cancelled, feedback is cleared and nothing is committed by later pointer events.
      */
     cancelPendingDrag() {
+        if (this.dragSession.isActive) this.scene.audioDirector?.commerce?.settle("cancelled")
         this.dragSession.cancel({ notify: true })
     }
 

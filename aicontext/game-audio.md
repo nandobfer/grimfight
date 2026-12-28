@@ -1,5 +1,7 @@
 # Áudio
 
+`CommerceAudio` pertence ao diretor da cena. `touch` cuida da manipulação; `settle` registra o desfecho e solicita a voz no canal Interface. A posição é opcional e só acompanha acontecimentos no mundo ou tabuleiro. O início bem-sucedido no mixer confirma a reprodução. O pacote `comercio-18` está em `CommerceSounds`, incluído pelo catálogo geral. [Medição e escuta](../docs/evidence/gri-238/README.md).
+
 `game/main.ts` recebe o contexto iniciado pelo gesto de entrada e entrega-o ao Phaser. A destruição do jogo fecha o contexto. `Game` e `AdventureScene` instalam um `AudioDirector` por cena ativa após hidratação. Cada diretor possui um mixer ligado ao destino do Phaser. Ao reiniciar a cena o diretor anterior libera nós, fontes, assinaturas e requisições; o contexto pertence à instância de jogo.
 
 `AudioSettings` usa `gameStorage()` e `grimfight:audio-settings:v1`. Valores inválidos voltam ao padrão por campo. O arraste aplica o volume imediatamente; a confirmação grava. Não altera o DTO das partidas. Sem Web Audio a simulação continua. O menu inicial pode editar as preferências antes da criação do Phaser.

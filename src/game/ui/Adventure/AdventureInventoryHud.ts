@@ -291,6 +291,7 @@ export class AdventureInventoryHud {
         }
         if (!this.panel) {
             this.panel = new AdventureInventoryPanel(this.scene, this.root)
+            this.panel.onCancelConfirmation = () => this.economy.commerce?.settle("cancelled")
             this.root.sendToBack(this.panel.root)
         }
         const l = (this.layout = inventoryLayout(this.width, this.height, d.panel === "shop", m.scroll, v.expedition?.phase === "battle"))
@@ -376,6 +377,7 @@ export class AdventureInventoryHud {
         e.stopImmediatePropagation()
         p.event = e
         if (!p.drag && !moved(e, p)) return
+        if (!p.drag && p.source.item) this.economy.commerce?.touch("lift", p.source.item.key)
         p.drag = true
         if (p.source.item) this.preview(p)
         else if (this.layout) {
@@ -468,7 +470,7 @@ export class AdventureInventoryHud {
         const item = p.source.item,
             intent = p.drag && item ? this.preview(p) : undefined
         const hit = this.hit(e)
-        this.cancel()
+        this.cancel(true)
         if (!p.drag && !moved(e, p) && hit?.name === p.source.name && hit.item?.id === item?.id) hit.tap?.()
         else if (item && intent) {
             const { op, other, target } = intent,
@@ -478,7 +480,10 @@ export class AdventureInventoryHud {
             else if (op === "sell" && m.gear.some((i) => i.id === id)) {
                 m.pick(id)
                 m.selling = true
-            } else if (op === "cancel" || op === "preview") this.fly(item.key, canvasPoint(this.scene, e), rectCenter(p.source))
+            } else if (op === "cancel" || op === "preview") {
+                this.economy.commerce?.settle(intent.hint ? "refused" : "cancelled")
+                this.fly(item.key, canvasPoint(this.scene, e), rectCenter(p.source))
+            }
             else
                 this.send(
                     { op, id, other, target: op === "drink" ? target : op === "equip" || op === "remove" ? m.focus : undefined },
@@ -502,8 +507,9 @@ export class AdventureInventoryHud {
         this.hint = ""
         if (this.focus) EventBus.emit("potion-focus", (this.focus = undefined))
     }
-    private cancel() {
+    private cancel(released = false) {
         const p = this.press
+        if (!released && p?.drag && p.source.item) this.economy.commerce?.settle("cancelled")
         this.press = undefined
         this.edgeTime = 0
         if (p) {

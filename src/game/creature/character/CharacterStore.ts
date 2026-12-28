@@ -38,9 +38,14 @@ export class CharacterStore {
      * player's and, like the whole store, is refused during combat. Returns whether it shuffled.
      */
     shuffle(free = true): boolean {
-        if (!free && (!isPreparing(this.scene) || this.scene.playerGold < PAID_REROLL_COST)) return false
+        if (!free && !isPreparing(this.scene)) return false
+        if (!free && this.scene.playerGold < PAID_REROLL_COST) {
+            this.scene.audioDirector?.commerce?.settle("refused")
+            return false
+        }
 
         runBatch(this.scene, () => this.rollOffers(free))
+        if (!free) this.scene.audioDirector?.commerce?.settle("refreshOffers")
         return true
     }
 
@@ -152,6 +157,20 @@ export class CharacterStore {
     }
 
     private purchase(id: string, destination: PurchaseDestination) {
+        const receipt = this.deliver(id, destination)
+        const audio = this.scene.audioDirector
+        if (audio && !this.scene.isHydratingSavedRun && isPreparing(this.scene)) {
+            if (!receipt) audio.commerce?.settle("refused")
+            else {
+                const unit = receipt.unit
+                audio.commerce?.settle(unit ? "buyBoard" : "buyBench", unit && { x: unit.boardX, y: unit.boardY })
+                if (receipt.merge && !receipt.keeper) audio.play("fusion")
+            }
+        }
+        return receipt
+    }
+
+    private deliver(id: string, destination: PurchaseDestination) {
         const item = this.items.find((o) => o.character.id === id)
         if (!item || item.sold || !isPreparing(this.scene)) return false
         // A reload before the store was persisted could show an offer already bought: mark it
@@ -211,6 +230,7 @@ export class CharacterStore {
             this.scene.savePlayerCharacters(this.team.getChildren().map((char) => char.getDto()))
             this.scene.saveProgress()
         })
+        this.scene.audioDirector?.commerce?.settle("sell")
         return true
     }
 

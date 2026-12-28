@@ -12,7 +12,15 @@ export type Action = {
 }
 type Drop = { kind: "item"; item: Copy; returned?: true } | { kind: "gold"; amount: number; source?: Source }
 export type Ground = Point & { id: string } & Drop
-export type Receipt = { openedChest?: true; share?: number; pooled?: boolean; purchase?: { seq: number; id: string; target?: string } }
+export type Trade = "buy" | "sell" | "equip" | "remove" | "combine" | "move" | "drop"
+export function isTrade(op: string): op is Trade {
+    return ["buy", "sell", "equip", "remove", "combine", "move", "drop"].includes(op)
+}
+export type Receipt = {
+    openedChest?: true; share?: number; pooled?: boolean; purchase?: { seq: number; id: string; target?: string }
+    trade?: { seq: number; outcome: Trade | "refused" | "cancelled"; key?: string }
+    placed?: string
+}
 export type Market = { offers: ReturnType<AdventureLoot["stock"]>; opened: string[]; ground: Ground[] }
 export type Panel = "bag" | "shop" | "recruit" | "debug" | ""
 export type Access = {
@@ -178,11 +186,14 @@ export class AdventureEconomy {
         const p = this.players.get(player)
         if (!p || !requestValid(a) || !Number.isSafeInteger(seq) || seq <= (this.sequences.get(player) ?? 0)) return
         this.sequences.set(player, seq)
+        // A valid request may consume its sequence without advancing the market revision.
+        if (isTrade(a.op)) receipt.trade = { seq, outcome: "refused" }
         const panel = this.panels.get(player),
             m = this.market,
             catalog = this.loot.catalog
         const full = p.inventory.length >= economy.capacity
-        const ok = (message = "") => {
+        const ok = (message = "", key?: string, outcome: Action["op"] | "cancelled" = a.op) => {
+            if (isTrade(outcome) || outcome === "cancelled") receipt.trade = { seq, outcome, key }
             this.revision++
             return message
         }
@@ -255,7 +266,7 @@ export class AdventureEconomy {
             const target = p.inventory.find((i) => i.id === a.other && catalog.combinationResultFor(offer.key, i.key))
             p.inventory.push({ id, key: offer.key })
             receipt.purchase = { seq, id, target: target?.id }
-            return ok("Compra realizada")
+            return ok("Compra realizada", offer.key)
         }
         const owner = a.target && a.op !== "drink" ? access.companion?.(a.target) : p
         if (!owner) return "Companheiro indisponível."
@@ -282,25 +293,26 @@ export class AdventureEconomy {
                     j = bag.indexOf(other)
                 bag[i] = other
                 bag[j] = item
-                return ok()
+                return ok("", item.key, i === j ? "cancelled" : "move")
             }
             case "sell":
                 remove()
                 p.gold += economy[catalog.components().includes(item.key) ? "component" : "complete"].sell
-                return ok("Item vendido")
+                return ok("Item vendido", item.key)
             case "drop": {
                 const point = access.place(access.position, m.ground)
                 if (!point) return "Sem espaço no chão."
                 remove()
                 this.put({ kind: "item", item }, point)
-                return ok("Item solto")
+                receipt.placed = m.ground[m.ground.length - 1].id
+                return ok("Item solto", item.key)
             }
             case "remove":
                 if (!equipped) break
                 if (full) return "Mochila cheia. Libere um espaço para retirar este equipamento."
                 remove()
                 bag.push(item)
-                return ok("Equipamento removido")
+                return ok("Equipamento removido", item.key)
             case "combine":
             case "equip": {
                 if (a.op === "combine") {
@@ -310,7 +322,7 @@ export class AdventureEconomy {
                     if (!equipped && bag.includes(other)) {
                         remove()
                         bag.splice(bag.indexOf(other), 1, { id: this.next(), key })
-                        return ok("Itens combinados")
+                        return ok("Itens combinados", item.key)
                     }
                     if (equipped && bag.includes(other)) {
                         a = { ...a, id: other.id, other: item.id }
@@ -324,7 +336,7 @@ export class AdventureEconomy {
                 if (a.op === "combine" && (plan.kind !== "merge" || plan.component.id !== a.other)) break
                 transfer(catalog, owner.equipped, incoming, (result) => (owner.equipped = result), plan.kind === "merge" ? this.next() : incoming.id)
                 bag.splice(bag.indexOf(incoming), 1)
-                return ok(plan.kind === "merge" ? "Itens combinados" : "Item equipado")
+                return plan.kind === "merge" ? ok("Itens combinados", incoming.key, "combine") : ok("Item equipado", incoming.key)
             }
         }
         return "Operação incompatível."
