@@ -20,11 +20,16 @@ function verify(folder: string, raw: boolean) {
     }
 }
 const mode = process.argv[2]
-const pack="combate-universal-01"
+import { dungeonPack } from "../../src/game/systems/Audio/DungeonAudioCatalog.ts"
+const pack=process.argv[3]??"combate-universal-01"
+if(pack!==dungeonPack && pack!=="combate-universal-01") throw Error("Unknown package")
 const recipes=`assets-src/audio/packages/${pack}`
 const published=`public/assets/audio/${pack}`
 const combat=Object.entries(sounds).filter(([,s])=>s.pack===pack)
-function checkCombat(){
+function checkCombat(pack:string){
+    const recipes=`assets-src/audio/packages/${pack}`
+    const published=`public/assets/audio/${pack}`
+    const combat=Object.entries(sounds).filter(([,s])=>s.pack===pack)
     const manifest=JSON.parse(readFileSync(`${recipes}/sources.json`,"utf8"))
     const files=combat.flatMap(([,s])=>s.files)
     if(files.length!==Object.keys(manifest).length || files.length!==readdirSync(published).length) throw Error("Combat coverage")
@@ -34,7 +39,7 @@ function checkCombat(){
     }
     console.log(`${files.length}/${files.length} ${pack}`)
 }
-if (mode === "check") {verify(dest, false);checkCombat()}
+if (mode === "check") {verify(dest, false);checkCombat("combate-universal-01");checkCombat(dungeonPack)}
 else {
     const root = process.env.SFX_SOURCE
     if (!root || !process.env.SFX_VSCO) throw Error("Set SFX_SOURCE and SFX_VSCO")
@@ -63,8 +68,9 @@ else {
         )
     if(process.argv.includes(pack)){
         if(mode!=="generate" && mode!=="import") throw Error("Invalid mode")
-        const output=mode==="generate"?mkdtempSync(join(tmpdir(),"grim-combat-")):process.env.SFX_COMBAT
-        if(!output) throw Error("Set SFX_COMBAT to the generated directory")
+        const variable=pack===dungeonPack?"SFX_DUNGEON":"SFX_COMBAT"
+        const output=mode==="generate"?mkdtempSync(join(tmpdir(),`grim-${pack}-`)):process.env[variable]
+        if(!output) throw Error(`Set ${variable} to the generated directory`)
         console.log(output)
         const spec=JSON.stringify(Object.fromEntries(combat.map(([key,s])=>[key,s.duration])))
         run(`${recipes}/forja.py`,output,spec,mode)
@@ -73,7 +79,7 @@ else {
             mkdirSync(published,{recursive:true})
             for(const [,s] of combat) for(const file of s.files) copyFileSync(join(output,basename(file)),`public/assets/${file}`)
             for(const name of ["sources.json","conferencia.json"]) copyFileSync(join(output,name),join(recipes,name))
-            checkCombat()
+            checkCombat(pack)
         }
         verify(dest,false)
     } else if (mode === "generate") {

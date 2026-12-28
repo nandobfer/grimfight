@@ -29,6 +29,20 @@ Contatos no jogador têm prioridade máxima. `result` arbitra uma vez por result
 
 `Variations` alterna os arquivos por família sem sorteios de jogo. `BufferCache` compartilha carregamentos, mantém os buffers recentes e cancela a rede no descarte. O diretor descarta ações vencidas e agrupa contatos próximos. O mixer prioriza morte local e habilidades, limita vozes por família, canal e total, reduz canais secundários e comprime picos. A velocidade modifica a janela de preparação; o timbre permanece estável. Pausa, silêncio e mudança de rodada invalidam pedidos pendentes. A aba Sons isola a audição e interrompe a sequência ao desmontar.
 
+## Masmorra e golpes anunciados
+
+`DungeonAudio` acompanha a aparência da Torre e a expedição da Aventura. O vento continua na preparação da Torre. A pressão de confronto acompanha a rodada ou a atividade do grupo e a fase da expedição. Ela ocupa a vaga do fogo durante o combate. `DungeonAudioSources` localiza fontes na planta já gerada, com preferência pela fonte atual. A visão limita detalhes e presença inimiga. O diretor atualiza ganho e panorama do loop por identidade e tenta novamente se a voz faltar. A saída invalida pedidos e libera as vozes ambientais.
+
+`walk` recebe posições do grupo ou coordenadas aceitas de `applyWorld` antes da previsão. Pausa, sincronização, descontinuidades e reposicionamentos reiniciam a referência. Os passos concorrem por uma emissão com preferência local.
+
+`BossStrikeAudio` pertence à rotação da expedição ou à habilidade da Torre. A espécie determina a rotação fixa da Torre; na expedição o plano do andar identifica cada golpe, inclusive de outra espécie. `announce` continua registrando ameaçados para a esquiva. A preparação usa a janela restante no relógio de combate. Só a resolução do controlador libera ruptura e cauda. O cliente reconstrói pelo portador e pela sequência de `ExpeditionView`; sincronização integral marca a retomada e suprime anúncios passados. O protocolo `expedition-9` exige pares compatíveis. Nenhuma voz é salva.
+
+### Telemetria · audio / masmorra
+
+Em `play_summary`, some `audio_dungeon_active` / `audio_dungeon_entries` (vento iniciado por entrada), `audio_dungeon_timely` / `audio_dungeon_announced` (avisos iniciados com tempo útil por anúncio elegível) e `audio_dungeon_residual` / `audio_dungeon_exits` (loops remanescentes por descarte). Entradas incluem o tema em silêncio; anúncios exigem contexto e canal audíveis. Início significa que o mixer iniciou a voz. Eventos podem atravessar janelas; agregue antes de dividir e ignore denominadores vazios.
+
+Separe por implantação, `mode`, `party` e `audio_dungeon_fps`, exibindo `audio_dungeon_samples`. A amostragem cobre o tema ou intervalos com anúncio. A coleta segue os filtros da sessão web e registra saturação em `audioOverflow`. Desktop, offline, bloqueadores, DNT e debug ficam fora. Sem coordenadas, seeds, identificadores ou eventos individuais.
+
 ## Telemetria · audio / iniciar
 
 A preparação e o impacto de uma reconjuração ocupam vozes distintas. Cada um entra como pedido próprio ao disputar uma vaga e pode gerar um descarte por recusa ou expulsão.

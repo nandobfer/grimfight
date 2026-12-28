@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events"
 import { it, expect, vi, afterEach } from "vitest"
 import { AudioDirector, preparation, spatial } from "../../src/game/systems/Audio/AudioDirector"
+import { BossStrikeAudio } from "../../src/game/systems/Audio/BossStrikeAudio"
 import { AudioSettings, audioSettings, defaults } from "../../src/game/systems/Audio/AudioSettings"
 import { sounds } from "../../src/game/systems/Audio/AudioCatalog"
 import { budget } from "../../src/game/systems/Audio/AudioMixer"
@@ -10,6 +11,29 @@ import type { Game } from "../../src/game/scenes/Game"
 import type { Creature } from "../../src/game/creature/Creature"
 
 const settle = () => new Promise<void>((done) => setImmediate(done))
+it("move a fonte em loop, retoma uma vez e cancela a decodificação pendente",async()=>{
+    const {director,sources,events}=fixture()
+    const started=vi.fn()
+    director.layer("embers","embers",{x:20,y:0},1,started)
+    director.stopPersistent("embers")
+    await settle()
+    expect(sources).toHaveLength(0)
+    director.layer("embers","embers",{x:20,y:0},1,started)
+    await settle()
+    const v=[...director.mixer!.voices][0]
+    const move=vi.spyOn(v,"move")
+    director.layer("embers","embers",{x:80,y:0},.2,started)
+    expect(move).toHaveBeenCalledOnce()
+    expect(sources[0]).toMatchObject({loop:true,loopStart:.1,loopEnd:sounds.embers.duration-.1})
+    events.emit("pause")
+    expect(sources[0].stop).toHaveBeenCalledOnce()
+    events.emit("resume")
+    for(let i=0;i<2;i++) director.layer("embers","embers",{x:80,y:0},1,started)
+    await settle()
+    expect(started).toHaveBeenCalledTimes(2)
+    director.debug=true
+    expect(director.mixer!.voices.size).toBe(0)
+})
 function fixture() {
     vi.stubGlobal("window", new EventTarget())
     vi.stubGlobal("document", Object.assign(new EventTarget(), { hasFocus: () => true }))
@@ -63,6 +87,24 @@ afterEach(() => {
     AudioDirector.current?.dispose()
     audioSettings.update(defaults, false)
     vi.unstubAllGlobals()
+})
+
+it("reserva a ameaça ao herói mesmo com o canal de combate saturado",async()=>{
+    const {director,actor,scene}=fixture()
+    Object.assign(actor,{visible:true,health:100})
+    const boss=Object.assign({active:true,visible:true,health:100,x:10,y:0},{scene:Object.assign(scene,{audioDirector:director})}) as unknown as Creature
+    const point={x:5,y:3}
+    const s={kind:0,origin:point,points:[point],angle:0,radius:30,length:0,duration:900,remaining:900}
+    const fill=()=>{for(const key of ["gold","chest","death","heal","slash","arrow","steel","arrowHit","fireball","lightning","freeze","shatter"] as const)
+        director.play(key,point,actor,false,{victim:actor})}
+    fill()
+    await settle()
+    expect(director.mixer!.voices.size).toBe(budget.combat)
+    new BossStrikeAudio().update(boss,"royal-strike",s,1)
+    await settle()
+    fill()
+    await settle()
+    expect([...director.mixer!.voices].find(v=>v.key==="royal-strike-warning")?.priority).toBe(1)
 })
 
 it("valida preferências por campo e mantém as mudanças sem acesso ao disco", () => {

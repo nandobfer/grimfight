@@ -4,6 +4,22 @@ import { basename } from "node:path"
 import { it, expect, vi } from "vitest"
 import { runtimePaths } from "../../vite/pwaInventory.mjs"
 import { audioPaths, cues, sounds, Variations } from "../../src/game/systems/Audio/AudioCatalog"
+import { dungeonSounds,dungeonPack } from "../../src/game/systems/Audio/DungeonAudioCatalog"
+
+it("confere as emendas do pacote após a decodificação e a preservação dos pacotes anteriores",()=>{
+    const refs=JSON.parse(readFileSync(`assets-src/audio/packages/${dungeonPack}/conferencia.json`,"utf8"))
+    expect(audioPaths.filter(p=>p.startsWith("audio/combate-universal-01/"))).toHaveLength(228)
+    for(const def of Object.values(dungeonSounds)) for(const path of def.files){
+        const entry=refs.mp3[basename(path,".mp3")]
+        expect(entry.dBTP).toBeLessThan(-.95)
+        expect(entry.onset).toBeLessThan(.03)
+        if(def.mode==="persistent"){
+            expect(entry.loopStart).toBe(.1)
+            expect(entry.loopEnd).toBe(def.duration-.1)
+            expect(entry.seam).toBeLessThan(.06)
+        }
+    }
+})
 
 it("distribui o piloto intacto e todas as famílias com duração, hash e URL versionada", () => {
     expect(cues.filter(k=>sounds[k].pack==="piloto-01")).toHaveLength(15)
