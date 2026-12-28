@@ -8,8 +8,8 @@ it("distingue manipulação, cancelamento, recusa e repetição bloqueada", () =
     const audio = new CommerceAudio({play} as unknown as AudioDirector, count)
     const gesture = {}
     audio.touch("lift","sword")
-    audio.settle("cancelled")
-    audio.settle("refused",undefined,undefined,gesture)
+    audio.report("cancelled")
+    audio.report("refused",undefined,undefined,gesture)
     audio.settle("buy",undefined,undefined,gesture)
     expect(play.mock.calls.map(c=>c[0])).toEqual(["liftMetal","refused"])
     expect(count).toHaveBeenCalledWith("trade_blocked")

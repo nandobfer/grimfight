@@ -48,7 +48,7 @@ it("a autoridade diferencia compra, receita, equipamento de NPC, recusa e soltur
 })
 
 it("correlaciona pedidos simultâneos e ignora duplicata, estado antigo, outro jogador e reconexão", () => {
-    const commerce = {settle:vi.fn(),touch:vi.fn(),duplicate:vi.fn()}
+    const commerce = {report:vi.fn(),touch:vi.fn(),duplicate:vi.fn()}
     const local = {unit:{active:true,stopMoving:vi.fn(),attributes:{damage:{reset:vi.fn()},power:{reset:vi.fn()}}},
         controller:{clearInput:vi.fn()},encounter:{phase:"playing",playerId:"a"}}
     const guest = Object.assign(Object.create(AdventureEconomyReplication.prototype),{
@@ -65,11 +65,11 @@ it("correlaciona pedidos simultâneos e ignora duplicata, estado antigo, outro j
     buy()
     buy()
     receive(1,2,"buy",false,"b")
-    expect(commerce.settle).not.toHaveBeenCalled()
+    expect(commerce.report).not.toHaveBeenCalled()
     const view = vi.fn()
     EventBus.once("adventure-economy", view)
     receive(1,2,"buy")
-    expect(commerce.settle).toHaveBeenCalledOnce()
+    expect(commerce.report).toHaveBeenCalledOnce()
     expect(commerce.touch).not.toHaveBeenCalled()
     const arrival = view.mock.calls[0][0].arrival
     const ghost = {setTexture:vi.fn().mockReturnThis(),setPosition:vi.fn().mockReturnThis(),
@@ -90,7 +90,7 @@ it("correlaciona pedidos simultâneos e ignora duplicata, estado antigo, outro j
     buy()
     receive(3,3,"buy",true)
     receive(3,4,"buy")
-    expect(commerce.settle.mock.calls.map(([k])=>k)).toEqual(["buy","refused"])
+    expect(commerce.report.mock.calls.map(([k])=>k)).toEqual(["buy","refused"])
     expect(guest.current.trade).toBeUndefined()
     const packet = {wallet:{playerId:"a",gold:0},seq:3,revision:5,panel:"shop",stats:{},placed:"drop:1",
         market:{ground:[{kind:"item",id:"drop:1",item:{key:"sword"},x:22,y:36}]}}
@@ -106,5 +106,35 @@ it("correlaciona pedidos simultâneos e ignora duplicata, estado antigo, outro j
     hud.stopFlight()
     hud.advanceFlight(flightDuration)
     expect(commerce.touch).toHaveBeenCalledOnce()
-    expect(commerce.settle.mock.calls.map(([k])=>k)).toEqual(["buy","refused","buy"])
+    expect(commerce.report.mock.calls.map(([k])=>k)).toEqual(["buy","refused","buy"])
+})
+
+it("novo clique encerra a troca já aplicada uma única vez antes do fim do voo", () => {
+    const ghost = {setTexture:vi.fn().mockReturnThis(),setPosition:vi.fn().mockReturnThis(),
+        setDisplaySize:vi.fn().mockReturnThis(),setVisible:vi.fn().mockReturnThis()}
+    const hud = Object.assign(Object.create(AdventureInventoryHud.prototype), {
+        ghost, lid:{land:vi.fn()}, model:{}, hit:()=>({item:{id:"second"}}), clearTip:vi.fn(),
+        scene:{game:{canvas:{setPointerCapture:vi.fn()}}},
+    })
+    const arrival = vi.fn()
+    hud.fly("bow",{x:0,y:0},{x:25,y:30},arrival,true)
+    hud.advanceFlight(flightDuration/2)
+    expect(arrival).not.toHaveBeenCalled()
+    hud.beginPress({isPrimary:true,pointerId:2,preventDefault:vi.fn(),stopImmediatePropagation:vi.fn()})
+    expect(arrival.mock.calls).toEqual([[true]])
+    hud.advanceFlight(flightDuration)
+    expect(arrival).toHaveBeenCalledOnce()
+})
+
+it("invalida o atendimento anterior mesmo quando o Comerciante é reaberto", () => {
+    const play = vi.fn()
+    const guest = Object.assign(Object.create(AdventureEconomyReplication.prototype), {
+        current:{panel:"bag",revision:1},game:{audioDirector:{play}},
+    })
+    for (const panel of ["shop","bag","shop"]) {
+        const state = {panel, revision:guest.current.revision+1}
+        guest.feedback(state)
+        guest.current = state
+    }
+    expect(play.mock.calls.map(call=>call[4].merchantOpen())).toEqual([false,true])
 })

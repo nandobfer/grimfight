@@ -197,7 +197,7 @@ export class Bench {
             this.scene.changePlayerGold(this.scene.playerGold + refund)
             this.remove(id)
         })
-        this.scene.audioDirector?.commerce?.settle("sell")
+        this.scene.audioDirector?.commerce?.report("sell")
         return true
     }
 

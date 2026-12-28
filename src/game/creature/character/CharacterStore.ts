@@ -40,12 +40,12 @@ export class CharacterStore {
     shuffle(free = true): boolean {
         if (!free && !isPreparing(this.scene)) return false
         if (!free && this.scene.playerGold < PAID_REROLL_COST) {
-            this.scene.audioDirector?.commerce?.settle("refused")
+            this.scene.audioDirector?.commerce?.report("refused")
             return false
         }
 
         runBatch(this.scene, () => this.rollOffers(free))
-        if (!free) this.scene.audioDirector?.commerce?.settle("refreshOffers")
+        if (!free) this.scene.audioDirector?.commerce?.report("refreshOffers")
         return true
     }
 
@@ -160,13 +160,13 @@ export class CharacterStore {
         const receipt = this.deliver(id, destination)
         const audio = this.scene.audioDirector
         if (audio && !this.scene.isHydratingSavedRun && isPreparing(this.scene)) {
-            if (!receipt) audio.commerce?.settle("refused")
+            if (!receipt) audio.commerce?.report("refused")
             else {
                 const unit = receipt.unit
                 // Click purchases fly to their final slot. The animation owns only the contact.
-                if (automatic && !receipt.donor) audio.commerce?.settle("buy")
+                if (automatic && !receipt.donor) audio.commerce?.report("buy")
                 else {
-                    audio.commerce?.settle(unit ? "buyBoard" : "buyBench", unit && { x: unit.boardX, y: unit.boardY })
+                    audio.commerce?.report(unit ? "buyBoard" : "buyBench", unit && { x: unit.boardX, y: unit.boardY })
                     if (receipt.merge && !receipt.keeper) audio.play("fusion")
                 }
             }
@@ -234,7 +234,7 @@ export class CharacterStore {
             this.scene.savePlayerCharacters(this.team.getChildren().map((char) => char.getDto()))
             this.scene.saveProgress()
         })
-        this.scene.audioDirector?.commerce?.settle("sell")
+        this.scene.audioDirector?.commerce?.report("sell")
         return true
     }
 

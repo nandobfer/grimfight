@@ -10,6 +10,16 @@
 
 ## Verificação no servidor
 
+### Revisão 2
+
+102 testes passaram em execuções individuais: `AudioLifecycle` (20), `AdventureCommerceAudio` (4), `CommerceAudio` (2), `ItemDragFeedback` (14), `CreatureEquipmentCycles` (14) e `PlayerTeamBenchFlows` (48).
+
+- **F3:** início silenciado, reativação e abertura antes dos 120 ms de decodificação simulada. Fechar a loja invalida a voz pendente, inclusive ao reabrir.
+- **F4:** a soltura real com retorno de movimento forçado e índice inalterado registra cancelamento e falso sucesso após o início da voz, sem aceite ou confirmação.
+- **F5:** pressionar outro item na metade do voo conclui a troca aplicada uma vez. O contato opcional de uma compra interrompida continua descartado.
+
+Suíte completa e TypeScript reservados ao GitHub Actions. Escuta na prévia pendente.
+
 ### Revisão 1
 
 Regressões em `ItemDragFeedback` (mesmo slot com categorias intercaladas), `PlayerTeamBenchFlows` (chegadas e interrupção com relógio simulado), `AdventureCommerceAudio` (contato do recibo no quadro da chegada), `CommerceAudio` e `AudioLifecycle` (controle de entrada até o mixer, descarte de contato interrompido e atendimento pré-carregado com decodificação de 120 ms). Na prévia, conferir separadamente as moedas no aceite e o contato no destino; interromper o voo com outro clique e verificar que nenhum contato atrasado é ouvido.

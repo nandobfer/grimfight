@@ -19,6 +19,7 @@ export function duringTrade(audio: CommerceAudio | undefined, gesture: object, r
 
 export class CommerceAudio {
     private readonly resolved = new WeakMap<object, Resolution>()
+    private readonly requested = new WeakSet<object>()
     private readonly early = new WeakMap<object, Cue[]>()
     private current?: object
     constructor(private director: AudioDirector, private count: (key: Metric) => void) {}
@@ -66,17 +67,35 @@ export class CommerceAudio {
         if (cue) this.director.play(cue, point)
     }
 
-    settle(outcome: Outcome, point?: Point, item?: string, gesture: object = this.current ?? {}, deferContact = false) {
-        if (this.resolved.has(gesture)) return this.duplicate()
-        const cue = outcome === "move" || outcome === "drop" ? materialCue("land", item ?? "") :
+    private cue(outcome: Outcome, item?: string) {
+        return outcome === "move" || outcome === "drop" ? materialCue("land", item ?? "") :
             outcome === "cancelled" ? undefined : outcome
+    }
+
+    /** Only a rule result can contribute to the transaction denominators. */
+    record(outcome: Outcome, item?: string, gesture: object = this.current ?? {}) {
+        if (this.resolved.has(gesture)) return
         const accepted = outcome !== "refused" && outcome !== "cancelled"
-        this.resolved.set(gesture, { expected: accepted ? cue : undefined, started: false, confirmed: false })
+        this.resolved.set(gesture, { expected: accepted ? this.cue(outcome, item) : undefined, started: false, confirmed: false })
         for (const started of this.early.get(gesture) ?? []) this.started(gesture, started)
         this.early.delete(gesture)
         this.count("trade_gestures")
-        if (outcome === "cancelled") return this.count("trade_cancelled")
-        this.count(accepted ? "trade_accepted" : "trade_refused")
+        this.count(accepted ? "trade_accepted" : outcome === "cancelled" ? "trade_cancelled" : "trade_refused")
+    }
+
+    /** Atomic rules supply their authoritative receipt directly. */
+    report(outcome: Outcome, point?: Point, item?: string, gesture: object = this.current ?? {}, deferContact = false) {
+        this.record(outcome, item, gesture)
+        return this.settle(outcome, point, item, gesture, deferContact)
+    }
+
+    /** A request for sound cannot create or overwrite the rule result. */
+    settle(outcome: Outcome, point?: Point, item?: string, gesture: object = this.current ?? {}, deferContact = false) {
+        if (this.requested.has(gesture)) return this.duplicate()
+        this.requested.add(gesture)
+        if (outcome === "cancelled") return
+        const cue = this.cue(outcome, item)
+        const accepted = !!this.resolved.get(gesture)?.expected
         if (!cue) return this.count("trade_dropped")
         const play = () => this.director.play(cue, point, undefined, false, { gesture, trade: (status) => {
             if (accepted) this.count(status === "muted" ? "trade_muted" : "trade_dropped")

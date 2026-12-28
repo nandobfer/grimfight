@@ -86,9 +86,13 @@ export class AudioDirector {
             life.add(() => {
                 manager.pauseOnBlur = old
             })
+            let interfaceEnabled = false
             const sync = () => {
                 const prefs = audioSettings.read()
                 mixer.apply(prefs)
+                const enabled = !this.silent() && prefs.interface > 0
+                if (this.listener && enabled && !interfaceEnabled) this.warmPanel(["merchant"])
+                interfaceEnabled = enabled
                 if (this.silent()) this.clear()
                 else this.resumePersistent()
             }
@@ -144,7 +148,6 @@ export class AudioDirector {
         const mixer = this.mixer
         if (!mixer || this.silent()) return
         const needed = new Set<Cue>(["gold", "chest", "death", "heal"])
-        if (this.listener) needed.add("merchant")
         const roster: Record<string, Cue[]> = {
             maximus: ["slash", "steel", "block"],
             laherce: ["arrow", "arrowHit"],
@@ -212,6 +215,7 @@ export class AudioDirector {
     play(key: Cue, point?: Point, actor?: Creature, volley = false, options: {
         victim?: Creature; loop?: string; result?: boolean
         gesture?: object
+        merchantOpen?: () => boolean
         trade?: (status: "muted" | "dropped", key: Cue) => void
     } = {}) {
         const def = sounds[key]
@@ -275,7 +279,9 @@ export class AudioDirector {
                 this.silent() ||
                 !audioSettings.read()[def.channel] ||
                 mixer.ctx.state !== "running" ||
-                (loop === undefined && performance.now() - at > budget.late) ||
+                (key === "merchant" && options.merchantOpen
+                    ? !options.merchantOpen()
+                    : loop === undefined && performance.now() - at > budget.late) ||
                 (!voice.result && point && this.listener && !this.listener.sees(point))
             )
                 return failed()

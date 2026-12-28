@@ -350,7 +350,7 @@ export class PlayerTeam extends CreatureGroup {
     benchCharacter(character: Character): boolean {
         if (!this.canBench(character)) return false
         runBatch(this.scene, () => this.storeInBench(character))
-        this.scene.audioDirector?.commerce?.settle("reserve")
+        this.scene.audioDirector?.commerce?.report("reserve")
         return true
     }
 
@@ -476,7 +476,7 @@ export class PlayerTeam extends CreatureGroup {
             return "discarded"
         }
         const entered = this.enterFromBench(unit, drop.cellCenter(plan.cell), plan.kind === "benchOccupant" ? occupant : undefined)
-        if (entered) this.scene.audioDirector?.commerce?.settle("deploy", { x: unit.boardX, y: unit.boardY })
+        if (entered) this.scene.audioDirector?.commerce?.report("deploy", { x: unit.boardX, y: unit.boardY })
         return entered ? "entered" : "discarded"
     }
 

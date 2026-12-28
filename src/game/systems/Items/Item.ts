@@ -389,7 +389,7 @@ export class Item {
             const outcome = this.dragSession.finish(this.scene.state, pointer.wasCanceled)
             if (outcome === "ignore") return
             if (outcome === "cancel") {
-                this.scene.audioDirector?.commerce?.settle("cancelled")
+                this.scene.audioDirector?.commerce?.report("cancelled")
                 this.restoreAfterDrag()
                 return
             }
@@ -420,8 +420,14 @@ export class Item {
                 const fromOwner = !!this.user
                 this.user?.requestUnequip(this, deposit)
                 this.scene.availableItems.add(this, deposit)
+                const audio = !fromOwner ? this.scene.audioDirector?.commerce : undefined
+                const before = audio && this.scene.availableItems.slotOf(this)
                 const moved = this.scene.inventoryBag?.handleSlotDrop(this, pointer)
-                if (!fromOwner) this.scene.audioDirector?.commerce?.settle(moved ? "move" : "cancelled", undefined, this.key)
+                if (audio && before !== undefined) {
+                    const after = this.scene.availableItems.slotOf(this)
+                    audio.record(before >= 0 && after >= 0 && before !== after ? "move" : "cancelled", this.key)
+                    audio.settle(moved ? "move" : "cancelled", undefined, this.key)
+                }
             }
 
             this.resetTooltip()
@@ -464,7 +470,7 @@ export class Item {
      */
     cancelDrag() {
         if (!this.dragSession.cancel()) return
-        this.scene.audioDirector?.commerce?.settle("cancelled")
+        this.scene.audioDirector?.commerce?.report("cancelled")
 
         this.restoreAfterDrag()
     }

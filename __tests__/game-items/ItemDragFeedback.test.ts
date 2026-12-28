@@ -14,7 +14,8 @@ import { EventBus } from "../../src/game/tools/EventBus"
 import type { Item } from "../../src/game/systems/Items/Item"
 
 import { ItemInventory } from "../../src/game/systems/Items/ItemInventory"
-import { CommerceAudio } from "../../src/game/systems/Audio/CommerceAudio"
+import { AudioDirector } from "../../src/game/systems/Audio/AudioDirector"
+import { EventEmitter } from "node:events"
 
 type Handler = (...args: unknown[]) => void
 
@@ -141,22 +142,27 @@ describe("Item drag over the backpack", () => {
         vi.unstubAllGlobals()
     })
 
-    it("keeps the visible slot and stays neutral when other categories follow the last component", () => {
+    it.each([false,true])("measures the actual slot independently of a false move request: %s", falseMove => {
         const {scene, bag} = createWorld()
         const inventory = new ItemInventory()
         const item = ItemRegistry.create("sword", scene)
         const complete = ItemRegistry.create("adaptivehelm", scene)
         inventory.add(item).add(complete)
-        const play = vi.fn(), count = vi.fn()
-        const director = {play} as unknown as NonNullable<Game["audioDirector"]>
-        scene.audioDirector = Object.assign(director, {commerce: new CommerceAudio(director, count)})
-        bag.handleSlotDrop.mockImplementation(() => inventory.reorder(item.id, 0))
-        sprite(item).emit("dragstart", pointer())
-        sprite(item).emit("dragend", pointer())
-        expect(bag.handleSlotDrop).toHaveReturnedWith(false)
+        const events = new EventEmitter(), metrics: string[] = []
+        events.on("audio-metric", key => { if (key.startsWith("trade_")) metrics.push(key) })
+        Object.assign(scene,{availableItems:inventory, events, game:{events:new EventEmitter()}, cameras:{main:{}}})
+        const director = scene.audioDirector = new AudioDirector(scene)
+        const start = vi.fn(() => true)
+        Object.assign(director,{mixer:{ctx:{state:"running"},cache:{ready:()=>({})},start,stop:vi.fn()}})
+        bag.handleSlotDrop.mockImplementation(() => inventory.reorder(item.id, 0) || falseMove)
+        try {
+            sprite(item).emit("dragstart", pointer())
+            sprite(item).emit("dragend", pointer())
+        } finally { director.dispose() }
+        expect(bag.handleSlotDrop).toHaveReturnedWith(falseMove)
         expect([...inventory].map(i => i.id)).toEqual([item.id, complete.id])
-        expect(play.mock.calls.map(([cue]) => cue)).toEqual(["liftMetal"])
-        expect(count.mock.calls.flat()).toEqual(["trade_gestures", "trade_cancelled"])
+        expect(start).toHaveBeenCalledTimes(falseMove ? 2 : 1)
+        expect(metrics).toEqual(["trade_gestures", "trade_cancelled", ...(falseMove ? ["trade_false_success"] : [])])
     })
 
     it("clips the slot hit area at either edge and resets it during drag", () => {

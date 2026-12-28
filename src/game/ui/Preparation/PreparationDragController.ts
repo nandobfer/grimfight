@@ -230,7 +230,7 @@ export class PreparationDragController {
             if (success) audio?.play("landHero", destination?.cell ? destination.world : undefined)
             else if (!destination || source === "bench") {
                 const origin = a.zone.rect && inside(a.zone.rect, p.x, p.y)
-                audio?.commerce?.settle(origin ? "cancelled" : "refused")
+                audio?.commerce?.report(origin ? "cancelled" : "refused")
             }
             this.clear(a, success ? 'accepted' : 'refused')
         }
@@ -263,7 +263,7 @@ export class PreparationDragController {
     cancel = () => {
         const a = this.press
         if (a) {
-            if (a.state === "drag") this.scene.audioDirector?.commerce?.settle("cancelled")
+            if (a.state === "drag") this.scene.audioDirector?.commerce?.report("cancelled")
             this.release(a)
             this.clear(a)
         }

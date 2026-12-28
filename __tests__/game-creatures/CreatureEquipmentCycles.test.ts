@@ -66,19 +66,19 @@ it("todos os itens e a poção têm material para manipulação", () => {
 
 it("só sonoriza solicitações resolvidas, inclusive transferência, receita, origem e luvas", () => {
     const arena = idleArena(), u = character(arena), ally = character(arena)
-    const commerce = {settle:vi.fn(), touch:vi.fn()}
+    const commerce = {report:vi.fn(), touch:vi.fn()}
     Object.assign(arena.scene,{audioDirector:{commerce}})
     const item = bagItem(arena,"sword")
     u.equipItem(item)
     u.refreshStats()
-    expect(commerce.settle).not.toHaveBeenCalled()
+    expect(commerce.report).not.toHaveBeenCalled()
     u.requestEquip(item)
     ally.requestEquip(item)
     const result = ally.requestEquip(bagItem(arena,"bow"))!
     ally.requestUnequip(result)
     ally.requestEquip(bagItem(arena,"thiefsgloves"))
     ally.requestEquip(result)
-    expect(commerce.settle.mock.calls.map(([key])=>key)).toEqual(["cancelled","equip","combine","remove","equip","refused"])
+    expect(commerce.report.mock.calls.map(([key])=>key)).toEqual(["cancelled","equip","combine","remove","equip","refused"])
     expect(commerce.touch).toHaveBeenCalledTimes(4)
 })
 

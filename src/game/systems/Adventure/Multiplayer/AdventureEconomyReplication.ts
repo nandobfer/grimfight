@@ -186,8 +186,10 @@ export class AdventureEconomyReplication {
         p.unit.target = undefined
         if (p === this.local) this.clear()
     }
+    private merchantVisit?: object
     private feedback(s: Snapshot) {
         const old = this.current
+        if (s.full || s.panel !== "shop") this.merchantVisit = undefined
         const request = this.trading.get(s.seq)
         if (s.full || !old) this.trading.clear()
         else for (const seq of this.trading.keys()) if (seq <= s.seq) this.trading.delete(seq)
@@ -195,7 +197,10 @@ export class AdventureEconomyReplication {
         const fresh = s.revision > old.revision
         const audio = this.game.audioDirector
         if (fresh && s.panel !== old.panel && (s.panel === "bag" || s.panel === "shop")) {
-            if (s.panel === "shop") audio?.play("merchant")
+            if (s.panel === "shop") {
+                const visit = this.merchantVisit = {}
+                audio?.play("merchant", undefined, undefined, false, { merchantOpen: () => this.merchantVisit === visit })
+            }
             audio?.warmPanel?.(["buy", "sell", "equip", "remove", "combine", "refused"])
         }
         const ground = fresh && s.placed ? s.market.ground.find(d => d.id === s.placed) : undefined
@@ -209,15 +214,15 @@ export class AdventureEconomyReplication {
         if (!request || t.seq !== request.seq || s.seq !== request.seq) return
         const outcome = t.outcome
         if (outcome === "refused" || outcome === "cancelled") {
-            this.commerce?.settle(outcome, undefined, undefined, request)
+            this.commerce?.report(outcome, undefined, undefined, request)
             return
         }
         if (!fresh || !isTrade(outcome) || (outcome !== request.action.op &&
             !(outcome === "combine" && request.action.op === "equip"))) return
         if (outcome === "drop" && !point) return
-        if (outcome === "drop") return this.commerce?.settle(outcome, point, t.key, request)
-        if (outcome === "move") return this.commerce?.settle(outcome, undefined, t.key, request, true)
-        this.commerce?.settle(outcome, undefined, t.key, request)
+        if (outcome === "drop") return this.commerce?.report(outcome, point, t.key, request)
+        if (outcome === "move") return this.commerce?.report(outcome, undefined, t.key, request, true)
+        this.commerce?.report(outcome, undefined, t.key, request)
         const key = t.key
         if (!key) return
         let delivered = false
@@ -455,6 +460,7 @@ export class AdventureEconomyReplication {
             if (a.panels.delete(id)) p.epoch++
         }
         if (p === this.local) {
+            this.merchantVisit = undefined
             this.trading.clear()
             this.pending = false
             if (this.current) {
@@ -510,6 +516,7 @@ export class AdventureEconomyReplication {
         }
     }
     dispose() {
+        this.merchantVisit = undefined
         this.lifetime.dispose()
         this.world.dispose()
         this.sources.clear()

@@ -77,12 +77,12 @@ export class CreatureEquipment {
         const unchanged = item.user === this.owner || this.items.has(item)
         const owned = this.owner.equipItem(item)
         const audio = this.owner.scene.audioDirector?.commerce
-        if (unchanged) audio?.settle("cancelled")
-        else if (!owned) audio?.settle("refused")
+        if (unchanged) audio?.report("cancelled")
+        else if (!owned) audio?.report("refused")
         else {
             const point = { x: this.owner.x, y: this.owner.y }
             audio?.touch("land", item.key, point)
-            audio?.settle(owned === item ? "equip" : "combine", point)
+            audio?.report(owned === item ? "equip" : "combine", point)
         }
         return owned
     }
@@ -94,7 +94,7 @@ export class CreatureEquipment {
         this.owner.unequipItem(item, false, deposit)
         const audio = this.owner.scene.audioDirector?.commerce
         audio?.touch("land", item.key)
-        audio?.settle("remove", { x: this.owner.x, y: this.owner.y })
+        audio?.report("remove", { x: this.owner.x, y: this.owner.y })
         return true
     }
 

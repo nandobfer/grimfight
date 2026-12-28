@@ -244,7 +244,7 @@ export class Character extends Creature {
                 const cancelled = isCancelledDragEvent(ev)
                 ctrl.abort()
                 if (cancelled) {
-                    if (this.dragSession.isActive) this.scene.audioDirector?.commerce?.settle("cancelled")
+                    if (this.dragSession.isActive) this.scene.audioDirector?.commerce?.report("cancelled")
                     this.dragSession.cancel({ notify: false })
                 }
             }
@@ -278,7 +278,7 @@ export class Character extends Creature {
             // "ignore": no active drag (already cancelled/ended); "abort": combat started, the
             // round owns the position; "revert": cancelled gesture, already back on its cell.
             if (outcome !== "drop") {
-                if (outcome !== "ignore") this.scene.audioDirector?.commerce?.settle("cancelled")
+                if (outcome !== "ignore") this.scene.audioDirector?.commerce?.report("cancelled")
                 return
             }
 
@@ -289,7 +289,7 @@ export class Character extends Creature {
                 if (panel === "store") EventBus.emit("sell-character-shopkeeper", this)
                 // Still alive means the sale was refused: go back to the confirmed cell.
                 if (this.scene) {
-                    audio?.commerce?.settle(panel === "block" ? "cancelled" : "refused")
+                    audio?.commerce?.report(panel === "block" ? "cancelled" : "refused")
                     this.returnToBoardPosition()
                 } else audio?.play("landHero")
                 return
@@ -297,7 +297,7 @@ export class Character extends Creature {
 
             const grid = this.scene.grid
             if (sameCell(confirmedCell(grid.geometry(), this.boardX, this.boardY), grid.worldToCell(pointer.worldX, pointer.worldY))) {
-                this.scene.audioDirector?.commerce?.settle("cancelled")
+                this.scene.audioDirector?.commerce?.report("cancelled")
                 this.returnToBoardPosition()
                 return
             }
@@ -308,7 +308,7 @@ export class Character extends Creature {
                 this.refreshStats()
                 this.team.saveCurrentCharacters()
             } else {
-                this.scene.audioDirector?.commerce?.settle("refused")
+                this.scene.audioDirector?.commerce?.report("refused")
                 this.returnToBoardPosition()
             }
 
@@ -358,7 +358,7 @@ export class Character extends Creature {
      * cancelled, feedback is cleared and nothing is committed by later pointer events.
      */
     cancelPendingDrag() {
-        if (this.dragSession.isActive) this.scene.audioDirector?.commerce?.settle("cancelled")
+        if (this.dragSession.isActive) this.scene.audioDirector?.commerce?.report("cancelled")
         this.dragSession.cancel({ notify: true })
     }
 
