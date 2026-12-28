@@ -83,6 +83,16 @@ export class ItemInventory implements Iterable<Item> {
         return ItemRegistry.categoryOf(item)
     }
 
+    slotOf(item: Item) {
+        const category = this.categoryOf(item)
+        let index = 0
+        for (const held of this.items) {
+            if (held === item) return index
+            if (this.categoryOf(held) === category) index++
+        }
+        return -1
+    }
+
     /** Held items grouped by category, ready for the backpack UI. */
     snapshot(): InventoryGroups<Item> {
         return this.groupItems()

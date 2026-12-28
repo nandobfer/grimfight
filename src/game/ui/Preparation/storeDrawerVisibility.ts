@@ -15,6 +15,7 @@ export class StoreDrawerVisibility {
         private readonly bus: StoreDrawerBus,
         private readonly onChange: (open: boolean) => void,
         initiallyOpen = true,
+        private readonly manual?: (open: boolean) => void,
     ) {
         this.open = initiallyOpen
     }
@@ -27,7 +28,10 @@ export class StoreDrawerVisibility {
 
     readonly closeStore = () => this.set(false)
 
-    readonly toggleStore = () => this.set(!this.open)
+    readonly toggleStore = () => {
+        this.set(!this.open)
+        this.manual?.(this.open)
+    }
 
     private readonly onGameState = (state?: unknown) => {
         if (state === "idle") this.openStore()

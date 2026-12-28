@@ -4,6 +4,9 @@ import { Lifetime } from "../../tools/Lifetime"
 import { sounds, Variations, type Cue, type Point } from "./AudioCatalog"
 import { AudioMixer, budget, type Metric, type Voice, type DungeonMetric } from "./AudioMixer"
 import { audioSettings } from "./AudioSettings"
+import { navigation } from "./NavigationAudio"
+import { navigationSounds } from "./NavigationSounds"
+import { CommerceAudio, type tradeMetrics } from "./CommerceAudio"
 import { fatal, impact } from "./CombatAudioResolver"
 import { profile } from "./CombatAudioProfiles"
 import { DEFAULT_PROJECTILE_SPEED, flightDistance, projectileFlightLimitMs } from "../../objects/Projectile/ProjectileLifecycle"
@@ -16,6 +19,9 @@ type Playback = {
     victim?: Creature; loop?: string; result?: boolean; occurrence?:number
     valid?:()=>boolean; started?:()=>void; priority?:number
     timing?:()=>{offset:number;duration:number}
+    gesture?:object
+    merchantOpen?:()=>boolean
+    trade?:(status:"muted"|"dropped",key:Cue)=>void
 }
 type Batch = {
     at: number; point: Point; priority: number; volley: boolean; started: boolean; followers: number
@@ -100,7 +106,7 @@ export class AudioDirector {
             life.on(events, "pause", () => {
                 suspended.add(events)
                 this.paused = true
-                this.clear(events === scene.events)
+                this.clear(events === scene.events, true)
             })
             life.on(events, "resume", () => {
                 suspended.delete(events)
@@ -112,21 +118,29 @@ export class AudioDirector {
         if (!manager?.context || !manager.destination) return
         try {
             const ctx = manager.context
-            const mixer = (this.mixer = new AudioMixer(ctx, manager.destination, this.metric))
+            life.add(() => navigation.detach(this))
+            const mixer = (this.mixer = navigation.attach(this, ctx, manager.destination, this.metric))
             life.add(() => mixer.dispose())
             const old = manager.pauseOnBlur
             manager.pauseOnBlur = false
             life.add(() => {
                 manager.pauseOnBlur = old
             })
+            let interfaceEnabled = false
             const sync = () => {
                 const prefs = audioSettings.read()
                 mixer.apply(prefs)
+                const enabled = !this.silent() && prefs.interface > 0
+                if (this.listener && enabled && !interfaceEnabled) this.warmPanel(["merchant"])
+                interfaceEnabled = enabled
                 if (this.silent()) this.clear()
                 else this.resumePersistent()
             }
             const state = () => {
-                if (ctx.state !== "running") this.clear()
+                if (ctx.state !== "running") {
+                    navigation.invalidate()
+                    this.clear()
+                }
                 else {
                     this.metric("activated")
                     this.resumePersistent()
@@ -181,9 +195,14 @@ export class AudioDirector {
             voice.move(pos.pan,pos.volume*level*sounds[key].gain)
         }
     }
-    private metric = (key: Metric,count=1) => {
+    private metric = (key: Metric | typeof tradeMetrics[number], count=1) => {
         if (key === "dropped") this.dropped++
         if (!this.debug && !this.life.disposed) this.scene.events.emit("audio-metric", key,count)
+    }
+    readonly commerce = new CommerceAudio(this, this.metric)
+    warmPanel(keys: Cue[]) {
+        if (this.life.disposed || this.silent() || !audioSettings.read().interface || !this.mixer) return
+        for (const key of keys) for (const file of sounds[key].files) void this.mixer.cache.get(file)
     }
     private volume = () => this.metric("volume")
     unlock = () => {
@@ -224,13 +243,13 @@ export class AudioDirector {
             }
         }
     }
-    private clear(keepResult = false) {
+    private clear(keepResult = false, keepNavigation = false) {
         this.epoch++
         this.loops.clear()
         this.lastDeath = undefined
         if (!keepResult) this.resultVoice = undefined
         this.stopPreview()
-        this.mixer?.stop(undefined, keepResult)
+        this.mixer?.stop(undefined, keepResult, keepNavigation)
         this.recent.clear()
         this.collective.clear()
     }
@@ -274,6 +293,7 @@ export class AudioDirector {
         return !this.listener || (this.listener.sees(point) && this.listener.sees(actor))
     }
     emit(key: Cue, point: Point, actor: Creature, volley = false, victim?: Creature, occurrence?:number) {
+        if (key in navigationSounds) return
         if (this.life.disposed || this.scene.isAdventureReplica || this.scene.state !== "fighting") return
         const p = { x: point.x, y: point.y }
         if (!this.canHear(actor, p) || (victim && this.listener && !this.listener.sees(victim))) return
@@ -284,16 +304,18 @@ export class AudioDirector {
         this.play(key, p, actor, volley, { victim,occurrence })
     }
     play(key: Cue, point?: Point, actor?: Creature, volley = false, options: Playback = {}) {
+        if (key in navigationSounds) return
         const def = sounds[key]
         const { loop, victim } = options
         if (def.mode === "persistent" && loop === undefined) return
-        if (this.life.disposed || this.debug || this.paused || this.silent() || !audioSettings.read()[def.channel]) return
-        if (point && this.listener && !this.listener.sees(point)) return
+        if (this.life.disposed || this.debug || this.paused) return options.trade?.("dropped", key)
+        if (this.silent() || !audioSettings.read()[def.channel]) return options.trade?.("muted", key)
+        if (point && this.listener && !this.listener.sees(point)) return options.trade?.("dropped", key)
         this.metric("requests")
         const mixer = this.mixer
         if (!mixer || mixer.ctx.state !== "running") {
-            this.drop()
-            return
+            options.trade?.("dropped", key)
+            return this.drop()
         }
         const measured=impact(key) && !!victim
         const local = actor && (this.listener ? actor === this.listener.hero : actor.team === this.scene.playerTeam)
@@ -320,7 +342,7 @@ export class AudioDirector {
         const rank=emphasis(key)
         let followers=0
         if (
-            loop === undefined && !options.result && last &&
+            loop === undefined && !options.result && !options.trade && last &&
             last.volley === volley &&
             !fatal(key) &&
             (id!==undefined || (priority >= last.priority && at - last.at < def.groupMs &&
@@ -352,6 +374,7 @@ export class AudioDirector {
         const epoch = this.epoch
         const voice: Voice = { key, file: "", priority, channel: def.channel, preview: false, stop: () => {}, layer:options.layer }
         if(id!==undefined) voice.onRelease=()=>{batch.playing=false}
+        const observeStart = this.commerce.observer(key, options.gesture)
         if (fatal(key)) this.lastDeath = { voice, at }
         if (options.result) {
             this.resultVoice = voice
@@ -362,6 +385,7 @@ export class AudioDirector {
             voice.onRelease = () => { if (this.loops.get(loop) === voice) this.loops.delete(loop) }
         }
         const failed = () => {
+            options.trade?.(this.silent() || !audioSettings.read()[def.channel] ? "muted" : "dropped", key)
             if(this.recent.get(group)===batch) this.recent.delete(group)
             if(id!==undefined && this.collective.get(id)===batch) this.collective.delete(id)
             if(measured) this.metric("impact_dropped",1+batch.followers)
@@ -381,7 +405,9 @@ export class AudioDirector {
                 this.silent() ||
                 !audioSettings.read()[def.channel] ||
                 mixer.ctx.state !== "running" ||
-                (loop === undefined && performance.now() - at > budget.late) ||
+                (key === "merchant" && options.merchantOpen
+                    ? !options.merchantOpen() || performance.now() - at > budget.merchantLate
+                    : loop === undefined && performance.now() - at > budget.late) ||
                 (!voice.result && source && this.listener && (!this.listener.sees(source) ||
                     (actor && !this.listener.sees(actor)) || (victim && !this.listener.sees(victim))))
             )
@@ -403,6 +429,7 @@ export class AudioDirector {
                     return failed()
                 this.metric("played")
                 options.started?.()
+                observeStart?.(voice.key)
                 batch.started=true
                 if(id!==undefined) batch.playing=true
                 if(measured){

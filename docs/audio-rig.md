@@ -6,7 +6,9 @@ O pacote `piloto-01` distribui o material do acervo `sfx-piloto` V1. Para ouvir,
 
 ## Reprodução offline
 
-`pnpm audio:check` compara as saídas públicas com o `sources.json` de cada pacote. Só precisa de Node com suporte nativo a TypeScript. `pnpm check:assets` verifica o inventário geral. O catálogo alimenta também `runtimePaths`, com URLs versionadas no `offline.json` usado pela PWA e pelo desktop.
+`pnpm audio:check` compara cada pacote com `assets-src/audio/packages/<pacote>/sources.json` e `conferencia.json`. Para isolar a V1, use `pnpm audio:check piloto-01`. Só precisa de Node com suporte nativo a TypeScript. `pnpm check:assets` verifica o inventário geral. O catálogo alimenta também `runtimePaths`, com URLs versionadas no `offline.json` usado pela PWA e pelo desktop.
+
+Para [Comércio 18](evidence/gri-238/README.md), use os mesmos bancos e variáveis abaixo. `pnpm audio:generate comercio-18` recria as matrizes em pasta temporária e verifica os hashes existentes. `pnpm audio:import comercio-18` gera, mede e atualiza os manifestos e MP3 do pacote. Sem argumento, geração e importação continuam selecionando o piloto.
 
 Para produzir, use o acervo autorizado com `amostras/` e o ZIP original do VSCO. A importação exige também `masters/`. Prepare `uv` no PATH, com as versões de `scripts/audio-rig/rig.ts` disponíveis em cache. A geração usa `uv run --offline`, um processo separado e uma pasta temporária nova.
 
@@ -19,6 +21,12 @@ pnpm audio:check
 ```
 
 `audio:generate` imprime o caminho das matrizes e dos MP3 regenerados. `audio:import` verifica o acervo antes de copiar os MP3 sem recodificação. Ambos conferem os arquivos contra os hashes individuais, as amostras contra `conferencia.json` e executam `measure.py` para canais, taxa, duração, sinal, extremos e pico interpolado. A verificação rejeita outras revisões. Preserve as matrizes, bancos, ZIPs e montagens fora do repositório.
+
+### Navegação 01
+
+Com as variáveis acima e `PATH="$HOME/.local/bin:$PATH"`, execute `pnpm audio:generate navegacao-01`. Use o diretório de matrizes impresso como `SFX_MASTERS` em `pnpm audio:import navegacao-01`. A conferência isolada é `pnpm audio:check navegacao-01`. Sem argumento, geração e importação continuam selecionando o piloto; a conferência cobre todos os pacotes.
+
+Somente para autoria deliberada de novas referências, `pnpm audio:generate navegacao-01 --author` mede os resultados e substitui os manifestos desse pacote. Revise as diferenças antes da importação. [Créditos e materiais](../assets-src/audio/packages/navegacao-01/guia.txt) · [Roteiro de escuta](evidence/gri-239/README.md).
 
 ## Combate universal 01
 
@@ -36,7 +44,7 @@ Vento, pressão e fogo têm uma sobreposição de potência constante e margens 
 
 1. Crie um pacote próprio sob `assets-src/audio/packages/`. Registre autoria, revisão, licença e SHA-256 de cada fonte. Consulte o [guia V1](../assets-src/audio/packages/piloto-01/guia.txt) para as seis origens CC0. A licença das amostras não constitui licença sobre o jogo.
 2. Na receita de referência `forja.py`, `sample`, `filt`, `fade`, `speed`, `noise`, `osc` e `hall` formam as camadas. `render` inicia o gerador local por família e variante. `save` exporta o MP3 e mede o pico. Preserve a semente e a ordem das camadas ao reproduzir um pacote. Versione novos timbres em outro pacote, mantendo `sources.json` V1 intacto.
-3. Declare o efeito em `src/game/systems/Audio/AudioCatalog.ts` ou em um catálogo incorporado a ele, com arquivos, título, canal, duração, posição, marcador de impacto em segundos, ganho, prioridade, intervalo de agrupamento, limite e modo. Acrescente a conferência do novo manifesto ao script antes de importar. O inventário e a aba usam o catálogo comum.
+3. Declare o efeito em `src/game/systems/Audio/AudioCatalog.ts` ou em um catálogo incorporado a ele, com arquivos, título, canal, duração, posição, marcador de impacto em segundos, ganho, prioridade, intervalo de agrupamento, limite e modo. Registre a receita ou a conferência do novo pacote em `scripts/audio-rig/rig.ts` antes de importar. Cada pacote fornece a própria `forja.py` e os dois manifestos. O inventário e a aba usam o catálogo comum.
 4. Emita o acontecimento após confirmação da regra. Para combate, use `audioDirector?.emit` com posição e ator; para uma confirmação já replicada use `play`. Não use nomes de arquivos no combate. Teste silêncio, duplicatas, interrupção, visibilidade e restauração. Valide o balanço com outros sons tocando.
 
 Veja [contratos e mapa](../aicontext/game-audio.md) e [evidências e roteiro de escuta](evidence/gri-236/README.md).

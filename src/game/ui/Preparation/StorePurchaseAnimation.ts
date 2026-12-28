@@ -9,7 +9,7 @@ type Receipt = ReturnType<CharacterStore['buyAutomatic']> | { reason: 'refused';
 
 /** An interruptible presentation of a purchase already settled by the store. */
 export class StorePurchaseAnimation {
-    private finish?: () => void
+    private finish?: (arrived?: boolean) => void
     previousReserve?: CharacterDto[]
 
     constructor(private scene: Game, private hud: PreparationHud) {}
@@ -66,14 +66,16 @@ export class StorePurchaseAnimation {
                 alpha: incoming ? 1 : 0.3,
             }),
             ease:'Sine.easeInOut',
-            onComplete: () => this.cancel(),
+            onComplete: () => {
+                if (this.finish === finish) finish(true)
+            },
         })
         // Keep ownership of the same sprite through return, recoil and cancellation.
         let tween = dragged ? this.scene.tweens.add({
             targets: dragged, x, y: r.foot, duration: 155,
             onComplete: () => { tween = animate() },
         }) : animate()
-        this.finish = () => {
+        const finish = (arrived = false) => {
             this.finish = undefined
             if (tween.parent && !tween.isFinished()) {
                 tween.stop()
@@ -89,6 +91,13 @@ export class StorePurchaseAnimation {
                 this.hud.showReserveHint()
                 this.hud.refresh()
             }
+            if (!refused) {
+                // Interrupting the flight still reveals the evolved reserve.
+                if (!unit && receipt.merge) this.scene.audioDirector?.play("fusion")
+                else if (arrived && unit) this.scene.audioDirector?.play("landHero", { x: unit.boardX, y: unit.boardY })
+                else if (arrived) this.scene.audioDirector?.play("landWood")
+            }
         }
+        this.finish = finish
     }
 }

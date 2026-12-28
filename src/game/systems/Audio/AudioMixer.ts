@@ -2,8 +2,9 @@ import { versionRuntimeAsset } from "../../creature/visual/runtimeAssetUrl"
 import { sounds, type Channel, type Cue, type Point } from "./AudioCatalog"
 import type { Settings } from "./AudioSettings"
 import { dungeonPack } from "./DungeonAudioCatalog"
+import { navigationSounds } from "./NavigationSounds"
 
-export const budget = { total: 16, combat: 12, interface: 4, ambient: 3, music: 2, bytes: 24 * 1024 * 1024, late: 100, radius: 96 }
+export const budget = { total: 16, combat: 12, interface: 4, ambient: 3, music: 2, bytes: 24 * 1024 * 1024, late: 100, merchantLate: 200, radius: 96 }
 export type DungeonMetric = `dungeon_${"entries"|"active"|"announced"|"timely"|"exits"|"residual"}`
 export type Metric = DungeonMetric | "attempt" | "activated" | "played" | "volume" | "load" | "decode" | "requests" | "dropped" | "impact_played" | "impact_grouped" | "impact_dropped"
 export class BufferCache {
@@ -96,7 +97,7 @@ export class AudioMixer {
         destination: AudioNode,
         private metric: (key: Metric) => void,
     ) {
-        this.cache = new BufferCache(ctx, metric)
+        this.cache = new BufferCache(ctx, key => this.metric(key))
         this.master = ctx.createGain()
         this.limiter = ctx.createDynamicsCompressor()
         this.limiter.threshold.value = -7
@@ -108,6 +109,11 @@ export class AudioMixer {
         this.limiter.connect(destination)
         this.channels = { combat: ctx.createGain(), ambient: ctx.createGain(), interface: ctx.createGain(), music: ctx.createGain() }
         Object.values(this.channels).forEach((n) => n.connect(this.master))
+    }
+    transfer(destination: AudioNode, metric: (key: Metric) => void) {
+        this.limiter.disconnect()
+        this.limiter.connect(destination)
+        this.metric = metric
     }
     apply(settings: Settings) {
         this.settings = settings
@@ -206,8 +212,11 @@ export class AudioMixer {
             return false
         }
     }
-    stop(preview?: boolean, keepResult = false) {
-        for (const v of this.voices) if ((!keepResult || !v.result) && (preview === undefined || preview === v.preview)) v.stop()
+    stop(preview?: boolean, keepResult = false, keepNavigation = false) {
+        for (const v of this.voices) {
+            if (keepNavigation && !v.preview && v.key in navigationSounds) continue
+            if ((!keepResult || !v.result) && (preview === undefined || preview === v.preview)) v.stop()
+        }
     }
     dispose() {
         this.stop()

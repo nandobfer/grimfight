@@ -7,6 +7,7 @@ import { RecordHistory } from "./RecordHistory/RecordHistory"
 import { FullscreenButton } from "../Desktop/DesktopMenu"
 import { GraphicsQualitySelector } from "./GraphicsQualitySelector"
 import { AudioSettingsDialog } from "../Audio/AudioSettingsDialog"
+import { navigateSound, navigation } from "../../game/systems/Audio/NavigationAudio"
 
 interface GameMenuProps {
     game: Game
@@ -15,11 +16,8 @@ interface GameMenuProps {
 export const GameMenu: React.FC<GameMenuProps> = (props) => {
     const [showMenu, setShowMenu] = useState(false)
 
-    const openMenu = () => {
-        setShowMenu(true)
-    }
-
     const closeMenu = () => {
+        if (showMenu) navigateSound("uiClose")
         setShowMenu(false)
         // EventBus.emit('unpause')
         props.game.game.resume()
@@ -30,6 +28,7 @@ export const GameMenu: React.FC<GameMenuProps> = (props) => {
             props.game.playerTeam.saveCurrentCharacters()
         }
         props.game.saveProgress()
+        navigation.returnToMenu("uiBack")
         props.game.disposeSceneBindings()
         props.game.game.resume()
         setShowMenu(false)
@@ -37,11 +36,15 @@ export const GameMenu: React.FC<GameMenuProps> = (props) => {
     }
 
     useEffect(() => {
+        const openMenu = () => {
+            if (!showMenu) navigateSound("uiOpen")
+            setShowMenu(true)
+        }
         EventBus.on("open-menu", openMenu)
         return () => {
             EventBus.off("open-menu", openMenu)
         }
-    }, [])
+    }, [showMenu])
 
     return (
         <Dialog

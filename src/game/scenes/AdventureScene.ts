@@ -1,4 +1,5 @@
 import Phaser from "phaser"
+import { navigateSound } from "../systems/Audio/NavigationAudio"
 import { Game } from "./Game"
 import { AudioDirector } from "../systems/Audio/AudioDirector"
 import { DungeonAudio } from "../systems/Audio/DungeonAudio"
@@ -369,6 +370,10 @@ export class AdventureScene extends Game {
         this.audioDirector?.life.on(EventBus,"game-audio-exit",()=>this.dungeonAudio?.close())
         EventBus.emit("current-scene-ready", this)
         EventBus.emit("game-ready", this)
+        if (this.confirmRestart) {
+            this.confirmRestart = false
+            navigateSound("uiConfirm")
+        }
         this.replication?.start()
     }
 
@@ -641,7 +646,7 @@ export class AdventureScene extends Game {
         if (!this.session) {
             if (this.encounter.phase === "playing") {
                 if (this.economy.blocked) this.economy.toggle()
-                this.toggle()
+                this.toggle(false)
             }
             return
         }
@@ -652,12 +657,13 @@ export class AdventureScene extends Game {
             this.replication?.suspend(true)
         }
     }
-    private toggle = () => {
+    private toggle = (audible = true) => {
         this.flushSave()
         if (this.economy.blocked) return this.economy.toggle()
         if (this.session) {
             if (this.loading || this.encounter.phase !== "playing") return
             this.menu = !this.menu
+            if (audible) navigateSound(this.menu ? "uiOpen" : "uiClose")
             this.controls.clear()
             this.hero.stopMoving()
             this.encounter.command = undefined
@@ -674,6 +680,7 @@ export class AdventureScene extends Game {
             this.rig.hide()
             this.scene.pause()
         } else this.scene.resume()
+        if (audible) navigateSound(this.encounter.phase === "paused" ? "uiOpen" : "uiClose")
         this.publish()
     }
     override finishRound() {
@@ -707,9 +714,12 @@ export class AdventureScene extends Game {
         this.pilot=name
         this.newAttempt()
     }
+    private confirmRestart = false
     private restart = () => {
         if ((!this.menu && !this.economy.debugging && this.encounter.phase === "playing") || this.sceneBindingsDisposed || (this.session && !this.session.host)) return
+        const audible = !this.economy.debugging
         this.newAttempt()
+        this.confirmRestart = audible
     }
     private newAttempt(){
         if (this.roster.saved) {

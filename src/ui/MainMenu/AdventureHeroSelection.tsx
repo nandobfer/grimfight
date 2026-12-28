@@ -14,6 +14,7 @@ import { InvitePanel } from "../Adventure/Lobby/InvitePanel"
 import { LobbyFooter } from "../Adventure/Lobby/LobbyFooter"
 import { DecisionDialog, NewAdventureDialog } from "../Adventure/Lobby/LobbyDialogs"
 import { PartySeats } from "../Adventure/Lobby/PartySeats"
+import { navigateSound } from "../../game/systems/Audio/NavigationAudio"
 
 /** Narrow or short screens switch to tabs; wider ones show every region side by side. */
 export const compactQuery = "(max-width:899px), (max-height:559px)"
@@ -40,6 +41,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
         if (compact) setTab("party")
     }
     const editNpc = (slot: number) => {
+        if (slot !== npcSlot) navigateSound("uiOpen")
         setNpcSlot(slot)
         if (compact) setTab("hero")
     }
@@ -102,7 +104,10 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
             entries={entries}
             view={view}
             filter={filter}
-            onFilter={setFilter}
+            onFilter={next => {
+                if (next.style !== filter.style || next.trait !== filter.trait) navigateSound("uiSelect")
+                setFilter(next)
+            }}
             onChoose={(hero) => {
                 if (npcSlot === undefined) return s.choose(hero)
                 s.setNpc(npcSlot, hero)
@@ -110,7 +115,7 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
             }}
             compact={compact}
             npcSlot={npcSlot}
-            onCancel={finishNpc}
+            onCancel={() => { navigateSound("uiCancel"); finishNpc() }}
         />
     )
     const detail = <HeroDetail entry={chosen} level={view.level} locked={!!view.heroLocked} compact={compact || !wide} />
@@ -127,7 +132,10 @@ export function AdventureHeroSelection({ start, back }: { start: (request: Launc
                 <>
                     <Tabs
                         value={tab}
-                        onChange={(_, value: LobbyTab) => setTab(value)}
+                        onChange={(_, value: LobbyTab) => {
+                            if (tab !== value) navigateSound("uiSelect")
+                            setTab(value)
+                        }}
                         variant="fullWidth"
                         sx={{ flexShrink: 0, minHeight: 44, "& .MuiTab-root": { minHeight: 44, py: 0 } }}
                     >

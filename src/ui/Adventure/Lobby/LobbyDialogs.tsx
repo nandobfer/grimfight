@@ -3,6 +3,7 @@ import { Fragment, useState } from "react"
 import type { SessionDecision } from "../../../game/systems/Adventure/Multiplayer/AdventureSession"
 import type { CheckpointView } from "../../../game/systems/Adventure/Lobby/AdventureLobbyView"
 import { heroDisplayName } from "../../../game/systems/Adventure/Lobby/AdventureHeroCatalog"
+import { navigateSound } from "../../../game/systems/Audio/NavigationAudio"
 
 const paper = { paper: { sx: { bgcolor: "#1b1220", backgroundImage: "none", border: "1px solid #60484c", width: "min(520px, 92vw)" } } }
 
@@ -52,8 +53,10 @@ function DismissContent({
     onDecide: (indices: number[] | undefined) => void
 }) {
     const [chosen, setChosen] = useState<number[]>([])
-    const toggle = (i: number) =>
+    const toggle = (i: number) => {
+        if (chosen.includes(i) || chosen.length < decision.excess) navigateSound("uiSelect")
         setChosen((list) => (list.includes(i) ? list.filter((n) => n !== i) : list.length < decision.excess ? [...list, i] : list))
+    }
     return (
         <>
             <DialogTitle id="decision-title">Dispensar companheiros</DialogTitle>

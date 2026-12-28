@@ -38,9 +38,14 @@ export class CharacterStore {
      * player's and, like the whole store, is refused during combat. Returns whether it shuffled.
      */
     shuffle(free = true): boolean {
-        if (!free && (!isPreparing(this.scene) || this.scene.playerGold < PAID_REROLL_COST)) return false
+        if (!free && !isPreparing(this.scene)) return false
+        if (!free && this.scene.playerGold < PAID_REROLL_COST) {
+            this.scene.audioDirector?.commerce?.report("refused")
+            return false
+        }
 
         runBatch(this.scene, () => this.rollOffers(free))
+        if (!free) this.scene.audioDirector?.commerce?.report("refreshOffers")
         return true
     }
 
@@ -144,14 +149,32 @@ export class CharacterStore {
     buyAutomatic(id: string, index: number) {
         if (!this.currentOffer(id, index)) return { reason: 'stale' } as const
         const destination = automaticDestination(this.scene.grid.geometry(), this.team.getChildren())
-        return this.purchase(id, destination) || { reason: 'refused' } as const
+        return this.purchase(id, destination, true) || { reason: 'refused' } as const
     }
 
     buy(id: string, destination: PurchaseDestination): boolean {
         return !!this.purchase(id, destination)
     }
 
-    private purchase(id: string, destination: PurchaseDestination) {
+    private purchase(id: string, destination: PurchaseDestination, automatic = false) {
+        const receipt = this.deliver(id, destination)
+        const audio = this.scene.audioDirector
+        if (audio && !this.scene.isHydratingSavedRun && isPreparing(this.scene)) {
+            if (!receipt) audio.commerce?.report("refused")
+            else {
+                const unit = receipt.unit
+                // Click purchases fly to their final slot. The animation owns only the contact.
+                if (automatic && !receipt.donor) audio.commerce?.report("buy")
+                else {
+                    audio.commerce?.report(unit ? "buyBoard" : "buyBench", unit && { x: unit.boardX, y: unit.boardY })
+                    if (receipt.merge && !receipt.keeper) audio.play("fusion")
+                }
+            }
+        }
+        return receipt
+    }
+
+    private deliver(id: string, destination: PurchaseDestination) {
         const item = this.items.find((o) => o.character.id === id)
         if (!item || item.sold || !isPreparing(this.scene)) return false
         // A reload before the store was persisted could show an offer already bought: mark it
@@ -211,6 +234,7 @@ export class CharacterStore {
             this.scene.savePlayerCharacters(this.team.getChildren().map((char) => char.getDto()))
             this.scene.saveProgress()
         })
+        this.scene.audioDirector?.commerce?.report("sell")
         return true
     }
 

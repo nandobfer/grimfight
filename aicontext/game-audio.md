@@ -1,10 +1,26 @@
 # Áudio
 
+Na Torre, `duringTrade` compartilha a identidade da soltura entre os manipuladores síncronos. Na Aventura a identidade é o pedido local. O diretor captura a identidade antes da decodificação e compara cada voz iniciada com o desfecho registrado, distinguindo a repetição bloqueada da duplicação audível. O diretor aquece o atendimento quando o canal de interface fica audível. O som só começa durante a mesma visita e dentro da janela `budget.merchantLate`. Uma decodificação tardia abastece o cache para a próxima abertura. Fechar, desconectar ou receber um estado integral invalida a visita.
+
+Na compra por clique com voo, a loja confirma a transação imediatamente e `StorePurchaseAnimation` toca o contato do destino na chegada. Na Aventura, `EconomyView.arrival` vale apenas para a publicação do recibo. Interromper o voo de compra descarta o contato opcional. Na troca de slots, o contato é a única confirmação: um novo gesto conclui a troca já aplicada e antecipa esse contato uma única vez.
+
+`CommerceAudio` pertence ao diretor da cena. `touch` cuida da manipulação; `record` registra a decisão da regra e `settle` solicita a voz. `report` encadeia os dois para operações com recibo direto. Na bolsa da Torre, o desfecho vem dos índices dentro da categoria antes e depois da soltura, independentemente do retorno do painel usado para solicitar o contato. A posição é opcional e só acompanha acontecimentos no mundo ou tabuleiro. O início bem-sucedido no mixer confirma a reprodução. O pacote `comercio-18` está em `CommerceSounds`, incluído pelo catálogo geral. [Medição e escuta](../docs/evidence/gri-238/README.md).
+
 `game/main.ts` recebe o contexto iniciado pelo gesto de entrada e entrega-o ao Phaser. A destruição do jogo fecha o contexto. `Game` e `AdventureScene` instalam um `AudioDirector` por cena ativa após hidratação. Cada diretor possui um mixer ligado ao destino do Phaser. Ao reiniciar a cena o diretor anterior libera nós, fontes, assinaturas e requisições; o contexto pertence à instância de jogo.
 
 `AudioSettings` usa `gameStorage()` e `grimfight:audio-settings:v1`. Valores inválidos voltam ao padrão por campo. O arraste aplica o volume imediatamente; a confirmação grava. Não altera o DTO das partidas. Sem Web Audio a simulação continua. O menu inicial pode editar as preferências antes da criação do Phaser.
 
-## Acontecimentos
+## Navegação · S19
+
+`GameApp` monta `NavigationAudio`. O gesto confiável habilita Web Audio e aquece algumas variantes antes do canvas. `navigation.launch()` entrega o contexto a `main.ts`. O primeiro diretor transfere o destino do mixer para `manager.destination` e assume seu descarte, preservando a confirmação em curso. A destruição do jogo fecha o contexto transferido. Um gesto de saída pode abrir o ciclo seguinte enquanto o Phaser termina o anterior.
+
+`navigateSound` recebe só chaves de `NavigationSounds`. Elas usam o canal Interface, estéreo central, mesmo durante a pausa. O diretor bloqueia essas chaves em `emit` e `play`. Ouro e baú continuam sob as regras do mundo. Escolhas específicas substituem o clique genérico. Foco, hover, texto, progresso e hidratação são silenciosos.
+
+Uma recusa assíncrona que devolve o jogador ao menu usa o contexto ativo. `PhaserGame` pausa a instância na desmontagem e `NavigationAudio` libera a destruição ao terminar a voz, no próximo gesto ou ao vencer o prazo de segurança. A alternância de variantes considera apenas vozes iniciadas e prefere uma alternativa já decodificada. A primeira tentativa de desbloqueio termina na resposta do navegador, no próximo gesto ou no prazo de resposta do mixer. Uma recuperação posterior preserva a falha inicial.
+
+`useAdventureLobby` compara instantâneos locais de `LobbyAudio` após cada confirmação de `AdventureSession`. Uma admissão estabelece a referência inicial; a reconexão a substitui em silêncio. A reserva de vaga sinaliza indisponibilidade. Apenas a remoção sinaliza saída. A revisão de configuração evita cancelamentos em cascata. Decisões usam o ticket vigente; a cópia de convite também verifica a sala e o pedido ainda ativo.
+
+## Acontecimentos do piloto
 
 | Chaves | Confirmação |
 |---|---|
@@ -54,6 +70,12 @@ A preparação e o impacto de uma reconjuração ocupam vozes distintas. Cada um
 `GameAnalytics.observe()` agrega em `play_summary` nas janelas de FPS e no encerramento. `audio_attempt`, `audio_activated`, `audio_played` e `audioFirstMs` registram uma vez por sessão a tentativa, disponibilidade, primeira voz iniciada e tempo desde a montagem. `audio_volume`, `audio_load`, `audio_decode`, `audio_requests`, `audio_dropped` e `audioOverflow` contam confirmações, falhas, pedidos, descartes e saturação. Ausência de contador significa zero; tempo ausente significa sem primeira voz registrada.
 
 Compare somas de ativações por tentativa e descartes por pedido entre janelas de deploy, separando `mode`, `party` e `averageFps` e conferindo `samples`. Mantenha os filtros de produção, conectividade, DNT, desktop, prévia e debug. Não há mensagem de rede por som na telemetria, gravação de áudio ou identificação do jogador. O aceite artístico exige escuta.
+
+## Telemetria · audio / navegar
+
+Em `play_summary`, o prefixo `audio_nav_` agrupa `accepted`, `muted`, `responded` (após `source.start`), `dropped`, `duplicates`, `unlock_attempt`, `unlock_failed` e `overflow`. Compare a soma de respostas com a de ações aceitas menos silenciadas. Separe janela de deploy, modo, composição, FPS e amostra; uma resposta pode chegar na janela seguinte. O menu acumula até entrar na partida ou encerrar (`mode=menu`, zero amostras, FPS desconhecido). O jogo mantém até 12 amostras de cinco segundos ativos por janela. O descarte dos contadores evita repetição entre `pagehide` e desmontagem.
+
+Mantêm-se a retenção e elegibilidade do tracker existente. Desktop, offline, DNT, prévias, debug, bloqueadores e encerramentos incompletos limitam a cobertura. Os contadores não incluem campos livres, convites ou identidades. Iniciar uma voz não comprova percepção humana.
 
 ## Telemetria · audio / impacto
 

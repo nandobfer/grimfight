@@ -228,6 +228,7 @@ export class PlayerTeam extends CreatureGroup {
                             }
                             keep.merging = false
                             keep.levelUp()
+                            if (!scene.isHydratingSavedRun) scene.audioDirector?.play("fusion", { x: keep.boardX, y: keep.boardY })
                             enable(keep)
                             this.resetTraits()
                             this.refreshAllStats()
@@ -251,12 +252,14 @@ export class PlayerTeam extends CreatureGroup {
             this.scene.changePlayerLives(this.scene.playerLives + extraLives)
         }
         this.store.shuffle()
+        this.scene.audioDirector?.play("refreshOffers")
     }
 
     grantDefeatConsolation(floor: number) {
         const gold = calculateDefeatConsolationGold(floor)
         this.scene.addPlayerGold(gold, "defeat")
         this.store.shuffle()
+        this.scene.audioDirector?.play("refreshOffers")
     }
 
     getHighestLevelChar() {
@@ -347,6 +350,7 @@ export class PlayerTeam extends CreatureGroup {
     benchCharacter(character: Character): boolean {
         if (!this.canBench(character)) return false
         runBatch(this.scene, () => this.storeInBench(character))
+        this.scene.audioDirector?.commerce?.report("reserve")
         return true
     }
 
@@ -388,7 +392,8 @@ export class PlayerTeam extends CreatureGroup {
         // occupant (swap from the bench) no longer persists progress when unequipping.
         this.scene.saveProgress()
         this.boardChanged()
-        this.bench.add(dto)
+        const stored = this.bench.add(dto)
+        if (stored && stored.level > dto.level) this.scene.audioDirector?.play("fusion")
     }
 
     /**
@@ -471,6 +476,7 @@ export class PlayerTeam extends CreatureGroup {
             return "discarded"
         }
         const entered = this.enterFromBench(unit, drop.cellCenter(plan.cell), plan.kind === "benchOccupant" ? occupant : undefined)
+        if (entered) this.scene.audioDirector?.commerce?.report("deploy", { x: unit.boardX, y: unit.boardY })
         return entered ? "entered" : "discarded"
     }
 

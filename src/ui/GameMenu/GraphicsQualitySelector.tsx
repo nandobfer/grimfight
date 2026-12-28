@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react"
 import { Box, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material"
 import { EventBus } from "../../game/tools/EventBus"
+import { navigateSound } from "../../game/systems/Audio/NavigationAudio"
 import { GRAPHICS_PRESET_LABELS, GRAPHICS_PRESETS, GraphicsPreset, isGraphicsPreset, loadGraphicsPreset } from "../../game/systems/Graphics/GraphicsQuality"
 import {
     GET_GRAPHICS_PRESET_EVENT,
@@ -29,6 +30,7 @@ export const GraphicsQualitySelector: React.FC = () => {
     const onChange = (_event: React.MouseEvent<HTMLElement>, value: GraphicsPreset | null) => {
         if (!isGraphicsPreset(value) || value === state.preset) return
         EventBus.emit(UI_GRAPHICS_PRESET_EVENT, value)
+        navigateSound("uiSelect")
     }
 
     return (

@@ -3,6 +3,7 @@ import StartGame from './game/main';
 import type { Launch } from './game/systems/Adventure/AdventureTypes'
 import { EventBus } from "./game/tools/EventBus"
 import { analytics } from "./platform/analytics"
+import { navigation } from "./game/systems/Audio/NavigationAudio"
 
 export interface IRefPhaserGame
 {
@@ -46,7 +47,7 @@ export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(function PhaserGame
             stopAnalytics?.()
             if (game.current)
             {
-                game.current.destroy(true);
+                navigation.destroyGame(game.current)
                 if (game.current !== null)
                 {
                     game.current = null;

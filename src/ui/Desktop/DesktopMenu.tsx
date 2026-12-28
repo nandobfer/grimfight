@@ -1,16 +1,22 @@
 import { Button, LinearProgress } from "@mui/material"
 import type { ButtonProps } from "@mui/material/Button"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { desktop, type ContentUpdate } from "../../platform/desktop"
+import { navigateSound } from "../../game/systems/Audio/NavigationAudio"
 
 /** Window mode switch. Renders nothing outside the desktop app. */
 export function FullscreenButton({ variant }: Pick<ButtonProps, "variant">) {
     const shell = desktop()
     const [fullscreen, setFullscreen] = useState(false)
-    useEffect(() => shell?.onFullscreen(setFullscreen), [shell])
+    const requested = useRef<boolean | undefined>(undefined)
+    useEffect(() => shell?.onFullscreen(value => {
+        if (requested.current === value) navigateSound("uiSelect")
+        requested.current = undefined
+        setFullscreen(value)
+    }), [shell])
     if (!shell) return null
     return (
-        <Button variant={variant} onClick={() => shell.toggleFullscreen()}>
+        <Button variant={variant} onClick={() => { requested.current = !fullscreen; shell.toggleFullscreen() }}>
             {fullscreen ? "Modo janela" : "Tela cheia"}
         </Button>
     )
@@ -28,7 +34,7 @@ export function DesktopMenu() {
     return (
         <>
             <FullscreenButton variant="text" />
-            <Button variant="text" color="secondary" onClick={() => shell.quit()}>
+            <Button variant="text" color="secondary" onClick={() => { navigateSound("uiBack"); shell.quit() }}>
                 Sair do jogo
             </Button>
             {state !== "idle" && (
@@ -41,7 +47,7 @@ export function DesktopMenu() {
                     </span>
                     {state === "loading" && <LinearProgress aria-label="Download da atualização" variant="determinate" value={percent} />}
                     {state === "ready" && (
-                        <Button size="small" onClick={() => shell.applyUpdate()}>
+                        <Button size="small" onClick={() => { navigateSound("uiPress"); shell.applyUpdate() }}>
                             Reiniciar e atualizar
                         </Button>
                     )}

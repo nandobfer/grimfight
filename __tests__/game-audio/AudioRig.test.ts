@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { readFileSync } from "node:fs"
+import { readFileSync, readdirSync } from "node:fs"
 import { basename } from "node:path"
 import { it, expect, vi } from "vitest"
 import { runtimePaths } from "../../vite/pwaInventory.mjs"
@@ -21,11 +21,22 @@ it("confere as emendas do pacote após a decodificação e a preservação dos p
     }
 })
 
-it("distribui o piloto intacto e todas as famílias com duração, hash e URL versionada", () => {
-    expect(cues.filter(k=>sounds[k].pack==="piloto-01")).toHaveLength(15)
+it.each([["piloto-01", 15], ["comercio-18", 29], ["combate-universal-01", 76]] as const)("distribui %s com duração, hash e URL versionada", (pack, count) => {
+    const dir = `assets-src/audio/packages/${pack}/`
+    const hashes = JSON.parse(readFileSync(dir + "sources.json", "utf8"))
+    const refs = JSON.parse(readFileSync(dir + "conferencia.json", "utf8"))
+    const keys = cues.filter(k => sounds[k].pack === pack)
+    expect(keys).toHaveLength(count)
+    expect(readdirSync(`public/assets/audio/${pack}`).sort()).toEqual(Object.keys(hashes).map(k => k+".mp3").sort())
     const inventory = runtimePaths("teste")
     const unique = new Set<string>()
-    for (const key of cues) {
+    const reels = pack === "piloto-01" ? ["grimfight-15-efeitos","grimfight-combate"] : []
+    expect(Object.keys(refs.mp3).sort()).toEqual([...Object.keys(hashes), ...reels].sort())
+    if (pack === "comercio-18") {
+        const original = JSON.parse(readFileSync("assets-src/audio/packages/piloto-01/conferencia.json", "utf8"))
+        for (const [key, sample] of Object.entries(refs.samples)) expect(sample).toEqual(original.samples[key])
+    }
+    for (const key of keys) {
         const s = sounds[key]
         const dir = `assets-src/audio/packages/${s.pack}/`
         const hashes = JSON.parse(readFileSync(dir + "sources.json", "utf8"))
@@ -37,12 +48,18 @@ it("distribui o piloto intacto e todas as famílias com duração, hash e URL ve
             const hash = createHash("sha256").update(bytes).digest("hex")
             expect(hash).toBe(hashes[slug].mp3)
             expect(refs.mp3[slug]).toMatchObject({ duration: s.duration, bytes: bytes.length })
+            expect(refs.mp3[slug].dBTP).toBeLessThan(-.95)
             expect(inventory.has(`assets/${file}?v=teste`)).toBe(true)
             unique.add(hash)
         }
     }
-    expect(unique.size).toBe(audioPaths.length)
+    expect(unique.size).toBe(count*3)
     expect([...inventory].filter((p) => p.startsWith("assets/audio/"))).toHaveLength(audioPaths.length)
+})
+
+it("não repete o mesmo arquivo entre pacotes", () => {
+    const hashes = audioPaths.map((file) => createHash("sha256").update(readFileSync("public/assets/" + file)).digest("hex"))
+    expect(new Set(hashes).size).toBe(audioPaths.length)
 })
 
 it("alterna todas as variantes por família sem consumir sorteios", () => {
