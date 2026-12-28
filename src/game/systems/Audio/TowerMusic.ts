@@ -89,6 +89,9 @@ export class TowerMusic {
         const result=this.phase==="result"
         this.player.select(key,!result,{
             position,short,
+            interrupted:heard=>{
+                if (generation===this.generation) this.state.remember(key,heard)
+            },
             overlap:()=>{ if (generation===this.generation) this.metric("overlap") },
             started:(actual,ms)=>{
                 if (generation!==this.generation) return

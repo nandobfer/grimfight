@@ -115,6 +115,25 @@ it("a luta cancela a recuperação de preparação",async()=>{
     tower.close()
 })
 
+it("detecta reinício indevido na recuperação automática da primeira preparação, sem pausa",async()=>{
+    const {player,tower,fetch,sources,context,counts}=setup()
+    await settle()
+    context.currentTime=sources[1].start.mock.calls[0][0]+1
+    fetch.mockRejectedValueOnce(Error("503"))
+    sources[0].onended?.()
+    await settle()
+    expect(player.snapshot.position).toBe(context.currentTime)
+    const start=MusicPlayer.prototype.start
+    const attempt=vi.spyOn(MusicPlayer.prototype,"start").mockImplementationOnce(function(this:MusicPlayer){
+        start.call(this,0)
+    })
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(attempt).toHaveBeenCalledWith(context.currentTime)
+    expect(player.snapshot).toMatchObject({key:"before",position:0,state:"Tocando"})
+    expect(counts.mock.calls.filter(([key])=>key==="intro_restart")).toHaveLength(1)
+    tower.close()
+})
+
 it("recupera o bloco da luta a partir do cursor ouvido sem duplicar a cobertura",async()=>{
     const {player,tower,fetch,fight,sources,context,counts}=setup()
     await settle()

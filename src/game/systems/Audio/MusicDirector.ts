@@ -7,6 +7,7 @@ export type MusicMetric = "attempt" | "start" | "interrupt" | "cache" | "decode"
 type Intent = {
     position:number
     started:(position:number,ms:number)=>void
+    interrupted?:(position:number)=>void
     overlap?:()=>void
     ended?:()=>void
     short?:boolean
@@ -123,7 +124,10 @@ export class MusicDirector {
             intent?.started(scheduled,elapsed)
             if (this.anticipate && !intent) this.loader.anticipate(music[key === "grimfight" ? "gathering" : "grimfight"].chunks[0])
         }, error => {
-            if (this.current === player && this.target === key) this.saved = player.position()
+            if (this.current === player && this.target === key) {
+                this.saved = player.position()
+                intent?.interrupted?.(this.saved)
+            }
             player.dispose()
             if (this.current === player) this.current = undefined
             if (this.pending === player) this.pending = undefined
