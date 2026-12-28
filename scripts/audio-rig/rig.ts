@@ -1,3 +1,4 @@
+import { heroPack, heroSounds } from "../../src/game/systems/Audio/HeroAbilityAudioCatalog.ts"
 import { bestiaryPack, bestiarySounds } from "../../src/game/systems/Audio/BestiaryAudioCatalog.ts"
 import { createHash } from "node:crypto"
 import { mkdirSync, readFileSync, readdirSync, copyFileSync, mkdtempSync } from "node:fs"
@@ -90,6 +91,7 @@ function render(pack: string, source: string, names: string[], dest: string) {
     if (pack === combat || pack === dungeonPack) renderCombat(pack, source, dest, run)
     else if (pack === commerce) renderCatalog(pack, commerceSounds, source, names, dest, run)
     else if (pack === bestiaryPack) renderCatalog(pack, bestiarySounds, source, names, dest, run)
+    else if (pack === heroPack) renderCatalog(pack, heroSounds, source, names, dest, run)
     else if (mode === "generate") {
         const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
         console.log(output)
