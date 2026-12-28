@@ -37,7 +37,7 @@ const origin = "https://game.test"
 function entry(url: string, body: string) {
     return { url, body, group: "app", type: "text/html", hash: createHash("sha256").update(body).digest("hex"), size: body.length }
 }
-function worker(version: string, blobs = new Map<string, Response>(), quota = 999, music = false, optional = new Map<string,Response>()) {
+function worker(version: string, blobs = new Map<string, Response>(), quota = 999, music = false, optional = new Map<string,Response>(), locks?:object) {
     const files = [entry("/index.html", version), entry("/atlas?v=" + version, "fixed")]
     if (music) files.push(...["a","b"].map(k=>({...entry("/"+k,k.repeat(10)),group:"music"})))
     const requested: string[] = []
@@ -68,7 +68,8 @@ function worker(version: string, blobs = new Map<string, Response>(), quota = 99
         Response,
         DOMException,
         self: {
-            navigator: { storage: { estimate: async () => ({ quota, usage: await usage() }) } },
+            navigator: { locks, storage: { estimate: async () => ({ quota, usage: await usage() }) } },
+            registration: { installing: false },
             clients: { matchAll: async () => clients },
             location: { origin },
             addEventListener: (k: string, f: (event: object) => void) => listeners.set(k, f),
@@ -103,8 +104,112 @@ function worker(version: string, blobs = new Map<string, Response>(), quota = 99
         listeners.get("message")!({source:clients[0],data:{kind:"grim-music",version,action},waitUntil:(p:Promise<void>)=>{result=p}})
         return result
     }
-    return { blobs, optional, songs, files, requested, fire, cache, states, command, messages }
+    return { blobs, optional, songs, files, requested, fire, cache, states, command, messages, environment }
 }
+function gate() {
+    let open!:()=>void
+    const wait=new Promise<void>(resolve=>{open=resolve})
+    return {open,wait}
+}
+it.each([true,false])("prevents A from refilling reclaimed quota while B awaits the base (locks=%s)",async useLocks=>{
+    const held=new Set<string>()
+    type Callback=(lock:object|null)=>unknown
+    const locks=useLocks?{
+        async request(name:string,options:Callback|{ifAvailable:true},callback?:Callback){
+            if(held.has(name)) {
+                expect(options).toEqual({ifAvailable:true})
+                return callback!(null)
+            }
+            held.add(name)
+            try {return await (typeof options==="function"?options:callback!)({name})}
+            finally {held.delete(name)}
+        },
+    }:undefined
+    const a=worker("a",new Map(),27,true,new Map(),locks)
+    await a.fire("install")
+    await a.command("download")
+    expect(a.optional.size).toBe(2)
+    const b=worker("bb",a.blobs,27,true,a.optional,locks)
+    const loading=gate(), resume=gate()
+    const fetch=b.environment.fetch
+    b.environment.fetch=async request=>{
+        loading.open()
+        await resume.wait
+        return fetch(request)
+    }
+    const put=b.cache.put
+    b.cache.put=(key,response)=>{
+        if(a.optional.size) throw new DOMException("full","QuotaExceededError")
+        return put(key,response)
+    }
+    a.environment.self.registration.installing=!useLocks
+    const installing=b.fire("install")
+    await loading.wait
+    expect(a.optional.size).toBe(0)
+    await a.command("download")
+    expect(a.states.at(-1)).toBe("paused")
+    expect(a.optional.size).toBe(0)
+    resume.open()
+    await installing
+    expect(b.states.at(-1)).toBe("complete")
+    a.environment.self.registration.installing=false
+    await b.fire("activate")
+    await b.command("download")
+    expect(b.states.at(-1)).toBe("ready")
+})
+it("checks priority again before storing a music request started before the update",async()=>{
+    const a=worker("a",new Map(),26,true)
+    await a.fire("install")
+    const loading=gate(),resume=gate()
+    const fetch=a.environment.fetch
+    a.environment.fetch=async request=>{
+        loading.open()
+        await resume.wait
+        return fetch(request)
+    }
+    const downloading=a.command("download")
+    await loading.wait
+    a.environment.self.registration.installing=true
+    resume.open()
+    await downloading
+    expect(a.optional.size).toBe(0)
+    expect(a.states.at(-1)).toBe("paused")
+    a.environment.self.registration.installing=false
+    await a.command("download")
+    expect(a.states.at(-1)).toBe("ready")
+})
+it("invalidates A's last cached read and checks again after B evicts the package",async()=>{
+    const a=worker("a",new Map(),26,true)
+    await a.fire("install")
+    await a.command("download")
+    a.states.length=0
+    const reading=gate(),resume=gate()
+    const match=a.songs.match
+    let reads=0
+    a.songs.match=key=>{
+        const response=match(key)
+        if(++reads===2 && response){
+            const bytes=response.arrayBuffer.bind(response)
+            response.arrayBuffer=async()=>{
+                const body=await bytes()
+                reading.open()
+                await resume.wait
+                return body
+            }
+        }
+        return response
+    }
+    const checking=a.command("status")
+    await reading.wait
+    const b=worker("bb",a.blobs,26,true,a.optional)
+    await b.fire("install")
+    expect(a.optional.size).toBe(0)
+    const rechecked=a.command("evicted")
+    resume.open()
+    await Promise.all([checking,rechecked])
+    expect(reads).toBe(4)
+    expect(a.states).toEqual(["idle"])
+})
 it("reclaims optional storage to install B while keeping A navigable",async()=>{
     const a=worker("a",new Map(),26,true)
     await a.fire("install")

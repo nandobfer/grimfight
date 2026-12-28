@@ -6,36 +6,58 @@ const songSize = [...songs.values()].reduce((sum, file) => sum + file.size, 0)
 const musicCache = "grimfight-music-v1"
 const musicStorage = () => caches.open(musicCache)
 let musicJob, musicAbort
+let musicEpoch = 0
+const quotaLock = "grimfight-offline-quota"
 
-async function musicReport(state, done, bytes = 0, source) {
-    const message = { kind: "grim-music", version: release.version, state, done, total: songSize }
-    for (const client of await self.clients.matchAll({includeUncontrolled:true, type:"window"}))
+async function musicReport(state, done, bytes = 0, source, epoch = musicEpoch, rechecked = false) {
+    const message = { kind: "grim-music", version: release.version, state, done, total: songSize, rechecked }
+    const clients = await self.clients.matchAll({includeUncontrolled:true, type:"window"})
+    if (epoch !== musicEpoch) return
+    for (const client of clients)
         client.postMessage({...message, owner: !!source?.id && client.id === source.id, bytes: client.id === source?.id ? bytes : 0})
 }
 
-async function prepareMusic(action, signal, source) {
+// Do not hold the lock over optional network requests. The installer can
+// take priority between blocks, including while a request is in flight.
+function musicWrite(write) {
+    if (job || self.registration?.installing) return false
+    if (!self.navigator.locks) return write()
+    return self.navigator.locks.request(quotaLock, {ifAvailable:true}, lock => lock ? write() : false)
+}
+
+async function prepareMusic(action, signal, source, epoch) {
+    if (epoch !== musicEpoch) return
     let done = 0, bytes = 0
+    const reportMusic = (state, count = done, transferred = 0) =>
+        musicReport(state, count, transferred, source, epoch, action === "evicted")
     try {
         if (action === "remove") {
             await caches.delete(musicCache)
-            return await musicReport("idle", 0)
+            return await reportMusic("idle", 0)
         }
+        if (action === "download" && !await musicWrite(() => true)) return reportMusic("paused")
         const cache = await musicStorage(), missing = []
         for (const file of songs.values()) {
             signal.throwIfAborted()
             if (await valid(await cache.match(key(file)), file)) done += file.size
             else missing.push(file)
         }
-        if (action === "status") return await musicReport(!missing.length ? "ready" : done ? "paused" : "idle", done)
-        await musicReport("loading", done)
+        if (action === "status" || action === "evicted") return await reportMusic(!missing.length ? "ready" : done ? "paused" : "idle")
+        await reportMusic("loading")
         const estimate = await self.navigator.storage?.estimate?.().catch(() => null)
         if (estimate && songSize - done > estimate.quota - estimate.usage) throw new DOMException("Storage","QuotaExceededError")
         for (const file of missing) {
             signal.throwIfAborted()
-            await cache.put(key(file), await download(file, signal))
+            const response = await download(file, signal)
+            const stored = await musicWrite(async () => {
+                signal.throwIfAborted()
+                await cache.put(key(file), response)
+                return true
+            })
+            if (!stored) return reportMusic("paused", done, bytes)
             done += file.size
             bytes += file.size
-            await musicReport("loading", done)
+            await reportMusic("loading")
         }
         done = 0
         for (const file of songs.values()) {
@@ -47,9 +69,9 @@ async function prepareMusic(action, signal, source) {
         // Only a verified replacement may evict previous content.
         for (const request of await cache.keys())
             if (!songs.has(new URL(request.url).pathname.split("/").pop())) await cache.delete(request)
-        await musicReport("ready", done, bytes, source)
+        await reportMusic("ready", done, bytes)
     } catch (error) {
-        await musicReport(signal.aborted ? "paused" : error.name === "QuotaExceededError" ? "quota" : "failed", done, bytes, source)
+        await reportMusic(signal.aborted ? "paused" : error.name === "QuotaExceededError" ? "quota" : "failed", done, bytes)
     }
 }
 
@@ -165,7 +187,8 @@ async function prepare() {
 }
 
 function run() {
-    return (job ??= prepare().finally(() => {
+    const locks = self.navigator.locks
+    return (job ??= (locks ? locks.request(quotaLock, prepare) : prepare()).finally(() => {
         job = undefined
     }))
 }
@@ -186,7 +209,11 @@ self.addEventListener("message", (event) => {
     if (event.data?.kind === "grim-music" && event.data.version === release.version) {
         const {action} = event.data
         if (action === "pause") musicAbort?.abort()
-        else if (["status","download","remove"].includes(action)) {
+        else if (["status","download","remove","evicted"].includes(action)) {
+            if (action === "evicted") {
+                musicEpoch++
+                musicAbort?.abort()
+            }
             if (musicJob && action === "status") return
             if (action === "download" && musicAbort && !musicAbort.signal.aborted) {
                 event.waitUntil(musicJob)
@@ -195,7 +222,8 @@ self.addEventListener("message", (event) => {
             if (action === "remove") musicAbort?.abort()
             const cancel = new AbortController()
             if (action === "download") musicAbort = cancel
-            const next = (musicJob ?? Promise.resolve()).then(() => prepareMusic(action, cancel.signal, event.source))
+            const epoch = musicEpoch
+            const next = (musicJob ?? Promise.resolve()).then(() => prepareMusic(action, cancel.signal, event.source, epoch))
             musicJob = next
             event.waitUntil(next.finally(() => {
                 if (musicJob === next) musicJob = undefined

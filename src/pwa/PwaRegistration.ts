@@ -3,9 +3,9 @@ import { desktop } from "../platform/desktop"
 type Prompt = Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> }
 type Status = "checking" | "loading" | "complete" | "ready" | "failed" | "quota" | "waiting"
 type Message = { kind: "grim-offline"; state: Status; done: number; total: number; version: string }
-type MusicMessage = {kind:"grim-music"; state:"idle"|"paused"|"loading"|"ready"|"failed"|"quota"; done:number; total:number; version:string; bytes:number; owner:boolean}
+type MusicMessage = {kind:"grim-music"; state:"idle"|"paused"|"loading"|"ready"|"failed"|"quota"; done:number; total:number; version:string; bytes:number; owner:boolean; rechecked?:boolean}
 type Snapshot = { prompt?: Prompt; installed: boolean; status?: Status; done?: number; total?: number; updating?: boolean; music?:MusicMessage }
-export function musicPackage(action:"download"|"pause"|"remove"|"status") {
+export function musicPackage(action:"download"|"pause"|"remove"|"status"|"evicted") {
     registration?.active?.postMessage({kind:"grim-music", version:__ASSET_VERSION__, action})
 }
 const events = new EventTarget()
@@ -69,15 +69,20 @@ export function startPwa() {
     )
     if (!("serviceWorker" in navigator && "caches" in window && crypto.subtle)) return
     const sw = navigator.serviceWorker
+    let rechecking: ServiceWorker | undefined
     sw.addEventListener(
         "message",
         ({ data, source }: MessageEvent<Message | MusicMessage | {kind:"grim-music-evicted"}>) => {
             if (data?.kind === "grim-music-evicted") {
-                musicPackage("status")
+                rechecking = registration?.active ?? undefined
+                if (snapshot.music) publish({music:{...snapshot.music,state:"idle",done:0,bytes:0}})
+                musicPackage("evicted")
                 return
             }
             if (data?.kind === "grim-music") {
                 if (source === registration?.active && data.version === __ASSET_VERSION__) {
+                    if (source === rechecking && !data.rechecked) return
+                    rechecking = undefined
                     publish({music:data})
                     if (data.owner) events.dispatchEvent(new CustomEvent("music",{detail:data}))
                 }

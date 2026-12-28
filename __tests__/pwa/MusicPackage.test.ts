@@ -32,6 +32,16 @@ it("separates worker progress by publication and package",async()=>{
     message("v1","paused")
     message("v2","ready")
     expect(readPwa().music).toMatchObject({state:"paused",done:2,total:10})
+    message("v1","ready")
+    sw.dispatchEvent(Object.assign(new Event("message"),{source:{},data:{kind:"grim-music-evicted"}}))
+    expect(active.postMessage).toHaveBeenLastCalledWith({kind:"grim-music",action:"evicted",version:"v1"})
+    message("v1","ready")
+    expect(readPwa().music).toMatchObject({state:"idle",done:0})
+    sw.dispatchEvent(Object.assign(new Event("message"),{
+        source:active,data:{kind:"grim-music",state:"idle",done:0,total:10,version:"v1",rechecked:true}
+    }))
+    message("v1","loading")
+    expect(readPwa().music?.state).toBe("loading")
     expect(readPwa().status).toBe("checking")
     window.dispatchEvent(new Event("pagehide"))
 })
