@@ -4,7 +4,7 @@ import { music } from "../../src/game/systems/Audio/MusicCatalog"
 import { fixture, settle } from "./musicFixture"
 
 afterEach(()=>vi.unstubAllGlobals())
-it("keeps the loop marker gapless on first pass and return at 4 Mbit/s",async()=>{
+it.each(["grimfight","flight","king"] as const)("keeps the %s loop gapless on first pass and return at 4 Mbit/s",async key=>{
     const {ctx,context,sources,fetch}=fixture()
     const read=fetch.getMockImplementation()!
     fetch.mockImplementation(async url=>{
@@ -13,11 +13,11 @@ it("keeps the loop marker gapless on first pass and return at 4 Mbit/s",async()=
         return response
     })
     const interrupted=vi.fn()
-    const p=new MusicPlayer("grimfight",ctx,ctx.destination,vi.fn(),vi.fn(),vi.fn(),true,interrupted)
+    const p=new MusicPlayer(key,ctx,ctx.destination,vi.fn(),vi.fn(),vi.fn(),true,interrupted)
     p.start()
     await settle()
     let expected=sources[0].start.mock.calls[0][0]
-    for(let i=0;i<music.grimfight.chunks.length+2;i++){
+    for(let i=0;i<music[key].chunks.length+2;i++){
         const [at,,duration]=sources[i].start.mock.calls[0]
         expect(at).toBeCloseTo(expected,7)
         expected=at+duration

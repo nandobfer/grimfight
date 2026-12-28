@@ -167,6 +167,7 @@ export class AdventureReplication {
                 this.economy.disconnect(this.local)
                 this.ready = false
                 this.combat.resetAudio()
+                this.game.audioDirector?.adventureMusic?.reset()
                 this.game.dungeonAudio?.resetSteps()
                 this.special.resetSummonAudio()
                 this.local.unit.stopMoving()
@@ -443,6 +444,7 @@ export class AdventureReplication {
         }
         if (f.full) {
             this.combat.resetAudio(f.seq)
+            this.game.audioDirector?.adventureMusic?.reset()
             this.special.resetSummonAudio()
             this.ready = true
             this.session.suspended = f.halt

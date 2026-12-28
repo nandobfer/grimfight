@@ -25,6 +25,29 @@ function browser() {
     return { script, appendChild, track, bus, scene }
 }
 
+it("agrega a música da aventura por janela, descarta campos livres e limita excedentes",()=>{
+    const {script,track,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"adventure"} as Launch,bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    const send=(key:string,n=1)=>scene.events.emit("music-adventure",key,n)
+    send("eligible")
+    send("king")
+    send("matched")
+    send("active_ms",2147483649)
+    scene.arenaDebug.active=true
+    send("interruptions")
+    scene.arenaDebug.active=false
+    vi.advanceTimersByTime(60000)
+    expect(track.mock.calls.at(-1)?.[0]).toMatchObject({data:{samples:12,music_adv_eligible:1,
+        music_adv_matched:1,music_adv_active_ms:2147483647,music_adv_overflow:2}})
+    expect(JSON.stringify(track.mock.calls)).not.toMatch(/king|interruptions/)
+    send("changes")
+    stop()
+    expect(track.mock.calls.at(-1)?.[0]).toMatchObject({data:{samples:0,music_adv_changes:1}})
+    expect(scene.events.listenerCount("music-adventure")).toBe(0)
+})
+
 it("inclui música do menu uma vez e ignora debug e DNT", () => {
     const { script, track, bus, scene } = browser()
     const a = startAnalytics(true)!

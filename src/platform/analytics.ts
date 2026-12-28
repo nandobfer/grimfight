@@ -4,6 +4,7 @@ import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../game/systems/Performa
 import { Lifetime, type LifetimeEmitter } from "../game/tools/Lifetime"
 import { desktop } from "./desktop"
 import type { MusicMetric } from "../game/systems/Audio/MusicDirector"
+import { adventureFields } from "../game/systems/Audio/AdventureMusic"
 import { navigationFields, type NavigationMetric } from "../game/systems/Audio/NavigationAudio"
 import { tradeMetrics } from "../game/systems/Audio/CommerceAudio"
 
@@ -212,6 +213,15 @@ class GameAnalytics {
             sceneLifetime?.dispose()
             sceneLifetime = new Lifetime().bindTo(current.events, ["shutdown", "destroy"])
             sceneLifetime.on(current.events,"audio-metric",audioMetric)
+            if(mode==="adventure") sceneLifetime.on(current.events,"music-adventure",(field:typeof adventureFields[number],n=1)=>{
+                if(!adventureFields.includes(field) || !Number.isSafeInteger(n) || n<0 ||
+                    !navigator.onLine || document.hidden || navigator.doNotTrack==="1" || current.game.isPaused ||
+                    !current.sys.isActive() || current.audioDirector?.debug || current.arenaDebug?.active || current.isDebugSessionActive()) return
+                const key=`music_adv_${field}`
+                const accepted=Math.min(n,2147483647-(audio[key]??0))
+                if(accepted<n) audio.music_adv_overflow=Math.min(2147483647,(audio.music_adv_overflow??0)+n-accepted)
+                audio[key]=(audio[key]??0)+accepted
+            })
             if(current.audioDirector) {
                 audioMetric("attempt")
                 if(current.audioDirector.mixer?.ctx.state==="running") audioMetric("activated")

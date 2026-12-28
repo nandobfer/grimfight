@@ -6,6 +6,14 @@ export class MusicPlayer {
     private controller = new AbortController()
     private nodes = new Set<AudioBufferSourceNode>()
     private gain: GainNode
+    private dynamics: GainNode
+    private level = 1
+    intensity(value:number) {
+        if (this.level === value) return
+        this.level=value
+        this.dynamics.gain.setTargetAtTime(value,this.ctx.currentTime,.32)
+    }
+    get playing() { return this.started && this.ctx.currentTime < this.until }
     private cursor = 0
     private origin = 0
     private until = 0
@@ -18,7 +26,9 @@ export class MusicPlayer {
         private looping = true, private interrupted: () => void = () => {},
         private loader = new MusicLoader(ctx)) {
         this.gain = ctx.createGain()
-        this.gain.connect(output)
+        this.dynamics = ctx.createGain()
+        this.gain.connect(this.dynamics)
+        this.dynamics.connect(output)
     }
     get repeat() { return this.looping }
     set repeat(value: boolean) {
@@ -142,5 +152,6 @@ export class MusicPlayer {
         }
         this.nodes.clear()
         this.gain.disconnect()
+        this.dynamics.disconnect()
     }
 }

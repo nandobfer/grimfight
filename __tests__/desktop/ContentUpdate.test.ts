@@ -8,6 +8,7 @@ import { ContentUpdater } from "../../desktop/src/contentUpdater"
 import type { Release } from "../../desktop/src/release"
 import { REQUIRED_SHELL, type ContentUpdate } from "../../src/platform/desktop"
 import { pack, release, type Files } from "./release"
+import { music } from "../../src/game/systems/Audio/MusicCatalog"
 
 const site = "https://site.test"
 const old: Files = { "index.html": "page A", "assets/app.js": "code A", "assets/hero.png": "hero" }
@@ -66,10 +67,11 @@ afterEach(() => rmSync(root, { recursive: true, force: true }))
 
 describe("desktop content update", () => {
     it("serves packaged music offline and reuses verified blocks across versions", async () => {
-        const file = "assets/music/intro.mp3"
+        const file = `assets/${music.king.chunks[0].file}`
         pack(join(root,"game"),"a1",{...old,[file]:"audio"})
         const store = launch()
         expect(served(store,`/${file}?v=a1`)).toBe("audio")
+        expect(store.find(`/assets/${music.steps.chunks[0].file}?v=a1`)).toBeUndefined()
         const files = {...next,[file]:"audio"}
         const server = new Site(release("a2",files),files)
         await updater(store, server).check()

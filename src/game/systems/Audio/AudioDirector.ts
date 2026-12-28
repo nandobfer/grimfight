@@ -1,4 +1,5 @@
 import type { Game } from "../../scenes/Game"
+import type { AdventureMusic } from "./AdventureMusic"
 import type { Creature } from "../../creature/Creature"
 import { Lifetime } from "../../tools/Lifetime"
 import { sounds, Variations, type Cue, type Point } from "./AudioCatalog"
@@ -16,6 +17,7 @@ import { royal, royalNames } from "./DungeonAudioCatalog"
 
 type Listener = { focus: () => Point; sees: (p: Point) => boolean; hero: Creature }
 type Playback = {
+    stale?:boolean
     layer?: Voice["layer"]
     victim?: Creature; loop?: string; result?: boolean; occurrence?:number
     valid?:()=>boolean; started?:()=>void; priority?:number
@@ -44,6 +46,7 @@ export function preparation(remainingMs: number, speed: number) {
     return { duration, offset: sounds.explosion.impact - duration }
 }
 export class AudioDirector {
+    adventureMusic?:AdventureMusic
     readonly life = new Lifetime()
     private variants = new Variations()
     private recent = new Map<string, Batch>()
@@ -77,6 +80,8 @@ export class AudioDirector {
         const life = this.life
         AudioDirector.current = this
         life.add(() => {
+            this.adventureMusic?.close()
+            this.adventureMusic=undefined
             this.collective.clear()
             this.sustained.clear()
             this.loops.clear()
@@ -106,6 +111,7 @@ export class AudioDirector {
         for (const events of [scene.events, scene.game.events]) {
             life.on(events, "pause", () => {
                 suspended.add(events)
+                this.adventureMusic?.pause()
                 this.paused = true
                 if (!this.debug) audioSession.music?.gamePause(true)
                 this.clear(events === scene.events, true)
@@ -208,6 +214,7 @@ export class AudioDirector {
         for (const key of keys) for (const file of sounds[key].files) void this.mixer.cache.get(file)
     }
     setAudition(active: boolean) {
+        this.adventureMusic?.audition(active)
         this.debug = active
         audioSession.music?.gamePause(!active && this.paused)
         if (!active) this.resumePersistent()
@@ -317,6 +324,8 @@ export class AudioDirector {
         const { loop, victim } = options
         if (def.mode === "persistent" && loop === undefined) return
         if (this.life.disposed || this.debug || this.paused) return options.trade?.("dropped", key)
+        if(actor && victim && this.adventureMusic && !options.stale)
+            this.adventureMusic.action(combatNow(this.scene),key,actor,victim,options.occurrence)
         if (this.silent() || !audioSettings.read()[def.channel]) return options.trade?.("muted", key)
         if (point && this.listener && !this.listener.sees(point)) return options.trade?.("dropped", key)
         this.metric("requests")

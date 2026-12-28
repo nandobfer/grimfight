@@ -76,6 +76,7 @@ export class AdventureEconomyReplication {
     }
     private sent = new Map<string, Snapshot>()
     private current?: Snapshot
+    get shopping() { return this.current?.panel==="shop" }
     private interval = 0
     private pending = false
     get debugging() {

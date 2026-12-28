@@ -4,9 +4,9 @@ import { it, expect } from "vitest"
 import { music, musicPaths, tracks } from "../../src/game/systems/Audio/MusicCatalog"
 import { runtimePaths } from "../../vite/pwaInventory.mjs"
 
-it("covers both complete scores with contiguous, verified, versioned blocks", () => {
+it("covers complete public scores with contiguous, verified, versioned blocks", () => {
     expect(new Set(musicPaths).size).toBe(musicPaths.length)
-    expect(tracks).toEqual(["grimfight","gathering"])
+    expect(tracks).toEqual(expect.arrayContaining(["grimfight","gathering","flight","king"]))
     const paths = runtimePaths("s21")
     for (const key of tracks) {
         const track = music[key]

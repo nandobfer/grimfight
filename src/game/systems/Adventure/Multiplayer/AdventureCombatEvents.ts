@@ -235,7 +235,11 @@ export class AdventureCombatEvents {
     }
     private playAction(e: CombatEvent, actor: Creature) {
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
-        this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {victim,occurrence:e.occurrence})
+        const options={victim,occurrence:e.occurrence}
+        // Late reliable effects can still play, but cannot restart a finished encounter.
+        const stale=e.world!<this.world && (this.recentFrames.get(e.world!)??0)<=performance.now()
+        this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true,
+            stale ? {...options,stale:true} : options)
     }
     private actionReady(e:CombatEvent, actor:Creature){
         const point=e.point!

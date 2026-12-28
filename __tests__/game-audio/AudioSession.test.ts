@@ -24,6 +24,16 @@ it("plays on the navigation mixer through launch and return, without a second co
     const scene={debug:false}
     nav.attach(scene,ctx,ctx.destination,vi.fn())
     expect(s.music).toBe(music)
+    music!.select("flight",true,{position:1,interrupted:vi.fn()})
+    await settle()
+    expect(music!.sounding("flight")).toBe(true)
+    context.state="suspended"
+    context.dispatchEvent(new Event("statechange"))
+    expect(music!.sounding("flight")).toBe(false)
+    context.state="running"
+    context.dispatchEvent(new Event("statechange"))
+    await settle()
+    expect(music!.cursor("flight")).toBe(1)
     expect(create).toHaveBeenCalledTimes(1)
     nav.returnToMenu("uiBack")
     s.menu("grimfight")

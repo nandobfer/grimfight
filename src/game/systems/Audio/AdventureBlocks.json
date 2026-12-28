@@ -1,0 +1,857 @@
+{
+  "flight": {
+    "rate": 44100,
+    "frames": 7568483,
+    "loop": 0,
+    "chunks": [
+      {
+        "file": "music/flight-00.mp3",
+        "bytes": 110384,
+        "hash": "4cf2b75326dc961727fe0d0e2629aa7c203e8717ec3836ae5ae73f3ad3213804",
+        "start": 0,
+        "frames": 176400,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-01.mp3",
+        "bytes": 206305,
+        "hash": "845dc56ce5bfafebb1fd9b1397e25a0e97a7fd7a742eca7ab4cc4cea7c998649",
+        "start": 176400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-02.mp3",
+        "bytes": 206305,
+        "hash": "0b9789c922151cd6ada7296382dd2aab25b1ba72024a2e40d755e83ba3aad825",
+        "start": 529200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-03.mp3",
+        "bytes": 206305,
+        "hash": "ff1a4348c8ca2d18e97ff2ee137fa23359d331389c3a7c3593c83cc4efcb81d7",
+        "start": 882000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-04.mp3",
+        "bytes": 206305,
+        "hash": "672a2c77aaee2745fc385a56d319a82d0474cd1f4f2e894ddc092d70bbe6eb77",
+        "start": 1234800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-05.mp3",
+        "bytes": 206305,
+        "hash": "ab92adbd121e33b0bd726ff37c8a54d63ee3f246cd32bddc0c03606900a7453d",
+        "start": 1587600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-06.mp3",
+        "bytes": 206305,
+        "hash": "6fe13517457cd3094be9116854b5914df43fe5a9fd9c6cdd94929f7389a0e2f3",
+        "start": 1940400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-07.mp3",
+        "bytes": 206305,
+        "hash": "8a3a9aeed7c34901a64d8ac9ab78c57df76574bbbfc9bf66b58573df3c89d473",
+        "start": 2293200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-08.mp3",
+        "bytes": 206305,
+        "hash": "122380bcc9a11b76f3c0de2356f879171a79b3fe321ad6e9d6b4b0b547f47a56",
+        "start": 2646000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-09.mp3",
+        "bytes": 206305,
+        "hash": "6df150d44f2730b69b56a00956bbd151340b51590856e15e7b0a0ae254d5f20e",
+        "start": 2998800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-10.mp3",
+        "bytes": 206305,
+        "hash": "2bccf9e69261343d3eb1e2762218a1cc694db785711859de832568bebc656c09",
+        "start": 3351600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-11.mp3",
+        "bytes": 206305,
+        "hash": "90bdb618ff28708e6c6d15fcbd2abd6c366915862348815c87b4b0a4b0b48434",
+        "start": 3704400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-12.mp3",
+        "bytes": 206305,
+        "hash": "cd78155510b9e35544e5aed5c341e163269925a0bd244eddbfecacb32ca0ed35",
+        "start": 4057200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-13.mp3",
+        "bytes": 206305,
+        "hash": "fe8024553e7d5fbafb5afbbfa19310db79fb5fcb4fc6c4bec620147772b44de6",
+        "start": 4410000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-14.mp3",
+        "bytes": 206305,
+        "hash": "f76bdd4476c942866e6a9ee2871eba43095702dd800cc2c114c7b608168bb0a6",
+        "start": 4762800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-15.mp3",
+        "bytes": 206305,
+        "hash": "3603db2a9576f9aa52f0b11882ec2799abe4a88dcdc1a1a7e870b6b30e939bdb",
+        "start": 5115600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-16.mp3",
+        "bytes": 206305,
+        "hash": "d366aaf5ff52d034304c2636a918f0f59dba484d082f0fb898c348878202821c",
+        "start": 5468400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-17.mp3",
+        "bytes": 206305,
+        "hash": "f51cd25575067c321d64c1817cd6287a9664548eb5e5b5fc259bffbaf42a0aa9",
+        "start": 5821200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-18.mp3",
+        "bytes": 206305,
+        "hash": "71817d7e347594a3243a860b222d9b261c9ae8f22f3a798b7eea02c2c4729cc8",
+        "start": 6174000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-19.mp3",
+        "bytes": 206305,
+        "hash": "227a721c9493cb7886e99716d1d0782906555e4a0c69ee31b0fe87c5f7bc243c",
+        "start": 6526800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-20.mp3",
+        "bytes": 206305,
+        "hash": "669d89988fffea6c8c4ea8eafdae199ce291f19a35d512d70669f21ce0784e9b",
+        "start": 6879600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/flight-21.mp3",
+        "bytes": 196901,
+        "hash": "e33e0dc3dbe6d82fa2d35f15aae9b446bb66075ee33577eff1592d895c0e3857",
+        "start": 7232400,
+        "frames": 336083,
+        "pad": 11520
+      }
+    ],
+    "master": "6a57327e369c59c267010b0b40026dd88352db0419e944836a226e8bf65090b6",
+    "markers": [
+      0,
+      904903,
+      1778968,
+      2518559,
+      3580018,
+      4521610,
+      5274375,
+      6575497
+    ],
+    "lufs": -18.8,
+    "range": 3.6,
+    "peak": -5.4
+  },
+  "king": {
+    "rate": 44100,
+    "frames": 10833965,
+    "loop": 0,
+    "chunks": [
+      {
+        "file": "music/king-00.mp3",
+        "bytes": 110384,
+        "hash": "e644ee314a3204240e6e65982429ec7b216a31cd62d66f379b5c68fc9568dd0e",
+        "start": 0,
+        "frames": 176400,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-01.mp3",
+        "bytes": 206305,
+        "hash": "0370d605adac2811a2eb06314a85b2b0f0fbf779d1475aa7ea8e4f194f6b6596",
+        "start": 176400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-02.mp3",
+        "bytes": 206305,
+        "hash": "14d66efb2abc2c8da9a9d418b1305994dfc8948df61f5dc803524925eaeee04c",
+        "start": 529200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-03.mp3",
+        "bytes": 206305,
+        "hash": "53a5e3e9d7e47be61c4465a5972061007067df8db64534f7d28015c737042d32",
+        "start": 882000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-04.mp3",
+        "bytes": 206305,
+        "hash": "40f44f84dfa392fd91078c728f566b24ba2ac981284f4ee4a94949823fba8cb9",
+        "start": 1234800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-05.mp3",
+        "bytes": 206305,
+        "hash": "6fbd19053d051f9c38f1a1c282d7aa4127b307853df2f8337949b6b11ba6016c",
+        "start": 1587600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-06.mp3",
+        "bytes": 206305,
+        "hash": "d81a0303188a05001de301fb4177c5afc354820d32d165c7f0b2a6295032ad7c",
+        "start": 1940400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-07.mp3",
+        "bytes": 206305,
+        "hash": "bcbebb0c1ae1a9dd80f0112ddd9e265bf3cecc12c11e9764e2c80a79f50c3447",
+        "start": 2293200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-08.mp3",
+        "bytes": 206305,
+        "hash": "d386f22f60873d23034562c75a3390880822a73f5a836277f2fbcc7e9b0935bb",
+        "start": 2646000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-09.mp3",
+        "bytes": 206305,
+        "hash": "4c0557a1f108675dad2a14892b6cf888c11a0e85f25fce03ee6f9bf36e8b8b8e",
+        "start": 2998800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-10.mp3",
+        "bytes": 206305,
+        "hash": "fa92577dcead69cdeed11e22e1fccff7ac1041961c64e83f71cb6c715b54ef33",
+        "start": 3351600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-11.mp3",
+        "bytes": 206305,
+        "hash": "9e36caa83997f5fc24cb15d5adaa2c4ecaf255878000b32cf1743c63162c8c0e",
+        "start": 3704400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-12.mp3",
+        "bytes": 206305,
+        "hash": "64b8e89bfb3a2b3c78fa6ddd85442648eb85fbe5dec0be9feaf05442b5b553f9",
+        "start": 4057200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-13.mp3",
+        "bytes": 206305,
+        "hash": "d71c63116b4936f6cf7560fcca74d057042c76a2aa17fbc37d9c73a4679c8019",
+        "start": 4410000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-14.mp3",
+        "bytes": 206305,
+        "hash": "bfbd56e56f3a25bf33caffa54612748f506c94b893de9c61b4ef3f2dd25e6982",
+        "start": 4762800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-15.mp3",
+        "bytes": 206305,
+        "hash": "02214ebf71477bd8326008572f469b99c697281a2796029e5c353a49b38e8a61",
+        "start": 5115600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-16.mp3",
+        "bytes": 206305,
+        "hash": "8b549a6ff55a27639dd541936f0943f6d139e4304377be8895dcd6bdcc580de3",
+        "start": 5468400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-17.mp3",
+        "bytes": 206305,
+        "hash": "1bfff2be89de44486a3a81191266ccc1b0cbd590bb10beaf6bd468aa7233fd50",
+        "start": 5821200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-18.mp3",
+        "bytes": 206305,
+        "hash": "b2332713646b1db3fec7c478b3a0c1a7efa9e39282208229935e270f7d00c439",
+        "start": 6174000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-19.mp3",
+        "bytes": 206305,
+        "hash": "213c2a1570b22ac5579633330a6628fe631fc90316b9ac375ed3b5757e8bf90f",
+        "start": 6526800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-20.mp3",
+        "bytes": 206305,
+        "hash": "34cc0c692e3b4a7e93ebef10de89a4cf3eb8aec3b96e9bf3e7f31f593ec347dc",
+        "start": 6879600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-21.mp3",
+        "bytes": 206305,
+        "hash": "0626a604ae4c5e05580be879322eeaa1e173ebb66332824d0d9c258ca8642234",
+        "start": 7232400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-22.mp3",
+        "bytes": 206305,
+        "hash": "7f45a532cb2f6d2d72cc6adf3fd9a05ecb435e6a3a2192e1fc6023fd62993625",
+        "start": 7585200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-23.mp3",
+        "bytes": 206305,
+        "hash": "d9fba470fdf02a7bb86643d4cd3a556b73f55aecba9ac7cee9e66dda6b485f2a",
+        "start": 7938000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-24.mp3",
+        "bytes": 206305,
+        "hash": "e80a25b7da3c68368847c3b8f21b2fc4a75c8addf5fddc7d13b83f11fb65601a",
+        "start": 8290800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-25.mp3",
+        "bytes": 206305,
+        "hash": "5bb597704c219e70754fa53f34a8ce3a19d71b96d3e2d94fdef38b82de6d4d26",
+        "start": 8643600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-26.mp3",
+        "bytes": 206305,
+        "hash": "d8bc4ff51f5c8f505bb0391021ee0067431a2af1abcd715cae14629c66c40053",
+        "start": 8996400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-27.mp3",
+        "bytes": 206305,
+        "hash": "ca3eb0645d70feb6290e26fee7a8353e565f9fdb6bb48a023e4f87b0afd98454",
+        "start": 9349200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-28.mp3",
+        "bytes": 206305,
+        "hash": "f475446607c86bf7923f88d1a3f79d6ed934d22944b10b4856cca8640365fc34",
+        "start": 9702000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-29.mp3",
+        "bytes": 206305,
+        "hash": "fe01183d838a17618b780ad698739c51978763284be6a4eb1b174edd791917b5",
+        "start": 10054800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-30.mp3",
+        "bytes": 206305,
+        "hash": "42049aa7751b804dd685e20bf2fc34552d71577a1cebc7ef9e00c1247f833272",
+        "start": 10407600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/king-31.mp3",
+        "bytes": 53959,
+        "hash": "bc61959983dd2e86358ca77592c645a9c192247a7d501d1ab9452badb973757a",
+        "start": 10760400,
+        "frames": 73565,
+        "pad": 11520
+      }
+    ],
+    "master": "53f9f191e335bb976afccf41c610b6995b7a5515e8ad9483d1ef5a3c7797321d",
+    "markers": [
+      0,
+      772482,
+      2106450,
+      3403657,
+      4480928,
+      5433102,
+      7253393,
+      8801570,
+      10093520
+    ],
+    "lufs": -18.7,
+    "range": 4.2,
+    "peak": -6.1
+  },
+  "steps": {
+    "rate": 44100,
+    "frames": 15378046,
+    "loop": 0,
+    "chunks": [
+      {
+        "file": "music/steps-00.mp3",
+        "bytes": 110384,
+        "hash": "ed1dbb3aa593b31ab23d386e77d42b125a5edee0ab344239bc67198a4d542989",
+        "start": 0,
+        "frames": 176400,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-01.mp3",
+        "bytes": 206305,
+        "hash": "d8b342f06f360587b0f5f2176d2c2cecf5b1bad9a3e146f0225b1b74eac9e2bf",
+        "start": 176400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-02.mp3",
+        "bytes": 206305,
+        "hash": "a4237f6b3d53bcda1129bba751a48416ed1e790164acb631d304536db76a90bd",
+        "start": 529200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-03.mp3",
+        "bytes": 206305,
+        "hash": "7808bb7ee30a92a8afa424435aa1d935570709019f293ffdca3106a55a9194e8",
+        "start": 882000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-04.mp3",
+        "bytes": 206305,
+        "hash": "54fba9ddcf4699c636a35ed29bee0954eea4f07d44f172c588f7a9710e0e884b",
+        "start": 1234800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-05.mp3",
+        "bytes": 206305,
+        "hash": "a1c69233b6965598c97f344c2e7ec00fdfd7ddd979e4283b60fb6e95aa736f68",
+        "start": 1587600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-06.mp3",
+        "bytes": 206305,
+        "hash": "452976bec29f9cc3a1083959e409a4666f57fbf4ae916ff10b1e25eb3530e517",
+        "start": 1940400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-07.mp3",
+        "bytes": 206305,
+        "hash": "7ffbdb7f92789f53da6c5d11ef9019c5c702a5480e0f563c6f803503cac5bc8e",
+        "start": 2293200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-08.mp3",
+        "bytes": 206305,
+        "hash": "e5a6536eb5c3625a2fa5a69a4028f2a1e3940f8989991452cb483e5be5b114c8",
+        "start": 2646000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-09.mp3",
+        "bytes": 206305,
+        "hash": "693d3c94cb536d84913c8fc038f2d48e3988784f32448c868a947e4076e67577",
+        "start": 2998800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-10.mp3",
+        "bytes": 206305,
+        "hash": "f28e62b52bc570df25862968d4e4cdea11d57d6d3ff7add2b8b10acaf369dc66",
+        "start": 3351600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-11.mp3",
+        "bytes": 206305,
+        "hash": "f3405dbedfda27ff09d94e1b539d9e59b22d22ab653203910cde2f769e599909",
+        "start": 3704400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-12.mp3",
+        "bytes": 206305,
+        "hash": "5d38c267ccf2a2d3b137582f2b575e9961137e3f75b9be3c44c9b139c0db6b64",
+        "start": 4057200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-13.mp3",
+        "bytes": 206305,
+        "hash": "946d0bf96bf5a59624acaa6fe817c19c6e54a6421bef651d46ae7fc9025c5e89",
+        "start": 4410000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-14.mp3",
+        "bytes": 206305,
+        "hash": "98e1be55cf92e8e90504d7d3b0e3faece99d067e9f192c40f0c96cfc020f1eb2",
+        "start": 4762800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-15.mp3",
+        "bytes": 206305,
+        "hash": "1caf503b027e60a33816ddbdb8e5b7ac0aeae96487c5d483277c4c361793fc09",
+        "start": 5115600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-16.mp3",
+        "bytes": 206305,
+        "hash": "bf29036203ea4a47ebb1555c47229d85f7635036c74f5be1980d5253b75c9d7a",
+        "start": 5468400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-17.mp3",
+        "bytes": 206305,
+        "hash": "c5f215967a5aff278c438e137d71454df34f34381bd11b3816eb6ecbd3e7dc01",
+        "start": 5821200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-18.mp3",
+        "bytes": 206305,
+        "hash": "abd582a1004e72aa3e1bcbf5102b0c090e3eb48de11e5c068d0fd234a4e7cc1c",
+        "start": 6174000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-19.mp3",
+        "bytes": 206305,
+        "hash": "dab7d5ffe09280ab9fc5ccc8c8b7a3a2fa57301dde92c31e7250e745afbf0bc1",
+        "start": 6526800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-20.mp3",
+        "bytes": 206305,
+        "hash": "221dac3f5bd69aea450399d78a4324c7619b20efb92ec0445185160caa62e8c5",
+        "start": 6879600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-21.mp3",
+        "bytes": 206305,
+        "hash": "23b7983bfbefc7c088439fa471e306380982de9597c3d77d5089baad426bd7bb",
+        "start": 7232400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-22.mp3",
+        "bytes": 206305,
+        "hash": "8f5b7ca336cf720c9b7f94bd7b62eae5e629ef89df4d15477c8dc8cdaa52c7a8",
+        "start": 7585200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-23.mp3",
+        "bytes": 206305,
+        "hash": "2fadd12f8016d7a406f78b4f93f77731bec75437f5d0a02a07859951f8bef76f",
+        "start": 7938000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-24.mp3",
+        "bytes": 206305,
+        "hash": "a2bd42e82ef1e05bad72ca953f0a5e0b596654b822c241b00accdab512ac0a33",
+        "start": 8290800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-25.mp3",
+        "bytes": 206305,
+        "hash": "04144711343ab5484135ad9b75d77902ae7c2e7817b5575913c989cd11fe007a",
+        "start": 8643600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-26.mp3",
+        "bytes": 206305,
+        "hash": "bb22b5f907741401c9f1b37795bc692b50699aed2dabd82349d55b8da269a535",
+        "start": 8996400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-27.mp3",
+        "bytes": 206305,
+        "hash": "4c9f963f1f0f6506292c2e523c5b1596f14eec1a5dac4f2aa831a0577b7a0848",
+        "start": 9349200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-28.mp3",
+        "bytes": 206305,
+        "hash": "7dff3392ad239dae0160637c7c7b491fe2a9e309160a68ee5ce3b4c6a8823f54",
+        "start": 9702000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-29.mp3",
+        "bytes": 206305,
+        "hash": "00d8d2f41fd9eec15156f0ebc5b85b3c784fdb0528a0863c9dcad5215311da01",
+        "start": 10054800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-30.mp3",
+        "bytes": 206305,
+        "hash": "7f93895befe39f8b490f84e81f5dc1c3bc5757332d812f519b28d4b7c311a24d",
+        "start": 10407600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-31.mp3",
+        "bytes": 206305,
+        "hash": "f6452c64171e310ace03d9499fc862dba4375f229d45719b105371629a39936e",
+        "start": 10760400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-32.mp3",
+        "bytes": 206305,
+        "hash": "242f8826396d3607ef88b12581ab74ddce9bdf02874b27676a680cf57b000bf1",
+        "start": 11113200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-33.mp3",
+        "bytes": 206305,
+        "hash": "0a03a63d4f26457b10bb31d00a2294b0c2ba4d97f50ef459a5bbb25be4662188",
+        "start": 11466000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-34.mp3",
+        "bytes": 206305,
+        "hash": "8272f60db8b4167ee8436db31289b0a362e92ba080cac24ed2f4931026144d5a",
+        "start": 11818800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-35.mp3",
+        "bytes": 206305,
+        "hash": "4acddeb157d841b749463eac2d3efc0e286bc02fd8c9e347498e8d302c929b4b",
+        "start": 12171600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-36.mp3",
+        "bytes": 206305,
+        "hash": "99035eeb07de7adb0d88158cb4a8bc69fa5b2430dd9f0d58645d69f795173e85",
+        "start": 12524400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-37.mp3",
+        "bytes": 206305,
+        "hash": "fff0df18ac52f95068ac92d98b307039399ffacdbc69ad4bfee67896d4de73d6",
+        "start": 12877200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-38.mp3",
+        "bytes": 206305,
+        "hash": "82bd37d3d0956222015503a2c44433be83ec4e47c65c92798751d88bf574093e",
+        "start": 13230000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-39.mp3",
+        "bytes": 206305,
+        "hash": "37da79140bafe2bf4604480516a16efc3631d6429553658d1f2e4cbb7c9198e8",
+        "start": 13582800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-40.mp3",
+        "bytes": 206305,
+        "hash": "bb96fb55f34ad710edee2c32a19c03873498e214acb1b796a04cc69b2ec050f0",
+        "start": 13935600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-41.mp3",
+        "bytes": 206305,
+        "hash": "bada58db7f3dbdb44e923f2fd75a5968a7684ce1b21a69ce03b86c4d7872c3c1",
+        "start": 14288400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-42.mp3",
+        "bytes": 206305,
+        "hash": "d635eb16c2957e4ccb1256816f75e98878e7f3437394cb9628c736a5b821d336",
+        "start": 14641200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-43.mp3",
+        "bytes": 206305,
+        "hash": "2e74cdc0b697580dfbcc8cb0c507ea96b4de201646f3d1684933ba99bd1756d4",
+        "start": 14994000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/steps-44.mp3",
+        "bytes": 31390,
+        "hash": "bf4ec09c9d315be3c1eda20f0174b4efd4db825d3a6f5c682b131493202ebc10",
+        "start": 15346800,
+        "frames": 31246,
+        "pad": 11520
+      }
+    ],
+    "master": "cc931dd852a3c15d03812aca924229ab1af6c8a15a00affbb35cf3266b27cb94",
+    "markers": [
+      0
+    ],
+    "source": {
+      "arquivo": "v3-11-passos-na-escuridao.mp3",
+      "sha256": "7c1f7b2d3f0216011a4a9419a9a1c1ea19f836ce3b72b6653093c9cd3b64e13c",
+      "bytes": 11160500,
+      "titulo": "Passos na Escuridão"
+    },
+    "lufs": -18.8,
+    "range": 4.7,
+    "peak": -4.8
+  }
+}

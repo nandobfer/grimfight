@@ -1,6 +1,6 @@
 # Grim Fight
 
-**Música** controla a trilha do menu, seleção e lobby. Use **Baixar músicas** para ouvir offline na PWA. [Music Rig](docs/music-rig.md) · [Licença musical](LICENSE-MUSIC).
+**Música** controla a trilha do menu, seleção, lobby e Aventura. Em combate, **No Way Back** acompanha o grupo e **King of the Dead** anuncia a batalha do Rei Esqueleto. Use **Baixar músicas** para ouvir offline na PWA. [Music Rig](docs/music-rig.md) · [Licença musical](LICENSE-MUSIC).
 
 **Áudio** no menu inicial ou na pausa controla os volumes e o silêncio ao perder foco. **Debug → Sons** permite comparar as três variações de cada efeito. [Audio Rig e produção offline](docs/audio-rig.md).
 

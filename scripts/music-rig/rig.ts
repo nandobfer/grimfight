@@ -2,10 +2,10 @@ import { createHash } from "node:crypto"
 import { execFileSync } from "node:child_process"
 import { copyFileSync, createReadStream, existsSync, mkdirSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
-import { music, tracks } from "../../src/game/systems/Audio/MusicCatalog.ts"
 
 const mode = process.argv[2]
 const source = process.env.MUSIC_SOURCE
+const adventure = process.argv[3] === "s23"
 if (mode === "generate") {
     if (!source) throw Error("Set MUSIC_SOURCE to the private master directory")
     const archive = process.env.SFX_VSCO
@@ -17,21 +17,33 @@ if (mode === "generate") {
         "--with", "soundfile==0.14.0", "--with", "imageio-ffmpeg==0.8.2", "python", "-B",
         ...args], { stdio: "inherit", env: {...process.env, OPENBLAS_NUM_THREADS:"1", OMP_NUM_THREADS:"1",
             PYTHONPATH:resolve("scripts/music-rig"), MUSIC_SOURCE:resolve(source), SFX_VSCO:resolve(archive)} })
+    if (adventure) {
+        mkdirSync(source, {mode:0o700})
+        render("scripts/music-rig/orchestra.py")
+        for (const name of ["no-way-back","king-of-the-dead"]) render(`assets-src/audio/music/${name}.py`)
+        render("scripts/music-rig/adventure.py")
+        process.exit(0)
+    }
     mkdirSync(source, {recursive:true})
+    const {music,tracks} = await import("../../src/game/systems/Audio/MusicCatalog.ts")
     render("scripts/music-rig/orchestra.py")
-    for (const id of tracks) render(music[id].recipe)
+    for (const id of tracks) if (music[id].pack==="s21") render(music[id].recipe)
     render("scripts/music-rig/export.py", source, resolve(source, "music"))
 } else if (mode !== "check" && mode !== "import") throw Error("Invalid command")
 const root = mode === "check" ? "public/assets" : source
 if (!root) throw Error("Set MUSIC_SOURCE")
 const files = new Set<string>()
+let verified=0
+const {music,tracks} = await import("../../src/game/systems/Audio/MusicCatalog.ts")
 for (const id of tracks) {
     const track = music[id]
+    if (mode !== "check" && track.pack !== (adventure ? "s23" : "s21")) continue
+    verified++
     if (!track.distributable || !existsSync(track.recipe) || track.terms !== "CC-BY-4.0" ||
         !readFileSync(track.license,"utf8").includes("CC BY 4.0") || !track.instruments.includes("CC0") ||
         track.markers.some((frame,i)=>frame < 0 || frame >= track.frames || (i>0 && frame <= track.markers[i-1])))
         throw Error(`Invalid production metadata: ${id}`)
-    if (mode === "generate" && createHash("sha256").update(readFileSync(resolve(root,id+".wav"))).digest("hex") !== track.master)
+    if ((mode === "generate" || (mode==="import" && adventure)) && createHash("sha256").update(readFileSync(resolve(root,id+".wav"))).digest("hex") !== track.master)
         throw Error(`Different master: ${id}`)
     let at = 0
     for (const block of track.chunks) {
@@ -47,4 +59,4 @@ if (mode === "import") {
     mkdirSync("public/assets/music", {recursive:true})
     for (const file of files) copyFileSync(resolve(root, file), resolve("public/assets", file))
 }
-console.log(`${tracks.length} tracks, ${files.size} verified blocks`)
+console.log(`${verified} tracks, ${files.size} verified blocks`)

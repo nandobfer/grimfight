@@ -41,7 +41,8 @@ def export(name, path, loop, folder):
                 master=hashlib.sha256(path.read_bytes()).hexdigest())
 
 
-source, out = map(Path, sys.argv[1:])
-tracks = dict(grimfight=export("grimfight", source/"grimfight.wav", 864733, out),
-              gathering=export("gathering", source/"gathering.wav", 0, out))
-(out.parent/"blocks.json").write_text(json.dumps(tracks, indent=2)+"\n")
+if __name__ == "__main__":
+    source, out = map(Path, sys.argv[1:])
+    tracks = dict(grimfight=export("grimfight", source/"grimfight.wav", 864733, out),
+                  gathering=export("gathering", source/"gathering.wav", 0, out))
+    (out.parent/"blocks.json").write_text(json.dumps(tracks, indent=2)+"\n")

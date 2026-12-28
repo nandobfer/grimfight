@@ -1,4 +1,5 @@
 import type { AudioMixer } from "./AudioMixer"
+import { adventureCatalog } from "./AdventureMusicCatalog"
 import { audioSettings } from "./AudioSettings"
 import type { Track } from "./MusicCatalog"
 import { MusicDirector, type MusicMetric } from "./MusicDirector"
@@ -56,6 +57,7 @@ export class AudioSession {
         const off = audioSettings.subscribe(this.sync)
         return () => {
             abort.abort()
+            adventureCatalog.clear()
             off()
             this.audio.onMixer = undefined
             this.screen = undefined
@@ -67,6 +69,7 @@ export class AudioSession {
     retry = () => { this.music?.retry() }
     menu(key: Track) {
         if (this.inGame) {
+            adventureCatalog.clear()
             this.inGame = false
             // The match's context is about to close; wait for the menu's own mixer.
             if (this.mixer === this.gameMixer) this.bind()
