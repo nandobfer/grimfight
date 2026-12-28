@@ -263,7 +263,7 @@ it("bolha confirma uma ruptura antes dos pulsos e Freud não duplica o contato",
     vi.spyOn(knife,"tryCrit").mockReturnValue(true)
     knife.landAttack()
     resolveProjectiles()
-    expect(cues().slice(2)).toEqual(["release-throw","critical-crush-flesh"])
+    expect(cues().slice(2)).toEqual(["psiThrow","psiCut","psiShield"])
 })
 
 it.each([true,false])("aguarda o quadro da vítima antes do contato; revelada=%s",revealed=>{

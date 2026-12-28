@@ -1,0 +1,7 @@
+Grim Fight · Magia arcana e destino · S10 · GRI-249
+Composição, síntese e montagem: Astra. Componentes de produção derivados da V1 e do Bestiário 04.
+Gravações CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/):
+Kenney · RPG Sounds · https://opengameart.org/content/50-rpg-sound-effects
+Versilian Studios · VSCO 2 Community Edition · https://github.com/sgossner/VSCO-2-CE
+Autores, nomes e SHA-256 individuais em conferencia.json, verificados contra piloto-01.
+A licença das gravações não altera a licença do jogo.

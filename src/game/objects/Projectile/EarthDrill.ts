@@ -7,6 +7,8 @@ import { rodolfoVisuals } from "../../fx/visual/EffectVisualRegistry"
 const earthDrillLifetime = 4000
 
 export class EarthDrill extends Projectile {
+    protected override launchSound() { return "fateDrill" as const }
+    protected override contactSound() { return "fateStone" as const }
     override speed = 720
     protected override readonly lightUpdateEvent = "postupdate"
     override destroyOnWallHit = true
