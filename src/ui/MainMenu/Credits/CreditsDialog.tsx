@@ -24,7 +24,7 @@ export const CreditsBody = () => (
         <Divider />
         <Box sx={{ flexDirection: "column", gap: 0.5 }}>
             <Typography variant="overline" color="text.secondary">Trilha musical</Typography>
-            {tracks.map(id => <Typography variant="body2" key={id}>{music[id].title} · Fernando Burgos · composição gerada com {music[id].author} (IA)</Typography>)}
+            {tracks.filter(id=>music[id].distributable).map(id => <Typography variant="body2" key={id}>{music[id].title} · Fernando Burgos · {id==="steel" || id==="lastStand" ? "Sete Mundos V3 · " : ""}composição gerada com {music[id].author} (IA)</Typography>)}
             <Typography variant="body2">Síntese e amostras VSCO 2 CE de Versilian Studios (CC0).
                 {" "}<Link href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Músicas: CC BY 4.0</Link>
             </Typography>

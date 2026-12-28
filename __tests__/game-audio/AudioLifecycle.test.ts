@@ -665,6 +665,57 @@ it("reserva a mesma variante para a preparação e o impacto da reconjuração",
     scope.dispose()
 })
 
+it("um resultado musical bloqueia o sinal de interface até a rodada seguinte",async()=>{
+    const {director,events}=fixture()
+    await settle()
+    expect(director.claimResult("victory",()=>false)).toBe(false)
+    expect(director.claimResult("victory",()=>true)).toBe(true)
+    expect(director.result("victory","gold")).toBe(true)
+    expect(director.result("victory","gold")).toBe(false)
+    expect(director.mixer!.voices.size).toBe(0)
+    events.emit("gamestate","fighting")
+    director.result("victory","gold")
+    expect(director.claimResult("victory",()=>true)).toBe(false)
+    await settle()
+    expect([...director.mixer!.voices].map(v=>v.key)).toEqual(["gold"])
+    events.emit("shutdown")
+})
+
+it.each([
+    ["victory",["gold","floorClear","reward"]],
+    ["defeat",["gold"]],
+] as const)("com a música dona do resultado (%s), mantém só os complementos de progressão",async(outcome,details)=>{
+    const {director,events}=fixture()
+    await settle()
+    const play=vi.spyOn(director,"play")
+    director.progression.credit()
+    director.progression.grantLoot()
+    director.claimResult(outcome,()=>true)
+    vi.useFakeTimers()
+    if(outcome==="victory") director.progression.victory()
+    else director.progression.loss(false)
+    vi.advanceTimersByTime(600)
+    expect(play.mock.calls.map(([key])=>key)).toEqual(details)
+    vi.useRealTimers()
+    events.emit("shutdown")
+})
+
+it.each([[true,true],[false,true],[true,false],[false,false]])(
+    "arbitra morte promovida pela Torre: iniciada=%s, música iniciou=%s",async(warm,started)=>{
+        const {director,actor,events,sources}=fixture()
+        if (warm) await settle()
+        director.emit("death",actor,actor)
+        if (warm) await settle()
+        events.emit("gamestate","idle")
+        expect(sources).toHaveLength(warm?1:0)
+        expect(director.claimResult("defeat",()=>started)).toBe(started)
+        await settle()
+        expect(sources).toHaveLength(warm || !started ? 1 : 0)
+        expect(director.mixer!.voices.size).toBe(started?0:1)
+        if (warm) expect(sources[0].stop).toHaveBeenCalledTimes(started?1:0)
+        events.emit("shutdown")
+    })
+
 it.each([true,false])("preserva somente a morte terminal na pausa, cache pronto: %s", async (warm)=>{
     const {director, actor, events, sources}=fixture()
     if(warm) await settle()

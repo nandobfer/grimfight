@@ -77,6 +77,9 @@ import {ArenaDebugSession,EncounterReplay} from '../systems/Arena/ArenaDebugSess
 import { RodolfoFxScenario, type FatePreview } from '../systems/Debug/RodolfoFxScenario'
 
 import { AudioDirector } from "../systems/Audio/AudioDirector"
+import { audioSession } from "../systems/Audio/AudioSession"
+import { towerAvailable } from "../systems/Audio/MusicCatalog"
+import { TowerMusic } from "../systems/Audio/TowerMusic"
 import { DungeonAudio } from "../systems/Audio/DungeonAudio"
 export type GameState = "fighting" | "idle"
 
@@ -485,8 +488,13 @@ export class Game extends Scene {
 
         if (this.game?.events) this.audioDirector = new AudioDirector(this)
         if(this.audioDirector) this.dungeonAudio=new DungeonAudio(this,this.audioDirector)
-        this.audioDirector?.life.on(EventBus,"game-audio-exit",()=>this.dungeonAudio?.close())
+        this.audioDirector?.life.on(EventBus,"game-audio-exit",()=>{
+            this.audioDirector?.tower?.close()
+            this.dungeonAudio?.close()
+        })
         this.installSceneBindings()
+        if (towerAvailable && this.audioDirector?.mixer && audioSession.music)
+            this.audioDirector.tower=new TowerMusic(this,this.audioDirector,audioSession.music)
         this.rodolfoDemo?.play()
     }
 
@@ -1591,6 +1599,9 @@ export class Game extends Scene {
         this.flushCharacterCount()
 
         // Battle time counts real (unscaled) frame time; when it runs out the game speeds up.
+        const timer=this.battleTimer
+        const running=timer?.isRunning && !timer.isExpired
         this.roundFlow.tick(delta)
+        if (running && timer.isExpired) this.audioDirector?.tower?.overtime()
     }
 }

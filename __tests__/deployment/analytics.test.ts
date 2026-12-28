@@ -25,6 +25,73 @@ function browser() {
     return { script, appendChild, track, bus, scene }
 }
 
+it("conta transições da Torre uma vez, sem debug, DNT, excedentes ou campos livres",()=>{
+    const {script,track,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"continue"},bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    const signal=(key:string,value=1)=>scene.events.emit("tower-music",key,value,1)
+    signal("eligible")
+    signal("played")
+    signal("transition",23)
+    signal("transition",2147483647)
+    signal("secret")
+    scene.arenaDebug.active=true
+    signal("overlap")
+    scene.arenaDebug.active=false
+    vi.stubGlobal("navigator",{onLine:true,doNotTrack:"1"})
+    signal("intro_restart")
+    vi.stubGlobal("navigator",{onLine:true})
+    vi.advanceTimersByTime(60000)
+    const count=track.mock.calls.length
+    stop()
+    expect(track.mock.calls.length).toBe(count)
+    const data=track.mock.calls.at(-1)?.[0] as {data:Record<string,number>}
+    expect(Object.fromEntries(Object.entries(data.data).filter(([k])=>k.startsWith("music_")))).toEqual({
+        music_tower_eligible:1,music_tower_played:1,music_tower_transition_ms:23,
+        music_tower_transitions:1,music_tower_overflow:1
+    })
+})
+
+it("mantém a rodada aceita entre janelas e conta a cobertura uma única vez",()=>{
+    const {script,track,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"continue"},bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    const signal=(key:string,round:number)=>scene.events.emit("tower-music",key,1,round)
+    vi.stubGlobal("navigator",{onLine:false})
+    signal("eligible",107)
+    vi.stubGlobal("navigator",{onLine:true})
+    signal("played",107)
+    signal("eligible",108)
+    signal("played",107)
+    signal("played",108)
+    signal("played",108)
+    vi.advanceTimersByTime(59999)
+    signal("eligible",109)
+    vi.advanceTimersByTime(1)
+    const summary=()=> (track.mock.calls.at(-1)?.[0] as {data:Record<string,number>}).data
+    expect(summary()).toMatchObject({music_tower_eligible:1,music_tower_played:1})
+    expect(Object.keys(summary()).filter(key=>key.startsWith("music_tower_")).sort())
+        .toEqual(["music_tower_eligible","music_tower_played"])
+    signal("played",109)
+    signal("played",109)
+    vi.advanceTimersByTime(60000)
+    expect(summary()).toMatchObject({music_tower_eligible:1,music_tower_played:1})
+    signal("eligible",110)
+    signal("played",109)
+    scene.events.emit("round-resolved","defeat")
+    signal("played",110)
+    vi.advanceTimersByTime(60000)
+    expect(summary().music_tower_eligible).toBe(1)
+    expect(summary().music_tower_played).toBeUndefined()
+    signal("eligible",111)
+    signal("eligible",112)
+    stop()
+    expect(summary().music_tower_eligible).toBe(2)
+    expect(summary().music_tower_played).toBeUndefined()
+})
+
 it("agrega bestiário por janela, com pico, FPS, lotes, privacidade e encerramento",()=>{
     const {track,script,bus,scene}=browser()
     const stop=startAnalytics(true)!.observe({kind:"continue"},bus)
