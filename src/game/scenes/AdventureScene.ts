@@ -3,6 +3,9 @@ import { navigateSound } from "../systems/Audio/NavigationAudio"
 import { Game } from "./Game"
 import { restoringFlows } from "../systems/Audio/PoisonAbilityAudio"
 import { AudioDirector } from "../systems/Audio/AudioDirector"
+import { audioSession } from "../systems/Audio/AudioSession"
+import { AdventureMusic } from "../systems/Audio/AdventureMusic"
+import { discoveredGate } from "../systems/Audio/AdventureMusicState"
 import { AdventureAudioGroups } from "../systems/Audio/BestiaryMetrics"
 import { environments } from "../systems/Audio/DungeonAudioProfiles"
 import { DungeonAudio } from "../systems/Audio/DungeonAudio"
@@ -372,13 +375,21 @@ export class AdventureScene extends Game {
         resumeFlows?.(this.audioDirector)
         this.audioDirector?.ice.sync()
         this.audioDirector?.warmWarnings(this.expedition.plan.attacks)
+        if(this.audioDirector){
+            this.audioDirector.adventureMusic=new AdventureMusic(this.settings.theme,this.hero,
+                (field,count,encounter)=>this.events.emit("music-adventure",field,count,encounter))
+        }
         if(this.audioDirector && environments.has(this.settings.theme))
             this.dungeonAudio=new DungeonAudio(this,this.audioDirector,new DungeonAudioSources(this.layout,tile))
         if(this.dungeonAudio && !this.isAdventureReplica) for(const {unit:u} of this.party)
             this.audioDirector?.life.on(u,"move",(_actor:Creature,x?:number)=>{
                 if(x!==undefined) this.dungeonAudio?.walk(u,u.x,u.y,true)
             })
-        this.audioDirector?.life.on(EventBus,"game-audio-exit",()=>this.dungeonAudio?.close())
+        this.audioDirector?.life.on(EventBus,"game-audio-exit",()=>{
+            this.dungeonAudio?.close()
+            this.audioDirector?.adventureMusic?.close()
+            if(this.audioDirector) this.audioDirector.adventureMusic=undefined
+        })
         EventBus.emit("current-scene-ready", this)
         EventBus.emit("game-ready", this)
         if (this.confirmRestart) {
@@ -538,6 +549,7 @@ export class AdventureScene extends Game {
         this.formation.flushExperience()
         this.reveal()
         this.expedition.afterReveal()
+        this.updateMusic()
         const ambient=this.dungeonAudio
         if(ambient && !this.loading){
             const phase=this.expedition.phase
@@ -577,6 +589,22 @@ export class AdventureScene extends Game {
         this.rangeRing.clear().lineStyle(rangeStyle.width, rangeStyle.color, rangeStyle.alpha).strokeCircle(0, 0, radius)
     }
 
+    private musicSpecies=()=>this.expedition.plan.monster
+    private updateMusic(){
+        const music=this.audioDirector?.adventureMusic
+        if(!music) return
+        if(this.loading || this.session?.deadline) return music.reset()
+        if(this.session?.suspended) return music.pause()
+        if(this.encounter.phase!=="playing") return
+        const e=this.expedition
+        let activity=-1
+        if(!this.isAdventureReplica) for(const u of this.living)
+            activity=Math.max(activity,u.adventureCombat?.lastActivity??-1)
+        music.tick(audioSession.music,this.combatClock.nowMs,performance.now(),{
+            phase:e.phase,revision:e.musicRevision,rage:e.furious,shop:this.economy.shopping,
+            near:e.phase==="explore" && discoveredGate(e.gateBounds,tile,this.layout.width,this.sight.explored,this.focus),
+        },this.musicSpecies,activity)
+    }
     override update() {
         if (this.attempt) this.publish()
     }
@@ -703,6 +731,7 @@ export class AdventureScene extends Game {
         this.dungeonAudio?.close()
         if (live) this.audioDirector?.terminal(this.party)
         else this.audioDirector?.suppressedResult("restore")
+        this.audioDirector?.adventureMusic?.close()
         this.loading = false
         this.replication?.finish()
         this.rig.hide()

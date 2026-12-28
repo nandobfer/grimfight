@@ -6,9 +6,11 @@ import { desktop } from "./desktop"
 import { abilityMetrics } from "../game/systems/Audio/HeroAbilityMetrics"
 import { bestMetrics } from "../game/systems/Audio/BestiaryMetrics"
 import type { MusicMetric } from "../game/systems/Audio/MusicDirector"
+import { adventureFields } from "../game/systems/Audio/AdventureMusic"
 import { navigationFields, type NavigationMetric } from "../game/systems/Audio/NavigationAudio"
 import { tradeMetrics } from "../game/systems/Audio/CommerceAudio"
 import { skillMetrics } from "../game/systems/Audio/IceLightningSounds"
+import { arcaneMetrics } from "../game/systems/Audio/ArcaneMetrics"
 
 const website = "f155df5b-ba2f-40bf-939c-9f8235203911"
 const hostname = "grimfight.com.br"
@@ -60,7 +62,7 @@ const audioFields = ["attempt","activated","played","volume","load","decode","re
     "skill_fire_played","skill_fire_dropped","skill_fire_channels","skill_fire_residual",
     "result_confirmed","result_played","result_duplicate","result_conflict","result_dropped","level_grouped",
     "result_restored","result_repeat_suppressed",
-    "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics,...skillMetrics,...bestMetrics,...abilityMetrics] as const
+    "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics,...skillMetrics,...arcaneMetrics,...bestMetrics,...abilityMetrics] as const
 type AudioField = typeof audioFields[number]
 class GameAnalytics {
     private readonly send = loadTracker()
@@ -176,7 +178,7 @@ class GameAnalytics {
             }
             if(key.startsWith("skill_")){
                 if(paused || scene.game.isPaused || !scene.sys.isActive() || !Number.isSafeInteger(count) || count<1) return
-                const execution=key==="skill_played" || key==="skill_dropped"
+                const execution=key==="skill_played" || key==="skill_dropped" || key==="skill_grouped"
                 const accepted=Math.min(count,65535-(audio[execution?"audio_skill_eligible":name]??0))
                 if(accepted<count) audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+count-accepted)
                 if(execution){
@@ -227,6 +229,9 @@ class GameAnalytics {
             else audio[name]=(audio[name]??0)+1
         }
 
+        // Local identities span reporting windows. Never serialize them.
+        let musicWindow={discarded:false}
+        const eligibleMusic=new WeakMap<object,typeof musicWindow>()
         const flush = () => {
             const music = this.takeMusic()
             if (samples || wins || losses || Object.keys(audio).length || Object.keys(this.nav).length || Object.keys(music).length) {
@@ -273,7 +278,8 @@ class GameAnalytics {
                 const fightingMean=impactFps/impactSamples
                 const skillMean=skillFps/skillSamples
                 if(audio.audio_skill_eligible) Object.assign(impacts,{
-                    audio_skill_played:0,audio_skill_dropped:0,audio_skill_samples:skillSamples,
+                    audio_skill_played:0,audio_skill_dropped:0,audio_skill_grouped:0,audio_skill_early:0,
+                    audio_skill_duplicate:0,audio_skill_suppressed:0,audio_skill_early_blocked:0,audio_skill_samples:skillSamples,
                     audio_skill_fps:!skillSamples?"unknown":skillMean<30?"<30":skillMean<50?"30-49":skillMean<60?"50-59":"60+"
                 })
                 if(audio.audio_impact_eligible) Object.assign(impacts,{
@@ -281,6 +287,8 @@ class GameAnalytics {
                     audio_impact_samples:impactSamples,audio_impact_fps:!impactSamples?"unknown":fightingMean<30?"<30":fightingMean<50?"30-49":fightingMean<60?"50-59":"60+"
                 })
                 if(navigator.doNotTrack!=="1" && navigator.onLine) this.report(mode, { name: "play_summary", data: { mode, party, wins, losses, averageFps, samples,...impacts,...audio,...this.nav,...music } })
+                else musicWindow.discarded=true
+                musicWindow={discarded:false}
                 this.nav = {}
                 audio={}
                 bestFps=bestSamples=0
@@ -363,6 +371,26 @@ class GameAnalytics {
             sceneLifetime?.dispose()
             sceneLifetime = new Lifetime().bindTo(current.events, ["shutdown", "destroy"])
             sceneLifetime.on(current.events,"audio-metric",audioMetric)
+            if(mode==="adventure") sceneLifetime.on(current.events,"music-adventure",(field:typeof adventureFields[number],n=1,encounter?:object)=>{
+                if(!adventureFields.includes(field) || !Number.isSafeInteger(n) || n<0 ||
+                    !navigator.onLine || document.hidden || navigator.doNotTrack==="1" || current.game.isPaused ||
+                    !current.sys.isActive() || current.audioDirector?.debug || current.arenaDebug?.active || current.isDebugSessionActive()) return
+                const key=`music_adv_${field}`
+                const accepted=Math.min(n,2147483647-(audio[key]??0))
+                if(field==="eligible" || field==="matched"){
+                    if(!encounter || typeof encounter!=="object" || n!==1) return
+                    if(field==="eligible"){
+                        if(eligibleMusic.has(encounter)) return
+                        if(accepted) eligibleMusic.set(encounter,musicWindow)
+                    } else {
+                        const origin=eligibleMusic.get(encounter)
+                        if(!origin || origin.discarded) return
+                        eligibleMusic.delete(encounter)
+                    }
+                }
+                if(accepted<n) audio.music_adv_overflow=Math.min(2147483647,(audio.music_adv_overflow??0)+n-accepted)
+                audio[key]=(audio[key]??0)+accepted
+            })
             if(current.audioDirector) {
                 audioMetric("attempt")
                 if(current.audioDirector.mixer?.ctx.state==="running") audioMetric("activated")

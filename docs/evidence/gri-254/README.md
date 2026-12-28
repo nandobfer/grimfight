@@ -62,6 +62,10 @@ Com C em cache e uma falha registrada de B, o teste espaçou os eventos de `wood
 
 Com A como última reprodução, B em recuperação e C fora do cache, o teste reproduziu o silêncio aos 20 ms antes da correção. Após a correção, B tocou aos 20 ms e C entrou apenas no cache aos 120 ms. Na ordem inversa, C tocou aos 20 ms e B ficou disponível aos 40 ms. O mixer iniciou uma única voz em cada cenário.
 
+## Integração da base antes do PR
+
+A `origin/main` com S07 a S10, S22 e S23 foi integrada por merge. Os conflitos foram resolvidos mantendo os dois lados: magia arcana e música da Aventura da base, gelo e mata desta entrega. Os oito arquivos de teste acima foram executados de novo, um a um, com 49 testes aprovados.
+
 ## Escuta do dono antes da integração
 
 Na prévia da expedição, use tamanho pequeno e andar 1. As seeds foram conferidas por `bossPlan`:

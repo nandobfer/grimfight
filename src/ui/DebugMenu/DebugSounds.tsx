@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
 import { examples as iceExamples } from "../../game/systems/Audio/IceLightningExamples"
+import { arcaneExamples } from "../../game/systems/Audio/ArcaneAudio"
 import { forestPack,strikes13,type Strike13 } from "../../game/systems/Audio/FrostForestAudioCatalog"
 import { sounds, cues } from "../../game/systems/Audio/AudioCatalog"
 import { DebugMusicPlayer } from "./DebugMusicPlayer"
@@ -14,9 +15,9 @@ import { poisonCoverage,poisonSounds,type PoisonCue } from "../../game/systems/A
 import { contact, release } from "../../game/systems/Audio/CombatAudioResolver"
 import { surfaces, weapons, type Surface } from "../../game/systems/Audio/CombatAudioCatalog"
 
+const examples = {...iceExamples,...arcaneExamples}
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack,...sounds[k].files].join(" "))]))
-const examples={...iceExamples}
 for(const id of Object.keys(strikes13) as Strike13[])
     examples[strikes13[id]]=[`${id}-warning`,`${id}-build`,`${id}-burst`,`${id}-tail`]
 for(const k of cues)if(sounds[k].pack===forestPack){
@@ -106,7 +107,8 @@ export function DebugSounds() {
                 {["Catedral","Floresta","Bestiário","Chefes"].map(label=>
                     <Button key={label} onClick={()=>set(label)}>{label}</Button>)}
             </Stack>
-            {Object.entries(examples).filter(([,keys])=>keys.some(key=>matches.includes(key))).map(([label,keys])=>
+            {Object.entries(examples).filter(([name,keys])=>fold(`${name} ${name in arcaneExamples?"arcano-10":name in iceExamples?"gelo-eletricidade-05":forestPack}`).includes(fold(query)) ||
+                keys.some(key=>matches.includes(key) || fold(sounds[key].title).includes(fold(query)))).map(([label,keys])=>
                 <Button key={label} disabled={!mixer} onClick={()=>void audio?.example(keys,repeat)}>Ouvir fases · {label}</Button>)}
             {!matches.length && "Nenhum som encontrado"}
             {matches.map((k) => {

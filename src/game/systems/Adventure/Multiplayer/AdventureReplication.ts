@@ -100,6 +100,7 @@ export class AdventureReplication {
     private tick = 0
     private audioFrame = 0
     private iceFrame: Frame["ice"]
+    private beamFrame?:NonNullable<Frame["special"]>["beams"]
     private frames = new Sequence()
     private transitions = new Sequence()
     private prediction = new AdventurePrediction()
@@ -183,6 +184,7 @@ export class AdventureReplication {
                 this.forest.receive()
                 this.iceFrame=undefined
                 if(!this.session.host) this.game.audioDirector?.ice?.clear()
+                this.game.audioDirector?.adventureMusic?.reset()
                 this.game.dungeonAudio?.resetSteps()
                 this.special.resetSummonAudio()
                 this.local.unit.stopMoving()
@@ -468,6 +470,10 @@ export class AdventureReplication {
         }
         if (f.full) {
             this.combat.resetAudio(f.seq, f.end, false)
+            // A connected pause/resume pair freezes the same encounter. A lost
+            // connection clears ready before any restoration frame arrives.
+            const pauseTransition=this.ready && !f.end && this.session.suspended!==f.halt
+            if(!pauseTransition) this.game.audioDirector?.adventureMusic?.reset()
             if(f.barriers && !f.end && !f.halt)this.combat.restoreBarriers(f.barriers)
             this.special.resetSummonAudio()
             this.ready = true
@@ -583,6 +589,7 @@ export class AdventureReplication {
         }
         this.combat.apply(f.shots,f.lines)
         this.iceFrame=f.ice??[]
+        this.beamFrame=f.special?.beams
         if(f.special)this.special.apply(f.special)
     }
     before(delta: number) {
@@ -619,7 +626,8 @@ export class AdventureReplication {
             this.combat.revealAudio(this.audioFrame, this.observed)
             if(!this.session.suspended)this.forest.reveal(this.observed)
             if(this.iceFrame!==undefined){
-                this.game.audioDirector?.ice?.apply(this.iceFrame,this.actors,this.observed)
+                this.game.audioDirector?.ice?.apply(this.iceFrame,this.actors,this.observed,this.beamFrame)
+                this.beamFrame=undefined
                 this.iceFrame=undefined
             }
         }
