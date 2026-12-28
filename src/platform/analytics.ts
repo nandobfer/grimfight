@@ -47,6 +47,8 @@ function loadTracker() {
     return send
 }
 
+const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped"] as const
+type AudioField = typeof audioFields[number]
 class GameAnalytics {
     private readonly send = loadTracker()
     private screen?: Screen
@@ -72,17 +74,34 @@ class GameAnalytics {
         lifetime.add(() => sceneLifetime?.dispose())
         let wins = 0, losses = 0, samples = 0, fps = 0
         let paused = false, bossWon = false, defeated = false
+        let audio:Record<string,number>={}
+        const once=new Set<AudioField>()
+        const begin=performance.now()
+        const audioMetric=(key:AudioField)=>{
+            if(!scene || !audioFields.includes(key) || !navigator.onLine || document.hidden || navigator.doNotTrack==="1" ||
+                scene.audioDirector?.debug || scene.arenaDebug?.active || scene.isDebugSessionActive()) return
+            if (key==="attempt" || key==="activated" || key==="played") {
+                if(once.has(key)) return
+                once.add(key)
+                if(key==="played") audio.audioFirstMs=Math.round(performance.now()-begin)
+            }
+            const name=`audio_${key}`
+            if(audio[name]>=65535) audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+1)
+            else audio[name]=(audio[name]??0)+1
+        }
 
         const flush = () => {
-            if (samples || wins || losses) {
+            if (samples || wins || losses || Object.keys(audio).length) {
                 const mean = fps / samples
                 const averageFps = !samples ? "unknown" : mean < 30 ? "<30" : mean < 50 ? "30-49" : mean < 60 ? "50-59" : "60+"
-                this.report(mode, { name: "play_summary", data: { mode, party, wins, losses, averageFps, samples } })
+                if(navigator.doNotTrack!=="1") this.report(mode, { name: "play_summary", data: { mode, party, wins, losses, averageFps, samples,...audio } })
+                audio={}
                 wins = losses = samples = fps = 0
             }
         }
         const sample = () => {
             if (!scene || !navigator.onLine || document.hidden || paused || scene.game.isPaused || !scene.sys.isActive() || scene.isDebugSessionActive()) return
+            if(scene.audioDirector?.debug || scene.arenaDebug?.active) return
             const value = scene.game.loop.actualFps
             if (!Number.isFinite(value) || value <= 0) return
             fps += value
@@ -99,9 +118,14 @@ class GameAnalytics {
             }
             scene = current
             // Phaser clears scene listeners at shutdown; rebind only for the new scene lifetime.
+            sceneLifetime?.dispose()
+            sceneLifetime = new Lifetime().bindTo(current.events, ["shutdown", "destroy"])
+            sceneLifetime.on(current.events,"audio-metric",audioMetric)
+            if(current.audioDirector) {
+                audioMetric("attempt")
+                if(current.audioDirector.mixer?.ctx.state==="running") audioMetric("activated")
+            }
             if (mode === "tower") {
-                sceneLifetime?.dispose()
-                sceneLifetime = new Lifetime().bindTo(current.events, ["shutdown", "destroy"])
                 sceneLifetime.on(current.events, ROUND_RESOLVED_EVENT, (result: SoakOutcome) => {
                     if (!navigator.onLine || current.isDebugSessionActive() || current.arenaDebug.active) return
                     if (result === "victory") wins++

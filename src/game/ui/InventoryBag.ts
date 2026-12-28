@@ -423,6 +423,7 @@ export class InventoryBag {
         if (this.opened || this.disposed) return
 
         this.opened = true
+        this.scene.audioDirector?.play("chest")
         this.scroll = 0
         this.panel.setVisible(true)
         this.blocker.setInteractive()

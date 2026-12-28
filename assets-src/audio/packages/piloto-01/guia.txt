@@ -1,0 +1,53 @@
+GRIMFIGHT   /   PILOTO DE SOM   •   01
+
+Extraia o ZIP e abra grimfight-ouvir.html no navegador. Todos os sons estão
+embutidos na página. As letras A, B e C são variações do mesmo acontecimento.
+Os 45 WAV individuais estão em estéreo, PCM de 24 bits, 44,1 kHz.
+
+Combate na masmorra · montagem estéreo original de 27,2 segundos
+00:00   Passos, disparo de flecha e duelo de espadas
+00:04   Bolas de fogo
+00:07   Congelamento e quebra de gelo
+00:09   Relâmpago e cura
+00:12   Confronto em grupo
+00:18   Explosão e morte
+00:22   Abertura de baú e coleta de ouro
+
+O disparo inclui o voo; o acerto da flecha é separado. A preparação da
+explosão dura 332 ms até o impacto. A morte é uma dissipação sobrenatural.
+A cena é uma montagem para escuta, sem trilha musical. O som ambiente e
+os passos servem à cena. Os efeitos individuais têm volume relativo próprio.
+
+Fontes de som usadas em combinação com síntese própria, sob CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+Versilian Studios • VSCO 2 Community Edition (percussão e metais)
+https://github.com/sgossner/VSCO-2-CE
+Kenney • RPG Sounds
+https://opengameart.org/content/50-rpg-sound-effects
+artisticdude • Battle Sound Effects, opção de licença CC0
+https://opengameart.org/content/battle-sound-effects
+PagDev • Fireplace Sound Loop
+https://opengameart.org/content/fireplace-sound-loop
+AntumDeluge • Fire Crackling
+https://opengameart.org/content/fire-crackling
+Till Behrend • Glass Break
+https://opengameart.org/content/glass-break
+
+Índice do MP3 de efeitos em sequência · versão A
+
+
+0.25s · 01 · Corte de espada
+1.37s · 02 · Impacto no aço
+2.68s · 03 · Bloqueio de escudo
+4.23s · 04 · Disparo de flecha
+5.53s · 05 · Flecha no alvo
+6.66s · 06 · Bola de fogo
+8.19s · 07 · Impacto de fogo
+9.86s · 08 · Explosão arcana
+13.69s · 09 · Congelamento
+15.72s · 10 · Gelo se partindo
+17.56s · 11 · Relâmpago
+20.08s · 12 · Coleta de ouro
+21.39s · 13 · Abertura de baú
+23.65s · 14 · Cura
+26.10s · 15 · Morte

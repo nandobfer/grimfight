@@ -38,6 +38,7 @@ export class CreatureCombat {
 
         if (!owner.control) owner.updateFacingDirection()
         owner.attacking = true
+        if (owner.name === "maximus") owner.scene.audioDirector?.emit("slash",owner,owner)
         if(owner.control)owner.scene.events?.emit('adventure-attack',owner)
         const attackingAnimation = owner.getAttackingAnimation()
         const animationKey = `${owner.getAnimationTextureName()}-${attackingAnimation}-${owner.facing}`
@@ -153,6 +154,7 @@ export class CreatureCombat {
         } catch (error) {}
 
         if (resolved.absorbed > 0) {
+            owner.scene.audioDirector?.emit("block",owner,owner,false,owner)
             owner.shield = resolved.shieldLeft
             owner.emit("shield-absorbed", resolved.absorbed)
             if (resolved.shieldBroken) owner.emit("shield-broken")
@@ -164,6 +166,10 @@ export class CreatureCombat {
 
         const hitFxType = origin === "basic-attack" && type === "normal" ? attacker.basicAttackHitFx ?? type : type
         scene.onHitFx(hitFxType, owner.x, owner.y, owner)
+        if (finalDamage > 0 && origin === "basic-attack" && attacker.name === "maximus" && !resolved.absorbed)
+            scene.audioDirector?.emit("steel",owner,attacker,false,owner)
+        if (hitFxType === "fire" && !(attacker.name === "megumin" && source === attacker.abilityName))
+            scene.audioDirector?.emit("fireHit",owner,attacker,false,owner)
         // Adventure observes lethal hits here too, before the early return on death.
         if(owner.control)scene.events?.emit('adventure-impact',owner,hitFxType,finalDamage)
 
@@ -202,6 +208,7 @@ export class CreatureCombat {
         owner.health = healedHealth(owner.health, owner.maxHealth, value)
         owner.hud?.showHealth()
         const healedValue = owner.health - beforeHealingHealth
+        if (healedValue > 0) owner.scene.audioDirector?.emit("heal",owner,owner)
 
         if (plot) {
             this.plotHealing(plot, healedValue, "healed")

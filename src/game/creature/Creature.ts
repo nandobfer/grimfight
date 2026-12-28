@@ -1130,6 +1130,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     die() {
+        if (this.active && this.health <= 0) this.scene.audioDirector?.emit("death",this,this)
         const pose = deathPose(this.facing)
         this.facing = pose.facing
         this.setRotation(pose.rotation)

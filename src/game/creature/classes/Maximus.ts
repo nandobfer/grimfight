@@ -27,6 +27,7 @@ export class Knight extends Character {
         this.casting = true
 
         new MagicShieldFx(this.scene, this.x, this.y, 0.4)
+        this.scene.audioDirector?.emit("block",this,this)
         this.gainShield(this.abilityPower + this.maxHealth * 0.1, { healer: this, source: this.abilityName })
         this.manaLocked = true
         this.once("shield-broken", () => {

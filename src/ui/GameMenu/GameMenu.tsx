@@ -6,6 +6,7 @@ import { Logo } from "../components/Logo"
 import { RecordHistory } from "./RecordHistory/RecordHistory"
 import { FullscreenButton } from "../Desktop/DesktopMenu"
 import { GraphicsQualitySelector } from "./GraphicsQualitySelector"
+import { AudioSettingsDialog } from "../Audio/AudioSettingsDialog"
 
 interface GameMenuProps {
     game: Game
@@ -54,6 +55,7 @@ export const GameMenu: React.FC<GameMenuProps> = (props) => {
             <Logo size={{ xs: 180, sm: 360 }} />
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1, width: { xs: 1, sm: "auto" } }}>
                 <GraphicsQualitySelector />
+                <AudioSettingsDialog />
                 <FullscreenButton variant="outlined" />
                 <RecordHistory game={props.game} buttonLabel="Histórico" />
                 <Button variant="outlined" color="secondary" onClick={quitToMenu}>

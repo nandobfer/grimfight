@@ -6,6 +6,7 @@ import { fireVisuals } from "../../fx/visual/EffectVisualRegistry"
 import { Projectile } from "./Projectile"
 
 export class Fireball extends Projectile {
+    protected override launchCue = "fireball" as const
     override speed = 400
     override destroyOnWallHit = true
     constructor(scene: Game, x: number, y: number, owner: Creature, visualScale = 1) {

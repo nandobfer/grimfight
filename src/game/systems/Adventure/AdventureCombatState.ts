@@ -11,14 +11,19 @@ export class AdventureCombatState {
     sniperSpent = false
     revival = 0
     reborn = false
-    readonly recasts: { due: number; multiplier: number }[] = []
+    readonly recasts: { due: number; multiplier: number; prepared?: () => () => void }[] = []
 
     resolveRecasts(now: number) {
         while (this.recasts.length && this.recasts[0].due <= now) {
-            const { multiplier } = this.recasts.shift()!
+            const { multiplier, prepared } = this.recasts.shift()!
             const u = this.unit
-            if (u.active && !u.frozen && u.health > 0 && u.scene?.state === "fighting" && u.castAbility(multiplier) !== false)
-                u.emit("sorcerer-recast")
+            if (!u.active || u.frozen || u.health <= 0 || u.scene?.state !== "fighting") continue
+            const release = prepared?.()
+            try {
+                if (u.castAbility(multiplier) !== false) u.emit("sorcerer-recast")
+            } finally {
+                release?.()
+            }
         }
     }
     lastActivity?: number

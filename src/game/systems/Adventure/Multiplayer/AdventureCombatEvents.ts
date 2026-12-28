@@ -1,4 +1,5 @@
 import { validLine, type Line } from "./AdventureLines"
+import { sounds, type Cue } from "../../Audio/AudioCatalog"
 import {
     rokmoraVisuals,
     robiltonVisuals,
@@ -48,7 +49,12 @@ const companionParts = new Set([
 type CombatEvent = {
     seq: number
     index: number
-    action: "attack" | "launch" | "cast" | "death" | "impact" | "door" | "result" | "lightning"
+    action: "attack" | "launch" | "cast" | "death" | "impact" | "door" | "result" | "lightning" | "action"
+    event?: Cue
+    point?: Point
+    volley?: boolean
+    victim?: number
+    world?: number
     route?: (Point & { actor: number })[]
     outcome?: Outcome
     frame?: string
@@ -102,6 +108,10 @@ export class AdventureCombatEvents {
     private tracked = new Map<Phaser.GameObjects.Sprite, number>()
     private listeners: (() => void)[] = []
     private displayed = new Map<number, Phaser.GameObjects.Sprite>()
+    private pending = new Map<number, { event: CombatEvent; expires: number }>()
+    private world = 0
+    private observed?: ReadonlySet<Creature>
+    private resync = 0
     private get emitter() {
         return (this.game as Game & { visualEmitter?: VisualEmitter }).visualEmitter
     }
@@ -111,11 +121,13 @@ export class AdventureCombatEvents {
         private actors: Creature[],
         private targets: Map<Phaser.GameObjects.Sprite, { x: number; y: number }>,
         private openDoor: (index: number) => void,
+        private nextWorld: () => number = () => 1,
     ) {
         if (!session.host) return
         for (const o of game.children?.list ?? []) this.add(o)
         for (const [i, u] of actors.entries()) this.watch(i, u)
         game.events.on("adventure-impact", this.impact)
+        game.events.on("adventure-action", this.action)
         game.events.on("adventure-result", this.result)
         game.events.on("adventure-lightning", this.lightning)
         game.events.on("adventure-attack", this.attack)
@@ -173,6 +185,37 @@ export class AdventureCombatEvents {
     private send(event: Omit<CombatEvent, "seq">) {
         this.session.send("combat", { ...event, seq: ++this.sequence })
     }
+    private action = (actor: Creature, event:Cue, point:Point, volley:boolean, target?: Creature) => {
+        const index = this.actors.indexOf(actor)
+        const victim = target?.visible ? this.actors.indexOf(target) : -1
+        if (index>=0 && actor.visible) this.send({action:"action",index,event,point,volley,
+            world: this.nextWorld(), victim: victim >= 0 ? victim : undefined})
+    }
+    resetAudio(seq = this.world) {
+        this.pending.clear()
+        this.observed = undefined
+        this.resync = Math.max(this.resync, seq)
+    }
+    /** Called after reveal(), when both the world snapshot and local sight agree. */
+    revealAudio(seq: number, observed: ReadonlySet<Creature>) {
+        this.world = seq
+        this.observed = observed
+        if (!this.pending.size) return
+        const now = performance.now()
+        for (const [id, {event, expires}] of this.pending) {
+            if (now < expires && event.world! > seq) continue
+            this.pending.delete(id)
+            const actor = this.actors[event.index]
+            if (now < expires && actor && this.audible(actor, event.point!)) this.playAction(event, actor)
+        }
+    }
+    private audible(actor: Creature, point: Point) {
+        return actor.visible && this.observed?.has(actor) && this.game.audioDirector?.canHear(actor, point)
+    }
+    private playAction(e: CombatEvent, actor: Creature) {
+        const victim = e.victim === undefined ? undefined : this.actors[e.victim]
+        this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {victim})
+    }
     private lightning = (follow: Creature[], points: Point[]) => {
         const route = points.map(({ x, y }, i) => ({ x, y, actor: this.actors.indexOf(follow[i]) }))
         this.send({ action: "lightning", index: route[0].actor, route })
@@ -188,6 +231,17 @@ export class AdventureCombatEvents {
         if (!e || !Number.isSafeInteger(e.index) || !this.seen.accept(e.seq)) return
         if (e.action === "door") return this.openDoor(e.index)
         const u = this.actors[e.index]
+        if (e.action==="action") {
+            const {event,point}=e
+            if (typeof event !== "string" || !Object.prototype.hasOwnProperty.call(sounds,event) || !sounds[event].spatial ||
+                !point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || Math.max(Math.abs(point.x),Math.abs(point.y))>1e5 ||
+                !Number.isSafeInteger(e.world) || e.world! <= this.resync ||
+                (e.victim !== undefined && (!Number.isSafeInteger(e.victim) || e.victim < 0))) return
+            if (u && (this.audible(u, point) || (event === "death" && u.visible))) this.playAction(e, u)
+            else if (e.world! > this.world && this.pending.size < 128)
+                this.pending.set(e.seq, { event: e, expires: performance.now() + 200 })
+            return
+        }
         if (!u) return
         if (e.action === "lightning") {
             const path = e.route
@@ -288,7 +342,9 @@ export class AdventureCombatEvents {
             }
     }
     dispose() {
+        this.resetAudio()
         this.game.events.off("adventure-impact", this.impact)
+        this.game.events.off("adventure-action", this.action)
         this.game.events.off("adventure-result", this.result)
         this.game.events.off("adventure-lightning", this.lightning)
         this.game.events.off("adventure-attack", this.attack)

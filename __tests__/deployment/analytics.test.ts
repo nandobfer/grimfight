@@ -64,6 +64,31 @@ it("aguarda o script sem bloquear e envia somente páginas canônicas, sem repet
     expect(track).toHaveBeenCalledTimes(3)
 })
 
+it("agrega áudio por sessão sem enviar eventos individuais, prévias ou texto livre",()=>{
+    const { track, script, bus, scene } = browser()
+    const stop = startAnalytics(true)!.observe({kind:"continue"},bus)
+    script.onload!()
+    const audioDirector={debug:false,mixer:{ctx:{state:"running"}}}
+    bus.emit("game-ready",{...scene,audioDirector})
+    vi.advanceTimersByTime(40)
+    scene.events.emit("audio-metric","played")
+    scene.events.emit("audio-metric","private")
+    scene.events.emit("audio-metric","requests")
+    audioDirector.debug=true
+    scene.events.emit("audio-metric","requests")
+    audioDirector.debug=false
+    bus.emit("game-ready",{...scene,audioDirector})
+    scene.events.emit("audio-metric","played")
+    expect(track).toHaveBeenCalledTimes(2)
+    stop()
+    expect(track).toHaveBeenCalledTimes(3)
+    expect(track.mock.calls[2][0]).toMatchObject({name:"play_summary",data:{
+        audio_attempt:1,audio_activated:1,audio_played:1,audioFirstMs:40,audio_requests:1
+    }})
+    expect(JSON.stringify(track.mock.calls)).not.toContain("private")
+    expect(scene.events.listenerCount("audio-metric")).toBe(0)
+})
+
 it("agrega rodadas e FPS na Torre, ignora pausas e testes e remove as assinaturas", () => {
     const { track, script, bus, scene } = browser()
     const stop = startAnalytics(true)!.observe({ kind: "continue" }, bus)

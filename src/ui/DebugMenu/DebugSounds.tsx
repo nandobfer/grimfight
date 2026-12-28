@@ -1,0 +1,76 @@
+import { useEffect, useState } from "react"
+import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
+import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
+import { sounds, cues } from "../../game/systems/Audio/AudioCatalog"
+
+const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+export function DebugSounds() {
+    const [query, set] = useState("")
+    const [repeat, toggle] = useState(false)
+    const [, refresh] = useState(0)
+    const audio = AudioDirector.current
+    const mixer = audio?.mixer
+    useEffect(() => {
+        if (!audio) return
+        audio.debug = true
+        audio.mixer?.stop()
+        const timer = setInterval(() => refresh((v) => v + 1), 250)
+        return () => {
+            clearInterval(timer)
+            audio.stopPreview()
+            audio.debug = false
+        }
+    }, [audio])
+    const matches = cues.filter((k) => fold([k, sounds[k].title, sounds[k].pack, ...sounds[k].files].join(" ")).includes(fold(query)))
+    return (
+        <Stack gap={1} onKeyDown={(e) => e.stopPropagation()}>
+            <TextField size="small" label="Buscar som ou habilidade" value={query} onChange={(e) => set(e.target.value)} />
+            <Typography variant="caption" role="status">
+                {mixer ? (mixer.ctx.state === "running" ? "Áudio ativo" : "Bloqueado · toque para ativar") : "Web Audio indisponível"}
+                {" · "}
+                {mixer?.voices.size ?? 0} vozes · {audio?.grouped ?? 0} agrupadas · {audio?.dropped ?? 0} descartadas
+                {mixer && [...mixer.voices].map((v) => <span key={v.file}> · {v.file.split("/").pop()}</span>)}
+            </Typography>
+            <Stack direction="row" justifyContent="space-between">
+                <FormControlLabel
+                    label="Repetir"
+                    control={
+                        <Checkbox
+                            checked={repeat}
+                            onChange={(_, v) => {
+                                toggle(v)
+                                audio?.stopPreview()
+                            }}
+                        />
+                    }
+                />
+                <Button onClick={() => audio?.stopPreview()}>Parar</Button>
+            </Stack>
+            {!matches.length && "Nenhum som encontrado"}
+            {matches.map((k) => {
+                const s = sounds[k]
+                return (
+                    <Stack key={k} borderTop={1} borderColor="divider" pt={1}>
+                        <Typography variant="body2">{s.title}</Typography>
+                        <Typography variant="caption">
+                            {s.pack} · {s.duration}s · {s.channel} · P{s.priority}
+                        </Typography>
+                        <Stack direction="row">
+                            {s.files.map((file, i) => (
+                                <Button key={file} disabled={!mixer} sx={{ minWidth: 38 }} onClick={() => audio?.preview(k, i, repeat)}>
+                                    {String.fromCharCode(65 + i)}
+                                </Button>
+                            ))}
+                            <Button size="small" disabled={!mixer} onClick={() => audio?.preview(k, -1, repeat)}>
+                                Comparar
+                            </Button>
+                        </Stack>
+                        <Typography variant="caption">
+                            {s.files.map((f, i) => `${String.fromCharCode(65 + i)}: ${mixer?.cache.status(f) ?? "—"}`).join(" · ")}
+                        </Typography>
+                    </Stack>
+                )
+            })}
+        </Stack>
+    )
+}

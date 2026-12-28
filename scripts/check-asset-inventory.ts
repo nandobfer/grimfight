@@ -1,3 +1,4 @@
+import { audioPaths } from "../src/game/systems/Audio/AudioCatalog.ts"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { createHash } from "node:crypto"
 import { catalog } from "./item-rig/catalog.ts"
@@ -82,8 +83,9 @@ for (const { id } of effects) {
 const shell = new Set(["grimfight.png", "favicon.png", "manifest.json", "pwa/apple-touch-icon.png",
     "pwa/icon-192.png", "pwa/icon-512.png", "pwa/icon-maskable-512.png"])
 if (root === "dist") shell.add("offline.json")
+for (const path of audioPaths) expected.add(path)
 for (const path of [...files(root), ...files("assets-src")]) {
-    if (!/\.(png|webp|gif|jpe?g|svg|json|Identifier)$/i.test(path)) continue
+    if (!/\.(mp3|wav|ogg|flac|png|webp|gif|jpe?g|svg|json|Identifier)$/i.test(path)) continue
     if (
         path.startsWith(`${root}/`) &&
         !shell.has(path.slice(root.length + 1)) &&

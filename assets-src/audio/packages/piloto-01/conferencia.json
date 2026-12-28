@@ -1,0 +1,397 @@
+{
+  "mp3": {
+    "01-espada-a": {
+      "duration": 0.64,
+      "dBTP": -5.69,
+      "bytes": 19865
+    },
+    "01-espada-b": {
+      "duration": 0.64,
+      "dBTP": -6.17,
+      "bytes": 19865
+    },
+    "01-espada-c": {
+      "duration": 0.64,
+      "dBTP": -5.85,
+      "bytes": 19865
+    },
+    "02-aco-a": {
+      "duration": 0.83,
+      "dBTP": -2.73,
+      "bytes": 24985
+    },
+    "02-aco-b": {
+      "duration": 0.83,
+      "dBTP": -3.34,
+      "bytes": 24985
+    },
+    "02-aco-c": {
+      "duration": 0.83,
+      "dBTP": -3.92,
+      "bytes": 24985
+    },
+    "03-escudo-a": {
+      "duration": 1.07,
+      "dBTP": -5.3,
+      "bytes": 31571
+    },
+    "03-escudo-b": {
+      "duration": 1.07,
+      "dBTP": -5.34,
+      "bytes": 31571
+    },
+    "03-escudo-c": {
+      "duration": 1.07,
+      "dBTP": -3.76,
+      "bytes": 31571
+    },
+    "04-disparo-a": {
+      "duration": 0.82,
+      "dBTP": -3.34,
+      "bytes": 24987
+    },
+    "04-disparo-b": {
+      "duration": 0.82,
+      "dBTP": -3.56,
+      "bytes": 24987
+    },
+    "04-disparo-c": {
+      "duration": 0.82,
+      "dBTP": -2.23,
+      "bytes": 24987
+    },
+    "05-flechada-a": {
+      "duration": 0.65,
+      "dBTP": -4.15,
+      "bytes": 19864
+    },
+    "05-flechada-b": {
+      "duration": 0.65,
+      "dBTP": -3.5,
+      "bytes": 19864
+    },
+    "05-flechada-c": {
+      "duration": 0.65,
+      "dBTP": -2.85,
+      "bytes": 19864
+    },
+    "06-bola-de-fogo-a": {
+      "duration": 1.05,
+      "dBTP": -5.06,
+      "bytes": 31565
+    },
+    "06-bola-de-fogo-b": {
+      "duration": 1.05,
+      "dBTP": -6.07,
+      "bytes": 31565
+    },
+    "06-bola-de-fogo-c": {
+      "duration": 1.05,
+      "dBTP": -6.35,
+      "bytes": 31565
+    },
+    "07-impacto-de-fogo-a": {
+      "duration": 1.19,
+      "dBTP": -3.5,
+      "bytes": 35225
+    },
+    "07-impacto-de-fogo-b": {
+      "duration": 1.19,
+      "dBTP": -4.32,
+      "bytes": 35225
+    },
+    "07-impacto-de-fogo-c": {
+      "duration": 1.19,
+      "dBTP": -4.4,
+      "bytes": 35225
+    },
+    "08-explosao-a": {
+      "duration": 3.35,
+      "dBTP": -3.18,
+      "bytes": 95935
+    },
+    "08-explosao-b": {
+      "duration": 3.35,
+      "dBTP": -2.97,
+      "bytes": 95935
+    },
+    "08-explosao-c": {
+      "duration": 3.35,
+      "dBTP": -3.12,
+      "bytes": 95935
+    },
+    "09-congelamento-a": {
+      "duration": 1.55,
+      "dBTP": -4.96,
+      "bytes": 45462
+    },
+    "09-congelamento-b": {
+      "duration": 1.55,
+      "dBTP": -4.48,
+      "bytes": 45462
+    },
+    "09-congelamento-c": {
+      "duration": 1.55,
+      "dBTP": -5.07,
+      "bytes": 45462
+    },
+    "10-estilhacos-a": {
+      "duration": 1.36,
+      "dBTP": -4.67,
+      "bytes": 40346
+    },
+    "10-estilhacos-b": {
+      "duration": 1.36,
+      "dBTP": -4.11,
+      "bytes": 40346
+    },
+    "10-estilhacos-c": {
+      "duration": 1.36,
+      "dBTP": -4.47,
+      "bytes": 40346
+    },
+    "11-relampago-a": {
+      "duration": 2.04,
+      "dBTP": -1.71,
+      "bytes": 59357
+    },
+    "11-relampago-b": {
+      "duration": 2.04,
+      "dBTP": -2.23,
+      "bytes": 59357
+    },
+    "11-relampago-c": {
+      "duration": 2.04,
+      "dBTP": -2.19,
+      "bytes": 59357
+    },
+    "12-ouro-a": {
+      "duration": 0.83,
+      "dBTP": -3.78,
+      "bytes": 24984
+    },
+    "12-ouro-b": {
+      "duration": 0.83,
+      "dBTP": -4.06,
+      "bytes": 24984
+    },
+    "12-ouro-c": {
+      "duration": 0.83,
+      "dBTP": -4.29,
+      "bytes": 24984
+    },
+    "13-bau-a": {
+      "duration": 1.78,
+      "dBTP": -3.13,
+      "bytes": 52049
+    },
+    "13-bau-b": {
+      "duration": 1.78,
+      "dBTP": -3.55,
+      "bytes": 52049
+    },
+    "13-bau-c": {
+      "duration": 1.78,
+      "dBTP": -2.97,
+      "bytes": 52049
+    },
+    "14-cura-a": {
+      "duration": 1.97,
+      "dBTP": -6.36,
+      "bytes": 57157
+    },
+    "14-cura-b": {
+      "duration": 1.97,
+      "dBTP": -7.61,
+      "bytes": 57157
+    },
+    "14-cura-c": {
+      "duration": 1.97,
+      "dBTP": -7.16,
+      "bytes": 57157
+    },
+    "15-morte-a": {
+      "duration": 2.12,
+      "dBTP": -6.18,
+      "bytes": 61547
+    },
+    "15-morte-b": {
+      "duration": 2.12,
+      "dBTP": -6.34,
+      "bytes": 61547
+    },
+    "15-morte-c": {
+      "duration": 2.12,
+      "dBTP": -5.6,
+      "bytes": 61547
+    },
+    "grimfight-combate": {
+      "duration": 27.2,
+      "dBTP": -2.67,
+      "bytes": 763727
+    },
+    "grimfight-15-efeitos": {
+      "duration": 28.7,
+      "dBTP": -1.61,
+      "bytes": 805427
+    }
+  },
+  "samples": {
+    "swish_2": {
+      "file": "battle_sound_effects/swish_2.wav",
+      "sha256": "690725fd44a99a4abd32d59c0efe8e28486afb564d3f5710cca75a2c786cf0f1"
+    },
+    "knifeSlice": {
+      "file": "OGG/knifeSlice.ogg",
+      "sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f"
+    },
+    "drawKnife2": {
+      "file": "OGG/drawKnife2.ogg",
+      "sha256": "d5df6a4130cbb016f97b4883769a418917b9629cb4c21717030b186e0c73281a"
+    },
+    "swish_4": {
+      "file": "battle_sound_effects/swish_4.wav",
+      "sha256": "a53382f21d9c7e4d7a1d6e8cddc9ce9779740f9ad2ba4d9012ee20318c04f24c"
+    },
+    "swish_3": {
+      "file": "battle_sound_effects/swish_3.wav",
+      "sha256": "7767c7b6ba063d8d5de6e05ba29c037af5c4a19d02b00b6b5ff398f72732e1c9"
+    },
+    "chop": {
+      "file": "OGG/chop.ogg",
+      "sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486"
+    },
+    "Anvil_Hit1_v3_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/Anvil_Hit1_v3_Sum.wav",
+      "sha256": "ac62de051bfb948a022bb2b06e785f0f62dadd8ef39a11a8d5304869a013945a"
+    },
+    "metal_hit2": {
+      "file": "VSCO-2-CE-master/Miscellania Raw/Misc 1/metal_hit2.wav",
+      "sha256": "4445c950ea82e35f924cda2d696df3a11822b02ed5c6ca14f8fab66cad3e0bcd"
+    },
+    "metalPot3": {
+      "file": "OGG/metalPot3.ogg",
+      "sha256": "d306e5b848f6843332d0ca19f8f7dfe5796aeb56d8273902b085df463273f1dc"
+    },
+    "Anvil_Hit1_v2_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/Anvil_Hit1_v2_Sum.wav",
+      "sha256": "dfef593c86cb8ce18ee38b249dffc07f7c5ebb176ec827530bb3f80ce5aaec7d"
+    },
+    "LogDrumLo_MedM_v3_rr1_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/LogDrumLo_MedM_v3_rr1_Sum.wav",
+      "sha256": "1428c9b05398c3b08aac4c36c5c5f57c52bca3c89627d693f3ecc00759c43fea"
+    },
+    "BDrumNewhit_v6_rr1_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/BDrumNewhit_v6_rr1_Sum.wav",
+      "sha256": "bb8966b0478cf77e3ed7e484fcfb212c1b9df356cc9a56017e1d3b4c5f6341bc"
+    },
+    "metalLatch": {
+      "file": "OGG/metalLatch.ogg",
+      "sha256": "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708"
+    },
+    "Bow": {
+      "file": "battle_sound_effects/Bow.wav",
+      "sha256": "0dc8cf132cf583563936ac3a4d776e196210d5f6703b4ebdd7c68e8f35b9f3e3"
+    },
+    "beltHandle1": {
+      "file": "OGG/beltHandle1.ogg",
+      "sha256": "2ef665bd8b65dbe669f4560be38a6d8f04a162e618b15a49e3e71b58e558aab0"
+    },
+    "dropLeather": {
+      "file": "OGG/dropLeather.ogg",
+      "sha256": "097e1d3b74949b0145fda0519d40b7e0773ab82ec4858727f95be830927e1a45"
+    },
+    "metalClick": {
+      "file": "OGG/metalClick.ogg",
+      "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3"
+    },
+    "fire-1_0": {
+      "file": "fire-1_0.ogg",
+      "sha256": "f922929805bc6afdf0a35727fa3998033db544c1b6f62ed3aeab94341ed6ddeb"
+    },
+    "gongscrape_pp": {
+      "file": "VSCO-2-CE-master/Percussion/gongscrape_pp.wav",
+      "sha256": "0166526b453fa54a2d978796f2c4e696a213ac947c9cf2ec105f6af16667bd9e"
+    },
+    "glass_breaking": {
+      "file": "glass_breaking.wav",
+      "sha256": "37d29069c885afe3f7ca639293fa679fb6511a6a1e54316f0e403e4493f502b3"
+    },
+    "fire": {
+      "file": "fire.wav",
+      "sha256": "85ca0cc60d0c037fff8b185e31ad1fcdbda6ce45eee17c3ee1318d1b8f59e330"
+    },
+    "handleCoins2": {
+      "file": "OGG/handleCoins2.ogg",
+      "sha256": "4b857968d64f9ac9336a10ffac6694d7547e1f01566ad6857b30bc8db3ee6c32"
+    },
+    "handleCoins": {
+      "file": "OGG/handleCoins.ogg",
+      "sha256": "8a91f969e932df709df80ee124d86a51389eed9b67f22e5e716bc2bbf60d8dab"
+    },
+    "Triangle3-HitM_v1_rr1_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/Triangle3-HitM_v1_rr1_Sum.wav",
+      "sha256": "95070247743dac4064497f7c2e04a97a4c7b0a2cc98894156c8eaebd076133cf"
+    },
+    "doorOpen_1": {
+      "file": "OGG/doorOpen_1.ogg",
+      "sha256": "4ab93bab96522d8eb109ff96dc57cb6765deb02448fe14c10472084be5bb2a0b"
+    },
+    "creak2": {
+      "file": "OGG/creak2.ogg",
+      "sha256": "8a990afdc03aebb91d528f5385e2f95582dbfa8e2c12c71098ab01be9142294a"
+    },
+    "bookClose": {
+      "file": "OGG/bookClose.ogg",
+      "sha256": "81e976532565f4372abd14e83d2684195fa548d0a28d345de221e56052454f32"
+    },
+    "BellTree_Stroke2_v1_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/BellTree_Stroke2_v1_Sum.wav",
+      "sha256": "a9a25b98a0e055b8fe72275e9ee944d5a16df4bc3f86a4ba542387b3025807d6"
+    },
+    "glock_medium_G5": {
+      "file": "VSCO-2-CE-master/Percussion/Glock/glock_medium_G5.wav",
+      "sha256": "7045c0ef7260e2f1ad11a64406cf7575ed898d1207a91104d33d78caefac63e4"
+    },
+    "glock_medium_C6": {
+      "file": "VSCO-2-CE-master/Percussion/Glock/glock_medium_C6.wav",
+      "sha256": "e942cbf502cf6731df2925945fe3234c876cb63f047d91007b6929887f9e4904"
+    },
+    "beltHandle2": {
+      "file": "OGG/beltHandle2.ogg",
+      "sha256": "f3b692d5c83263c25bce779805b212dbab515d18a603c695fc6a1e8650cf5366"
+    },
+    "footstep00": {
+      "file": "OGG/footstep00.ogg",
+      "sha256": "6fe61ef1fc3bcf0e253bf2eb64759db6cb69e2fe452f4d88cc597ecf78a3d601"
+    },
+    "footstep01": {
+      "file": "OGG/footstep01.ogg",
+      "sha256": "313472dba31fd0c855376069fa368bb5a198c27251cc8398ef464578b7047a4c"
+    },
+    "footstep02": {
+      "file": "OGG/footstep02.ogg",
+      "sha256": "2d9575b7dead6e1217ca113991fc5229e9b6d998ea0726ebbb277e7398ab888f"
+    },
+    "footstep03": {
+      "file": "OGG/footstep03.ogg",
+      "sha256": "a86756b9af9f370455ab47844239bb07fd1bee7a113068c91f0fcd9b72703fae"
+    },
+    "footstep04": {
+      "file": "OGG/footstep04.ogg",
+      "sha256": "fd264d72a7cd622b82abde202f4ed09fa7de95d34c36473ee938ce66cdf39830"
+    },
+    "footstep05": {
+      "file": "OGG/footstep05.ogg",
+      "sha256": "817957e1f95d97fd36870064c41673895575cde17bccb245f50364c86ed10198"
+    },
+    "footstep06": {
+      "file": "OGG/footstep06.ogg",
+      "sha256": "6cabfe7ae95d227a84066c6e17014ac31cc7c89b14ef51d7877e98352d4a64fb"
+    },
+    "footstep07": {
+      "file": "OGG/footstep07.ogg",
+      "sha256": "42924cdbf998d5b3db180a339fd74afc94c570d594a536687e337ef1bdfdb346"
+    }
+  }
+}

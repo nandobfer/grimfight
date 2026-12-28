@@ -40,6 +40,7 @@ export class ChainLightning {
             if (!target.active) continue
             const { value, crit } = caster.calculateDamage(chainDamage(config.damage, index, config.ratio))
             contacts.push(points[index])
+            if (contacts.length === 1 && caster.name === "statikk") scene.audioDirector?.emit("lightning",points[index],caster,false,target)
             follow?.push(target)
             target.takeDamage(value, caster, "lightning", crit, true, config.source)
         }

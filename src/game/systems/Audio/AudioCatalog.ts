@@ -1,0 +1,64 @@
+export type Channel = "combat" | "interface" | "music" | "ambient"
+export type Point = { x: number; y: number }
+export interface SoundDefinition {
+    pack: string
+    title: string
+    channel: Channel
+    files: string[]
+    duration: number
+    priority: number
+    gain: number
+    limit: number
+    groupMs: number
+    impact: number
+    mode: "instant" | "persistent"
+    spatial: boolean
+}
+
+const pack = "piloto-01"
+function pilot(slug: string, title: string, duration: number, options: Partial<SoundDefinition> = {}): SoundDefinition {
+    return {
+        pack,
+        title,
+        duration,
+        channel: "combat",
+        priority: 3,
+        gain: 0.7,
+        limit: 3,
+        groupMs: 72,
+        impact: 0,
+        mode: "instant",
+        spatial: true,
+        files: ["a", "b", "c"].map((v) => `audio/${pack}/${slug}-${v}.mp3`),
+        ...options,
+    }
+}
+const ui = { channel: "interface", spatial: false, limit: 2 } as const
+export const sounds = {
+    slash: pilot("01-espada", "Corte de espada · Maximus", 0.64),
+    steel: pilot("02-aco", "Impacto no aço · Maximus", 0.83),
+    block: pilot("03-escudo", "Bloqueio · Maximus · Raise Shield", 1.07, { priority: 2, groupMs: 150 }),
+    arrow: pilot("04-disparo", "Disparo · Laherce · Volley of arrows", 0.82),
+    arrowHit: pilot("05-flechada", "Flecha no alvo · Laherce", 0.65),
+    fireball: pilot("06-bola-de-fogo", "Bola de fogo · Megumin · Fireball", 1.05),
+    fireHit: pilot("07-impacto-de-fogo", "Impacto de fogo · Megumin · FireHit", 1.19),
+    explosion: pilot("08-explosao", "Explosão arcana · Megumin · Explosion", 3.35, { impact: 0.332, priority: 2, limit: 2, groupMs: 0 }),
+    freeze: pilot("09-congelamento", "Congelamento · Jadis · Blizzard", 1.55, { priority: 2 }),
+    shatter: pilot("10-estilhacos", "Gelo se partindo · Jadis · IceShard", 1.36),
+    lightning: pilot("11-relampago", "Relâmpago · Statikk", 2.04, { priority: 2 }),
+    gold: pilot("12-ouro", "Coleta de ouro", 0.83, ui),
+    chest: pilot("13-bau", "Abertura de baú", 1.78, ui),
+    heal: pilot("14-cura", "Cura", 1.97, { groupMs: 300, limit: 2 }),
+    death: pilot("15-morte", "Morte", 2.12, { priority: 2 }),
+}
+export type Cue = keyof typeof sounds
+export const cues = Object.keys(sounds) as Cue[]
+export const audioPaths = cues.flatMap((k) => sounds[k].files)
+export class Variations {
+    private cursor = new Map<Cue, number>()
+    next(key: Cue) {
+        const index = this.cursor.get(key) ?? 0
+        this.cursor.set(key, (index + 1) % sounds[key].files.length)
+        return sounds[key].files[index]
+    }
+}

@@ -245,7 +245,7 @@ export class PlayerTeam extends CreatureGroup {
 
     grantFloorReward(floor: number, fastVictory = false) {
         const reward = calculateFloorVictoryReward(floor, fastVictory)
-        this.scene.addPlayerGold(reward.totalGold)
+        this.scene.addPlayerGold(reward.totalGold, "victory")
         const extraLives = calculateFloorVictoryExtraLives(floor)
         if (extraLives > 0) {
             this.scene.changePlayerLives(this.scene.playerLives + extraLives)
@@ -255,7 +255,7 @@ export class PlayerTeam extends CreatureGroup {
 
     grantDefeatConsolation(floor: number) {
         const gold = calculateDefeatConsolationGold(floor)
-        this.scene.addPlayerGold(gold)
+        this.scene.addPlayerGold(gold, "defeat")
         this.store.shuffle()
     }
 

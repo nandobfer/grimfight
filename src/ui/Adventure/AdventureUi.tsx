@@ -6,6 +6,7 @@ import { DungeonInspector } from "./DungeonSettings"
 import { pilots,type AdventureView } from "../../game/systems/Adventure/AdventureTypes"
 import { useMuiTheme } from "../hooks/useMuiTheme"
 import { AdventureDebugMenu } from "./AdventureDebugMenu"
+import { AudioSettingsDialog } from "../Audio/AudioSettingsDialog"
 import type { EconomyView } from "../../game/systems/Adventure/Multiplayer/AdventureEconomyReplication"
 import { companions, candidates } from "../../game/systems/Adventure/Party/AdventureRecruitment"
 import { memberships } from "../../game/systems/Adventure/Party/AdventureTraits"
@@ -59,6 +60,7 @@ export function AdventureUi({ choose, quit }: { choose: () => void; quit: () => 
     const browsing = inventory
     return (
         <ThemeProvider theme={theme}>
+            {phase==="paused" && <AudioSettingsDialog adventure />}
             {phase === "playing" && party && (
                 <>
                     {party.preview && !browsing && (

@@ -41,16 +41,16 @@ async function open(data, { folder = packaged, offline = true, args = [] } = {})
         app.stderr.on("data", read)
         void exit.then((code) => reject(Error(closed(code))))
     })
-    // An app that closes right away may drop the debugging port shortly before the exit is reported.
-    const browser = await Promise.race([
-        chromium.connectOverCDP(endpoint).catch(async (error) => {
-            const code = await Promise.race([exit, new Promise((resolve) => setTimeout(resolve, 5000))])
-            throw Error(code === undefined ? error.message : closed(code))
-        }),
-        exit.then((code) => Promise.reject(Error(closed(code)))),
-    ])
-    const context = browser.contexts()[0]
-    const page = context.pages()[0] ?? (await context.waitForEvent("page"))
+    // An app that closes right away may drop the debugging port, or its page, shortly before the exit is reported.
+    const explain = async (error) => {
+        const code = await Promise.race([exit, new Promise((resolve) => setTimeout(resolve, 5000))])
+        throw Error(code === undefined ? error.message : closed(code))
+    }
+    const attach = async () => {
+        const context = (await chromium.connectOverCDP(endpoint)).contexts()[0]
+        return context.pages()[0] ?? (await context.waitForEvent("page"))
+    }
+    const page = await Promise.race([attach().catch(explain), exit.then((code) => Promise.reject(Error(closed(code))))])
     page.setDefaultTimeout(60000)
     return {
         app,
