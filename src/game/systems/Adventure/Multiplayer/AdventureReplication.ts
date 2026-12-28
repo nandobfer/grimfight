@@ -454,6 +454,7 @@ export class AdventureReplication {
             }
         }
         // A state packet can overtake control. Never rewind movement to apply a transition.
+        if(f.full && f.seq>this.audioFrame) this.combat.resetLayers()
         if (this.frames.accept(f.seq)) {
             this.applyWorld(f)
             if(!f.end && !f.halt)this.fire.receive(f.fire)
@@ -461,7 +462,7 @@ export class AdventureReplication {
             this.combat.noteAudioFrame(f.seq)
         }
         if (f.full) {
-            this.combat.resetAudio(f.seq, f.end)
+            this.combat.resetAudio(f.seq, f.end, false)
             if(f.barriers && !f.end && !f.halt)this.combat.restoreBarriers(f.barriers)
             this.special.resetSummonAudio()
             this.ready = true

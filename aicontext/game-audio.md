@@ -22,11 +22,20 @@ Os vínculos remotos expiram após quatro intervalos de estado sem renovação p
 
 `CombatAudio.during` associa a manifestação à vítima. `CreatureCombat` confirma o resultado e o resolvedor prioriza bloqueio, absorção e ruptura. O objeto de jogo determina a vida da voz. `PhysicalHeroAudio` atualiza panorama e ganho em `postupdate`, depois que o combate move a fonte. A preparação de orbe termina na soltura ou no cancelamento; em voo, o projétil controla seu próprio descarte. A névoa acompanha o ponto médio entre os participantes visíveis.
 
-O protocolo `actions-8` usa ações confirmadas para sons pontuais e `Frame.techniques` para vínculos ativos. A réplica valida o herói observado, a vítima, a invocação e a textura do projétil ou efeito. A ausência da execução no quadro seguinte encerra a voz. Um retrato integral invalida os vínculos anteriores; o próximo quadro normal reconcilia os ativos. Na restauração local, `AudioDirector.restore` permite vincular as fontes sem emitir ações históricas. IDs transitórios ficam fora dos saves.
+O protocolo `actions-9` usa ações confirmadas para sons pontuais e `Frame.techniques` para vínculos ativos. A réplica valida o herói observado, a vítima, a invocação e a textura do projétil ou efeito. A ausência da execução no quadro seguinte encerra a voz. Um retrato integral invalida os vínculos anteriores; o próximo quadro normal reconcilia os ativos. Na restauração local, `AudioDirector.restore` permite vincular as fontes sem emitir ações históricas. IDs transitórios ficam fora dos saves.
 
 Em `play_summary`, use os campos `audio_skill_physical_*`, separados dos de gelo/eletricidade e de fogo, e compare por implantação, modo e composição do grupo. Divida a soma de `audio_skill_physical_played` pela soma de `audio_skill_physical_eligible` quando houver denominador. Uma assinatura conta uma execução; `grouped` e `dropped` completam o denominador. `motion` conta deslocamentos iniciados, sem contar retomadas da mesma voz local. `orphan` sinaliza início residual ou tentativa de contato descartada depois que a execução foi invalidada. Confira `audioOverflow`, `audio_skill_physical_samples` e `audio_skill_physical_fps`. As amostras consideram janelas ativas com atividade da família. A coleta segue as restrições do resumo da partida e mede apenas o início técnico da voz.
 
 ## Mixer compartilhado
+## Veneno, alquimia e criaturas
+
+`PoisonAudioCatalog` associa fases a heróis e identifica a assinatura de conjuração (`cast`). Lizwan e Nala especializam o contato confirmado via `during`; defesas prevalecem. A bolha usa a ruptura física, o frasco usa as transições do arremesso e a eclosão usa a ninhada consumida. Pulsos, gotas e segmentos ficam sem assinatura própria. `occurrenceId` relaciona contatos irmãos durante o voo, inclusive quando a defesa muda o timbre.
+
+`PoisonAbilityAudio` pertence ao diretor da cena. `follow` liga cada membro lógico à camada móvel de combate, com ganho limitado e retirada no cleanup. Nuvens compartilham o emissor; voos e ninhadas compartilham a execução. A morte de Saulo preserva o rastro; a de Antonio suspende a marcha. `restoringFlows` recolhe efeitos ativos na hidratação da Aventura e os entrega ao diretor quando disponível. O save continua sem estado sonoro. O cooperativo usa apenas a representação principal autorizada após revelação, conforme [contrato](../docs/adventure-multiplayer.md).
+
+`play_summary` agrega `audio_poison_*`. Conjuração elegível e início no mixer medem cobertura; agrupamentos e perdas de capacidade medem concentração. Veja a [interpretação](../docs/evidence/gri-246/README.md).
+
+## Sessão e navegação
 
 `NavigationAudio` é o único dono do `AudioContext` e do mixer, na navegação e na música. `AudioSession` acompanha o mixer ativo (`onMixer`) e conduz o `MusicDirector` sobre ele. Após hidratação, `Game` e `AdventureScene` vinculam o mixer ao destino do gerenciador via `AudioDirector`; a trilha de menu encerra na entrada do jogo e recomeça sobre o mixer do menu no retorno.
 
@@ -78,7 +87,7 @@ Uma recusa assíncrona que devolve o jogador ao menu usa o contexto ativo. `Phas
 | `gold`, `chest` | Crédito ou abertura da bolsa na Torre; na Aventura, recibo de divisão positiva, ouro acumulado para a próxima divisão ou abertura aceita, somente em revisão nova e incremental. |
 | `heal`, `death` | Recuperação positiva de vida e morte de unidade ativa em combate. |
 
-O catálogo define o canal de interface para ouro e baú, sem posição; os demais usam combate. A Torre usa o centro da câmera. A Aventura usa o herói ou o aliado acompanhado e atenua detalhes distantes. O anfitrião publica os acontecimentos visíveis mesmo com áudio local desativado. O protocolo `actions-8` indica o próximo quadro de mundo, a vítima visível e a ocorrência coletiva quando aplicável. Invocações usam o índice do mestre e o identificador `summon:` validado contra a apresentação da réplica. O convidado verifica sequência, visibilidade, posição e vínculo com o mestre. A fila expira e é descartada na ressincronização. Predição e reposição integral não geram som.
+O catálogo define o canal de interface para ouro e baú, sem posição; os demais usam combate. A Torre usa o centro da câmera. A Aventura usa o herói ou o aliado acompanhado e atenua detalhes distantes. O anfitrião publica os acontecimentos visíveis mesmo com áudio local desativado. O protocolo `actions-9` indica o próximo quadro de mundo, a vítima visível e a ocorrência coletiva quando aplicável. Invocações usam o índice do mestre e o identificador `summon:` validado contra a apresentação da réplica. O convidado verifica sequência, visibilidade, posição e vínculo com o mestre. A fila expira e é descartada na ressincronização. Predição e reposição integral não geram som.
 
 ## Combate universal
 

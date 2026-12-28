@@ -258,7 +258,7 @@ it("bolha confirma uma ruptura antes dos pulsos e Freud não duplica o contato",
     u.landAttack()
     resolveProjectiles()
     for(const status of enemy.statusEffects) status.update(1000)
-    expect(cues()).toEqual(["release-staff","cloud"])
+    expect(cues()).toEqual(["bubbleShot","bubblePop"])
     const knife=hero("freud")
     vi.spyOn(knife,"tryCrit").mockReturnValue(true)
     knife.landAttack()

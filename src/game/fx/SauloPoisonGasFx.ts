@@ -204,7 +204,7 @@ export class SauloPoisonGasFx {
         this.scene = scene
     }
 
-    add(cloud: SauloGasCloud): void {
+    add(cloud: SauloGasCloud) {
         if (this.destroyed || this.entries.has(cloud)) return
         const {x, y} = cloud
         const angle = gasVisualRotation(this.sequence++, x, y)
@@ -217,6 +217,7 @@ export class SauloPoisonGasFx {
         front.sprite.flipX = placement.flip
         const density = new FrontDensity(this.scene, front, placement.alpha, cloud)
         this.entries.set(cloud, [back, Object.assign(front, {density})])
+        return back.sprite
     }
 
     private plane(visual: typeof poisonVisuals.gas, x: number, y: number, age: number, width = 1, height = 1): GasPlane {

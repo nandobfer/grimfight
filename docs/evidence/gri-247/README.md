@@ -50,3 +50,5 @@ Os testes específicos simulam perda de quadros por mais de quatro intervalos de
 7. Repita em grupo com música e ambiente, acelere a Torre e compare o panorama da Aventura solo e cooperativa. Confira pausa, retomada, mudança de andar e retorno ao menu.
 
 A integração com a GRI-248 (S09) na `main`, que também usava `actions-7` com outro formato, passou o protocolo combinado para `actions-8`.
+
+A GRI-246 (S07), integrada depois, também usava `actions-8` com outro formato. O protocolo combinado é `actions-9`.
