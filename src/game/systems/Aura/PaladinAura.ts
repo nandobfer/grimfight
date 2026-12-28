@@ -1,3 +1,4 @@
+import { occurrenceId } from "../Audio/CombatAudio"
 import { Lalatina } from "../../creature/classes/Lalatina"
 import { Creature } from "../../creature/Creature"
 import { FxSprite } from "../../fx/FxSprite"
@@ -13,10 +14,14 @@ export class PaladinAura extends Aura {
     fx: typeof HolyCrossFx
     placement: PaladinPlacement
     private activeFx = new Set<FxSprite>()
+    private readonly silentActivation:boolean
 
     constructor(caster: Lalatina, name: string, fx: typeof HolyCrossFx, placement: PaladinPlacement) {
         super({ name })
         this.caster = caster
+        this.silentActivation=!!caster.scene?.isHydratingSavedRun || (caster.scene?.usesBoard===false
+            ? caster.scene.restoringAdventureParty===true
+            : !caster.scene?.audioDirector)
         this.fx = fx
         this.placement = placement
     }
@@ -28,6 +33,8 @@ export class PaladinAura extends Aura {
     announce(creatures: Creature[]) {
         const scene = this.caster.scene
         if (!scene) return
+        const key=this.placement==="front"?"wardAura":this.placement==="middle"?"smiteAura":"guardianAura"
+        if(!this.silentActivation && creatures.some(c=>c.active))scene.audioDirector?.emit(key,scene.usesBoard===false?this.caster:announcementAnchor(this.caster),this.caster,false,undefined,occurrenceId(this))
 
         for (const creature of creatures) {
             if (!creature.active) continue
@@ -42,6 +49,7 @@ export class PaladinAura extends Aura {
 
     /** Ends every announcement FX still alive (aura replaced or removed). */
     dismissFx() {
+        this.caster.scene?.audioDirector?.cancelCue?.(occurrenceId(this))
         for (const fx of Array.from(this.activeFx)) {
             fx.cleanup()
         }

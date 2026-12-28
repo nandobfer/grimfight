@@ -18,7 +18,9 @@ export class GuardianAura extends PaladinAura {
         const scope = this.modifierScope(creature)
 
         const onHealed = (healedValue: number, healer: Creature) => {
+            const previous=creature.shield
             creature.gainShield(healedValue * 0.3, { healer, source: this.name })
+            if(creature.shield>previous)this.caster.scene?.audioDirector?.emit("guardianGuard",creature,this.caster,false,creature)
         }
 
 
