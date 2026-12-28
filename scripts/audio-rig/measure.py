@@ -13,7 +13,12 @@ for entry in refs["samples"].values():
     data = next((b.read(name) for b in banks if name in b.namelist()), None)
     if hashlib.sha256(data or (samples / name).read_bytes()).hexdigest() != entry["sha256"]:
         raise ValueError(name)
-for file in sorted(Path(sys.argv[2]).glob("*.mp3")):
+files = sorted(Path(sys.argv[2]).glob("*.mp3"))
+# The pilot also measured two listening reels outside the runtime inventory.
+expected = set(json.loads((Path(sys.argv[1]) / "sources.json").read_text()))
+if expected != {file.stem for file in files} or not expected.issubset(refs["mp3"]):
+    raise ValueError("MP3 inventory")
+for file in files:
     ref = refs["mp3"][file.stem]
     x, rate = sf.read(file)
     master = file.with_suffix(".wav")

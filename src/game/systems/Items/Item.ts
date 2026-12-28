@@ -1,5 +1,6 @@
 import { Creature } from "../../creature/Creature"
 import { Game } from "../../scenes/Game"
+import { duringTrade } from "../Audio/CommerceAudio"
 import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
 import { Lifetime } from "../../tools/Lifetime"
@@ -353,9 +354,12 @@ export class Item {
             this.resetTooltip()
         })
 
+        let gesture = {}
         this.dragListeners.on(this.sprite, "dragstart", (pointer: Phaser.Input.Pointer) => {
             // Items cannot be rearranged during combat: the whole gesture is ignored.
             if (!this.dragSession.begin(this.scene.state)) return
+            gesture = {}
+            this.scene.audioDirector?.commerce?.touch("lift", this.key)
 
             this.scene.inventoryBag?.beginItemDrag(this, pointer)
             this.sprite.clearMask()
@@ -378,13 +382,14 @@ export class Item {
             this.refreshDragFeedback(pointer)
         })
 
-        this.dragListeners.on(this.sprite, "dragend", (pointer: Phaser.Input.Pointer) => {
+        this.dragListeners.on(this.sprite, "dragend", (pointer: Phaser.Input.Pointer) => duringTrade(this.scene.audioDirector?.commerce, gesture, () => {
             this.scene.inventoryBag?.endItemDrag(this)
 
             // A cancelled touch (TOUCH_CANCEL) also ends the drag: it restores, never drops.
             const outcome = this.dragSession.finish(this.scene.state, pointer.wasCanceled)
             if (outcome === "ignore") return
             if (outcome === "cancel") {
+                this.scene.audioDirector?.commerce?.report("cancelled")
                 this.restoreAfterDrag()
                 return
             }
@@ -412,9 +417,17 @@ export class Item {
                 const droppedOnBag = this.scene.inventoryBag?.blocksPoint(pointer.worldX, pointer.worldY) ?? false
                 const deposit: ItemDeposit = droppedOnBag ? { animate: false } : { from: { x: this.sprite.x, y: this.sprite.y } }
 
+                const fromOwner = !!this.user
                 this.user?.requestUnequip(this, deposit)
                 this.scene.availableItems.add(this, deposit)
-                this.scene.inventoryBag?.handleSlotDrop(this, pointer)
+                const audio = !fromOwner ? this.scene.audioDirector?.commerce : undefined
+                const before = audio && this.scene.availableItems.slotOf(this)
+                const moved = this.scene.inventoryBag?.handleSlotDrop(this, pointer)
+                if (audio && before !== undefined) {
+                    const after = this.scene.availableItems.slotOf(this)
+                    audio.record(before >= 0 && after >= 0 && before !== after ? "move" : "cancelled", this.key)
+                    audio.settle(moved ? "move" : "cancelled", undefined, this.key)
+                }
             }
 
             this.resetTooltip()
@@ -422,7 +435,7 @@ export class Item {
             // The item kept its drag depth on purpose: `presentItem` below moves it
             // back to the layer that matches where it landed.
             this.scene.inventoryBag?.presentItem(this)
-        })
+        }))
 
         this.dragListeners.on(this.sprite, "pointerup", () => {
             if (this.preDrag) {
@@ -457,6 +470,7 @@ export class Item {
      */
     cancelDrag() {
         if (!this.dragSession.cancel()) return
+        this.scene.audioDirector?.commerce?.report("cancelled")
 
         this.restoreAfterDrag()
     }

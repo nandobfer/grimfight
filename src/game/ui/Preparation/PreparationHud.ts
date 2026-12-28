@@ -53,7 +53,11 @@ export class PreparationHud {
         this.glow = new Phaser.GameObjects.Graphics(scene)
         this.purchase = new StorePurchaseAnimation(scene, this)
         this.drag = new PreparationDragController(scene, this)
-        this.store = new StoreDrawerVisibility(EventBus, this.transition)
+        scene.audioDirector?.warmPanel?.(["buy", "buyBoard", "buyBench", "landHero", "landWood", "refreshOffers", "refused"])
+        this.store = new StoreDrawerVisibility(EventBus, this.transition, true, open => {
+            scene.audioDirector?.play(open ? "shopOpen" : "shopClose")
+            if (open) scene.audioDirector?.warmPanel?.(["buyBoard", "buyBench", "sell", "refreshOffers"])
+        })
         this.unsubscribe = this.store.subscribe()
         EventBus.on("toggle-bench", this.toggle)
         EventBus.on("select-char", this.select)
@@ -122,6 +126,8 @@ export class PreparationHud {
         if (!this.scene.canPrepare()) return
         this.cancel()
         this.bench = !this.bench
+        this.scene.audioDirector?.play(this.bench ? "tavernOpen" : "tavernClose")
+        if (this.bench) this.scene.audioDirector?.warmPanel?.(["deploy", "reserve", "sell"])
         this.offset = 0
         this.refresh()
         this.update()

@@ -85,7 +85,7 @@ it("aguarda as duas chegadas e a evolução da fusão antes de sinalizar o níve
     const level = vi.fn()
     const team = Object.assign(Object.create(PlayerTeam.prototype), {
         scene: {
-            audioDirector: {level}, input: {setDraggable: vi.fn()},
+            audioDirector: {level,play:vi.fn()}, input: {setDraggable: vi.fn()},
             tweens: {add: ({onComplete}: {onComplete: () => void}) => pending.push(onComplete)},
         },
         resetTraits: vi.fn(), refreshAllStats: vi.fn(), saveAndEmit: vi.fn(),

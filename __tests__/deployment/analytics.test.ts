@@ -82,12 +82,16 @@ it.each([
     scene.events.emit("audio-metric","result_repeat_suppressed")
     scene.events.emit("audio-metric","result_played")
     scene.events.emit("audio-metric","level_grouped")
+    scene.events.emit("audio-metric","trade_gestures")
+    scene.events.emit("audio-metric","trade_accepted")
+    scene.events.emit("audio-metric","trade_confirmed")
     scene.events.emit("audio-metric","impact_played")
     scene.events.emit("audio-metric","impact_grouped",3)
     for(const count of batches) scene.events.emit("audio-metric","impact_dropped",count)
     scene.events.emit("audio-metric","requests")
     audioDirector.debug=true
     scene.events.emit("audio-metric","result_played")
+    scene.events.emit("audio-metric","trade_confirmed")
     scene.events.emit("audio-metric","requests")
     audioDirector.debug=false
     bus.emit("game-ready",{...scene,audioDirector})
@@ -99,11 +103,30 @@ it.each([
         audio_attempt:1,audio_activated:1,audio_played:1,audioFirstMs:40,audio_requests:1,
         audio_result_confirmed:1,audio_result_played:1,audio_level_grouped:1,
         audio_result_restored:1,audio_result_repeat_suppressed:1,
+        audio_trade_gestures:1,audio_trade_accepted:1,audio_trade_confirmed:1,
         audio_impact_eligible:65535,audio_impact_played:1,audio_impact_grouped:3,audio_impact_dropped:65531,
         audio_impact_samples:0,audio_impact_fps:"unknown",audioOverflow:overflow
     }})
     expect(JSON.stringify(track.mock.calls)).not.toContain("private")
     expect(scene.events.listenerCount("audio-metric")).toBe(0)
+})
+
+it("limita os contadores de negociação e envia só o saldo ativo em pagehide", () => {
+    const {track, script, bus, scene} = browser()
+    const stop = startAnalytics(true)!.observe({kind:"continue"},bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    scene.game.isPaused = true
+    scene.events.emit("audio-metric","trade_accepted")
+    scene.game.isPaused = false
+    for (let i=0; i<65537; i++) scene.events.emit("audio-metric","trade_gestures")
+    window.dispatchEvent(new Event("pagehide"))
+    const summary = track.mock.calls.at(-1)![0] as {data: Record<string,number>}
+    expect(summary.data).toMatchObject({audio_trade_gestures:65535,audioOverflow:2})
+    expect(summary.data).not.toHaveProperty("audio_trade_accepted")
+    const calls = track.mock.calls.length
+    stop()
+    expect(track).toHaveBeenCalledTimes(calls)
 })
 
 it("agrega rodadas e FPS na Torre, ignora pausas e testes e remove as assinaturas", () => {
