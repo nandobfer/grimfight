@@ -76,6 +76,7 @@ import { ENCOUNTER_CATALOG, ENCOUNTER_CATALOGS, LEGACY_ENCOUNTER_CATALOG, Monste
 import {ArenaDebugSession,EncounterReplay} from '../systems/Arena/ArenaDebugSession'
 import { RodolfoFxScenario, type FatePreview } from '../systems/Debug/RodolfoFxScenario'
 
+import { AudioDirector } from "../systems/Audio/AudioDirector"
 export type GameState = "fighting" | "idle"
 
 /** Active while the debug soak script runs: keeps rounds comparable and the history clean. */
@@ -128,6 +129,7 @@ const encounterCatalogCheck: EncounterCatalogCheck = {
 }
 
 export class Game extends Scene {
+    audioDirector?: AudioDirector
     version = "v1.1.0"
     readonly arenaDebug = new ArenaDebugSession()
     rodolfoDemo?: RodolfoFxScenario
@@ -470,6 +472,7 @@ export class Game extends Scene {
         } else this.runPersistence.batch(() => this.prepareFloor(false, saved))
         this.arenaDebug?.ready()
 
+        if (this.game?.events) this.audioDirector = new AudioDirector(this)
         this.installSceneBindings()
         this.rodolfoDemo?.play()
     }
@@ -546,6 +549,8 @@ export class Game extends Scene {
     disposeSceneBindings() {
         if (this.sceneBindingsDisposed) return
         this.sceneBindingsDisposed = true
+        this.audioDirector?.dispose()
+        this.audioDirector = undefined
 
         if (this.onKeyD) this.input.keyboard?.off("keydown-D", this.onKeyD)
         if (this.onKeySpace) this.input.keyboard?.off("keydown-SPACE", this.onKeySpace)
@@ -1442,6 +1447,7 @@ export class Game extends Scene {
 
     addPlayerGold(gold: number) {
         this.changePlayerGold(this.playerGold + gold)
+        if (gold > 0 && !this.isHydratingSavedRun) this.audioDirector?.play("gold")
         this.goldCoinFx.explodeCameraCenterToCounter(gold)
     }
 

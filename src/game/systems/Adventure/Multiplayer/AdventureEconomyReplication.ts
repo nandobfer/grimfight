@@ -209,6 +209,11 @@ export class AdventureEconomyReplication {
         if (!s.full && s.share === undefined && gain > 0) s.message = [s.message, `+${gain} ouro`].filter(Boolean).join(" · ")
         if (s.share) s.message = `+${s.share} ouro`
         if (s.pooled) s.message = 'Ouro acumulado para a próxima divisão.'
+        if (!s.full && this.current && s.revision > this.current.revision) {
+            if (s.openedChest === true) this.game.audioDirector?.play("chest")
+            if (typeof s.share === "number" && s.share > 0) this.game.audioDirector?.play("gold")
+        }
+        delete s.openedChest
         this.current = s
         this.publish()
         // Queries re-publish state, never transient feedback.
@@ -275,7 +280,7 @@ export class AdventureEconomyReplication {
     private broadcast(actor?: Participant, message?: string, receipt?: Receipt) {
         this.world.sync(this.authority!.market)
         for (const p of this.party)
-            this.send(p, p === actor ? message : undefined, false, p === actor ? receipt : { share: receipt?.share, pooled: receipt?.pooled })
+            this.send(p, p === actor ? message : undefined, false, p === actor ? receipt : { openedChest:receipt?.openedChest, share: receipt?.share, pooled: receipt?.pooled })
     }
     private execute(p: Participant, r: Request) {
         const a = this.authority!,

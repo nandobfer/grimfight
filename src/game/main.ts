@@ -103,10 +103,23 @@ const config: Phaser.Types.Core.GameConfig = {
     fps: gameFpsConfig(),
 }
 
+// Obtain the context inside the launch gesture, before React mounts the canvas.
+let pendingAudio: AudioContext | undefined
+export function enableAudio() {
+    try {
+        pendingAudio ??= new AudioContext()
+        void pendingAudio.resume().catch(()=>{})
+    } catch { /* Audio may be disabled by the device. */ }
+}
 const StartGame = (parent: string, launch: Launch) => {
     const adventure = launch.kind === 'adventure'
     const scene = adventure ? new AdventureScene(launch.hero,launch.config,launch.session,launch.roster) : new MainGame(launch)
-    return new Game({ ...config, parent, scene: [Boot, new Preloader(adventure ? 'Adventure' : 'Game', adventure?launch.config.theme:undefined), scene] })
+    if (!pendingAudio) enableAudio()
+    const context=pendingAudio
+    pendingAudio=undefined
+    const game=new Game({ ...config, audio:context?{context}:{noAudio:true}, parent, scene: [Boot, new Preloader(adventure ? 'Adventure' : 'Game', adventure?launch.config.theme:undefined), scene] })
+    if(context) game.events.once("destroy",()=>queueMicrotask(()=>void context.close().catch(()=>{})))
+    return game
 }
 
 export default StartGame

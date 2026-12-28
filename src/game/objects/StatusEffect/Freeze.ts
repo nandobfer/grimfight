@@ -43,6 +43,8 @@ export class Freeze extends Condition {
 
     override onApply(): void {
         super.onApply()
+        if (!this.inherited && Freeze.shells.get(this.target)?.owners===1)
+            this.target.scene.audioDirector?.emit("freeze",this.target,this.target)
         this.contacts?.add(this.target)
         if (!this.inherited) this.user.emit("freeze-applied", this.target)
     }
@@ -50,7 +52,10 @@ export class Freeze extends Condition {
     override onExpire() {
         const shell = Freeze.shells.get(this.target)
         if (shell && shell.sprite === this.fxSprite) {
-            if (--shell.owners === 0) Freeze.shells.delete(this.target)
+            if (--shell.owners === 0) {
+                Freeze.shells.delete(this.target)
+                if(this.target.active && this.target.health>0) this.target.scene.audioDirector?.emit("shatter",this.target,this.target)
+            }
             else this.fxSprite = undefined
         }
         super.onExpire()

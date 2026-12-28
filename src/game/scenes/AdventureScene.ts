@@ -1,5 +1,6 @@
 import Phaser from "phaser"
 import { Game } from "./Game"
+import { AudioDirector } from "../systems/Audio/AudioDirector"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
 import { AdventureRoster, AdventurePersistence, previewMode } from "../systems/Adventure/Expedition/AdventurePersistence"
 import { ItemRegistry } from "../systems/Items/ItemRegistry"
@@ -352,6 +353,10 @@ export class AdventureScene extends Game {
         EventBus.on("dungeon-jump", this.jump)
         if(!session&&heroPreview())EventBus.on('a08-hero',this.switchPreview)
         this.publish()
+        if (this.game?.events) this.audioDirector = new AudioDirector(this, {
+            hero:this.hero, focus:()=>this.focus,
+            sees:p=>this.sight.sees(this.focus,p) || this.living.some(a=>a.active && this.sight.sees(a,p)),
+        })
         EventBus.emit("current-scene-ready", this)
         EventBus.emit("game-ready", this)
         this.replication?.start()
@@ -717,6 +722,8 @@ export class AdventureScene extends Game {
         }
     }
     private cleanup = () => {
+        this.audioDirector?.dispose()
+        this.audioDirector=undefined
         this.autosave?.cancel()
         this.autosave=undefined
         window.removeEventListener('pagehide',this.flushSave)

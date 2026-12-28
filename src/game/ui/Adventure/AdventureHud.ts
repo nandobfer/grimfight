@@ -686,7 +686,11 @@ export class AdventureHud {
             button("Cancelar", () => this.key("Escape"))
             return
         }
-        if (v.phase === "paused") button("Continuar", toggle)
+        if (v.phase === "paused") {
+            p.button("Continuar","Continuar",rect(x+20,yy,ww/2-24,38),toggle)
+            p.button("Áudio","Áudio",rect(x+ww/2+4,yy,ww/2-24,38),()=>EventBus.emit("audio-settings"))
+            yy+=46
+        }
         if (v.host !== false) button(v.phase === "defeat" ? "Nova partida" : "Reiniciar encontro", this.askRestart)
         button(v.group ? "Sair para o lobby" : "Trocar de herói", () => this.request("choose"))
         button("Voltar ao menu", () => this.request("quit"))

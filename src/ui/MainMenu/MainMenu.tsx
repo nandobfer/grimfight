@@ -16,6 +16,7 @@ import { desktop } from '../../platform/desktop'
 import { analytics } from '../../platform/analytics'
 import { gameStorage } from '../../platform/gameStorage'
 import { CreditsDialog } from './Credits/CreditsDialog'
+import { AudioSettingsDialog } from "../Audio/AudioSettingsDialog"
 
 const hasSavedRun = () => RUN_STORAGE_KEYS.some((key) => gameStorage().getItem(key) !== null)
 
@@ -185,6 +186,7 @@ export const MainMenu: React.FC<MainMenuProps> = (props) => {
                                 Continuar
                             </Button>
                             <RecordHistory buttonLabel="Histórico" buttonVariant="text" disabled={props.isLoading} />
+                            <AudioSettingsDialog disabled={props.isLoading} />
                             <CreditsDialog disabled={props.isLoading} />
                             {desktop() ? <DesktopMenu /> : <PwaMenu />}
                         </Stack>

@@ -1,0 +1,29 @@
+import os, sys, json, hashlib, zipfile
+from pathlib import Path
+import numpy as np
+import soundfile as sf
+from scipy.signal import resample_poly
+
+root = Path(os.environ["SFX_SOURCE"])
+refs = json.loads((Path(sys.argv[1]) / "conferencia.json").read_text())
+samples = root / "amostras"
+banks = [zipfile.ZipFile(p) for p in [Path(os.environ["SFX_VSCO"]), *samples.glob("*.zip")]]
+for entry in refs["samples"].values():
+    name = entry["file"]
+    data = next((b.read(name) for b in banks if name in b.namelist()), None)
+    if hashlib.sha256(data or (samples / name).read_bytes()).hexdigest() != entry["sha256"]:
+        raise ValueError(name)
+for file in sorted(Path(sys.argv[2]).glob("*.mp3")):
+    ref = refs["mp3"][file.stem]
+    x, rate = sf.read(file)
+    master = file.with_suffix(".wav")
+    y, hz = sf.read(master)
+    if hz != rate or sf.info(master).subtype != "PCM_24" or y.shape != x.shape or abs(y[[0,-1]]).max() >= .0001:
+        raise ValueError(master)
+    if abs(x[[0,-1]]).max() > .01:
+        print("MP3 edge (original preserved):", file.name, abs(x[[0,-1]]).max())
+    peak = 20*np.log10(abs(resample_poly(x,4,1,axis=0)).max())
+    if (rate != 44100 or x.shape != (round(rate*ref["duration"]), 2) or
+        not np.isfinite(x).all() or np.std(x) < .001 or
+        peak > -.95 or abs(peak-ref["dBTP"]) > .02):
+        raise ValueError((file,peak))

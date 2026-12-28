@@ -1,4 +1,5 @@
 import { validLine, type Line } from "./AdventureLines"
+import { sounds, type Cue } from "../../Audio/AudioCatalog"
 import {
     rokmoraVisuals,
     robiltonVisuals,
@@ -48,7 +49,10 @@ const companionParts = new Set([
 type CombatEvent = {
     seq: number
     index: number
-    action: "attack" | "launch" | "cast" | "death" | "impact" | "door" | "result" | "lightning"
+    action: "attack" | "launch" | "cast" | "death" | "impact" | "door" | "result" | "lightning" | "action"
+    event?: Cue
+    point?: Point
+    volley?: boolean
     route?: (Point & { actor: number })[]
     outcome?: Outcome
     frame?: string
@@ -116,6 +120,7 @@ export class AdventureCombatEvents {
         for (const o of game.children?.list ?? []) this.add(o)
         for (const [i, u] of actors.entries()) this.watch(i, u)
         game.events.on("adventure-impact", this.impact)
+        game.events.on("adventure-action", this.action)
         game.events.on("adventure-result", this.result)
         game.events.on("adventure-lightning", this.lightning)
         game.events.on("adventure-attack", this.attack)
@@ -173,6 +178,10 @@ export class AdventureCombatEvents {
     private send(event: Omit<CombatEvent, "seq">) {
         this.session.send("combat", { ...event, seq: ++this.sequence })
     }
+    private action = (actor: Creature, event:Cue, point:Point, volley:boolean) => {
+        const index = this.actors.indexOf(actor)
+        if (index>=0 && actor.visible) this.send({action:"action",index,event,point,volley})
+    }
     private lightning = (follow: Creature[], points: Point[]) => {
         const route = points.map(({ x, y }, i) => ({ x, y, actor: this.actors.indexOf(follow[i]) }))
         this.send({ action: "lightning", index: route[0].actor, route })
@@ -189,6 +198,13 @@ export class AdventureCombatEvents {
         if (e.action === "door") return this.openDoor(e.index)
         const u = this.actors[e.index]
         if (!u) return
+        if (e.action==="action") {
+            const {event,point}=e
+            if (u.visible && typeof event==="string" && Object.prototype.hasOwnProperty.call(sounds,event) && sounds[event].spatial &&
+                point && Number.isFinite(point.x) && Number.isFinite(point.y) && Math.max(Math.abs(point.x),Math.abs(point.y))<=1e5)
+                this.game.audioDirector?.play(event,point,u,event==="arrow" && e.volley===true)
+            return
+        }
         if (e.action === "lightning") {
             const path = e.route
             if (u.name !== "rodolfo" || !Array.isArray(path) || path.length < 2 || path.length > this.actors.length ||
@@ -289,6 +305,7 @@ export class AdventureCombatEvents {
     }
     dispose() {
         this.game.events.off("adventure-impact", this.impact)
+        this.game.events.off("adventure-action", this.action)
         this.game.events.off("adventure-result", this.result)
         this.game.events.off("adventure-lightning", this.lightning)
         this.game.events.off("adventure-attack", this.attack)

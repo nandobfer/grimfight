@@ -163,7 +163,7 @@ Todos esses assets são cobertos pela licença do repositório (seção 3.5).
 
 ### 3.3 Sons e músicas
 
-O jogo não tem som nem música. **Ação:** nenhuma.
+O piloto de efeitos sonoros combina síntese própria e amostras CC0 1.0. As fontes e as licenças estão no [guia do acervo](../../assets-src/audio/packages/piloto-01/guia.txt). As saídas distribuídas são os MP3 originais. Não há trilha musical.
 
 ### 3.4 Fontes
 
@@ -232,7 +232,7 @@ Texto pronto para o formulário de divulgação de conteúdo gerado por IA da St
 >
 > **Conteúdo gerado em tempo real:** nenhum. O jogo não gera imagens, textos nem áudio com IA durante a partida.
 >
-> **Áudio:** o jogo não tem som nem música.
+> **Áudio:** efeitos sonoros pré-renderizados por síntese e combinação de amostras CC0. Sem trilha musical.
 
 ---
 

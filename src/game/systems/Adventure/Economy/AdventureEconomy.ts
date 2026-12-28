@@ -12,7 +12,7 @@ export type Action = {
 }
 type Drop = { kind: "item"; item: Copy; returned?: true } | { kind: "gold"; amount: number; source?: Source }
 export type Ground = Point & { id: string } & Drop
-export type Receipt = { share?: number; pooled?: boolean; purchase?: { seq: number; id: string; target?: string } }
+export type Receipt = { openedChest?: true; share?: number; pooled?: boolean; purchase?: { seq: number; id: string; target?: string } }
 export type Market = { offers: ReturnType<AdventureLoot["stock"]>; opened: string[]; ground: Ground[] }
 export type Panel = "bag" | "shop" | "recruit" | "debug" | ""
 export type Access = {
@@ -216,6 +216,7 @@ export class AdventureEconomy {
             if (chest) {
                 this.reward(chest, a.id, access)
                 m.opened.push(a.id)
+                receipt.openedChest = true
                 return "Baú aberto"
             }
             if (!d) {

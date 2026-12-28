@@ -1,3 +1,4 @@
+import { audioPaths } from "../src/game/systems/Audio/AudioCatalog.ts"
 import { createHash } from "node:crypto"
 import { readFileSync, writeFileSync } from "node:fs"
 import { extname, join } from "node:path"
@@ -14,6 +15,7 @@ import { REQUIRED_SHELL } from "../src/platform/desktop.ts"
 import { previewPath } from "../src/game/systems/Arena/ArenaCanvas.ts"
 
 const types = {
+    mp3: "audio/mpeg",
     html: "text/html",
     js: "text/javascript",
     css: "text/css",
@@ -35,6 +37,7 @@ export function runtimePaths(version) {
     }
     for (const { id } of themes) for (const size of arenas) add(previewPath(id, size.id))
     add("ui/courtyard.png")
+    for (const path of audioPaths) add(path)
     for (const rig of CREATURE_RIG_CATALOG) {
         add(rig.texturePath)
         add(rig.atlasPath)

@@ -43,6 +43,7 @@ export class Archer extends Character {
         this.casting = true
 
         const baseAngle = Phaser.Math.Angle.Between(this.x, this.y, this.target.x, this.target.y)
+        if (this.active) this.scene.audioDirector?.emit("arrow",this,this,true)
 
         for (const arrowAngle of laherceVolleyAngles(baseAngle)) {
             if (!this?.active) break

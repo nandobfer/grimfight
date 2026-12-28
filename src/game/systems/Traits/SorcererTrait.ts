@@ -31,6 +31,7 @@ export class SorcererTrait extends Trait {
             const scene = character.scene
             if (!scene) return
             const delay = 500
+            if(character.name==="megumin") scene.audioDirector?.prepare(character,delay,scope)
             if (character.adventureCombat) {
                 character.adventureCombat.recasts.push({ due: scene.combatClock.nowMs + delay, multiplier: values.apMultiplier })
                 return

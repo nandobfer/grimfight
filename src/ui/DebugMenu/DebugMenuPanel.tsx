@@ -1,4 +1,6 @@
-import { useRef, type ReactNode } from "react"
+import { useRef, useState, type ReactNode } from "react"
+import { Tabs, Tab } from "@mui/material"
+import { DebugSounds } from "./DebugSounds"
 import { Box, ClickAwayListener, IconButton, Paper, Popper, Portal, Tooltip, Typography } from "@mui/material"
 import FocusTrap from "@mui/material/Unstable_TrapFocus"
 import { Code } from "@mui/icons-material"
@@ -18,6 +20,7 @@ export function DebugMenuPanel({
     modal?: boolean
 }) {
     const anchor = useRef<HTMLButtonElement>(null)
+    const [tab,select]=useState(0)
     return (
         <ClickAwayListener
             onClickAway={() => {
@@ -66,7 +69,10 @@ export function DebugMenuPanel({
                                 width: { xs: 260, sm: 300 },
                             }}
                         >
-                            {children}
+                            <Tabs value={tab} onChange={(_,v)=>select(v)} sx={{flexShrink:0}}>
+                                <Tab label="Jogo"/><Tab label="Sons"/>
+                            </Tabs>
+                            {tab===0?children:open && <DebugSounds/>}
                             <Typography variant="caption" color="text.secondary" sx={{ alignSelf: "center" }}>
                                 {debugMenuVersionLabel}
                             </Typography>

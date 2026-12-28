@@ -21,6 +21,10 @@ export interface ProjectileVisualOptions {
 }
 
 export class Projectile extends Phaser.Physics.Arcade.Sprite {
+    protected launchCue?: "arrow" | "fireball"
+    protected contactCue?: "arrowHit" | "shatter"
+    private restoringFlight = false
+    protected get individualShot() { return true }
     owner: Creature
     readonly sprite: string
     startX = 0
@@ -154,6 +158,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         }
 
         this.alreadyOverlaped.add(enemy)
+        if(this.contactCue) this.scene.audioDirector?.emit(this.contactCue,enemy,this.owner)
 
         this.onHit(enemy)
     }
@@ -189,12 +194,14 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
         this.scene.physics.velocityFromRotation(angle, this.speed, this.body.velocity)
         this.lifecycle.armFlight(projectileFlightLimitMs(this.speed, this.maxFlightDistance()))
+        if(this.launchCue && this.individualShot && !this.restoringFlight) this.scene.audioDirector?.emit(this.launchCue,this,this.owner)
 
         return this
     }
 
     resumeFlight(angle:number,x:number,y:number,remaining?:number){
-        this.fireAtAngle(angle,x,y)
+        this.restoringFlight=true
+        try { this.fireAtAngle(angle,x,y) } finally { this.restoringFlight=false }
         if(remaining!==undefined&&this.active)this.lifecycle.armFlight(remaining)
     }
 
@@ -222,6 +229,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         }
         const contact = wall?.impact ?? projectileContactPosition(this)
         this.scene?.onHitFx(this.damageType, contact.x, contact.y)
+        if(this.contactCue==="shatter" || this.launchCue==="fireball")
+            this.scene?.audioDirector?.emit(this.contactCue ?? "fireHit",contact,this.owner)
 
         if (resolveWallPolicy(this.destroyOnWallHit) === "destroy") {
             this.destroy(true)

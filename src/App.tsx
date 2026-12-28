@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { IRefPhaserGame, PhaserGame } from "./PhaserGame"
 import { Ui } from "./ui/Ui"
+import { enableAudio } from "./game/main"
 import { EventBus } from "./game/tools/EventBus"
 import { MainMenu } from "./ui/MainMenu/MainMenu"
 import type { Launch } from './game/systems/Adventure/AdventureTypes'
@@ -76,6 +77,7 @@ function GameApp() {
                     saveFailed={appState === "save-failed"}
                     isLoading={appState === "loading"}
                     onLaunch={request => {
+                        enableAudio()
                         if(request.kind==='adventure'&&request.session)request.session.exit=msg=>{notify(playerMessage(msg));setLaunch({kind:'continue'});setAppState('heroes')}
                         setLaunch(request); setAppState("loading") }}
                 />

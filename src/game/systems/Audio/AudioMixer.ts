@@ -1,0 +1,198 @@
+import { versionRuntimeAsset } from "../../creature/visual/runtimeAssetUrl"
+import { sounds, type Channel, type Cue } from "./AudioCatalog"
+import type { Settings } from "./AudioSettings"
+
+export const budget = { total: 16, combat: 12, interface: 4, ambient: 3, music: 2, bytes: 24 * 1024 * 1024, late: 100, radius: 96 }
+export type Metric = "attempt" | "activated" | "played" | "volume" | "load" | "decode" | "requests" | "dropped"
+export class BufferCache {
+    private pending = new Map<string, Promise<AudioBuffer | undefined>>()
+    private buffers = new Map<string, AudioBuffer>()
+    readonly failures = new Map<string, string>()
+    private abort = new AbortController()
+    private bytes = 0
+    constructor(
+        private ctx: AudioContext,
+        private metric: (key: Metric) => void,
+    ) {}
+    ready(file: string) {
+        const buffer = this.buffers.get(file)
+        if (buffer) {
+            this.buffers.delete(file)
+            this.buffers.set(file, buffer)
+        }
+        return buffer
+    }
+    status(file: string) {
+        return this.failures.get(file) ?? (this.pending.has(file) ? "carregando" : this.buffers.has(file) ? "pronto" : "sob demanda")
+    }
+    get(file: string, retry = false) {
+        const hit = this.ready(file)
+        if (hit) return Promise.resolve(hit)
+        const job = this.pending.get(file)
+        if (job) return job
+        if (!retry && (this.retryAt.get(file) ?? 0) > performance.now()) return Promise.resolve(undefined)
+        this.failures.delete(file)
+        const next = this.load(file).finally(() => this.pending.delete(file))
+        this.pending.set(file, next)
+        return next
+    }
+    private retryAt = new Map<string, number>()
+    private async load(file: string) {
+        const signal = this.abort.signal
+        let stage: Metric = "load"
+        try {
+            const response = await fetch(versionRuntimeAsset(`assets/${file}`), { signal })
+            if (!response.ok) throw Error()
+            const bytes = await response.arrayBuffer()
+            stage = "decode"
+            const b = await this.ctx.decodeAudioData(bytes)
+            if (signal.aborted) return
+            this.bytes += b.length * b.numberOfChannels * 4
+            this.buffers.set(file, b)
+            for (const [k, v] of this.buffers) {
+                if (this.bytes <= budget.bytes) break
+                this.bytes -= v.length * v.numberOfChannels * 4
+                this.buffers.delete(k)
+            }
+            return b
+        } catch {
+            if (!signal.aborted) {
+                this.failures.set(file, stage === "load" ? "falha de rede" : "falha de decodificação")
+                this.retryAt.set(file, performance.now() + 3000)
+                this.metric(stage)
+            }
+        }
+    }
+    dispose() {
+        this.abort.abort()
+        this.buffers.clear()
+        this.pending.clear()
+    }
+}
+
+export interface Voice {
+    key: Cue
+    file: string
+    priority: number
+    channel: Channel
+    preview: boolean
+    stop: () => void
+}
+export class AudioMixer {
+    readonly voices = new Set<Voice>()
+    readonly cache: BufferCache
+    private master: GainNode
+    private limiter: DynamicsCompressorNode
+    private channels: Record<Channel, GainNode>
+    private settings: Settings
+    constructor(
+        readonly ctx: AudioContext,
+        destination: AudioNode,
+        metric: (key: Metric) => void,
+    ) {
+        this.cache = new BufferCache(ctx, metric)
+        this.master = ctx.createGain()
+        this.limiter = ctx.createDynamicsCompressor()
+        this.limiter.threshold.value = -7
+        this.limiter.knee.value = 3
+        this.limiter.ratio.value = 18
+        this.limiter.attack.value = 0.002
+        this.limiter.release.value = 0.15
+        this.master.connect(this.limiter)
+        this.limiter.connect(destination)
+        this.channels = { combat: ctx.createGain(), ambient: ctx.createGain(), interface: ctx.createGain(), music: ctx.createGain() }
+        Object.values(this.channels).forEach((n) => n.connect(this.master))
+    }
+    apply(settings: Settings) {
+        this.settings = settings
+        this.master.gain.value = settings.muted ? 0 : settings.master * 0.004
+        this.balance()
+    }
+    private balance() {
+        let duck = false
+        for (const v of this.voices) if (v.priority <= 2 && !v.preview) duck = true
+        for (const name of Object.keys(this.channels) as Channel[]) {
+            const lower = duck && name !== "combat"
+            const gain = this.channels[name].gain
+            gain.cancelScheduledValues(this.ctx.currentTime)
+            if (!this.settings[name]) gain.value = 0
+            else gain.setTargetAtTime((this.settings[name] / 100) * (lower ? 0.45 : 1), this.ctx.currentTime, lower ? 0.015 : 0.12)
+        }
+    }
+    start(
+        voice: Voice,
+        buffer: AudioBuffer,
+        pan: number,
+        volume: number,
+        offset: number,
+        duration?: number,
+        loop = false,
+        done?: () => void,
+    ) {
+        const active = [...this.voices]
+        const family = active.filter((v) => v.key === voice.key)
+        const channel = active.filter((v) => v.channel === voice.channel)
+        const full =
+            family.length >= sounds[voice.key].limit
+                ? family
+                : channel.length >= budget[voice.channel]
+                  ? channel
+                  : active.length >= budget.total
+                    ? active
+                    : []
+        if (full.length) {
+            const victim = full.reduce((a, b) => (a.priority >= b.priority ? a : b))
+            if (victim.priority < voice.priority) return false
+            victim.stop()
+        }
+        const source = this.ctx.createBufferSource()
+        const panner = this.ctx.createStereoPanner()
+        const gain = this.ctx.createGain()
+        source.buffer = buffer
+        source.loop = loop
+        panner.pan.value = pan
+        gain.gain.value = volume
+        source.connect(panner)
+        panner.connect(gain)
+        gain.connect(this.channels[voice.channel])
+        const release = () => {
+            if (!this.voices.delete(voice)) return
+            source.onended = null
+            source.disconnect()
+            panner.disconnect()
+            gain.disconnect()
+            this.balance()
+        }
+        voice.stop = () => {
+            release()
+            try {
+                source.stop()
+            } catch {
+                /* already stopped */
+            }
+        }
+        source.onended = () => {
+            release()
+            done?.()
+        }
+        this.voices.add(voice)
+        this.balance()
+        try {
+            source.start(0, offset, duration)
+            return true
+        } catch {
+            release()
+            return false
+        }
+    }
+    stop(preview?: boolean) {
+        for (const v of this.voices) if (preview === undefined || preview === v.preview) v.stop()
+    }
+    dispose() {
+        this.stop()
+        this.cache.dispose()
+        Object.values(this.channels).forEach((n) => n.disconnect())
+        this.master.disconnect()
+        this.limiter.disconnect()
+    }
+}
