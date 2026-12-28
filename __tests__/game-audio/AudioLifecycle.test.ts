@@ -115,6 +115,31 @@ it.each(["snowWarning","soulLink","pumpkinFuse"] as const)("agrupa %s até a úl
     for(const u of units) expect(u.listenerCount("destroy")).toBe(0)
 })
 
+it.each([true,false])("posiciona o aviso pela Nevasca restante com vítima visível=%s",async visible=>{
+    const {director,scene,actor,sources}=fixture()
+    scene.isAdventureReplica=true
+    const start=vi.spyOn(director.mixer!,"start")
+    const first={x:1,y:3}, second={x:80,y:3}
+    const other=Object.assign(new EventEmitter(),{x:50,y:3,active:true}) as unknown as Creature
+    const victim=Object.assign(new EventEmitter(),{x:2,y:3,active:true}) as unknown as Creature
+    const secondVictim=Object.assign(new EventEmitter(),{x:70,y:3,active:true}) as unknown as Creature
+    director.play("snowWarning",first,actor,false,{occurrence:1,victim})
+    director.play("snowWarning",second,other,false,{occurrence:2,victim:secondVictim})
+    expect(director.grouped).toBe(1)
+    director.cancelCue(1)
+    first.x=victim.x=-1
+    if(!visible) secondVictim.x=-1
+    await settle()
+    if(!visible) {
+        expect(sources).toHaveLength(0)
+        return
+    }
+    expect(sources).toHaveLength(1)
+    const expected=spatial(second,actor,scene.cameras.main.worldView.width/2,true)
+    expect(start.mock.calls[0][2]).toBeCloseTo(expected.pan)
+    expect(start.mock.calls[0][3]).toBeCloseTo(expected.volume*sounds.snowWarning.gain,6)
+})
+
 it("conta o encontro e os descartes sem assinatura durante suspensão",()=>{
     const {director,context,events,actor}=fixture()
     const metrics=vi.fn()

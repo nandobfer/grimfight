@@ -350,6 +350,37 @@ it("morte sem sprite que chega após o quadro seguinte respeita prazo, sequênci
     }finally{clock.mockRestore();replica.dispose()}
 })
 
+it("quadro final confirma uma única derrota local quando a morte aguarda visibilidade",()=>{
+    const {hero,scene}=arena()
+    const local=hero("frank")
+    local.visible=false
+    Object.defineProperty(scene,"isAdventureReplica",{value:true})
+    Object.assign(scene,{game:{events:new EventEmitter()},events:new EventEmitter(),sound:{},
+        cameras:{main:{midPoint:local,worldView:{width:800}}}})
+    const director=new AudioDirector(scene,{hero:local,focus:()=>local,sees:()=>false})
+    const start=vi.fn((_voice:Voice)=>true)
+    Object.assign(director,{mixer:{ctx:{state:"running"},cache:{ready:()=>({})},stop:vi.fn(),start}})
+    scene.audioDirector=director
+    const session={host:false,id:"guest"} as AdventureSession
+    const participant={unit:local,encounter:{playerId:"guest"}} as unknown as Participant
+    const sight={geo:{doors:[],applyDoors:vi.fn()}} as unknown as DungeonVisibility
+    const defeat=vi.fn(()=>director.result("defeat","death"))
+    const replication=new AdventureReplication(session,scene,[participant],sight,vi.fn(),vi.fn(),vi.fn(),vi.fn(),defeat,
+        {} as AdventureEconomyReplication)
+    try {
+        Object.assign(replication,{ready:true})
+        const death={action:"action",index:0,victim:0,event:"death",world:2,seq:1,point:{x:50,y:20}}
+        session.onPacket!("host",{kind:"combat",data:death} as never,false)
+        expect(start).not.toHaveBeenCalled()
+        const data={seq:2,full:true,end:true,halt:false,actors:[],shots:[],doors:[]}
+        session.onPacket!("host",{kind:"frame",data} as never,false)
+        session.onPacket!("host",{kind:"combat",data:{...death,seq:2}} as never,false)
+        expect(defeat).toHaveBeenCalledOnce()
+        expect(start).toHaveBeenCalledOnce()
+        expect(start.mock.calls[0][0]).toMatchObject({key:"death",result:true})
+    } finally { replication.dispose(); director.dispose() }
+})
+
 it("AdventureReplication entrega contato do esqueleto de Zairon recrutado só com o mestre registrado",()=>{
     const {hero,scene,enemy,play}=arena()
     const local=hero("frank"), recruit=hero("zairon")

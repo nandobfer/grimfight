@@ -62,8 +62,8 @@ Arquivos executados individualmente com `pnpm exec vitest run <caminho>`:
 | `__tests__/game-audio/BestiaryLifecycle.test.ts` | 2 |
 | `__tests__/game-audio/AdventureBestiaryAudio.test.ts` | 6 |
 | `__tests__/game-audio/AudioRig.test.ts` | 6 |
-| `__tests__/game-audio/PilotCombatAudio.test.ts` | 33 |
-| `__tests__/game-audio/AudioLifecycle.test.ts` | 36 |
+| `__tests__/game-audio/PilotCombatAudio.test.ts` | 34 |
+| `__tests__/game-audio/AudioLifecycle.test.ts` | 38 |
 | `__tests__/deployment/analytics.test.ts` | 10 |
 
 Os testes exercitam combatentes com Phaser simulado, Web Audio e rede locais. A verificação de prazo preserva a confirmação de morte quando o quadro da invocação se perde e o registro de visibilidade ainda é válido. A simulação de entidades adicionais parte dos índices de transporte. A escuta em dispositivos e sessões reais permanece pendente.
@@ -71,6 +71,8 @@ Os testes exercitam combatentes com Phaser simulado, Web Audio e rede locais. A 
 Suíte completa, TypeScript do projeto, build, `pnpm audio:check` e `pnpm check:assets` ficaram para validação externa. Na base examinada, `ci-cd.yml` executa Vitest em partes e `desktop.yml` inclui build e TypeScript do desktop. Não identifiquei etapas explícitas para os dois comandos de inventário ou TypeScript geral. Nenhum resultado remoto foi presumido.
 
 Na revisão 1, foram reexecutados individualmente `AdventureBestiaryAudio`, `PilotCombatAudio` e `AudioLifecycle`. Os casos cobrem a morte na derrota com buffer pronto ou pendente, o prazo do primeiro quadro posterior ao perdido, a remoção da invocação com o mestre visível e o cancelamento independente de conjurações agrupadas.
+
+Na revisão 2, os testes reproduziram as duas falhas antes da correção. `PilotCombatAudio` confirmou uma única voz local de derrota quando o quadro integral chegou com a morte ainda na fila. `AudioLifecycle` conferiu o panorama e o ganho pelo centro da Nevasca restante após cancelamento durante a decodificação, além do silêncio quando a vítima restante ficou oculta. Os dois arquivos passaram individualmente.
 
 ## Operação `audio / bestiario`
 
