@@ -36,7 +36,7 @@ it.each(["antes","depois","oculto","restauração","vencido","descarte","expirou
             game:a.scene,session:{host:true,send,suspended:false},combat:host,party:[{unit:hero}],
             ready:true,actors,tick:41,base:2,elapsed:1000,extras:new Map(),labels:new Map(),
             economy:{},sight:{geo:{doors:[]},sees:()=>order!=="oculto",changes:[]},
-            fire:{capture:vi.fn()},special:{capture:vi.fn()},
+            fire:{capture:vi.fn()},forest:{capture:vi.fn()},special:{capture:vi.fn()},
         })
         authority.after(16)
         expect(send).not.toHaveBeenCalled()
@@ -67,7 +67,8 @@ it.each(["antes","depois","oculto","restauração","vencido","descarte","expirou
         const peer=Object.assign(Object.create(AdventureReplication.prototype),{
             game:guest,session,combat:replica,ready:true,party:[{unit:hero}],sight:{geo:{doors:[]}},
             transitions:new Sequence(),frames:new Sequence(),applyWorld:vi.fn(),
-            observed:new Set(frame.actors.map(row=>actors[row[0]])),fire:{reset:vi.fn()},special:{resetSummonAudio:vi.fn()},
+            observed:new Set(frame.actors.map(row=>actors[row[0]])),
+            fire:{reset:vi.fn()},forest:{receive:vi.fn()},special:{resetSummonAudio:vi.fn()},
             labels:new Map(),defeat:live=>guest.finishRound(live),
         })
         guest.replication=peer
