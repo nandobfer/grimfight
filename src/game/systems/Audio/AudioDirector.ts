@@ -976,7 +976,7 @@ export class AudioDirector {
                 ? wave.find(f=>mixer.cache.ready(f)) ?? def.files.find(f=>mixer.cache.ready(f)) ?? wave[0]
                 : prepared ?? (candidates
                     ? (def.pack===firePack ? candidates.find(f=>mixer.cache.ready(f)) : undefined) ??
-                        candidates.find(f=>!mixer.cache.failures?.has(f)) ?? candidates[0]
+                        candidates.find(f=>def.pack===forestPack ? mixer.cache.canRequest(f) : !mixer.cache.failures?.has(f)) ?? candidates[0]
                     : this.variants.next(key))
             if(poison && file===this.lastPoison.get(key)) file=this.variants.next(key)
             voice.file=file

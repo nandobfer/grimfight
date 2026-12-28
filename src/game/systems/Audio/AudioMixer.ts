@@ -31,12 +31,16 @@ export class BufferCache {
     status(file: string) {
         return this.failures.get(file) ?? (this.pending.has(file) ? "carregando" : this.buffers.has(file) ? "pronto" : "sob demanda")
     }
+    canRequest(file: string) {
+        const deadline = this.retryAt.get(file)
+        return deadline === undefined || performance.now() >= deadline
+    }
     get(file: string, retry = false) {
         const hit = this.ready(file)
         if (hit) return Promise.resolve(hit)
         const job = this.pending.get(file)
         if (job) return job
-        if (!retry && (this.retryAt.get(file) ?? 0) > performance.now()) return Promise.resolve(undefined)
+        if (!retry && !this.canRequest(file)) return Promise.resolve(undefined)
         this.failures.delete(file)
         const next = this.load(file).finally(() => this.pending.delete(file))
         this.pending.set(file, next)
@@ -53,6 +57,7 @@ export class BufferCache {
             stage = "decode"
             const b = await this.ctx.decodeAudioData(bytes)
             if (signal.aborted) return
+            this.retryAt.delete(file)
             this.bytes += b.length * b.numberOfChannels * 4
             this.buffers.set(file, b)
             for (const [k, v] of this.buffers) {

@@ -22,8 +22,12 @@ export class DungeonAudio {
     private start?:number
     constructor(private game:Game, private audio:AudioDirector, private sources?:DungeonAudioSources){
         audio.life.add(()=>this.close())
-        audio.life.on(game.events,"pause",()=>this.resetSteps())
-        audio.life.on(game.game.events,"pause",()=>this.resetSteps())
+        const pause=()=>{
+            this.start=undefined
+            this.resetSteps()
+        }
+        audio.life.on(game.events,"pause",pause)
+        audio.life.on(game.game.events,"pause",pause)
     }
     resetSteps(){
         this.positions.clear()

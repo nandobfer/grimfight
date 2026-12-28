@@ -35,7 +35,7 @@ Executados com `pnpm --config.verify-deps-before-run=false exec vitest run <arqu
 | `__tests__/game-audio/BossStrikeAudio.test.ts` | 12 |
 | `__tests__/game-audio/FrostForestBindings.test.ts` | 2 |
 | `__tests__/game-audio/FrostForestReplication.test.ts` | 3 |
-| `__tests__/game-audio/FrostForestLifecycle.test.ts` | 5 |
+| `__tests__/game-audio/FrostForestLifecycle.test.ts` | 7 |
 | `__tests__/deployment/FrostForestAudioAnalytics.test.ts` | 1 |
 
 A réplica recebeu a vítima do ataque do lobo e rejeitou duplicata, atraso, espécie incorreta e ataque sem alvo. Com as vagas de combate ocupadas, o ataque contra o herói local entrou com prioridade 1. Os testes usam Web Audio e rede simulados.
@@ -45,6 +45,10 @@ Suíte completa e build pendentes no GitHub Actions (`ci-cd.yml`: testes em quat
 ## Revisão 1
 
 Os testes de Ruptura confirmam que apenas o aliado exposto recebe dano e aparece como vítima e destinatário no aviso e na resolução. O som permanece no Elemental. A saída em pausa preserva o saldo de saídas e residuais. Com dois minutos em silêncio e início do fundo sete milissegundos após habilitar o canal, a carga registrada é de sete milissegundos. A simulação remove a teia e deixa uma raiz após o descarte: a métrica acusa uma fonte. Na rotação, a falha de decodificação de B e a recusa de C pelo mixer após ouvir A mantêm A fora da próxima reprodução.
+
+## Revisão 2
+
+Com relógio controlado, a decodificação do fundo termina durante uma pausa de dois minutos da cena ou do jogo. A retomada imediata pelo cache mede 0 ms nos dois casos. Na rotação de `wood-detail`, B volta a tocar após o prazo de nova tentativa do cache. A sequência de reproduções confirmadas é A, C, A, B.
 
 ## Escuta do dono antes da integração
 

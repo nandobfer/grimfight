@@ -3,12 +3,44 @@ import {fixture,settle} from "../support/audioFixture"
 import {sustain} from "../../src/game/systems/Audio/FrostForestAudio"
 import {budget} from "../../src/game/systems/Audio/AudioMixer"
 import {sounds} from "../../src/game/systems/Audio/AudioCatalog"
+import {DungeonAudio} from "../../src/game/systems/Audio/DungeonAudio"
+import type {Game} from "../../src/game/scenes/Game"
 import {strikes13,type Strike13} from "../../src/game/systems/Audio/FrostForestAudioCatalog"
-afterEach(()=>vi.unstubAllGlobals())
-it("mantém A fora da rotação após falha de B e recusa de C",async()=>{
+afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals()})
+it.each(["cena","jogo"])("reinicia a medição se a pausa de %s interrompe a primeira carga",async scope=>{
+    const {actor,director,events,scene,context}=fixture()
+    await settle()
+    Object.assign(scene,{appearance:{theme:"forgotten-forest"}})
+    const dungeon=new DungeonAudio(scene as unknown as Game,director)
+    const clock=vi.spyOn(performance,"now").mockReturnValue(10)
+    const metric=vi.fn()
+    events.on("audio-metric",metric)
+    let finish!:()=>void
+    context.decodeAudioData.mockImplementationOnce(()=>new Promise(resolve=>{
+        finish=()=>resolve({length:100,numberOfChannels:2})
+    }))
+    dungeon.tick(false,actor)
+    await settle()
+    const emitter=scope==="cena"?events:scene.game.events
+    emitter.emit("pause")
+    finish()
+    await settle()
+    expect(director.mixer!.cache.ready(sounds["wood-bed"].files[0])).toBeDefined()
+    expect(metric).not.toHaveBeenCalledWith("wood_active",1)
+    clock.mockReturnValue(120010)
+    emitter.emit("resume")
+    scene.combatClock.nowMs+=100
+    dungeon.tick(false,actor)
+    await settle()
+    expect(metric).toHaveBeenCalledWith("wood_active",1)
+    expect(metric).toHaveBeenCalledWith("wood_ms",0)
+    events.emit("shutdown")
+})
+it("mantém A fora da rotação após falha de B e recusa de C e recupera B após o prazo",async()=>{
     const {actor,director,events,context}=fixture()
     await settle()
     const mixer=director.mixer!
+    const clock=vi.spyOn(performance,"now").mockReturnValue(100)
     const [a,b,c]=sounds["wood-detail"].files
     const play=async()=>{
         director.play("wood-detail",actor)
@@ -24,6 +56,13 @@ it("mantém A fora da rotação após falha de B e recusa de C",async()=>{
     expect(start.mock.calls[0][0].file).toBe(c)
     await play()
     expect([...mixer.voices].map(v=>v.file)).toEqual([a,c])
+    clock.mockReturnValue(10100)
+    for(const expected of [a,b]){
+        mixer.stop()
+        await play()
+        expect([...mixer.voices].map(v=>v.file)).toEqual([expected])
+    }
+    expect(mixer.cache.failures.has(b)).toBe(false)
     events.emit("shutdown")
 })
 it("troca de tema invalida aviso pendente e uma fase confirmada não repete",async()=>{
