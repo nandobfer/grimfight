@@ -2,6 +2,7 @@ import { validLine, type Line } from "./AdventureLines"
 import { sounds, type Cue } from "../../Audio/AudioCatalog"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
 import { fatal } from "../../Audio/CombatAudioResolver"
+import { combatNow } from "../../CombatClock"
 import {
     rokmoraVisuals,
     robiltonVisuals,
@@ -56,6 +57,7 @@ type CombatEvent = {
     point?: Point
     volley?: boolean
     victim?: number
+    attacker?: number
     summon?: string
     victimSummon?: string
     occurrence?:number
@@ -234,6 +236,11 @@ export class AdventureCombatEvents {
         return actor.visible && this.observed?.has(actor) && this.game.audioDirector?.canHear(actor, point)
     }
     private playAction(e: CombatEvent, actor: Creature) {
+        if(e.action==="impact"){
+            const attacker=this.actors[e.attacker!]
+            this.game.audioDirector?.adventureMusic?.contact(combatNow(this.game),attacker,actor)
+            return
+        }
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
         const options={victim,occurrence:e.occurrence}
         // Late reliable effects can still play, but cannot restart a finished encounter.
@@ -242,6 +249,11 @@ export class AdventureCombatEvents {
             stale ? {...options,stale:true} : options)
     }
     private actionReady(e:CombatEvent, actor:Creature){
+        if(e.action==="impact"){
+            const attacker=this.actors[e.attacker!]
+            return e.world!<=this.world && (this.recentFrames.get(e.world!)??0)>performance.now() &&
+                !!attacker && this.audible(actor,actor) && this.audible(attacker,actor)
+        }
         const point=e.point!
         const death=fatal(e.event!)
         if(!this.audible(actor,point) && !(death && !e.summon && actor.visible && this.game.audioDirector?.canHear(actor,point))) return false
@@ -259,7 +271,11 @@ export class AdventureCombatEvents {
         this.send({ action: "lightning", index: route[0].actor, route })
     }
     private result = (u: Creature, outcome: Outcome) => this.send({ action: "result", index: this.actors.indexOf(u), outcome })
-    private impact = (u: Creature, kind: Hit, value: number) => this.send({ action: "impact", index: this.actors.indexOf(u), kind, value })
+    private impact = (u: Creature, kind: Hit, value: number, source?:Creature) => {
+        const attacker=source?.visible && u.visible ? this.actors.indexOf(source) : -1
+        this.send({action:"impact",index:this.actors.indexOf(u),kind,value,
+            ...(attacker>=0 ? {attacker,world:this.nextWorld()} : {})})
+    }
     private attack = (u: Creature) => this.send({ action: "attack", index: this.actors.indexOf(u), frame: u.frame.name })
     door(index: number) {
         this.send({ action: "door", index })
@@ -306,8 +322,13 @@ export class AdventureCombatEvents {
             this.game.events.emit("adventure-result", u, o)
             return
         }
-        if (e.action === "impact" && typeof e.value === "number" && Number.isFinite(e.value) && u.visible) {
-            showDamageText(this.game, u.x, u.y, Math.round(e.value), { source: u, type: e.kind })
+        if (e.action === "impact" && typeof e.value === "number" && Number.isFinite(e.value)) {
+            if(u.visible) showDamageText(this.game, u.x, u.y, Math.round(e.value), { source: u, type: e.kind })
+            if(e.value<=0 || e.kind==="heal" || !Number.isSafeInteger(e.attacker) || !this.actors[e.attacker!] ||
+                !Number.isSafeInteger(e.world) || e.world!<=this.resync) return
+            if(this.actionReady(e,u)) this.playAction(e,u)
+            else if(e.world!>this.world && this.pending.size<128)
+                this.pending.set(e.seq,{event:e,expires:performance.now()+200})
         }
         if (e.action === "death" && u.active) {
             u.stopMoving()

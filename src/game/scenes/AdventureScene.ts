@@ -366,7 +366,7 @@ export class AdventureScene extends Game {
         this.audioDirector?.warmWarnings(this.expedition.plan.attacks)
         if(this.audioDirector){
             this.audioDirector.adventureMusic=new AdventureMusic(this.settings.theme,this.hero,
-                (field,count)=>this.events.emit("music-adventure",field,count))
+                (field,count,encounter)=>this.events.emit("music-adventure",field,count,encounter))
         }
         if(this.audioDirector && this.settings.theme==="dark-dungeon")
             this.dungeonAudio=new DungeonAudio(this,this.audioDirector,new DungeonAudioSources(this.layout,tile))
@@ -582,7 +582,8 @@ export class AdventureScene extends Game {
     private updateMusic(){
         const music=this.audioDirector?.adventureMusic
         if(!music) return
-        if(this.loading || this.session?.deadline || this.session?.suspended) return music.reset()
+        if(this.loading || this.session?.deadline) return music.reset()
+        if(this.session?.suspended) return music.pause()
         if(this.encounter.phase!=="playing") return
         const e=this.expedition
         let activity=-1

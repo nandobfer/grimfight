@@ -446,7 +446,10 @@ export class AdventureReplication {
         }
         if (f.full) {
             this.combat.resetAudio(f.seq)
-            this.game.audioDirector?.adventureMusic?.reset()
+            // A connected pause/resume pair freezes the same encounter. A lost
+            // connection clears ready before any restoration frame arrives.
+            const pauseTransition=this.ready && !f.end && this.session.suspended!==f.halt
+            if(!pauseTransition) this.game.audioDirector?.adventureMusic?.reset()
             this.special.resetSummonAudio()
             this.ready = true
             this.session.suspended = f.halt

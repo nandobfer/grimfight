@@ -70,4 +70,5 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     const specific=hitFxType==="fire"?"fireHit":direct?ctx.specific:undefined
     const cue=contact(w,profile(victim).surface,crit,r,specific)
     victim.scene.audioDirector?.emit(cue,victim,actor,false,victim,ctx?.occurrence?occurrenceId(ctx.occurrence):undefined)
+    return true
 }

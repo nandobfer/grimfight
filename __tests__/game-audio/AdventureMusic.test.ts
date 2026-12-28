@@ -30,7 +30,7 @@ it("explora, antecipa, atravessa a loja, retoma, enfrenta o Rei e volta à explo
     const at=100+timing.confirm
     a.action(at,"arrowHit",enemy,hero,2)
     a.tick(d,at,at,shop,species)
-    expect(report).not.toHaveBeenCalledWith("matched")
+    expect(report.mock.calls.some(([k])=>k==="matched")).toBe(false)
     await settle()
     a.tick(d,at+1,at+1,frame,species)
     expect(d.sounding("flight")).toBe(true)

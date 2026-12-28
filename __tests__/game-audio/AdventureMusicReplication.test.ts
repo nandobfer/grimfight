@@ -14,7 +14,108 @@ import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multipla
 import { AudioDirector } from "../../src/game/systems/Audio/AudioDirector"
 import { AdventureMusic } from "../../src/game/systems/Audio/AdventureMusic"
 
-afterEach(()=>AudioDirector.current?.dispose())
+import "../../src/game/scenes/Game"
+import { AdventureReplication } from "../../src/game/systems/Adventure/Multiplayer/AdventureReplication"
+import { Sequence } from "../../src/game/systems/Adventure/Multiplayer/AdventurePrediction"
+import { CreatureCombat } from "../../src/game/creature/components/CreatureCombat"
+import { AudioMixer } from "../../src/game/systems/Audio/AudioMixer"
+import { MusicDirector } from "../../src/game/systems/Audio/MusicDirector"
+import { timing } from "../../src/game/systems/Audio/AdventureMusicState"
+import { fixture,settle } from "./musicFixture"
+vi.mock("../../src/game/ui/DamageNumbers",()=>({showDamageText:vi.fn(),clearDamagePool:vi.fn()}))
+
+afterEach(()=>{
+    AudioDirector.current?.dispose()
+    vi.unstubAllGlobals()
+})
+
+const explore={phase:"explore",revision:1,shop:false,near:false,rage:false} as const
+it("replica dano sombrio periódico de Dranho sem ataque básico, som ou retaliação",async()=>{
+    const {ctx}=fixture()
+    const director=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
+    const clock={nowMs:0}
+    const hero={visible:true,team:{}} as Creature,enemy={visible:true,team:{}} as Creature
+    const music=new AdventureMusic("dark-dungeon",hero,vi.fn())
+    const contact=vi.spyOn(music,"contact")
+    const guest={events:new EventEmitter(),combatClock:clock,audioDirector:{canHear:()=>true,adventureMusic:music}} as unknown as Game
+    const replica=new AdventureCombatEvents(guest,{host:false} as AdventureSession,[hero,enemy],new Map(),vi.fn())
+    const emit=vi.fn(),send=vi.fn()
+    const host={events:new EventEmitter(),state:"fighting",onHitFx:vi.fn(),audioDirector:{emit}} as unknown as Game
+    const unit=(name:string)=>Object.assign(new EventEmitter(),{name,scene:host,control:{},team:{},visible:true,
+        active:true,health:1000,armor:0,shield:0,armorPenetration:0}) as unknown as Creature
+    const dranho=unit("dranho"),target=unit("skeleton")
+    let world=0
+    const authority=new AdventureCombatEvents(host,{host:true,send} as unknown as AdventureSession,
+        [dranho,target],new Map(),vi.fn(),()=>world)
+    const combat=new CreatureCombat(target)
+    for(const at of [0,timing.confirm/2,timing.confirm,timing.confirm*1.5]){
+        clock.nowMs=at
+        world++
+        combat.takeDamage(10,dranho,"dark",false,true,"Channel")
+        const [kind,event]=send.mock.calls.at(-1)!
+        expect(kind).toBe("combat")
+        expect(event).toMatchObject({action:"impact",kind:"dark",attacker:0,index:1,world})
+        replica.receive(event)
+        replica.receive(event)
+        replica.revealAudio(world,new Set(world===1?[hero]:[hero,enemy]))
+        music.tick(director,at,at,explore,()=>"")
+        await settle()
+        if(world<4) expect(director.sounding("flight")).toBe(false)
+    }
+    expect(emit).not.toHaveBeenCalled()
+    expect(contact).toHaveBeenCalledTimes(3)
+    expect(contact).toHaveBeenLastCalledWith(clock.nowMs,hero,enemy)
+    expect(director.sounding("flight")).toBe(true)
+    replica.resetAudio(world)
+    replica.revealAudio(world+1,new Set([hero,enemy]))
+    replica.receive({...send.mock.calls.at(-1)![1],seq:20})
+    replica.receive({...send.mock.calls.at(-1)![1],seq:21,attacker:9,world:world+1})
+    expect(contact).toHaveBeenCalledTimes(3)
+    authority.dispose()
+    replica.dispose()
+    music.close()
+})
+
+it("preserva o encontro e cursor nos dois quadros integrais de pausa, mas limpa após perda de vínculo",async()=>{
+    const {ctx,context}=fixture()
+    const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
+    const hero={team:{}} as Creature,enemy={team:{}} as Creature
+    const report=vi.fn()
+    const music=new AdventureMusic("dark-dungeon",hero,report)
+    const tick=(at:number)=>music.tick(d,at,at,explore,()=>"")
+    for(const at of [0,timing.confirm]){
+        music.action(at,"arrowHit",enemy,hero)
+        tick(at)
+    }
+    await settle()
+    context.currentTime=2
+    tick(timing.confirm+1)
+    expect(d.sounding("flight")).toBe(true)
+    const resetAudio=vi.fn(),reset=vi.spyOn(music,"reset")
+    const net=Object.assign(Object.create(AdventureReplication.prototype),{
+        ready:true,session:{suspended:false},game:{audioDirector:{adventureMusic:music}},sight:{geo:{doors:[]}},
+        transitions:new Sequence(),frames:new Sequence(),applyWorld:vi.fn(),combat:{resetAudio,noteAudioFrame:vi.fn()},
+        special:{resetSummonAudio:vi.fn()},pause:()=>{music.pause();d.gamePause(true)},resume:()=>d.gamePause(false),
+    })
+    const snapshot=(seq:number,halt:boolean)=>net.apply({seq,halt,full:true,end:false,actors:[],shots:[],doors:[]},false)
+    snapshot(1,true)
+    expect(d.sounding("flight")).toBe(false)
+    context.currentTime=42
+    snapshot(2,false)
+    tick(timing.confirm+2)
+    await settle()
+    expect(resetAudio.mock.calls).toEqual([[1],[2]])
+    expect(reset).not.toHaveBeenCalled()
+    expect(d.sounding("flight")).toBe(true)
+    expect(d.cursor("flight")).toBe(2)
+    expect(report.mock.calls.filter(([key])=>key==="eligible")).toHaveLength(1)
+    net.ready=false
+    snapshot(3,false)
+    tick(timing.confirm+3)
+    expect(reset).toHaveBeenCalledOnce()
+    expect(d.snapshot.key).toBeUndefined()
+    music.close()
+})
 it("só entrega ações atuais, confirmadas e visíveis ao seletor da réplica",()=>{
     const scene={events:new EventEmitter(),game:{events:new EventEmitter()},combatClock:{nowMs:12}} as unknown as Game
     const enemy={visible:true,team:{}} as Creature, hero={visible:true,team:{}} as Creature

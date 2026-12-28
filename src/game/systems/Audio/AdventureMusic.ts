@@ -16,6 +16,8 @@ export class AdventureMusic {
     private last?:Track
     private desired?:Track
     private meeting?: "boss"|"combat"
+    private readonly bossEncounter={}
+    private encounter={}
     private matched=false
     private eligible=false
     private bossCounted=false
@@ -29,10 +31,14 @@ export class AdventureMusic {
     private manual=false
     private warm?:Track
     private director?:MusicDirector
-    constructor(private theme:DungeonTheme,private hero:Creature,private report:(key:Metric,n?:number)=>void){}
+    constructor(private theme:DungeonTheme,private hero:Creature,private report:(key:Metric,n?:number,encounter?:object)=>void){}
 
     action(at:number,key:Cue,actor:Creature,victim:Creature,occurrence?:number) {
-        if(this.manual || !(impact(key)||key==="slash"||key==="arrow"||key.startsWith("release-"))) return
+        if(!(impact(key)||key==="slash"||key==="arrow"||key.startsWith("release-"))) return
+        this.contact(at,actor,victim,occurrence)
+    }
+    contact(at:number,actor:Creature,victim:Creature,occurrence?:number) {
+        if(this.manual) return
         const source=actor.master??actor, target=victim.master??victim
         const ally=source.team===this.hero.team
         if(ally===(target.team===this.hero.team)) return
@@ -103,11 +109,12 @@ export class AdventureMusic {
         this.previous=d.enabled?Math.round(real):undefined
         if(this.meeting!==meeting){
             this.meeting=meeting
+            this.encounter=meeting==="boss" ? this.bossEncounter : {}
             this.matched=meeting==="boss" && this.bossMatched
             this.eligible=meeting==="boss" && this.bossCounted
         }
         if(meeting && d.enabled && !this.eligible){
-            this.report("eligible")
+            this.report("eligible",1,this.encounter)
             this.eligible=true
             if(meeting==="boss") this.bossCounted=true
         }
@@ -131,7 +138,7 @@ export class AdventureMusic {
                 this.stable=true
             }
             if(meeting && !this.matched){
-                this.report("matched")
+                this.report("matched",1,this.encounter)
                 this.matched=true
                 if(meeting==="boss") this.bossMatched=true
             }

@@ -18,7 +18,7 @@ it.each(["network","hash","decode"])("recupera %s e descarta cargas após derrot
     a.tick(d,0,0,battle,species)
     await settle()
     expect(report).toHaveBeenCalledWith("interruptions")
-    expect(report).not.toHaveBeenCalledWith("matched")
+    expect(report.mock.calls.some(([k])=>k==="matched")).toBe(false)
     vi.stubGlobal("crypto",undefined)
     d.retry()
     await settle()
