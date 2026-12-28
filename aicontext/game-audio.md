@@ -1,6 +1,6 @@
 # Áudio
 
-Na Torre, `duringTrade` compartilha a identidade da soltura entre os manipuladores síncronos. Na Aventura a identidade é o pedido local. O diretor captura a identidade antes da decodificação e compara cada voz iniciada com o desfecho registrado, distinguindo a repetição bloqueada da duplicação audível. O diretor aquece o atendimento quando o canal de interface fica audível. O atendimento pode esperar a decodificação enquanto a mesma visita continuar aberta. Fechar, desconectar ou receber um estado integral invalida a visita.
+Na Torre, `duringTrade` compartilha a identidade da soltura entre os manipuladores síncronos. Na Aventura a identidade é o pedido local. O diretor captura a identidade antes da decodificação e compara cada voz iniciada com o desfecho registrado, distinguindo a repetição bloqueada da duplicação audível. O diretor aquece o atendimento quando o canal de interface fica audível. O som só começa durante a mesma visita e dentro da janela `budget.merchantLate`. Uma decodificação tardia abastece o cache para a próxima abertura. Fechar, desconectar ou receber um estado integral invalida a visita.
 
 Na compra por clique com voo, a loja confirma a transação imediatamente e `StorePurchaseAnimation` toca o contato do destino na chegada. Na Aventura, `EconomyView.arrival` vale apenas para a publicação do recibo. Interromper o voo de compra descarta o contato opcional. Na troca de slots, o contato é a única confirmação: um novo gesto conclui a troca já aplicada e antecipa esse contato uma única vez.
 

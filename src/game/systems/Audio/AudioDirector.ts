@@ -280,7 +280,7 @@ export class AudioDirector {
                 !audioSettings.read()[def.channel] ||
                 mixer.ctx.state !== "running" ||
                 (key === "merchant" && options.merchantOpen
-                    ? !options.merchantOpen()
+                    ? !options.merchantOpen() || performance.now() - at > budget.merchantLate
                     : loop === undefined && performance.now() - at > budget.late) ||
                 (!voice.result && point && this.listener && !this.listener.sees(point))
             )

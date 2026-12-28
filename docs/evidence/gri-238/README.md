@@ -10,6 +10,10 @@
 
 ## Verificação no servidor
 
+### Revisão 3 · F6
+
+`pnpm test __tests__/game-audio/AudioLifecycle.test.ts`: 21 testes passaram. Antes da correção, o novo teste reproduziu uma voz após três segundos simulados com a loja aberta. Com a janela de 200 ms, a voz tardia é descartada e a próxima visita toca imediatamente pelo cache, sem nova requisição. A decodificação em 120 ms continua válida somente na mesma visita.
+
 ### Revisão 2
 
 102 testes passaram em execuções individuais: `AudioLifecycle` (20), `AdventureCommerceAudio` (4), `CommerceAudio` (2), `ItemDragFeedback` (14), `CreatureEquipmentCycles` (14) e `PlayerTeamBenchFlows` (48).

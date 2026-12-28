@@ -150,6 +150,28 @@ it.each([true,false])("reativa o atendimento durante decodificação de 120 ms, 
     } finally { vi.useRealTimers() }
 })
 
+it("descarta o atendimento após três segundos com a loja aberta e usa o cache na visita seguinte", async () => {
+    vi.useFakeTimers({toFake:["setTimeout","performance"]})
+    try {
+        audioSettings.update({muted:true}, false)
+        const {director, context, sources, fetch} = fixture()
+        context.decodeAudioData.mockImplementation(() => new Promise(resolve =>
+            setTimeout(() => resolve({length:100,numberOfChannels:2}),3000)))
+        audioSettings.update({muted:false}, false)
+        const visit = {merchantOpen: () => true}
+        director.play("merchant", undefined, undefined, false, visit)
+        await settle()
+        await vi.advanceTimersByTimeAsync(3000)
+        expect(sounds.merchant.files.every(file => director.mixer!.cache.ready(file))).toBe(true)
+        expect(sources).toHaveLength(0)
+        fetch.mockClear()
+        director.play("merchant", undefined, undefined, false, {merchantOpen: () => true})
+        expect(sources).toHaveLength(1)
+        expect(sources[0].start).toHaveBeenCalledOnce()
+        expect(fetch).not.toHaveBeenCalled()
+    } finally { vi.useRealTimers() }
+})
+
 it("confirma compras próximas só no início real; separa silêncio, falha, recuperação e visibilidade", async () => {
     const {director, events, sources, context} = fixture()
     const metrics: string[] = []
