@@ -1,3 +1,5 @@
+import { fireHeroes, fireKeys, fireSounds } from "../../game/systems/Audio/FireAudioCatalog"
+import { characterDisplayName } from "../../game/creature/CharacterDisplayName"
 import { bestiary } from "../../game/systems/Audio/BestiaryAudio"
 import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
@@ -16,6 +18,11 @@ const comparisons:Record<string,(keyof typeof sounds)[]>={
     "Curas":["bloom","prayer"],"Proteções":["wardGift","aegisRise"],"Formas":["bearForm","catForm"],
     "Correntes":["chainsLock","chainsIn","chainsTaunt"],"Caçada e drenagem":["bloodHunt","lifeDraw"],
     "Invocações":["graveRaise","raiseBones"],
+}
+for(const [owner,[title,...basic]] of Object.entries(fireHeroes)){
+    const aliases=fold(`${title} ${characterDisplayName(owner)}`)
+    for(const key of [...basic,...fireKeys.filter(k=>fireSounds[k].owner===owner)])
+        searchText.set(key,`${searchText.get(key)} ${aliases}`)
 }
 for(const [name,{weapon,death}] of profiles){
     searchText.set(death,`${searchText.get(death)} ${name}`)

@@ -37,7 +37,7 @@ export const heroSounds = {
     shieldClang:sound("lalatina","Contato",.46),
     aegisRise:sound("edno","Barreira · formação",.84,.58,2,true),
     aegisHigh:sound("edno","Barreira · formação reforçada",.94,.69,2,true),
-    aegisHum:{...sound("edno","Barreira · manutenção",1.8,.18,4),mode:"persistent" as const},
+    aegisHum:{...sound("edno","Barreira · manutenção",1.8,.18,4),mode:"persistent" as const, loopMargin:.1},
     aegisBlock:sound("edno","Barreira · interceptação",.54),
     aegisEnd:sound("edno","Barreira · dissipação",.72,.39),
     chainsOut:sound("silvia","Preparação e voo dos elos",.58,.63,2,true),

@@ -57,6 +57,7 @@ export class Banguela extends AlternatingAttackCharacter {
         for (let count = 1; count <= fireballsCount; count++) {
             if (!this?.active) break
             this.prepareFlamingOrb()
+            if (count === 1) this.scene.audioDirector?.emit("orbIgnite", this, this, false, this.target)
         }
 
         this.casting = false
@@ -69,7 +70,7 @@ export class Banguela extends AlternatingAttackCharacter {
      */
     readonly preparing = new Set<{ x: number; y: number; until: number }>()
     orbShot() {
-        const fireball = this.createFireball()
+        const fireball = this.createFireball().asOrb()
         fireball.onHit = (target) => {
             fireball.destroy(true)
             const { value, crit } = this.calculateDamage(this.attackDamage * 1)

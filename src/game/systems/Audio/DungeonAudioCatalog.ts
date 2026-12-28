@@ -2,7 +2,7 @@ import type { SoundDefinition } from "./AudioCatalog"
 
 export const dungeonPack = "dark-dungeon-01"
 function cue(key:string, title:string, duration:number, gain:number, priority=4, ambient=false, loop=false, spatial=true):SoundDefinition {
-    return {pack:dungeonPack,title, duration, gain, priority, spatial,
+    return {pack:dungeonPack,title, duration, gain, priority, spatial, loopMargin:loop?.1:undefined,
         channel:ambient?"ambient":"combat", mode:loop?"persistent":"instant",
         files:["a","b","c"].map(v=>`audio/${dungeonPack}/${key}-${v}.mp3`),
         impact:0, limit:loop?1:2, groupMs:ambient?300:key==="stoneStep"?95:0}

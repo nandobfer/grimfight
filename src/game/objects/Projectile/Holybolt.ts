@@ -36,9 +36,9 @@ export class Holybolt extends Projectile {
         return this
     }
 
-    override fireAtAngle(angle: number, startX?: number, startY?: number): this {
+    override fireAtAngle(angle: number, startX?: number, startY?: number, victim?:Creature): this {
         this.intendedTarget = undefined
-        return super.fireAtAngle(angle, startX, startY)
+        return super.fireAtAngle(angle, startX, startY, victim)
     }
 
     protected override canHit(enemy: Creature): boolean {

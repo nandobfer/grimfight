@@ -1,7 +1,6 @@
 import { versionRuntimeAsset } from "../../creature/visual/runtimeAssetUrl"
 import { sounds, type Channel, type Cue, type Point } from "./AudioCatalog"
 import type { Settings } from "./AudioSettings"
-import { dungeonPack } from "./DungeonAudioCatalog"
 import { navigationSounds } from "./NavigationSounds"
 
 export const budget = { total: 16, combat: 12, interface: 4, ambient: 3, music: 2, bytes: 24 * 1024 * 1024, late: 100, merchantLate: 200, radius: 96 }
@@ -76,6 +75,7 @@ export class BufferCache {
 }
 
 export interface Voice {
+    loopId?: string
     position?: {pan:number;volume:number}
     layer?: {point?:Point;level:number}
     move?: (pan:number,volume:number)=>void
@@ -181,18 +181,19 @@ export class AudioMixer {
         const gain = this.ctx.createGain()
         source.buffer = buffer
         source.loop = loop
-        const seamless=loop && (sounds[voice.key].pack===dungeonPack || voice.key==="aegisHum")
-        if(seamless){
-            source.loopStart=.1
-            source.loopEnd=sounds[voice.key].duration-.1
+        const margin=loop && sounds[voice.key].loopMargin
+        if(margin){
+            source.loopStart=margin
+            source.loopEnd=sounds[voice.key].duration-margin
         }
         panner.pan.value = pan
-        gain.gain.value = seamless?0:volume
+        const fadeIn=margin && (voice.channel==="ambient" || voice.key==="aegisHum")
+        gain.gain.value = fadeIn?0:volume
         voice.move=(position,level)=>{
             panner.pan.setTargetAtTime(position,this.ctx.currentTime,.045)
             gain.gain.setTargetAtTime(level,this.ctx.currentTime,.095)
         }
-        if(seamless) voice.move(pan,volume)
+        if(fadeIn) voice.move(pan,volume)
         source.connect(panner)
         panner.connect(gain)
         gain.connect(this.channels[voice.channel])

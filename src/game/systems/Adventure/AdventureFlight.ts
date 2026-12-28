@@ -1,5 +1,5 @@
 import type { Point, Rect } from "./AdventureTypes"
-import { entryFraction } from "./AdventureGeometry"
+import { entryFraction, inside } from "./AdventureGeometry"
 
 export type FlightBody = { prev: Point; position: Point; width: number; height: number; isCircle?: boolean; halfWidth?: number }
 
@@ -36,7 +36,7 @@ export function contactFraction(body: FlightBody, rect: Rect) {
 }
 
 // Earlier substeps have already passed worldstep. A tie belongs to the wall.
-export function wallContact(body: FlightBody, walls: readonly Rect[], victim?: Rect) {
+export function wallContact(body: FlightBody, walls: readonly Rect[], victim?: Rect): WallContact | undefined {
     const contact = victim ? Math.min(1, contactFraction(body, victim)) : 1
     let first = Infinity
     let surface: Rect | undefined
@@ -52,16 +52,48 @@ export function wallContact(body: FlightBody, walls: readonly Rect[], victim?: R
     const x = prev.x + first * (position.x - prev.x)
     const y = prev.y + first * (position.y - prev.y)
     const r = body.isCircle ? body.halfWidth ?? Math.floor(width / 2) : undefined
-    return {
+    const hit: WallContact = {
         position: { x, y },
         impact: {
             x: Math.max(surface.x, Math.min(surface.x + surface.width, x + (r ?? width / 2))),
             y: Math.max(surface.y, Math.min(surface.y + surface.height, y + (r ?? height / 2))),
         },
     }
+    if (first === 0 && inside({x:x+(r ?? width/2), y:y+(r ?? height/2)}, surface))
+        hit.overlap = surface
+    return hit
 }
 
-export type WallContact = NonNullable<ReturnType<typeof wallContact>>
+export type WallContact = { position: Point; impact: Point; overlap?: Rect }
+
+/** Keep the FX at impact. Sight includes the endpoint, so put sound just outside the entry face. */
+export function orbWallSound(hit: WallContact, body: FlightBody & {velocity?: Point}): Point {
+    const {impact, overlap} = hit
+    const margin = 0.01
+    if (!overlap) {
+        const dx = hit.position.x + body.width / 2 - impact.x
+        const dy = hit.position.y + body.height / 2 - impact.y
+        const fraction = margin / Math.max(margin, Math.hypot(dx, dy))
+        return {x:impact.x + dx * fraction, y:impact.y + dy * fraction}
+    }
+
+    // A closing door can enclose the center before the first sweep. Trace back to entry.
+    let dx = body.position.x - body.prev.x
+    let dy = body.position.y - body.prev.y
+    if (!dx && !dy && body.velocity) ({x:dx, y:dy} = body.velocity)
+    const left = overlap.x, right = left + overlap.width
+    const top = overlap.y, bottom = top + overlap.height
+    if (!dx && !dy) {
+        const nearest = Math.min(impact.x-left, right-impact.x, impact.y-top, bottom-impact.y)
+        if (nearest === impact.x-left) dx = 1
+        else if (nearest === right-impact.x) dx = -1
+        else dy = nearest === impact.y-top ? 1 : -1
+    }
+    const tx = dx ? (impact.x - (dx > 0 ? left : right)) / dx : Infinity
+    const ty = dy ? (impact.y - (dy > 0 ? top : bottom)) / dy : Infinity
+    const t = Math.min(tx,ty) + margin / Math.hypot(dx,dy)
+    return {x:impact.x - dx*t, y:impact.y - dy*t}
+}
 
 // Arcade writes the sprite only in postUpdate. At overlap time a slow frame
 // may already have advanced through several physics steps since that sprite.
