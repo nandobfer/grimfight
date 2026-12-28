@@ -58,7 +58,11 @@ export function announce(actor:Creature,strike:Strike,targets:readonly Creature[
     if(specialized) return
     const preparation=bossRotation?undefined:preparation14(actor.name)
     if(preparation){
-        actor.scene.audioDirector.emit(preparation,strike.points[0]??actor,actor,false,inside[0],occurrenceId(strike))
+        const audio=actor.scene.audioDirector
+        const point=strike.points[0]??actor
+        const recipients=inside.filter(t=>t.visible && audio.canHear(t,point))
+        const victim=recipients.find(t=>t===audio.hero)??recipients[0]
+        audio.emit(preparation,point,actor,false,victim,occurrenceId(strike),undefined,recipients)
         return
     }
     if(actor.name==="skeleton_cryomancer") {

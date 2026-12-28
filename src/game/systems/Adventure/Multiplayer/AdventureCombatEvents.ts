@@ -5,7 +5,7 @@ import { validLine, type Line } from "./AdventureLines"
 import { fireSounds, type FireCue } from "../../Audio/FireAudioCatalog"
 import { sounds, type Cue } from "../../Audio/AudioCatalog"
 import { iceOwners, signature } from "../../Audio/IceLightningSounds"
-import { acceptsSpeciesCue } from "../../Audio/InfernoNecropolisAudio"
+import { acceptsSpeciesCue, nativeSpecies, preparation14 } from "../../Audio/InfernoNecropolisAudio"
 import { underworldPack } from "../../Audio/InfernoNecropolisCatalog"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
 import { fatal } from "../../Audio/CombatAudioResolver"
@@ -335,6 +335,11 @@ export class AdventureCombatEvents {
     }
     private tryAction(e: CombatEvent, actor: Creature) {
         const local=this.game.audioDirector?.hero
+        if(e.event && e.event===preparation14(actor.name) && Array.isArray(e.recipients) && local){
+            const index=this.actors.indexOf(local)
+            if(index>=0 && e.recipients.includes(index) && local.team!==actor.team && this.audible(local,e.point!))
+                e={...e,victim:index,victimSummon:undefined}
+        }
         if(heroGroups.has(e.event!) && Array.isArray(e.recipients) && e.victim!==undefined){
             const original=this.actors[e.victim]
             if(!original || original.team!==actor.team)return false
@@ -380,7 +385,8 @@ export class AdventureCombatEvents {
         if(regional){
             if(!Number.isSafeInteger(e.floor) || e.floor!==this.game.floor)return false
             const victim=e.victim===undefined?undefined:this.actors[e.victim]
-            if(e.summon || !acceptsSpeciesCue(e.event!,actor.name,victim?.name,e.occurrence))return false
+            if(e.summon && (!victim || nativeSpecies(victim.name)?.reaction!==e.event))return false
+            if(!acceptsSpeciesCue(e.event!,actor.name,victim?.name,e.occurrence))return false
             if(e.event==="lichGuard" && (!victim?.id.startsWith("king:summon:") || victim.master!==actor || actor.id!=="king"))return false
             if(e.event==="spectralReturn" && victim!==actor)return false
             if(fatal(e.event!) && victim!==actor)return false

@@ -42,3 +42,10 @@ O gesto de entrada desbloqueia `NavigationAudio` por `enableAudio`; `main.ts` en
 Execuções individuais com `pnpm exec vitest run` em `__tests__/game-audio/`: `InfernoNecropolisRig.test.ts`, `InfernoNecropolisEnvironment.test.ts`, `InfernoNecropolisBestiary.test.ts`, `InfernoNecropolisBoss.test.ts`, `InfernoNecropolisLifecycle.test.ts`, `InfernoNecropolisReplication.test.ts`, `DungeonAudio.test.ts`; também `__tests__/deployment/InfernoNecropolisAnalytics.test.ts`.
 
 GitHub Actions pendente: suíte completa, TypeScript do projeto, build, `pnpm audio:check` e `pnpm check:assets`. A execução local não acionou o CI. O workflow consultado divide o Vitest em partes; não foram identificados passos explícitos para todas as conferências globais.
+
+### Revisão 1
+
+- A réplica reproduz `wraithHit` quando o clone do Chichi está visível e vinculado ao mestre. Ocultar o clone antes do início da voz invalida a reprodução. Outra assinatura ou outra invocação também é recusada.
+- Marreta e Drenagem enviam os índices dos ameaçados visíveis. Com duas vítimas e o canal de combate cheio, o segundo jogador recebe prioridade 1 na réplica. O anfitrião também seleciona o próprio herói quando aparece em segundo lugar.
+- Na Torre, `ArenaRig` fornece os centros dos segmentos de lava e almas da composição atual. Os testes verificam o panorama dos dois lados e a presença de inimigo próximo, oculto e visível.
+- Para Arquidemônio e Lich, `DungeonAbility` executa o primeiro golpe da rotação com relógio controlado e Web Audio simulado. O aviso começa com a vida ainda intacta. A ruptura e a chamada de resolução visual ocorrem no mesmo instante do dano. Congelamento cancela o golpe e a restauração retoma a preparação sem repetir o aviso. A imagem e a escuta em jogo seguem para a prévia.

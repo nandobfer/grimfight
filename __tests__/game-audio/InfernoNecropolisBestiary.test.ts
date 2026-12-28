@@ -23,7 +23,7 @@ function setup(name:string){
     const arena=createCombatArena()
     const {scene}=arena
     const emit=vi.fn()
-    Object.assign(scene,{audioDirector:{emit,cancelCue:vi.fn()}})
+    Object.assign(scene,{audioDirector:{emit,cancelCue:vi.fn(),canHear:()=>true}})
     const actor=arena.addEnemy(MonsterRegistry.create(name,scene),220,220)
     const hero=arena.addPlayer(CharacterRegistry.create("frank",scene,"hero"),250,220)
     hero.health=100000
@@ -60,7 +60,10 @@ it.each(["wraith","infernal_brute"])("anúncio, esquiva e impacto único de %s",
     const s=underworldStrike(actor,hero,true)!
     const spirit=name==="wraith"
     actor.health=actor.maxHealth/2
+    Object.assign(scene.audioDirector!,{hero:second})
     announce(actor,s,[hero,second])
+    expect(scene.audioDirector!.emit).toHaveBeenCalledWith(expect.any(String),expect.anything(),actor,false,second,
+        expect.any(Number),undefined,[hero,second])
     expect(keys()).toEqual([spirit?"spectralDraw":"hammerLift"])
     resolveUnderworld(actor,s,[hero,second],()=>true)
     expect(keys().filter(k=>k===(spirit?"spectralBurst":"hammerBreak"))).toHaveLength(1)

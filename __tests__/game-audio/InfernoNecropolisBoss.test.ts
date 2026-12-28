@@ -1,9 +1,95 @@
-import {it,expect,vi} from "vitest"
+import {it,expect,vi,afterEach} from "vitest"
+const runtime=await vi.hoisted(async()=>{
+    const {createPhaserRuntimeStub}=await import("../support/phaserRuntimeStub")
+    return Object.assign(globalThis,{Phaser:createPhaserRuntimeStub()}).Phaser
+})
+vi.mock("phaser",()=>new Proxy({__esModule:true},{
+    get:(o,k)=>k==="default"?runtime:k in o?Reflect.get(o,k):Reflect.get(runtime,k),has:()=>true,
+}))
+const visualImpact=vi.hoisted(()=>vi.fn())
+vi.mock("../../src/game/systems/MonsterAttacks/StrikeEffects",()=>({
+    drawStrike:vi.fn(),
+    BossStrikeEffects:class {tick(){} clear(){} destroy(){} resolve=visualImpact},
+}))
+import {createCombatArena} from "../support/combatArena"
+import {fixture,settle} from "../support/audioFixture"
+import {AudioDirector} from "../../src/game/systems/Audio/AudioDirector"
+import {CombatClock} from "../../src/game/systems/CombatClock"
+import {MonsterRegistry} from "../../src/game/creature/monsters/MonsterRegistry"
+import {CharacterRegistry} from "../../src/game/creature/CharacterRegistry"
+import {DungeonAbility} from "../../src/game/creature/monsters/DungeonAbility"
+import {legacyAttacks} from "../../src/game/systems/Adventure/Expedition/AdventureBossCatalog"
+import {BOSS_SPECIES} from "../../src/game/systems/MonsterAttacks/MonsterAttackPatterns"
 import {BossStrikeAudio} from "../../src/game/systems/Audio/BossStrikeAudio"
 import {bossCatalog} from "../../src/game/systems/Adventure/Expedition/AdventureBossCatalog"
 import {bossPlan} from "../../src/game/systems/Adventure/Expedition/AdventureBossPlan"
 import {rage} from "../../src/game/systems/Audio/InfernoNecropolisAudio"
 import type {Creature} from "../../src/game/creature/Creature"
+
+afterEach(()=>{AudioDirector.current?.dispose();vi.restoreAllMocks();vi.unstubAllGlobals();visualImpact.mockReset()})
+
+it.each(["archdemon","lich"] as const)("Torre: rotação de %s sincroniza aviso, dano e FX e respeita interrupção e restauração",async name=>{
+    const {scene,addEnemy,addPlayer}=createCombatArena()
+    const boss=addEnemy(MonsterRegistry.create(name,scene),220,220)
+    const hero=addPlayer(CharacterRegistry.create("frank",scene,"hero"),250,220)
+    hero.health=100000
+    boss.visible=hero.visible=true
+    boss.target=hero
+    const {director}=fixture()
+    const clock=scene.combatClock=new CombatClock()
+    vi.spyOn(performance,"now").mockImplementation(()=>clock.nowMs)
+    const theme=BOSS_SPECIES[name].theme
+    Object.defineProperty(scene,"appearance",{value:{theme}})
+    scene.audioDirector=director
+    const ability=new DungeonAbility(boss,{boss:name})
+    const advance=(ms:number)=>{clock.advance(ms);ability.tick(ms)}
+    const voices:{key:string;at:number;hp:number}[]=[]
+    const mixer=director.mixer!,start=mixer.start.bind(mixer)
+    vi.spyOn(mixer,"start").mockImplementation((...args)=>{
+        const ok=start(...args)
+        if(ok)voices.push({key:args[0].key,at:clock.nowMs,hp:hero.health})
+        return ok
+    })
+    const fx:number[]=[]
+    visualImpact.mockImplementation(()=>fx.push(clock.nowMs))
+    const initial=hero.health
+    expect(ability.canStart()).toBe(true)
+    expect(ability.cast()).toBe(true)
+    const strike=ability.runner.pendingStrike!
+    const id=legacyAttacks(theme)[strike.kind]
+    const warnings=()=>voices.filter(v=>v.key===`${id}-warning`)
+    const bursts=()=>voices.filter(v=>v.key===`${id}-burst`)
+    await settle()
+    expect(warnings()).toEqual([{key:`${id}-warning`,at:clock.nowMs,hp:initial}])
+    advance(strike.duration/2)
+    expect(hero.health).toBe(initial)
+    expect(fx).toEqual([])
+    advance(strike.duration/2)
+    await settle()
+    expect(hero.health).toBeLessThan(initial)
+    expect(fx).toEqual([strike.duration])
+    expect(bursts().map(v=>v.at)).toEqual(fx)
+    ability.reset()
+    const hp=hero.health
+    const cast=ability.pattern!.prepare()!
+    ability.runner.start(cast)
+    boss.emit("frozen")
+    advance(cast.strike.duration)
+    await settle()
+    expect(hero.health).toBe(hp)
+    expect(fx).toHaveLength(1)
+    expect(bursts()).toHaveLength(1)
+    const count=warnings().length
+    ability.runner.start(cast,cast.strike.duration/2,true)
+    await settle()
+    expect(warnings()).toHaveLength(count)
+    advance(cast.strike.duration/2)
+    await settle()
+    expect(hero.health).toBeLessThan(hp)
+    expect(fx).toHaveLength(2)
+    expect(bursts().map(v=>v.at)).toEqual(fx)
+    ability.destroy()
+})
 
 it.each(bossCatalog.filter(e=>["infernal-throne","necropolis"].includes(e.theme)))("$id: rotação mista, aceleração, retomada e interrupção",({id,attack})=>{
     const hero={x:2,y:0,active:true,visible:true,health:1}

@@ -8,6 +8,7 @@ import { resolveTheme, type ArenaAppearance } from "./ArenaThemeRegistry"
 import { validatePieces } from "./ArenaTheme"
 
 export class ArenaRig {
+    riverCenters: readonly {x:number;y:number}[]=[]
     timerOffset = 0
     private current?: { key: string; image: Phaser.GameObjects.Image; fx: ArenaAtmosphere }
     private readonly scene: Game
@@ -39,6 +40,8 @@ export class ArenaRig {
             throw e
         }
         this.clearRoom()
+        this.riverCenters=plan.effects.filter(p=>p.frame===plan.theme.river)
+            .map(p=>({x:p.x+p.w/2,y:p.y+p.h/2}))
         this.timerOffset = plan.theme.crown ? plan.anchors.timerBesideThrone : 0
         this.current = { key, image, fx }
         return image
@@ -50,6 +53,7 @@ export class ArenaRig {
         if (!this.current) return
         const { fx, image, key } = this.current
         this.current = undefined
+        this.riverCenters=[]
         fx.dispose()
         image.destroy()
         this.scene.textures.remove(key)

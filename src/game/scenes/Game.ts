@@ -212,6 +212,7 @@ export class Game extends Scene {
     projectiles: Phaser.GameObjects.Group
     grid: Grid
     private arenaRig: ArenaRig
+    get arenaRiverCenters(){ return this.arenaRig?.riverCenters }
     /** Graphics preset (Econômico/Normal/Alto): lights, glow, particles and decorative detail. */
     graphicsQuality?: GraphicsQualityController<Phaser.GameObjects.Light>
     /** Shared, capped emitters for frequent bursts (hits, teleports). */

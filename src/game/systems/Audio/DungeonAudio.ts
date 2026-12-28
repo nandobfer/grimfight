@@ -53,6 +53,15 @@ export class DungeonAudio {
         if(!this.step || actor===this.audio.hero) this.step={actor,point:{x,y},track:last}
     }
     private sees=(p:Point)=>this.audio.sees(p)
+    private arenaSource(center:Point){
+        let nearest:Point|undefined
+        let distance=Infinity
+        for(const p of this.game.arenaRiverCenters??[]){
+            const d=Math.hypot(center.x-p.x,center.y-p.y)-(p===this.fire?33:0)
+            if(d<distance){nearest=p;distance=d}
+        }
+        return nearest
+    }
     tick(fight:boolean,center:Point){
         const {game,audio,sources}=this
         const theme=game.appearance.theme
@@ -84,7 +93,7 @@ export class DungeonAudio {
         audio.layer(profile.bed,profile.bed,undefined,1-this.pressure*profile.duck,()=>{
             if(!this.active && valid()){this.active=true;audio.dungeonMetric(region?`${region}_active`:"dungeon_active")}
         })
-        const fire=sources?.nearest(center,this.fire,this.sees)
+        const fire=sources?sources.nearest(center,this.fire,this.sees):region?this.arenaSource(center):undefined
         const layer=this.pressure>0?profile.battle:fire || !sources?profile.source:undefined
         if(this.layer && (layer!==this.layer || (layer===profile.source && fire!==this.fire))) audio.stopPersistent(this.layer,!!region)
         this.fire=fire
@@ -97,7 +106,7 @@ export class DungeonAudio {
         if(!this.sparse) this.sparse=now+1800
         if(now<this.sparse) return
         this.sparse=now+(fight?8500:3100)+(++this.index*1879%3600)
-        if(sources && this.index%3===0){
+        if((sources || region) && this.index%3===0){
             const enemy=game.enemyTeam.getChildren(true).find(u=>u.active && u.visible && u.health>0 &&
                 Math.hypot(u.x-center.x,u.y-center.y)<230 && audio.canHear(u,u))
             if(enemy){
