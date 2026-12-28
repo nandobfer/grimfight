@@ -30,6 +30,12 @@ A carga começa na primeira tentativa com ambiente habilitado e contexto em exec
 
 Em `play_summary`, `audio_ice_` e `audio_wood_` separam os temas. Agrupe por deploy e modo, somando antes de dividir: `active / entries` mede fundos iniciados, `ms / active` mede a carga média até o início, `(announced - timely) / announced` mede avisos de chefe perdidos e `residual / exits` mede fontes persistentes residuais por saída. Os avisos pertencem ao tema de origem do golpe. Entradas e respostas podem cair em janelas diferentes. Avalie `fps` com `samples` e descarte estimativas sem denominador ou com amostragem insuficiente. `audioOverflow` indica saturação compartilhada. Até doze amostras de cinco segundos ativos, com descarga parcial no encerramento. Cobertura limitada à produção web elegível; desktop, offline, DNT, bloqueadores, debug e prévia deixam lacunas.
 
+## Sinergias · S11
+
+Cada `AudioDirector` possui um `TraitAudio`. `TraitAudioMap` classifica os nomes do registro, compara estágios positivos e reduz ganhos e perdas simultâneos a uma troca. `baseline` invalida confirmações pendentes e registra o estado inicial, restaurado ou integral em silêncio. Na Torre, `prepare` consolida os recálculos síncronos da preparação em uma microtarefa. Na Aventura, `AdventureEconomyReplication.apply` compara a composição após aceitar a formação incremental. A confirmação de Interface é local.
+
+O combate usa `emit`, com origem, vítima e ocorrência. A réplica confere quadro revelado, formação, visibilidade, mestre, validade temporal e identidade da ocorrência. A ameaça Feral fica no diretor, fora do escopo descartável dos modificadores; a reconciliação do quadro restaura só a textura visível. Encerrar o estado libera a voz. `TraitAudioMetrics` agrega os indicadores locais descritos em [Audio Rig](../docs/audio-rig.md).
+
 ## Gelo e eletricidade · S05
 
 `IceLightningSounds` define o catálogo, a origem de cada fase e as assinaturas contadas. `IceLightningExamples` agrupa a escuta isolada de Debug → Sons. `sustain` registra uma ocorrência por efeito em `IceLightningAudio` e devolve sua função de encerramento. O registro por cena aceita estados restaurados antes do diretor; `AdventureScene` sincroniza após `restoreActions` e a criação do diretor. O jogo usa os estados de combate existentes, sem gravar vozes no save. A réplica reconcilia as persistências observadas e o diretor acompanha posição e progresso no `postupdate`.

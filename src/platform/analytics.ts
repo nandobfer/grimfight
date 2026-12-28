@@ -1,4 +1,5 @@
 import type { Game } from "../game/scenes/Game"
+import { TraitAudioMetrics, synergyMetrics, type SynergyMetric } from "../game/systems/Audio/TraitAudioMetrics"
 import type { AdventureView, Launch } from "../game/systems/Adventure/AdventureTypes"
 import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../game/systems/Performance/SoakRunner"
 import { Lifetime, type LifetimeEmitter } from "../game/tools/Lifetime"
@@ -55,7 +56,7 @@ function loadTracker() {
     return send
 }
 
-const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
+const audioFields = [...synergyMetrics,"attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
     "poison_eligible","poison_played","poison_grouped","poison_dropped",
     "ice_entries","ice_active","ice_ms","ice_announced","ice_timely","ice_exits","ice_residual",
     "wood_entries","wood_active","wood_ms","wood_announced","wood_timely","wood_exits","wood_residual",
@@ -140,11 +141,12 @@ class GameAnalytics {
         let fireSamples=0,fireFps=0,recentFire=false
         let paused = false, bossWon = false, defeated = false
         let audio:Record<string,number>={}
+        const synergy=new TraitAudioMetrics()
         let bestFps=0,bestSamples=0,bestActivity=false
         let abilityFps=0,abilitySamples=0,abilityActivity=false
         const once=new Set<AudioField>()
         const begin=performance.now()
-        const audioMetric=(key:AudioField,count=1)=>{
+        const audioMetric=(key:AudioField,count=1,confirmation?:object)=>{
             if ((key?.startsWith?.("trade_") || key?.startsWith?.("best_")) && (paused || scene?.game.isPaused || !scene?.sys.isActive())) return
             if(!scene || !audioFields.includes(key) || !navigator.onLine || document.hidden || navigator.doNotTrack==="1" ||
                 scene.audioDirector?.debug || scene.arenaDebug?.active || scene.isDebugSessionActive()) return
@@ -154,6 +156,10 @@ class GameAnalytics {
                 if(key==="played") audio.audioFirstMs=Math.round(performance.now()-begin)
             }
             const name=`audio_${key}`
+            if(key.startsWith("synergy_")){
+                if(!paused && !scene.game.isPaused && scene.sys.isActive())synergy.add(key as SynergyMetric,count,confirmation)
+                return
+            }
             if(key.startsWith("ability_")){
                 if(paused || scene.game.isPaused || !scene.sys.isActive() || !Number.isSafeInteger(count) || count<1)return
                 abilityActivity=true
@@ -232,12 +238,13 @@ class GameAnalytics {
         // Local identities span reporting windows. Never serialize them.
         let musicWindow={discarded:false}
         const eligibleMusic=new WeakMap<object,typeof musicWindow>()
-        const flush = () => {
+        const flush = (final=false) => {
             const music = this.takeMusic()
-            if (samples || wins || losses || Object.keys(audio).length || Object.keys(this.nav).length || Object.keys(music).length) {
+            const synergyFields=synergy.flush(final)
+            if (samples || wins || losses || Object.keys(audio).length || Object.keys(synergyFields).length || Object.keys(this.nav).length || Object.keys(music).length) {
                 const mean = fps / samples
                 const averageFps = !samples ? "unknown" : mean < 30 ? "<30" : mean < 50 ? "30-49" : mean < 60 ? "50-59" : "60+"
-                const impacts:Record<string,string|number>={}
+                const impacts:Record<string,string|number>={...synergyFields}
                 for(const r of regions){
                     const {samples:n,fps:sum,recent}=forest[r]
                     if(n || recent){
@@ -314,6 +321,7 @@ class GameAnalytics {
             const value = scene.game.loop.actualFps
             if (!Number.isFinite(value) || value <= 0) return
             fps += value
+            synergy.sample(value)
             if(document.hasFocus?.()!==false && navigator.doNotTrack!=="1")for(const r of regions){
                 const s=forest[r]
                 if(s.recent || scene.appearance?.theme===(r==="ice"?"frozen-cathedral":"forgotten-forest")){
@@ -433,7 +441,8 @@ class GameAnalytics {
         const hide = (event:PageTransitionEvent) => {
             scene?.audioDirector?.bestiary?.finish()
             if (!event.persisted) settleRound()
-            flush()
+            // The browser may evict a cached page without another lifecycle event.
+            flush(true)
         }
         window.addEventListener("pagehide", hide)
         lifetime.add(() => window.removeEventListener("pagehide", hide))
@@ -452,7 +461,7 @@ class GameAnalytics {
         return () => {
             scene?.audioDirector?.bestiary?.finish()
             lifetime.dispose()
-            flush()
+            flush(true)
             this.active = undefined
         }
     }

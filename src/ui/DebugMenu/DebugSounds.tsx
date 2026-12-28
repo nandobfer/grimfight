@@ -5,6 +5,8 @@ import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
 import { examples as iceExamples } from "../../game/systems/Audio/IceLightningExamples"
+import { manifestations, transitions } from "../../game/systems/Audio/TraitAudioMap"
+import { TraitsRegistry } from "../../game/systems/Traits/TraitsRegistry"
 import { arcaneExamples } from "../../game/systems/Audio/ArcaneAudio"
 import { forestPack,strikes13,type Strike13 } from "../../game/systems/Audio/FrostForestAudioCatalog"
 import { sounds, cues } from "../../game/systems/Audio/AudioCatalog"
@@ -15,9 +17,26 @@ import { poisonCoverage,poisonSounds,type PoisonCue } from "../../game/systems/A
 import { contact, release } from "../../game/systems/Audio/CombatAudioResolver"
 import { surfaces, weapons, type Surface } from "../../game/systems/Audio/CombatAudioCatalog"
 
-const examples = {...iceExamples,...arcaneExamples}
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack,...sounds[k].files].join(" "))]))
+const examples:typeof iceExamples={
+    ...iceExamples,
+    ...arcaneExamples,
+    "Sinergia · estágios":transitions.slice(0,4),
+    "Sinergia · troca":["synergySwap"],
+    "Feral · ameaça e recuperação":manifestations.Feral,
+    "Deatheater · segunda vida":["deathMark","deathRebirth"],
+    "Zairon · esqueleto":["deathSummon","deathMark","deathRebirth"],
+    "Cleric · absorção":manifestations.Cleric,
+    "Holy · cura":manifestations.Holy,
+    "Sniper · fuga":manifestations.Sniper,
+    "Sorcerer · eco":manifestations.Sorcerer,
+    "Incendiary · queimadura":manifestations.Incendiary,
+}
+for(const {name,entry} of TraitsRegistry.entries()){
+    const aliases=fold([name,...entry.comp,...entry.comp.map(n=>characterDisplayName(n))].join(" "))
+    for(const key of [...transitions,...manifestations[name]??[]])searchText.set(key,`${searchText.get(key)} ${aliases}`)
+}
 for(const id of Object.keys(strikes13) as Strike13[])
     examples[strikes13[id]]=[`${id}-warning`,`${id}-build`,`${id}-burst`,`${id}-tail`]
 for(const k of cues)if(sounds[k].pack===forestPack){
@@ -107,7 +126,7 @@ export function DebugSounds() {
                 {["Catedral","Floresta","Bestiário","Chefes"].map(label=>
                     <Button key={label} onClick={()=>set(label)}>{label}</Button>)}
             </Stack>
-            {Object.entries(examples).filter(([name,keys])=>fold(`${name} ${name in arcaneExamples?"arcano-10":name in iceExamples?"gelo-eletricidade-05":forestPack}`).includes(fold(query)) ||
+            {Object.entries(examples).filter(([name,keys])=>fold(`${name} ${name in arcaneExamples?"arcano-10":name in iceExamples?"gelo-eletricidade-05":sounds[keys[0]].pack}`).includes(fold(query)) ||
                 keys.some(key=>matches.includes(key) || fold(sounds[key].title).includes(fold(query)))).map(([label,keys])=>
                 <Button key={label} disabled={!mixer} onClick={()=>void audio?.example(keys,repeat)}>Ouvir fases · {label}</Button>)}
             {!matches.length && "Nenhum som encontrado"}
