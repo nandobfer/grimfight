@@ -294,7 +294,10 @@ export class AdventureSession {
         }
         if(attempt && !fast && kind==="clock-reply" && !this.host && Array.isArray(data) &&
             this.probe!==undefined && data[0]===this.probe && Number.isFinite(data[1])){
-            this.hostOffset=data[1]-(this.probe+performance.now())/2
+            // The host timestamp lies between probe send and reply receipt.
+            // Adding half the round trip to the midpoint covers either direction of asymmetry.
+            this.offsetUncertainty=(performance.now()-this.probe)/2
+            this.hostOffset=data[1]-this.probe-this.offsetUncertainty
             this.probe=undefined
             return
         }
@@ -463,9 +466,12 @@ export class AdventureSession {
     }
     private probe?:number
     private hostOffset?:number
+    private offsetUncertainty=0
+    get clockUncertaintyMs(){return this.offsetUncertainty}
     private reportLoaded(){
         // Ordered channel: calibrate the two monotonic clocks before the first sync, including reconnects.
         this.hostOffset=undefined
+        this.offsetUncertainty=0
         this.probe=performance.now()
         this.send("clock-probe",this.probe)
         this.send("loaded",this.loaded.get(this.id))

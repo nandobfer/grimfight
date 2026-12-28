@@ -19,7 +19,11 @@ import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition
 import { BossStrikeAudio } from "../../src/game/systems/Audio/BossStrikeAudio"
 import { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 
-it.each([40,650])("desconta %i ms de trânsito entre relógios distintos e só resolve uma vez",delay=>{
+it.each([
+    [20,20,40], [20,20,650],
+    [20,300,40], [20,300,650],
+    [300,20,40], [300,20,650],
+])("sondagem %i/%i ms: verifica a janela do aviso após %i ms de trânsito",(outbound,inbound,delay)=>{
     const now=vi.spyOn(performance,"now").mockReturnValue(100)
     try {
         const session=new AdventureSession(vi.fn())
@@ -28,8 +32,8 @@ it.each([40,650])("desconta %i ms de trânsito entre relógios distintos e só r
         const send=vi.spyOn(session,"send")
         session.spawned("123")
         expect(send.mock.calls[0]).toEqual(["clock-probe",100])
-        now.mockReturnValue(140)
-        session["receive"]("host",{kind:"clock-reply",attempt:"round",data:[100,9120],v:"",room:""},false)
+        now.mockReturnValue(100+outbound+inbound)
+        session["receive"]("host",{kind:"clock-reply",attempt:"round",data:[100,9100+outbound],v:"",room:""},false)
         const point={x:20,y:30}
         const strike={kind:0,origin:point,points:[point],angle:0,radius:10,length:0,duration:680,remaining:680}
         const audio={hero:{active:true,visible:true,health:10,...point},audible:()=>true,canHear:()=>true,
@@ -46,6 +50,7 @@ it.each([40,650])("desconta %i ms de trânsito entre relógios distintos e só r
         guest.afterReveal()
         expect(audio.play.mock.calls.filter(([k])=>k==="royal-strike-warning")).toHaveLength(delay===40?1:0)
         expect(audio.dungeonMetric.mock.calls.flat()).toEqual(delay===40?["dungeon_announced","dungeon_timely"]:["dungeon_announced"])
+        if(outbound!==inbound) return
         now.mockReturnValue(1700)
         game.combatClock.nowMs=700-delay
         for(let i=0;i<2;i++) guest.apply({...view,impact:strike,sentAt:10680})

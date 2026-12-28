@@ -104,7 +104,8 @@ export class ExpeditionRuntime {
             const s=host?this.boss.strike:this.view?.strike
             const seq=host?this.boss.sequence:this.view?.sequence??0
             if(this.flow.phase==="battle" && actor && s && (host || this.view?.floor===this.config.floor))
-                this.sound.update(actor,this.plan.attacks[s.kind],s,seq,seq===this.restored,host?undefined:this.replicaDue)
+                this.sound.update(actor,this.plan.attacks[s.kind],s,seq,seq===this.restored,host?undefined:this.replicaDue,
+                    host?0:this.session?.clockUncertaintyMs)
             else if(!this.view?.impact || host) this.sound.cancel()
             if(!this.heardRage && (host?this.boss.enraged:this.view?.rage)){
                 this.heardRage=true

@@ -44,7 +44,7 @@ export class BossStrikeAudio {
         this.stop()
         this.sequence=this.resolved
     }
-    update(actor:Creature,id:string|undefined,s:Strike,seq:number,restore=false,replicaDue?:number){
+    update(actor:Creature,id:string|undefined,s:Strike,seq:number,restore=false,replicaDue?:number,uncertaintyMs=0){
         if(!royal(id) || seq<=this.resolved || seq<this.sequence || !Number.isSafeInteger(seq)) return
         const audio=actor.scene?.audioDirector
         if(!audio) return
@@ -74,8 +74,9 @@ export class BossStrikeAudio {
         if(!this.announced){
             this.announced=true
             const victim=this.victim(actor,s)
-            if(left()>65) this.warning=audio.play(`${id}-warning`,s.origin,actor,false,{
-                victim,priority:victim?1:2,valid:()=>valid() && left()>65,
+            const timely=()=>left()-uncertaintyMs>65
+            if(timely()) this.warning=audio.play(`${id}-warning`,s.origin,actor,false,{
+                victim,priority:victim?1:2,valid:()=>valid() && timely(),
                 started:()=>audio.dungeonMetric("dungeon_timely"),
             })
         }
