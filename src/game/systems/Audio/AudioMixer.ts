@@ -2,6 +2,7 @@ import { versionRuntimeAsset } from "../../creature/visual/runtimeAssetUrl"
 import { sounds, type Channel, type Cue, type Point } from "./AudioCatalog"
 import type { Settings } from "./AudioSettings"
 import { dungeonPack } from "./DungeonAudioCatalog"
+import { isPoison } from "./PoisonAudioCatalog"
 import { navigationSounds } from "./NavigationSounds"
 import { arcane } from "./ArcaneAudioCatalog"
 import type { Resolution } from "./ArcaneAudio"
@@ -11,6 +12,7 @@ export type DungeonMetric = `dungeon_${"entries"|"active"|"announced"|"timely"|"
 export type Metric = DungeonMetric | "attempt" | "activated" | "played" | "volume" | "load" | "decode" | "requests" | "dropped" | "impact_played" | "impact_grouped" | "impact_dropped"
     | "result_confirmed" | "result_duplicate" | "result_conflict" | "result_played" | "result_dropped" | "level_grouped"
     | "result_restored" | "result_repeat_suppressed" | "skill_early"
+    | `poison_${"eligible"|"played"|"grouped"|"dropped"}`
 export class BufferCache {
     private pending = new Map<string, Promise<AudioBuffer | undefined>>()
     private buffers = new Map<string, AudioBuffer>()
@@ -86,6 +88,7 @@ export interface Voice {
     loopId?: string
     position?: {pan:number;volume:number}
     layer?: {point?:Point;level:number}
+    fade?:()=>void
     move?: (pan:number,volume:number)=>void
     result?: boolean
     onRelease?: (evicted?: boolean) => void
@@ -179,9 +182,11 @@ export class AudioMixer {
             const victim = full.reduce((a, b) => a.priority>b.priority ||
                 (a.priority===b.priority && !a.key.endsWith("-warning")) ? a : b)
             if (victim.priority < voice.priority) return false
+            if (loop && isPoison(voice.key) && victim.priority===voice.priority) return false
             if (loop && voice.channel==="combat" && victim.priority === voice.priority && victim.key===voice.key) return false
             if(victim.key.endsWith("-warning") && victim.priority===voice.priority && !voice.result) return false
             if (!victim.preview) this.metric("dropped")
+            if (!victim.preview && isPoison(victim.key)) this.metric("poison_dropped")
             victim.stop(true)
         }
         const source = this.ctx.createBufferSource()
@@ -189,19 +194,23 @@ export class AudioMixer {
         const gain = this.ctx.createGain()
         source.buffer = buffer
         source.loop = loop
-        const margin=loop && sounds[voice.key].loopMargin
+        const margin=loop && (sounds[voice.key].loopMargin ?? (isPoison(voice.key) ? .1 : undefined))
         if(margin){
             source.loopStart=margin
             source.loopEnd=sounds[voice.key].duration-margin
         }
         panner.pan.value = pan
-        const fadeIn=margin && (voice.channel==="ambient" || voice.key==="aegisHum" || sounds[voice.key].pack===dungeonPack || !!arcane(voice.key))
+        const fadeIn=margin && (voice.channel==="ambient" || voice.key==="aegisHum" || isPoison(voice.key) || sounds[voice.key].pack===dungeonPack || !!arcane(voice.key))
         gain.gain.value = fadeIn?0:volume
         voice.move=(position,level)=>{
             panner.pan.setTargetAtTime(position,this.ctx.currentTime,.045)
             gain.gain.setTargetAtTime(level,this.ctx.currentTime,.095)
         }
         if(fadeIn) voice.move(pan,volume)
+        if(margin) voice.fade=()=>{
+            gain.gain.setTargetAtTime(0,this.ctx.currentTime,.022)
+            source.stop(this.ctx.currentTime+.12)
+        }
         source.connect(panner)
         panner.connect(gain)
         gain.connect(this.channels[voice.channel])

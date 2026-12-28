@@ -424,7 +424,7 @@ it("mede um pedido anterior ao resultado separado da reprodução confirmada",as
         director.emit("die6",actor,actor,false,actor,42)
         expect(sources).toHaveLength(0)
         const decision=resolution("die6",42)
-        director.emit("die6",actor,actor,false,actor,42,undefined,undefined,decision)
+        director.emit("die6",actor,actor,false,actor,42,undefined,undefined,undefined,decision)
         expect(sources).toHaveLength(1)
         stop()
         expect(track.mock.calls.at(-1)![0].data).toMatchObject({audio_skill_eligible:1,audio_skill_played:1,

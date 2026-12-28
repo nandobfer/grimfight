@@ -10,7 +10,7 @@ export function resolution(key:Cue, occurrence=occurrenceId({})) {
 export type Resolution=ReturnType<typeof resolution>
 
 export function announceResult(actor:Creature, result:Resolution, point:Point, victim?:Creature){
-    actor.scene.audioDirector?.emit(result.key,point,actor,false,victim,result.occurrence,undefined,undefined,result)
+    actor.scene.audioDirector?.emit(result.key,point,actor,false,victim,result.occurrence,undefined,undefined,undefined,result)
 }
 
 export const arcaneExamples: Record<string,readonly Cue[]> = {

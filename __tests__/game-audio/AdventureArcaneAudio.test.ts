@@ -10,7 +10,7 @@ it("recusa o protocolo anterior, sem fases arcanas",()=>{
     const protocol=new AdventureProtocol()
     const packet={kind:"combat",attempt:"a",room:"r",v:version}
     expect(protocol.decode(JSON.stringify(packet),false)).toEqual(packet)
-    expect(protocol.decode(JSON.stringify({...packet,v:version.replace(/actions-\d+/,"actions-7")}),false)).toBeUndefined()
+    expect(protocol.decode(JSON.stringify({...packet,v:version.replace(/actions-\d+/,"actions-8")}),false)).toBeUndefined()
 })
 
 it("aceita o resultado visível uma vez e recusa ator, tempo e vítima inválidos",()=>{

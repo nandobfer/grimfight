@@ -34,6 +34,8 @@ Avaliar timbre, intensidade, legibilidade e duração antes de integrar. Os test
 
 ## Telemetria e validação
 
+Integração com a S07: o protocolo cooperativo passou a `actions-9` (a base chegou a `actions-8`). Em `AudioDirector.emit`, `valid` é o 9º argumento e a confirmação da S10 passou para o 10º. Depois do merge, os nove arquivos de teste desta tarefa passaram (126 testes); os testes próprios da S07 ficam para o GitHub Actions.
+
 Integração com a `main` (S06 e S09): o protocolo cooperativo passou a `actions-8`, porque a base já usava `actions-7` com outro contrato. Em `AudioDirector.emit`, os destinatários continuam no 8º argumento e a confirmação da S10 passou para o 9º. Depois do merge, os nove arquivos de teste desta tarefa passaram (125 testes); os testes próprios da S06 e da S09 ficam para o GitHub Actions.
 
 Rodada 2: a detonação confirma a ocorrência da própria estrela ao encerrar o voo. Com amostras em cache e relógio controlado, o pedido em voo incrementou `skill_early_blocked` sem voz; o contato iniciou um colapso sem `skill_early`. Na réplica, um D6 visível entregue com 230 ms de atraso apresentou um único seis, sem áudio, inclusive após reenvio e reconciliação.

@@ -10,12 +10,17 @@ import { sounds, cues } from "../../game/systems/Audio/AudioCatalog"
 import { DebugMusicPlayer } from "./DebugMusicPlayer"
 import { audioSession } from "../../game/systems/Audio/AudioSession"
 import { profiles } from "../../game/systems/Audio/CombatAudioProfiles"
+import { poisonCoverage,poisonSounds,type PoisonCue } from "../../game/systems/Audio/PoisonAudioCatalog"
 import { contact, release } from "../../game/systems/Audio/CombatAudioResolver"
 import { surfaces, weapons, type Surface } from "../../game/systems/Audio/CombatAudioCatalog"
 
 const examples = {...iceExamples,...arcaneExamples}
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack,...sounds[k].files].join(" "))]))
+for(const key of Object.keys(poisonSounds) as PoisonCue[]){
+    const {owner,role}=poisonSounds[key]
+    searchText.set(key,`${searchText.get(key)} ${role} ${fold(poisonCoverage[owner][0])}`)
+}
 const comparisons:Record<string,(keyof typeof sounds)[]>={
     "Curas":["bloom","prayer"],"Proteções":["wardGift","aegisRise"],"Formas":["bearForm","catForm"],
     "Correntes":["chainsLock","chainsIn","chainsTaunt"],"Caçada e drenagem":["bloodHunt","lifeDraw"],

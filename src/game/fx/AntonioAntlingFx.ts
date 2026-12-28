@@ -2,7 +2,7 @@ import type { Game } from "../scenes/Game"
 import { antonioVisuals } from "./visual/EffectVisualRegistry"
 
 export class AntonioAntlingFx {
-    private readonly sprite: Phaser.GameObjects.Sprite
+    readonly sprite: Phaser.GameObjects.Sprite
 
     constructor(scene: Game, x: number, y: number, angle: number, depth: number, index: number) {
         const visual = antonioVisuals.antling
