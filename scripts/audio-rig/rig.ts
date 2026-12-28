@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process"
 import { audioPaths, sounds } from "../../src/game/systems/Audio/AudioCatalog.ts"
 import { commerceSounds } from "../../src/game/systems/Audio/CommerceSounds.ts"
 import { icePack, iceSounds } from "../../src/game/systems/Audio/IceLightningSounds.ts"
+import { dungeonPack } from "../../src/game/systems/Audio/DungeonAudioCatalog.ts"
 
 const mode = process.argv[2]
 const combat = "combate-universal-01"
@@ -86,7 +87,7 @@ function render(pack: string, source: string, names: string[], dest: string) {
             { stdio: "inherit", env: { ...process.env, OPENBLAS_NUM_THREADS: "1", OMP_NUM_THREADS: "1" } },
         )
     const strict = pack === "navegacao-01" ? ["--strict"] : []
-    if (pack === combat) renderCombat(source, dest, run)
+    if (pack === combat || pack === dungeonPack) renderCombat(pack, source, dest, run)
     else if (pack === commerce || pack === icePack) renderCatalog(pack, source, names, dest, run)
     else if (mode === "generate") {
         const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
@@ -106,12 +107,13 @@ function render(pack: string, source: string, names: string[], dest: string) {
     } else throw Error("Invalid mode")
 }
 
-function renderCombat(source: string, dest: string, run: (file: string, ...args: string[]) => unknown) {
+function renderCombat(pack: string, source: string, dest: string, run: (file: string, ...args: string[]) => unknown) {
     if (mode !== "generate" && mode !== "import") throw Error("Invalid mode")
-    const output = mode === "generate" ? mkdtempSync(join(tmpdir(), "grim-combat-")) : process.env.SFX_COMBAT
-    if (!output) throw Error("Set SFX_COMBAT to the generated directory")
+    const variable = pack === dungeonPack ? "SFX_DUNGEON" : "SFX_COMBAT"
+    const output = mode === "generate" ? mkdtempSync(join(tmpdir(), `grim-${pack}-`)) : process.env[variable]
+    if (!output) throw Error(`Set ${variable} to the generated directory`)
     console.log(output)
-    const family = Object.entries(sounds).filter(([, s]) => s.pack === combat)
+    const family = Object.entries(sounds).filter(([, s]) => s.pack === pack)
     const spec = JSON.stringify(Object.fromEntries(family.map(([key, s]) => [key, s.duration])))
     run(`${source}/forja.py`, output, spec, mode)
     run("scripts/audio-rig/measure.py", output, output)
@@ -120,7 +122,7 @@ function renderCombat(source: string, dest: string, run: (file: string, ...args:
     for (const [, s] of family) for (const file of s.files) copyFileSync(join(output, basename(file)), `public/assets/${file}`)
     for (const name of ["sources.json", "conferencia.json"]) copyFileSync(join(output, name), join(source, name))
     const names = family.flatMap(([, s]) => s.files.map((file) => basename(file, ".mp3")))
-    verify(combat, source, names, dest, false)
+    verify(pack, source, names, dest, false)
 }
 
 function renderCatalog(pack: string, source: string, names: string[], dest: string, run: (file: string, ...args: string[]) => unknown) {

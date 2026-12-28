@@ -4,20 +4,17 @@ import { ChainLightning } from "../../src/game/systems/ChainLightning/ChainLight
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { Reno } from "../../src/game/creature/classes/Reno"
-import { Snowball } from "../../src/game/objects/Projectile/Snowball"
-import { IceShard } from "../../src/game/objects/Projectile/IceShard"
+import { launch } from "../../src/game/systems/Adventure/Expedition/AdventurePendingCombat"
 
 afterEach(()=>{EventBus.emit("gamestate","idle")})
 it("restaura a lança e a bola de neve em voo sem novas solturas",()=>{
-    const a=iceArena(),reno=a.hero("reno") as Reno
-    const ice=new IceShard(a.scene,0,0,reno)
-    reno.makeBigShot(ice,false)
-    const snow=new Snowball(a.scene,0,0,a.hero("jacrost"))
-    for(const shot of [ice,snow]){
-        shot.resumeFlight(0,10,10)
-        shot.destroy()
-    }
+    const a=iceArena()
+    launch([{owner:"r",kind:"lance",x:10,y:10,angle:0,consumed:true},
+        {owner:"j",kind:"snow",x:10,y:10,angle:0}],
+        new Map([["r",a.hero("reno")],["j",a.hero("jacrost")]]))
     expect(a.cues()).toEqual([])
+    a.resolveProjectiles()
+    expect(a.cues()).toEqual(["pierceIce","snowHit"])
 })
 it.each([["jadis","jadisShard","shatter"],["jacrost","snowThrow","snowHit"],["reno","renoShot","shatter"]])(
     "%s solta uma vez e substitui o contato comum", (name,launch,impact)=>{

@@ -1,0 +1,657 @@
+{
+  "samples": {
+    "gongscrape_pp": {
+      "file": "VSCO-2-CE-master/Percussion/gongscrape_pp.wav",
+      "sha256": "0166526b453fa54a2d978796f2c4e696a213ac947c9cf2ec105f6af16667bd9e"
+    },
+    "chop": {
+      "file": "OGG/chop.ogg",
+      "sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486"
+    },
+    "metalLatch": {
+      "file": "OGG/metalLatch.ogg",
+      "sha256": "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708"
+    },
+    "metalClick": {
+      "file": "OGG/metalClick.ogg",
+      "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3"
+    },
+    "dropLeather": {
+      "file": "OGG/dropLeather.ogg",
+      "sha256": "097e1d3b74949b0145fda0519d40b7e0773ab82ec4858727f95be830927e1a45"
+    },
+    "bookClose": {
+      "file": "OGG/bookClose.ogg",
+      "sha256": "81e976532565f4372abd14e83d2684195fa548d0a28d345de221e56052454f32"
+    },
+    "beltHandle2": {
+      "file": "OGG/beltHandle2.ogg",
+      "sha256": "f3b692d5c83263c25bce779805b212dbab515d18a603c695fc6a1e8650cf5366"
+    },
+    "Anvil_Hit1_v3_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/Anvil_Hit1_v3_Sum.wav",
+      "sha256": "ac62de051bfb948a022bb2b06e785f0f62dadd8ef39a11a8d5304869a013945a"
+    },
+    "metalPot3": {
+      "file": "OGG/metalPot3.ogg",
+      "sha256": "d306e5b848f6843332d0ca19f8f7dfe5796aeb56d8273902b085df463273f1dc"
+    },
+    "creak2": {
+      "file": "OGG/creak2.ogg",
+      "sha256": "8a990afdc03aebb91d528f5385e2f95582dbfa8e2c12c71098ab01be9142294a"
+    },
+    "drawKnife2": {
+      "file": "OGG/drawKnife2.ogg",
+      "sha256": "d5df6a4130cbb016f97b4883769a418917b9629cb4c21717030b186e0c73281a"
+    },
+    "knifeSlice": {
+      "file": "OGG/knifeSlice.ogg",
+      "sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f"
+    }
+  },
+  "mp3": {
+    "cavern-a": {
+      "seed": 163610121767444,
+      "duration": 9,
+      "bytes": 181333,
+      "dBTP": -5.48,
+      "onset": 0.00259,
+      "tail": 0.0027,
+      "loopStart": 0.1,
+      "loopEnd": 8.9,
+      "seam": 0.011057
+    },
+    "cavern-b": {
+      "seed": 5713307451117,
+      "duration": 9,
+      "bytes": 181333,
+      "dBTP": -5.48,
+      "onset": 0.00349,
+      "tail": 0.00454,
+      "loopStart": 0.1,
+      "loopEnd": 8.9,
+      "seam": 0.000838
+    },
+    "cavern-c": {
+      "seed": 214510348601617,
+      "duration": 9,
+      "bytes": 181333,
+      "dBTP": -5.49,
+      "onset": 0.00277,
+      "tail": 0.0042,
+      "loopStart": 0.1,
+      "loopEnd": 8.9,
+      "seam": 0.001097
+    },
+    "tension-a": {
+      "seed": 48072432887651,
+      "duration": 6,
+      "bytes": 121252,
+      "dBTP": -5.5,
+      "onset": 0.00361,
+      "tail": 0.0037,
+      "loopStart": 0.1,
+      "loopEnd": 5.9,
+      "seam": 0.007437
+    },
+    "tension-b": {
+      "seed": 97133400537944,
+      "duration": 6,
+      "bytes": 121252,
+      "dBTP": -5.52,
+      "onset": 0.00331,
+      "tail": 0.0034,
+      "loopStart": 0.1,
+      "loopEnd": 5.9,
+      "seam": 0.006363
+    },
+    "tension-c": {
+      "seed": 270879628254719,
+      "duration": 6,
+      "bytes": 121252,
+      "dBTP": -5.68,
+      "onset": 0.00186,
+      "tail": 0.00381,
+      "loopStart": 0.1,
+      "loopEnd": 5.9,
+      "seam": 0.009283
+    },
+    "embers-a": {
+      "seed": 120466707880133,
+      "duration": 5,
+      "bytes": 101399,
+      "dBTP": -5.35,
+      "onset": 0.0027,
+      "tail": 0.00206,
+      "loopStart": 0.1,
+      "loopEnd": 4.9,
+      "seam": 0.047784
+    },
+    "embers-b": {
+      "seed": 242140576461891,
+      "duration": 5,
+      "bytes": 101399,
+      "dBTP": -5.3,
+      "onset": 0.0005,
+      "tail": 0.00469,
+      "loopStart": 0.1,
+      "loopEnd": 4.9,
+      "seam": 0.019564
+    },
+    "embers-c": {
+      "seed": 44530934164306,
+      "duration": 5,
+      "bytes": 101399,
+      "dBTP": -5.37,
+      "onset": 0.00224,
+      "tail": 0.00422,
+      "loopStart": 0.1,
+      "loopEnd": 4.9,
+      "seam": 0.029036
+    },
+    "drip-a": {
+      "seed": 127798789076374,
+      "duration": 1.2,
+      "bytes": 25121,
+      "dBTP": -5.53,
+      "onset": 5e-05,
+      "tail": 0.30844
+    },
+    "drip-b": {
+      "seed": 80091020533767,
+      "duration": 1.2,
+      "bytes": 25121,
+      "dBTP": -5.31,
+      "onset": 0.0,
+      "tail": 0.27202
+    },
+    "drip-c": {
+      "seed": 217582353798528,
+      "duration": 1.2,
+      "bytes": 25121,
+      "dBTP": -5.41,
+      "onset": 0.00011,
+      "tail": 0.30075
+    },
+    "chains-a": {
+      "seed": 211593193887709,
+      "duration": 1.52,
+      "bytes": 31913,
+      "dBTP": -5.54,
+      "onset": 2e-05,
+      "tail": 0.20229
+    },
+    "chains-b": {
+      "seed": 258220806696710,
+      "duration": 1.52,
+      "bytes": 31913,
+      "dBTP": -5.58,
+      "onset": 0.0,
+      "tail": 0.25236
+    },
+    "chains-c": {
+      "seed": 157588340044072,
+      "duration": 1.52,
+      "bytes": 31913,
+      "dBTP": -5.6,
+      "onset": 0.0,
+      "tail": 0.24249
+    },
+    "stoneStep-a": {
+      "seed": 40996859154600,
+      "duration": 0.36,
+      "bytes": 8403,
+      "dBTP": -5.68,
+      "onset": 0.00141,
+      "tail": 0.01168
+    },
+    "stoneStep-b": {
+      "seed": 235575994335496,
+      "duration": 0.36,
+      "bytes": 8403,
+      "dBTP": -5.52,
+      "onset": 0.00054,
+      "tail": 0.0141
+    },
+    "stoneStep-c": {
+      "seed": 277224282282204,
+      "duration": 0.36,
+      "bytes": 8403,
+      "dBTP": -5.42,
+      "onset": 2e-05,
+      "tail": 0.01281
+    },
+    "presence-a": {
+      "seed": 209328711909082,
+      "duration": 0.85,
+      "bytes": 18329,
+      "dBTP": -5.32,
+      "onset": 0.00029,
+      "tail": 0.01469
+    },
+    "presence-b": {
+      "seed": 76694063914975,
+      "duration": 0.85,
+      "bytes": 18329,
+      "dBTP": -5.6,
+      "onset": 0.00127,
+      "tail": 0.01565
+    },
+    "presence-c": {
+      "seed": 34405503805115,
+      "duration": 0.85,
+      "bytes": 18329,
+      "dBTP": -5.51,
+      "onset": 0.00014,
+      "tail": 0.01256
+    },
+    "kingRage-a": {
+      "seed": 8066868094972,
+      "duration": 1.35,
+      "bytes": 28256,
+      "dBTP": -5.83,
+      "onset": 0.00404,
+      "tail": 0.01057
+    },
+    "kingRage-b": {
+      "seed": 244869062946613,
+      "duration": 1.35,
+      "bytes": 28256,
+      "dBTP": -5.34,
+      "onset": 0.00404,
+      "tail": 0.01147
+    },
+    "kingRage-c": {
+      "seed": 276876863660391,
+      "duration": 1.35,
+      "bytes": 28256,
+      "dBTP": -5.14,
+      "onset": 0.00404,
+      "tail": 0.00769
+    },
+    "royal-strike-warning-a": {
+      "seed": 123095372822018,
+      "duration": 0.31,
+      "bytes": 7358,
+      "dBTP": -5.36,
+      "onset": 0.0,
+      "tail": 0.01263
+    },
+    "royal-strike-warning-b": {
+      "seed": 247624193036363,
+      "duration": 0.31,
+      "bytes": 7358,
+      "dBTP": -5.06,
+      "onset": 0.0,
+      "tail": 0.00707
+    },
+    "royal-strike-warning-c": {
+      "seed": 185661515554699,
+      "duration": 0.31,
+      "bytes": 7358,
+      "dBTP": -4.95,
+      "onset": 0.0,
+      "tail": 0.01136
+    },
+    "royal-strike-build-a": {
+      "seed": 56607034662583,
+      "duration": 0.78,
+      "bytes": 16762,
+      "dBTP": -5.44,
+      "onset": 0.0,
+      "tail": 0.00358
+    },
+    "royal-strike-build-b": {
+      "seed": 160699549776646,
+      "duration": 0.78,
+      "bytes": 16762,
+      "dBTP": -5.46,
+      "onset": 0.00016,
+      "tail": 0.00268
+    },
+    "royal-strike-build-c": {
+      "seed": 131850252599606,
+      "duration": 0.78,
+      "bytes": 16762,
+      "dBTP": -5.39,
+      "onset": 2e-05,
+      "tail": 0.00342
+    },
+    "royal-strike-burst-a": {
+      "seed": 93246393364493,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.34,
+      "onset": 0.0,
+      "tail": 0.01345
+    },
+    "royal-strike-burst-b": {
+      "seed": 92271410203055,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.29,
+      "onset": 0.0,
+      "tail": 0.01347
+    },
+    "royal-strike-burst-c": {
+      "seed": 155743460344494,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.38,
+      "onset": 0.0,
+      "tail": 0.01472
+    },
+    "royal-strike-tail-a": {
+      "seed": 68436971640317,
+      "duration": 0.94,
+      "bytes": 19897,
+      "dBTP": -5.37,
+      "onset": 0.00401,
+      "tail": 0.02005
+    },
+    "royal-strike-tail-b": {
+      "seed": 59402106978731,
+      "duration": 0.94,
+      "bytes": 19897,
+      "dBTP": -5.53,
+      "onset": 0.00177,
+      "tail": 0.02202
+    },
+    "royal-strike-tail-c": {
+      "seed": 39481899558846,
+      "duration": 0.94,
+      "bytes": 19897,
+      "dBTP": -5.51,
+      "onset": 0.00401,
+      "tail": 0.02263
+    },
+    "royal-decree-warning-a": {
+      "seed": 232081890783638,
+      "duration": 0.31,
+      "bytes": 7358,
+      "dBTP": -5.57,
+      "onset": 0.00272,
+      "tail": 0.00662
+    },
+    "royal-decree-warning-b": {
+      "seed": 23558617402736,
+      "duration": 0.31,
+      "bytes": 7358,
+      "dBTP": -5.51,
+      "onset": 0.00408,
+      "tail": 0.0068
+    },
+    "royal-decree-warning-c": {
+      "seed": 81257325781687,
+      "duration": 0.31,
+      "bytes": 7358,
+      "dBTP": -5.42,
+      "onset": 0.0,
+      "tail": 0.0056
+    },
+    "royal-decree-build-a": {
+      "seed": 154408359538550,
+      "duration": 0.78,
+      "bytes": 16762,
+      "dBTP": -5.34,
+      "onset": 0.00406,
+      "tail": 0.00295
+    },
+    "royal-decree-build-b": {
+      "seed": 254831242052176,
+      "duration": 0.78,
+      "bytes": 16762,
+      "dBTP": -5.41,
+      "onset": 0.00426,
+      "tail": 0.00458
+    },
+    "royal-decree-build-c": {
+      "seed": 31422369280948,
+      "duration": 0.78,
+      "bytes": 16762,
+      "dBTP": -5.49,
+      "onset": 0.00426,
+      "tail": 0.0042
+    },
+    "royal-decree-burst-a": {
+      "seed": 144554584618063,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.37,
+      "onset": 0.0,
+      "tail": 0.01118
+    },
+    "royal-decree-burst-b": {
+      "seed": 133705507728060,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.09,
+      "onset": 2e-05,
+      "tail": 0.01007
+    },
+    "royal-decree-burst-c": {
+      "seed": 182277503914858,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.35,
+      "onset": 0.0,
+      "tail": 0.01016
+    },
+    "royal-decree-tail-a": {
+      "seed": 16307372551368,
+      "duration": 0.94,
+      "bytes": 19897,
+      "dBTP": -5.56,
+      "onset": 0.00401,
+      "tail": 0.02991
+    },
+    "royal-decree-tail-b": {
+      "seed": 77710251305908,
+      "duration": 0.94,
+      "bytes": 19897,
+      "dBTP": -5.37,
+      "onset": 0.00401,
+      "tail": 0.02329
+    },
+    "royal-decree-tail-c": {
+      "seed": 69055515371411,
+      "duration": 0.94,
+      "bytes": 19897,
+      "dBTP": -5.64,
+      "onset": 0.00401,
+      "tail": 0.02354
+    },
+    "unholy-grave-warning-a": {
+      "seed": 55344422486887,
+      "duration": 0.31,
+      "bytes": 7358,
+      "dBTP": -5.46,
+      "onset": 0.00408,
+      "tail": 0.00791
+    },
+    "unholy-grave-warning-b": {
+      "seed": 255414849912084,
+      "duration": 0.31,
+      "bytes": 7358,
+      "dBTP": -5.48,
+      "onset": 0.00404,
+      "tail": 0.00823
+    },
+    "unholy-grave-warning-c": {
+      "seed": 74126114607630,
+      "duration": 0.31,
+      "bytes": 7358,
+      "dBTP": -5.41,
+      "onset": 0.00404,
+      "tail": 0.0088
+    },
+    "unholy-grave-build-a": {
+      "seed": 45008194104377,
+      "duration": 0.78,
+      "bytes": 16762,
+      "dBTP": -4.83,
+      "onset": 0.00413,
+      "tail": 0.00317
+    },
+    "unholy-grave-build-b": {
+      "seed": 59188459669709,
+      "duration": 0.78,
+      "bytes": 16762,
+      "dBTP": -5.74,
+      "onset": 0.0042,
+      "tail": 0.00322
+    },
+    "unholy-grave-build-c": {
+      "seed": 160426604074676,
+      "duration": 0.78,
+      "bytes": 16762,
+      "dBTP": -5.93,
+      "onset": 0.00424,
+      "tail": 0.00254
+    },
+    "unholy-grave-burst-a": {
+      "seed": 64253387355573,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.49,
+      "onset": 0.0,
+      "tail": 0.01068
+    },
+    "unholy-grave-burst-b": {
+      "seed": 252965389083454,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.41,
+      "onset": 9e-05,
+      "tail": 0.01077
+    },
+    "unholy-grave-burst-c": {
+      "seed": 146970048616070,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.5,
+      "onset": 0.0,
+      "tail": 0.01249
+    },
+    "unholy-grave-tail-a": {
+      "seed": 233712350570029,
+      "duration": 0.94,
+      "bytes": 19897,
+      "dBTP": -5.21,
+      "onset": 0.0,
+      "tail": 0.02515
+    },
+    "unholy-grave-tail-b": {
+      "seed": 59798584408268,
+      "duration": 0.94,
+      "bytes": 19897,
+      "dBTP": -5.35,
+      "onset": 0.00252,
+      "tail": 0.02347
+    },
+    "unholy-grave-tail-c": {
+      "seed": 68672081466095,
+      "duration": 0.94,
+      "bytes": 19897,
+      "dBTP": -5.46,
+      "onset": 0.0,
+      "tail": 0.02497
+    },
+    "royal-execution-warning-a": {
+      "seed": 110076374825593,
+      "duration": 0.31,
+      "bytes": 7358,
+      "dBTP": -5.39,
+      "onset": 0.0,
+      "tail": 0.00615
+    },
+    "royal-execution-warning-b": {
+      "seed": 240314388401292,
+      "duration": 0.31,
+      "bytes": 7358,
+      "dBTP": -5.27,
+      "onset": 0.00122,
+      "tail": 0.00556
+    },
+    "royal-execution-warning-c": {
+      "seed": 245612041836033,
+      "duration": 0.31,
+      "bytes": 7358,
+      "dBTP": -5.56,
+      "onset": 0.00122,
+      "tail": 0.00583
+    },
+    "royal-execution-build-a": {
+      "seed": 68170131552119,
+      "duration": 0.78,
+      "bytes": 16762,
+      "dBTP": -5.63,
+      "onset": 0.00435,
+      "tail": 0.00052
+    },
+    "royal-execution-build-b": {
+      "seed": 278965819877042,
+      "duration": 0.78,
+      "bytes": 16762,
+      "dBTP": -5.13,
+      "onset": 0.00449,
+      "tail": 7e-05
+    },
+    "royal-execution-build-c": {
+      "seed": 216586215946708,
+      "duration": 0.78,
+      "bytes": 16762,
+      "dBTP": -5.48,
+      "onset": 0.00463,
+      "tail": 0.00023
+    },
+    "royal-execution-burst-a": {
+      "seed": 221495708596522,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -4.63,
+      "onset": 0.0,
+      "tail": 0.01077
+    },
+    "royal-execution-burst-b": {
+      "seed": 183871923607855,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.16,
+      "onset": 9e-05,
+      "tail": 0.01172
+    },
+    "royal-execution-burst-c": {
+      "seed": 178984989340002,
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.33,
+      "onset": 2e-05,
+      "tail": 0.00975
+    },
+    "royal-execution-tail-a": {
+      "seed": 208445795307789,
+      "duration": 0.94,
+      "bytes": 19897,
+      "dBTP": -5.35,
+      "onset": 0.00034,
+      "tail": 0.02093
+    },
+    "royal-execution-tail-b": {
+      "seed": 114140196912356,
+      "duration": 0.94,
+      "bytes": 19897,
+      "dBTP": -5.73,
+      "onset": 0.0,
+      "tail": 0.02909
+    },
+    "royal-execution-tail-c": {
+      "seed": 185901823254786,
+      "duration": 0.94,
+      "bytes": 19897,
+      "dBTP": -5.27,
+      "onset": 0.0,
+      "tail": 0.02426
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 ## Inventário e reprodução
 
-Base `f4e520f3`. `gelo-eletricidade-05`: 25 efeitos, três variantes por efeito, 75 MP3, 1.128.633 bytes. Os 45 arquivos do piloto V1 permanecem intactos. O catálogo alimenta `audioPaths`, inclusive o inventário offline. Sem alteração dos limites de 16 vozes, 12 de combate e 24 MiB de cache.
+Base inicial `f4e520f3`, atualizada com a S03 em `f6ba01a9`. `gelo-eletricidade-05`: 25 efeitos, três variantes por efeito, 75 MP3, 1.128.633 bytes. Os 45 arquivos do piloto V1 permanecem intactos. O catálogo alimenta `audioPaths`, inclusive o inventário offline. Sem alteração dos limites de 16 vozes, 12 de combate e 24 MiB de cache.
 
 Executados `pnpm audio:import gelo-eletricidade-05` e `pnpm audio:generate gelo-eletricidade-05` com `SFX_SOURCE=$HOME/grimfight-maddox/sfx-piloto`, `SFX_VSCO=$HOME/dndicas-maddox/acervo-dnd-105-v2/fontes/vsco.zip`, `PATH=$HOME/.local/bin:$PATH` e `TMPDIR=/tmp/opencode`. O rig usa `uv run --offline --no-project`, numpy 2.5.5, scipy 1.18.1, soundfile 0.14.0 e o conversor de imageio-ffmpeg 0.8.2. Matrizes externas. Regeneração: 75/75 pares WAV e MP3 com os [SHA-256 esperados](../../../assets-src/audio/packages/gelo-eletricidade-05/sources.json).
 
@@ -24,6 +24,8 @@ Em Debug → Sons, buscar o pacote, ouvir A/B/C e comparar as sequências. A seq
 Sobrepor congelamentos: uma formação, uma textura e uma quebra na última expiração natural. Morte e descarte encerram a textura silenciosamente. Reunir Jacrost, Ymir e Statikk e avaliar a clareza da proteção local. Acelerar com Jadis, Reno e Arthas. Na Aventura conferir distância, direção, ocultação, pausa, reconexão, restauração e companheiros. Registrar identidade, peso, sincronia, repetição, duração e equilíbrio de canais. **Aprovação artística pendente antes do merge.**
 
 ## Contratos e validação
+
+A importação e a regeneração offline concluíram antes da integração da S03. Na repetição depois da integração, o cache de `uv` já não continha `numpy==2.5.5`. Nenhum pacote foi instalado pela rede. O teste individual `IceLightningRig.test.ts` passou com `SFX_S05_MASTERS=/tmp/opencode/grim-audio-XW0MA3/masters` apontando para a saída de `audio:generate`: os 150 hashes de WAV e MP3 continuam iguais aos do manifesto. A conferência das matrizes existentes independe do cache do Python.
 
 O gesto de entrada chama `enableAudio`; `StartGame` passa o contexto compartilhado ao Phaser e o fecha na destruição. Sem Web Audio a cena usa `noAudio` e o diretor ainda pode publicar eventos. O resultado continua arbitrado pela primeira confirmação de `result`: a última morte promovida permanece durante a transição para `idle` e a pausa da cena. O evento transporta a vítima; a réplica valida observação e visibilidade. Contatos no jogador local têm prioridade 1 e resistem à saturação por contatos comuns.
 

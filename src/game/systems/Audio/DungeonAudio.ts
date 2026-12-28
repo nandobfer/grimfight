@@ -1,0 +1,119 @@
+import type { Creature } from "../../creature/Creature"
+import type { Game } from "../../scenes/Game"
+import type { Point } from "./AudioCatalog"
+import type { AudioDirector } from "./AudioDirector"
+import type { DungeonAudioSources } from "./DungeonAudioSources"
+import { dungeonPack } from "./DungeonAudioCatalog"
+import { sounds } from "./AudioCatalog"
+
+export class DungeonAudio {
+    private positions=new Map<Creature,Point & {distance:number}>()
+    private step?:{actor:Creature;point:Point;track:Point}
+    private fire?:Point
+    private next=0
+    private sparse=0
+    private index=0
+    private entered=false
+    private active=false
+    private pressure=0
+    private generation=0
+    private layer?: "tension"|"embers"
+    constructor(private game:Game, private audio:AudioDirector, private sources?:DungeonAudioSources){
+        audio.life.add(()=>this.close())
+        audio.life.on(game.events,"pause",()=>this.resetSteps())
+        audio.life.on(game.game.events,"pause",()=>this.resetSteps())
+    }
+    resetSteps(){
+        this.positions.clear()
+        this.step=undefined
+    }
+    // Replica callers pass accepted world coordinates, before prediction reconciliation.
+    walk(actor:Creature,x:number,y:number,reset=false){
+        const last=this.positions.get(actor)
+        if(reset || !actor.active || actor.health<=0 || actor.rooted || actor.frozen){
+            this.positions.delete(actor)
+            if(this.step?.actor===actor) this.step=undefined
+            return
+        }
+        if(!last){this.positions.set(actor,{x,y,distance:0});return}
+        const d=Math.hypot(x-last.x,y-last.y)
+        last.x=x;last.y=y
+        if(!Number.isFinite(d) || d>32){
+            this.positions.set(actor,{x,y,distance:0})
+            if(this.step?.actor===actor) this.step=undefined
+            return
+        }
+        last.distance+=d
+        if(last.distance<29) return
+        last.distance%=29
+        if(!this.step || actor===this.audio.hero) this.step={actor,point:{x,y},track:last}
+    }
+    private sees=(p:Point)=>this.audio.sees(p)
+    tick(fight:boolean,center:Point){
+        const {game,audio,sources}=this
+        if(game.appearance.theme!=="dark-dungeon") return this.close()
+        const step=this.step
+        this.step=undefined
+        const generation=this.generation
+        if(step && step.actor.active && step.actor.visible && audio.canHear(step.actor,step.point))
+            audio.play("stoneStep",step.point,step.actor,false,{
+                valid:()=>generation===this.generation && step.actor.active && this.positions.get(step.actor)===step.track,
+                priority:step.actor===audio.hero?3:4,
+            })
+        const now=game.combatClock.nowMs
+        if(now<this.next) return
+        const valid=()=>generation===this.generation
+        this.next=now+100
+        if(!this.entered){
+            this.entered=true
+            audio.dungeonMetric("dungeon_entries")
+        }
+        this.pressure=Math.min(1,Math.max(0,this.pressure+(fight ? .25 : -.14)))
+        audio.layer("cavern","cavern",undefined,1-this.pressure*.58,()=>{
+            if(!this.active && valid()){this.active=true;audio.dungeonMetric("dungeon_active")}
+        })
+        const fire=sources?.nearest(center,this.fire,this.sees)
+        const layer=this.pressure>0?"tension":fire || !sources?"embers":undefined
+        if(this.layer && (layer!==this.layer || (layer==="embers" && fire!==this.fire))) audio.stopPersistent(this.layer)
+        this.fire=fire
+        this.layer=layer
+        if(layer==="tension") audio.layer(layer,layer,undefined,this.pressure)
+        if(layer==="embers"){
+            const distance=fire?Math.hypot(center.x-fire.x,center.y-fire.y):200
+            audio.layer(layer,layer,fire,1/(1+(distance/145)**2))
+        }
+        if(!this.sparse) this.sparse=now+1800
+        if(now<this.sparse) return
+        this.sparse=now+(fight?8500:3100)+(++this.index*1879%3600)
+        if(sources && this.index%3===0){
+            const enemy=game.enemyTeam.getChildren(true).find(u=>u.active && u.visible && u.health>0 &&
+                Math.hypot(u.x-center.x,u.y-center.y)<230 && audio.canHear(u,u))
+            if(enemy){
+                audio.play("presence",enemy,enemy,false,{valid:()=>valid() && enemy.active && enemy.visible})
+                return
+            }
+        }
+        const key=this.index%2?"drip":"chains"
+        const points=key==="drip"?sources?.drops:sources?.links
+        const point=points?.find(p=>Math.hypot(center.x-p.x,center.y-p.y)<420 && this.sees(p))??fire
+        if(!sources || point) audio.play(key,point,undefined,false,{valid})
+    }
+    close(){
+        if(!this.entered) return
+        this.generation++
+        this.resetSteps()
+        for(const id of ["cavern","embers","tension"]) this.audio.stopPersistent(id)
+        let residual=0
+        for(const voice of this.audio.mixer?.voices??[]){
+            const def=sounds[voice.key]
+            if(def.pack!==dungeonPack || voice.preview || def.channel!=="ambient") continue
+            if(def.mode==="persistent") residual++
+            voice.stop()
+        }
+        this.audio.dungeonMetric("dungeon_exits")
+        if(residual) this.audio.dungeonMetric("dungeon_residual",residual)
+        this.entered=this.active=false
+        this.next=this.sparse=this.pressure=0
+        this.layer=this.fire=undefined
+    }
+}

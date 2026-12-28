@@ -171,6 +171,7 @@ export class AdventureReplication {
                 this.combat.resetAudio()
                 this.iceFrame=undefined
                 if(!this.session.host) this.game.audioDirector?.ice?.clear()
+                this.game.dungeonAudio?.resetSteps()
                 this.special.resetSummonAudio()
                 this.local.unit.stopMoving()
                 this.prediction.reset()
@@ -285,7 +286,7 @@ export class AdventureReplication {
                 const to = typeof data === "string" ? data : undefined
                 this.ready = true
                 this.memory(true, to)
-                this.economy.expedition?.sync(to)
+                this.economy.expedition?.sync(to,undefined,true)
                 this.economy.sync(to)
                 this.snapshot(true, to)
                 if (!to && !s.suspended && !this.ended) this.resume()
@@ -456,6 +457,7 @@ export class AdventureReplication {
         }
     }
     private applyWorld(f: Frame) {
+        if(f.full) this.game.dungeonAudio?.resetSteps()
         const geo = this.sight.geo
         geo.applyDoors(f.doors, this.release)
         this.observed.clear()
@@ -545,6 +547,7 @@ export class AdventureReplication {
                 if (u === this.local.unit) this.prediction.reset()
             }
             u.active = alive
+            if(i<this.party.length) this.game.dungeonAudio?.walk(u,x,y,f.full || blocked || f.halt || f.end)
             if (u === this.local.unit) {
                 this.blocked = blocked || u.rooted
                 if (u.rooted) this.prediction.reset()

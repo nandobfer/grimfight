@@ -36,6 +36,12 @@ Com as mesmas variáveis e o `uv` no PATH, execute `pnpm audio:generate combate-
 
 `CombatAudioCatalog` define os movimentos, contatos e respostas; as durações alimentam também a receita. Em **Debug → Sons**, procure a chave, o material, a arma ou o nome interno do combatente. A busca inclui famílias compatíveis. A manifestação concreta pode substituir uma família, como nos projéteis de fogo. Veja o [roteiro de escuta S02](evidence/gri-237/README.md).
 
+## Dark Dungeon 01
+
+Com os mesmos insumos e o ambiente offline acima, rode `pnpm audio:generate dark-dungeon-01`. Aponte `SFX_DUNGEON` para a pasta impressa e rode `pnpm audio:import dark-dungeon-01`. As receitas usam a duração de `DungeonAudioCatalog`, uma seed por variante e amostras verificadas do piloto. A importação confere as matrizes e copia somente os MP3 e os manifestos.
+
+Vento, pressão e fogo têm uma sobreposição de potência constante e margens para a codificação. O mixer repete o intervalo de 0,1 s até 0,1 s antes do fim. `measure.py` verifica a diferença entre as amostras da emenda após decodificar o MP3, comparando-a às diferenças internas do trecho. Em **Debug → Sons**, pesquise `dark-dungeon-01`, marque **Repetir** e escolha uma variante individual para ouvir a emenda. **Comparar** percorre os arquivos inteiros. Veja o [roteiro com as seeds do Rei](evidence/gri-242/README.md).
+
 ## Autoria
 
 1. Crie um pacote próprio sob `assets-src/audio/packages/`. Registre autoria, revisão, licença e SHA-256 de cada fonte. Consulte o [guia V1](../assets-src/audio/packages/piloto-01/guia.txt) para as seis origens CC0. A licença das amostras não constitui licença sobre o jogo.
