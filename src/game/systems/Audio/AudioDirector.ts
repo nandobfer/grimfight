@@ -1,3 +1,5 @@
+import { ExplorationAudio } from "./ExplorationAudio"
+import { explorationPack } from "./ExplorationAudioCatalog"
 import { ArtifactAudio } from "./ArtifactAudio"
 import { artifactPack, isGear, targeted } from "./ArtifactAudioCatalog"
 import { TraitAudio } from "./TraitAudio"
@@ -57,6 +59,8 @@ type Playback = {
     summon?: Phaser.GameObjects.Sprite; summonId?: string
     valid?:()=>boolean; started?:()=>void; priority?:number
     rejected?:()=>void
+    grouped?:()=>void
+    doorVisible?:()=>boolean
     confirmation?:object
     timing?:()=>{offset:number;duration?:number}
     gesture?:object
@@ -240,6 +244,7 @@ export class AudioDirector {
         this.ice = new IceLightningAudio(scene)
         life.on(scene.events,"postupdate",()=>this.traits.sync())
         life.add(()=>this.traits.clear())
+        life.add(()=>this.exploration.clear())
         life.on(scene.events,"postupdate",()=>this.ice.sync())
         life.add(()=>this.ice.clear())
         life.add(()=>this.artifacts.reset())
@@ -446,6 +451,8 @@ export class AudioDirector {
         else this.scene.events.emit("audio-metric",key,count)
     }
     readonly commerce = new CommerceAudio(this, this.metric)
+    readonly exploration=new ExplorationAudio(this,()=>this.scene.combatClock.nowMs,
+        (key,n)=>{if(!this.debug)this.scene.events.emit("audio-metric",key,n)})
     readonly traits = new TraitAudio(this,this.metric)
     warmTraits(keys:readonly TraitCue[]){
         if(!this.mixer || !this.audible("combat"))return
@@ -565,6 +572,7 @@ export class AudioDirector {
             if(!finishSpells || now-at>budget.late) this.spellTails.delete(voice)
         this.progression.cancel()
         this.epoch++
+        this.exploration.clear()
         this.stopPrime()
         for(const stop of this.attachedVoices) stop()
         this.scoped.clear()
@@ -750,7 +758,9 @@ export class AudioDirector {
         const regionalEpoch=this.regionalEpoch
         const { loop, victim } = options
         const artifact = def.pack===artifactPack
-        const rotate=regional || def.pack===firePack || def.pack===traitPack || def.pack===forestPack || artifact
+        const spatialWorld=def.spatial || (!!this.listener && (key==="gold" || key==="chest"))
+        const exploring=def.pack===explorationPack || (!!this.listener && (key==="gold" || key==="chest" || key==="stoneStep"))
+        const rotate=regional || def.pack===firePack || def.pack===traitPack || def.pack===forestPack || artifact || exploring
         const gearId = artifact && options.occurrence ? `gear:${key}:${options.occurrence}` : undefined
         if(gearId && !this.rememberSkill(gearId)) return this.metric("artifact_suppressed")
         if(key==="aegisHum" && !loop && actor && point && options.occurrence && !this.life.disposed){
@@ -787,7 +797,10 @@ export class AudioDirector {
             options.rejected?.()
             return options.trade?.("muted", key)
         }
-        if (point && this.listener && !this.listener.sees(point)) return options.trade?.("dropped", key)
+        if (point && this.listener && !(options.doorVisible?.()??this.listener.sees(point))){
+            options.rejected?.()
+            return options.trade?.("dropped", key)
+        }
         this.metric("requests")
         const measureSkill=fireSignature(key) && !options.resumed
         let settled=false
@@ -834,7 +847,7 @@ export class AudioDirector {
         const local = actor && (this.listener ? actor === this.listener.hero : actor.team === this.scene.playerTeam)
         const camera = this.scene.cameras.main
         const { pan, volume } =
-            point && def.spatial
+            point && spatialWorld
                 ? spatial(point, this.listener?.focus() ?? camera.midPoint, camera.worldView.width / 2, !!this.listener)
                 : { pan: 0, volume: 1 }
         const danger = victim && (this.listener ? victim === this.listener.hero : victim.team === this.scene.playerTeam)
@@ -868,6 +881,7 @@ export class AudioDirector {
         const poisonGroup=!!poison || (id!==undefined && (this.poison.flying(id) || !!last?.poisonGroup))
         let bestFollowers=0
         if (
+            !(options.grouped && (key==="chest" || key==="gold")) &&
             (!skill || key==="skyWard" || key==="skyWave") && !(key==="sparkJump" && identity) && loop === undefined && !options.result && !options.trade && last &&
             last.volley === volley && (scope===undefined ? !last.join : !!last.join) &&
             !fatal(key) &&
@@ -883,6 +897,7 @@ export class AudioDirector {
                 last.pending=false
                 this.grouped++
             } else if(id===undefined || priority!==1 || last.priority===1){
+                options.grouped?.()
                 settleSkill()
                 if(scope!==undefined) last.join?.(scope,actor,options.summon,point,victim,encounter)
                 if(ability){
@@ -1089,7 +1104,7 @@ export class AudioDirector {
                     ? !options.merchantOpen() || performance.now() - at > budget.merchantLate
                     : loop === undefined && performance.now() - at > budget.late) ||
                 (!members && !voice.result && !(options.finalImpact && this.artifacts.terminal===voice) &&
-                    heard && this.listener && (!this.listener.sees(heard) ||
+                    heard && this.listener && (!(options.doorVisible?.()??this.listener.sees(heard)) ||
                     (actor && !this.listener.sees(actor)) || (victim && !this.listener.sees(victim))))
             )
                 return failed()
@@ -1102,7 +1117,7 @@ export class AudioDirector {
                     return
                 }
                 const timing=options.timing?.()
-                const position = voice.layer || (loop && def.pack===firePack) ? this.layerPosition(heard) : representative?.point && def.spatial
+                const position = voice.layer || (loop && def.pack===firePack) ? this.layerPosition(heard) : representative?.point && spatialWorld
                     ? spatial(representative.point, this.listener?.focus() ?? camera.midPoint, camera.worldView.width / 2, !!this.listener)
                     : {pan,volume}
                 if (
@@ -1128,7 +1143,7 @@ export class AudioDirector {
                 if(primary) this.metric("poison_played")
                 if(hero)this.lastAbilityFile.set(key,voice.file)
                 if(key==="novaWave" || spell || rotate) this.variants.played(key,voice.file)
-                if((regional && !loop) || (def.pack===templePack && !loop))void mixer.cache.get(this.variants.peek(key))
+                if(exploring || (regional && !loop) || (def.pack===templePack && !loop))void mixer.cache.get(this.variants.peek(key))
                 if(batch.skillFollowers) this.metric("skill_grouped",batch.skillFollowers)
                 if(traitCue(key))this.traits.started(key,options.confirmation)
                 settleSkill(true)

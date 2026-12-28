@@ -1,4 +1,5 @@
 import { templeSounds } from "./TempleAbyssAudioCatalog.ts"
+import { explorationSounds } from "./ExplorationAudioCatalog.ts"
 import { artifactSounds } from "./ArtifactAudioCatalog.ts"
 import { underworldSounds } from "./InfernoNecropolisCatalog.ts"
 import { traitSounds } from "./TraitSounds.ts"
@@ -68,6 +69,7 @@ export const progressionSounds = {
     gameOver: progression("fim", "Fim da partida", 1.86, 1, .95),
 }
 export const sounds = {
+    ...explorationSounds,
     ...artifactSounds,
     ...traitSounds,
     ...forestSounds,

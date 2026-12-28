@@ -34,7 +34,7 @@ export type ExpeditionView = {
     sentAt?:number
     full?:boolean
     carrier?:string
-    transition?: "battle" | "won" | "restore"
+    transition?: "battle" | "won" | "restore" | "descend"
     bossesDefeated: number
     phase: Phase
     revision: number
@@ -494,7 +494,7 @@ export class ExpeditionRuntime {
             this.warning = ""
         }
         if (data[1] === "ready" && f.confirm(id, data[0])) {
-            if (f.phase === "won") return this.descend(this.config.floor + 1)
+            if (f.phase === "won") return this.descend(this.config.floor + 1, true)
             if (!this.place(true)) {
                 this.warning = "Entrada bloqueada"
                 return
@@ -572,7 +572,8 @@ export class ExpeditionRuntime {
         this.economy.changed(true)
         return true
     }
-    private descend(floor: number) {
+    destination?:number
+    private descend(floor: number, confirmedVote = false) {
         if (this.flow.phase === "loading" || this.disposed) return
         const config = { ...this.config, floor }
         try {
@@ -608,8 +609,9 @@ export class ExpeditionRuntime {
             this.sync()
             return
         }
+        if(confirmedVote && this.flow.phase==="won" && floor===this.config.floor+1)this.destination=floor
         this.flow.phase = "loading"
-        this.sync()
+        this.sync(undefined,undefined,false,this.destination?"descend":undefined)
         queueMicrotask(() => {
             if (!this.disposed) this.reload(config)
         })
@@ -808,6 +810,9 @@ export class ExpeditionRuntime {
             this.resolved = sequence
         }
         const audio = this.game.audioDirector?.progression
+        if(v.full)this.destination=undefined
+        if(!v.full && v.transition==="descend" && v.phase==="loading" && this.flow.phase==="won" && v.floor===this.config.floor)
+            this.destination=this.config.floor+1
         if (v.transition === "restore") {
             this.game.audioDirector?.resetProgression()
             if (v.phase === "won") this.game.audioDirector?.suppressedResult("restore")

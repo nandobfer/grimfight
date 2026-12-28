@@ -1,5 +1,6 @@
 import { realm, realmMetrics } from "../game/systems/Audio/TempleAbyssAudioCatalog"
 import type { Game } from "../game/scenes/Game"
+import { ExplorationAudioMetrics, exploreMetrics, type ExploreMetric } from "../game/systems/Audio/ExplorationAudioMetrics"
 import { TraitAudioMetrics, synergyMetrics, type SynergyMetric } from "../game/systems/Audio/TraitAudioMetrics"
 import type { AdventureView, Launch } from "../game/systems/Adventure/AdventureTypes"
 import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../game/systems/Performance/SoakRunner"
@@ -58,7 +59,7 @@ function loadTracker() {
 }
 
 import { regionalMetrics, regions, regionFor } from "../game/systems/Audio/InfernoNecropolisMetrics"
-const audioFields = [...synergyMetrics,"attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
+const audioFields = [...exploreMetrics,...synergyMetrics,"attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
     ...regionalMetrics,
     ...realmMetrics,
     "poison_eligible","poison_played","poison_grouped","poison_dropped",
@@ -150,6 +151,7 @@ class GameAnalytics {
         let paused = false, bossWon = false, defeated = false
         let audio:Record<string,number>={}
         const synergy=new TraitAudioMetrics()
+        const exploration=new ExplorationAudioMetrics()
         let bestFps=0,bestSamples=0,bestActivity=false
         let abilityFps=0,abilitySamples=0,abilityActivity=false
         const once=new Set<AudioField>()
@@ -174,6 +176,11 @@ class GameAnalytics {
                 if(accepted<count)audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+count-accepted)
                 if(outcome)audio[total]=(audio[total]??0)+accepted
                 audio[name]=(audio[name]??0)+accepted
+                return
+            }
+            if(key.startsWith("explore_")){
+                if(mode==="adventure" && !paused && !scene.game.isPaused && scene.sys.isActive() && document.hasFocus?.()!==false)
+                    exploration.add(key as ExploreMetric,count)
                 return
             }
             if(key.startsWith("synergy_")){
@@ -270,7 +277,7 @@ class GameAnalytics {
         const eligibleMusic=new WeakMap<object,typeof musicWindow>()
         const flush = (final=false) => {
             const music = this.takeMusic()
-            const synergyFields=synergy.flush(final)
+            const synergyFields={...synergy.flush(final),...exploration.flush()}
             if (samples || wins || losses || Object.keys(audio).length || Object.keys(synergyFields).length || Object.keys(this.nav).length || Object.keys(music).length) {
                 const mean = fps / samples
                 const averageFps = !samples ? "unknown" : mean < 30 ? "<30" : mean < 50 ? "30-49" : mean < 60 ? "50-59" : "60+"
@@ -384,6 +391,7 @@ class GameAnalytics {
                 performanceByRegion[region].sum+=value
             }
             synergy.sample(value)
+            if(document.hasFocus?.()!==false && navigator.doNotTrack!=="1")exploration.sample(value)
             if(document.hasFocus?.()!==false && navigator.doNotTrack!=="1")for(const r of frostRegions){
                 const s=forest[r]
                 if(s.recent || scene.appearance?.theme===(r==="ice"?"frozen-cathedral":"forgotten-forest")){

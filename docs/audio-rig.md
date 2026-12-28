@@ -1,5 +1,7 @@
 # Audio Rig · efeitos do Grim Fight
 
+**S17 · Exploração da Aventura.** Em Debug → Sons, procure `exploracao-17` para ouvir as variantes A/B/C. As sequências **Exploração · Sala comum**, **Exploração · Tesouro** e **Exploração · Expedição** incluem as referências do piloto. [Produção offline, leitura de `audio / explorar` e roteiro em jogo](evidence/gri-258/README.md).
+
 **S15 · Templo Celestial e Vazio Abissal.** Pesquise `templo-abismo-15`, uma espécie ou um golpe em **Debug → Sons**. Use A/B/C para as variantes, **Repetir** para as camadas e **Ouvir fases** para comparar os quatro arquivos de um golpe. Na partida, o relógio de combate determina o trecho de preparação e a execução confirma o impacto. [Mapa de sons, produção offline e escuta](evidence/gri-256/README.md).
 
 ## Itens, artefatos e aprimoramentos · S12

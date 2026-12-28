@@ -1,3 +1,4 @@
+import { AdventureHealthPotion } from "../Adventure/Economy/AdventureHealthPotion"
 import { confirmRecovery } from "./ArtifactAudio"
 import { isGear } from "./ArtifactAudioCatalog"
 import { preparation14 } from "./InfernoNecropolisAudio"
@@ -41,6 +42,7 @@ export function rebirthHeal(unit:Creature){
     try { unit.heal(1) } finally { rebirth.delete(unit) }
 }
 export function confirmHealing(unit: Creature, plot?:{source:string;healer:Creature}){
+    if(!plot && AdventureHealthPotion.drinking.has(unit))return
     if(!plot && rebirth.delete(unit))return
     if(plot?.source==="Trait: Holy"){
         unit.scene.audioDirector?.traits?.signal("holyMend",plot.healer,unit)

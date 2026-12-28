@@ -1,0 +1,7 @@
+Grim Fight · Exploração S17 · revisão 01
+Composição, síntese e montagem: Astra. Três articulações A/B/C por evento.
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Kenney · RPG Sounds https://opengameart.org/content/50-rpg-sound-effects
+Versilian Studios · VSCO 2 Community Edition https://github.com/sgossner/VSCO-2-CE
+Fontes identificadas pelo SHA-256 em conferencia.json. Ouça o conjunto em
+Debug → Sons → exploracao-17; roteiro em docs/evidence/gri-258/README.md.

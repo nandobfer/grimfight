@@ -304,7 +304,7 @@ it("recrutamento recusado no convidado pede o fechamento ao anfitrião e o movim
     const wallet = (playerId: string) => ({ playerId, gold: 0, inventory: [], equipped: [] })
     const authority = {
         panels: new Map<string, string>(), players: new Map([["host", wallet("host")], ["guest", wallet("guest")]]), revision: 0,
-        sequences: new Map<string, number>(), market: {},
+        sequences: new Map<string, number>(), market: {}, takeFalls:()=>[],
         run: vi.fn((id: string, seq: number, action: { op: string }) => {
             authority.sequences.set(id, seq)
             if (action.op === "close") {
@@ -408,7 +408,7 @@ it("autoriza uma decisão próxima após a consulta e ignora sequências antigas
     const member = { unit, controller: { browsing: false, clearInput: vi.fn() }, epoch: 0, encounter: { phase: "playing", playerId: id, command: { moveX: 1 } } }
     const host = { ...member, controller: {...member.controller}, unit: {...unit, id:'lalatina', name:'lalatina'}, encounter: {...member.encounter, playerId:'host'} }
     const changeStance = vi.fn(() => true)
-    const authority = { panels: new Map(), players: new Map([[id, { playerId: id }]]), revision: 0, sequences: new Map() }
+    const authority = { panels: new Map(), players: new Map([[id, { playerId: id }]]), revision: 0, sequences: new Map(),takeFalls:()=>[] }
     const connection = { online: true }, nearby = vi.fn(() => true), decide = vi.fn(() => true)
     const send = vi.fn()
     const receiver = Object.assign(Object.create(AdventureEconomyReplication.prototype), {

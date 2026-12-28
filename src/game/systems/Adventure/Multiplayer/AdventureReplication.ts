@@ -194,6 +194,8 @@ export class AdventureReplication {
                 if(!this.session.host)this.game.audioDirector?.traits?.clear()
                 if(!this.session.host) this.game.audioDirector?.ice?.clear()
                 this.game.audioDirector?.adventureMusic?.reset()
+                this.game.audioDirector?.exploration?.clear()
+                if(this.economy.expedition)this.economy.expedition.destination=undefined
                 this.game.dungeonAudio?.resetSteps()
                 this.special.resetSummonAudio()
                 this.local.unit.stopMoving()
@@ -339,7 +341,10 @@ export class AdventureReplication {
         if (kind === "economy-state" && !fast) {
             const epoch = this.local.epoch
             this.economy.receive(id, kind, data)
-            if (epoch !== this.local.epoch) this.prediction.reset()
+            if (epoch !== this.local.epoch) {
+                this.prediction.reset()
+                this.game.dungeonAudio?.resetSteps()
+            }
             return
         }
         if (kind === "start") return this.restart()
@@ -462,6 +467,7 @@ export class AdventureReplication {
     private apply(f: Frame, fast: boolean) {
         if (
             !f ||
+            (f.floor!==undefined && f.floor!==this.game.floor) ||
             f.full !== !fast ||
             (!this.ready && fast) ||
             !Array.isArray(f.actors) ||
@@ -511,7 +517,7 @@ export class AdventureReplication {
         const native=this.economy.expedition?.nativeAudio
         if(f.full || f.end || f.halt) native?.clear()
         const geo = this.sight.geo
-        geo.applyDoors(f.doors, this.release)
+        geo.applyDoors(f.doors, this.release,this.ready && !f.full && !f.halt && !f.end)
         this.observed.clear()
         if (f.full) {
             this.prediction.reset()

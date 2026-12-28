@@ -4,7 +4,10 @@ import type { Point } from "./AudioCatalog"
 // One bounded neighbourhood per listener; independent of the lighting renderer.
 export class DungeonAudioSources {
     private buckets=new Map<number, Point[]>()
-    constructor(map:DungeonLayout,tile:number,theme="dark-dungeon"){
+    bridge(p:Point){
+        return this.map.bridges?.has(Math.floor(p.y/this.tile)*this.map.width+Math.floor(p.x/this.tile))
+    }
+    constructor(private map:DungeonLayout,private tile:number,theme="dark-dungeon"){
         const add=(p:Point)=>{
             const key=Math.floor(p.x/400)+Math.floor(p.y/400)*1024
             const bucket=this.buckets.get(key)??[]

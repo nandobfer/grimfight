@@ -8,7 +8,6 @@ import { audioSession } from "../systems/Audio/AudioSession"
 import { AdventureMusic } from "../systems/Audio/AdventureMusic"
 import { discoveredGate } from "../systems/Audio/AdventureMusicState"
 import { AdventureAudioGroups } from "../systems/Audio/BestiaryMetrics"
-import { dungeonProfile } from "../systems/Audio/DungeonAudioProfiles"
 import { DungeonAudio } from "../systems/Audio/DungeonAudio"
 import { DungeonAudioSources } from "../systems/Audio/DungeonAudioSources"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
@@ -161,6 +160,7 @@ export class AdventureScene extends Game {
         this.sceneBindingsDisposed = false
         this.state = "idle"
         this.floor = this.settings.floor
+        this.floorAttempt=this.session?.lobby.attempt
         this.view = this.previous = undefined
         const session = this.session
         this.attempt++
@@ -374,6 +374,10 @@ export class AdventureScene extends Game {
             sees:p=>this.sight.sees(this.focus,p) || this.living.some(a=>a.active && this.sight.sees(a,p)),
         })
         resumeFlows?.(this.audioDirector)
+        for(const door of this.geometry.doors){
+            door.onOpen=()=>this.audioDirector?.exploration.door(door,()=>
+                this.living.some(u=>u.active && this.sight.door(u,door.bounds)))
+        }
         this.audioDirector?.ice.sync()
         this.audioDirector?.traits.baseline(this.playerTeam.activeTraits)
         if(this.audioDirector && !this.isAdventureReplica){
@@ -386,7 +390,7 @@ export class AdventureScene extends Game {
             this.audioDirector.adventureMusic=new AdventureMusic(this.settings.theme,this.hero,
                 (field,count,encounter)=>this.events.emit("music-adventure",field,count,encounter))
         }
-        if(this.audioDirector && dungeonProfile(this.settings.theme))
+        if(this.audioDirector)
             this.dungeonAudio=new DungeonAudio(this,this.audioDirector,new DungeonAudioSources(this.layout,tile,this.settings.theme))
         if(this.dungeonAudio && !this.isAdventureReplica) for(const {unit:u} of this.party)
             this.audioDirector?.life.on(u,"move",(_actor:Creature,x?:number)=>{
@@ -574,6 +578,15 @@ export class AdventureScene extends Game {
             this.savedChange=change
         }
         this.economy.world.draw(this.living)
+        if(!this.loading && this.audioDirector){
+            if(this.arrival){
+                const {floor,attempt}=this.arrival
+                this.arrival=undefined
+                if(floor===this.floor && attempt===this.session?.lobby.attempt && this.encounter.phase==="playing")
+                    this.audioDirector.exploration.play("descend",undefined,{priority:2})
+            }
+            this.audioDirector.exploration.tick(this.combatClock.nowMs)
+        }
         this.formation.recruit.draw(this.living)
         this.replication?.after(this.combatClock.frameDeltaMs)
         this.lighting.sync()
@@ -786,9 +799,15 @@ export class AdventureScene extends Game {
         }
         this.reload()
     }
+    private arrival?:{floor:number;attempt?:string}
+    private floorAttempt?:string
     private reload = () => {
         if (this.session) this.settings = this.session.lobby.config
+        const attempt=this.session?.lobby.attempt
+        const floor=this.settings.floor
+        const descending=this.expedition.destination===floor && floor===this.floor+1 && (!this.session || attempt!==this.floorAttempt)
         this.cleanup()
+        if(descending)this.arrival={floor,attempt}
         this.scene.restart()
     }
     private advanceCombat = () => {
@@ -804,6 +823,8 @@ export class AdventureScene extends Game {
     private cleanup = () => {
         this.dungeonAudio?.close()
         this.dungeonAudio=undefined
+        this.arrival=undefined
+        for(const door of this.geometry.doors)door.onOpen=undefined
         this.audioDirector?.dispose()
         this.audioDirector=undefined
         this.autosave?.cancel()

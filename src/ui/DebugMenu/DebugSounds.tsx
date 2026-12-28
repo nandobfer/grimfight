@@ -23,6 +23,9 @@ import { surfaces, weapons, type Surface } from "../../game/systems/Audio/Combat
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack,sounds[k].channel,sounds[k].mode,...sounds[k].files].join(" "))]))
 const examples:Record<string,readonly Cue[]>={
+    "Exploração · Sala comum":["bridgeStep","doorOpen","chest","fallCommon","takeCommon"],
+    "Exploração · Tesouro":["chest","treasureOpen","fallRare","fallGold","gold","takeRare"],
+    "Exploração · Expedição":["fallFlask","takeFlask","drinkPotion","recruitAlly","gateOpen","fallRelic","takeRelic","descend"],
     ...iceExamples,
     ...arcaneExamples,
     ...artifactExamples,

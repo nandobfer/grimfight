@@ -1,5 +1,11 @@
 # Áudio
 
+## Exploração na Aventura
+
+`DungeonAudio` mantém o emissor por distância. `DungeonAudioSources.bridge` consulta a planta antes do perfil regional; sem perfil usa pedra. `DungeonDoor.activate` apresenta a primeira abertura ao vivo com visão pelos limites da porta. A restauração de geometria é silenciosa. `ExplorationAudio` acompanha apresentações, atrasos no relógio de combate e descarte por geração. O diretor revalida a visibilidade e a variante ao iniciar a voz. Ouro e baú preservam o canal da V1 e ganham posição na Aventura.
+
+`ExplorationAudioMetrics` consolida resultados locais em `play_summary`. [Contrato e escuta da S17](../docs/evidence/gri-258/README.md).
+
 ## Templo Celestial e Vazio Abissal
 
 `TempleAbyssAudioCatalog` registra a S15 em `AudioCatalog`. `DungeonAudio` escolhe o ambiente pela arena, `BestiaryAudio` escolhe o corpo pela espécie e `BossStrikeAudio` acompanha o golpe do portador pela sequência. Na Torre o índice aponta para a rotação original e na Aventura para `plan.attacks`. A habilidade nativa tem apresentador independente. A aterrissagem depende da execução válida do salto.
@@ -178,7 +184,7 @@ Cada aviso visível com som de combate habilitado fecha uma vez, ao iniciar dent
 
 `BossStrikeAudio` pertence à rotação da expedição ou à habilidade da Torre. A espécie determina a rotação fixa da Torre; na expedição o plano do andar identifica cada golpe, inclusive de outra espécie. `announce` continua registrando ameaçados para a esquiva. A preparação usa a janela restante no relógio de combate. Só a resolução do controlador libera ruptura e cauda. O cliente reconstrói pelo portador e pela sequência de `ExpeditionView`; sincronização integral marca a retomada e suprime anúncios passados. Nenhuma voz é salva.
 
-O protocolo `expedition-11` exige pares compatíveis. Antes de `loaded`, inclusive na reconexão, o convidado estima a diferença entre relógios monotônicos pelo ponto médio da ida e volta no canal confiável. `sentAt` permite descontar o trânsito do prazo sonoro sem alterar a geometria ou o tempo visual. Para decidir se o aviso ainda pode iniciar, inclusive após a decodificação, o cliente desconta também metade da duração da sondagem. Essa margem cobre a assimetria nos dois sentidos e pode suprimir avisos em janelas curtas. Sem referência válida, o cliente descarta o som.
+O protocolo de expedição exige pares compatíveis. Antes de `loaded`, inclusive na reconexão, o convidado estima a diferença entre relógios monotônicos pelo ponto médio da ida e volta no canal confiável. `sentAt` permite descontar o trânsito do prazo sonoro sem alterar a geometria ou o tempo visual. Para decidir se o aviso ainda pode iniciar, inclusive após a decodificação, o cliente desconta também metade da duração da sondagem. Essa margem cobre a assimetria nos dois sentidos e pode suprimir avisos em janelas curtas. Sem referência válida, o cliente descarta o som.
 
 O diretor aquece todas as variantes de aviso do encontro e repete o aquecimento ao reativar o áudio. Um anúncio visível com som habilitado entra em `dungeon_announced` mesmo com contexto bloqueado; só o início da voz dentro da janela conta em `dungeon_timely`. Camadas pendentes usam a posição e o nível mais recentes. Cada passo exige que a referência de movimento do ator continue válida após a decodificação.
 

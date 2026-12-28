@@ -1,5 +1,7 @@
 # Economia da expedição
 
+`AdventureEconomy.takeFalls()` entrega à replicação os IDs materializados por recompensa. O recibo `exploration` dura até a aplicação do estado e não é republicado. `DungeonObject.onPlacement` sincroniza baú e quedas com o primeiro desenho visível. Destino e descarte da mochila mantêm apresentações próprias. `collectedGold` aceita também o rateio acumulado sem parcela inteira. A poção marca o paciente durante a cura síncrona para preservar `uncredited-heal` e suprimir o som genérico; o recibo anuncia o consumo. O recrutamento exige entrada de um novo serial na formação aceita.
+
 `AdventureEconomy.run` resolve `Receipt.trade` junto com a operação, preservando `purchase` para a proposta de receita. `AdventureEconomyReplication` confere sequência local e revisão antes de publicar a carteira, consome o recibo e descarta pendências ao sincronizar, sair ou desconectar. A combinação em NPC exige a confirmação explícita; no herói o plano de transferência também pode resolver equipamento como combinação.
 
 `AdventureEconomy.reward` aplica `chestBonus` ao materializar o ouro de baús comuns em plantas pequenas com mais humanos. O tesouro e os inimigos mantêm as rolagens próprias. Coletar, dividir e restaurar uma pilha existente preservam o valor materializado.
