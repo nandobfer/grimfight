@@ -345,7 +345,8 @@ class GameAnalytics {
         const hide = (event:PageTransitionEvent) => {
             scene?.audioDirector?.bestiary?.finish()
             if (!event.persisted) settleRound()
-            flush(!event.persisted)
+            // The browser may evict a cached page without another lifecycle event.
+            flush(true)
         }
         window.addEventListener("pagehide", hide)
         lifetime.add(() => window.removeEventListener("pagehide", hide))

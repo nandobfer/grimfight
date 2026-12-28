@@ -21,6 +21,17 @@ function observe(){
     debug=false
     return {nav,game,events,track,stop,metric}
 }
+it("pagehide persistido publica a rejeição pendente mesmo sem retomada",()=>{
+    const {events,track,stop}=observe()
+    events.emit("audio-metric","synergy_dropped",1,{})
+    window.dispatchEvent(Object.assign(new Event("pagehide"),{persisted:true}))
+    expect(track).toHaveBeenLastCalledWith(expect.objectContaining({
+        name:"play_summary",
+        data:expect.objectContaining({audio_synergy_eligible:1,audio_synergy_dropped:1,audio_synergy_played:0}),
+    }))
+    stop()
+    expect(track.mock.calls.filter(([event])=>event.name==="play_summary")).toHaveLength(1)
+})
 it.each([true,false])("consolida uma confirmação na virada da 12ª amostra (tocou: %s)",played=>{
     const {events,track,stop}=observe()
     const confirmation={private:"local"}

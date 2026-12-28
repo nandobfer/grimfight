@@ -23,6 +23,8 @@ Attacker, Arcanist, Colossi, Swift, Assassin, Poisoner, Druid e Destiny só acre
 
 ## Validação
 
+Rodada 4: `TraitAudioAnalytics.test.ts` simula `pagehide` com `persisted=true` logo após uma rejeição. Antes da correção, o resumo de saída registrava zero elegíveis e zero descartes. Agora registra uma transição elegível e um descarte antes de qualquer retomada. Encerrar o observador não repete o resumo.
+
 Rodada 3: `TraitAudioAnalytics.test.ts` reproduziu o descarte prematuro na 12ª amostra. Com relógio simulado, a rejeição 1 ms antes da virada e o início 1 ms depois somam uma elegível, uma reprodução e zero descartes nos dois resumos. Sem início, o encerramento da janela parcial contabiliza o descarte uma vez. A espera usa o prazo de reprodução do mixer e preserva apenas a confirmação local, sem transferir as amostras de FPS.
 
 Rodada 2: 19 testes passaram em `TraitCombatAudio.test.ts`, `TraitCompositionAudio.test.ts` e `TraitAudioAnalytics.test.ts`. Antes da correção, a poção retirava os bônus de Feral e o primeiro descarte ocultava os inícios posteriores. Agora a poção encerra a manifestação sem alterar dano, velocidade de ataque ou vida máxima. Uma nova ameaça pode voltar antes da retirada dos bônus sem duplicá-los. No mixer, uma rejeição seguida de dois inícios na mesma janela resulta em uma transição elegível, uma reprodução, nenhum descarte e uma duplicação. A referência local não entra em `play_summary`.
