@@ -53,7 +53,7 @@ export class PreparationHud {
         this.glow = new Phaser.GameObjects.Graphics(scene)
         this.purchase = new StorePurchaseAnimation(scene, this)
         this.drag = new PreparationDragController(scene, this)
-        scene.audioDirector?.warmPanel?.(["buyBoard", "buyBench", "refreshOffers", "refused"])
+        scene.audioDirector?.warmPanel?.(["buy", "buyBoard", "buyBench", "landHero", "landWood", "refreshOffers", "refused"])
         this.store = new StoreDrawerVisibility(EventBus, this.transition, true, open => {
             scene.audioDirector?.play(open ? "shopOpen" : "shopClose")
             if (open) scene.audioDirector?.warmPanel?.(["buyBoard", "buyBench", "sell", "refreshOffers"])

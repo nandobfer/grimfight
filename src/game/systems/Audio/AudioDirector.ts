@@ -144,6 +144,7 @@ export class AudioDirector {
         const mixer = this.mixer
         if (!mixer || this.silent()) return
         const needed = new Set<Cue>(["gold", "chest", "death", "heal"])
+        if (this.listener) needed.add("merchant")
         const roster: Record<string, Cue[]> = {
             maximus: ["slash", "steel", "block"],
             laherce: ["arrow", "arrowHit"],
@@ -210,7 +211,8 @@ export class AudioDirector {
     }
     play(key: Cue, point?: Point, actor?: Creature, volley = false, options: {
         victim?: Creature; loop?: string; result?: boolean
-        trade?: (status: "started" | "muted" | "dropped", key: Cue) => void
+        gesture?: object
+        trade?: (status: "muted" | "dropped", key: Cue) => void
     } = {}) {
         const def = sounds[key]
         const { loop, victim } = options
@@ -248,6 +250,7 @@ export class AudioDirector {
         const file = key === "explosion" && actor && this.prepared?.actor === actor ? this.prepared.file : this.variants.next(key),
             epoch = this.epoch
         const voice: Voice = { key, file, priority, channel: def.channel, preview: false, stop: () => {} }
+        const observeStart = this.commerce.observer(key, options.gesture)
         if (key === "death") this.lastDeath = { voice, at }
         if (options.result) {
             this.resultVoice = voice
@@ -290,7 +293,7 @@ export class AudioDirector {
                 )
                     return failed()
                 this.metric("played")
-                options.trade?.("started", voice.key)
+                observeStart?.(voice.key)
             } catch {
                 failed()
             }

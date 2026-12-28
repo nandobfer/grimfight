@@ -40,6 +40,7 @@ type Snapshot = Receipt & {
     full?: boolean
 }
 export type EconomyView = Snapshot & {
+    arrival?: (arrived: boolean) => void
     compare: (item: Copy, npc?: string) => ReturnType<typeof preview>
     targetAt: (x: number, y: number, id?: string) => ReturnType<typeof potionTarget>
 }
@@ -162,11 +163,12 @@ export class AdventureEconomyReplication {
             patient: (id?: string) => (id ? this.formation?.ally(id) : this.party.find((p) => p.unit === u)?.unit),
         }
     }
-    private publish() {
+    private publish(arrival?: EconomyView["arrival"]) {
         const s = this.current
         if (s)
             EventBus.emit("adventure-economy", {
                 ...s,
+                arrival,
                 compare: (item: Copy, id?: string) => {
                     const n = id && this.formation?.companion(id)
                     return n && id
@@ -213,8 +215,17 @@ export class AdventureEconomyReplication {
         if (!fresh || !isTrade(outcome) || (outcome !== request.action.op &&
             !(outcome === "combine" && request.action.op === "equip"))) return
         if (outcome === "drop" && !point) return
-        if (t.key && outcome !== "move" && outcome !== "drop") this.commerce?.touch("land", t.key)
-        this.commerce?.settle(outcome, outcome === "drop" ? point : undefined, t.key, request)
+        if (outcome === "drop") return this.commerce?.settle(outcome, point, t.key, request)
+        if (outcome === "move") return this.commerce?.settle(outcome, undefined, t.key, request, true)
+        this.commerce?.settle(outcome, undefined, t.key, request)
+        const key = t.key
+        if (!key) return
+        let delivered = false
+        return (arrived: boolean) => {
+            if (delivered) return
+            delivered = true
+            if (arrived) this.commerce?.touch("land", key)
+        }
     }
     private apply(s: Snapshot) {
         if (!s || s.wallet?.playerId !== this.local.encounter.playerId || s.revision < (this.current?.revision ?? 0)) return
@@ -254,11 +265,11 @@ export class AdventureEconomyReplication {
             if (collectedGold(s, this.current.revision)) this.game.audioDirector?.play("gold")
         }
         delete s.openedChest
-        this.feedback(s)
+        const arrival = this.feedback(s)
         delete s.trade
         delete s.placed
         this.current = s
-        this.publish()
+        this.publish(typeof arrival === "function" ? arrival : undefined)
         // Queries re-publish state, never transient feedback.
         delete s.purchase
         delete s.share

@@ -1,5 +1,9 @@
 # Áudio
 
+Na Torre, `duringTrade` compartilha a identidade da soltura entre os manipuladores síncronos. Na Aventura a identidade é o pedido local. O diretor captura a identidade antes da decodificação e compara cada voz iniciada com o desfecho registrado, distinguindo a repetição bloqueada da duplicação audível. O atendimento do Comerciante é aquecido ao instalar o diretor da Aventura.
+
+Na compra por clique com voo, a loja confirma a transação imediatamente e `StorePurchaseAnimation` toca o contato do destino na chegada. Na Aventura, `EconomyView.arrival` vale apenas para a publicação do recibo. Interromper o voo descarta o contato pendente. Ao reordenar, a própria chegada é a voz da operação. Na Torre, voltar ao mesmo índice da categoria preserva a ordem interna e encerra o gesto sem sucesso.
+
 `CommerceAudio` pertence ao diretor da cena. `touch` cuida da manipulação; `settle` registra o desfecho e solicita a voz no canal Interface. A posição é opcional e só acompanha acontecimentos no mundo ou tabuleiro. O início bem-sucedido no mixer confirma a reprodução. O pacote `comercio-18` está em `CommerceSounds`, incluído pelo catálogo geral. [Medição e escuta](../docs/evidence/gri-238/README.md).
 
 `game/main.ts` recebe o contexto iniciado pelo gesto de entrada e entrega-o ao Phaser. A destruição do jogo fecha o contexto. `Game` e `AdventureScene` instalam um `AudioDirector` por cena ativa após hidratação. Cada diretor possui um mixer ligado ao destino do Phaser. Ao reiniciar a cena o diretor anterior libera nós, fontes, assinaturas e requisições; o contexto pertence à instância de jogo.

@@ -20,6 +20,7 @@ import { DragSession } from "./DragSession"
 import { confirmedCell, sameCell } from "./BoardPlacement"
 import { PlayerTeam } from "./PlayerTeam"
 import { isPreparing } from "../../systems/Run/Preparation"
+import { duringTrade } from "../../systems/Audio/CommerceAudio"
 
 export interface CharacterDto {
     level: number
@@ -43,6 +44,7 @@ export class Character extends Creature {
     private preDrag?: { x: number; y: number }
     private destroyCleanupRegistered = false
     /** Board drag state: only drags started in `idle` exist; cancelled/ended drags commit nothing. */
+    private tradeGesture = {}
     private readonly dragSession = new DragSession({
         isIdle: () => isPreparing(this.scene),
         suspendPhysics: () => {
@@ -189,6 +191,7 @@ export class Character extends Creature {
         this.inputListeners.on(this, "dragstart", (pointer: Phaser.Input.Pointer) => {
             if (this.merging) return
             if (!this.dragSession.start()) return
+            this.tradeGesture = {}
             this.scene.audioDirector?.play("liftHero", { x: this.x, y: this.y })
 
             this.items.forEach((item) => item.sprite.setVisible(false))
@@ -268,7 +271,7 @@ export class Character extends Creature {
             else this.scene.grid.showHighlightAtWorld(pointer.worldX, pointer.worldY)
         })
 
-        this.inputListeners.on(this, "dragend", (pointer: Phaser.Input.Pointer) => {
+        this.inputListeners.on(this, "dragend", (pointer: Phaser.Input.Pointer) => duringTrade(this.scene?.audioDirector?.commerce, this.tradeGesture, () => {
             // Destroyed meanwhile (sold or benched by the bench bridge) or never really dragged.
             if (!this.scene) return
             const outcome = this.dragSession.end({ cancelled: pointer.wasCanceled || isCancelledDragEvent(pointer.event) })
@@ -312,7 +315,7 @@ export class Character extends Creature {
             this.updateDepth()
             this.updateCharUi()
             this.emit("move", this)
-        })
+        }))
 
         // A release over the character can also be the end of an item drag.
         let selectionPress: Phaser.Input.Pointer | undefined

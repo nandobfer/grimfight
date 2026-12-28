@@ -4,6 +4,9 @@ import { AudioDirector, preparation, spatial } from "../../src/game/systems/Audi
 import { AudioSettings, audioSettings, defaults } from "../../src/game/systems/Audio/AudioSettings"
 import { sounds } from "../../src/game/systems/Audio/AudioCatalog"
 import { budget } from "../../src/game/systems/Audio/AudioMixer"
+import { PreparationDragController } from "../../src/game/ui/Preparation/PreparationDragController"
+vi.mock("../../src/game/ui/Preparation/PreparationCharacterSprite", () => ({PreparationCharacterSprite: class {}}))
+vi.mock("../../src/game/tools/EventBus", () => ({EventBus: new EventEmitter()}))
 import { AdventureCombatState } from "../../src/game/systems/Adventure/AdventureCombatState"
 import { Lifetime } from "../../src/game/tools/Lifetime"
 import type { Game } from "../../src/game/scenes/Game"
@@ -63,6 +66,80 @@ afterEach(() => {
     AudioDirector.current?.dispose()
     audioSettings.update(defaults, false)
     vi.unstubAllGlobals()
+})
+
+it("mede vozes independentes do mesmo gesto no mixer e separa a repetição bloqueada", async () => {
+    const {director, events, sources, scene} = fixture()
+    const metrics: string[] = []
+    events.on("audio-metric", key => { if (key.startsWith("trade_")) metrics.push(key) })
+    const trade = director.commerce
+    const canvas = Object.assign(new EventTarget(), {
+        setPointerCapture: vi.fn(), hasPointerCapture: () => false,
+        getBoundingClientRect: () => ({left:0,top:0,width:100,height:100}),
+    })
+    Object.assign(scene.game, {canvas})
+    Object.assign(scene, {audioDirector:director, canPrepare:()=>true, scale:{width:100,height:100}})
+    Object.assign(document, {elementFromPoint:()=>canvas})
+    const tap = vi.fn().mockImplementationOnce(() => {
+        trade.settle("buy")
+        trade.settle("buy") // repeated handler, blocked before playback
+        director.play("buy") // independent emission bypassing the handler
+    }).mockImplementationOnce(() => {
+        trade.settle("cancelled")
+        director.play("landMetal")
+    })
+    const hud = {purchase:{active:false},hit:()=>({source:"store",tap})}
+    const input = new PreparationDragController(scene as never, hud as never)
+    try {
+        for (const pointerId of [1,2]) {
+            const coords = {pointerId,button:0,clientX:1,clientY:1}
+            canvas.dispatchEvent(Object.assign(new Event("pointerdown"),coords))
+            window.dispatchEvent(Object.assign(new Event("pointerup"),coords))
+        }
+    } finally { input.dispose() }
+    expect(tap).toHaveBeenCalledTimes(2)
+    expect(metrics).not.toContain("trade_confirmed")
+    await settle()
+    expect(sources.filter(s => s.start.mock.calls.length)).toHaveLength(3)
+    expect(metrics.sort()).toEqual(["trade_gestures","trade_accepted","trade_confirmed","trade_duplicates",
+        "trade_blocked","trade_gestures","trade_cancelled","trade_false_success"].sort())
+})
+
+it("conta a mudança na decisão e só confirma o contato na chegada", async () => {
+    const {director,events,sources} = fixture()
+    const metrics: string[] = []
+    events.on("audio-metric", key => { if (key.startsWith("trade_")) metrics.push(key) })
+    const contact = director.commerce.settle("move", undefined, "bow", {}, true)
+    expect(metrics).toEqual(["trade_gestures","trade_accepted"])
+    expect(sources).toHaveLength(0)
+    if (typeof contact !== "function") throw Error("missing contact")
+    contact(true)
+    contact(true)
+    await settle()
+    expect(metrics.at(-1)).toBe("trade_confirmed")
+    const interrupted = director.commerce.settle("move", undefined, "bow", {}, true)
+    if (typeof interrupted !== "function") throw Error("missing contact")
+    interrupted(false)
+    interrupted(true)
+    await settle()
+    expect(metrics.at(-1)).toBe("trade_dropped")
+    expect(sources).toHaveLength(1)
+})
+
+it("aquece o atendimento antes da primeira abertura mesmo com decodificação de 120 ms", async () => {
+    vi.useFakeTimers({toFake:["setTimeout","performance"]})
+    try {
+        const {director, context, sources} = fixture()
+        context.decodeAudioData.mockImplementation(() => new Promise(resolve =>
+            setTimeout(() => resolve({length:100,numberOfChannels:2}),120)))
+        await settle()
+        await vi.advanceTimersByTimeAsync(119)
+        expect(sounds.merchant.files.map(file => director.mixer!.cache.ready(file))).toEqual([undefined,undefined,undefined])
+        await vi.advanceTimersByTimeAsync(1)
+        expect(sounds.merchant.files.every(file => director.mixer!.cache.ready(file))).toBe(true)
+        director.play("merchant")
+        expect(sources[0].start).toHaveBeenCalledOnce()
+    } finally { vi.useRealTimers() }
 })
 
 it("confirma compras próximas só no início real; separa silêncio, falha, recuperação e visibilidade", async () => {

@@ -1,5 +1,6 @@
 import { Creature } from "../../creature/Creature"
 import { Game } from "../../scenes/Game"
+import { duringTrade } from "../Audio/CommerceAudio"
 import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
 import { Lifetime } from "../../tools/Lifetime"
@@ -353,9 +354,11 @@ export class Item {
             this.resetTooltip()
         })
 
+        let gesture = {}
         this.dragListeners.on(this.sprite, "dragstart", (pointer: Phaser.Input.Pointer) => {
             // Items cannot be rearranged during combat: the whole gesture is ignored.
             if (!this.dragSession.begin(this.scene.state)) return
+            gesture = {}
             this.scene.audioDirector?.commerce?.touch("lift", this.key)
 
             this.scene.inventoryBag?.beginItemDrag(this, pointer)
@@ -379,7 +382,7 @@ export class Item {
             this.refreshDragFeedback(pointer)
         })
 
-        this.dragListeners.on(this.sprite, "dragend", (pointer: Phaser.Input.Pointer) => {
+        this.dragListeners.on(this.sprite, "dragend", (pointer: Phaser.Input.Pointer) => duringTrade(this.scene.audioDirector?.commerce, gesture, () => {
             this.scene.inventoryBag?.endItemDrag(this)
 
             // A cancelled touch (TOUCH_CANCEL) also ends the drag: it restores, never drops.
@@ -426,7 +429,7 @@ export class Item {
             // The item kept its drag depth on purpose: `presentItem` below moves it
             // back to the layer that matches where it landed.
             this.scene.inventoryBag?.presentItem(this)
-        })
+        }))
 
         this.dragListeners.on(this.sprite, "pointerup", () => {
             if (this.preDrag) {

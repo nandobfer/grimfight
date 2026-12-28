@@ -10,6 +10,9 @@ import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { AdventureEconomy, type Action, type Receipt } from "../../src/game/systems/Adventure/Economy/AdventureEconomy"
 import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
 import { AdventureEconomyReplication } from "../../src/game/systems/Adventure/Multiplayer/AdventureEconomyReplication"
+import { AdventureInventoryHud } from "../../src/game/ui/Adventure/AdventureInventoryHud"
+import { flightDuration } from "../../src/game/ui/Inventory/InventoryPanel"
+import { EventBus } from "../../src/game/tools/EventBus"
 
 it("a autoridade diferencia compra, receita, equipamento de NPC, recusa e soltura", () => {
     const loot = new AdventureLoot({size:"medium",floor:1,seed:42,theme:"dark-dungeon"},ItemRegistry)
@@ -63,7 +66,23 @@ it("correlaciona pedidos simultâneos e ignora duplicata, estado antigo, outro j
     buy()
     receive(1,2,"buy",false,"b")
     expect(commerce.settle).not.toHaveBeenCalled()
+    const view = vi.fn()
+    EventBus.once("adventure-economy", view)
     receive(1,2,"buy")
+    expect(commerce.settle).toHaveBeenCalledOnce()
+    expect(commerce.touch).not.toHaveBeenCalled()
+    const arrival = view.mock.calls[0][0].arrival
+    const ghost = {setTexture:vi.fn().mockReturnThis(),setPosition:vi.fn().mockReturnThis(),
+        setDisplaySize:vi.fn().mockReturnThis(),setVisible:vi.fn().mockReturnThis()}
+    const hud = Object.assign(Object.create(AdventureInventoryHud.prototype), {ghost,lid:{land:vi.fn()}})
+    hud.fly("bow",{x:0,y:0},{x:25,y:30},arrival)
+    hud.advanceFlight(flightDuration-1)
+    expect(commerce.touch).not.toHaveBeenCalled()
+    hud.advanceFlight(1)
+    expect(ghost.setPosition).toHaveBeenLastCalledWith(25,30)
+    expect(commerce.touch.mock.calls).toEqual([["land","bow"]])
+    hud.advanceFlight(1)
+    expect(commerce.touch).toHaveBeenCalledOnce()
     receive(1,2,"buy")
     expect(commerce.duplicate).toHaveBeenCalledTimes(1)
     receive(2,2,"refused")
@@ -79,4 +98,13 @@ it("correlaciona pedidos simultâneos e ignora duplicata, estado antigo, outro j
     guest.receive("host","economy-state",structuredClone(packet))
     guest.receive("host","economy-state",structuredClone(packet))
     expect(commerce.touch.mock.calls).toEqual([["land","sword",{x:22,y:36}]])
+    buy()
+    EventBus.once("adventure-economy", view)
+    receive(4,6,"buy")
+    hud.fly("bow",{x:0,y:0},{x:25,y:30},view.mock.calls[1][0].arrival)
+    hud.advanceFlight(20)
+    hud.stopFlight()
+    hud.advanceFlight(flightDuration)
+    expect(commerce.touch).toHaveBeenCalledOnce()
+    expect(commerce.settle.mock.calls.map(([k])=>k)).toEqual(["buy","refused","buy"])
 })

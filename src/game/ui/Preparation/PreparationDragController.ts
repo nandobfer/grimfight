@@ -1,4 +1,5 @@
 import type { Game } from "../../scenes/Game"
+import { duringTrade } from "../../systems/Audio/CommerceAudio"
 import { EventBus } from "../../tools/EventBus"
 import type { CharacterDto } from "../../creature/character/Character"
 import { allowedCellAt, cellToCenter } from "../../creature/character/BoardPlacement"
@@ -203,6 +204,9 @@ export class PreparationDragController {
     private finish = (e: PointerEvent) => {
         const a = this.press
         if (!a || a.id !== e.pointerId) return
+        duringTrade(this.scene.audioDirector?.commerce, a, () => this.resolveRelease(a, e))
+    }
+    private resolveRelease(a: Press, e: PointerEvent) {
         if (isCancelledDragEvent(e) || !this.valid(a.zone)) return this.cancel()
         const p = this.point(e),
             { dto, source } = a.zone

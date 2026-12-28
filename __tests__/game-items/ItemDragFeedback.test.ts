@@ -13,6 +13,9 @@ import type { Game } from "../../src/game/scenes/Game"
 import { EventBus } from "../../src/game/tools/EventBus"
 import type { Item } from "../../src/game/systems/Items/Item"
 
+import { ItemInventory } from "../../src/game/systems/Items/ItemInventory"
+import { CommerceAudio } from "../../src/game/systems/Audio/CommerceAudio"
+
 type Handler = (...args: unknown[]) => void
 
 /** Chainable game object double that dispatches its own events like Phaser. */
@@ -136,6 +139,24 @@ describe("Item drag over the backpack", () => {
     afterEach(() => {
         EventBus.off("item-tooltip", record)
         vi.unstubAllGlobals()
+    })
+
+    it("keeps the visible slot and stays neutral when other categories follow the last component", () => {
+        const {scene, bag} = createWorld()
+        const inventory = new ItemInventory()
+        const item = ItemRegistry.create("sword", scene)
+        const complete = ItemRegistry.create("adaptivehelm", scene)
+        inventory.add(item).add(complete)
+        const play = vi.fn(), count = vi.fn()
+        const director = {play} as unknown as NonNullable<Game["audioDirector"]>
+        scene.audioDirector = Object.assign(director, {commerce: new CommerceAudio(director, count)})
+        bag.handleSlotDrop.mockImplementation(() => inventory.reorder(item.id, 0))
+        sprite(item).emit("dragstart", pointer())
+        sprite(item).emit("dragend", pointer())
+        expect(bag.handleSlotDrop).toHaveReturnedWith(false)
+        expect([...inventory].map(i => i.id)).toEqual([item.id, complete.id])
+        expect(play.mock.calls.map(([cue]) => cue)).toEqual(["liftMetal"])
+        expect(count.mock.calls.flat()).toEqual(["trade_gestures", "trade_cancelled"])
     })
 
     it("clips the slot hit area at either edge and resets it during drag", () => {

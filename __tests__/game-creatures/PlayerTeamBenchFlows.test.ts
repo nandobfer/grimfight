@@ -9,6 +9,11 @@ import { PAID_REROLL_COST } from "../../src/game/creature/character/StoreReroll"
 import { groupsOf } from "../../src/game/creature/character/CharacterSelection"
 import { arenas } from "../../src/game/systems/Arena/ArenaPresets"
 import { readConfiguration, towerArena } from "../../src/game/systems/Run/RunConfiguration"
+import { StorePurchaseAnimation } from "../../src/game/ui/Preparation/StorePurchaseAnimation"
+
+vi.mock("../../src/game/ui/Preparation/PreparationCharacterSprite", () => ({
+    PreparationCharacterSprite: class { scaleX = 1; walk() {} destroy() {} },
+}))
 
 // Exercises the real PlayerTeam / Bench / CharacterStore flows that move units and items,
 // with Phaser replaced by a minimal Group and plain fake units.
@@ -538,7 +543,7 @@ describe("buying from the store", () => {
             expect(team.getById(id)).toMatchObject({boardX:x,boardY:y})
             expect(team.store.buyAutomatic(id,i)).toEqual({reason:'stale'})
         }
-        expect(scene.audioDirector.commerce.settle.mock.calls.map(([cue]) => cue)).toEqual(["buyBoard","buyBoard"])
+        expect(scene.audioDirector.commerce.settle.mock.calls.map(([cue]) => cue)).toEqual(["buy","buy"])
         expect(scene.playerGold).toBe(0)
         expect(scene.changePlayerGold).toHaveBeenCalledTimes(2)
     })
@@ -565,6 +570,32 @@ describe("buying from the store", () => {
         for (let i = 0; i < team.getMaxBoardCharacters(); i++) addToBoard(team, makeUnit(scene, { id: `unit-${i}`, cell: i }))
         return { scene, team, request: { kind: "board" as const, cell: cells[cells.length - 1] } }
     }
+
+    it.each(["board","bench","interrupt"])("separates receipt and arrival for %s", mode => {
+        vi.useFakeTimers()
+        try {
+            const {scene, team} = mode === "board" ? setup() : fullBoard()
+            registry.load.mockImplementation((dto: CharacterDto) => makeUnit(scene, dto))
+            const receipt = team.store.buyAutomatic("offer", 0)
+            if ("reason" in receipt) throw Error(receipt.reason)
+            if (receipt.unit) Object.assign(receipt.unit, {setPurchaseVisible:vi.fn()})
+            const hud = {layout:{offers:[{x:0,w:10,foot:5,size:1}],origin:{x:0,y:0},zoom:1,tavern:{x:1,y:1}},
+                root:{add:vi.fn()},indicate:vi.fn(),showReserveHint:vi.fn(),refresh:vi.fn()}
+            const world = {audioDirector:scene.audioDirector, tweens:{add:({duration,onComplete}:{duration:number;onComplete:()=>void})=>{
+                setTimeout(onComplete,duration)
+                return {}
+            }}}
+            const animation = new StorePurchaseAnimation(world as never, hud as never)
+            animation.play(0,"offered",receipt)
+            vi.advanceTimersByTime(mode === "board" ? 324 : 499)
+            expect(scene.audioDirector.play).not.toHaveBeenCalled()
+            if (mode === "interrupt") animation.cancel()
+            vi.advanceTimersByTime(1)
+            expect(scene.audioDirector.play.mock.calls.map(([cue])=>cue)).toEqual(
+                mode === "interrupt" ? [] : [mode === "board" ? "landHero" : "landWood"])
+            expect(scene.audioDirector.commerce.settle.mock.calls).toEqual([["buy"]])
+        } finally { vi.useRealTimers() }
+    })
 
     it("checks the displayed limit before a higher level recruit can raise it", () => {
         const { scene, team, request } = fullBoard()
@@ -621,8 +652,8 @@ describe("buying from the store", () => {
         if (gesture === 'click') expect(team.store.buyAutomatic('offer',0)).toMatchObject({id:'final',merge:true,unit:undefined})
         else expect(team.store.buy("offer", request)).toBe(true)
         expect(team.bench.characters).toMatchObject([{ id: "final", level: 3 }])
-        expect(scene.audioDirector.play.mock.calls).toEqual([["fusion"]])
-        expect(scene.audioDirector.commerce.settle.mock.calls).toEqual([["buyBench", undefined]])
+        expect(scene.audioDirector.play.mock.calls).toEqual(gesture === "click" ? [] : [["fusion"]])
+        expect(scene.audioDirector.commerce.settle.mock.calls).toEqual(gesture === "click" ? [["buy"]] : [["buyBench", undefined]])
         expect(registry.load).not.toHaveBeenCalled()
     })
 

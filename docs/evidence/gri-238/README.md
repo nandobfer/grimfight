@@ -10,6 +10,12 @@
 
 ## Verificação no servidor
 
+### Revisão 1
+
+Regressões em `ItemDragFeedback` (mesmo slot com categorias intercaladas), `PlayerTeamBenchFlows` (chegadas e interrupção com relógio simulado), `AdventureCommerceAudio` (contato do recibo no quadro da chegada), `CommerceAudio` e `AudioLifecycle` (controle de entrada até o mixer, descarte de contato interrompido e atendimento pré-carregado com decodificação de 120 ms). Na prévia, conferir separadamente as moedas no aceite e o contato no destino; interromper o voo com outro clique e verificar que nenhum contato atrasado é ouvido.
+
+### Entrega inicial
+
 Execuções individuais de `pnpm test <arquivo>` (88 testes aprovados). Os cenários de Torre, inventário e ciclo de vida foram incorporados às respectivas suítes com os simuladores existentes.
 
 | Arquivo | Testes | Ênfase |

@@ -3,7 +3,7 @@ import { CommerceAudio } from "../../src/game/systems/Audio/CommerceAudio"
 import type { AudioDirector } from "../../src/game/systems/Audio/AudioDirector"
 import { itemMaterials, materialCue } from "../../src/game/systems/Audio/ItemSoundMaterial"
 
-it("distingue manipulação, cancelamento, recusa, repetição bloqueada e voz duplicada", () => {
+it("distingue manipulação, cancelamento, recusa e repetição bloqueada", () => {
     const count = vi.fn(), play = vi.fn()
     const audio = new CommerceAudio({play} as unknown as AudioDirector, count)
     const gesture = {}
@@ -13,14 +13,7 @@ it("distingue manipulação, cancelamento, recusa, repetição bloqueada e voz d
     audio.settle("buy",undefined,undefined,gesture)
     expect(play.mock.calls.map(c=>c[0])).toEqual(["liftMetal","refused"])
     expect(count).toHaveBeenCalledWith("trade_blocked")
-    play.mock.calls[1][4].trade("started","buy")
-    expect(count).toHaveBeenCalledWith("trade_false_success")
-    audio.settle("buy")
-    const callback = play.mock.calls[2][4].trade
-    callback("started","buy")
-    callback("started","buy")
-    expect(count).toHaveBeenCalledWith("trade_duplicates")
-    expect(count.mock.calls.filter(([k])=>k==="trade_confirmed")).toHaveLength(1)
+    expect(count).not.toHaveBeenCalledWith("trade_confirmed")
 })
 
 it("cada objeto tem um material e dois contatos distintos", () => {
