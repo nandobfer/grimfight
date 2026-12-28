@@ -1,4 +1,5 @@
 import { audioPaths } from "../src/game/systems/Audio/AudioCatalog.ts"
+import { musicPaths } from "../src/game/systems/Audio/MusicCatalog.ts"
 import { createHash } from "node:crypto"
 import { readFileSync, writeFileSync } from "node:fs"
 import { extname, join } from "node:path"
@@ -38,6 +39,7 @@ export function runtimePaths(version) {
     for (const { id } of themes) for (const size of arenas) add(previewPath(id, size.id))
     add("ui/courtyard.png")
     for (const path of audioPaths) add(path)
+    for (const path of musicPaths) add(path)
     for (const rig of CREATURE_RIG_CATALOG) {
         add(rig.texturePath)
         add(rig.atlasPath)

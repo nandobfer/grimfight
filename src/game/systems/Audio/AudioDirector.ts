@@ -4,6 +4,7 @@ import { Lifetime } from "../../tools/Lifetime"
 import { sounds, Variations, type Cue, type Point } from "./AudioCatalog"
 import { AudioMixer, budget, type Metric, type Voice, type DungeonMetric } from "./AudioMixer"
 import { audioSettings } from "./AudioSettings"
+import { audioSession } from "./AudioSession"
 import { navigation } from "./NavigationAudio"
 import { navigationSounds } from "./NavigationSounds"
 import { CommerceAudio, type tradeMetrics } from "./CommerceAudio"
@@ -106,11 +107,13 @@ export class AudioDirector {
             life.on(events, "pause", () => {
                 suspended.add(events)
                 this.paused = true
+                if (!this.debug) audioSession.music?.gamePause(true)
                 this.clear(events === scene.events, true)
             })
             life.on(events, "resume", () => {
                 suspended.delete(events)
                 this.paused = suspended.size > 0
+                if (!this.debug) audioSession.music?.gamePause(this.paused)
                 this.resumePersistent()
             })
         }
@@ -203,6 +206,11 @@ export class AudioDirector {
     warmPanel(keys: Cue[]) {
         if (this.life.disposed || this.silent() || !audioSettings.read().interface || !this.mixer) return
         for (const key of keys) for (const file of sounds[key].files) void this.mixer.cache.get(file)
+    }
+    setAudition(active: boolean) {
+        this.debug = active
+        audioSession.music?.gamePause(!active && this.paused)
+        if (!active) this.resumePersistent()
     }
     private volume = () => this.metric("volume")
     unlock = () => {
@@ -519,6 +527,7 @@ export class AudioDirector {
         this.mixer?.stop(true)
     }
     preview(key: Cue, index: number, repeat: boolean) {
+        audioSession.music?.stop()
         this.stopPreview()
         const mixer = this.mixer,
             id = this.audition
