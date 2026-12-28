@@ -192,10 +192,13 @@ export class AudioDirector {
         this.loops.delete(id)
         voice?.stop()
     }
+    canHear(actor: Creature, point: Point) {
+        return !this.listener || (this.listener.sees(point) && this.listener.sees(actor))
+    }
     emit(key: Cue, point: Point, actor: Creature, volley = false, victim?: Creature) {
         if (this.life.disposed || this.scene.isAdventureReplica || this.scene.state !== "fighting") return
         const p = { x: point.x, y: point.y }
-        if (this.listener && (!this.listener.sees(p) || !this.listener.sees(actor))) return
+        if (!this.canHear(actor, p)) return
         if (this.listener) this.scene.events.emit("adventure-action", actor, key, p, volley, victim)
         this.play(key, p, actor, volley, { victim })
     }
@@ -325,7 +328,13 @@ export class AudioDirector {
                             due > clock.nowMs
                         ) {
                             const timing = preparation(due - clock.nowMs, clock.speed)
-                            mixer.start(voice, b, 0, 0.6, timing.offset, timing.duration)
+                            this.metric("requests")
+                            try {
+                                if (mixer.start(voice, b, 0, 0.6, timing.offset, timing.duration)) this.metric("played")
+                                else this.drop()
+                            } catch {
+                                this.drop()
+                            }
                         }
                     })
                     .catch(cancel)

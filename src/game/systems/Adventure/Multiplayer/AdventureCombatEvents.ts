@@ -110,6 +110,7 @@ export class AdventureCombatEvents {
     private displayed = new Map<number, Phaser.GameObjects.Sprite>()
     private pending = new Map<number, { event: CombatEvent; expires: number }>()
     private world = 0
+    private observed?: ReadonlySet<Creature>
     private resync = 0
     private get emitter() {
         return (this.game as Game & { visualEmitter?: VisualEmitter }).visualEmitter
@@ -192,18 +193,24 @@ export class AdventureCombatEvents {
     }
     resetAudio(seq = this.world) {
         this.pending.clear()
+        this.observed = undefined
         this.resync = Math.max(this.resync, seq)
     }
     /** Called after reveal(), when both the world snapshot and local sight agree. */
     revealAudio(seq: number, observed: ReadonlySet<Creature>) {
         this.world = seq
+        this.observed = observed
+        if (!this.pending.size) return
         const now = performance.now()
         for (const [id, {event, expires}] of this.pending) {
             if (now < expires && event.world! > seq) continue
             this.pending.delete(id)
             const actor = this.actors[event.index]
-            if (now < expires && actor?.visible && observed.has(actor)) this.playAction(event, actor)
+            if (now < expires && actor && this.audible(actor, event.point!)) this.playAction(event, actor)
         }
+    }
+    private audible(actor: Creature, point: Point) {
+        return actor.visible && this.observed?.has(actor) && this.game.audioDirector?.canHear(actor, point)
     }
     private playAction(e: CombatEvent, actor: Creature) {
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
@@ -230,7 +237,7 @@ export class AdventureCombatEvents {
                 !point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || Math.max(Math.abs(point.x),Math.abs(point.y))>1e5 ||
                 !Number.isSafeInteger(e.world) || e.world! <= this.resync ||
                 (e.victim !== undefined && (!Number.isSafeInteger(e.victim) || e.victim < 0))) return
-            if (u?.visible && (event === "death" || e.world! <= this.world)) this.playAction(e, u)
+            if (u && (this.audible(u, point) || (event === "death" && u.visible))) this.playAction(e, u)
             else if (e.world! > this.world && this.pending.size < 128)
                 this.pending.set(e.seq, { event: e, expires: performance.now() + 200 })
             return

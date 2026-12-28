@@ -161,6 +161,25 @@ it("compara variantes, respeita parada e protege vozes de alta prioridade", asyn
     expect([...director.mixer!.voices].every((v) => v.priority === 1)).toBe(true)
 })
 
+it("contabiliza o pedido da preparação expulsa por outra explosão", async () => {
+    const { director, actor, events, sources } = fixture()
+    const metrics: string[] = []
+    events.on("audio-metric", (key: string) => metrics.push(key))
+    const scope = new Lifetime()
+    director.prepare(actor, sounds.explosion.impact * 1000, scope)
+    events.emit("preupdate")
+    await settle()
+    expect(metrics.filter(k => k === "requests")).toHaveLength(1)
+    for (let i = 0; i < sounds.explosion.limit; i++) {
+        director.emit("explosion", actor, actor)
+        await settle()
+    }
+    expect(sources[0].stop).toHaveBeenCalledOnce()
+    scope.dispose()
+    expect(metrics.filter(k => k === "requests")).toHaveLength(sounds.explosion.limit + 1)
+    expect(metrics.filter(k => k === "dropped")).toHaveLength(1)
+})
+
 it("reserva a mesma variante para a preparação e o impacto da reconjuração",async()=>{
     const {director, actor, events, scene, sources}=fixture()
     director.emit("explosion",actor,actor)

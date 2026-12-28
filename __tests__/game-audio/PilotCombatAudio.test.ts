@@ -36,7 +36,7 @@ function arena() {
     const { scene } = world
     const emit = vi.fn(),
         play = vi.fn()
-    Object.assign(scene, { audioDirector: { emit, play } })
+    Object.assign(scene, { audioDirector: { emit, play, canHear: () => true } })
     const enemy = world.addEnemy(MonsterRegistry.create("zombie", scene), 50, 20)
     enemy.health = 100000
     const hero = (name: string) => {
@@ -110,6 +110,35 @@ it("protege a camada compartilhada de gelo e emite uma descarga por corrente", (
     expect(cues()).toEqual(["freeze", "shatter", "lightning"])
 })
 
+it("toca o disparo já visível mesmo perdendo os próximos quadros de estado", () => {
+    const { scene, enemy, play } = arena()
+    const replica = new AdventureCombatEvents(scene, { host: false } as AdventureSession, [enemy], new Map(), vi.fn())
+    const event = { action: "action", event: "arrow", index: 0, seq: 1, world: 2, point: { x: 50, y: 20 } }
+    const clock = vi.spyOn(performance, "now").mockReturnValue(0)
+    try {
+        enemy.visible = true
+        const observed = new Set([enemy])
+        replica.revealAudio(1, observed)
+        replica.receive(event)
+        expect(play).toHaveBeenCalledOnce()
+        replica.receive(event)
+        clock.mockReturnValue(1000)
+        replica.revealAudio(8, observed)
+        expect(play).toHaveBeenCalledOnce()
+
+        const sight = vi.spyOn(scene.audioDirector!, "canHear").mockReturnValue(false)
+        replica.receive({ ...event, seq: 2, world: 9 })
+        expect(sight).toHaveBeenCalledWith(enemy, event.point)
+        expect(play).toHaveBeenCalledOnce()
+        sight.mockReturnValue(true)
+        replica.revealAudio(9, observed)
+        expect(play).toHaveBeenCalledTimes(2)
+    } finally {
+        clock.mockRestore()
+        replica.dispose()
+    }
+})
+
 it("a réplica rejeita duplicatas, eventos ocultos e coordenadas inválidas", () => {
     const { scene, enemy, play } = arena()
     const replica = new AdventureCombatEvents(scene, { host: false } as AdventureSession, [enemy], new Map(), vi.fn())
@@ -127,12 +156,16 @@ it("a réplica rejeita duplicatas, eventos ocultos e coordenadas inválidas", ()
     enemy.visible = true
     replica.receive({ ...event, seq: 3, point: { x: NaN, y: 0 } })
     replica.receive({ ...event, seq: 4, event: "gold" })
+    enemy.visible = false
     replica.receive({...event, seq:5, world:4})
     replica.resetAudio(4)
+    enemy.visible = true
     replica.revealAudio(4, new Set([enemy]))
     const clock = vi.spyOn(performance, "now").mockReturnValue(0)
+    enemy.visible = false
     replica.receive({...event, seq:6, world:5})
     clock.mockReturnValue(1000)
+    enemy.visible = true
     replica.revealAudio(5, new Set([enemy]))
     clock.mockRestore()
     expect(play).toHaveBeenCalledExactlyOnceWith("arrow", event.point, enemy, true, {victim:undefined})
