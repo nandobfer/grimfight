@@ -484,7 +484,7 @@ it("protege a camada compartilhada de gelo e emite uma descarga por corrente", (
     last.update(last.duration)
     addEnemy(MonsterRegistry.create("zombie", scene), 65, 20)
     ChainLightning.strike(hero("statikk"), enemy, { limit: 2, ratio: 0.5, source: "chain", damage: 1 })
-    expect(cues()).toEqual(["freeze", "shatter", "lightning"])
+    expect(cues()).toEqual(["freeze", "shatter", "lightning","sparkJump"])
 })
 
 it("toca o disparo já visível mesmo perdendo os próximos quadros de estado", () => {

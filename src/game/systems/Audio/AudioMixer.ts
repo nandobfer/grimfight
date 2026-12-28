@@ -74,6 +74,7 @@ export class BufferCache {
 export interface Voice {
     result?: boolean
     onRelease?: () => void
+    move?: (pan:number, gain:number) => void
     key: Cue
     file: string
     priority: number
@@ -151,6 +152,7 @@ export class AudioMixer {
         if (full.length) {
             const victim = full.reduce((a, b) => (a.priority >= b.priority ? a : b))
             if (victim.priority < voice.priority) return false
+            if (loop && victim.priority === voice.priority && victim.key===voice.key) return false
             if (!victim.preview) this.metric("dropped")
             victim.stop()
         }
@@ -161,6 +163,10 @@ export class AudioMixer {
         source.loop = loop
         panner.pan.value = pan
         gain.gain.value = volume
+        if(loop) voice.move=(nextPan,level)=>{
+            if(nextPan!==pan) panner.pan.setTargetAtTime(pan=nextPan,this.ctx.currentTime,.018)
+            if(level!==volume) gain.gain.setTargetAtTime(volume=level,this.ctx.currentTime,.018)
+        }
         source.connect(panner)
         panner.connect(gain)
         gain.connect(this.channels[voice.channel])

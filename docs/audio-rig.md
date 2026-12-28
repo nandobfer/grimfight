@@ -6,6 +6,8 @@ O pacote `piloto-01` distribui o material do acervo `sfx-piloto` V1. Para ouvir,
 
 ## Reprodução offline
 
+Para [Gelo e eletricidade · S05](evidence/gri-244/README.md), `pnpm audio:generate gelo-eletricidade-05` recompõe as variantes do catálogo em um diretório temporário. `pnpm audio:import gelo-eletricidade-05` grava os manifestos e copia os MP3 verificados. A [receita e os créditos](../assets-src/audio/packages/gelo-eletricidade-05/guia.txt) usam as fontes CC0 da V1. O campo `seam` mede a maior diferença absoluta entre primeira e última amostras decodificadas por canal. `lead` e `tail` contam amostras nas extremidades abaixo do limiar de atividade.
+
 `pnpm audio:check` compara cada pacote com `assets-src/audio/packages/<pacote>/sources.json` e `conferencia.json`. Para isolar a V1, use `pnpm audio:check piloto-01`. Só precisa de Node com suporte nativo a TypeScript. `pnpm check:assets` verifica o inventário geral. O catálogo alimenta também `runtimePaths`, com URLs versionadas no `offline.json` usado pela PWA e pelo desktop.
 
 Para [Comércio 18](evidence/gri-238/README.md), use os mesmos bancos e variáveis abaixo. `pnpm audio:generate comercio-18` recria as matrizes em pasta temporária e verifica os hashes existentes. `pnpm audio:import comercio-18` gera, mede e atualiza os manifestos e MP3 do pacote. Sem argumento, geração e importação continuam selecionando o piloto.

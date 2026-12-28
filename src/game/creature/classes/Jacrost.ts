@@ -1,6 +1,7 @@
 import { MagicShieldFx } from "../../fx/MagicShieldFx"
 import { ProtectiveFrostFx } from "../../fx/ProtectiveFrostFx"
 import { Lifetime } from "../../tools/Lifetime"
+import { sustain } from "../../systems/Audio/IceLightningAudio"
 import { Snowball } from "../../objects/Projectile/Snowball"
 import { Freeze } from "../../objects/StatusEffect/Freeze"
 import { Game } from "../../scenes/Game"
@@ -54,6 +55,7 @@ export class Jacrost extends Character {
     }
 
     override castAbility(): void {
+        this.scene.audioDirector?.emit("frostCall",this,this)
         this.resumeStorm({elapsed:0,impacted:false})
     }
     storm?:{elapsed:number;impacted:boolean}
@@ -72,7 +74,9 @@ export class Jacrost extends Character {
             if (!ally.active || (ally!==this&&this.control?.local?.(ally)===false)) continue
 
             const { value } = this.calculateDamage(this.abilityPower * protectiveFrostShieldApRatio)
+            const before=ally.shield
             ally.gainShield(value, { healer: this, source: this.abilityName })
+            if(ally.shield>before) this.scene.audioDirector?.emit("frostShield",ally,this,false,ally)
             new MagicShieldFx(this.scene, ally.x, ally.y, 0.3)
         }
 
@@ -88,6 +92,7 @@ export class Jacrost extends Character {
         const frost = new ProtectiveFrostFx(this.scene, this.depth + 8, finish,this.control?this:undefined)
         const state=this.storm!
         const start=state.elapsed
+        cast.add(sustain(this,"frostVeil",this,()=>state.elapsed/protectiveFrostDuration))
         cast.add(() => {
             frost.destroy()
             this.storm=undefined

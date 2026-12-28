@@ -2,6 +2,7 @@ import { GameObjects } from "phaser"
 import { Creature } from "../creature/Creature"
 import { FxSprite } from "./FxSprite"
 import { combatDelta } from "../systems/CombatClock"
+import { during } from "../systems/Audio/CombatAudio"
 import { applyCombatBounds } from "./CombatGeometry"
 import { frostStrikeBounds, frostStrikeClock } from "./IceCombatGeometry"
 import { LegacyFrameWindow } from "./LegacyFrameWindow"
@@ -54,9 +55,11 @@ export class FrostStrike extends FxSprite {
         private readonly baseDamage: number,
         private readonly scaleFactor: number,
         saved?: FrostArea,
+        followUp = false,
     ) {
         const visual = scaleFactor > 1 ? iceVisuals.froststrikeWide : iceVisuals.froststrike
         super(target.scene, saved?.x ?? target.x, saved?.y ?? target.y, visual.textureKey, 1)
+        if(!saved) this.scene.audioDirector?.emit(scaleFactor>1?"frostWide":"frostCut",this,caster,false,target,undefined,followUp?1:0)
         this.window = new LegacyFrameWindow(
             saved?.clock.remaining ?? frostStrikeClock.frames,
             frostStrikeClock.frameMs,
@@ -98,7 +101,8 @@ export class FrostStrike extends FxSprite {
 
             const { value: damage, crit } = this.caster.calculateDamage(baseDamage)
             if (enemy.active) {
-                enemy.takeDamage(damage, this.caster, "cold", crit, true, this.caster.abilityName)
+                during(this.caster,{victim:enemy,specific:"frostContact"},()=>
+                    enemy.takeDamage(damage, this.caster, "cold", crit, true, this.caster.abilityName))
                 this.damagedEnemies.add(enemy)
             }
         }

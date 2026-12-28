@@ -5,6 +5,7 @@ import { tmpdir } from "node:os"
 import { execFileSync } from "node:child_process"
 import { audioPaths, sounds } from "../../src/game/systems/Audio/AudioCatalog.ts"
 import { commerceSounds } from "../../src/game/systems/Audio/CommerceSounds.ts"
+import { icePack, iceSounds } from "../../src/game/systems/Audio/IceLightningSounds.ts"
 
 const mode = process.argv[2]
 const combat = "combate-universal-01"
@@ -86,7 +87,7 @@ function render(pack: string, source: string, names: string[], dest: string) {
         )
     const strict = pack === "navegacao-01" ? ["--strict"] : []
     if (pack === combat) renderCombat(source, dest, run)
-    else if (pack === commerce) renderCommerce(source, names, dest, run)
+    else if (pack === commerce || pack === icePack) renderCatalog(pack, source, names, dest, run)
     else if (mode === "generate") {
         const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
         console.log(output)
@@ -122,13 +123,13 @@ function renderCombat(source: string, dest: string, run: (file: string, ...args:
     verify(combat, source, names, dest, false)
 }
 
-function renderCommerce(source: string, names: string[], dest: string, run: (file: string, ...args: string[]) => unknown) {
+function renderCatalog(pack: string, source: string, names: string[], dest: string, run: (file: string, ...args: string[]) => unknown) {
     if (mode !== "generate" && mode !== "import") throw Error("Invalid mode")
     const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
     console.log(output)
-    run(`${source}/forja.py`, output, JSON.stringify(commerceSounds))
+    run(`${source}/forja.py`, output, JSON.stringify(pack === icePack ? iceSounds : commerceSounds))
     const manifest = mode === "import" ? output : source
-    verify(commerce, manifest, names, output, true)
+    verify(pack, manifest, names, output, true)
     run("scripts/audio-rig/measure.py", manifest, output)
     if (mode === "generate") return
     mkdirSync(dest, { recursive: true })

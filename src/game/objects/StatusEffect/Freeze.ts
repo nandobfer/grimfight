@@ -1,10 +1,12 @@
 import { Creature } from "../../creature/Creature"
 import { Frozen } from "../../fx/Frozen"
+import { sustain } from "../../systems/Audio/IceLightningAudio"
+import { occurrenceId } from "../../systems/Audio/CombatAudio"
 import { Condition } from "./Condition"
 
 export class Freeze extends Condition {
     // Overlapping conditions share one shell, without restarting its formation.
-    private static readonly shells = new WeakMap<Creature, { sprite: Frozen; owners: number }>()
+    private static readonly shells = new WeakMap<Creature, { sprite: Frozen; owners: number; stop:()=>void }>()
 
     /** A split continues each active layer, with a separate ledger and shell per half. */
     static inherit(source: Creature, clone: Creature): void {
@@ -32,7 +34,8 @@ export class Freeze extends Condition {
             renderFx: () => {
                 let shell = Freeze.shells.get(target)
                 if (!shell?.sprite.active) {
-                    shell = { sprite: new Frozen(target.scene, target.x, target.y, target), owners: 0 }
+                    shell = { sprite: new Frozen(target.scene, target.x, target.y, target), owners: 0, stop:sustain(target,"iceShell") }
+                    shell.sprite.once("destroy",shell.stop)
                     Freeze.shells.set(target, shell)
                 }
                 shell.owners++
@@ -54,8 +57,9 @@ export class Freeze extends Condition {
         if (shell && shell.sprite === this.fxSprite) {
             if (--shell.owners === 0) {
                 Freeze.shells.delete(this.target)
+                shell.stop()
                 if(this.totalTimePassed>=this.duration && this.target.active && this.target.health>0)
-                    this.target.scene.audioDirector?.emit("shatter",this.target,this.target)
+                    this.target.scene.audioDirector?.emit("shatter",this.target,this.target,false,this.target,occurrenceId(shell),0)
             }
             else this.fxSprite = undefined
         }

@@ -1,5 +1,11 @@
 # Áudio
 
+## Gelo e eletricidade · S05
+
+`IceLightningSounds` define o catálogo, a origem de cada fase e as assinaturas contadas. `IceLightningExamples` agrupa a escuta isolada de Debug → Sons. `sustain` registra uma ocorrência por efeito em `IceLightningAudio` e devolve sua função de encerramento. O registro por cena aceita estados restaurados antes do diretor; `AdventureScene` sincroniza após `restoreActions` e a criação do diretor. O jogo usa os estados de combate existentes, sem gravar vozes no save. A réplica reconcilia as persistências observadas e o diretor acompanha posição e progresso no `postupdate`.
+
+O dono da permanência é a prisão de `Freeze`, a tempestade de `Blizzard`, a carga de Reno, o retorno preparado de Arthas, a onda liberada de Ymir ou a Geada de Jacrost. A interrupção da pose de Ymir preserva a onda. A saída da última camada viva por duração libera a ruptura; herança e restauração apenas retomam a textura. `CombatAudio.during` e `contact` preservam a precedência das defesas nos contatos específicos. `ChainLightning` usa a ordem dos contatos de Statikk e compartilha uma ocorrência entre a descarga e seus saltos. O quadro de rede transporta os efeitos ativos separadamente dos acontecimentos únicos.
+
 Na Torre, `duringTrade` compartilha a identidade da soltura entre os manipuladores síncronos. Na Aventura a identidade é o pedido local. O diretor captura a identidade antes da decodificação e compara cada voz iniciada com o desfecho registrado, distinguindo a repetição bloqueada da duplicação audível. O diretor aquece o atendimento quando o canal de interface fica audível. O som só começa durante a mesma visita e dentro da janela `budget.merchantLate`. Uma decodificação tardia abastece o cache para a próxima abertura. Fechar, desconectar ou receber um estado integral invalida a visita.
 
 Na compra por clique com voo, a loja confirma a transação imediatamente e `StorePurchaseAnimation` toca o contato do destino na chegada. Na Aventura, `EconomyView.arrival` vale apenas para a publicação do recibo. Interromper o voo de compra descarta o contato opcional. Na troca de slots, o contato é a única confirmação: um novo gesto conclui a troca já aplicada e antecipa esse contato uma única vez.

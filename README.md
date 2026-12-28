@@ -1,5 +1,7 @@
 # Grim Fight
 
+Em **Debug → Sons**, busque `gelo-eletricidade-05` ou o nome de Jadis, Statikk, Reno, Arthas, Ymir ou Jacrost. **Ouvir fases** percorre a sequência; **Comparar** alterna as variantes de um efeito. [Roteiro de escuta em combate](docs/evidence/gri-244/README.md).
+
 **Áudio** no menu inicial ou na pausa controla os volumes e o silêncio ao perder foco. **Debug → Sons** permite comparar as três variações de cada efeito. [Audio Rig e produção offline](docs/audio-rig.md).
 
 O volume **Interface** controla os sons de navegação, seleção de heróis e convites. Para comparar esses efeitos, procure `navegacao-01` em **Debug → Sons**.

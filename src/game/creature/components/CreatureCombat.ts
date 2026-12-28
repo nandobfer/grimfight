@@ -205,7 +205,10 @@ export class CreatureCombat {
         owner.health = healedHealth(owner.health, owner.maxHealth, value)
         owner.hud?.showHealth()
         const healedValue = owner.health - beforeHealingHealth
-        if (healedValue > 0) owner.scene.audioDirector?.emit(healing(plot),owner,plot?.healer??owner,false,owner)
+        if (healedValue > 0) {
+            const cue=healing(plot)
+            owner.scene.audioDirector?.emit(cue==="drain" && owner.name==="arthas"?"frostDrain":cue,owner,plot?.healer??owner,false,owner)
+        }
 
         if (plot) {
             this.plotHealing(plot, healedValue, "healed")

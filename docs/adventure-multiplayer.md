@@ -1,5 +1,7 @@
 # Aventura cooperativa · GRI-179
 
+O lobby exige `actions-4` nos dois lados. O evento `action` leva `occurrence` para a assinatura da habilidade e `step` para distinguir fases como o primeiro contato e os saltos de Statikk. A ruptura natural usa `shatter`, passo zero e vítima igual ao alvo congelado. O pacote de mundo traz `ice`, a lista atual de persistências visíveis (tipo, ocorrência, ator, posição e progresso). Cada quadro aceito substitui a lista anterior após a revelação local; perder um quadro não duplica aberturas. Na desconexão a réplica encerra as vozes e na retomada usa o novo estado. Áudio local desativado não impede o envio pelo anfitrião. O caminho visual da corrente de Rodolfo permanece separado.
+
 O `economy-state` incremental pode trazer `trade` privado para o autor da operação, ligado à sequência do pedido. Recusas também consomem sequência. A soltura pública informa `placed`, a referência ao objeto criado no chão. Cada cliente verifica a visão local para reproduzir o contato. Os campos são opcionais: um anfitrião antigo deixa essas confirmações silenciosas. Sincronização integral descarta pendências.
 
 O Covil requer `themes-4` no identificador do lobby. Anfitrião e convidado precisam da mesma revisão. O anfitrião determina a oferta de recrutamento, o saque do baú e o plano do chefe. Para reproduzir a disputa de recursos e a reconexão com sinalização local, execute `AdventureA14Coop.browser.test.cjs` com `LOCAL_SIGNAL=1`.

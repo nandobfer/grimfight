@@ -1,5 +1,6 @@
 import { validLine, type Line } from "./AdventureLines"
 import { sounds, type Cue } from "../../Audio/AudioCatalog"
+import { iceOwners, signature } from "../../Audio/IceLightningSounds"
 import { fatal } from "../../Audio/CombatAudioResolver"
 import {
     rokmoraVisuals,
@@ -58,6 +59,7 @@ type CombatEvent = {
     summon?: string
     victimSummon?: string
     occurrence?:number
+    step?:number
     world?: number
     route?: (Point & { actor: number })[]
     outcome?: Outcome
@@ -191,14 +193,14 @@ export class AdventureCombatEvents {
     private send(event: Omit<CombatEvent, "seq">) {
         this.session.send("combat", { ...event, seq: ++this.sequence })
     }
-    private action = (actor: Creature, event:Cue, point:Point, volley:boolean, target?: Creature, occurrence?:number) => {
+    private action = (actor: Creature, event:Cue, point:Point, volley:boolean, target?: Creature, occurrence?:number,step?:number) => {
         const summon=actor.master && /^summon:\d+$/.test(actor.id)?actor.id:undefined
         const victimSummon=target?.master && /^summon:\d+$/.test(target.id)?target.id:undefined
         const index = this.actors.indexOf(summon?actor.master!:actor)
         const victim = target?.visible ? this.actors.indexOf(victimSummon?target.master!:target) : -1
         if(target && victim<0) return
         if (index>=0 && actor.visible) this.send({action:"action",index,event,point,volley,
-            world: this.nextWorld(), summon,victimSummon,occurrence,victim: victim >= 0 ? victim : undefined})
+            world: this.nextWorld(), summon,victimSummon,occurrence,step,victim: victim >= 0 ? victim : undefined})
     }
     resetAudio(seq = this.world) {
         this.pending.clear()
@@ -234,9 +236,11 @@ export class AdventureCombatEvents {
     }
     private playAction(e: CombatEvent, actor: Creature) {
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
-        this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {victim,occurrence:e.occurrence})
+        this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {victim,occurrence:e.occurrence,step:e.step})
     }
     private actionReady(e:CombatEvent, actor:Creature){
+        const owner=iceOwners[e.event!]
+        if(owner && (actor.name!==owner || e.summon)) return false
         const point=e.point!
         const death=fatal(e.event!)
         if(!this.audible(actor,point) && !(death && !e.summon && actor.visible && this.game.audioDirector?.canHear(actor,point))) return false
@@ -273,6 +277,18 @@ export class AdventureCombatEvents {
                 (e.victim !== undefined && (!Number.isSafeInteger(e.victim) || e.victim < 0 || !this.actors[e.victim]))) return
             if([e.summon,e.victimSummon].some(id=>id!==undefined && (typeof id!=="string" || !/^summon:\d{1,16}$/.test(id))) ||
                 (e.victimSummon && e.victim===undefined)) return
+            if(sounds[event].mode==="persistent" || (iceOwners[event] && u && u.name!==iceOwners[event]) ||
+                (signature.has(event) && !e.occurrence) ||
+                ((iceOwners[event] || (event==="shatter" && e.step===0)) && e.world!<=this.world &&
+                    (this.recentFrames.get(e.world!)??0)<=performance.now()) ||
+                (e.step!==undefined && !["lightning","sparkJump","icePillar","frostCut","frostWide","shatter"].includes(event)) ||
+                (e.step!==undefined && (!Number.isSafeInteger(e.step)||e.step<0)) ||
+                (["lightning","sparkJump"].includes(event) && (!e.occurrence || e.step===undefined ||
+                    (event==="lightning")!==(e.step===0))) ||
+                (["lightning","sparkJump","frostShield","novaGuard","frostCut","frostWide","icePillar","frostContact","blizzardStart",
+                    "snowThrow","renoLance","renoShot","jadisShard","frostDrain"].includes(event)
+                    && e.victim===undefined) ||
+                (event==="shatter" && e.step===0 && (e.index!==e.victim || !e.occurrence))) return
             if (u && this.actionReady(e,u)) this.playAction(e, u)
             else if (e.world! > this.world && this.pending.size < 128)
                 this.pending.set(e.seq, { event: e, expires: performance.now() + 200 })

@@ -1,0 +1,28 @@
+Grim Fight · Audio Rig S05 · Gelo e eletricidade
+
+Composição e programação sonora assistidas por Astra. Receita em forja.py:
+síntese de ruído filtrado, osciladores com modulação de fase, impactos
+reamostrados, camadas estéreo, reflexões e sobreposição circular nos loops.
+Cada nome e variante deriva sua própria semente. PCM 24 bits, 44,1 kHz,
+estéreo; entrega em MP3 a 160 kbit/s. Somente os MP3 vão para public/.
+
+Gravações CC0-1.0 do acervo V1 (nomes e SHA-256 em conferencia.json):
+- Versilian Studios / Sam Gossner, VSCO 2 Community Edition:
+  Anvil_Hit1_v3_Sum, BDrumNewhit_v6_rr1_Sum, glock_medium_G5, gongscrape_pp.
+  https://github.com/sgossner/VSCO-2-CE
+- Kenney, RPG Sounds: footstep03, knifeSlice, metalClick.
+  https://opengameart.org/content/50-rpg-sound-effects
+- artisticdude, Battle Sound Effects (opção CC0): Bow, swish_2, swish_3, swish_4.
+  https://opengameart.org/content/battle-sound-effects
+- Till Behrend, Glass Break: glass_breaking.
+  https://opengameart.org/content/glass-break
+
+Reprodução a partir da raiz com acervo local e dependências no cache do uv:
+export PATH="$HOME/.local/bin:$PATH"
+export SFX_SOURCE="$HOME/grimfight-maddox/sfx-piloto"
+export SFX_VSCO="$HOME/dndicas-maddox/acervo-dnd-105-v2/fontes/vsco.zip"
+pnpm audio:generate gelo-eletricidade-05
+
+O rig imprime o diretório externo de matrizes e confere sources.json.
+Para publicar uma nova edição da receita use pnpm audio:import gelo-eletricidade-05.
+Consulte docs/evidence/gri-244/README.md para a escuta em contexto.

@@ -8,6 +8,13 @@ import { Projectile } from "./Projectile"
 export class IceShard extends Projectile {
     protected override contactCue = "shatter" as const
     lance=false
+    protected override launchSound(){
+        if(this.owner.name==="reno") return this.lance?"renoLance" as const:"renoShot" as const
+        return this.owner.name==="jadis"?"jadisShard" as const:undefined
+    }
+    protected override contactSound(){
+        return this.lance?"pierceIce" as const:super.contactSound()
+    }
     consumed=false
     /** Ice shatters on the arena walls instead of lodging in them. */
     override destroyOnWallHit = true

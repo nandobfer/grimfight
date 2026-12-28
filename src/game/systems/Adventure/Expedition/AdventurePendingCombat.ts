@@ -200,7 +200,7 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
             }
             continue
         } else if (kind === "snow") {
-            new Snowball(u.scene, x, y, u).fireAtAngle(angle, x, y)
+            new Snowball(u.scene, x, y, u).resumeFlight(angle, x, y)
             continue
         } else if (kind === "water") {
             new WaterOrb(u.scene, x, y, u, orb).fireAtAngle(angle, x, y)

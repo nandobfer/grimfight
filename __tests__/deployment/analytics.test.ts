@@ -194,6 +194,23 @@ it("agrega rodadas e FPS na Torre, ignora pausas e testes e remove as assinatura
     expect(vi.getTimerCount()).toBe(0)
 })
 
+it("agrega execuções S05, tentativas bloqueadas e excedentes sem identidades",()=>{
+    const {track,script,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"adventure"} as Launch,bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    scene.events.emit("audio-metric","skill_played")
+    scene.events.emit("audio-metric","skill_dropped",65536)
+    scene.events.emit("audio-metric","skill_jump_blocked")
+    scene.events.emit("audio-metric","skill_hero_id")
+    vi.advanceTimersByTime(5000)
+    stop()
+    const summary=track.mock.calls.at(-1)![0]
+    expect(summary).toMatchObject({data:{audio_skill_eligible:65535,audio_skill_played:1,audio_skill_dropped:65534,
+        audioOverflow:2,audio_skill_samples:1,audio_skill_jump_blocked:1}})
+    expect(summary).not.toHaveProperty("data.audio_skill_hero_id")
+})
+
 it("mede FPS de impacto apenas no intervalo com contato da Aventura",()=>{
     const { track, script, bus, scene } = browser()
     const stop=startAnalytics(true)!.observe({kind:"adventure"} as Launch,bus)

@@ -358,6 +358,7 @@ export class AdventureScene extends Game {
             hero:this.hero, focus:()=>this.focus,
             sees:p=>this.sight.sees(this.focus,p) || this.living.some(a=>a.active && this.sight.sees(a,p)),
         })
+        this.audioDirector?.ice.sync()
         EventBus.emit("current-scene-ready", this)
         EventBus.emit("game-ready", this)
         if (this.confirmRestart) {

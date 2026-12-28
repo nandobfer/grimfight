@@ -5,7 +5,7 @@ import { it, expect, vi } from "vitest"
 import { runtimePaths } from "../../vite/pwaInventory.mjs"
 import { audioPaths, cues, sounds, Variations } from "../../src/game/systems/Audio/AudioCatalog"
 
-it.each([["piloto-01", 15], ["comercio-18", 29], ["combate-universal-01", 76]] as const)("distribui %s com duração, hash e URL versionada", (pack, count) => {
+it.each([["piloto-01", 15], ["comercio-18", 29], ["combate-universal-01", 76], ["gelo-eletricidade-05",25]] as const)("distribui %s com duração, hash e URL versionada", (pack, count) => {
     const dir = `assets-src/audio/packages/${pack}/`
     const hashes = JSON.parse(readFileSync(dir + "sources.json", "utf8"))
     const refs = JSON.parse(readFileSync(dir + "conferencia.json", "utf8"))
