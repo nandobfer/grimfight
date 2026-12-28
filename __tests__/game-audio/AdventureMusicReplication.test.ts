@@ -95,7 +95,7 @@ it("preserva o encontro e cursor nos dois quadros integrais de pausa, mas limpa 
     const net=Object.assign(Object.create(AdventureReplication.prototype),{
         ready:true,session:{suspended:false},game:{audioDirector:{adventureMusic:music}},sight:{geo:{doors:[]}},
         transitions:new Sequence(),frames:new Sequence(),applyWorld:vi.fn(),combat:{resetAudio,noteAudioFrame:vi.fn()},
-        special:{resetSummonAudio:vi.fn()},pause:()=>{music.pause();d.gamePause(true)},resume:()=>d.gamePause(false),
+        special:{resetSummonAudio:vi.fn()},fire:{reset:vi.fn(),receive:vi.fn()},pause:()=>{music.pause();d.gamePause(true)},resume:()=>d.gamePause(false),
     })
     const snapshot=(seq:number,halt:boolean)=>net.apply({seq,halt,full:true,end:false,actors:[],shots:[],doors:[]},false)
     snapshot(1,true)

@@ -166,13 +166,14 @@ it("reproduz no convidado as transições e o crédito publicados pelo anfitriã
 })
 
 it.each([true,false])("quadro integral distingue encerramento ao vivo: %s",liveEnd=>{
-    const defeat=vi.fn()
+    const defeat=vi.fn(), reset=vi.fn()
     const net=Object.assign(Object.create(AdventureReplication.prototype),{
         session:{},game:{},sight:{geo:{doors:[]}}, transitions:{accept:()=>true},frames:{accept:()=>false},
-        combat:{resetAudio:vi.fn()},special:{resetSummonAudio:vi.fn()},defeat,
+        combat:{resetAudio:vi.fn()},special:{resetSummonAudio:vi.fn()},fire:{reset},defeat,
     })
     net.apply({full:true, halt:false,end:true,liveEnd,actors:[],shots:[],doors:[],seq:1},false)
     expect(defeat).toHaveBeenCalledExactlyOnceWith(liveEnd)
+    expect(reset).toHaveBeenCalledOnce()
 })
 
 it("soma saltos e companheiros conhecidos somente em crédito incremental", () => {

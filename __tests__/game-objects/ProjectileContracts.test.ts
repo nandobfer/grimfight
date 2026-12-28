@@ -49,8 +49,8 @@ describe("Projectile Base contracts", () => {
 
     it("launches every shot through the common angular path with a flight limit", () => {
         const source = readSource(projPath)
-        expect(source).toContain("fireAtAngle(angle: number, startX?: number, startY?: number): this")
-        expect(source).toContain("return this.fireAtAngle(angle, fromX, fromY)")
+        expect(source).toContain("fireAtAngle(angle: number, startX?: number, startY?: number, victim?:Creature): this")
+        expect(source).toContain("return this.fireAtAngle(angle, fromX, fromY,target)")
         expect(source).toContain("this.lifecycle.armFlight(projectileFlightLimitMs(")
     })
 

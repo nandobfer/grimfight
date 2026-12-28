@@ -61,6 +61,7 @@ export class Melisandre extends Character {
                 fireEmpowermentDamageApRatio
             )
         }
+        if (targets.length) this.scene.audioDirector?.emit("empowerCast", this, this)
 
         this.casting = false
     }
