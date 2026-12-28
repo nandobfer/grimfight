@@ -20,4 +20,5 @@ export function contact(w:Weapon,m:Surface,crit:boolean,r:Pick<ResolvedDamage,"t
 }
 export const fatal=(key:Cue)=>key==="death" || key==="crumble" || key==="vanish"
 export const impact=(key:Cue)=>key.startsWith("hit-")||key.startsWith("critical-")||
-    ["steel","arrowHit","fireHit","absorb","breach","block","shatter","cloud"].includes(key)
+    ["steel","arrowHit","fireHit","absorb","breach","block","shatter","cloud",
+     "orbHit","flameSlashHit","lavaHit","fireRayHit","empowerHit"].includes(key)

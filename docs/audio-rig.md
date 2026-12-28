@@ -6,6 +6,8 @@ O pacote `piloto-01` distribui o material do acervo `sfx-piloto` V1. Para ouvir,
 
 ## Reprodução offline
 
+Para [Fogo e lava](evidence/gri-245/README.md), configure `SFX_SOURCE` e `SFX_VSCO` como abaixo. Rode `pnpm audio:generate fogo-lava-01` duas vezes e compare as pastas temporárias. Aponte `SFX_FIRE` para a pasta verificada e rode `pnpm audio:import fogo-lava-01`. O importador confere os hashes de áudio, as medições e os insumos antes de copiar os MP3. Os pontos de emenda usam a margem `loopMargin` do catálogo em cada ponta.
+
 `pnpm audio:check` compara cada pacote com `assets-src/audio/packages/<pacote>/sources.json` e `conferencia.json`. Para isolar a V1, use `pnpm audio:check piloto-01`. Só precisa de Node com suporte nativo a TypeScript. `pnpm check:assets` verifica o inventário geral. O catálogo alimenta também `runtimePaths`, com URLs versionadas no `offline.json` usado pela PWA e pelo desktop.
 
 Para [Comércio 18](evidence/gri-238/README.md), use os mesmos bancos e variáveis abaixo. `pnpm audio:generate comercio-18` recria as matrizes em pasta temporária e verifica os hashes existentes. `pnpm audio:import comercio-18` gera, mede e atualiza os manifestos e MP3 do pacote. Sem argumento, geração e importação continuam selecionando o piloto.

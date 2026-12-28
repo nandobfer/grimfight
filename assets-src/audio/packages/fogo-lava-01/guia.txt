@@ -1,0 +1,8 @@
+Grim Fight · S06 · Fogo e lava 01 · Composição e síntese: Astra
+Receita derivada da forja Dark Dungeon 01. Sementes por família e variante.
+Fontes CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/):
+AntumDeluge · Fire Crackling · https://opengameart.org/content/fire-crackling
+PagDev · Fireplace Sound Loop · https://opengameart.org/content/fireplace-sound-loop
+Kenney · RPG Sounds · https://opengameart.org/content/50-rpg-sound-effects
+Versilian Studios · VSCO 2 CE · https://github.com/sgossner/VSCO-2-CE
+Arquivos e hashes das tomadas em conferencia.json. Licença do jogo preservada.

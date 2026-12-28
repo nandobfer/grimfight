@@ -1,0 +1,120 @@
+import {it,expect,vi,afterEach} from "vitest"
+import {EventEmitter} from "node:events"
+const runtime=await vi.hoisted(async()=>{
+    const {createPhaserRuntimeStub}=await import("../support/phaserRuntimeStub")
+    const stub=createPhaserRuntimeStub()
+    const utils={String:stub.Utils.String,Array:{Shuffle:<T>(a:T[])=>a}}
+    return Object.assign(globalThis,{Phaser:new Proxy(stub,{get:(o,k)=>k==="Utils"?utils:Reflect.get(o,k)})}).Phaser
+})
+vi.mock("phaser",()=>new Proxy({__esModule:true},{
+    get:(o,k)=>k==="default"?runtime:k in o?Reflect.get(o,k):Reflect.get(runtime,k),has:()=>true
+}))
+import {createCombatArena} from "../support/combatArena"
+import {CharacterRegistry} from "../../src/game/creature/CharacterRegistry"
+import {MonsterRegistry} from "../../src/game/creature/monsters/MonsterRegistry"
+import {contact} from "../../src/game/systems/Audio/CombatAudioResolver"
+import {EventBus} from "../../src/game/tools/EventBus"
+import {Banguela} from "../../src/game/creature/classes/Banguela"
+import {Fandral} from "../../src/game/creature/classes/Fandral"
+import {Dot} from "../../src/game/objects/StatusEffect/Dot"
+
+afterEach(()=>EventBus.emit("gamestate","idle"))
+function arena(name:string){
+    const world=createCombatArena(),{scene}=world
+    const emit=vi.fn(),add=vi.fn(),end=vi.fn()
+    Object.assign(scene,{events:new EventEmitter(),audioDirector:{emit,fire:{add,end},canHear:()=>true,play:vi.fn()},combatClock:{nowMs:10}})
+    Object.assign(scene.tweens,{addCounter:scene.tweens.add})
+    const enemy=world.addEnemy(MonsterRegistry.create("zombie",scene),45,0)
+    enemy.health=100000
+    const hero=world.addPlayer(CharacterRegistry.create(name,scene,name))
+    hero.target=enemy
+    return {...world,hero,enemy,add,end,emit,cues:()=>emit.mock.calls.map(([k])=>k)}
+}
+it.each(["alvo","parede","congelamento"])("Banguela: uma ignição, cancelamento por %s",reason=>{
+    const {hero,cues,step}=arena("banguela")
+    hero.castAbility()
+    expect(cues()).toEqual(["orbIgnite"])
+    if(reason==="alvo")hero.target=undefined
+    Object.assign(hero,{control:{decide:vi.fn(),clearLine:()=>reason!=="parede"}})
+    if(reason==="congelamento")hero.emit("frozen")
+    step(1500)
+    expect(cues()).toEqual(["orbIgnite"])
+})
+it("restaurar um disparo em voo não repete a partida e preserva o contato",()=>{
+    const {hero,cues,resolveProjectiles}=arena("banguela")
+    ;(hero as Banguela).orbShot().resumeFlight(0,0,0)
+    resolveProjectiles()
+    expect(cues()).toEqual(["orbHit"])
+})
+it("orbe especial substitui o fogo genérico, ataque básico mantém Fireball",()=>{
+    const {hero,enemy,cues,resolveProjectiles}=arena("banguela")
+    hero.landAttack()
+    resolveProjectiles()
+    ;(hero as Banguela).orbShot().fire(enemy)
+    resolveProjectiles()
+    expect(cues()).toEqual(["fireball","fireHit","orbLaunch","orbHit"])
+})
+it("Melisandre: renovar o grupo mantém só um adicional por ataque",()=>{
+    const {hero,enemy,cues,scene,addPlayer}=arena("melisandre")
+    const ally=addPlayer(CharacterRegistry.create("maximus",scene,"ally"))
+    hero.castAbility()
+    hero.castAbility()
+    ally.emit("afterAttack",enemy)
+    expect(cues()).toEqual(["empowerCast","empowerCast","empowerHit"])
+    for(const effect of [...ally.statusEffects])effect.expire()
+    ally.emit("afterAttack",enemy)
+    expect(cues().filter(k=>k==="empowerHit")).toHaveLength(1)
+})
+it("Ragnaros: a recarga protege a erupção e o cone confirma o contato",()=>{
+    const {hero,enemy,cues}=arena("ragnaros")
+    for(let i=0;i<2;i++)hero.takeDamage(1,enemy,"normal",false,true,"test")
+    expect(cues().filter(k=>k==="lavaRetaliation")).toHaveLength(1)
+    expect(cues()).toContain("lavaHit")
+})
+it("Fandral: vítimas na mesma ocorrência e queimadura silenciosa",()=>{
+    const {hero,enemy,scene,addEnemy,emit,cues,tweens}=arena("fandral")
+    addEnemy(MonsterRegistry.create("zombie",scene),44,0).health=100000
+    for(const u of scene.enemyTeam.getChildren())Object.assign(u.body,{x:u.x,y:u.y,width:16,height:16})
+    ;(hero as Fandral).resumeSlash({bounds:{minX:0,maxX:100,minY:-50,maxY:50},progress:0,impacted:false,multiplier:1,facing:hero.facing})
+    const slash=tweens.find(t=>t.config.onComplete && t.config.onUpdate)!
+    ;(slash.config.onComplete as ()=>void)()
+    const hits=emit.mock.calls.filter(([k])=>k==="flameSlashHit")
+    expect(hits).toHaveLength(2)
+    expect(hits[0][5]).toBeGreaterThan(0)
+    expect(hits[1][5]).toBe(hits[0][5])
+    for(const effect of enemy.statusEffects)if(effect instanceof Dot)effect.tick()
+    expect(cues()).not.toContain("fireHit")
+})
+it.each(["success","frozen","died","caster","blocked","idle","shutdown"])("Yue: encerra o fluxo em %s e só descarrega ao confirmar",reason=>{
+    const {hero,enemy,scene,cues,tweens,add,end}=arena("yue")
+    hero.castAbility()
+    expect(add).toHaveBeenCalledOnce()
+    const ray=tweens.find(t=>t.config.onUpdate && t.config.onComplete)!
+    if(reason==="success")(ray.config.onComplete as ()=>void)()
+    if(reason==="frozen")hero.emit("frozen")
+    if(reason==="died")enemy.emit("died")
+    if(reason==="caster")hero.emit("died")
+    if(reason==="idle")scene.events.emit("gamestate","idle")
+    if(reason==="blocked"){
+        Object.assign(hero,{control:{local:()=>false}})
+        ;(ray.config.onUpdate as ()=>void)()
+    }
+    if(reason==="shutdown")scene.events.emit("shutdown")
+    expect(end).toHaveBeenCalledOnce()
+    expect(cues()).toEqual(reason==="success"?["fireRayHit"]:[])
+})
+it.each([true,false])("Fandral: prepara uma vez, com salto=%s, e cancela antes do impacto",jump=>{
+    const {hero,enemy,add,end,cues}=arena("fandral")
+    vi.spyOn(hero,"isInAttackRange").mockReturnValue(!jump)
+    Object.assign(hero,{control:{motion:{start:vi.fn()},destination:{x:0,y:0}}})
+    hero.castAbility()
+    if(jump)(hero as Fandral).arrive(enemy)
+    expect(add).toHaveBeenCalledOnce()
+    hero.emit("frozen")
+    expect(end).toHaveBeenCalledOnce()
+    expect(cues()).toEqual(jump?["flameSlashLeap"]:[])
+})
+it("a defesa precede a resposta especializada",()=>{
+    const hit=(absorbed:number,healthDamage:number)=>contact("staff","metal",true,{type:"fire",absorbed,healthDamage},"fireRayHit")
+    expect([hit(1,0),hit(1,1),hit(0,1)]).toEqual(["absorb","breach","fireRayHit"])
+})

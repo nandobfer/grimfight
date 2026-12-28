@@ -1,3 +1,5 @@
+import { fireHeroes, fireKeys, fireSounds } from "../../game/systems/Audio/FireAudioCatalog"
+import { characterDisplayName } from "../../game/creature/CharacterDisplayName"
 import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
@@ -8,6 +10,11 @@ import { surfaces, weapons, type Surface } from "../../game/systems/Audio/Combat
 
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack,...sounds[k].files].join(" "))]))
+for(const [owner,[title,...basic]] of Object.entries(fireHeroes)){
+    const aliases=fold(`${title} ${characterDisplayName(owner)}`)
+    for(const key of [...basic,...fireKeys.filter(k=>fireSounds[k].owner===owner)])
+        searchText.set(key,`${searchText.get(key)} ${aliases}`)
+}
 for(const [name,{weapon,death}] of profiles){
     searchText.set(death,`${searchText.get(death)} ${name}`)
     if(!weapon) continue

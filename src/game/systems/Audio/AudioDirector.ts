@@ -1,3 +1,5 @@
+import { fireKeys, firePack, fireSounds, signature } from "./FireAudioCatalog"
+import { FireAbilityAudio } from "./FireAbilityAudio"
 import type { Game } from "../../scenes/Game"
 import type { Creature } from "../../creature/Creature"
 import { Lifetime } from "../../tools/Lifetime"
@@ -15,10 +17,11 @@ import { royal, royalNames } from "./DungeonAudioCatalog"
 
 type Listener = { focus: () => Point; sees: (p: Point) => boolean; hero: Creature }
 type Playback = {
+    resumed?: boolean
     layer?: Voice["layer"]
     victim?: Creature; loop?: string; result?: boolean; occurrence?:number
     valid?:()=>boolean; started?:()=>void; priority?:number
-    timing?:()=>{offset:number;duration:number}
+    timing?:()=>{offset:number;duration?:number}
     gesture?:object
     merchantOpen?:()=>boolean
     trade?:(status:"muted"|"dropped",key:Cue)=>void
@@ -69,11 +72,13 @@ export class AudioDirector {
     dropped = 0
     mixer?: AudioMixer
     static current?: AudioDirector
+    readonly fire:FireAbilityAudio
     constructor(
         private scene: Game,
         private listener?: Listener,
     ) {
         const life = this.life
+        this.fire = new FireAbilityAudio(scene,this)
         AudioDirector.current = this
         life.add(() => {
             this.collective.clear()
@@ -235,6 +240,9 @@ export class AudioDirector {
             statikk: ["lightning"],
         }
         for (const u of this.scene.playerTeam?.getChildren() ?? []) for (const k of roster[u.name] ?? []) needed.add(k)
+        for(const u of this.scene.playerTeam?.getChildren() ?? []) {
+            for(const k of fireKeys) if(fireSounds[k].owner===u.name) needed.add(k)
+        }
         for (const k of needed) for (const file of sounds[k].files) void mixer.cache.get(file)
         for(const team of [this.scene.playerTeam,this.scene.enemyTeam]){
             for(const u of team?.getChildren?.()??[]){
@@ -289,6 +297,15 @@ export class AudioDirector {
         this.loops.delete(id)
         voice?.stop()
     }
+    moveFire(id:string,point:Point,key:Cue){
+        const voice=this.loops.get(id)
+        if(!voice)return false
+        if(voice.move){
+            const pos=this.layerPosition(point)
+            voice.move(pos.pan,pos.volume*sounds[key].gain)
+        }
+        return true
+    }
     canHear(actor: Creature, point: Point) {
         return !this.listener || (this.listener.sees(point) && this.listener.sees(actor))
     }
@@ -301,7 +318,7 @@ export class AudioDirector {
             if(occurrence) this.scene.events.emit("adventure-action",actor,key,p,volley,victim,occurrence)
             else this.scene.events.emit("adventure-action", actor, key, p, volley, victim)
         }
-        this.play(key, p, actor, volley, { victim,occurrence })
+        return this.play(key, p, actor, volley, { victim,occurrence })
     }
     play(key: Cue, point?: Point, actor?: Creature, volley = false, options: Playback = {}) {
         if (key in navigationSounds) return
@@ -312,8 +329,16 @@ export class AudioDirector {
         if (this.silent() || !audioSettings.read()[def.channel]) return options.trade?.("muted", key)
         if (point && this.listener && !this.listener.sees(point)) return options.trade?.("dropped", key)
         this.metric("requests")
+        const measureSkill=signature(key) && !options.resumed
+        let settled=false
+        const settleSkill=(played=false)=>{
+            if(!measureSkill || settled)return
+            settled=true
+            this.scene.events.emit("audio-metric",played?"skill_fire_played":"skill_fire_dropped")
+        }
         const mixer = this.mixer
         if (!mixer || mixer.ctx.state !== "running") {
+            settleSkill()
             options.trade?.("dropped", key)
             return this.drop()
         }
@@ -355,6 +380,7 @@ export class AudioDirector {
                 last.pending=false
                 this.grouped++
             } else if(id===undefined || priority!==1 || last.priority===1){
+                settleSkill()
                 this.grouped++
                 if(measured) {
                     if(last.started) this.metric("impact_grouped")
@@ -382,9 +408,13 @@ export class AudioDirector {
         }
         if (loop !== undefined) {
             this.loops.set(loop, voice)
-            voice.onRelease = () => { if (this.loops.get(loop) === voice) this.loops.delete(loop) }
+            voice.onRelease = () => {
+                settleSkill()
+                if (this.loops.get(loop) === voice) this.loops.delete(loop)
+            }
         }
         const failed = () => {
+            settleSkill()
             options.trade?.(this.silent() || !audioSettings.read()[def.channel] ? "muted" : "dropped", key)
             if(this.recent.get(group)===batch) this.recent.delete(group)
             if(id!==undefined && this.collective.get(id)===batch) this.collective.delete(id)
@@ -393,8 +423,18 @@ export class AudioDirector {
             this.drop()
         }
         const start = (buffer?: AudioBuffer) => {
-            if (loop !== undefined && this.loops.get(loop) !== voice) return
+            if (loop !== undefined && this.loops.get(loop) !== voice) return settleSkill()
             const source=voice.layer ? voice.layer.point : point
+            // Concurrent requests can share a decode. Recheck rotation at the mixer boundary.
+            if(buffer && def.pack===firePack){
+                const available=this.variants.candidates(key)
+                if(!available.includes(voice.file)){
+                    const alternative=available.find(file=>mixer.cache.ready(file))
+                    if(!alternative)return failed()
+                    voice.file=alternative
+                    buffer=mixer.cache.ready(alternative)
+                }
+            }
             if (
                 !buffer || (options.valid && !options.valid()) ||
                 (key.startsWith("ready-") && actor && (!actor.active || actor.frozen || (victim && !victim.active) ||
@@ -414,7 +454,7 @@ export class AudioDirector {
                 return failed()
             try {
                 const timing=options.timing?.()
-                const pos=voice.layer ? this.layerPosition(source) : {pan,volume}
+                const pos=voice.layer || (loop && def.pack===firePack) ? this.layerPosition(source) : {pan,volume}
                 if (
                     !mixer.start(
                         voice,
@@ -428,6 +468,8 @@ export class AudioDirector {
                 )
                     return failed()
                 this.metric("played")
+                if(def.pack===firePack) this.variants.played(key,voice.file)
+                settleSkill(true)
                 options.started?.()
                 observeStart?.(voice.key)
                 batch.started=true
@@ -444,7 +486,10 @@ export class AudioDirector {
             if(id!==undefined && !batch.pending) return
             batch.pending=false
             if(this.life.disposed || (!voice.result && epoch!==this.epoch)) return failed()
-            const file = voice.file = prepared ?? this.variants.next(key)
+            const candidates=def.pack===firePack?this.variants.candidates(key):undefined
+            const file = voice.file = prepared ?? (candidates
+                ? candidates.find(f=>mixer.cache.ready(f)) ?? candidates.find(f=>!mixer.cache.failures?.has(f)) ?? candidates[0]
+                : this.variants.next(key))
             const cached = mixer.cache.ready(file)
             if (cached) start(cached)
             else void mixer.cache.get(file).then(start).catch(failed)

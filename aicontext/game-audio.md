@@ -1,5 +1,13 @@
 # Áudio
 
+## Fogo e lava · S06
+
+`FireAudioCatalog` associa cada manifestação aos heróis, ataques básicos reutilizados e fases da habilidade. `CombatAudio.confirm` resolve defesa antes da especialização passada por `during`, seguida de fogo genérico e da resposta universal. O cone e o corte compartilham uma ocorrência entre as vítimas de cada golpe. O status de Melisandre abre seu próprio contexto para o adicional do aliado.
+
+`FireAbilityAudio` acompanha a preparação de Fandral, o feixe de Yue e a lava corporal em combate. A ação determina o fim; o mixer acompanha posição e emenda. A interrupção do feixe para o áudio antes do descarte final do efeito. A descarga depende do contato. A espera em órbita, os pulsos da queimadura, a permanência da aura e o fim da recarga são silenciosos.
+
+`AdventurePendingCombat` continua dono das fases salvas. Ações restauradas antes do diretor ficam associadas à cena até a instalação ou o cancelamento. Só o corpo de um fluxo vigente pode retomar. `AdventureCombatEvents` valida os contatos instantâneos. `AdventureFireAudio` usa a mesma sequência para as transições confiáveis e os estados periódicos, resolve posição pelos participantes, desconta a idade do pacote e confere a visibilidade após a atualização do mundo. Nenhum identificador sonoro é persistido. [Medições e escuta](../docs/evidence/gri-245/README.md).
+
 Na Torre, `duringTrade` compartilha a identidade da soltura entre os manipuladores síncronos. Na Aventura a identidade é o pedido local. O diretor captura a identidade antes da decodificação e compara cada voz iniciada com o desfecho registrado, distinguindo a repetição bloqueada da duplicação audível. O diretor aquece o atendimento quando o canal de interface fica audível. O som só começa durante a mesma visita e dentro da janela `budget.merchantLate`. Uma decodificação tardia abastece o cache para a próxima abertura. Fechar, desconectar ou receber um estado integral invalida a visita.
 
 Na compra por clique com voo, a loja confirma a transação imediatamente e `StorePurchaseAnimation` toca o contato do destino na chegada. Na Aventura, `EconomyView.arrival` vale apenas para a publicação do recibo. Interromper o voo de compra descarta o contato opcional. Na troca de slots, o contato é a única confirmação: um novo gesto conclui a troca já aplicada e antecipa esse contato uma única vez.

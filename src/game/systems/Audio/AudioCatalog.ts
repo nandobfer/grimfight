@@ -1,3 +1,4 @@
+import { fireSounds } from "./FireAudioCatalog.ts"
 import { commerceSounds } from "./CommerceSounds.ts"
 import { combatSounds } from "./CombatAudioCatalog.ts"
 import { dungeonSounds } from "./DungeonAudioCatalog.ts"
@@ -6,6 +7,7 @@ import { navigationSounds } from "./NavigationSounds.ts"
 export type Channel = "combat" | "interface" | "music" | "ambient"
 export type Point = { x: number; y: number }
 export interface SoundDefinition {
+    loopMargin?: number
     pack: string
     title: string
     channel: Channel
@@ -59,6 +61,7 @@ export const sounds = {
     ...combatSounds,
     ...dungeonSounds,
     ...commerceSounds,
+    ...fireSounds,
 }
 export type Cue = keyof typeof sounds
 export const cues = Object.keys(sounds) as Cue[]

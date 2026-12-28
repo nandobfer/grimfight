@@ -1,3 +1,5 @@
+import { beginFire } from "../../systems/Audio/FireAbilityAudio"
+import { during } from "../../systems/Audio/CombatAudio"
 import { canReach } from "../../systems/Adventure/Heroes/AdventureRangedGeometry"
 import { Fireball } from "../../objects/Projectile/Fireball"
 import { Game } from "../../scenes/Game"
@@ -53,20 +55,21 @@ export class Yue extends Character {
             return
         }
 
-        this.continueRay(target, multiplier, YUE_FIRE_RAY_DURATION_MS)
+        this.continueRay(target, multiplier, YUE_FIRE_RAY_DURATION_MS,false)
     }
     rayState?: { target: Creature; multiplier: number; until: number }
-    continueRay(target: Creature, multiplier: number, duration: number) {
+    continueRay(target: Creature, multiplier: number, duration: number,resumed=true) {
         if (this.control) this.rayState = { target, multiplier, until: this.scene.combatClock.nowMs + duration }
         this.casting = true
         this.target = target
         this.updateFacingDirection()
 
-        this.drawFireRay(target, duration, () => {
+        this.drawFireRay(target, duration, resumed, () => {
             if (!target.active || !this.active || !canReach(this, target)) return
 
             const { value, crit } = this.calculateDamage(calculateYueFireRayDamage(this.abilityPower, multiplier))
-            target.takeDamage(value, this, "fire", crit, true, this.abilityName)
+            during(this,{victim:target,specific:"fireRayHit"},() =>
+                target.takeDamage(value, this, "fire", crit, true, this.abilityName))
         })
     }
 
@@ -78,7 +81,7 @@ export class Yue extends Character {
         return enemies.length > 0 ? RNG.pick(enemies) : undefined
     }
 
-    private drawFireRay(target: Creature, duration: number, onComplete: () => void) {
+    private drawFireRay(target: Creature, duration: number, resumed:boolean, onComplete: () => void) {
         const scene = this.scene
         const cast = new Lifetime().bindTo(scene.events, ["gamestate", "shutdown", "destroy"])
         cast.add(scene.onRoundDispose(() => cast.dispose()))
@@ -89,7 +92,9 @@ export class Yue extends Character {
             this.casting = false
             this.rayState = undefined
         })
-        const interrupt = () => ray.interrupt()
+        const stopAudio=beginFire(this,"fireRayFlow",target,duration,resumed)
+        cast.add(stopAudio)
+        const interrupt = () => { stopAudio(); ray.interrupt() }
         cast.bindTo(this, ["frozen"])
         for (const unit of [this, target]) {
             cast.on(unit, "died", interrupt)
@@ -106,7 +111,7 @@ export class Yue extends Character {
             ease: "Sine.easeInOut",
             onUpdate: (activeTween: Phaser.Tweens.Tween) => {
                 if (cast.disposed) return
-                if (!this.active || !target.active) return ray.interrupt()
+                if (!this.active || !target.active) return interrupt()
                 if (!canReach(this, target)) return cast.dispose()
                 const progress = 1 - ((1 - activeTween.progress) * duration) / YUE_FIRE_RAY_DURATION_MS
                 if (duration === YUE_FIRE_RAY_DURATION_MS) ray.sample(this, target, activeTween.getValue() as number, activeTween.progress)
@@ -115,6 +120,7 @@ export class Yue extends Character {
             onComplete: () => {
                 if (cast.disposed) return
                 cast.release(cancel)
+                stopAudio(this.active && target.active && canReach(this,target))
                 if (this.active && target.active && canReach(this, target)) {
                     // A lethal hit can synchronously emit both died and idle.
                     cast.release(discard)
