@@ -1,3 +1,4 @@
+import { heroContacts } from "./HeroAbilityAudioCatalog"
 import { bestiaryContacts } from "./BestiaryAudio"
 import type { Cue } from "./AudioCatalog"
 import type { Contact, Surface, Weapon } from "./CombatAudioCatalog"

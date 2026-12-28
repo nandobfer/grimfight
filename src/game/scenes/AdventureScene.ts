@@ -196,6 +196,7 @@ export class AdventureScene extends Game {
         this.connectGraphicsQuality()
         this.perRoundFx = this.add.group()
         this.projectiles = this.add.group()
+        this.restoringAdventureParty = !!saved
         this.playerTeam = new PlayerTeam(this, true)
         this.enemyTeam = new EnemyTeam(this, true)
         this.configurePhysics()
@@ -349,6 +350,7 @@ export class AdventureScene extends Game {
         this.state = session && !session.host ? "idle" : "fighting"
         this.events.emit("gamestate", this.state)
         const resumeFlows=restoreActions && restoringFlows(this,restoreActions)
+        this.restoringAdventureParty = false
         this.sample()
         this.syncIndicators()
         this.events.on("preupdate", this.sample)

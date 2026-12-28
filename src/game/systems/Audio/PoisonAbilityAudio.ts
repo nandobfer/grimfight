@@ -23,7 +23,7 @@ export function restoringFlows(scene:Game,restore:()=>void){
 }
 
 export function signal(owner:Creature,key:PoisonCue,point:Point=owner,victim?:Creature,event:object={},valid?:()=>boolean){
-    owner.scene?.audioDirector?.emit(key,point,owner,false,victim,occurrenceId(event),undefined,valid)
+    owner.scene?.audioDirector?.emit(key,point,owner,false,victim,occurrenceId(event),undefined,undefined,valid)
 }
 
 /** The logical member owns removal. Only its primary rendering carries the network reference. */
