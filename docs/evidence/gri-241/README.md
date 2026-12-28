@@ -1,0 +1,43 @@
+# GRI-241 · Escuta D1 — Grimfight, revisão 1
+
+Base: S01, PR #547, `83de5649`. Avaliação artística pendente. A autorização
+de licenciamento e importação (D3) foi registrada no plano aprovado v2.
+
+Partitura original de Astra, 60 compassos. O violoncelo anuncia o motivo
+que passa à trompa em 0:19,61. A perseguição em 7/8 (1:02,67) dá lugar ao
+oboé e à harpa (1:19,38). Retomada orquestral em 1:58,91 e coda em 2:30,33.
+O retorno usa a exposição, preservando a introdução para a primeira entrada.
+
+Produção privada com o motor instrumental Sete Mundos V3 em leitura, síntese
+e 169 amostras VSCO 2 CE (Versilian Studios, `VSCO-2-CE-master/LICENSE`,
+CC0 1.0 Universal). SHA-256 de `vsco.zip`:
+`aa94aaf77fadd5f893654eab905ac3df218c3037a6a2ab6f1b587d4d573bea38`.
+Partitura, banco, matrizes, lista de amostras com hashes e cópias de escuta
+permanecem fora do Git. Nenhuma música do acervo foi importada.
+
+| Arquivo privado | Quadros estéreo a 44,1 kHz | LUFS-I | dBTP | SHA-256 |
+|---|---:|---:|---:|---|
+| grimfight.wav (PCM 24 bits) | 7471211 | -18,5 | -5,7 | `126412649dc3e625c3c778eee993cd03cc82ccbaef666ac2627020e7a601b17f` |
+| tema.mp3 | 8000411 | -18,4 | -5,6 | `3c37365fb6dbca1f8ca3cc6db579c6d8b03f28ee28343bac93a20ad06d7cb29d` |
+| emenda.mp3 | 970200 | -19,8 | -7,9 | `ccadcf1121c3ffce32eccb9b546b988128eb496a4bd8d0bbe50aea98c078a3f8` |
+
+Os MP3 de escuta (256 kbps) incluem 12 s após a volta ao quadro 864733,
+com fade apenas no fim da demonstração. Ouvir a emenda em 2:49,42 na
+cópia integral ou em 0:10 no recorte. Conferir o fraseado, o contraste
+entre seções e se a retomada funciona em repetição.
+
+Conferência executada offline com Python 3.14.4:
+
+```sh
+PATH=$HOME/.local/bin:$PATH OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+uv run --offline --no-project --with numpy==2.5.5 --with scipy==1.18.1 \
+  --with soundfile==0.14.0 --with imageio-ffmpeg==0.8.2 \
+  python -B scripts/music-rig/measure.py "$TAKE_DIR"
+```
+
+`TAKE_DIR` contém os três arquivos e o relatório de renderização `take.json`.
+O renderizador mediu intensidade e pico com `ebur128` do imageio-ffmpeg.
+O verificador confirmou os hashes, formato, duração, sinal finito, ausência
+de blocos inteiros silenciosos e margem de pico interpolado a 4×. O salto
+linear de 0,00208 na emenda da matriz ficou abaixo do percentil 99,9 das
+diferenças locais. A escuta humana continua necessária.
