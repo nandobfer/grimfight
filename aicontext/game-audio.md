@@ -2,6 +2,8 @@
 
 ## Técnicas físicas (S08)
 
+Os vínculos remotos expiram após quatro intervalos de estado sem renovação pelo anfitrião, usando o relógio monotônico da rede. A reprodução local continua vinculada à vida da fonte. Quando faltam vagas, loops de mesma prioridade aguardam a liberação de uma voz. `CombatAudio.during` verifica a validade da execução na entrada do golpe, antes que o próprio contato possa destruir o projétil. Somente a tentativa de confirmar um golpe de uma execução já inválida gera `skill_orphan`; cancelar uma decodificação ou descartar um contato confirmado na pausa não gera órfão.
+
 `PhysicalHeroAudioCatalog.physicalCoverage` relaciona arma S02, modos e fases de cada técnica. O início de Shadow Step antecede o teletransporte e a chegada usa a posição final. A pulsação de Grok acompanha o estado da tintura. Frozen Blades acompanha cada tween ou `AdventureDisplacement`, com retorno sem contato. A onda de Clover e o tornado de Iago compartilham a ocorrência entre vítimas da mesma execução. Só o virote de prata troca a soltura da besta. Ki Clone acompanha a invocação, a postura, a preparação e o voo de cada orbe e o vínculo de cura. As curas efetivas continuam passando pela S02.
 
 `CombatAudio.during` associa a manifestação à vítima. `CreatureCombat` confirma o resultado e o resolvedor prioriza bloqueio, absorção e ruptura. O objeto de jogo determina a vida da voz. `PhysicalHeroAudio` atualiza panorama e ganho em `postupdate`, depois que o combate move a fonte. A preparação de orbe termina na soltura ou no cancelamento; em voo, o projétil controla seu próprio descarte. A névoa acompanha o ponto médio entre os participantes visíveis.

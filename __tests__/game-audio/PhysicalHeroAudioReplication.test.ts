@@ -7,13 +7,34 @@ const runtime=await vi.hoisted(async()=>{
 vi.mock("phaser",()=>new Proxy({__esModule:true},{get:(o,k)=>k==="default"?runtime:k in o?Reflect.get(o,k):Reflect.get(runtime,k),has:()=>true}))
 import { fixture,settle } from "../support/audioFixture"
 import { AudioDirector } from "../../src/game/systems/Audio/AudioDirector"
-import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
+import { AdventureCombatEvents,bindingTimeoutMs } from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
 import type { AdventureA10Events } from "../../src/game/systems/Adventure/Multiplayer/AdventureA10Events"
 import type { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import type { Creature } from "../../src/game/creature/Creature"
 import type { Game } from "../../src/game/scenes/Game"
 
-afterEach(()=>{AudioDirector.current?.dispose();vi.unstubAllGlobals()})
+afterEach(()=>{AudioDirector.current?.dispose();vi.restoreAllMocks();vi.unstubAllGlobals()})
+it("expira a investida após perda de quadros mesmo com a conexão aberta",async()=>{
+    const {director,actors,replica}=network()
+    const clock=vi.spyOn(performance,"now").mockReturnValue(0)
+    const renew=()=>replica.reconcile([{id:1,key:"frostRush",owner:0,victim:1}],
+        {minions:new Map()} as unknown as AdventureA10Events,new Set(actors))
+    renew()
+    director.physical.tick()
+    await settle()
+    const voice=[...director.mixer!.voices][0]
+    expect(voice.key).toBe("frostRush")
+    clock.mockReturnValue(bindingTimeoutMs/2)
+    renew()
+    clock.mockReturnValue(bindingTimeoutMs)
+    director.physical.tick()
+    expect(director.mixer!.voices.has(voice)).toBe(true)
+    clock.mockReturnValue(bindingTimeoutMs*2)
+    director.physical.tick()
+    expect(director.physical.tracks.size).toBe(0)
+    expect(director.mixer!.voices.size).toBe(0)
+    replica.dispose()
+})
 function network(){
     const {scene,actor,director}=fixture()
     actor.visible=true

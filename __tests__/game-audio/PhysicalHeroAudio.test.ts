@@ -15,12 +15,14 @@ import { IagoWhirlwindFx } from "../../src/game/fx/IagoWhirlwindFx"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
 import { AdventureDisplacement } from "../../src/game/systems/Adventure/Heroes/AdventureDisplacement"
 import { DarkCleave } from "../../src/game/objects/Projectile/DarkCleave"
+import { fixture,settle } from "../support/audioFixture"
+import { AudioDirector } from "../../src/game/systems/Audio/AudioDirector"
 import type { Barbarian } from "../../src/game/creature/classes/Barbarian"
 import type { Chichi } from "../../src/game/creature/classes/Chichi"
 import type { Rukia } from "../../src/game/creature/classes/Rukia"
 import type { Vania } from "../../src/game/creature/classes/Vania"
 
-afterEach(()=>{EventBus.emit("gamestate","idle")})
+afterEach(()=>{EventBus.emit("gamestate","idle");AudioDirector.current?.dispose();vi.unstubAllGlobals()})
 function arena(name:string){
     const world=createCombatArena()
     const {scene}=world
@@ -30,7 +32,7 @@ function arena(name:string){
     const enemy=world.addEnemy(MonsterRegistry.create("zombie",scene),50,20)
     enemy.health=100000
     hero.target=enemy
-    const stop=vi.fn(),follow=vi.fn((_key:string)=>stop)
+    const stop=Object.assign(vi.fn(),{live:()=>true}),follow=vi.fn((_key:string)=>stop)
     const cues:string[]=[],xs:number[]=[]
     Object.assign(scene,{audioDirector:{physical:{follow},emit:(key:string,p:{x:number})=>{cues.push(key);xs.push(p.x)}}})
     return {...world,hero,enemy,cues,xs,follow,stop}
@@ -62,10 +64,84 @@ it("Grok só anuncia a transição e libera a pulsação na recuperação",()=>{
     expect(follow).toHaveBeenCalledOnce()
     expect(stop).toHaveBeenCalledOnce()
 })
-it("Rukia une físico e frio",()=>{
-    const {hero,enemy,cues}=arena("rukia")
-    ;(hero as Rukia).arrive(enemy)
-    expect(cues).toEqual(["frostCut"])
+function dash(){
+    const world=arena("rukia")
+    const {hero,scene,enemy}=world
+    const motion=new AdventureDisplacement(hero,[])
+    Object.assign(hero,{control:{clearLine:()=>true,local:()=>true,motion}})
+    const clock={frameDeltaMs:0,nowMs:0}
+    Object.assign(scene,{combatClock:clock,combatProximity:{queryCircle:()=>[],invalidate:vi.fn()}})
+    enemy.setPosition(180,20)
+    const fx=vi.spyOn(scene,"onHitFx")
+    const start=()=>{
+        motion.start(enemy,{x:enemy.x-42,y:enemy.y})
+        return motion.step!.remaining
+    }
+    const advance=(dt:number)=>{
+        clock.frameDeltaMs=dt
+        clock.nowMs+=dt
+        motion.tick()
+    }
+    return {...world,start,advance,fx}
+}
+it.each([false,true])("atravessa o instante do golpe de Rukia (congelamento: %s)",frozen=>{
+    const {hero,enemy,start,advance,fx,cues,xs}=dash()
+    const before=enemy.health
+    const duration=start()
+    advance(duration/2)
+    expect(enemy.health).toBe(before)
+    expect(fx).not.toHaveBeenCalled()
+    if(frozen)hero.emit("frozen")
+    advance(duration/2)
+    advance(duration)
+    if(frozen){
+        expect(enemy.health).toBe(before)
+        expect(fx).not.toHaveBeenCalled()
+        expect(cues).toEqual(["frostChain"])
+    }else{
+        expect(enemy.health).toBeLessThan(before)
+        expect(fx).toHaveBeenCalledWith("cold",enemy.x,enemy.y,enemy)
+        expect(cues).toEqual(["frostChain","frostCut"])
+        expect(xs[1]).toBe(enemy.x)
+    }
+})
+it("separa cancelamento durante a decodificação de um contato tardio da investida anterior",async()=>{
+    const {scene,hero,enemy,start}=dash()
+    const {director}=fixture()
+    scene.audioDirector=director
+    hero.visible=enemy.visible=true
+    const metric=vi.spyOn(director,"skillMetric")
+    const follow=vi.spyOn(director.physical,"follow")
+    const emit=vi.spyOn(director,"emit")
+    start()
+    const old=follow.mock.results[0]
+    if(old.type!=="return")throw Error("Investida não iniciou")
+    director.physical.tick()
+    hero.emit("frozen")
+    await settle()
+    expect([...director.mixer!.voices].some(v=>v.key==="frostRush")).toBe(false)
+    expect(metric).not.toHaveBeenCalledWith("orphan")
+    start()
+    ;(hero as Rukia).arrive(enemy,old.value)
+    expect(metric.mock.calls.filter(([key])=>key==="orphan")).toHaveLength(1)
+    expect(emit.mock.calls.some(([key])=>key==="frostCut")).toBe(false)
+})
+it("pausa após dano confirmado de Clover descarta o áudio sem órfão",async()=>{
+    const {scene,hero,enemy}=arena("clover")
+    const {director,events}=fixture()
+    scene.audioDirector=director
+    const metric=vi.spyOn(director,"skillMetric")
+    const play=vi.spyOn(director,"play")
+    const before=enemy.health
+    enemy.setPosition(hero.x,hero.y)
+    const wave=new DarkCleave(scene,hero,hero,0,1)
+    expect(enemy.health).toBeLessThan(before)
+    expect(play.mock.calls.some(([key])=>key==="cleaveCut")).toBe(true)
+    events.emit("pause")
+    await settle()
+    expect(metric).not.toHaveBeenCalledWith("orphan")
+    expect(director.mixer!.voices.size).toBe(0)
+    wave.destroy()
 })
 it("retoma Rukia sem início histórico, retorna sem golpe e interrompe no congelamento",()=>{
     const {hero,enemy,cues,follow,stop}=arena("rukia")
@@ -105,6 +181,27 @@ it("Clover e Iago confirmam na origem e liberam ao sair",()=>{
         else scene.events.emit("shutdown")
         expect(stop,name).toHaveBeenCalled()
     }
+})
+it("ancora a prata no impacto da parede da Aventura, junto ao clarão",()=>{
+    const {scene,hero}=arena("vania")
+    const bolt=new Arrow(scene,0,0,hero)
+    ;(hero as Vania).makeSilverBolt(bolt)
+    bolt.resumeFlight(0,0,0)
+    Object.assign(hero,{control:{}})
+    Object.assign(bolt.body,{prevFrame:{x:0,y:0}})
+    const fx=vi.spyOn(scene,"onHitFx")
+    const {director,events}=fixture()
+    scene.audioDirector=director
+    const publish=vi.fn()
+    events.on("adventure-action",publish)
+    const play=vi.spyOn(director,"play")
+    const impact={x:75,y:28}
+    bolt.onHitWall({position:{x:70,y:25},impact})
+    expect(bolt.x).not.toBe(impact.x)
+    expect(fx).toHaveBeenCalledWith(bolt.damageType,impact.x,impact.y)
+    expect(publish).toHaveBeenCalledWith(hero,"silverWall",impact,false,undefined)
+    expect(play).toHaveBeenCalledWith("silverWall",impact,hero,false,expect.anything())
+    events.off("adventure-action",publish)
 })
 it("Vania retoma o voo sem soltura e só rompe na parede uma vez",()=>{
     const {scene,hero,cues,follow,stop}=arena("vania")

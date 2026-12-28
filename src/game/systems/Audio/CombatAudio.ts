@@ -6,7 +6,8 @@ import { contact, release } from "./CombatAudioResolver"
 import type { Weapon } from "./CombatAudioCatalog"
 import { hit, type Strike } from "../MonsterAttacks/StrikeGeometry"
 
-type Manifestation={weapon?:Weapon; specific?:Cue; victim?:Creature; silent?:boolean; consumed?:boolean; occurrence?:object}
+import type { MotionSound } from "./PhysicalHeroAudio"
+type Manifestation={weapon?:Weapon; specific?:Cue; victim?:Creature; silent?:boolean; consumed?:boolean; occurrence?:object; motion?:MotionSound; orphan?:boolean}
 const occurrences=new WeakMap<object,number>()
 let serial=0
 export function occurrenceId(event:object){
@@ -42,6 +43,8 @@ export function resolveWarning(actor:Creature,strike:Strike){
 }
 export function during<T>(actor:Creature, event:Manifestation, run:()=>T):T {
     const previous=current.get(actor)
+    // Capture validity on entry: a legitimate hit may itself destroy its projectile.
+    if(event.motion?.live?.()===false)event.orphan=true
     current.set(actor,event)
     try {return run()} finally {
         if(previous) current.set(actor,previous)
@@ -61,6 +64,11 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     const ctx=current.get(actor)
     if(ctx?.consumed && ctx.victim===victim && !basic) return
     const direct=ctx && (!ctx.victim || victim===ctx.victim) && !ctx.consumed
+    if(direct && ctx.orphan){
+        ctx.consumed=true
+        actor.scene?.audioDirector?.skillMetric("orphan")
+        return
+    }
     if(direct && ctx.silent) return
     if(actor.name==="megumin" && source===actor.abilityName) return
     const defense=r.type==="block" || r.absorbed>0

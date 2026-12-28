@@ -4,7 +4,8 @@ import type { Point } from "./AudioCatalog"
 import { physicalSounds, technique, type PhysicalCue } from "./PhysicalHeroAudioCatalog"
 
 export type Source = Point & {active:boolean; visible:boolean}
-type Track = {key:PhysicalCue; actor:Creature; source:Source; target?:Source; retry:number; sounded:boolean}
+type Track = {key:PhysicalCue; actor:Creature; source:Source; target?:Source; retry:number; sounded:boolean; expires:number}
+export type MotionSound = (()=>void) & { live:()=>boolean }
 
 /** The host publishes live bindings even when its own mixer is muted. */
 export class PhysicalHeroAudio {
@@ -12,20 +13,24 @@ export class PhysicalHeroAudio {
     private serial=0
     constructor(private audio:AudioDirector){}
 
-    follow(key:PhysicalCue,actor:Creature,source:Source,target?:Source) {
+    follow(key:PhysicalCue,actor:Creature,source:Source,target?:Source):MotionSound {
         const id=++this.serial
         this.bind(id,key,actor,source,target)
-        return ()=>{
+        const stop=()=>{
             if(key==="rageHeart" && actor.active && actor.health>0 && this.tracks.delete(id)){
                 this.audio.fadePhysical(`physical:${id}`)
             }else this.stop(id)
         }
+        return Object.assign(stop,{live:()=>this.tracks.has(id)})
     }
-    bind(id:number,key:PhysicalCue,actor:Creature,source:Source,target?:Source){
+    bind(id:number,key:PhysicalCue,actor:Creature,source:Source,target?:Source,expires=Infinity){
         const old=this.tracks.get(id)
-        if(old?.source===source && old.key===key && old.actor===actor && old.target===target)return
+        if(old?.source===source && old.key===key && old.actor===actor && old.target===target){
+            old.expires=expires
+            return
+        }
         if(old)this.stop(id)
-        this.tracks.set(id,{key,actor,source,target,retry:0,sounded:false})
+        this.tracks.set(id,{key,actor,source,target,retry:0,sounded:false,expires})
     }
     visible(t:Track){
         return t.source.active && t.source.visible && t.actor.visible && this.audio.canHear(t.actor,t.source)
@@ -33,7 +38,7 @@ export class PhysicalHeroAudio {
     }
     tick=()=>{
         for(const [id,t] of this.tracks){
-            if(!t.source.active || (t.key==="kiMist" && !t.target?.active) ||
+            if(performance.now()>=t.expires || !t.source.active || (t.key==="kiMist" && !t.target?.active) ||
                 (t.key==="rageHeart" && t.actor.health<=0)){
                 this.stop(id)
                 continue
@@ -49,17 +54,12 @@ export class PhysicalHeroAudio {
                 : t.source
             if(this.audio.movePhysical(loop,point,physicalSounds[t.key].gain))continue
             const now=performance.now()
-            if(now<t.retry)continue
+            if(now<t.retry || !this.audio.mixer?.canStartPhysical(t.key))continue
             t.retry=now+350
             this.audio.play(t.key,point,t.actor,false,{
                 loop,priority:4,layer:{point,level:1},
-                valid:()=>this.tracks.get(id)===t && this.visible(t),
+                valid:()=>this.tracks.get(id)===t && performance.now()<t.expires && this.visible(t),
                 started:()=>{
-                    if(this.tracks.get(id)!==t){
-                        this.audio.skillMetric("orphan")
-                        this.audio.stopPersistent(loop)
-                        return
-                    }
                     if(!t.sounded && technique(t.key)?.phase==="motion")this.audio.skillMetric("motion")
                     t.sounded=true
                 },

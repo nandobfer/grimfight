@@ -38,7 +38,7 @@ export function landing(u: Creature, t: Creature, walls: Obstacles) {
 
 export type Step = { target: Creature; end: Point; remaining: number; count: number; original: Creature }
 export class AdventureDisplacement {
-    private stopSound?:()=>void
+    private stopSound?:import("../../Audio/PhysicalHeroAudio").MotionSound
     step?: Step
     constructor(
         private u: Creature,
@@ -85,6 +85,7 @@ export class AdventureDisplacement {
         if (!s) return false
         if(u.rooted){this.stop();return false}
         const { target, end, count, original } = s
+        const motion=this.stopSound
         const dt = u.scene.combatClock.frameDeltaMs,
             k = Math.min(1, dt / s.remaining)
         const p = { x: u.x + (end.x - u.x) * k, y: u.y + (end.y - u.y) * k }
@@ -108,7 +109,7 @@ export class AdventureDisplacement {
         u.target = target
         u.updateFacingDirection()
         u.faceCurrentDirection()
-        if ("arrive" in u && typeof u.arrive === "function") u.arrive(target)
+        if ("arrive" in u && typeof u.arrive === "function") u.arrive(target,motion)
         if (this.step === s && u.active && !u.frozen && u.scene.state === "fighting") {
             const options =
                 count > 1

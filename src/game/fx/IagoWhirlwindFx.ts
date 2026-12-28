@@ -34,7 +34,7 @@ export class IagoWhirlwindFx {
     private light?: Phaser.GameObjects.Light
     private lightTween?: Phaser.Tweens.Tween
     private cleaned = false
-    private stopSound?:()=>void
+    private stopSound?:import("../systems/Audio/PhysicalHeroAudio").MotionSound
 
     private readonly stop = () => this.cleanup()
 
@@ -125,7 +125,7 @@ export class IagoWhirlwindFx {
 
             this.hit.add(enemy)
             const { value, crit } = this.caster.calculateDamage(this.baseDamage)
-            during(this.caster,{victim:enemy,specific:"tempestCut",occurrence:this},()=>enemy.takeDamage(value, this.caster, "normal", crit, true, this.source))
+            during(this.caster,{victim:enemy,specific:"tempestCut",occurrence:this,motion:this.stopSound},()=>enemy.takeDamage(value, this.caster, "normal", crit, true, this.source))
         }
     }
 

@@ -60,13 +60,37 @@ it("cancela a preparação ainda em decodificação",async()=>{
     await settle()
     expect(sources).toHaveLength(0)
 })
-it("mede e descarta um contato ainda pendente ao encerrar a rodada",async()=>{
+it("preserva dois orbes sob concorrência e admite o terceiro quando abre vaga",async()=>{
+    const {director,actor,sources}=fixture()
+    actor.visible=true
+    const clock=vi.spyOn(performance,"now").mockReturnValue(0)
+    const stops=[10,20,30].map(x=>director.physical.follow("kiFlight",actor,{x,y:10,active:true,visible:true}))
+    director.physical.tick()
+    await settle()
+    const chosen=[...director.mixer!.voices]
+    expect(chosen).toHaveLength(2)
+    for(const at of [400,800,1200]){
+        clock.mockReturnValue(at)
+        director.physical.tick()
+        await settle()
+        expect([...director.mixer!.voices]).toEqual(chosen)
+        expect(sources).toHaveLength(2)
+    }
+    const first=chosen[0].layer!.point!.x
+    stops[[10,20,30].indexOf(first)]()
+    director.physical.tick()
+    await settle()
+    expect(director.mixer!.voices.size).toBe(2)
+    expect(director.mixer!.voices.has(chosen[1])).toBe(true)
+    expect(sources).toHaveLength(3)
+})
+it("descarta contato confirmado sem contar órfão ao encerrar a rodada",async()=>{
     const {director,actor,events,sources}=fixture()
     const metric=vi.spyOn(director,"skillMetric")
     director.play("cleaveCut",actor,actor,false,{victim:actor,occurrence:1})
     events.emit("gamestate","idle")
     await settle()
-    expect(metric).toHaveBeenCalledWith("orphan")
+    expect(metric).not.toHaveBeenCalledWith("orphan")
     expect(sources).toHaveLength(0)
 })
 it("conta a assinatura agrupada e a falha sem repetir a última variante",async()=>{

@@ -1,4 +1,5 @@
 import { during } from "../../systems/Audio/CombatAudio"
+import type { MotionSound } from "../../systems/Audio/PhysicalHeroAudio"
 import { Game } from "../../scenes/Game"
 import type {Creature} from '../Creature'
 import { RNG } from "../../tools/RNG"
@@ -42,9 +43,9 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
         )} (100%AD)] + [info.main:${Math.round(sheet.abilityPower * 0.1)} (10% AP)] with each attack.`
     }
 
-    arrive(target:Creature){
+    arrive(target:Creature,motion?:MotionSound){
         const physical=this.calculateDamage(this.attackDamage), cold=this.calculateDamage(this.abilityPower*0.1)
-        during(this,{victim:target,specific:"frostCut"},()=>{
+        during(this,{victim:target,specific:"frostCut",motion},()=>{
         target.takeDamage(physical.value,this,'normal',physical.crit,true,this.abilityName)
         if(!this.active||this.frozen)return
         if(target.active)target.takeDamage(cold.value,this,'cold',cold.crit,true,this.abilityName)
@@ -125,6 +126,7 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
             if (!target) continue
 
             const position = target.randomPointAround()
+            let motion:MotionSound|undefined
             tweenChain.add([
                 {
                     targets: this,
@@ -138,16 +140,16 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
                         if(!running())return
                         if(first)scene.audioDirector?.emit("frostChain",this,this,false,target)
                         first=false
-                        stopSound=scene.audioDirector?.physical?.follow("frostRush",this,this,target)
+                        stopSound=motion=scene.audioDirector?.physical?.follow("frostRush",this,this,target)
                     },
                     onComplete: () => {
-                        stopSound?.()
                         if (!running()) return
                         this.emit("move", this, position.x, position.y)
                         if (!running()) return
                         const physicalDamage = this.calculateDamage(this.attackDamage)
                         const coldDamage = this.calculateDamage(this.abilityPower * 0.1)
-                        during(this,{victim:target,specific:"frostCut"},()=>{
+                        during(this,{victim:target,specific:"frostCut",motion},()=>{
+                        motion?.()
                         target.takeDamage(physicalDamage.value, this, "normal", physicalDamage.crit, true, this.abilityName)
                         if (!running()) return
                         target.takeDamage(coldDamage.value, this, "cold", coldDamage.crit, true, this.abilityName)

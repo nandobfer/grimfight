@@ -29,6 +29,12 @@ Na réplica simulada, `frostCut` viajou do ator 0 à vítima 1 e recebeu priorid
 
 Suíte completa, TypeScript do jogo, build, `pnpm audio:check` e `pnpm check:assets` ficaram fora da execução local por regra da mesa. No fluxo `ci-cd.yml` consultado, o PR roda os testes em quatro partes e Chromium; a imagem é construída na `main` fora do PR. Não encontrei etapas explícitas para o TypeScript do jogo ou as duas checagens gerais de assets. Sem push ou execução remota nesta etapa.
 
+## Revisão 1
+
+Execuções individuais atualizadas em `__tests__/game-audio/`: `PhysicalHeroAudio.test.ts` (16/16), `PhysicalHeroAudioLifecycle.test.ts` (6/6) e `PhysicalHeroAudioReplication.test.ts` (3/3).
+
+Os testes específicos simulam perda de quadros por mais de quatro intervalos de estado com a conexão aberta, três orbes para duas vozes, cancelamento durante a decodificação, tentativa de contato de uma investida anterior e pausa após dano confirmado. A posição de `silverWall` acompanha `WallContact.impact` no FX, na reprodução local e na ação publicada. O cenário de Rukia avança o relógio até depois da chegada, com e sem congelamento, e observa vida, FX e áudio.
+
 ## Escuta pendente do dono antes do merge
 
 1. Abra **Debug → Sons**, pesquise `tecnicas-fisicas-08` e compare A/B/C. Repita os loops sinalizados acima.

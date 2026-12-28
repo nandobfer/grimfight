@@ -233,9 +233,11 @@ Back: The clone channels [success.main:Renewing Mist] at the ally with the lowes
 
     armOrb(razor:WindRazor){
         razor.onHit = (target) => {
-            razor.destroy(true)
-            const { value, crit } = this.calculateDamage(this.abilityPower * 0.5 + this.attackDamage)
-            during(this,{victim:target,specific:"kiHit"},()=>target.takeDamage(value, this, "normal", crit, true, "Ki Orb"))
+            during(this,{victim:target,specific:"kiHit",motion:razor.flightSound},()=>{
+                razor.destroy(true)
+                const { value, crit } = this.calculateDamage(this.abilityPower * 0.5 + this.attackDamage)
+                target.takeDamage(value, this, "normal", crit, true, "Ki Orb")
+            })
         }
     }
     healerAttack() {

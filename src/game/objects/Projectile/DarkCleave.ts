@@ -43,7 +43,7 @@ export class DarkCleave extends Projectile {
         // Safety only: normal lifetime ends on the arena walls.
         this.lifespan = scene.time.delayedCall(safetyLifetime, this.stopSlash)
         if(!hit && owner.target)scene.audioDirector?.emit("cleaveCast",origin,owner,false,owner.target)
-        const stop=scene.audioDirector?.physical?.follow("cleaveWave",owner,this)
+        const stop=this.stopFlightSound=scene.audioDirector?.physical?.follow("cleaveWave",owner,this)
         if(stop)this.lifecycle.track(stop)
         this.sweep()
     }
@@ -95,7 +95,7 @@ export class DarkCleave extends Projectile {
 
     override onHit(target: Creature): void {
         const damage = this.owner.calculateDamage(calculateCloverDarkCleaveDamage(this.owner.attackDamage, this.multiplier))
-        during(this.owner,{victim:target,specific:"cleaveCut",occurrence:this},()=>target.takeDamage(damage.value, this.owner, "dark", damage.crit, true, "Dark Cleave"))
+        during(this.owner,{victim:target,specific:"cleaveCut",occurrence:this,motion:this.flightSound},()=>target.takeDamage(damage.value, this.owner, "dark", damage.crit, true, "Dark Cleave"))
         this.owner.onHit(target)
     }
 

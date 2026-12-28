@@ -502,7 +502,6 @@ export class AudioDirector {
         }
         const start = (buffer?: AudioBuffer):void => {
             if (loop !== undefined && this.loops.get(loop) !== voice) return
-            if(skill?.phase==="contact" && epoch!==this.epoch)this.skillMetric("orphan")
             if(skill && buffer && !this.variants.candidates(key).includes(voice.file)){
                 // Concurrent casts can share a decode. Select a different take after the first starts.
                 const alternatives=this.variants.candidates(key)
@@ -576,7 +575,6 @@ export class AudioDirector {
             if(id!==undefined && !batch.pending) return
             batch.pending=false
             if(this.life.disposed || (!voice.result && epoch!==this.epoch)){
-                if(skill?.phase==="contact")this.skillMetric("orphan")
                 return failed()
             }
             const choices=skill?this.variants.candidates(key):undefined

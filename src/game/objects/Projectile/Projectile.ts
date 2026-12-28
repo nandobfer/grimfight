@@ -28,7 +28,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     protected contactCue?: "arrowHit" | "shatter"
     private restoringFlight = false
     protected get techniqueShot():"silver"|"ki"|undefined {return undefined}
-    private stopFlightSound?:()=>void
+    protected stopFlightSound?:import("../../systems/Audio/PhysicalHeroAudio").MotionSound
+    get flightSound(){return this.stopFlightSound}
     private audioWeapon?: ReturnType<typeof profile>["weapon"]
     audioOccurrence?:object
     protected get individualShot() { return true }
@@ -167,7 +168,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         this.alreadyOverlaped.add(enemy)
         const weapon=this.audioWeapon??profile(this.owner).weapon
         const specific=this.techniqueShot==="silver"?"silverHit":this.contactCue==="shatter"?"shatter":undefined
-        during(this.owner,{weapon,victim:enemy,occurrence:this.audioOccurrence,specific},()=>this.onHit(enemy))
+        during(this.owner,{weapon,victim:enemy,occurrence:this.audioOccurrence,specific,motion:this.stopFlightSound},()=>this.onHit(enemy))
     }
 
     get flightRemaining(){return this.lifecycle.remaining}
@@ -243,7 +244,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         }
         const contact = wall?.impact ?? projectileContactPosition(this)
         this.stopFlightSound?.()
-        if(this.techniqueShot==="silver")this.scene.audioDirector?.emit("silverWall",this.owner.control?this:contact,this.owner)
+        if(this.techniqueShot==="silver")this.scene.audioDirector?.emit("silverWall",contact,this.owner)
         this.scene?.onHitFx(this.damageType, contact.x, contact.y)
         if(this.contactCue==="shatter" || this.launchCue==="fireball")
             this.scene?.audioDirector?.emit(this.contactCue ?? "fireHit",contact,this.owner)

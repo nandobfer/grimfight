@@ -90,6 +90,16 @@ export interface Voice {
     stop: () => void
 }
 export class AudioMixer {
+    // Physical beds have the lowest priority. Wait for a slot before requesting a decode.
+    canStartPhysical(key:Cue){
+        if(this.voices.size>=budget.total)return false
+        let family=0,combat=0
+        for(const voice of this.voices){
+            if(voice.key===key && ++family>=sounds[key].limit)return false
+            if(voice.channel==="combat" && ++combat>=budget.combat)return false
+        }
+        return true
+    }
     readonly voices = new Set<Voice>()
     readonly cache: BufferCache
     get musicInput() { return this.channels.music }
@@ -161,6 +171,7 @@ export class AudioMixer {
             const victim = full.reduce((a, b) => a.priority>b.priority ||
                 (a.priority===b.priority && !a.key.endsWith("-warning")) ? a : b)
             if (victim.priority < voice.priority) return false
+            if(loop && sounds[voice.key].pack===physicalPack && victim.priority===voice.priority)return false
             if(victim.key.endsWith("-warning") && victim.priority===voice.priority && !voice.result) return false
             if (!victim.preview) this.metric("dropped")
             victim.stop()

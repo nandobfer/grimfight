@@ -34,6 +34,8 @@ type Outcome =
     | { kind: "fate" | "reward" | "summon"; roll?: number; face?: number; variant?: string }
 
 type Hit = Parameters<Game["onHitFx"]>[0]
+export const stateFrequency = 20
+export const bindingTimeoutMs = 4 * 1000 / stateFrequency
 type Binding={id:number; key:PhysicalCue; owner:number; shot?:number; summon?:string; victim?:number|string}
 const flightTextures:Partial<Record<PhysicalCue,string>>={
     silverFlight:vaniaVisuals.bolt.textureKey,
@@ -353,6 +355,7 @@ export class AdventureCombatEvents {
         const audio=this.game.audioDirector?.physical
         if(!audio || this.session.host)return
         const live=new Set<number>()
+        const expires=performance.now()+bindingTimeoutMs
         if(Array.isArray(rows))for(const row of rows){
             if(!row || !Number.isSafeInteger(row.id) || row.id<=0 || !Number.isSafeInteger(row.owner))continue
             const {id,key,owner,shot,summon,victim}=row
@@ -373,7 +376,7 @@ export class AdventureCombatEvents {
             if(!source?.active || !source.visible || !Number.isFinite(source.x) || !Number.isFinite(source.y) ||
                 (victim!==undefined && (!target?.visible || !Number.isFinite(target.x) || !Number.isFinite(target.y))) ||
                 ["kiMist","kiDash","frostRush"].includes(key)!==(victim!==undefined))continue
-            audio.bind(id,key,actor,source,target)
+            audio.bind(id,key,actor,source,target,expires)
             live.add(id)
         }
         for(const id of audio.tracks.keys())if(!live.has(id))audio.stop(id)
