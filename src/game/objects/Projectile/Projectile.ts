@@ -13,7 +13,7 @@ import { projectileContactPosition } from "../../fx/HolyCombatGeometry"
 import type { EffectAnimationConfig } from "../../fx/visual/EffectVisualDefinition"
 import { EffectVisualRegistry } from "../../fx/visual/EffectVisualRegistry"
 import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights,delegateLight } from "../../systems/Graphics/SceneGraphics"
-import { PROJECTILE_WALL_LINGER_MS, ProjectileLifecycle, projectileFlightLimitMs, resolveWallPolicy } from "./ProjectileLifecycle"
+import { DEFAULT_PROJECTILE_SPEED, flightDistance, PROJECTILE_WALL_LINGER_MS, ProjectileLifecycle, projectileFlightLimitMs, resolveWallPolicy } from "./ProjectileLifecycle"
 
 export interface ProjectileVisualOptions {
     flipX?: boolean
@@ -34,7 +34,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     readonly sprite: string
     startX = 0
     startY = 0
-    speed = 500
+    speed = DEFAULT_PROJECTILE_SPEED
     damageType: DamageType
     destroyOnWallHit = false
     light?: Phaser.GameObjects.Light
@@ -216,12 +216,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
     /** Longest straight line inside the visible arena. */
     protected maxFlightDistance(): number {
-        const arena=this.scene?.arena
-        if(arena) return Math.hypot(Math.max(768,arena.width),Math.max(768,arena.height))
-        const camera = this.scene?.cameras?.main
-        if (!camera) return 0
-
-        return Math.hypot(camera.width, camera.height)
+        return flightDistance(this.scene)
     }
 
     onHit(target: Creature) {

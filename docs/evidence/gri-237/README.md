@@ -42,6 +42,14 @@ Arquivos reexecutados individualmente: `__tests__/game-audio/PilotCombatAudio.te
 - Banguela preserva dano normal e som de fogo; a absorção substitui o fogo. Edno intercepta a flecha, figura como defensor do evento e deixa o aliado ileso.
 - Com quatro contatos já registrados, 70.000 adicionais produzem 4.469 excedentes em lote único ou dividido. O excesso satura em 65.535.
 
+## Revisão adversarial 2
+
+`__tests__/game-audio/PilotCombatAudio.test.ts` (30 testes) e `__tests__/game-audio/AudioLifecycle.test.ts` (19 testes) passaram individualmente.
+
+- Na salva de Laherce, as colisões em passos separados por 160 ms preservaram o dano e iniciaram uma soltura e um contato. No mixer simulado, outro contato comum aos 800 ms, após o fim da voz, continuou agrupado. O acerto posterior no herói iniciou uma voz de prioridade 1.
+- A réplica recebeu os quadros 2 e 3 antes da morte sem sprite referente ao quadro 2. Tocou uma vez; duplicata, atraso superior a 200 ms e evento anterior à ressincronização ficaram em silêncio.
+- Pelo receptor de pacotes de `AdventureReplication`, o esqueleto de Zairon recrutado produziu um contato com o mestre e a vítima esperados. Removido o vínculo da formação, o novo contato ficou em silêncio.
+
 ## Escuta na prévia · pendente de aprovação do dono
 
 1. Em **Debug → Sons**, buscar `combate-universal-01`, comparar A/B/C e repetir. Fechar a aba para ouvir a batalha.

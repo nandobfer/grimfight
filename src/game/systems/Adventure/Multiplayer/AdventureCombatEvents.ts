@@ -114,6 +114,7 @@ export class AdventureCombatEvents {
     private displayed = new Map<number, Phaser.GameObjects.Sprite>()
     private pending = new Map<number, { event: CombatEvent; expires: number }>()
     private world = 0
+    private readonly recentFrames = new Map<number,number>()
     private observed?: ReadonlySet<Creature>
     private resync = 0
     private get emitter() {
@@ -126,7 +127,7 @@ export class AdventureCombatEvents {
         private targets: Map<Phaser.GameObjects.Sprite, { x: number; y: number }>,
         private openDoor: (index: number) => void,
         private nextWorld: () => number = () => 1,
-        private summonVisible?: (id:string,owner:number,terminal:boolean,current:boolean)=>boolean,
+        private summonVisible?: (id:string,owner:number,terminal:boolean,recent:boolean)=>boolean,
     ) {
         if (!session.host) return
         for (const o of game.children?.list ?? []) this.add(o)
@@ -201,11 +202,22 @@ export class AdventureCombatEvents {
     }
     resetAudio(seq = this.world) {
         this.pending.clear()
+        this.recentFrames.clear()
         this.observed = undefined
         this.resync = Math.max(this.resync, seq)
     }
+    /** State packets can overtake reliable combat packets between two renders. */
+    noteAudioFrame(seq:number){
+        const now=performance.now()
+        for(const [frame,expires] of this.recentFrames){
+            if(expires>now) break
+            this.recentFrames.delete(frame)
+        }
+        this.recentFrames.set(seq,now+200)
+    }
     /** Called after reveal(), when both the world snapshot and local sight agree. */
     revealAudio(seq: number, observed: ReadonlySet<Creature>) {
+        if(seq>this.world && !this.recentFrames.has(seq)) this.noteAudioFrame(seq)
         this.world = seq
         this.observed = observed
         if (!this.pending.size) return
@@ -233,7 +245,9 @@ export class AdventureCombatEvents {
         // channel may already have removed it, even before its first snapshot.
         const terminal=death && !!e.summon && e.summon===e.victimSummon && e.index===e.victim
         if(death && (e.summon || e.victimSummon) && !terminal) return false
-        if(e.summon && !this.summonVisible?.(e.summon,e.index,terminal,e.world!>=this.world)) return false
+        const recent=e.world!>this.world || (this.recentFrames.get(e.world!)??0)>performance.now()
+        if(terminal && !recent) return false
+        if(e.summon && !this.summonVisible?.(e.summon,e.index,terminal,recent)) return false
         return terminal || !e.victimSummon || !!this.summonVisible?.(e.victimSummon,e.victim!,false,false)
     }
     private lightning = (follow: Creature[], points: Point[]) => {

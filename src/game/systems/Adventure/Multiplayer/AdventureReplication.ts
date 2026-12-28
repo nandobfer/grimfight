@@ -144,7 +144,12 @@ export class AdventureReplication {
                         .setDepth(11000),
                 )
         this.combat = new AdventureCombatEvents(game, session, this.actors, this.targets, (i) => sight.geo.doors[i]?.activate(), () => this.tick + 1,
-            (id,owner,terminal,current)=>this.party.some(p=>p.unit===this.actors[owner]) && this.special.summonAudible(id,owner,terminal,current))
+            (id,owner,terminal,recent)=>{
+                const master=this.actors[owner]
+                const registered=this.party.some(p=>p.unit===master) ||
+                    this.economy.formation?.npc.get(owner-this.base)?.unit===master
+                return !!master && registered && this.special.summonAudible(id,owner,terminal,recent)
+            })
         const group = economy.expedition?.group
         if (group && session.host) {
             group.onJoin = (u) => {
@@ -433,6 +438,7 @@ export class AdventureReplication {
         if (this.frames.accept(f.seq)) {
             this.applyWorld(f)
             this.audioFrame = f.seq
+            this.combat.noteAudioFrame(f.seq)
         }
         if (f.full) {
             this.combat.resetAudio(f.seq)

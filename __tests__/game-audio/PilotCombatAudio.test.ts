@@ -30,6 +30,9 @@ import { Hot } from "../../src/game/objects/StatusEffect/Hot"
 import { ChainLightning } from "../../src/game/systems/ChainLightning/ChainLightning"
 import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
 import { AdventureA10Events } from "../../src/game/systems/Adventure/Multiplayer/AdventureA10Events"
+import { AdventureReplication, type Participant } from "../../src/game/systems/Adventure/Multiplayer/AdventureReplication"
+import type { AdventureEconomyReplication } from "../../src/game/systems/Adventure/Multiplayer/AdventureEconomyReplication"
+import type { DungeonVisibility } from "../../src/game/systems/Adventure/Dungeon/DungeonVisibility"
 import { collectedGold } from "../../src/game/systems/Adventure/Multiplayer/AdventureEconomyReplication"
 import type { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import { AdventureEconomy } from "../../src/game/systems/Adventure/Economy/AdventureEconomy"
@@ -85,7 +88,7 @@ it("Laherce solta a salva uma vez e libera os ouvintes de todas as flechas após
     expect(EventBus.listenerCount("gamestate")).toBe(before)
 })
 
-it("uma salva mista de Laherce resolve cada flecha e inicia só o contato representativo",async()=>{
+it.each([0,160])("salva mista de Laherce com intervalo de %i ms inicia só o contato representativo",async delay=>{
     const {scene,hero,enemy,addEnemy,overlaps,enemyTeam}=arena()
     const archer=hero("laherce")
     const bone=addEnemy(MonsterRegistry.create("skeleton",scene),51,20)
@@ -100,13 +103,23 @@ it("uma salva mista de Laherce resolve cada flecha e inicia só o contato repres
         start:(v:Voice)=>{starts.push(v.key);return true}}})
     scene.audioDirector=director
     const emitted=vi.spyOn(director,"emit")
+    const clock=vi.spyOn(performance,"now").mockReturnValue(1000)
+    Object.assign(scene,{combatClock:{nowMs:1000}})
     vi.spyOn(archer,"tryCrit").mockReturnValue(false).mockReturnValueOnce(false).mockReturnValueOnce(true)
     try{
         archer.castAbility()
         const shots=overlaps.filter(o=>o.projectile instanceof Arrow && o.group===enemyTeam)
         expect(shots).toHaveLength(LAHERCE_VOLLEY_ARROWS)
         const targets=[enemy,enemy,bone,guard]
-        shots.forEach((o,i)=>o.callback(o.projectile,targets[i%targets.length]))
+        shots[0].callback(shots[0].projectile,enemy)
+        if(delay){
+            await Promise.resolve()
+            expect(starts).toEqual(["arrow","arrowHit"])
+            expect(shots[1].projectile.active).toBe(true)
+            clock.mockReturnValue(1000+delay)
+            Object.assign(scene.combatClock,{nowMs:1000+delay})
+        }
+        shots.slice(1).forEach((o,i)=>o.callback(o.projectile,targets[(i+1)%targets.length]))
         await Promise.resolve()
         expect(enemy.health).toBeLessThan(health[0])
         expect(bone.health).toBeLessThan(health[1])
@@ -115,9 +128,9 @@ it("uma salva mista de Laherce resolve cada flecha e inicia só o contato repres
         expect(emitted.mock.calls.map(([key])=>key)).toEqual(expect.arrayContaining([
             "arrowHit","critical-pierce-flesh","hit-pierce-bone","absorb"
         ]))
-        expect(starts).toEqual(["arrow","absorb"])
+        expect(starts).toEqual(["arrow",delay?"arrowHit":"absorb"])
         expect(director.grouped).toBe(shots.length-1)
-    }finally{director.dispose()}
+    }finally{clock.mockRestore();director.dispose()}
 })
 
 it("Banguela mantém dano normal e contato de fogo salvo quando absorvido",()=>{
@@ -273,6 +286,67 @@ it.each(["antes","depois","sem sprite"])("morte de invocação %s da remoção p
     replica.receive({...e,seq:5})
     expect(play).toHaveBeenCalledOnce()
     replica.dispose()
+})
+
+it("morte sem sprite que chega após o quadro seguinte respeita prazo, sequência e ressincronização",()=>{
+    const {hero,scene,play}=arena()
+    const owner=hero("zairon")
+    owner.visible=true
+    const special=new AdventureA10Events(scene,[owner])
+    const replica=new AdventureCombatEvents(scene,{host:false} as AdventureSession,[owner],new Map(),vi.fn(),()=>1,
+        special.summonAudible.bind(special))
+    const clock=vi.spyOn(performance,"now").mockReturnValue(1000)
+    const event={action:"action",event:"crumble",index:0,victim:0,world:2,seq:1,point:{x:10,y:10},summon:"summon:1",victimSummon:"summon:1"}
+    try{
+        replica.revealAudio(2,new Set([owner]))
+        clock.mockReturnValue(1060)
+        replica.revealAudio(3,new Set([owner]))
+        replica.receive(event)
+        replica.receive(event)
+        expect(play).toHaveBeenCalledOnce()
+        clock.mockReturnValue(1201)
+        replica.revealAudio(3,new Set([owner]))
+        replica.receive({...event,seq:2,summon:"summon:2",victimSummon:"summon:2"})
+        replica.resetAudio(3)
+        replica.revealAudio(4,new Set([owner]))
+        replica.receive({...event,seq:3,world:3})
+        expect(play).toHaveBeenCalledOnce()
+    }finally{clock.mockRestore();replica.dispose()}
+})
+
+it("AdventureReplication entrega contato do esqueleto de Zairon recrutado só com o mestre registrado",()=>{
+    const {hero,scene,enemy,play}=arena()
+    const local=hero("frank"), recruit=hero("zairon")
+    const session={host:false,id:"guest"} as AdventureSession
+    const participant={unit:local,encounter:{playerId:"guest"}} as unknown as Participant
+    const formation={npc:new Map([[1,{unit:recruit,ai:{}}]]),register:vi.fn()}
+    const sight={geo:{doors:[],applyDoors:vi.fn()}} as unknown as DungeonVisibility
+    const replication=new AdventureReplication(session,scene,[participant],sight,vi.fn(),vi.fn(),vi.fn(),vi.fn(),vi.fn(),
+        {formation} as unknown as AdventureEconomyReplication)
+    try{
+        Object.assign(replication,{ready:true})
+        formation.register(1,recruit)
+        Object.assign(scene,{textures:{exists:()=>true,get:()=>({has:()=>true})}})
+        for(const u of [recruit,enemy]){
+            u.visible=true
+            Object.assign(u.texture,{has:()=>true})
+        }
+        const owner=1+scene.enemyTeam.getChildren().length+1
+        const actors=[owner,1].map(i=>[i,10,10,10,0,0,"idle",0,true,-1,false,0,"right",10,10,1])
+        const minion={id:"summon:1",owner,name:"skeleton",texture:"skeleton",frame:"idle",target:1,
+            x:10,y:10,depth:0,hp:10,max:10,mana:0,scale:1,alpha:1}
+        const data={seq:2,full:false,actors,shots:[],doors:[],special:{minions:[minion],beams:[],chains:[]}}
+        session.onPacket!("host",{kind:"frame",data} as never,true)
+        replication.after(16)
+        const contact={action:"action",event:"hit-cut-flesh",index:owner,victim:1,world:2,seq:1,point:{x:10,y:10},summon:minion.id}
+        session.onPacket!("host",{kind:"combat",data:contact} as never,false)
+        expect(play).toHaveBeenCalledOnce()
+        expect(play.mock.calls[0][2]).toBe(recruit)
+        expect(play.mock.calls[0][4].victim).toBe(enemy)
+        formation.npc.clear()
+        session.onPacket!("host",{kind:"combat",data:{...contact,seq:2}} as never,false)
+        expect(play).toHaveBeenCalledOnce()
+    }finally{replication.dispose()}
 })
 
 it("invocação exige sprite observado do mesmo dono e vítima válida na réplica",()=>{

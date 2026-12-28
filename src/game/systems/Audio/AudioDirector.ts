@@ -6,13 +6,14 @@ import { AudioMixer, budget, type Metric, type Voice } from "./AudioMixer"
 import { audioSettings } from "./AudioSettings"
 import { fatal, impact } from "./CombatAudioResolver"
 import { profile } from "./CombatAudioProfiles"
+import { DEFAULT_PROJECTILE_SPEED, flightDistance, projectileFlightLimitMs } from "../../objects/Projectile/ProjectileLifecycle"
+import { combatNow } from "../CombatClock"
 
 type Listener = { focus: () => Point; sees: (p: Point) => boolean; hero: Creature }
 type Batch = {
     at: number; point: Point; priority: number; volley: boolean; started: boolean; followers: number
-    rank: number; pending: boolean
+    rank: number; pending: boolean; flightEnd?:number; playing?:boolean
 }
-const collectiveWindow = 110
 function emphasis(key:Cue){
     if(key==="block" || key==="absorb" || key==="breach") return 2
     return key.startsWith("critical-") ? 1 : 0
@@ -253,10 +254,12 @@ export class AudioDirector {
         const group=measured && key.startsWith("hit-") ? `contact-${key.split("-")[1]}-${priority}` : `${key}:${measured}`
         const at = performance.now()
         const id=measured ? options.occurrence : undefined
+        const flightTime=this.scene.isAdventureReplica ? at : combatNow(this.scene,at)
         if(id!==undefined){
+            // Allow a full arrow flight from first contact, including a launch
+            // at point-blank range. A still audible voice also holds its group.
             for(const [other,b] of this.collective){
-                if(at-b.at<collectiveWindow) break
-                this.collective.delete(other)
+                if(!b.playing && flightTime>=b.flightEnd!) this.collective.delete(other)
             }
         }
         const last=id===undefined ? this.recent.get(group) : this.collective.get(id)
@@ -287,12 +290,14 @@ export class AudioDirector {
         const batch:Batch={at,priority,point:point??{x:0,y:0},volley,started:false,followers,rank,pending:id!==undefined}
         if(id===undefined) this.recent.set(group,batch)
         else {
+            batch.flightEnd=flightTime+projectileFlightLimitMs(DEFAULT_PROJECTILE_SPEED,flightDistance(this.scene))
             this.collective.delete(id)
             this.collective.set(id,batch)
         }
         const prepared = key === "explosion" && actor && this.prepared?.actor === actor ? this.prepared.file : undefined
         const epoch = this.epoch
         const voice: Voice = { key, file: "", priority, channel: def.channel, preview: false, stop: () => {} }
+        if(id!==undefined) voice.onRelease=()=>{batch.playing=false}
         if (fatal(key)) this.lastDeath = { voice, at }
         if (options.result) {
             this.resultVoice = voice
@@ -341,6 +346,7 @@ export class AudioDirector {
                     return failed()
                 this.metric("played")
                 batch.started=true
+                if(id!==undefined) batch.playing=true
                 if(measured){
                     this.metric("impact_played")
                     if(batch.followers) this.metric("impact_grouped",batch.followers)
