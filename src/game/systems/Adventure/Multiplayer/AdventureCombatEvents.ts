@@ -102,6 +102,8 @@ function validEmission(value: Emission): value is NonNullable<Emission> {
     )
 }
 
+export const stateFrequency = 20
+
 /** Observe sprites when added to the display list. Some ability effects (e.g.
  * Explosion) own their lifetime and are not in perRoundFx. Peers only create
  * render sprites, never colliders, spell callbacks or resource consumers. */
@@ -118,6 +120,7 @@ export class AdventureCombatEvents {
     private pending = new Map<number, { event: CombatEvent; expires: number }>()
     private world = 0
     private readonly recentFrames = new Map<number,number>()
+    private expiredFrame = 0
     private observed?: ReadonlySet<Creature>
     private resync = 0
     private get emitter() {
@@ -214,9 +217,20 @@ export class AdventureCombatEvents {
         const now=performance.now()
         for(const [frame,expires] of this.recentFrames){
             if(expires>now) break
+            this.expiredFrame=frame
             this.recentFrames.delete(frame)
         }
         this.recentFrames.set(seq,now+200)
+    }
+    private recentSkillFrame(seq:number) {
+        if(seq<=this.expiredFrame) return false
+        // A reliable action can outlive its lossy snapshot. Use the first
+        // successor, charging the missing intervals against the same deadline.
+        const now=performance.now()
+        for(const [frame,expires] of this.recentFrames){
+            if(frame>=seq) return now+(frame-seq)*1000/stateFrequency < expires
+        }
+        return false
     }
     /** Called after reveal(), when both the world snapshot and local sight agree. */
     revealAudio(seq: number, observed: ReadonlySet<Creature>) {
@@ -281,7 +295,7 @@ export class AdventureCombatEvents {
             if(sounds[event].mode==="persistent" || (iceOwners[event] && u && u.name!==iceOwners[event]) ||
                 (signature.has(event) && !e.occurrence) ||
                 ((iceOwners[event] || (event==="shatter" && e.step===0)) && e.world!<=this.world &&
-                    (this.recentFrames.get(e.world!)??0)<=performance.now()) ||
+                    !this.recentSkillFrame(e.world!)) ||
                 (e.step!==undefined && !["lightning","sparkJump","icePillar","frostCut","frostWide","shatter"].includes(event)) ||
                 (e.step!==undefined && (!Number.isSafeInteger(e.step)||e.step<0)) ||
                 (["lightning","sparkJump"].includes(event) && (!e.occurrence || e.step===undefined ||

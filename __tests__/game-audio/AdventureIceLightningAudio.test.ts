@@ -4,6 +4,33 @@ import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multipla
 import type { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import { sustain } from "../../src/game/systems/Audio/IceLightningAudio"
 
+it("aceita o salto do quadro perdido só enquanto recente, visível e posterior à reconciliação",()=>{
+    const a=iceArena(),actors=[a.hero("statikk"),a.enemy]
+    const replica=new AdventureCombatEvents(a.scene,{host:false} as AdventureSession,actors,new Map(),vi.fn())
+    const now=vi.spyOn(performance,"now").mockReturnValue(1000)
+    try {
+        const event={action:"action",event:"sparkJump",index:0,victim:1,seq:1,world:42,point:{x:50,y:20},step:1,occurrence:8}
+        replica.revealAudio(41,new Set(actors))
+        replica.revealAudio(43,new Set(actors))
+        replica.receive(event)
+        replica.receive(event)
+        expect(a.play).toHaveBeenCalledOnce()
+        expect(a.play.mock.calls[0][4]).toMatchObject({victim:a.enemy,step:1,occurrence:8})
+        replica.revealAudio(43,new Set([actors[0]]))
+        replica.receive({...event,seq:2,step:2})
+        replica.revealAudio(43,new Set(actors))
+        a.canHear.mockReturnValueOnce(false)
+        replica.receive({...event,seq:3,step:3})
+        now.mockReturnValue(1201)
+        replica.revealAudio(44,new Set(actors))
+        replica.receive({...event,seq:4,step:4})
+        replica.resetAudio(44)
+        replica.revealAudio(45,new Set(actors))
+        replica.receive({...event,seq:5,world:44,step:5})
+        expect(a.play).toHaveBeenCalledOnce()
+    } finally {now.mockRestore()}
+})
+
 it("reconcilia pelo quadro observado sem reproduzir aberturas",()=>{
     const a=iceArena(),u=a.hero("ymir")
     const release=sustain(u,"novaWave",u,()=>.4)

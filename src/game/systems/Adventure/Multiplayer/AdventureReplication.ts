@@ -5,7 +5,7 @@ import {AdventureA10Events} from './AdventureA10Events'
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { characterDisplayName } from "../../../creature/CharacterDisplayName"
-import { AdventureCombatEvents, type Shot } from "./AdventureCombatEvents"
+import { AdventureCombatEvents, stateFrequency, type Shot } from "./AdventureCombatEvents"
 import type { AdventureSession } from "./AdventureSession"
 import type { AdventureCommand, Point, Pilot, Rect } from "../AdventureTypes"
 import { AdventureEncounter } from "../AdventureEncounter"
@@ -78,7 +78,7 @@ type Frame = {
     end: boolean
     full: boolean
 }
-const frequency = { command: 30, state: 20 }
+const frequency = { command: 30, state: stateFrequency }
 
 export class AdventureReplication {
     readonly special:AdventureA10Events

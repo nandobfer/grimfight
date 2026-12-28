@@ -244,7 +244,7 @@ export class AudioDirector {
             laherce: ["arrow", "arrowHit"],
             megumin: ["fireball", "fireHit", "explosion"],
             jadis: ["freeze", "shatter","iceShell"],
-            ymir: ["freeze","shatter","iceShell"],
+            ymir: ["freeze","shatter","iceShell","novaWave"],
             jacrost: ["freeze","shatter","iceShell"],
             reno: ["shatter"],
             statikk: ["lightning"],
@@ -402,7 +402,7 @@ export class AudioDirector {
         const rank=emphasis(key)
         let followers=0
         if (
-            !skill && loop === undefined && !options.result && !options.trade && last &&
+            !skill && !(key==="sparkJump" && identity) && loop === undefined && !options.result && !options.trade && last &&
             last.volley === volley &&
             !fatal(key) &&
             (id!==undefined || (priority >= last.priority && at - last.at < def.groupMs &&
@@ -489,6 +489,7 @@ export class AudioDirector {
                 )
                     return failed()
                 this.metric("played")
+                if(key==="novaWave") this.variants.played(key,voice.file)
                 if(skill) this.metric("skill_played")
                 if(identity && !this.rememberSkill(`started:${identity}`)){
                     if(key==="sparkJump") this.metric("skill_jump_duplicate")
@@ -510,7 +511,11 @@ export class AudioDirector {
             if(id!==undefined && !batch.pending) return
             batch.pending=false
             if(this.life.disposed || (!voice.result && epoch!==this.epoch)) return failed()
-            const file = voice.file = prepared ?? this.variants.next(key)
+            // At high speed the entire wave can end before a cold variant decodes.
+            const wave = key==="novaWave" ? this.variants.candidates(key) : undefined
+            const file = voice.file = wave
+                ? wave.find(f=>mixer.cache.ready(f)) ?? def.files.find(f=>mixer.cache.ready(f)) ?? wave[0]
+                : prepared ?? this.variants.next(key)
             const cached = mixer.cache.ready(file)
             if (cached) start(cached)
             else void mixer.cache.get(file).then(start).catch(failed)
