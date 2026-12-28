@@ -190,7 +190,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
      * A projectile that was already disposed never takes off again, and one launched
      * outside combat is discarded instead of flying into the next round.
      */
-    fireAtAngle(angle: number, startX?: number, startY?: number, launchTarget?:Creature): this {
+    fireAtAngle(angle: number, startX?: number, startY?: number, victim?:Creature): this {
         if (this.lifecycle.disposed || !this.scene || !this.body) return this
 
         if (this.scene.state !== "fighting") {
@@ -213,11 +213,11 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
             const cue=this.heroShot?.launch ?? this.specialLaunch ?? (this.contactCue==="orbHit"?"orbLaunch":undefined)
                 ?? this.launchSound() ?? (this.launchCue && signature(this.owner.name)?.attack)
                 ?? (this.launchCue==="fireball"?"fireball":release(weapon))
-            const victim=launchTarget??this.owner.target
+            const contactVictim=victim??this.owner.target
             if(arcaneFlights.has(cue)){
                 this.stopFlightSound?.()
-                this.stopFlightSound=windup(this.owner,cue,victim,this)
-            } else this.scene.audioDirector?.emit(cue,this,this.owner,false,victim)
+                this.stopFlightSound=windup(this.owner,cue,contactVictim,this)
+            } else this.scene.audioDirector?.emit(cue,this,this.owner,false,contactVictim)
         }
 
         return this
