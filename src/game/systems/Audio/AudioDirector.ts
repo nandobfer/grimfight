@@ -39,6 +39,7 @@ import { BOSS_SPECIES } from "../MonsterAttacks/MonsterAttackPatterns"
 import { nativeStrike, templeStrike, templePack, strikeNames } from "./TempleAbyssAudioCatalog"
 import { royalNames } from "./DungeonAudioCatalog"
 import { announcedAttack } from "./InfernoNecropolisAudio"
+import { lairPack } from "./DragonsLairCatalog"
 import { underworldPack, underworldStrikeIds, infernal } from "./InfernoNecropolisCatalog"
 import { regionFor, type RegionalMetric, type WarningSample } from "./InfernoNecropolisMetrics"
 import { PoisonAbilityAudio } from "./PoisonAbilityAudio"
@@ -319,9 +320,9 @@ export class AudioDirector {
             const mixer = (this.mixer = navigation.attach(this, ctx, manager.destination, this.metric))
             life.add(() => mixer.dispose())
             const observe=(file:string)=>{
-                if(this.debug || !file.startsWith(`audio/${underworldPack}/`))return
+                if(this.debug)return
                 const region=regionFor(scene.appearance?.theme)
-                if(!region)return
+                if(!region || !file.startsWith(`audio/${region==="covil"?lairPack:underworldPack}/`))return
                 const epoch=this.regionalEpoch
                 return (ms:number)=>{
                     if(epoch!==this.regionalEpoch || life.disposed)return
@@ -410,7 +411,7 @@ export class AudioDirector {
         this.regionalEpoch++
         this.finishWarnings()
         for(const voice of this.mixer?.voices??[])
-            if(!voice.preview && sounds[voice.key].pack===underworldPack)voice.stop()
+            if(!voice.preview && (sounds[voice.key].pack===underworldPack || sounds[voice.key].pack===lairPack))voice.stop()
     }
     dungeonMetric(key:DungeonMetric|RegionalMetric,count=1){
         if(!this.debug) this.scene.events.emit("audio-metric",key,count)
@@ -502,7 +503,8 @@ export class AudioDirector {
             }
             for(const id of underworldStrikeIds)if(names.has(infernal.has(id)?"archdemon":"lich"))warnings.push(id)
             for(const u of this.scene.enemyTeam?.getChildren?.()??[])
-                if(u.name==="glacial_guardian" || u.name==="ancient_ent")warnings.push(...legacyAttacks(BOSS_SPECIES[u.name].theme))
+                if(u.name==="glacial_guardian" || u.name==="ancient_ent" || u.name==="elder_dragon")warnings.push(...legacyAttacks(BOSS_SPECIES[u.name].theme))
+                else if(announcedAttack(u.name))warnings.push(u.name)
             this.warmWarnings(warnings)
         }
         if(this.silent()) return
@@ -746,7 +748,7 @@ export class AudioDirector {
     play(key: Cue, point?: Point, actor?: Creature, volley = false, options: Playback = {}) {
         if (key in navigationSounds) return
         const def = sounds[key]
-        const regional=def.pack===underworldPack
+        const regional=def.pack===underworldPack || def.pack===lairPack
         const regionalEpoch=this.regionalEpoch
         const { loop, victim } = options
         const artifact = def.pack===artifactPack
@@ -1170,14 +1172,15 @@ export class AudioDirector {
             const wave = key==="novaWave" ? this.variants.candidates(key) : undefined
             const alternative=spell?this.variants.candidates(key).find(file=>mixer.cache.available(file)):undefined
             const candidates=rotate?this.variants.candidates(key):undefined
+            const ordered=def.pack===forestPack || def.pack===lairPack
             let file = wave
                 ? wave.find(f=>mixer.cache.ready(f)) ?? def.files.find(f=>mixer.cache.ready(f)) ?? wave[0]
                 : prepared ?? (candidates
-                    ? (def.pack!==forestPack ? candidates.find(f=>mixer.cache.ready(f)) : undefined) ??
-                        candidates.find(f=>def.pack===forestPack ? mixer.cache.available(f) : !mixer.cache.failures?.has(f)) ?? candidates[0]
+                    ? (!ordered ? candidates.find(f=>mixer.cache.ready(f)) : undefined) ??
+                        candidates.find(f=>ordered ? mixer.cache.available(f) : !mixer.cache.failures?.has(f)) ?? candidates[0]
                     : alternative ?? (spell?this.variants.peek(key):this.variants.next(key)))
             if(poison && file===this.lastPoison.get(key)) file=this.variants.next(key)
-            if(def.pack===forestPack && candidates && mixer.cache.needsRecovery(file) && mixer.cache.available(file)){
+            if(ordered && candidates && mixer.cache.needsRecovery(file) && mixer.cache.available(file)){
                 const alternative=candidates.find(f=>mixer.cache.ready(f))
                 if(alternative){
                     void mixer.cache.get(file)
@@ -1204,12 +1207,13 @@ export class AudioDirector {
             voice.file=file
             const cached = mixer.cache.ready(file)
             if (cached) start(cached)
-            else if(def.pack===forestPack && candidates){
+            else if(ordered && candidates){
                 // Keep the same voice and deadline across decode failures.
                 const load=async()=>{
                     let buffer=await mixer.cache.get(file)
                     for(const alternative of candidates){
-                        if(buffer || canceled || this.life.disposed || epoch!==this.epoch || forestEpoch!==this.forestEpoch ||
+                        if(buffer || canceled || this.life.disposed || epoch!==this.epoch ||
+                            (regional ? regionalEpoch!==this.regionalEpoch : forestEpoch!==this.forestEpoch) ||
                             (loop===undefined ? performance.now()-at>budget.late : this.loops.get(loop)!==voice))break
                         if(alternative===file || !mixer.cache.available(alternative) ||
                             !this.variants.candidates(key).includes(alternative))continue

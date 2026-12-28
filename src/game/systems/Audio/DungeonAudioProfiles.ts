@@ -7,6 +7,7 @@ function frost(region:Region):Profile {
         presence:`${region}-presence`,details:[`${region}-detail`,`${region}-far`],duck:.58}
 }
 const profiles:Record<string,Profile> = {
+    "dragons-lair": {bed:"vaultAir",source:"vaultFire",battle:"vaultFight",step:"vaultStep",presence:"vaultPresence",details:["vaultHoard","vaultStone"],duck:.62},
     "dark-dungeon": {bed:"cavern",source:"embers",battle:"tension",step:"stoneStep",presence:"presence",details:["drip","chains"],duck:.58},
     "frozen-cathedral": frost("ice"),
     "forgotten-forest": frost("wood"),

@@ -1,5 +1,11 @@
 # Áudio
 
+## Covil do Dragão
+
+`DragonsLairCatalog` define as espécies, fases e variantes de `covil-16`. `DungeonAudio` alterna fogo e confronto sobre o fundo; só `vaultHoard` usa os centros do tesouro na Torre e os pontos visíveis próximos do ouvinte na Aventura. A economia continua responsável pelos recibos V1.
+
+`BossStrikeAudio` recebe o ID da rotação ou da espécie comum e usa o tempo restante do combate. A execução da área confirma uma ruptura mesmo com esquiva de todos; defesas e reações dependem dos contatos. `bindBreath` vincula a descarga à vida do responsável e da rodada. `TempleAbyssAudio` reconcilia também as ocorrências comuns do Covil na réplica. `regionFor` inclui `covil` nos agregados regionais. Ver [evidência S16](../docs/evidence/gri-257/README.md).
+
 ## Templo Celestial e Vazio Abissal
 
 `TempleAbyssAudioCatalog` registra a S15 em `AudioCatalog`. `DungeonAudio` escolhe o ambiente pela arena, `BestiaryAudio` escolhe o corpo pela espécie e `BossStrikeAudio` acompanha o golpe do portador pela sequência. Na Torre o índice aponta para a rotação original e na Aventura para `plan.attacks`. A habilidade nativa tem apresentador independente. A aterrissagem depende da execução válida do salto.

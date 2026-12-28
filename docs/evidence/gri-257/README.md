@@ -1,0 +1,69 @@
+# GRI-257 · Audio Rig S16 · Covil do Dragão
+
+**Aceite artístico pendente.** Falta o dono ouvir as variantes em jogo, registrar o parecer e resolver eventuais ressalvas antes do merge. Não houve escuta em navegador nem sessão real em dupla nesta etapa.
+
+## Mapa de eventos
+
+| Origem | Som, posição e confirmação |
+|---|---|
+| `DungeonAudio` | `vaultAir` sustenta a câmara; `vaultFire` dá lugar a `vaultFight` no confronto. `vaultStep`, `vaultStone` e `vaultPresence` acompanham o percurso, os detalhes e a proximidade de inimigos visíveis. |
+| Tesouro | `vaultHoard` usa centros de `treasureGleam` ou o perímetro decorado visível da câmara e sala de tesouro. O fogo é difuso. O metal ambiente não aciona `gold` ou `chest`. Ouro e raio continuam V1. |
+| Saqueador, Dragonete, Bombardeiro e Ancião | `species16` liga passo, ataque, reação e queda à espécie. O ataque identifica a vítima. Bloqueio e escudo preservam precedência. `elderRage` acompanha a fúria, com prioridade inferior aos avisos. |
+| `kobold_raider`, `drake`, `kobold_bomber` | Estocada, sopro curto e carga: aviso e preparo da ocorrência, ruptura na execução e dissipação. A carga explode no círculo; os outros partem da origem. O convidado usa a confirmação do FX comum. |
+| `dragon-bite`, `elder-breath`, `tail-sweep`, `ember-rain` | Mandíbula, inspiração, arrasto e brasas têm conjuntos próprios `warning/build/burst/tail`. A Torre usa a rotação por espécie, a Aventura o ID do plano. Chuva usa um círculo visível; a ruptura é única mesmo com vários alvos ou esquiva total. |
+
+O relógio de combate limita o preparo e recalcula o trecho com a velocidade. A resolução do golpe governa FX e áudio. A descarga do sopro para em interrupção, nova ocorrência, congelamento, morte, destruição ou fim da rodada. As variantes seguem `Variations`, sem sorteio de gameplay.
+
+## Produção offline
+
+52 famílias × A/B/C = 156 MP3 distintos, 3.536.478 bytes. [Receita, créditos e manifestos](../../../assets-src/audio/packages/covil-16/). Doze amostras CC0 de Kenney e Versilian Studios. Cache disponível para `uv run --offline --no-project` com NumPy 2.5.5, SciPy 1.18.1, SoundFile 0.14.0 e ImageIO-FFmpeg 0.8.2. Conversor do pacote, sem ferramentas de sistema.
+
+```sh
+export PATH="$HOME/.local/bin:$PATH" TMPDIR=/tmp/opencode UV_CACHE_DIR=/tmp/opencode/gri257-uv
+export SFX_SOURCE="$HOME/grimfight-maddox/sfx-piloto"
+export SFX_VSCO="$HOME/dndicas-maddox/acervo-dnd-105-v2/fontes/vsco.zip"
+pnpm audio:generate covil-16
+pnpm audio:generate covil-16
+SFX_LAIR=/tmp/opencode/grim-covil-16-ZD6Wkd pnpm audio:import covil-16
+```
+
+Em nova execução substitua `SFX_LAIR` pela saída conferida. `diff -qr` entre `grim-covil-16-ZD6Wkd` e `grim-covil-16-zeavTg` sem diferenças, inclusive WAV. SHA-256 de `sources.json` nas duas produções e na importação: `5ee116f7ef2049b343572657871428b95397753f17151b847f7c2014ecb9cdd6`. MP3 importados sem recodificação. O teste de distribuição comparou também os hashes dos 45 MP3 do piloto.
+
+`conferencia.json`: durações de 0,35 a 8 s; início até 6,51 ms e silêncio final até 197,91 ms pelo limiar de amplitude 0,001. Zero amostras saturadas. Picos interpolados 4× de −6,07 a −4,25 dBTP. **Para escuta, preservados:** maior amplitude de borda em `tail-sweep-warning-b` (0,007343) e maior diferença na emenda em `vaultFire-a` (0,021427). Verificar clique e continuidade.
+
+Soma offline de dois segundos, alinhada pelo início, mesma variante em `vaultAir`, `vaultFight`, `elderRage`, aviso e preparo, ganhos do catálogo antes do compressor. É uma medição de referência; o jogo posiciona e temporiza as camadas.
+
+| Golpe | Pico interpolado A/B/C (dBTP) | RMS A/B/C (dBFS) |
+|---|---|---|
+| Sopro | −4,25 / −4,47 / −4,01 | −21,06 / −21,48 / −21,03 |
+| Varredura | −4,90 / −4,34 / −4,65 | −22,21 / −22,59 / −22,68 |
+
+## Verificação local
+
+`pnpm exec vitest run <arquivo>` individualmente, com relógio, Phaser, áudio e rede simulados:
+
+| Arquivo em `__tests__/` | Passaram |
+|---|---:|
+| `game-audio/DragonsLairRig.test.ts` | 2 |
+| `game-audio/DragonsLairEnvironment.test.ts` | 2 |
+| `game-audio/DragonsLairBestiary.test.ts` | 5 |
+| `game-audio/DragonsLairBoss.test.ts` | 11 |
+| `game-audio/DragonsLairReplication.test.ts` | 8 |
+| `game-audio/DragonsLairLifecycle.test.ts` | 5 |
+| `deployment/DragonsLairAnalytics.test.ts` | 1 |
+
+Na rotação da Torre, aviso antes do dano e uma ruptura no instante do callback visual por golpe. Sopro com dois alvos e varredura com esquiva total. Interrupção durante preparo e descarga, inclusive carregamento pendente. Sob saturação, aviso, contato e morte local mantiveram prioridade 1. Na réplica, `summon:2` vinculado ao ator 0 atingiu a vítima 1 (Dragonete): `drakeHit` aceito, vínculo incorreto, ocultação e outro andar recusados. Retorno de visibilidade retomou a camada contínua sem repetir o aviso. Confirmações duplicadas, antigas e anteriores à sincronização foram descartadas.
+
+Suíte completa e build reservados ao GitHub Actions. TypeScript do projeto, `pnpm audio:check` e `pnpm check:assets` pendentes: não há etapas explícitas para os três no fluxo de CI consultado.
+
+## Telemetria `audio / covil`
+
+Comparar janelas de deploy de mesma duração, por modo, composição disponível e faixa de FPS, informando tamanho da amostra e mantendo a retenção atual. Em `play_summary`, prefixo `audio_covil_`: comparar `active/entries`, `ms/loads`, `timely/eligible`, `missed/eligible` e `residual/exits`, omitindo razões sem denominador. Examinar `audioOverflow`, `samples` e `fps` (até 12 amostras de cinco segundos ativos e fechamento parcial na saída). Apenas inícios efetivos contam como reprodução. Desktop, offline e coleta desabilitada ficam fora; debug, pausa, foco e DNT limitam a observação. Sem IDs, seeds, coordenadas ou gravações. Requisições nginx não comprovam escuta.
+
+## Roteiro para o dono
+
+1. **Debug → Sons**: buscar `covil-16`, comparar A/B/C das 52 famílias, repetir e parar os loops, ouvir as fases dos sete golpes e conferir os dois pontos de borda acima.
+2. `/?preview=expedition` → Jogar → Aventura → Expedição → Covil do Dragão → Pequena, andar 1. Maximus → Grupo completo → Antessala → E → Enfrentar. Seed **108**: distinguir mordida, varredura e sopro pelo preparo, comparar o impacto com o FX e interromper o sopro. Seed **133**: conferir Chuva de Brasas junto de `void-waves` e `death-touch`. Seed **186**: partir da entrada, ouvir as três espécies, direção e distância, separar tesouro de coleta e conferir retorno ao ambiente. O gerador atual confirmou as três referências.
+3. **Torre Infinita → Covil do Dragão**: comparar estéreo, rotação fixa, aceleração, pausa, vitória, derrota e rodada seguinte. Avaliar graves do rugido, avisos em grupo e convivência com música e interface.
+
+Parecer do dono: em aberto para todos os cenários. Registrar ambiente, aprovações, ressalvas e pendências aqui.

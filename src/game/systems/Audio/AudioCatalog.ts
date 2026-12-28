@@ -1,5 +1,6 @@
 import { templeSounds } from "./TempleAbyssAudioCatalog.ts"
 import { artifactSounds } from "./ArtifactAudioCatalog.ts"
+import { lairSounds } from "./DragonsLairCatalog.ts"
 import { underworldSounds } from "./InfernoNecropolisCatalog.ts"
 import { traitSounds } from "./TraitSounds.ts"
 import { arcaneSounds } from "./ArcaneAudioCatalog.ts"
@@ -99,6 +100,7 @@ export const sounds = {
     ...bestiarySounds,
     ...templeSounds,
     ...underworldSounds,
+    ...lairSounds,
 }
 export type Cue = keyof typeof sounds
 export const cues = Object.keys(sounds) as Cue[]

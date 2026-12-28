@@ -2,6 +2,7 @@ import { animal, thematic as frostSpecies } from "./FrostForestAudio"
 import { thematic, nativeStrike, speciesNames, type TempleSpecies } from "./TempleAbyssAudioCatalog"
 import { nativeSpecies } from "./InfernoNecropolisAudio"
 import { species14 } from "./InfernoNecropolisCatalog"
+import { species16 } from "./DragonsLairCatalog"
 import type { Cue } from "./AudioCatalog"
 import type { BestiaryCue } from "./BestiaryAudioCatalog"
 import type { MonsterName } from "../../creature/monsters/MonsterRoster"
@@ -48,7 +49,7 @@ export function reaction(name: string, crit: boolean): Cue | undefined {
 }
 
 export const bestiaryContacts = new Set<Cue>(["gelHit","gelCrit","ashHit","rotBite","shadeHit","boneSlam","piercingHit"])
-for(const species of Object.values(species14))bestiaryContacts.add(species.reaction)
+for(const species of Object.values({...species14,...species16}))bestiaryContacts.add(species.reaction)
 export const scopedCues = new Set<Cue>(["snowWarning","pumpkinFuse","soulLink","soulSip","soulReturn","hammerLift","spectralDraw"])
 for(const s of frostSpecies.values()){
     bestiaryContacts.add(s.reaction)

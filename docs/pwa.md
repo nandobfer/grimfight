@@ -1,5 +1,7 @@
 # Grim Fight no celular
 
+`covil-16` acrescenta 156 MP3 (3.536.478 bytes) via `AudioCatalog.audioPaths`. Após **Disponível offline**, desconecte e compare A/B/C em **Debug → Sons**. Os avisos do encontro são aquecidos no cache compartilhado de áudio decodificado. Bancos e matrizes ficam fora da distribuição.
+
 O pacote `inferno-necropole-14` acrescenta 210 MP3 (5.424.354 bytes) ao inventário offline derivado de `AudioCatalog.audioPaths`. O cache de áudio decodificado é separado: o jogo aquece avisos do encontro e carrega os demais efeitos conforme o uso. Os WAV e bancos de amostras ficam fora da distribuição.
 
 O pacote musical inclui as duas composições de combate da Aventura. A escuta privada de Passos na Escuridão usa arquivos locais em memória, sem passar pelo service worker.

@@ -25,6 +25,8 @@ import { bossReference, promoteBoss } from './AdventureBossPromotion'
 import { AdventureBossGroup, type BossGroupState } from './AdventureBossGroup'
 import { AdventureWarningRelay } from './AdventureWarningRelay'
 import { TempleAbyssAudio } from "../../Audio/TempleAbyssAudio"
+import { matchesLairStrike } from "../../Audio/DragonsLairAudio"
+import { hit } from "../../MonsterAttacks/StrikeGeometry"
 import { nativeStrike } from "../../Audio/TempleAbyssAudioCatalog"
 import { rage as rageSound } from "../../Audio/InfernoNecropolisAudio"
 import { BossStrikeAudio } from "../../Audio/BossStrikeAudio"
@@ -101,7 +103,7 @@ export class ExpeditionRuntime {
                 until: this.game.combatClock.nowMs + ExpeditionRuntime.visibilityGraceMs })
             return
         }
-        this.session?.send('common-impact', { floor: this.config.floor, actor: unit.id, strike })
+        this.session?.send('common-impact', { floor: this.config.floor, actor: unit.id, strike, sentAt:performance.now() })
         if (!unit.active || !unit.visible || !['explore','battle'].includes(this.flow.phase)) return
         this.presentCommonImpact(unit, strike, sequence)
     }
@@ -162,7 +164,16 @@ export class ExpeditionRuntime {
         }
         if (this.economy.authority || packet?.floor !== this.config.floor || !packet.strike?.dragonArt) return
         const actor = this.game.enemyTeam.getChildren().find(u => u.id === packet.actor)
-        if (actor) this.commonImpact(actor, packet.strike)
+        if (actor) {
+            const s=packet.strike, seq=s.commonSequence
+            if(this.session && Number.isFinite(packet.sentAt) && seq && seq>(this.commonResolved.get(actor)??0) &&
+                matchesLairStrike(actor,s) && (this.flow.phase==="battle" || this.flow.phase==="explore")){
+                const hero=this.game.audioDirector?.hero
+                this.nativeAudio.confirm(actor,seq,this.session.hostAge(packet.sentAt,"upper"),
+                    actor.name==="kobold_bomber"?s.points[0]:s.origin,hero && hit(s,hero)?hero:undefined,packet.sentAt)
+            }
+            this.commonImpact(actor,s)
+        }
     }
     private resolved = -1
     private flow = new AdventureExpedition()

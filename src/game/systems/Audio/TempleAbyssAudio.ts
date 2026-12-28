@@ -3,6 +3,8 @@ import type { AdventureSession } from "../Adventure/Multiplayer/AdventureSession
 import type { Strike, Point } from "../MonsterAttacks/StrikeGeometry"
 import { BossStrikeAudio } from "./BossStrikeAudio"
 import { nativeStrike, thematic } from "./TempleAbyssAudioCatalog"
+import { matchesLairStrike } from "./DragonsLairAudio"
+import { lairCommon } from "../MonsterAttacks/DragonStrike"
 
 // Sequence metadata lives only on the wire and in memory. Save snapshots clone the strike.
 const sequences=new WeakMap<Strike,number>()
@@ -20,7 +22,7 @@ export function bodyAction(key:string,actor:string,victim?:string){
 }
 const point=(p:Point)=>!!p && Number.isFinite(p.x) && Number.isFinite(p.y) && Math.max(Math.abs(p.x),Math.abs(p.y))<=1e5
 function valid(u:Creature,s:Strike){
-    return nativeStrike(u.name) && s.kind===0 && s.name===u.abilityName &&
+    return (nativeStrike(u.name) || matchesLairStrike(u,s)) && s.kind===0 && s.name===u.abilityName &&
         point(s.origin) && Array.isArray(s.points) && s.points.length===1 && point(s.points[0]) &&
         !s.lanes && (!s.regions || Array.isArray(s.regions) && s.regions.every(poly=>Array.isArray(poly)&&poly.every(point))) &&
         (u.name!=="abyssal_crawler" || !!s.landing && point(s.landing)) &&
@@ -35,6 +37,7 @@ const impactWindow=150
 
 /** Replicas hear the locally visible part of an authoritative native cast. */
 export class TempleAbyssAudio {
+    private syncedAt=-Infinity
     private casts=new Map<Creature,Cast>()
     private outbound=new Map<Creature,Impact & {victims?:ReadonlySet<Creature>}>()
     private pending=new Map<Creature,Impact & {victim?:Creature}>()
@@ -91,7 +94,8 @@ export class TempleAbyssAudio {
         this.drop(u)
         this.casts.set(u,{sound:new BossStrikeAudio(),sequence:seq,strike:s,due,restored:full,confirmed:false,floor:u.scene.floor})
     }
-    confirm(u:Creature,seq:number,age:number,position?:Point,victim?:Creature){
+    confirm(u:Creature,seq:number,age:number,position?:Point,victim?:Creature,sentAt?:number){
+        if(sentAt!==undefined && (!Number.isFinite(sentAt) || sentAt<=this.syncedAt))return
         if(position!==undefined && !point(position)) return
         const cast=this.casts.get(u)
         if(!Number.isSafeInteger(seq) || seq<1 || !Number.isFinite(age) || age<0 || age>impactWindow ||
@@ -112,7 +116,7 @@ export class TempleAbyssAudio {
             if(!u.visible) continue
             if(!c || event.sequence!==c.sequence){
                 const p=event.position, audio=u.scene.audioDirector
-                if(!p || !nativeStrike(u.name) || !audio?.canHear(u,p) || !audio.sees(p)) continue
+                if(!p || !(nativeStrike(u.name) || lairCommon(u.name)) || !audio?.canHear(u,p) || !audio.sees(p)) continue
                 this.pending.delete(u)
                 if(!u.active || u.frozen || u.health<=0) continue
                 this.drop(u)
@@ -120,7 +124,7 @@ export class TempleAbyssAudio {
                 this.casts.set(u,{sound,sequence:event.sequence,floor:event.floor,due:u.scene.combatClock.nowMs,confirmed:true})
                 const hero=audio.hero
                 const victim=hero && hero===event.victim && hero.visible && audio.sees(hero) ? hero : undefined
-                if(audio.audible("combat")) sound.playImpact(u,u.name,p,victim)
+                if(audio.audible("combat")) sound.playImpact(u,u.name,p,victim,age)
                 continue
             }
             this.pending.delete(u)
@@ -136,7 +140,10 @@ export class TempleAbyssAudio {
                 this.drop(u)
                 continue
             }
-            if(c.confirmed) continue
+            if(c.confirmed){
+                if(!u.visible)c.sound.suspend()
+                continue
+            }
             if(!u.visible || u.control?.warning!==c.strike){
                 c.sound.suspend()
                 c.restored=true
@@ -149,7 +156,8 @@ export class TempleAbyssAudio {
         this.casts.get(u)?.sound.restore()
         this.casts.delete(u)
     }
-    clear(){
+    clear(sentAt?:number){
+        if(sentAt!==undefined && Number.isFinite(sentAt))this.syncedAt=Math.max(this.syncedAt,sentAt)
         this.outbound.clear()
         this.pending.clear()
         for(const u of this.casts.keys()) this.drop(u)

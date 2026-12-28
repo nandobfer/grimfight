@@ -12,6 +12,7 @@ import { bodyAction } from "../../Audio/TempleAbyssAudio"
 import { templePack } from "../../Audio/TempleAbyssAudioCatalog"
 import { acceptsSpeciesCue, nativeSpecies, preparation14 } from "../../Audio/InfernoNecropolisAudio"
 import { underworldPack } from "../../Audio/InfernoNecropolisCatalog"
+import { lairPack } from "../../Audio/DragonsLairCatalog"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
 import { forestPack } from "../../Audio/FrostForestAudioCatalog"
 import { animal } from "../../Audio/FrostForestAudio"
@@ -130,7 +131,8 @@ function validEmission(value: Emission): value is NonNullable<Emission> {
 
 // actions-11: only the sound index crosses the wire. Changing this order requires a protocol bump.
 const gearCues = Object.keys(gear) as Gear[]
-const timedSkill = (event:Cue, step?:number) => sounds[event]?.pack===templePack || sounds[event]?.pack===forestPack || sounds[event]?.pack===underworldPack ||
+const regionalCue=(event:Cue)=>sounds[event]?.pack===underworldPack || sounds[event]?.pack===lairPack
+const timedSkill = (event:Cue, step?:number) => sounds[event]?.pack===templePack || sounds[event]?.pack===forestPack || regionalCue(event) ||
     isGear(event) || traitCue(event) || !!arcane(event) || !!iceOwners[event] || (event==="shatter" && step===0)
 
 /** Observe sprites when added to the display list. Some ability effects (e.g.
@@ -283,7 +285,7 @@ export class AdventureCombatEvents {
         const cue = isGear(event) ? {sound:gearCues.indexOf(event)} : {event}
         const pack = sounds[event].pack
         const packet={action:"action" as const,index,...cue,point,volley,recipients,decision,outcome,
-            ...(pack===templePack || pack===underworldPack?{floor:this.game.floor}:{}),
+            ...(pack===templePack || regionalCue(event)?{floor:this.game.floor}:{}),
             sentAt: timedSkill(event,step) ? performance.now() : undefined,
             world: this.nextWorld(), summon,victimSummon,occurrence,step,victim: victim >= 0 ? victim : undefined}
         if ((event==="flaskPrime" || event==="alchemyPrime") && occurrence) {
@@ -449,7 +451,7 @@ export class AdventureCombatEvents {
             ...(stale ? {stale:true} : {}),
         }
         this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true,
-            isPoison(e.event!) || sounds[e.event!].pack===underworldPack
+            isPoison(e.event!) || regionalCue(e.event!)
                 ?{...options,valid:()=>e.world!>this.resync && (!valid || valid()) && this.actionReady(e,actor)}:options)
         return true
     }
@@ -482,7 +484,7 @@ export class AdventureCombatEvents {
             fatal(e.event!) && e.index!==e.victim)) return false
         const owner=arcane(e.event!)?.owner??iceOwners[e.event!]
         if(owner && (actor.name!==owner || e.summon)) return false
-        const regional=sounds[e.event!].pack===underworldPack
+        const regional=regionalCue(e.event!)
         if(regional){
             if(!Number.isSafeInteger(e.floor) || e.floor!==this.game.floor)return false
             const victim=e.victim===undefined?undefined:this.actors[e.victim]
@@ -513,7 +515,7 @@ export class AdventureCombatEvents {
         }
         const death=fatal(e.event!)
         if(!this.audible(actor,point) && !(death && !e.summon && actor.visible && this.game.audioDirector?.canHear(actor,point))) return false
-        const selfDeath=death && sounds[e.event!].pack===templePack && e.victim===e.index
+        const selfDeath=death && (sounds[e.event!].pack===templePack || sounds[e.event!].pack===lairPack) && e.victim===e.index
         if(!selfDeath && e.victim!==undefined && (!this.actors[e.victim] || !this.audible(this.actors[e.victim],point))) return false
         // A death identifies the same summon and master on both sides. The state
         // channel may already have removed it, even before its first snapshot.

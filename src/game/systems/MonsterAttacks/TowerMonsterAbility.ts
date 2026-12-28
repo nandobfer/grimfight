@@ -112,7 +112,7 @@ export class TowerMonsterAbility {
         const { strike } = cast
         const species=owner.name
         const id=isBossSpecies(species)?legacyAttacks(BOSS_SPECIES[species].theme)[strike.kind]:undefined
-        this.soundId=announcedAttack(id) || isStrike13(id) || templeStrike(id)?id:nativeStrike(species)?species:undefined
+        this.soundId=announcedAttack(id) || isStrike13(id) || templeStrike(id)?id:nativeStrike(species) || strike.dragonArt?species:undefined
         if(scene.audioDirector && !restoring && left===strike.duration){
             const targets=enemiesOf(owner)
             const native=speciesSound(owner,strike,targets,"warn",occurrenceId(strike))
@@ -197,6 +197,7 @@ export class TowerMonsterAbility {
 
     /** Only cleanup: never moves the caster and never resolves the pending impact. */
     cancel() {
+        this.sound?.interruptBreath()
         const pending = this.pending
         if (!pending) return
         this.pending = undefined

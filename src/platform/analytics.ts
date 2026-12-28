@@ -143,7 +143,7 @@ class GameAnalytics {
         const stats=()=>({samples:0,fps:0,recent:false})
         const forest={ice:stats(),wood:stats()}
         const realms={temple:{samples:0,fps:0},abyss:{samples:0,fps:0}}
-        const performanceByRegion={inferno:{n:0,sum:0},necropole:{n:0,sum:0}}
+        const performanceByRegion={inferno:{n:0,sum:0},necropole:{n:0,sum:0},covil:{n:0,sum:0}}
         let poisonSamples=0,poisonFps=0,recentPoison=false
         let fireSamples=0,fireFps=0,recentFire=false
         let artifactSamples=0,artifactFps=0,recentArtifact=false
@@ -164,7 +164,7 @@ class GameAnalytics {
                 if(key==="played") audio.audioFirstMs=Math.round(performance.now()-begin)
             }
             const name=`audio_${key}`
-            if(key.startsWith("inferno_") || key.startsWith("necropole_")){
+            if(regions.some(region=>key.startsWith(`${region}_`))){
                 const closing=key.endsWith("_exits") || key.endsWith("_residual") || key.endsWith("_missed")
                 if(!closing && (paused || scene.game.isPaused || !scene.sys.isActive()))return
                 if(!Number.isSafeInteger(count) || count<0)return
