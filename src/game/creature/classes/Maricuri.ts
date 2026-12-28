@@ -11,6 +11,7 @@ import { RNG } from "../../tools/RNG"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
 import { follow,signal } from "../../systems/Audio/PoisonAbilityAudio"
+import { occurrenceId } from "../../systems/Audio/CombatAudio"
 import {
     calculateMaricuriCloudDotTotalRawDamage,
     calculateMaricuriCloudTickDamage,
@@ -131,6 +132,7 @@ class MaricuriFlaskThrow {
     cleanup(): void {
         if (this.cleaned) return
         this.cleaned = true
+        if(this.phase==="priming") this.endPrime()
 
         this.lifetime.release()
         this.fx.destroy()
@@ -170,6 +172,11 @@ class MaricuriFlaskThrow {
         signal(this.owner,this.config.size==="large"?"alchemyShot":"flaskShot",{x:this.startX,y:this.startY},victim,this,
             ()=>!this.cleaned && this.phase==="flying")
     }
+    private endPrime(){
+        const id=occurrenceId(this)
+        this.scene.audioDirector?.stopPrime?.(id)
+        this.scene.events.emit("adventure-end-prime",this.owner,id)
+    }
     private prime(){
         this.phase="priming"
         signal(this.owner,this.config.size==="large"?"alchemyPrime":"flaskPrime",this.point,undefined,this,
@@ -181,6 +188,7 @@ class MaricuriFlaskThrow {
         }
 
         if (this.phase === "priming" && this.elapsed >= this.config.flightMs + this.config.primeMs) {
+            this.endPrime()
             this.phase = "bursting"
             this.burstElapsed = 0
         }

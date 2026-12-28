@@ -26,8 +26,11 @@ import { MARICURI_BIG_FLASK_FLIGHT_MS as flight,MARICURI_BIG_FLASK_PRIME_MS as p
 import { NALA_SERPENT_COUNT } from "../../src/game/creature/classes/NalaSerpents"
 import type { Saulo } from "../../src/game/creature/classes/Saulo"
 import type { Maricuri } from "../../src/game/creature/classes/Maricuri"
+import { fixture,settle } from "../support/audioFixture"
+import { MARICURI_BIG_FLASK_CLOUD_TICK_RATE_MS as pulse, MARICURI_SMALL_FLASK_RADIUS as radius,
+    MARICURI_FLASK_DOT_TICK_RATE_MS as tick } from "../../src/game/creature/classes/MaricuriAlchemy"
 
-afterEach(()=>{ EventBus.emit("gamestate","idle") })
+afterEach(()=>{ EventBus.emit("gamestate","idle"); vi.unstubAllGlobals() })
 
 function arena() {
     const world = createCombatArena()
@@ -103,6 +106,65 @@ it("barreira antecipa a preparação; restauração só emite a ruptura futura",
     expect(emit.mock.calls[0][1]).toEqual(point)
 })
 
+it.each([true,false])("cancelar o frasco interrompe o armamento, já iniciado=%s",async started=>{
+    const {hero,scene,enemy}=arena()
+    const m=hero("maricuri")
+    const {director,sources}=fixture()
+    scene.audioDirector=director
+    Object.assign(m,{control:{clearLine:()=>true}})
+    Object.assign(enemy,{randomPointAround:()=>({x:enemy.x,y:enemy.y})})
+    try{
+        m.landAttack()
+        await settle()
+        scene.events.emit("update",flight,flight)
+        if(started) await settle()
+        const priming=()=>[...director.mixer!.voices].some(v=>v.key==="flaskPrime")
+        expect(priming()).toBe(started)
+        const count=sources.length
+        m.refreshStats()
+        scene.events.emit("update",flight+prime,prime)
+        await settle()
+        expect(priming()).toBe(false)
+        expect(sources).toHaveLength(count)
+        if(started) expect(sources.at(-1)!.stop).toHaveBeenCalledOnce()
+    }finally{director.dispose()}
+})
+
+it("duas nuvens reais aplicam veneno na área e compartilham uma voz sem repetir nos pulsos",async()=>{
+    const {hero,scene,enemy,addEnemy}=arena()
+    const m=hero("maricuri") as Maricuri
+    const outside=addEnemy(MonsterRegistry.create("zombie",scene),enemy.x+radius*2,enemy.y)
+    const health=outside.health
+    const {director,events,sources}=fixture()
+    scene.audioDirector=director
+    Object.assign(m,{control:{clearLine:()=>true}})
+    Object.assign(enemy,{randomPointAround:()=>({x:enemy.x,y:enemy.y})})
+    try{
+        m.landAttack()
+        m.landAttack()
+        scene.events.emit("update",flight,flight)
+        scene.events.emit("update",flight+prime,prime)
+        events.emit("postupdate")
+        await settle()
+        expect(m.alchemy().clouds).toHaveLength(2)
+        const gases=()=>[...director.mixer!.voices].filter(v=>v.key==="acidGas")
+        expect(gases()).toHaveLength(1)
+        const count=sources.length
+        for(let i=1;i<=2;i++){
+            const before=enemy.health
+            scene.events.emit("update",flight+prime+i*pulse,pulse)
+            for(const unit of [enemy,outside]) for(const status of unit.statusEffects) status.update(tick)
+            events.emit("postupdate")
+            await settle()
+            expect(enemy.health).toBeLessThan(before)
+            expect(outside.health).toBe(health)
+            expect(outside.statusEffects.size).toBe(0)
+            expect(gases()).toHaveLength(1)
+            expect(sources).toHaveLength(count)
+        }
+    }finally{director.dispose()}
+})
+
 it("uma Nova por execução; dano e pulsos independem do áudio",()=>{
     const run=(enabled:boolean)=>{
         const {hero,scene,enemy,emit,resolveProjectiles}=arena()
@@ -129,6 +191,7 @@ it("uma Nova por execução; dano e pulsos independem do áudio",()=>{
             expect(new Set(emit.mock.calls.map(c=>c[5])).size).toBe(1)
         }
         expect(count).toBe(poisonNovaBubbleCount)
+        expect(enemy.health).toBeLessThan(before)
         // Contact bursts still own their round listener until animation end or round disposal.
         EventBus.emit("gamestate","idle")
         expect(EventBus.listenerCount("gamestate")).toBe(baseline)

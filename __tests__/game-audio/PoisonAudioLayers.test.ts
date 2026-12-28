@@ -57,6 +57,8 @@ it("mantém irmãos agrupados em voo longo e prioriza a vítima local posterior 
     const enemy={x:10,y:20,active:true} as Creature
     const start=vi.spyOn(director.mixer!,"start")
     const end=director.poison.add({key:"snakeFlow",id:7,owner:enemy,point:enemy})
+    const grouped=vi.fn()
+    events.on("audio-metric",(key:string,n:number)=>{if(key==="poison_grouped") grouped(n)})
     director.play("snakeBite",enemy,enemy,false,{victim:enemy,occurrence:7})
     await settle()
     const voice=[...director.mixer!.voices][0]
@@ -65,6 +67,8 @@ it("mantém irmãos agrupados em voo longo e prioriza a vítima local posterior 
     director.play("absorb",enemy,enemy,false,{victim:enemy,occurrence:7})
     await settle()
     expect(start).toHaveBeenCalledTimes(1)
+    expect(grouped).toHaveBeenCalledExactlyOnceWith(1)
+    grouped.mockClear()
     const flows=["trailGas","acidGas","swarm","novaFlow","snakeFlow"] as const
     for(let i=0;i<budget.combat;i++) director.play(flows[i%flows.length],actor,undefined,false,{loop:`gas:${i}`})
     await settle()
@@ -72,12 +76,30 @@ it("mantém irmãos agrupados em voo longo e prioriza a vítima local posterior 
     director.play("snakeBite",actor,enemy,false,{victim:actor,occurrence:7})
     await settle()
     expect(start.mock.calls.at(-1)?.[0]).toMatchObject({priority:1,key:"snakeBite"})
+    expect(start.mock.calls.filter(([v])=>v.key==="snakeBite")).toHaveLength(2)
+    expect(grouped).not.toHaveBeenCalled()
     director.play("snakeBite",enemy,enemy,false,{victim:enemy,occurrence:7})
     await settle()
     expect([...director.mixer!.voices].filter(v=>v.key==="snakeBite")).toHaveLength(1)
+    expect(grouped).toHaveBeenCalledExactlyOnceWith(1)
     end()
     events.emit("shutdown")
     expect(director.mixer!.voices.size).toBe(0)
+})
+
+it("só contabiliza os contatos pendentes quando a voz representativa inicia",async()=>{
+    const {director,actor,events}=fixture()
+    const grouped=vi.fn()
+    events.on("audio-metric",(key:string,n:number)=>{if(key==="poison_grouped") grouped(n)})
+    for(const occurrence of [1,2]){
+        for(let i=0;i<2;i++) director.play("snakeBite",actor,actor,false,{
+            victim:actor,occurrence,valid:()=>occurrence===2,
+        })
+        expect(grouped).not.toHaveBeenCalled()
+        await settle()
+    }
+    expect(grouped).toHaveBeenCalledExactlyOnceWith(1)
+    expect(director.mixer!.voices.size).toBe(1)
 })
 
 it("não toca um efeito retirado enquanto o arquivo decodifica, recupera no próximo",async()=>{
