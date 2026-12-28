@@ -19,6 +19,8 @@ SFX_PHYSICAL="$diretorio_gerado" pnpm audio:import tecnicas-fisicas-08
 
 `scripts/audio-rig/rig.ts` fixa as versões e executa a receita com `uv run --offline --no-project`. A medição confere a procedência CC0, as matrizes, o pico interpolado, a duração e as emendas dos MP3 decodificados. A importação copia os arquivos finais e os dois manifestos. Guarde os WAV e bancos fora do repositório.
 
+**S09 · Proteção, cura e necromancia.** Em Debug → Sons, escolha **Heróis S09** ou pesquise `herois-09`. Os filtros **Curas**, **Proteções**, **Formas**, **Correntes**, **Caçada e drenagem** e **Invocações** isolam as comparações. [Receita, medições, telemetria e roteiro de escuta](evidence/gri-248/README.md).
+
 ## Audição do piloto
 
 O pacote `piloto-01` distribui o material do acervo `sfx-piloto` V1. Para ouvir, entre na Torre ou na Aventura e abra **Debug → Sons**. Busque por habilidade, personagem, nome, chave ou pacote. Use A/B/C, **Comparar**, **Repetir** e **Parar**. A comparação reproduz o arquivo integral e respeita o canal e o silêncio geral. A aba mostra as vozes, o estado do contexto e o carregamento por variante. Toque novamente para repetir um download que falhou.

@@ -1,3 +1,5 @@
+import { collective, healingPlot } from "../../systems/Audio/HeroAbilityAudio"
+import { during } from "../../systems/Audio/CombatAudio"
 import { BearCleaveFx } from "../../fx/BearCleaveFx"
 import { RakeBiteFx } from "../../fx/RakeBiteFx"
 import { DruidMistFx } from "../../fx/DruidMistFx"
@@ -225,7 +227,10 @@ ${human}`
 
         this.clearTransformationTimer()
         this.changeForm(form)
-        if(remaining===undefined)new DruidMistFx(this)
+        if(remaining===undefined){
+            new DruidMistFx(this)
+            this.scene.audioDirector?.emit(form==="bear"?"bearForm":"catForm",this,this)
+        }
 
         if (form === "bear") {
             this.makeBear(multiplier,remaining!==undefined)
@@ -262,6 +267,7 @@ ${human}`
         const healthRate = this.maxHealth > 0 ? this.health / this.maxHealth : 1
         this.clearTransformationTimer()
         this.changeForm("human")
+        if(this.active && this.health>0)this.scene.audioDirector?.emit("humanForm",this,this)
         this.setFormTexture(this.name)
         this.traitScale = 1
         this.setScale(this.baseFormScale)
@@ -282,17 +288,17 @@ ${human}`
 
     private castHumanAbility(multiplier = 1) {
         const targets = selectHelynaHealingTargets(this.team.getChildren(true, true).filter(a=>!this.control||(a.health<a.maxHealth&&(a===this||this.control.local?.(a)))), 2)
-        for (const target of targets) {
-            this.castRegrowthAndRejuvenation(target, multiplier)
-        }
+        const healed:Creature[]=[]
+        for (const target of targets) this.castRegrowthAndRejuvenation(target, multiplier,healed)
+        collective(this,"bloom",healed)
     }
 
-    private castRegrowthAndRejuvenation(target: Creature, multiplier = 1) {
+    private castRegrowthAndRejuvenation(target: Creature, multiplier = 1, healed?:Creature[]) {
         new Heal(target)
         const regrowthValue = calculateHelynaRegrowthHealing(this.abilityPower, multiplier)
         const rejuvenationValue = calculateHelynaRejuvenationHealing(this.abilityPower, multiplier)
         const regrowth = this.calculateDamage(regrowthValue)
-        target.heal(regrowth.value, { healer: this, source: humanRegrowthSource })
+        target.heal(regrowth.value, healingPlot(this,humanRegrowthSource,u=>healed?.push(u)))
         new Hot({
             abilityName: humanRejuvenationSource,
             duration: 3000,
@@ -327,6 +333,7 @@ ${human}`
         if (!this.spendResource(HELYNA_RAKE_ENERGY_COST)) return
 
         new RakeBiteFx(this.target)
+        this.scene.audioDirector?.emit("rakeBite",this.target,this,false,this.target)
         this.rakeCooldownMs = HELYNA_RAKE_COOLDOWN_MS
         new Dot({
             damageType: "normal",
@@ -374,7 +381,10 @@ ${human}`
         if (target) {
             this.target = target
             if(this.control)this.control.approach?.(this,target)
-            else this.pounceToTarget(target)
+            else {
+                if(!this.frozen)this.scene.audioDirector?.emit("catLeap",this,this,false,target)
+                this.pounceToTarget(target)
+            }
         }
     }
 
@@ -429,10 +439,12 @@ ${human}`
         const contact = primary && targets.includes(primary) && this.combat.canLandAttack(primary)
             ? primary : targets.find(target => this.combat.canLandAttack(target))
         if (contact) this.beginBasicHit(contact)
+        const occurrence={}
         for (const target of targets) {
             if (!this.combat.canLandAttack(target)) continue
             const { value, crit } = this.calculateDamage(this.attackDamage)
-            target.takeDamage(value, this, "normal", crit, true, "Bear Cleave", "basic-attack")
+            during(this,{victim:target,specific:"bearStrike",occurrence},()=>
+                target.takeDamage(value, this, "normal", crit, true, "Bear Cleave", "basic-attack"))
             this.onHit(target)
         }
     }

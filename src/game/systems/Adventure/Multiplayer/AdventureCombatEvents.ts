@@ -6,6 +6,7 @@ import { sounds, type Cue } from "../../Audio/AudioCatalog"
 import { iceOwners, signature } from "../../Audio/IceLightningSounds"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
 import { fatal } from "../../Audio/CombatAudioResolver"
+import { heroScopes, heroGroups, needsRecipient, heroCue } from "../../Audio/HeroAbilityAudioCatalog"
 import { scopedCues } from "../../Audio/BestiaryAudio"
 import {
     rokmoraVisuals,
@@ -73,6 +74,7 @@ type CombatEvent = {
     point?: Point
     volley?: boolean
     victim?: number
+    recipients?:number[]
     summon?: string
     victimSummon?: string
     occurrence?:number
@@ -126,6 +128,28 @@ const timedSkill = (event:Cue, step?:number) => !!iceOwners[event] || (event==="
  * Explosion) own their lifetime and are not in perRoundFx. Peers only create
  * render sprites, never colliders, spell callbacks or resource consumers. */
 export class AdventureCombatEvents {
+    // Full frames carry only living layers. A resumed client must never hear the cast again.
+    private barriers=new Map<number,{index:number;point:Point}>()
+    private recovering=new Map<number,{index:number;point:Point}>()
+    captureBarriers(){
+        const layers=[]
+        for(const [token,{index,point}] of this.barriers){
+            const owner=this.actors[index]
+            if(owner?.visible && this.game.audioDirector?.canHear(owner,point))
+                layers.push({token,index,point})
+        }
+        return layers
+    }
+    restoreBarriers(layers:ReturnType<AdventureCombatEvents["captureBarriers"]>){
+        if(!Array.isArray(layers))return
+        for(const layer of layers){
+            if(!layer)continue
+            const {token,index,point}=layer
+            if(Number.isSafeInteger(token) && token>0 && Number.isSafeInteger(index) && this.actors[index]?.name==="edno" &&
+               point && Number.isFinite(point.x) && Number.isFinite(point.y) && Math.max(Math.abs(point.x),Math.abs(point.y))<=1e5)
+                this.recovering.set(token,{index,point})
+        }
+    }
     private seen = new Sequence()
     private sequence = 0
     private announced = new Set<number>()
@@ -218,20 +242,23 @@ export class AdventureCombatEvents {
     private send(event: Omit<CombatEvent, "seq">) {
         this.session.send("combat", { ...event, seq: ++this.sequence })
     }
-    private stopCue = (occurrence:number) => {
-        if(!this.announced.delete(occurrence)) return
+    private stopCue = (occurrence:number, completed=false) => {
+        this.barriers.delete(occurrence)
+        if(!this.announced.delete(occurrence) || completed) return
         this.send({action:"action",index:0,stopCue:true,occurrence,world:this.nextWorld()})
     }
-    private action = (actor: Creature, event:Cue, point:Point, volley:boolean, target?: Creature, occurrence?:number,step?:number) => {
+    private action = (actor: Creature, event:Cue, point:Point, volley:boolean, target?: Creature, occurrence?:number,step?:number, allies?:Creature[]) => {
         const summon=actor.master && /^summon:\d+$/.test(actor.id)?actor.id:undefined
         const victimSummon=target?.master && /^summon:\d+$/.test(target.id)?target.id:undefined
         const index = this.actors.indexOf(summon?actor.master!:actor)
         const victim = target?.visible ? this.actors.indexOf(victimSummon?target.master!:target) : -1
         if(target && victim<0) return
         if (index<0 || !actor.visible) return
-        if(occurrence && scopedCues.has(event))
+        if(event==="aegisHum" && occurrence)this.barriers.set(occurrence,{index,point})
+        if(occurrence && (scopedCues.has(event)||heroScopes.has(event)))
             this.announced.add(occurrence)
-        this.send({action:"action",index,event,point,volley,
+        const recipients=allies?.filter(u=>u.visible && !u.master).map(u=>this.actors.indexOf(u)).filter(i=>i>=0)
+        this.send({action:"action",index,event,point,volley,recipients,
             sentAt: timedSkill(event,step) ? performance.now() : undefined,
             world: this.nextWorld(), summon,victimSummon,occurrence,step,victim: victim >= 0 ? victim : undefined})
     }
@@ -239,6 +266,7 @@ export class AdventureCombatEvents {
         if(!this.session.host)this.game.audioDirector?.physical?.reset()
         this.game.audioDirector?.resetRemoteAudio?.(defeat)
         this.pending.clear()
+        this.recovering.clear()
         this.recentFrames.clear()
         this.observed = undefined
         this.resync = Math.max(this.resync, seq)
@@ -267,35 +295,61 @@ export class AdventureCombatEvents {
         if(seq>this.world && !this.recentFrames.has(seq)) this.noteAudioFrame(seq)
         this.world = seq
         this.observed = observed
+        for(const [occurrence,{index,point}] of this.recovering){
+            const owner=this.actors[index]
+            if(owner && this.audible(owner,point)){
+                this.game.audioDirector?.play("aegisHum",point,owner,false,{occurrence})
+                this.recovering.delete(occurrence)
+            }
+        }
         if (!this.pending.size) return
         const now = performance.now()
         for (const [id, {event, expires}] of this.pending) {
             if (now < expires && event.world! > seq) continue
             this.pending.delete(id)
             const actor = this.actors[event.index]
-            if (now < expires && actor && this.actionReady(event,actor)) this.playAction(event, actor)
+            if (now < expires && actor) this.tryAction(event, actor)
         }
     }
     private audible(actor: Creature, point: Point, key?:Cue) {
         return actor.visible && this.observed?.has(actor) && this.game.audioDirector?.canHear(actor, point, key)
     }
-    private playAction(e: CombatEvent, actor: Creature) {
+    private tryAction(e: CombatEvent, actor: Creature) {
+        const local=this.game.audioDirector?.hero
+        if(heroGroups.has(e.event!) && Array.isArray(e.recipients) && e.victim!==undefined){
+            const original=this.actors[e.victim]
+            if(!original || original.team!==actor.team)return false
+            const preferred=e.recipients.find(i=>Number.isSafeInteger(i) && i>=0 && local && this.actors[i]===local &&
+                local.team===actor.team && this.audible(local,local))
+            if(preferred!==undefined && local)
+                e={...e,victim:preferred,point:{x:local.x,y:local.y},victimSummon:undefined}
+        }
+        if(!this.actionReady(e,actor))return false
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
         // Private snapshots also advance world. Check the host clock after
         // visibility resolves and again when the decoded voice can start.
         const valid = timedSkill(e.event!,e.step)
             ? () => this.session.hostAge(e.sentAt,"upper") < 200
             : undefined
-        if(valid && !valid()) return
+        if(valid && !valid()) return false
         const summon = e.summon && !fatal(e.event!) ? this.summonSprite?.(e.summon) : undefined
         this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {
             victim, occurrence:e.occurrence, step:e.step, valid, summon, summonId:fatal(e.event!) ? e.summon : undefined,
         })
+        return true
     }
     private actionReady(e:CombatEvent, actor:Creature){
         const owner=iceOwners[e.event!]
         if(owner && (actor.name!==owner || e.summon)) return false
         const point=e.point!
+        const ability=heroCue(e.event!)
+        if(ability){
+            const key=e.event!
+            if(heroScopes.has(key) && !e.occurrence)return false
+            if(needsRecipient(key) && e.victim===undefined)return false
+            if(key==="graveRaise" && (!e.victimSummon || e.victim!==e.index))return false
+            if(key==="aegisBlock" ? this.actors[e.victim!]?.name!=="edno" : actor.name!==ability.hero || !!e.summon)return false
+        }
         const death=fatal(e.event!)
         if(!this.audible(actor,point,e.event) && !(death && !e.summon && actor.visible && this.game.audioDirector?.canHear(actor,point))) return false
         if(e.victim!==undefined && (!this.actors[e.victim] || !this.audible(this.actors[e.victim],point,e.event))) return false
@@ -328,6 +382,7 @@ export class AdventureCombatEvents {
                 if(!Number.isSafeInteger(e.occurrence) || e.occurrence!<=0 || !Number.isSafeInteger(e.world) || e.world!<=this.resync) return
                 for(const [id,p] of this.pending) if(p.event.occurrence===e.occurrence) this.pending.delete(id)
                 this.game.audioDirector?.cancelCue?.(e.occurrence!)
+                this.recovering.delete(e.occurrence!)
                 return
             }
             const {event,point}=e
@@ -350,7 +405,7 @@ export class AdventureCombatEvents {
             if(!(e.summon && fatal(event)) && e.world!<=this.world && !this.recentAction(e.world!)) return
             if([e.summon,e.victimSummon].some(id=>id!==undefined && (typeof id!=="string" || !/^summon:\d{1,16}$/.test(id))) ||
                 (e.victimSummon && e.victim===undefined)) return
-            if(sounds[event].mode==="persistent" || (iceOwners[event] && u && u.name!==iceOwners[event]) ||
+            if((sounds[event].mode==="persistent" && event!=="aegisHum") || (iceOwners[event] && u && u.name!==iceOwners[event]) ||
                 (signature.has(event) && !e.occurrence) ||
                 (timedSkill(event,e.step) && (!Number.isFinite(e.sentAt) || e.sentAt!<0)) ||
                 (e.step!==undefined && !["lightning","sparkJump","icePillar","frostCut","frostWide","shatter"].includes(event)) ||
@@ -361,8 +416,8 @@ export class AdventureCombatEvents {
                     "snowThrow","renoLance","renoShot","jadisShard","frostDrain"].includes(event)
                     && e.victim===undefined) ||
                 (event==="shatter" && e.step===0 && (e.index!==e.victim || !e.occurrence))) return
-            if (u && this.actionReady(e,u)) this.playAction(e, u)
-            else if (e.world! > this.world && this.pending.size < 128)
+            if (u && this.tryAction(e,u)) return
+            if (e.world! > this.world && this.pending.size < 128)
                 this.pending.set(e.seq, { event: e, expires: performance.now() + 200 })
             return
         }
@@ -515,6 +570,7 @@ export class AdventureCombatEvents {
     }
     dispose() {
         this.announced.clear()
+        this.barriers.clear()
         this.resetAudio()
         this.game.events.off("adventure-impact", this.impact)
         this.game.events.off("adventure-action", this.action)

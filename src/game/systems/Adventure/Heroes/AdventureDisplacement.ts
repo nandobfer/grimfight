@@ -1,3 +1,4 @@
+import { occurrenceId } from "../../Audio/CombatAudio"
 import type { Creature } from "../../../creature/Creature"
 import { bodyExtentsOf } from "../../Movement/ArenaBounds"
 import { entryFraction, type Obstacles } from "../AdventureGeometry"
@@ -40,12 +41,15 @@ export type Step = { target: Creature; end: Point; remaining: number; count: num
 export class AdventureDisplacement {
     private stopSound?:import("../../Audio/PhysicalHeroAudio").MotionSound
     step?: Step
+    private leap?: "pending" | number
     constructor(
         private u: Creature,
         private walls: Obstacles,
     ) {}
-    start(target: Creature, end: Point, count = 1, original = target, restored=false) {
+    start(target: Creature, end: Point, count = 1, original = target, catLeap = false, restored = false) {
         const u = this.u
+        if(typeof this.leap==="number")u.scene?.audioDirector?.cancelCue?.(this.leap)
+        this.leap=catLeap?"pending":undefined
         this.stopSound?.()
         const audio=u.scene.audioDirector
         if(u.name==="rukia"){
@@ -73,6 +77,9 @@ export class AdventureDisplacement {
         if (!this.step) return
         this.stopSound?.()
         this.stopSound=undefined
+        if(typeof this.leap==="number")this.u.scene?.audioDirector?.cancelCue?.(this.leap)
+        this.leap=undefined
+        if(this.u.name==="dracula")this.u.scene?.audioDirector?.cancelCue?.(occurrenceId(this.step))
         this.step = undefined
         this.u.casting = false
         if (this.u.name === "rukia") this.u.manaLocked = false
@@ -97,9 +104,19 @@ export class AdventureDisplacement {
             this.stop()
             return true
         }
+        const moved=p.x!==u.x || p.y!==u.y
         u.teleportTo(p.x, p.y)
+        if(moved && this.leap==="pending"){
+            this.leap=occurrenceId(s)
+            u.scene.audioDirector?.emit("catLeap",u,u,false,target,this.leap)
+        }
         s.remaining -= dt
         if (k < 1) return true
+        // A completed leap may have started in this very frame. Let its short sound finish.
+        if(typeof this.leap==="number"){
+            u.scene.events.emit("adventure-audio-stop",this.leap,true)
+            this.leap=undefined
+        }
         if (!count || !target.canBeTargeted || distance(u, target) > u.calculateAttackRange() || !u.control.local?.(target)) {
             this.stop()
             return true

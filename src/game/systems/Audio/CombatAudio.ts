@@ -1,3 +1,4 @@
+import { heroHeal } from "./HeroAbilityAudio"
 import { reaction, signature } from "./BestiaryAudio"
 import type { Creature } from "../../creature/Creature"
 import type { ResolvedDamage } from "../../creature/components/CreatureDamage"
@@ -33,6 +34,11 @@ export function pulse<T extends object>(plot:T):T{
     return plot
 }
 export function confirmHealing(unit: Creature, plot?:{source:string;healer:Creature}){
+    if(heroHeal(unit,plot))return
+    if(plot && periodicHealing.has(plot) && plot.healer.name==="helyna"){
+        const key=plot.source==="Rejuvenation"?"sprout":plot.source==="Regeneração Frenética"?"bearPulse":undefined
+        if(key)return unit.scene.audioDirector?.emit(key,unit,plot.healer,false,unit)
+    }
     const link=returns.get(unit)
     if(!plot && link) {
         if(link.valid) unit.scene.audioDirector?.emit("soulReturn",unit,link.caster,false,unit,link.id)

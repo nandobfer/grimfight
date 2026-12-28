@@ -17,6 +17,7 @@ export class HolyShield extends Projectile {
     constructor(scene: Game, x: number, y: number, owner: Creature) {
         super(scene, x, y, owner, paladinVisuals.flight.textureKey, "holy", { autoPlayVisual: true, flipX: false })
         configureHolyShield(this)
+        this.heroShot={launch:"shieldCast",contact:"shieldClang"}
         this.addLightEffect({
             color: 0xfff176, intensity: 3, radius: 50, minRadius: 45, maxRadius: 55,
             minIntensity: 2, maxIntensity: 3, duration: 240,
@@ -64,6 +65,7 @@ export class HolyShield extends Projectile {
             }
 
             if (nextTarget) {
+                this.heroShot={launch:"shieldTurn",contact:"shieldClang"}
                 this.fire(nextTarget, target.x, target.y)
             }
         } else {
@@ -83,6 +85,7 @@ export class HolyShield extends Projectile {
     }
 
     burn(target: Creature) {
+        this.scene.audioDirector?.emit("smiteFire",target,this.owner,false,target)
         const duration = 5000
         const tickRate = 1000
         const ticks = duration / tickRate

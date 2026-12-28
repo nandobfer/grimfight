@@ -38,6 +38,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     private audioWeapon?: ReturnType<typeof profile>["weapon"]
     audioOccurrence?:object
     protected get individualShot() { return true }
+    protected heroShot?:{ launch:"holyFlight"|"shieldCast"|"shieldTurn"; contact:"holyTouch"|"shieldClang" }
     owner: Creature
     readonly sprite: string
     startX = 0
@@ -172,7 +173,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
         this.alreadyOverlaped.add(enemy)
         const weapon=this.audioWeapon??profile(this.owner).weapon
-        const specific=this.techniqueShot==="silver"?"silverHit":this.specialLaunch==="piercingShot"?"piercingHit":this.contactSound()
+        const specific=this.techniqueShot==="silver"?"silverHit":this.heroShot?.contact??(this.specialLaunch==="piercingShot"?"piercingHit":this.contactSound())
         during(this.owner,{weapon,victim:enemy,occurrence:this.audioOccurrence,specific,motion:this.stopFlightSound},()=>this.onHit(enemy))
     }
 
@@ -218,7 +219,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
             if(this.stopFlightSound)this.lifecycle.track(this.stopFlightSound)
         }else if(this.individualShot && !this.restoringFlight){
             const weapon=this.audioWeapon
-            const cue=this.specialLaunch ?? (this.contactCue==="orbHit"?"orbLaunch":undefined)
+            const cue=this.heroShot?.launch ?? this.specialLaunch ?? (this.contactCue==="orbHit"?"orbLaunch":undefined)
                 ?? this.launchSound() ?? (this.launchCue && signature(this.owner.name)?.attack)
                 ?? (this.launchCue==="fireball"?"fireball":release(weapon))
             this.scene.audioDirector?.emit(cue,this,this.owner,false,victim??this.owner.target)

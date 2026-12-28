@@ -48,3 +48,5 @@ Os testes específicos simulam perda de quadros por mais de quatro intervalos de
 5. Compare a onda de Clover atravessando o grupo até a parede com o tornado de Iago nos dois sentidos.
 6. Teste Chichi nas três posições. Observe a troca de aliado, o cancelamento de um orbe e a saída do clone com outro orbe em voo.
 7. Repita em grupo com música e ambiente, acelere a Torre e compare o panorama da Aventura solo e cooperativa. Confira pausa, retomada, mudança de andar e retorno ao menu.
+
+A integração com a GRI-248 (S09) na `main`, que também usava `actions-7` com outro formato, passou o protocolo combinado para `actions-8`.

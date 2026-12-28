@@ -193,7 +193,7 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
             shot.resumeFlight(angle, x, y)
             continue
         } else if (kind === "holy") {
-            const bolt = new Holybolt(u.scene, x, y, u).fireAtAngle(angle, x, y)
+            const bolt = new Holybolt(u.scene, x, y, u).resumeFlight(angle, x, y)
             if (intended) {
                 bolt.intendedTarget = units.get(intended)
                 if (!bolt.intendedTarget) bolt.destroy()
@@ -492,7 +492,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
             target = units.get(s.step.target ?? ""),
             original = units.get(s.step.original ?? "")
         if (target?.active && original) {
-            u.control.motion.start(target, end, count, original,true)
+            u.control.motion.start(target, end, count, original,false,true)
             u.control.motion.step!.remaining = remaining
         }
     }

@@ -146,7 +146,7 @@ it("pausa após dano confirmado de Clover descarta o áudio sem órfão",async()
 it("retoma Rukia sem início histórico, retorna sem golpe e interrompe no congelamento",()=>{
     const {hero,enemy,cues,follow,stop}=arena("rukia")
     const motion=new AdventureDisplacement(hero,[])
-    motion.start(enemy,enemy,1,enemy,true)
+    motion.start(enemy,enemy,1,enemy,false,true)
     motion.start(enemy,hero,0)
     expect(cues).toEqual([])
     expect(follow.mock.calls.map(call=>call[0])).toEqual(["frostRush","frostReturn"])
