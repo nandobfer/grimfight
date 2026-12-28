@@ -243,7 +243,9 @@ export class AdventureCombatEvents {
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
         // Private snapshots also advance world. Check the host clock after
         // visibility resolves and again when the decoded voice can start.
-        const valid = timedSkill(e.event!,e.step) ? () => this.session.hostAge(e.sentAt)<200 : undefined
+        const valid = timedSkill(e.event!,e.step)
+            ? () => this.session.hostAge(e.sentAt) + this.session.clockUncertaintyMs < 200
+            : undefined
         if(valid && !valid()) return
         this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {victim,occurrence:e.occurrence,step:e.step,valid})
     }

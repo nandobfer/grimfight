@@ -1,10 +1,43 @@
 import { expect,it,vi } from "vitest"
 import { iceArena } from "./iceArena"
 import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
-import type { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
+import { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import { sustain } from "../../src/game/systems/Audio/IceLightningAudio"
 
-const guest=()=>({host:false,hostAge:(sentAt:number)=>performance.now()-sentAt} as AdventureSession)
+const guest=()=>({host:false,clockUncertaintyMs:0,hostAge:(sentAt:number)=>performance.now()-sentAt} as AdventureSession)
+
+it("sondagem 10/120 ms: limita a idade na revelação e antes de iniciar a voz",()=>{
+    const a=iceArena(),actors=[a.hero("statikk"),a.enemy]
+    const session=new AdventureSession(vi.fn())
+    session.id="guest"
+    session.lobby.attempt="round"
+    const replica=new AdventureCombatEvents(a.scene,session,actors,new Map(),vi.fn())
+    const now=vi.spyOn(performance,"now").mockReturnValue(100)
+    try {
+        const send=vi.spyOn(session,"send")
+        session.spawned("map")
+        expect(send.mock.calls[0]).toEqual(["clock-probe",100])
+        now.mockReturnValue(230)
+        session["receive"]("host",{kind:"clock-reply",attempt:"round",data:[100,5110],v:"",room:""},false)
+        expect(session.clockUncertaintyMs).toBe(65)
+        const event={action:"action",event:"sparkJump",sentAt:6000,index:0,victim:1,seq:1,world:42,
+            point:{x:50,y:20},step:1,occurrence:8}
+        now.mockReturnValue(1100)
+        replica.revealAudio(41,new Set([actors[0]]))
+        replica.receive(event)
+        now.mockReturnValue(1250)
+        expect(session.hostAge(event.sentAt)).toBe(195)
+        replica.revealAudio(42,new Set(actors))
+        replica.receive({...event,seq:2,step:2})
+        expect(a.play).not.toHaveBeenCalled()
+        replica.receive({...event,seq:3,step:3,sentAt:6100})
+        expect(a.play).toHaveBeenCalledOnce()
+        const {valid}=a.play.mock.calls[0][4]
+        expect(valid()).toBe(true)
+        now.mockReturnValue(1290)
+        expect(valid()).toBe(false)
+    } finally {now.mockRestore();replica.dispose()}
+})
 
 it("quadro privado de reconexão não prolonga a validade do salto do anfitrião",()=>{
     const a=iceArena(),actors=[a.hero("statikk"),a.enemy]
