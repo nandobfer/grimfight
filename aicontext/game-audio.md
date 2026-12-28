@@ -10,6 +10,8 @@
 
 `navigateSound` recebe só chaves de `NavigationSounds`. Elas usam o canal Interface, estéreo central, mesmo durante a pausa. O diretor bloqueia essas chaves em `emit` e `play`. Ouro e baú continuam sob as regras do mundo. Escolhas específicas substituem o clique genérico. Foco, hover, texto, progresso e hidratação são silenciosos.
 
+Uma recusa assíncrona que devolve o jogador ao menu usa o contexto ativo. `PhaserGame` pausa a instância na desmontagem e `NavigationAudio` libera a destruição ao terminar a voz, no próximo gesto ou ao vencer o prazo de segurança. A alternância de variantes considera apenas vozes iniciadas e prefere uma alternativa já decodificada. A primeira tentativa de desbloqueio termina na resposta do navegador, no próximo gesto ou no prazo de resposta do mixer. Uma recuperação posterior preserva a falha inicial.
+
 `useAdventureLobby` compara instantâneos locais de `LobbyAudio` após cada confirmação de `AdventureSession`. Uma admissão estabelece a referência inicial; a reconexão a substitui em silêncio. A reserva de vaga sinaliza indisponibilidade. Apenas a remoção sinaliza saída. A revisão de configuração evita cancelamentos em cascata. Decisões usam o ticket vigente; a cópia de convite também verifica a sala e o pedido ainda ativo.
 
 ## Acontecimentos do piloto

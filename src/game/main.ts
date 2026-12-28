@@ -106,7 +106,7 @@ const config: Phaser.Types.Core.GameConfig = {
 
 // Obtain the context inside the launch gesture, before React mounts the canvas.
 export function enableAudio() {
-    navigation.enable()
+    navigation.enable(true)
 }
 const StartGame = (parent: string, launch: Launch) => {
     const adventure = launch.kind === 'adventure'

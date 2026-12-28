@@ -1,9 +1,13 @@
 import { it, vi, afterEach, expect } from "vitest"
 import { NavigationAudio } from "../../src/game/systems/Audio/NavigationAudio"
 import { audioSettings, defaults } from "../../src/game/systems/Audio/AudioSettings"
+import { AudioMixer, budget } from "../../src/game/systems/Audio/AudioMixer"
+import { navigationSounds } from "../../src/game/systems/Audio/NavigationSounds"
 
 const settle = () => new Promise<void>(resolve => setImmediate(resolve))
 afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
     audioSettings.update(defaults, false)
     vi.unstubAllGlobals()
 })
@@ -12,9 +16,10 @@ function setup() {
     vi.stubGlobal("window",new EventTarget())
     const source = {connect:vi.fn(),disconnect:vi.fn(),start:vi.fn(),stop:vi.fn()}
     const param = {value:0,cancelScheduledValues:vi.fn(),setTargetAtTime:vi.fn()}
+    const resume = vi.fn(async (): Promise<void> => {ctx.state="running"})
     const ctx = Object.assign(new EventTarget(), {
         state:"running", currentTime:0, destination:{}, close:vi.fn(async()=>{}),
-        resume:vi.fn(async()=>{ctx.state="running"}),
+        resume,
         createGain:()=>({...source,gain:param}),
         createStereoPanner:()=>({...source,pan:param}),
         createDynamicsCompressor:()=>({...source,threshold:param,knee:param,ratio:param,attack:param,release:param}),
@@ -86,7 +91,7 @@ it("prioriza recusa pendente sobre botão e descarta o que excede a janela", asy
     try {
         nav.enable()
         await settle()
-        nav.play("uiReject")
+        nav.play("uiInvite")
         nav.play("uiPress")
         await settle()
         expect(source.start).toHaveBeenCalledOnce()
@@ -98,6 +103,98 @@ it("prioriza recusa pendente sobre botão e descarta o que excede a janela", asy
         now.mockRestore()
         nav.release()
     }
+})
+
+it.each([true,false])("preserva uma recusa sem gesto até onended (cena instalada: %s)", async installed => {
+    const {nav,ctx,source,metric} = setup()
+    nav.enable()
+    await settle()
+    const context = nav.launch()!
+    const scene: {debug:boolean; mixer?:AudioMixer} = {debug:false}
+    if (installed) scene.mixer = nav.attach(scene,context,context.destination,vi.fn())
+    vi.stubGlobal("navigator",{userActivation:{isActive:false}})
+    const game = {
+        pause:vi.fn(),
+        destroy:vi.fn(() => {
+            scene.mixer?.dispose()
+            nav.detach(scene)
+            nav.release(context)
+        }),
+    }
+    const voice = vi.spyOn(ctx,"createBufferSource")
+    nav.returnToMenu("uiReject")
+    nav.destroyGame(game)
+    expect(source.start).toHaveBeenCalledOnce()
+    expect(game.destroy).not.toHaveBeenCalled()
+    expect(source.stop).not.toHaveBeenCalled()
+    const playing = voice.mock.results[0].value
+    playing.onended()
+    await settle()
+    expect(playing.onended).toBeNull()
+    expect(game.destroy).toHaveBeenCalledExactlyOnceWith(true)
+    expect(metric.mock.calls.flat()).toEqual(["unlock_attempt","accepted","responded"])
+})
+
+it.each([20, 2 * budget.late])("não credita ao primeiro gesto o desbloqueio após %i ms no segundo", async delay => {
+    vi.useFakeTimers()
+    const {nav,ctx,metric} = setup()
+    ctx.state = "suspended"
+    let finish!: () => void
+    ctx.resume.mockImplementationOnce(() => new Promise<void>(resolve => {finish = resolve}))
+    nav.enable()
+    nav.enable(true)
+    expect(ctx.resume).toHaveBeenCalledOnce()
+    await vi.advanceTimersByTimeAsync(delay)
+    if (delay > budget.late) expect(metric).toHaveBeenCalledWith("unlock_failed")
+    nav.enable()
+    finish()
+    await vi.advanceTimersByTimeAsync(500)
+    nav.play("uiOpen")
+    expect(metric.mock.calls.flat()).toEqual(["unlock_attempt","unlock_failed","accepted","responded"])
+    nav.release()
+})
+
+it("usa alternativas prontas e só avança após início real, mesmo com dois atrasos", async () => {
+    const {nav,metric} = setup()
+    let time = 0
+    vi.spyOn(performance,"now").mockImplementation(() => time)
+    nav.enable()
+    await settle()
+    const ctx = nav.launch()!
+    const scene: {debug:boolean; mixer?:AudioMixer} = {debug:false}
+    const mixer = scene.mixer = nav.attach(scene,ctx,ctx.destination,vi.fn())
+    const [a,b,c] = navigationSounds.uiOpen.files
+    const buffer = mixer.cache.ready(a)!
+    expect(mixer.cache.ready(b)).toBeTruthy()
+    expect(mixer.cache.ready(c)).toBeTruthy()
+    const heard: string[] = []
+    const open = () => {
+        time += 300
+        nav.play("uiOpen")
+        for (const voice of mixer.voices) {
+            heard.push(voice.file)
+            voice.stop()
+        }
+    }
+    open()
+    const ready = vi.spyOn(mixer.cache,"ready").mockImplementation(file => file === a ? buffer : undefined)
+    vi.spyOn(mixer.cache,"get").mockResolvedValue(buffer)
+    for (let i=0;i<2;i++) {
+        open()
+        time += budget.late + 1
+        await settle()
+    }
+    ready.mockImplementation(file => file === b ? undefined : buffer)
+    open()
+    ready.mockRestore()
+    vi.spyOn(mixer,"start").mockReturnValueOnce(false)
+    open()
+    open()
+    expect(heard).toEqual([a,c,a])
+    expect(metric.mock.calls.flat().filter(key => key === "dropped")).toHaveLength(3)
+    mixer.dispose()
+    nav.detach(scene)
+    nav.release()
 })
 
 it("descarta vozes ao perder foco e permite novo gesto no menu após a partida", async () => {

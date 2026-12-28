@@ -299,11 +299,14 @@ export class AdventureSession {
             if (kind === "choose" && !attempt) {
                 const [hero, token] = Array.isArray(data) ? data : [data]
                 if (!pilots.includes(hero)) return
+                const saved = this.roster.saved
+                const seat = this.roster.seats.find((p) => p.hero === hero)
+                // Retransmission keeps the ticket and position in the host's queue.
+                if (saved && seat && seat.token !== token && !this.lobby.taken(hero, { id }) &&
+                    this.authorizations.some(r => r.id === id && r.hero === hero && r.saved === saved)) return
                 // A new choice replaces the member's pending authorization.
                 const pending = this.authorizations.length
                 this.authorizations = this.authorizations.filter((r) => r.id !== id)
-                const saved = this.roster.saved
-                const seat = this.roster.seats.find((p) => p.hero === hero)
                 if (saved && (!seat || this.lobby.members.some((m) => m.hero === hero && m.id !== id))) {
                     this.send("error", messages.busy, false, id)
                     if (pending !== this.authorizations.length) this.changed()

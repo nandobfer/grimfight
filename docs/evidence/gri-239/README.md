@@ -17,11 +17,17 @@ Execuções individuais com `pnpm test <arquivo>`:
 | `__tests__/game-audio/AudioRig.test.ts` | 2 |
 | `__tests__/game-audio/NavigationRig.test.ts` | 1 |
 | `__tests__/game-audio/AudioLifecycle.test.ts` | 16 |
-| `__tests__/game-audio/NavigationAudio.test.ts` | 5 |
+| `__tests__/game-audio/NavigationAudio.test.ts` | 10 |
 | `__tests__/game-adventure/LobbyAudio.test.ts` | 5 |
 | `__tests__/deployment/analytics.test.ts` | 7 |
 
 O inventário em memória e os hashes públicos foram exercitados pelos testes de rig. Suíte completa, TypeScript, build e distribuição ficam para validação remota. A configuração de CI consultada não garante etapas explícitas de typecheck, `pnpm audio:check`, `pnpm check:assets` e `pnpm check:assets --dist`; conferir antes de integrar. A execução local usou Web Audio e tracker simulados. Ainda falta validar no navegador, PWA offline e desktop.
+
+### Revisão 1
+
+`NavigationAudio.test.ts` cobre retorno sem ativação transitória durante carregamento e jogo, liberação em `onended`, atrasos de variantes, recusa pelo mixer e retomada após primeiro desbloqueio pendente. `LobbyAudio.test.ts` reapresenta a mesma solicitação antes de trocar de herói e verifica os tickets.
+
+Teste individual adicional: `node --test __tests__/game-audio/NavigationControls.browser.test.cjs` com `CHROME_PATH` apontando para o Chromium da imagem local do Playwright. Uma aba, Vite local, relógio controlado, saída do mixer simulada e sinalização interceptada. Passou o percurso pelos controles reais, incluindo silêncio durante foco, digitação e nova renderização, com uma recusa e nenhuma admissão. A audição em dispositivo real continua pendente.
 
 ## Escuta do dono · pendente antes do merge
 

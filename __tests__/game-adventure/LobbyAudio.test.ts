@@ -77,16 +77,32 @@ it.each([true,false])("sinaliza solicitação e uma única decisão válida (ace
     const roster = new AdventureRoster()
     roster.seat("maximus")
     roster.seat("vania")
+    roster.seat("laherce")
     const save = roster.snapshot({floor:2,seed:50,size:"medium",theme:"dark-dungeon"},[])
     const s = new AdventureSession(vi.fn(),()=>structuredClone(save))
     vi.spyOn(s,"connect").mockImplementation(()=>{})
     s.resume(save,false)
     s.lobby.add("p")
     const before = lobbyAudioState(s)
-    s["receive"]("p",{kind:"choose",attempt:"",room:"",v:"",data:["vania",""]},false)
+    const choose = (hero: string) => s["receive"]("p",{kind:"choose",attempt:"",room:"",v:"",data:[hero,""]},false)
+    const invites: string[] = []
+    let state = before
+    s.changed = () => {
+        const next = lobbyAudioState(s)
+        const cue = lobbyTransition(state, next)
+        if (cue) invites.push(cue)
+        state = next
+    }
+    choose("vania")
     const pending = lobbyAudioState(s)
     expect(lobbyTransition(before,pending)).toBe("uiInvite")
     expect(lobbyTransition(pending,pending)).toBeUndefined()
+    choose("vania")
+    expect(s.decision?.ticket).toBe(pending.authorization)
+    expect(invites).toEqual(["uiInvite"])
+    choose("laherce")
+    expect(invites).toEqual(["uiInvite","uiInvite"])
+    expect(s.decision?.ticket).not.toBe(pending.authorization)
     const ticket = s.decision!.ticket
     s.changed = vi.fn()
     s.decide(ticket,approve)

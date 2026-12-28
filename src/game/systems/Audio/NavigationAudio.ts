@@ -15,6 +15,8 @@ export class NavigationAudio {
     private variants = new Variations()
     private recent = new Map<NavigationCue, number>()
     private attempted = false
+    private finishUnlock?: (success: boolean) => void
+    private exit?: { finish: () => void; destroy?: () => void }
     private generation = 0
     private pending?: { at: number; priority: number }
     private resuming?: Promise<void>
@@ -24,7 +26,12 @@ export class NavigationAudio {
         const abort = new AbortController()
         const opts = { signal: abort.signal, capture: true }
         const gesture = (event: Event) => {
-            if (event.isTrusted && !this.scene && !this.transferred) this.enable()
+            if (!event.isTrusted) return
+            // A pointer/key activation also generates a click. Do not count it as a retry.
+            if (event.type === "click" && this.finishUnlock) return
+            if (event.type === "pointerdown" && (event as PointerEvent).pointerType === "touch") return
+            this.exit?.finish()
+            if (!this.scene && !this.transferred) this.enable()
         }
         for (const event of ["keydown","pointerdown","touchend","click"]) window.addEventListener(event, gesture, opts)
         for (const event of ["focus","blur"]) window.addEventListener(event, this.sync, opts)
@@ -34,6 +41,7 @@ export class NavigationAudio {
             abort.abort()
             unsubscribe()
             const owned = !this.transferred && this.context
+            this.exit?.finish()
             this.release()
             if (owned) void owned.close().catch(() => {})
         }
@@ -54,40 +62,79 @@ export class NavigationAudio {
         this.pending = undefined
         this.recent.clear()
     }
-    enable() {
+    enable(fromLaunch = false) {
         if (this.transferred || this.scene) return
+        if (fromLaunch && this.finishUnlock) return
         if (!this.context && typeof navigator !== "undefined" && navigator.userActivation?.isActive === false) return
         const first = !this.attempted
         this.attempted = true
-        if (first) this.metric?.("unlock_attempt")
-        const fail = () => { if (first) this.metric?.("unlock_failed") }
+        if (first) {
+            this.metric?.("unlock_attempt")
+            const timer = setTimeout(() => this.finishUnlock?.(this.context?.state === "running"), budget.late)
+            this.finishUnlock = success => {
+                clearTimeout(timer)
+                this.finishUnlock = undefined
+                if (!success) this.metric?.("unlock_failed")
+            }
+        } else this.finishUnlock?.(this.context?.state === "running")
         try {
             const ctx = this.context ??= new AudioContext()
-            if (ctx.state !== "running") this.resuming = ctx.resume().then(() => {
-                if (ctx.state !== "running") fail()
-            }, fail)
+            if (ctx.state === "running") this.finishUnlock?.(true)
+            else this.resuming = ctx.resume().then(
+                () => this.finishUnlock?.(ctx.state === "running"),
+                () => this.finishUnlock?.(false),
+            )
             if (this.menu) return
             this.menu = new AudioMixer(ctx, ctx.destination, () => {})
             ctx.addEventListener("statechange", this.sync)
             this.menu.apply(audioSettings.read())
             if (!this.muted()) {
-                for (const def of [navigationSounds.uiPress, navigationSounds.uiMode, navigationSounds.uiOpen, navigationSounds.uiConfirm])
-                    void this.menu.cache.get(def.files[0])
+                const mixer = this.menu
+                for (const def of [navigationSounds.uiPress, navigationSounds.uiMode, navigationSounds.uiOpen,
+                    navigationSounds.uiClose, navigationSounds.uiConfirm, navigationSounds.uiReject]) {
+                    const [first, ...rest] = def.files
+                    void mixer.cache.get(first).then(() => {
+                        if (this.menu !== mixer && this.scene?.mixer !== mixer) return
+                        for (const file of rest) void mixer.cache.get(file)
+                    })
+                }
             }
-        } catch { fail() }
+        } catch { this.finishUnlock?.(false) }
     }
     launch() {
         this.transferred = true
         return this.context
     }
-    /** Phaser suspends its context on destroy. Begin the next menu in the exit gesture. */
+    /** Phaser suspends its context on destroy. An asynchronous refusal has no new gesture. */
     returnToMenu(key: "uiBack" | "uiReject" | "uiConfirm") {
+        if (this.exit) return
+        if (this.transferred && key === "uiReject" && this.context?.state === "running" && !this.scene?.debug) {
+            const finish = () => {
+                if (this.exit?.finish !== finish) return
+                clearTimeout(timer)
+                const { destroy } = this.exit
+                this.exit = undefined
+                this.scene = undefined
+                this.release()
+                destroy?.()
+            }
+            // Also release if decode stalls, the tab is hidden or onended never arrives.
+            const timer = setTimeout(finish, navigationSounds.uiReject.duration * 1000 + 2 * budget.late)
+            this.exit = { finish }
+            this.play(key, () => queueMicrotask(finish))
+            return
+        }
         if (this.transferred) {
             this.scene = undefined
             this.release()
             this.enable()
         }
         this.play(key)
+    }
+    destroyGame(game: { pause(): void; destroy(removeCanvas: boolean): void }) {
+        if (!this.exit) return game.destroy(true)
+        this.exit.destroy = () => game.destroy(true)
+        game.pause()
     }
     attach(scene: { mixer?: AudioMixer; debug: boolean }, ctx: AudioContext, destination: AudioNode, metric: (key: Metric) => void) {
         this.scene = scene
@@ -107,6 +154,7 @@ export class NavigationAudio {
     }
     release(context: AudioContext | undefined = this.context) {
         if (context !== this.context) return
+        this.finishUnlock?.(context?.state === "running")
         this.context?.removeEventListener("statechange", this.sync)
         this.menu?.dispose()
         this.context = this.menu = undefined
@@ -114,33 +162,43 @@ export class NavigationAudio {
         this.transferred = false
         this.invalidate()
     }
-    play = (key: NavigationCue) => {
+    play = (key: NavigationCue, onRelease?: () => void) => {
         if (this.scene?.debug || typeof document === "undefined") return
         const mixer = this.scene?.mixer ?? this.menu
         const def = navigationSounds[key]
         const now = performance.now()
         if (now - (this.recent.get(key) ?? -Infinity) < def.groupMs) {
+            onRelease?.()
             this.metric?.("duplicates")
             return
         }
         this.recent.set(key, now)
         this.metric?.("accepted")
-        if (this.muted()) return this.metric?.("muted")
-        const drop = () => this.metric?.("dropped")
+        if (this.muted()) {
+            onRelease?.()
+            return this.metric?.("muted")
+        }
+        const drop = () => {
+            onRelease?.()
+            this.metric?.("dropped")
+        }
         if (!mixer) return drop()
-        const file = this.variants.next(key)
         const generation = this.generation
         if (this.pending && now - this.pending.at <= budget.late && this.pending.priority < def.priority) return drop()
         const request = this.pending = { at: now, priority: def.priority }
+        const choices = this.variants.candidates(key)
+        const file = choices.find(candidate => mixer.cache.ready(candidate)) ?? choices[0]
         const start = (buffer?: AudioBuffer) => {
             if (generation !== this.generation || request !== this.pending) return drop()
             this.pending = undefined
             if (!buffer || this.scene?.debug ||
                 this.muted() || mixer.ctx.state !== "running" || performance.now() - now > budget.late) return drop()
             try {
-                const ok = mixer.start({ key, file, channel: "interface", priority: def.priority, preview: false, stop: () => {} },
+                const ok = mixer.start({ key, file, channel: "interface", priority: def.priority, preview: false, stop: () => {}, onRelease },
                     buffer, 0, def.gain, 0, undefined)
-                this.metric?.(ok ? "responded" : "dropped")
+                if (!ok) return drop()
+                this.variants.played(key, file)
+                this.metric?.("responded")
             } catch { drop() }
         }
         if (mixer.ctx.state !== "running" && this.resuming) {
