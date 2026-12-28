@@ -1,7 +1,10 @@
 import type { Creature } from "../../creature/Creature"
 import { hit, type Strike } from "../MonsterAttacks/StrikeGeometry"
 import { sounds } from "./AudioCatalog"
-import { royal, type Royal } from "./DungeonAudioCatalog"
+import { royal } from "./DungeonAudioCatalog"
+import { announcedAttack, type AnnouncedAttack } from "./InfernoNecropolisAudio"
+import { regionFor, WarningSample } from "./InfernoNecropolisMetrics"
+import { infernal } from "./InfernoNecropolisCatalog"
 import type { Voice } from "./AudioMixer"
 
 // One presenter per rotation (including a lineage), or per Tower caster.
@@ -17,7 +20,8 @@ export class BossStrikeAudio {
     private buildToken=0
     private announced=false
     private caster?:Creature
-    private attack?:Royal
+    private attack?:AnnouncedAttack
+    private sample?:WarningSample
     private audible(actor:Creature,s:Strike,requireRunning=true){
         const audio=actor.scene?.audioDirector
         return actor.active && actor.visible && !actor.frozen && actor.health>0 &&
@@ -28,7 +32,16 @@ export class BossStrikeAudio {
         const threatened=(u:Creature)=>u.active && u.visible && u.health>0 && !u.isInvulnerable && hit(s,u)
         return hero ? (threatened(hero)?hero:undefined) : actor.getEnemyTeam().getChildren(true,true).find(threatened)
     }
+    private position(actor:Creature,id:AnnouncedAttack,s:Strike,victim?:Creature){
+        const audio=actor.scene.audioDirector!
+        if(id==="unholy-grave" || (!royal(id) && s.shape==="circles"))
+            return s.points.find(p=>audio.sees(p) && (!victim || Math.hypot(victim.x-p.x,victim.y-p.y)<=s.radius))??s.origin
+        if((id==="royal-execution" || id==="hell-charge") && s.points[0] && audio.sees(s.points[0]))return s.points[0]
+        return s.lanes && victim && audio.sees(victim)?{x:victim.x,y:victim.y}:s.origin
+    }
     private stop(){
+        this.sample?.finish()
+        this.sample=undefined
         this.token++
         this.warning?.stop()
         this.build?.stop()
@@ -45,7 +58,7 @@ export class BossStrikeAudio {
         this.sequence=this.resolved
     }
     update(actor:Creature,id:string|undefined,s:Strike,seq:number,restore=false,replicaDue?:number,uncertaintyMs=0){
-        if(!royal(id) || seq<=this.resolved || seq<this.sequence || !Number.isSafeInteger(seq)) return
+        if(!announcedAttack(id) || seq<=this.resolved || seq<this.sequence || !Number.isSafeInteger(seq)) return
         const audio=actor.scene?.audioDirector
         if(!audio) return
         if(!Number.isFinite(s.remaining) || !(s.remaining>0) || s.remaining>s.duration ||
@@ -63,7 +76,14 @@ export class BossStrikeAudio {
         if(this.caster!==actor || this.attack!==id) return this.cancel()
         this.due=Math.min(this.due,replicaDue??clock.nowMs+s.remaining)
         const left=()=> (this.due-clock.nowMs)/clock.speed
-        if(!this.announced && this.audible(actor,s,false)) audio.dungeonMetric("dungeon_announced")
+        if(!this.announced && this.audible(actor,s,false)){
+            if(royal(id))audio.dungeonMetric("dungeon_announced")
+            else {
+                const region=regionFor(actor.scene.appearance?.theme)??(infernal.has(id)?"inferno":"necropole")
+                this.sample=new WarningSample(region,key=>audio.dungeonMetric(key))
+                audio.trackWarning?.(this.sample)
+            }
+        }
         if(!this.audible(actor,s) || !(left()>0)){
             this.announced=true
             this.stop()
@@ -75,9 +95,11 @@ export class BossStrikeAudio {
             this.announced=true
             const victim=this.victim(actor,s)
             const timely=()=>left()-uncertaintyMs>65
-            if(timely()) this.warning=audio.play(`${id}-warning`,s.origin,actor,false,{
+            const sample=this.sample
+            const point=royal(id)?s.origin:this.position(actor,id,s,victim)
+            if(timely()) this.warning=audio.play(`${id}-warning`,point,actor,false,{
                 victim,priority:victim?1:2,valid:()=>valid() && timely(),
-                started:()=>audio.dungeonMetric("dungeon_timely"),
+                started:()=>sample?sample.finish(timely()):audio.dungeonMetric("dungeon_timely"),
             })
         }
         const key=`${id}-build` as const
@@ -87,7 +109,8 @@ export class BossStrikeAudio {
         this.epoch=audio.generation
         this.speed=clock.speed
         const build=++this.buildToken
-        this.build=audio.play(key,s.origin,actor,false,{
+        const point=royal(id)?s.origin:this.position(actor,id,s,this.victim(actor,s))
+        this.build=audio.play(key,point,actor,false,{
             priority:2,valid:()=>valid() && build===this.buildToken,
             timing:()=>{
                 const duration=Math.min(length,left()/1000)
@@ -96,7 +119,7 @@ export class BossStrikeAudio {
         })
     }
     resolve(actor:Creature,id:string|undefined,s:Strike,seq:number,transitMs=0){
-        if(!royal(id) || seq<=this.resolved || seq<this.sequence || !Number.isSafeInteger(seq)) return
+        if(!announcedAttack(id) || seq<=this.resolved || seq<this.sequence || !Number.isSafeInteger(seq)) return
         const late=actor.scene.isAdventureReplica && (seq!==this.sequence || this.caster!==actor || this.attack!==id ||
             Math.max(transitMs,(actor.scene.combatClock.nowMs-this.due)/actor.scene.combatClock.speed)>150)
         this.stop()
@@ -104,12 +127,10 @@ export class BossStrikeAudio {
         if(late || !this.audible(actor,s)) return
         this.rupture(actor,id,s)
     }
-    private rupture(actor:Creature,id:Royal,s:Strike){
+    private rupture(actor:Creature,id:AnnouncedAttack,s:Strike){
         const victim=this.victim(actor,s)
         const audio=actor.scene.audioDirector!
-        const point=id==="unholy-grave" ? s.points.find(p=>audio.sees(p) &&
-            (!victim || Math.hypot(victim.x-p.x,victim.y-p.y)<=s.radius))??s.origin :
-            id==="royal-execution" && s.points[0] && audio.sees(s.points[0])?s.points[0]:s.origin
+        const point=this.position(actor,id,s,victim)
         const token=this.token
         const valid=()=>this.token===token && actor.visible
         audio.play(`${id}-burst`,point,actor,false,{victim,valid,started:()=>{

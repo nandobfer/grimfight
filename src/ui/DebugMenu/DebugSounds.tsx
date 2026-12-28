@@ -4,7 +4,8 @@ import { bestiary } from "../../game/systems/Audio/BestiaryAudio"
 import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
-import { examples } from "../../game/systems/Audio/IceLightningExamples"
+import { examples as iceExamples } from "../../game/systems/Audio/IceLightningExamples"
+import { phases14, species14, underworldNames, underworldStrikeIds, infernal } from "../../game/systems/Audio/InfernoNecropolisCatalog"
 import { sounds, cues } from "../../game/systems/Audio/AudioCatalog"
 import { DebugMusicPlayer } from "./DebugMusicPlayer"
 import { audioSession } from "../../game/systems/Audio/AudioSession"
@@ -14,7 +15,16 @@ import { contact, release } from "../../game/systems/Audio/CombatAudioResolver"
 import { surfaces, weapons, type Surface } from "../../game/systems/Audio/CombatAudioCatalog"
 
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
-const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack,...sounds[k].files].join(" "))]))
+const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack,sounds[k].channel,sounds[k].mode,...sounds[k].files].join(" "))]))
+const examples:typeof iceExamples={...iceExamples}
+for(const id of underworldStrikeIds){
+    examples[underworldNames[id]]=phases14.map(phase=>`${id}-${phase}` as const)
+    for(const key of examples[underworldNames[id]])searchText.set(key,`${searchText.get(key)} ${infernal.has(id)?"archdemon":"lich"}`)
+}
+for(const [name,s] of Object.entries(species14)){
+    for(const key of [s.step,s.attack,s.reaction,s.death,...s.effects])
+        searchText.set(key,`${searchText.get(key)} ${name} ${fold(s.label)} ${sounds[key].channel}`)
+}
 for(const key of Object.keys(poisonSounds) as PoisonCue[]){
     const {owner,role}=poisonSounds[key]
     searchText.set(key,`${searchText.get(key)} ${role} ${fold(poisonCoverage[owner][0])}`)
@@ -93,8 +103,8 @@ export function DebugSounds() {
                 />
                 <Button onClick={() => audio?.stopPreview()}>Parar</Button>
             </Stack>
-            {Object.entries(examples).filter(([name,keys])=>fold(`${name} gelo-eletricidade-05`).includes(fold(query)) ||
-                keys.some(key=>fold(sounds[key].title).includes(fold(query)))).map(([label,keys])=>
+            {Object.entries(examples).filter(([name,keys])=>fold(name).includes(fold(query)) ||
+                keys.some(key=>searchText.get(key)?.includes(fold(query)))).map(([label,keys])=>
                 <Button key={label} disabled={!mixer} onClick={()=>void audio?.example(keys,repeat)}>Ouvir fases · {label}</Button>)}
             {!matches.length && "Nenhum som encontrado"}
             {matches.map((k) => {

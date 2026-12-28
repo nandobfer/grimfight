@@ -25,7 +25,10 @@ import { combatNow } from "../CombatClock"
 import { IceLightningAudio } from "./IceLightningAudio"
 import { occurrenceId } from "./CombatAudio"
 import { iceOwners, signature as iceSignature, skillMetrics } from "./IceLightningSounds"
-import { royal, royalNames } from "./DungeonAudioCatalog"
+import { royalNames } from "./DungeonAudioCatalog"
+import { announcedAttack } from "./InfernoNecropolisAudio"
+import { underworldPack, underworldStrikeIds, infernal } from "./InfernoNecropolisCatalog"
+import { regionFor, type RegionalMetric, type WarningSample } from "./InfernoNecropolisMetrics"
 import { PoisonAbilityAudio } from "./PoisonAbilityAudio"
 import { isPoison, poisonSounds, type PoisonCue } from "./PoisonAudioCatalog"
 
@@ -275,6 +278,19 @@ export class AudioDirector {
             life.add(() => navigation.detach(this))
             const mixer = (this.mixer = navigation.attach(this, ctx, manager.destination, this.metric))
             life.add(() => mixer.dispose())
+            const observe=(file:string)=>{
+                if(this.debug || !file.startsWith(`audio/${underworldPack}/`))return
+                const region=regionFor(scene.appearance?.theme)
+                if(!region)return
+                const epoch=this.regionalEpoch
+                return (ms:number)=>{
+                    if(epoch!==this.regionalEpoch || life.disposed)return
+                    this.dungeonMetric(`${region}_loads`)
+                    this.dungeonMetric(`${region}_ms`,ms)
+                }
+            }
+            mixer.cache.observeLoad=observe
+            life.add(()=>{if(mixer.cache.observeLoad===observe)mixer.cache.observeLoad=undefined})
             const old = manager.pauseOnBlur
             manager.pauseOnBlur = false
             life.add(() => {
@@ -340,7 +356,22 @@ export class AudioDirector {
             this.mixer = undefined
         }
     }
-    dungeonMetric(key:DungeonMetric,count=1){
+    private regionalEpoch=0
+    private samples=new Set<WarningSample>()
+    trackWarning(sample:WarningSample){
+        this.samples.add(sample)
+        sample.onFinish=()=>this.samples.delete(sample)
+    }
+    finishWarnings(){
+        for(const sample of this.samples)sample.finish()
+    }
+    endUnderworld(){
+        this.regionalEpoch++
+        this.finishWarnings()
+        for(const voice of this.mixer?.voices??[])
+            if(!voice.preview && sounds[voice.key].pack===underworldPack)voice.stop()
+    }
+    dungeonMetric(key:DungeonMetric|RegionalMetric,count=1){
         if(!this.debug) this.scene.events.emit("audio-metric",key,count)
     }
     audible(channel:"combat"|"ambient", requireRunning=true){
@@ -399,7 +430,7 @@ export class AudioDirector {
         this.warnings=attacks
         const mixer=this.mixer
         if(!mixer || this.silent() || !audioSettings.read().combat) return
-        for(const id of attacks) if(royal(id))
+        for(const id of attacks) if(announcedAttack(id))
             for(const file of sounds[`${id}-warning`].files) void mixer.cache.get(file)
     }
     private warmPoison(){
@@ -412,7 +443,12 @@ export class AudioDirector {
     private warm() {
         const mixer = this.mixer
         if (!mixer) return
-        if(!this.listener) this.warmWarnings(this.scene.enemyTeam?.getChildren?.().some(u=>u.name==="skeleton_king") ? Object.keys(royalNames) : [])
+        if(!this.listener){
+            const names=new Set(this.scene.enemyTeam?.getChildren?.().map(u=>u.name))
+            const warnings=names.has("skeleton_king")?Object.keys(royalNames):[]
+            for(const id of underworldStrikeIds)if(names.has(infernal.has(id)?"archdemon":"lich"))warnings.push(id)
+            this.warmWarnings(warnings)
+        }
         if(this.silent()) return
         this.warmPoison()
         const needed = new Set<Cue>(["gold", "chest", "death", "heal"])
@@ -455,6 +491,7 @@ export class AudioDirector {
         }
     }
     private clear(keepResult = false, keepNavigation = false) {
+        this.finishWarnings()
         this.progression.cancel()
         this.epoch++
         this.stopPrime()
@@ -614,6 +651,9 @@ export class AudioDirector {
     play(key: Cue, point?: Point, actor?: Creature, volley = false, options: Playback = {}) {
         if (key in navigationSounds) return
         const def = sounds[key]
+        const regional=def.pack===underworldPack
+        const regionalEpoch=this.regionalEpoch
+        const rotate=regional || def.pack===firePack
         const { loop, victim } = options
         if(key==="aegisHum" && !loop && actor && point && options.occurrence && !this.life.disposed){
             const token=options.occurrence
@@ -794,7 +834,7 @@ export class AudioDirector {
                 if (this.loops.get(loop) === voice) this.loops.delete(loop)
             }
         }
-        const attached = key.startsWith("step") || key.startsWith("ready-") || key==="shadeDash" ||
+        const attached = key.startsWith("step") || key.startsWith("ready-") || key==="shadeDash" || key==="lichGuard" ||
             key==="gelBloom" || key==="plateWard" || (bound && key!=="pumpkinFuse")
         const source = options.summon ?? actor
         const members = scope===undefined ? undefined : new Map<number, {point?:Point; encounter?:object; detach:()=>void; valid:()=>boolean}>()
@@ -875,7 +915,7 @@ export class AudioDirector {
                 return
             }
             // Concurrent requests can share a decode. Recheck rotation at the mixer boundary.
-            if(buffer && def.pack===firePack){
+            if(buffer && rotate){
                 const available=this.variants.candidates(key)
                 if(!available.includes(voice.file)){
                     const alternative=available.find(file=>mixer.cache.ready(file))
@@ -887,7 +927,7 @@ export class AudioDirector {
             const representative=members && Array.from(members.values()).find(member=>member.valid())
             const heard=voice.layer ? voice.layer.point : point
             if (
-                !buffer || this.life.disposed || canceled || (hero && this.lastAbilityFile.get(key)===voice.file) ||
+                !buffer || this.life.disposed || canceled || (regional && regionalEpoch!==this.regionalEpoch) || (hero && this.lastAbilityFile.get(key)===voice.file) ||
                 (poison && !this.scene.isAdventureReplica && this.scene.state!=="fighting") ||
                 (options.valid && !options.valid()) || (members ? !representative :
                     attached && (options.summon ? !options.summon.active || !options.summon.visible : actor && (!actor.active || actor.frozen))) ||
@@ -928,7 +968,8 @@ export class AudioDirector {
                 if(poison) this.lastPoison.set(key,voice.file)
                 if(primary) this.metric("poison_played")
                 if(hero)this.lastAbilityFile.set(key,voice.file)
-                if(def.pack===firePack) this.variants.played(key,voice.file)
+                if(rotate) this.variants.played(key,voice.file)
+                if(regional && !loop)void mixer.cache.get(this.variants.peek(key))
                 settleSkill(true)
                 if(key==="novaWave") this.variants.played(key,voice.file)
                 if(skill) this.metric("skill_played")
@@ -966,7 +1007,7 @@ export class AudioDirector {
             if(hero && this.lastAbilityFile.get(key)===this.variants.peek(key))this.variants.next(key)
             // At high speed the entire wave can end before a cold variant decodes.
             const wave = key==="novaWave" ? this.variants.candidates(key) : undefined
-            const candidates=def.pack===firePack?this.variants.candidates(key):undefined
+            const candidates=rotate?this.variants.candidates(key):undefined
             let file = wave
                 ? wave.find(f=>mixer.cache.ready(f)) ?? def.files.find(f=>mixer.cache.ready(f)) ?? wave[0]
                 : prepared ?? (candidates
@@ -1051,6 +1092,7 @@ export class AudioDirector {
         this.mixer?.stop(true)
     }
     async example(keys:readonly Cue[],repeat:boolean) {
+        audioSession.music?.stop()
         this.stopPreview()
         const mixer=this.mixer,id=this.audition
         if(!mixer || !keys.length || this.silent()) return

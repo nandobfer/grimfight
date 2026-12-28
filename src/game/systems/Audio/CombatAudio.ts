@@ -1,3 +1,4 @@
+import { preparation14 } from "./InfernoNecropolisAudio"
 import { heroHeal } from "./HeroAbilityAudio"
 import { reaction, signature } from "./BestiaryAudio"
 import type { Creature } from "../../creature/Creature"
@@ -40,7 +41,7 @@ export function confirmHealing(unit: Creature, plot?:{source:string;healer:Creat
     }
     const link=returns.get(unit)
     if(!plot && link) {
-        if(link.valid) unit.scene.audioDirector?.emit("soulReturn",unit,link.caster,false,unit,link.id)
+        if(link.valid) unit.scene.audioDirector?.emit(link.caster.name==="wraith"?"spectralReturn":"soulReturn",unit,link.caster,false,unit,link.id)
         return
     }
     const cue=healing(plot)
@@ -50,15 +51,20 @@ export function healing(plot?:{source:string}){
     return plot && periodicHealing.has(plot)?"pulse":plot?.source==="Lifesteal"?"drain":"heal"
 }
 const threatened=new WeakMap<Strike,Set<Creature>>()
-export function announce(actor:Creature,strike:Strike,targets:readonly Creature[],specialized=false){
+export function announce(actor:Creature,strike:Strike,targets:readonly Creature[],specialized=false,bossRotation=false){
     if(!actor.scene?.audioDirector) return
     const inside=targets.filter(t=>t.active && t.health>0 && !t.isInvulnerable && hit(strike,t))
     threatened.set(strike,new Set(inside))
+    if(specialized) return
+    const preparation=bossRotation?undefined:preparation14(actor.name)
+    if(preparation){
+        actor.scene.audioDirector.emit(preparation,strike.points[0]??actor,actor,false,inside[0],occurrenceId(strike))
+        return
+    }
     if(actor.name==="skeleton_cryomancer") {
         actor.scene.audioDirector.emit("snowWarning",strike.points[0],actor,false,undefined,occurrenceId(strike))
         return
     }
-    if(specialized) return
     const weapon=profile(actor).weapon??"spirit"
     actor.scene.audioDirector.emit(`ready-${weapon}`,actor,actor,false,inside[0])
 }

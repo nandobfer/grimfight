@@ -1,3 +1,5 @@
+import { nativeSpecies } from "./InfernoNecropolisAudio"
+import { species14 } from "./InfernoNecropolisCatalog"
 import type { Cue } from "./AudioCatalog"
 import type { BestiaryCue } from "./BestiaryAudioCatalog"
 import type { MonsterName } from "../../creature/monsters/MonsterRoster"
@@ -24,13 +26,15 @@ export const bestiary = new Map<MonsterName, Signature>([
     ["demonic", { label:"Demoníaco", step:"stepAsh", death:"fallAsh", attack:"hellBolt", effects:["hellVolley","ashHit"] }],
 ])
 export function signature(name: string) {
-    return bestiary.get(name as MonsterName)
+    return bestiary.get(name as MonsterName) ?? nativeSpecies(name)
 }
 
 export function reaction(name: string, crit: boolean): Cue | undefined {
     if (name === "slime") return crit ? "gelCrit" : "gelHit"
     if (name === "demonic" && !crit) return "ashHit"
+    return nativeSpecies(name)?.reaction
 }
 
 export const bestiaryContacts = new Set<Cue>(["gelHit","gelCrit","ashHit","rotBite","shadeHit","boneSlam","piercingHit"])
-export const scopedCues = new Set<Cue>(["snowWarning","pumpkinFuse","soulLink","soulSip","soulReturn"])
+for(const species of Object.values(species14))bestiaryContacts.add(species.reaction)
+export const scopedCues = new Set<Cue>(["snowWarning","pumpkinFuse","soulLink","soulSip","soulReturn","hammerLift","spectralDraw"])

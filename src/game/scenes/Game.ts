@@ -1590,6 +1590,12 @@ export class Game extends Scene {
     }
 
     update(_time: number, delta: number): void {
+        if(this.dungeonAudio && (this.appearance.theme==="infernal-throne" || this.appearance.theme==="necropolis")){
+            if(this.state==="fighting"){
+                for(const u of this.playerTeam.getChildren())
+                    this.dungeonAudio.walk(u,u.x,u.y,!u.moving || !(u.body?.velocity.x || u.body?.velocity.y))
+            }else this.dungeonAudio.resetSteps()
+        }
         this.dungeonAudio?.tick(this.state==="fighting",this.cameras.main.midPoint)
         const speed=this.graphicsQuality?.profile.arena.speed??1
         this.preparation?.update()
