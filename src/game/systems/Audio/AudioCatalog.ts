@@ -1,4 +1,6 @@
 import { traitSounds } from "./TraitSounds.ts"
+import { poisonSounds } from "./PoisonAudioCatalog.ts"
+import { heroSounds, type HeroCue } from "./HeroAbilityAudioCatalog.ts"
 import { fireSounds } from "./FireAudioCatalog.ts"
 import { bestiarySounds } from "./BestiaryAudioCatalog.ts"
 import { commerceSounds } from "./CommerceSounds.ts"
@@ -62,6 +64,7 @@ export const progressionSounds = {
 }
 export const sounds = {
     ...traitSounds,
+    ...heroSounds as Record<HeroCue,SoundDefinition>,
     ...progressionSounds,
     slash: pilot("01-espada", "Corte de espada · Maximus", 0.64),
     steel: pilot("02-aco", "Impacto no aço · Maximus", 0.83),
@@ -84,6 +87,7 @@ export const sounds = {
     ...commerceSounds,
     ...fireSounds,
     ...iceSounds,
+    ...poisonSounds,
     ...bestiarySounds,
 }
 export type Cue = keyof typeof sounds

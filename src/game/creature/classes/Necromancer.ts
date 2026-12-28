@@ -1,3 +1,4 @@
+import { during } from "../../systems/Audio/CombatAudio"
 import { DarkSlashFx } from "../../fx/DarkSlashFx"
 import { Game } from "../../scenes/Game"
 import { Summon } from "../../systems/Summon"
@@ -39,7 +40,7 @@ Skeleton: Max health: [success.main:${Math.round(skeleton.baseMaxHealth + sheet.
         if (!this.target) return
 
         new DarkSlashFx(this.target)
-        this.onAttackLand("dark", this.target)
+        during(this,{victim:this.target,specific:"graveCut"},()=>this.onAttackLand("dark", this.target))
     }
 
     override castAbility(multiplier = 1): void {
@@ -55,6 +56,7 @@ Skeleton: Max health: [success.main:${Math.round(skeleton.baseMaxHealth + sheet.
 
         if(!skeleton){this.casting=false;return}
         if(this.blessSkeleton(skeleton))this.scene.audioDirector?.traits?.signal("deathSummon",skeleton)
+        if(skeleton.active)this.scene.audioDirector?.emit("graveRaise",skeleton,this,false,skeleton)
         if(this.control)this.scene.events.emit('adventure-result',this,{kind:'summon',variant:skeleton.name})
         this.casting = false
     }

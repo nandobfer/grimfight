@@ -183,7 +183,8 @@ it("Zairon: só a criação beneficiada tem som; recusa e reaplicação são sil
     ;(hero as Necromancer).blessSkeleton(skeleton)
     cast()
     expect(summon).toHaveBeenCalledTimes(2)
-    expect(cues()).toEqual(["deathSummon"])
+    // graveRaise é o som da habilidade (S09); deathSummon, o complemento da sinergia.
+    expect(cues()).toEqual(["deathSummon","graveRaise"])
 })
 it("resetTraits da Torre: Sinergizer, cópia, recálculo e reconstrução na mesma ação",async()=>{
     const {scene,playerTeam,addPlayer}=createCombatArena({state:"idle"})

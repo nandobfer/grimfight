@@ -4,6 +4,7 @@ import { Game } from "../../scenes/Game"
 import { combatDelta } from "../../systems/CombatClock"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
+import { follow, signal } from "../../systems/Audio/PoisonAbilityAudio"
 import {
     calculateSauloOverdriveHealing,
     calculateSauloPoisonGasTickDamage,
@@ -46,6 +47,7 @@ export class Saulo extends Character {
     }
 
     private readonly gasClouds: SauloGasCloud[] = []
+    private readonly gasAudio=new WeakMap<SauloGasCloud,()=>void>()
     private gasFx?: SauloPoisonGasFx
     private releaseGasDisposal?: () => void
     private gasEmitElapsed = 0
@@ -123,6 +125,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
 
     override castAbility(): boolean | void {
         this.applyOverdriveHot()
+        signal(this,"overdrive")
         this.applySpeedBoost()
 
         if (this.target?.active && this.target.canBeTargeted) {
@@ -502,6 +505,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
 
         this.gasEmitElapsed %= SAULO_GAS_EMIT_INTERVAL_MS
         this.lastGasPosition = { x: this.x, y: this.y }
+        if(!this.gasClouds.length) signal(this,"escapeGas")
         this.createGasCloud(this.x, this.y)
     }
 
@@ -522,7 +526,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
             this.gasFx = new SauloPoisonGasFx(this.scene)
             this.releaseGasDisposal = this.scene.onRoundDispose(() => this.cleanupGasClouds())
         }
-        this.gasFx.add(cloud)
+        this.gasAudio.set(cloud,follow(this,"trailGas",this,cloud,this.gasFx.add(cloud)))
     }
 
     private updateGasClouds(delta: number): void {
@@ -533,6 +537,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
             if (cloud.age >= SAULO_GAS_CLOUD_DURATION_MS || !cloud.alive) {
                 cloud.alive = false
                 this.gasClouds.splice(index, 1)
+                this.gasAudio.get(cloud)?.()
                 this.gasFx?.remove(cloud)
             }
         }
@@ -586,7 +591,10 @@ Ao conjurar [primary.main:${sheet.abilityName}], Saulo cura a si mesmo em [succe
     private cleanupGasClouds(): void {
         this.releaseGasDisposal?.()
         this.releaseGasDisposal = undefined
-        for (const cloud of this.gasClouds) cloud.alive = false
+        for (const cloud of this.gasClouds) {
+            cloud.alive = false
+            this.gasAudio.get(cloud)?.()
+        }
         this.gasClouds.length = 0
         this.gasFx?.destroy()
         this.gasFx = undefined

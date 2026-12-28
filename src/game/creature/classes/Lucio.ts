@@ -1,3 +1,4 @@
+import { signal } from "../../systems/Audio/PoisonAbilityAudio"
 import { PoisonBubble } from "../../objects/Projectile/PoisonBubble"
 import { Game } from "../../scenes/Game"
 import { attackVariantAt } from "../AttackVariant"
@@ -6,7 +7,7 @@ import { calculateLucioPoisonBubbleTotalApRatio, calculateLucioPoisonBubbleTotal
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import type { CharacterSheet } from "../character/CharacterSheet"
 
-const poisonNovaBubbleCount = 12
+export const poisonNovaBubbleCount = 12
 
 export class Lucio extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -53,9 +54,11 @@ export class Lucio extends Character {
         this.casting = true
         this.playCastingAnimation()
 
+        const nova={}
+        signal(this,"novaCast",this,undefined,nova)
         for (let index = 0; index < poisonNovaBubbleCount; index++) {
             const angle = (Math.PI * 2 * index) / poisonNovaBubbleCount
-            new PoisonBubble(this.scene, this.x, this.y - 16, this, this.abilityName, { multiplier }).fireAtAngle(angle, this.x, this.y - 16)
+            new PoisonBubble(this.scene, this.x, this.y - 16, this, this.abilityName, { multiplier,nova }).fireAtAngle(angle, this.x, this.y - 16)
         }
 
         this.casting = false

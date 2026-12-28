@@ -1,4 +1,6 @@
 import { traitPack, traitSounds } from "../../src/game/systems/Audio/TraitSounds.ts"
+import { poisonPack } from "../../src/game/systems/Audio/PoisonAudioCatalog.ts"
+import { heroPack, heroSounds } from "../../src/game/systems/Audio/HeroAbilityAudioCatalog.ts"
 import { firePack } from "../../src/game/systems/Audio/FireAudioCatalog.ts"
 import { bestiaryPack, bestiarySounds } from "../../src/game/systems/Audio/BestiaryAudioCatalog.ts"
 import { createHash } from "node:crypto"
@@ -90,11 +92,12 @@ function render(pack: string, source: string, names: string[], dest: string) {
             { stdio: "inherit", env: { ...process.env, OPENBLAS_NUM_THREADS: "1", OMP_NUM_THREADS: "1" } },
         )
     const strict = pack === "navegacao-01" ? ["--strict"] : []
-    if (pack === combat || pack === dungeonPack || pack === firePack) renderCombat(pack, source, dest, run)
+    if (pack === combat || pack === dungeonPack || pack === firePack || pack === poisonPack) renderCombat(pack, source, dest, run)
     else if (pack === traitPack) renderCatalog(pack, traitSounds, source, names, dest, run)
     else if (pack === icePack) renderCatalog(pack, iceSounds, source, names, dest, run)
     else if (pack === commerce) renderCatalog(pack, commerceSounds, source, names, dest, run)
     else if (pack === bestiaryPack) renderCatalog(pack, bestiarySounds, source, names, dest, run)
+    else if (pack === heroPack) renderCatalog(pack, heroSounds, source, names, dest, run)
     else if (mode === "generate") {
         const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
         console.log(output)
@@ -115,14 +118,14 @@ function render(pack: string, source: string, names: string[], dest: string) {
 
 function renderCombat(pack: string, source: string, dest: string, run: (file: string, ...args: string[]) => unknown) {
     if (mode !== "generate" && mode !== "import") throw Error("Invalid mode")
-    const variable = pack === firePack ? "SFX_FIRE" : pack === dungeonPack ? "SFX_DUNGEON" : "SFX_COMBAT"
+    const variable = pack === poisonPack ? "SFX_POISON" : pack === firePack ? "SFX_FIRE" : pack === dungeonPack ? "SFX_DUNGEON" : "SFX_COMBAT"
     const output = mode === "generate" ? mkdtempSync(join(tmpdir(), `grim-${pack}-`)) : process.env[variable]
     if (!output) throw Error(`Set ${variable} to the generated directory`)
     console.log(output)
     const family = Object.entries(sounds).filter(([, s]) => s.pack === pack)
     const spec = JSON.stringify(Object.fromEntries(family.map(([key, s]) => [key, s.duration])))
     run(`${source}/forja.py`, output, spec, mode)
-    run("scripts/audio-rig/measure.py", output, output)
+    run("scripts/audio-rig/measure.py", output, output, ...(pack===poisonPack?["--strict"]:[]))
     if (mode === "generate") return
     mkdirSync(dest, { recursive: true })
     for (const [, s] of family) for (const file of s.files) copyFileSync(join(output, basename(file)), `public/assets/${file}`)

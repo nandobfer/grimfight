@@ -19,7 +19,8 @@ export class SmiteAura extends PaladinAura {
 
         const onCrit = (victim: Creature, _damage: number) => {
             const { value, crit } = this.caster.calculateDamage(this.caster.abilityPower * 0.5)
-            victim.takeDamage(value, creature, "holy", crit, false, this.name)
+            if(victim.takeDamage(value, creature, "holy", crit, false, this.name)>0)
+                this.caster.scene?.audioDirector?.emit("smiteSpark",victim,this.caster,false,victim)
         }
 
 
