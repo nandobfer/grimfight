@@ -373,12 +373,12 @@ export class AdventureScene extends Game {
         })
         resumeFlows?.(this.audioDirector)
         this.audioDirector?.ice.sync()
-        this.audioDirector?.warmWarnings(this.expedition.plan.attacks)
+        this.audioDirector?.warmWarnings([...this.expedition.plan.attacks,...new Set(this.enemyTeam.getChildren().map(u=>u.name))])
         if(this.audioDirector){
             this.audioDirector.adventureMusic=new AdventureMusic(this.settings.theme,this.hero,
                 (field,count,encounter)=>this.events.emit("music-adventure",field,count,encounter))
         }
-        if(this.audioDirector && this.settings.theme==="dark-dungeon")
+        if(this.audioDirector && ["dark-dungeon","celestial-temple","abyssal-void"].includes(this.settings.theme))
             this.dungeonAudio=new DungeonAudio(this,this.audioDirector,new DungeonAudioSources(this.layout,tile))
         if(this.dungeonAudio && !this.isAdventureReplica) for(const {unit:u} of this.party)
             this.audioDirector?.life.on(u,"move",(_actor:Creature,x?:number)=>{

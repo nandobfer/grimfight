@@ -7,6 +7,7 @@ import { Lifetime } from "../../tools/Lifetime"
 import { StrikePreparation } from './StrikePreparation'
 import { combatDelta } from "../CombatClock"
 import { announce, occurrenceId, resolveWarning } from "../Audio/CombatAudio"
+import { nativeStrike } from "../Audio/TempleAbyssAudioCatalog"
 import { BossStrikeAudio } from "../Audio/BossStrikeAudio"
 import { legacyAttacks } from "../Adventure/Expedition/AdventureBossCatalog"
 import { BOSS_SPECIES } from "./MonsterAttackPatterns"
@@ -25,7 +26,7 @@ export interface TowerCast {
     readonly strike: Strike
     readonly animation: StrikeAnimation
     /** Runs once, at the end of the warning, only if the execution is still valid. */
-    readonly impact: (strike: Strike) => void
+    readonly impact: (strike: Strike) => void | false
 }
 
 const WARNING_DEPTH = 11600
@@ -106,11 +107,13 @@ export class TowerMonsterAbility {
             life.add(() => graphics.destroy())
         }
         const { strike } = cast
-        this.soundId=owner.name==="skeleton_king"?legacyAttacks(BOSS_SPECIES.skeleton_king.theme)[strike.kind]:undefined
+        const species=owner.name
+        this.soundId=species==="skeleton_king" || species==="devourer" || species==="seraph"
+            ?legacyAttacks(BOSS_SPECIES[species].theme)[strike.kind]:nativeStrike(species)?species:undefined
         if(scene.audioDirector && !restoring && left===strike.duration) announce(owner,strike,enemiesOf(owner),!!this.soundId)
         if(scene.audioDirector && this.soundId){
             this.sound??=new BossStrikeAudio()
-            this.sound.update(owner,this.soundId,pending.view,this.sequence,left!==strike.duration)
+            this.sound.update(owner,this.soundId,pending.view,this.sequence,restoring || left!==strike.duration)
             life.add(()=>{if(pending.remaining>0) this.sound?.cancel()})
         }
         if(owner.name==="skeleton_cryomancer") life.add(()=>scene.audioDirector?.cancelCue?.(occurrenceId(strike)))
@@ -155,8 +158,13 @@ export class TowerMonsterAbility {
             owner.idle()
             resolveWarning(owner,pending.cast.strike)
             if(owner.name==="skeleton_cryomancer") owner.scene.audioDirector?.emit("snowBlast",strike.points[0],owner)
-            this.sound?.resolve(owner,this.soundId,strike,this.sequence)
-            pending.cast.impact(strike)
+            const native=nativeStrike(owner.name)
+            if(!native) this.sound?.resolve(owner,this.soundId,strike,this.sequence)
+            const executed=pending.cast.impact(strike)
+            if(native){
+                if(executed===false) this.sound?.cancel()
+                else this.sound?.resolve(owner,this.soundId,strike,this.sequence)
+            }
             this.effects?.resolve(strike, this.sequence)
             return
         }
@@ -190,6 +198,7 @@ export class TowerMonsterAbility {
 
     destroy() {
         this.cancel()
+        this.sound?.restore()
         this.effects?.destroy()
         this.effects = undefined
     }
@@ -228,7 +237,7 @@ export function prepareCommonCast(owner: Creature, species: CommonAbilityName): 
         const landing = freeLanding(placedBody(target), owner, bodyExtentsOf(owner), landingWorld(owner))
         if (!landing) return
         return { strike, animation:'attacking1', impact: s => {
-            if (owner.rooted || !isFreeLanding(landing,bodyExtentsOf(owner),landingWorld(owner))) return
+            if (owner.rooted || !isFreeLanding(landing,bodyExtentsOf(owner),landingWorld(owner))) return false as const
             owner.teleportTo(landing.x,landing.y)
             resolveUnderworld(owner,s,enemiesOf(owner),()=>true)
         } }

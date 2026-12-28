@@ -1,4 +1,7 @@
 import { clipIce } from "./Expedition/IceVisibility"
+import { markNative, wireWarning } from "../Audio/TempleAbyssAudio"
+import { nativeStrike } from "../Audio/TempleAbyssAudioCatalog"
+import { BossStrikeAudio } from "../Audio/BossStrikeAudio"
 import { announce } from "../Audio/CombatAudio"
 import { crawlerReach, usesAreaStrike, underworldStrike, resolveUnderworld } from "../MonsterAttacks/UnderworldStrike"
 import type { Creature } from "../../creature/Creature"
@@ -40,6 +43,8 @@ export class AdventureSpeciesAbility {
     private readyAt = 0
     private announcedAt = 0
     private sequence = 0
+    private sound?:BossStrikeAudio
+    private restored=false
     constructor(
         private readonly actor: Creature,
         private readonly nav: DungeonNavigation,
@@ -47,12 +52,16 @@ export class AdventureSpeciesAbility {
         private readonly bind?: Binder,
     ) {
         const interrupt = () => {
-            this.warning = undefined
+            this.cancel()
         }
         actor.on("frozen", interrupt).on("died", interrupt)
-        actor.once("destroy", () => actor.off("frozen", interrupt).off("died", interrupt))
+        actor.once("destroy", () => {
+            this.sound?.restore()
+            actor.off("frozen", interrupt).off("died", interrupt)
+        })
     }
     cancel() {
+        this.sound?.cancel()
         this.warning = undefined
     }
     /** Returns true while the ability owns the actor this frame. */
@@ -66,16 +75,26 @@ export class AdventureSpeciesAbility {
             const s = this.warning
             u.stopMoving()
             s.remaining = s.duration - (now - this.announcedAt)
-            if (s.remaining > 0) return true
+            if (s.remaining > 0) {
+                this.sound?.update(u,u.name,s,this.sequence,this.restored)
+                return true
+            }
             this.warning = undefined
             this.readyAt = now + 3900
             const p = s.landing ?? s.points[0]
-            if (u.name === 'abyssal_crawler' && !isFreeLanding(p, bodyExtentsOf(u), landingWorld(u))) return true
-            if (wolf && (u.rooted || !nav.clear(u, p, bodyExtentsOf(u)))) return true
+            if ((u.name === 'abyssal_crawler' && !isFreeLanding(p, bodyExtentsOf(u), landingWorld(u))) ||
+                (wolf && (u.rooted || !nav.clear(u, p, bodyExtentsOf(u))))) {
+                this.sound?.cancel()
+                return true
+            }
             if (wolf) u.teleportTo(p.x, p.y)
             u.idle()
             if (usesAreaStrike(u.name)) {
                 if (s.dragonArt) u.scene?.events?.emit('common-impact', u, s)
+                if(nativeStrike(u.name)){
+                    u.scene?.events?.emit("common-impact",u,wireWarning(s))
+                    this.sound?.resolve(u,u.name,s,this.sequence)
+                }
                 resolveUnderworld(u,s,targets,t=>this.clearLine(u,t))
                 return true
             }
@@ -116,11 +135,20 @@ export class AdventureSpeciesAbility {
         if (u.name === 'abyssal_crawler') this.warning.landing = p
         if (usesAreaStrike(u.name)) clipIce(this.warning,nav.geo)
         this.announcedAt = now
-        announce(u,this.warning,targets)
+        announce(u,this.warning,targets,nativeStrike(u.name))
+        this.startAudio(this.warning,false)
         u.stopMoving()
         u.facing = facingFromAngle(angle)
         this.animate(this.warning.duration)
         return true
+    }
+    private startAudio(s:Strike,restoring:boolean){
+        const u=this.actor
+        if(!nativeStrike(u.name))return
+        this.restored=restoring
+        markNative(s,++this.sequence)
+        this.sound??=new BossStrikeAudio()
+        this.sound.update(u,u.name,s,this.sequence,restoring)
     }
     private animate(duration: number) {
         const u = this.actor
@@ -146,6 +174,7 @@ export class AdventureSpeciesAbility {
         this.readyAt = now + (s.cooldown ?? 0)
         this.warning = structuredClone(s.warning)
         if (this.warning?.dragonArt) this.warning.commonSequence = ++this.sequence
+        if(this.warning) this.startAudio(this.warning,true)
         if (this.warning) this.announcedAt = now + this.warning.remaining - this.warning.duration
     }
 }

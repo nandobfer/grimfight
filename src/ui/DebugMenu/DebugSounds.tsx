@@ -1,3 +1,4 @@
+import { templeExamples } from "../../game/systems/Audio/TempleAbyssAudioCatalog"
 import { fireHeroes, fireKeys, fireSounds } from "../../game/systems/Audio/FireAudioCatalog"
 import { characterDisplayName } from "../../game/creature/CharacterDisplayName"
 import { bestiary } from "../../game/systems/Audio/BestiaryAudio"
@@ -93,7 +94,7 @@ export function DebugSounds() {
                 />
                 <Button onClick={() => audio?.stopPreview()}>Parar</Button>
             </Stack>
-            {Object.entries(examples).filter(([name,keys])=>fold(`${name} gelo-eletricidade-05`).includes(fold(query)) ||
+            {Object.entries({...examples,...templeExamples}).filter(([name,keys])=>fold(`${name} ${sounds[keys[0]].pack} ${name in examples?"gelo-eletricidade-05":""}`).includes(fold(query)) ||
                 keys.some(key=>fold(sounds[key].title).includes(fold(query)))).map(([label,keys])=>
                 <Button key={label} disabled={!mixer} onClick={()=>void audio?.example(keys,repeat)}>Ouvir fases · {label}</Button>)}
             {!matches.length && "Nenhum som encontrado"}

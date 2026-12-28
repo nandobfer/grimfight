@@ -1,3 +1,4 @@
+import { realm, realmMetrics } from "../game/systems/Audio/TempleAbyssAudioCatalog"
 import type { Game } from "../game/scenes/Game"
 import type { AdventureView, Launch } from "../game/systems/Adventure/AdventureTypes"
 import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../game/systems/Performance/SoakRunner"
@@ -55,6 +56,7 @@ function loadTracker() {
 }
 
 const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
+    ...realmMetrics,
     "poison_eligible","poison_played","poison_grouped","poison_dropped",
     "skill_fire_played","skill_fire_dropped","skill_fire_channels","skill_fire_residual",
     "result_confirmed","result_played","result_duplicate","result_conflict","result_dropped","level_grouped",
@@ -130,6 +132,7 @@ class GameAnalytics {
         let impactSamples=0, impactFps=0, recentContact=false
         let skillSamples=0, skillFps=0, recentSkill=false
         let dungeonSamples=0,dungeonFps=0,recentWarning=false
+        const realms={temple:{samples:0,fps:0},abyss:{samples:0,fps:0}}
         let poisonSamples=0,poisonFps=0,recentPoison=false
         let fireSamples=0,fireFps=0,recentFire=false
         let paused = false, bossWon = false, defeated = false
@@ -191,6 +194,14 @@ class GameAnalytics {
                 if(next>65535) audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+next-65535)
                 return
             }
+            if(key.startsWith("temple_") || key.startsWith("abyss_")){
+                if(!Number.isSafeInteger(count)||count<0 || paused || scene.game.isPaused || !scene.sys.isActive()) return
+                const accepted=Math.min(count,65535-(audio[name]??0))
+                const overflow=key.startsWith("temple_")?"audio_temple_overflow":"audio_abyss_overflow"
+                if(accepted<count) audio[overflow]=Math.min(65535,(audio[overflow]??0)+count-accepted)
+                audio[name]=(audio[name]??0)+accepted
+                return
+            }
             if(key.startsWith("dungeon_") || key.startsWith("poison_")){
                 if(!Number.isSafeInteger(count)||count<1) return
                 if(key.startsWith("poison_")){
@@ -249,6 +260,13 @@ class GameAnalytics {
                     impacts.audio_best_samples=bestSamples
                     impacts.audio_best_fps=!bestSamples?"unknown":rate<30?"<30":rate<50?"30-49":rate<60?"50-59":"60+"
                 }
+                for(const [id,stats] of Object.entries(realms)){
+                    if(!stats.samples && !Object.keys(audio).some(k=>k.startsWith(`audio_${id}_`))) continue
+                    const avg=stats.fps/stats.samples
+                    impacts[`audio_${id}_samples`]=stats.samples
+                    impacts[`audio_${id}_fps`]=!stats.samples?"unknown":avg<30?"<30":avg<50?"30-49":avg<60?"50-59":"60+"
+                    stats.samples=stats.fps=0
+                }
                 if(dungeonSamples || Object.keys(audio).some(k=>k.startsWith("audio_dungeon_"))){
                     const avg=dungeonFps/dungeonSamples
                     impacts.audio_dungeon_samples=dungeonSamples
@@ -292,6 +310,8 @@ class GameAnalytics {
             const value = scene.game.loop.actualFps
             if (!Number.isFinite(value) || value <= 0) return
             fps += value
+            const current=realm(scene.appearance?.theme)
+            if(current){realms[current].samples++;realms[current].fps+=value}
             if(recentPoison){
                 poisonSamples++
                 poisonFps+=value

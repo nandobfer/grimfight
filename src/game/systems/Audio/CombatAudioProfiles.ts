@@ -1,3 +1,4 @@
+import { speciesNames, type TempleSpecies } from "./TempleAbyssAudioCatalog"
 import { bestiary } from "./BestiaryAudio"
 import type { Surface, Weapon } from "./CombatAudioCatalog"
 
@@ -5,7 +6,7 @@ export interface Profile {
     weapon?: Weapon
     surface: Surface
     flight: boolean
-    death: "death" | "crumble" | "vanish" | NonNullable<ReturnType<typeof bestiary.get>>["death"]
+    death: "death" | "crumble" | "vanish" | `fall-${TempleSpecies}` | NonNullable<ReturnType<typeof bestiary.get>>["death"]
 }
 export const profiles = new Map<string, Profile>()
 function assign(names:string, weapon?:Weapon, surface:Surface="flesh", flight=false, death:Profile["death"]="death"){
@@ -44,6 +45,7 @@ assign("solar_construct","fist","metal",false,"crumble")
 assign("kobold_raider","axe")
 assign("kobold_bomber","throw")
 for (const [name, entry] of bestiary) profiles.get(name)!.death = entry.death
+for(const name of Object.keys(speciesNames) as TempleSpecies[]) profiles.get(name)!.death=`fall-${name}`
 
 export function profile(u:{name:string; druidForm?:string}, animation?:string):Profile {
     const key=u.name==="helyna" && u.druidForm && u.druidForm!=="human" ? `druid_${u.druidForm}` : u.name

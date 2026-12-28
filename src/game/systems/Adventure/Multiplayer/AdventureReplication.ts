@@ -1,4 +1,6 @@
 import Phaser from "phaser"
+import { wireWarning } from "../../Audio/TempleAbyssAudio"
+import { nativeStrike } from "../../Audio/TempleAbyssAudioCatalog"
 import { AdventureFireAudio } from "./AdventureFireAudio"
 import type { Strike } from '../Expedition/AdventureStrike'
 import type { ExpeditionRuntime } from '../Expedition/ExpeditionRuntime'
@@ -62,6 +64,8 @@ type Actor = [
     number?,
 ]
 type Frame = {
+    sentAt?:number
+    floor?:number
     fire?:unknown
     risks?: [number,Creature['webbed'],boolean,Strike?][]
     bases?: [number,number,number][]
@@ -404,9 +408,10 @@ export class AdventureReplication {
         const risks:NonNullable<Frame['risks']>=[]
         for(const [i] of actors){
             const u=this.actors[i]
-            if(u.control?.warning||u.webbed||u.rooted)risks.push([i,u.webbed,u.rooted,u.control?.warning])
+            if(u.control?.warning||u.webbed||u.rooted)risks.push([i,u.webbed,u.rooted,wireWarning(u.control?.warning)])
         }
         const frame: Frame = {
+            sentAt:performance.now(),floor:this.game.floor,
             barriers:full && !this.ended ? this.combat.captureBarriers() : undefined,
             fire:this.fire.capture(full?"sync":"update"),
             bases: full ? this.actors.slice(this.party.length,this.base).map(u => [u.baseMaxHealth,u.baseAttackDamage,u.baseAbilityPower]) : undefined,
@@ -478,6 +483,8 @@ export class AdventureReplication {
     }
     private applyWorld(f: Frame) {
         if(f.full) this.game.dungeonAudio?.resetSteps()
+        const native=this.economy.expedition?.nativeAudio
+        if(f.full || f.end || f.halt) native?.clear()
         const geo = this.sight.geo
         geo.applyDoors(f.doors, this.release)
         this.observed.clear()
@@ -543,6 +550,8 @@ export class AdventureReplication {
             this.observed.add(u)
             const risk=f.risks?.find(r=>r[0]===i)
             if(u.control)u.control.warning=risk?.[3]
+            if(native && nativeStrike(u.name) && !f.end && !f.halt && f.floor===this.game.floor && Number.isFinite(f.sentAt))
+                native.observe(u,risk?.[3],f.full,this.session.hostAge(f.sentAt))
             u.webbed=!!risk?.[1]
             u.rooted=!!risk?.[2]
             u.health = hp

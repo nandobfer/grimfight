@@ -1,5 +1,9 @@
 # Áudio
 
+`TempleAbyssAudioCatalog` registra a S15 em `AudioCatalog`. `DungeonAudio` escolhe o ambiente pela arena, `BestiaryAudio` escolhe o corpo pela espécie e `BossStrikeAudio` acompanha o golpe do portador pela sequência. Na Torre o índice aponta para a rotação original e na Aventura para `plan.attacks`. A habilidade nativa tem apresentador independente. A aterrissagem depende da execução válida do salto.
+
+Na Aventura, `AdventureCombatEvents` aceita da S15 apenas ações corporais compatíveis com origem e vítima. `wireWarning` acrescenta a sequência nativa à cópia de rede do aviso. `TempleAbyssAudio` acompanha a janela local após revelação e `ExpeditionRuntime` confirma o impacto pelo evento confiável `common-impact`. A sincronização integral descarta vozes antigas e retoma apenas o trecho contínuo restante. Nenhuma chave sonora entra no save. [Evidência S15](../docs/evidence/gri-256/README.md).
+
 `AdventureScene` cria `AdventureMusic` por tentativa e andar. Após a revelação, combina o último contato novo da autoridade com as ações validadas por `AudioDirector` e `AdventureCombatEvents`. O relógio de combate alimenta `AdventureMusicState`; o contexto compartilhado agenda os blocos e modula um ganho por player. Sincronização integral e desconexão invalidam transientes, pausa guarda o cursor e a saída descarta o controlador. A vitória depende de uma mudança de fase com avanço de revisão. A derrota preserva `AudioDirector.result`.
 
 `AdventureMusicCatalog` separa exploração por tema e chefe por espécie. Só consultar a espécie em batalha. `tracks` e `musicPaths` filtram as gravações distribuíveis para créditos e empacotamento. A fonte privada é local, temporária e validada por bloco. [Evidência S23](../docs/evidence/gri-253/README.md).

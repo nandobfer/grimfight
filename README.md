@@ -8,6 +8,8 @@ A música adaptativa da Torre está em [avaliação privada](docs/evidence/gri-2
 
 **Áudio** no menu inicial ou na pausa controla os volumes e o silêncio ao perder foco. **Debug → Sons** permite comparar as três variações de cada efeito. [Audio Rig e produção offline](docs/audio-rig.md).
 
+Para ouvir o Templo Celestial e o Vazio Abissal, pesquise `templo-abismo-15` em **Debug → Sons**. [Roteiro de exploração e chefes](docs/evidence/gri-256/README.md).
+
 Para comparar o fogo de Banguelo, Fendral, Magmaros, Yue e Melisande, busque `fogo-lava-01` ou o nome da habilidade. [Roteiro de escuta](docs/evidence/gri-245/README.md).
 
 O volume **Interface** controla os sons de navegação, seleção de heróis e convites. Para comparar esses efeitos, procure `navegacao-01` em **Debug → Sons**.

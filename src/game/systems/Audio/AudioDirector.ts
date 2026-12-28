@@ -25,6 +25,7 @@ import { combatNow } from "../CombatClock"
 import { IceLightningAudio } from "./IceLightningAudio"
 import { occurrenceId } from "./CombatAudio"
 import { iceOwners, signature as iceSignature, skillMetrics } from "./IceLightningSounds"
+import { nativeStrike, templeStrike, templePack, strikeNames } from "./TempleAbyssAudioCatalog"
 import { royal, royalNames } from "./DungeonAudioCatalog"
 import { PoisonAbilityAudio } from "./PoisonAbilityAudio"
 import { isPoison, poisonSounds, type PoisonCue } from "./PoisonAudioCatalog"
@@ -177,6 +178,10 @@ export class AudioDirector {
     private sustained = new Map<string, () => void>()
     private prepared?: { actor: Creature; file: string }
     private epoch = 0
+    private themeEpoch = 0
+    invalidateTheme(){
+        this.themeEpoch++
+    }
     get generation(){return this.epoch}
     private progressionEpoch = 0
     private audition = 0
@@ -399,7 +404,7 @@ export class AudioDirector {
         this.warnings=attacks
         const mixer=this.mixer
         if(!mixer || this.silent() || !audioSettings.read().combat) return
-        for(const id of attacks) if(royal(id))
+        for(const id of attacks) if(royal(id) || templeStrike(id))
             for(const file of sounds[`${id}-warning`].files) void mixer.cache.get(file)
     }
     private warmPoison(){
@@ -412,7 +417,15 @@ export class AudioDirector {
     private warm() {
         const mixer = this.mixer
         if (!mixer) return
-        if(!this.listener) this.warmWarnings(this.scene.enemyTeam?.getChildren?.().some(u=>u.name==="skeleton_king") ? Object.keys(royalNames) : [])
+        if(!this.listener){
+            const names=new Set(this.scene.enemyTeam?.getChildren?.().map(u=>u.name))
+            const warnings=names.has("skeleton_king")?Object.keys(royalNames):[]
+            for(const id of Object.keys(strikeNames)){
+                if(nativeStrike(id)?names.has(id):names.has(["solar-blade","sky-aegis","light-judgment","wings"].includes(id)?"seraph":"devourer"))
+                    warnings.push(id)
+            }
+            this.warmWarnings(warnings)
+        }
         if(this.silent()) return
         this.warmPoison()
         const needed = new Set<Cue>(["gold", "chest", "death", "heal"])
@@ -763,7 +776,7 @@ export class AudioDirector {
             this.collective.set(id,batch)
         }
         const prepared = key === "explosion" && actor && this.prepared?.actor === actor ? this.prepared.file : undefined
-        const epoch = this.epoch, progressionEpoch = this.progressionEpoch
+        const epoch = this.epoch, progressionEpoch = this.progressionEpoch, themeEpoch=this.themeEpoch
         const voice: Voice = { key, file: "", priority, channel: def.channel, preview: false, stop: () => {}, layer:options.layer }
         const primeId=key==="alchemyPrime" || key==="flaskPrime" ? options.occurrence : undefined
         if(primeId!==undefined){
@@ -875,7 +888,7 @@ export class AudioDirector {
                 return
             }
             // Concurrent requests can share a decode. Recheck rotation at the mixer boundary.
-            if(buffer && def.pack===firePack){
+            if(buffer && (def.pack===firePack || def.pack===templePack)){
                 const available=this.variants.candidates(key)
                 if(!available.includes(voice.file)){
                     const alternative=available.find(file=>mixer.cache.ready(file))
@@ -888,6 +901,7 @@ export class AudioDirector {
             const heard=voice.layer ? voice.layer.point : point
             if (
                 !buffer || this.life.disposed || canceled || (hero && this.lastAbilityFile.get(key)===voice.file) ||
+                (def.pack===templePack && themeEpoch!==this.themeEpoch) ||
                 (poison && !this.scene.isAdventureReplica && this.scene.state!=="fighting") ||
                 (options.valid && !options.valid()) || (members ? !representative :
                     attached && (options.summon ? !options.summon.active || !options.summon.visible : actor && (!actor.active || actor.frozen))) ||
@@ -928,7 +942,8 @@ export class AudioDirector {
                 if(poison) this.lastPoison.set(key,voice.file)
                 if(primary) this.metric("poison_played")
                 if(hero)this.lastAbilityFile.set(key,voice.file)
-                if(def.pack===firePack) this.variants.played(key,voice.file)
+                if(def.pack===firePack || def.pack===templePack) this.variants.played(key,voice.file)
+                if(def.pack===templePack && def.mode!=="persistent") void mixer.cache.get(this.variants.peek(key))
                 settleSkill(true)
                 if(key==="novaWave") this.variants.played(key,voice.file)
                 if(skill) this.metric("skill_played")
@@ -966,7 +981,7 @@ export class AudioDirector {
             if(hero && this.lastAbilityFile.get(key)===this.variants.peek(key))this.variants.next(key)
             // At high speed the entire wave can end before a cold variant decodes.
             const wave = key==="novaWave" ? this.variants.candidates(key) : undefined
-            const candidates=def.pack===firePack?this.variants.candidates(key):undefined
+            const candidates=def.pack===firePack || def.pack===templePack?this.variants.candidates(key):undefined
             let file = wave
                 ? wave.find(f=>mixer.cache.ready(f)) ?? def.files.find(f=>mixer.cache.ready(f)) ?? wave[0]
                 : prepared ?? (candidates
