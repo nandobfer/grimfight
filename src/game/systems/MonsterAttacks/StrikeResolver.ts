@@ -1,4 +1,5 @@
 import type { Creature } from "../../creature/Creature"
+import { during, resolveWarning } from "../Audio/CombatAudio"
 import type { DamageType } from "../../ui/DamageNumbers"
 import { hit, type Point, type Strike } from "./StrikeGeometry"
 
@@ -55,11 +56,12 @@ export interface StrikeImpactPolicy {
  */
 export function applyStrikeImpact(caster: Creature, strike: Strike, candidates: Iterable<Creature>, policy: StrikeImpactPolicy) {
     const limit = policy.limit ?? Infinity
+    resolveWarning(caster,strike)
     for (const target of new Set(candidates)) {
         if (policy.requireCaster && (!caster.active || caster.health <= 0)) return
         if (!policy.accepts(target) || !hit(strike, target)) continue
         const damage = policy.roll()
-        target.takeDamage(Math.min(damage.value, limit), caster, policy.type, damage.crit, true, policy.name ?? strike.name, policy.origin)
+        during(caster,{victim:target,occurrence:strike},()=>target.takeDamage(Math.min(damage.value, limit), caster, policy.type, damage.crit, true, policy.name ?? strike.name, policy.origin))
         policy.afterHit?.(target)
     }
 }

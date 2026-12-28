@@ -28,6 +28,17 @@ export const PROJECTILE_MIN_FLIGHT_MS = 500
 export const PROJECTILE_FALLBACK_FLIGHT_MS = 6000
 /** How long a projectile stuck in a wall stays visible before vanishing. */
 export const PROJECTILE_WALL_LINGER_MS = 600
+export const DEFAULT_PROJECTILE_SPEED = 500
+
+export function flightDistance(scene?: {
+    arena?: {width:number; height:number}
+    cameras?: {main?: {width:number; height:number}}
+}): number {
+    const arena=scene?.arena
+    if(arena) return Math.hypot(Math.max(768,arena.width),Math.max(768,arena.height))
+    const camera=scene?.cameras?.main
+    return camera ? Math.hypot(camera.width,camera.height) : 0
+}
 
 /** Safety duration of a single flight leg, derived from the distance it may cover. */
 export function projectileFlightLimitMs(speed: number, maxDistance: number): number {

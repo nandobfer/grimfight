@@ -6,6 +6,7 @@ import type { DamageType } from "../../ui/DamageNumbers"
 import { Lifetime } from "../../tools/Lifetime"
 import { StrikePreparation } from './StrikePreparation'
 import { combatDelta } from "../CombatClock"
+import { announce, resolveWarning } from "../Audio/CombatAudio"
 import { bodyExtentsOf } from "../Movement/ArenaBounds"
 import type { BossAttack, BossPattern } from "./MonsterAttackPatterns"
 import { BossStrikeEffects, drawStrike, type BossVisualTheme } from "./StrikeEffects"
@@ -100,6 +101,7 @@ export class TowerMonsterAbility {
             life.add(() => graphics.destroy())
         }
         const { strike } = cast
+        if(scene.audioDirector && left===strike.duration) announce(owner,strike,enemiesOf(owner))
         if (strike.preparation) {
             const preparation = this.preparation = new StrikePreparation(owner, pending.view)
             life.add(() => {
@@ -139,6 +141,7 @@ export class TowerMonsterAbility {
             if (!owner.active || owner.health <= 0 || owner.frozen) return
             const strike = { ...pending.cast.strike, remaining: 0 }
             owner.idle()
+            resolveWarning(owner,pending.cast.strike)
             pending.cast.impact(strike)
             this.effects?.resolve(strike, this.sequence)
             return

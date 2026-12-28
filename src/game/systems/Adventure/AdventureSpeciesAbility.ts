@@ -1,4 +1,5 @@
 import { clipIce } from "./Expedition/IceVisibility"
+import { announce } from "../Audio/CombatAudio"
 import { crawlerReach, usesAreaStrike, underworldStrike, resolveUnderworld } from "../MonsterAttacks/UnderworldStrike"
 import type { Creature } from "../../creature/Creature"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
@@ -115,6 +116,7 @@ export class AdventureSpeciesAbility {
         if (u.name === 'abyssal_crawler') this.warning.landing = p
         if (usesAreaStrike(u.name)) clipIce(this.warning,nav.geo)
         this.announcedAt = now
+        announce(u,this.warning,targets)
         u.stopMoving()
         u.facing = facingFromAngle(angle)
         this.animate(this.warning.duration)

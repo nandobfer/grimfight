@@ -305,6 +305,71 @@ it("prioriza o contato no herói quando outras famílias ocupam todo o canal",as
     expect(director.dropped).toBe(1)
 })
 
+it("agrupa uma área só depois de iniciar a voz representativa",async()=>{
+    const {director,events,actor}=fixture()
+    const metrics=vi.fn()
+    events.on("audio-metric",metrics)
+    director.emit("hit-cut-bone",actor,actor,false,actor)
+    director.emit("hit-cut-stone",actor,actor,false,actor)
+    expect(metrics.mock.calls.flat()).not.toContain("impact_grouped")
+    await settle()
+    expect(metrics).toHaveBeenCalledWith("impact_played",1)
+    expect(metrics).toHaveBeenCalledWith("impact_grouped",1)
+    expect(director.mixer!.voices.size).toBe(1)
+})
+
+it("uma salva mantém a prioridade do herói mesmo com um crítico anterior em outro alvo",async()=>{
+    const {director,actor,sources}=fixture()
+    const enemy={x:10,y:3} as Creature
+    director.emit("critical-pierce-flesh",enemy,enemy,false,enemy,12)
+    director.emit("arrowHit",actor,enemy,false,actor,12)
+    director.emit("absorb",enemy,enemy,false,enemy,12)
+    await settle()
+    expect(sources).toHaveLength(1)
+    expect([...director.mixer!.voices][0]).toMatchObject({key:"arrowHit",priority:1})
+    expect(director.grouped).toBe(2)
+})
+
+it("a salva ainda agrupa após o fim do primeiro som e deixa passar uma ameaça local posterior",async()=>{
+    const {director,scene,actor,sources}=fixture()
+    const enemy={x:10,y:3} as Creature
+    const clock=vi.spyOn(performance,"now").mockReturnValue(1000)
+    try{
+        director.emit("arrowHit",enemy,enemy,false,enemy,14)
+        await settle()
+        expect(sources[0].start).toHaveBeenCalledOnce()
+        clock.mockReturnValue(1160)
+        scene.combatClock.nowMs=160
+        director.emit("hit-pierce-bone",enemy,enemy,false,enemy,14)
+        await settle()
+        expect(sources).toHaveLength(1)
+        sources[0].onended!()
+        expect(director.mixer!.voices.size).toBe(0)
+        clock.mockReturnValue(1800)
+        scene.combatClock.nowMs=800
+        director.emit("absorb",enemy,enemy,false,enemy,14)
+        await settle()
+        expect(sources).toHaveLength(1)
+        director.emit("arrowHit",actor,enemy,false,actor,14)
+        await settle()
+        expect(sources).toHaveLength(2)
+        expect([...director.mixer!.voices][0].priority).toBe(1)
+        expect(director.grouped).toBe(2)
+    }finally{clock.mockRestore()}
+})
+
+it("não atribui cobertura a uma área sem decodificação nem mistura ocorrências",async()=>{
+    const {director,events,actor,context}=fixture()
+    const metrics=vi.fn()
+    events.on("audio-metric",metrics)
+    context.decodeAudioData.mockRejectedValue(new Error("invalid"))
+    for(const id of [1,1,2]) director.emit("hit-crush-stone",actor,actor,false,actor,id)
+    await settle()
+    expect(metrics).toHaveBeenCalledWith("impact_dropped",2)
+    expect(metrics).toHaveBeenCalledWith("impact_dropped",1)
+    expect(metrics.mock.calls.flat()).not.toContain("impact_grouped")
+})
+
 it("isola efeitos persistentes por identidade inclusive durante a decodificação",async()=>{
     const {director,actor,events}=fixture()
     const original=sounds.freeze.mode

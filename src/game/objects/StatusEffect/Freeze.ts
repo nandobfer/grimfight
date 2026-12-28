@@ -54,7 +54,8 @@ export class Freeze extends Condition {
         if (shell && shell.sprite === this.fxSprite) {
             if (--shell.owners === 0) {
                 Freeze.shells.delete(this.target)
-                if(this.target.active && this.target.health>0) this.target.scene.audioDirector?.emit("shatter",this.target,this.target)
+                if(this.totalTimePassed>=this.duration && this.target.active && this.target.health>0)
+                    this.target.scene.audioDirector?.emit("shatter",this.target,this.target)
             }
             else this.fxSprite = undefined
         }

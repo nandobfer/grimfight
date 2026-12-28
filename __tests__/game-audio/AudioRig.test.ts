@@ -5,16 +5,15 @@ import { it, expect, vi } from "vitest"
 import { runtimePaths } from "../../vite/pwaInventory.mjs"
 import { audioPaths, cues, sounds, Variations } from "../../src/game/systems/Audio/AudioCatalog"
 
-it("distribui os 45 MP3 V1 distintos com duração, hash e URL versionada", () => {
-    const dir = "assets-src/audio/packages/piloto-01/"
-    const hashes = JSON.parse(readFileSync(dir + "sources.json", "utf8"))
-    const refs = JSON.parse(readFileSync(dir + "conferencia.json", "utf8"))
-    const pilot = cues.filter(k => sounds[k].pack === "piloto-01")
-    expect(pilot).toHaveLength(15)
+it("distribui o piloto intacto e todas as famílias com duração, hash e URL versionada", () => {
+    expect(cues.filter(k=>sounds[k].pack==="piloto-01")).toHaveLength(15)
     const inventory = runtimePaths("teste")
     const unique = new Set<string>()
-    for (const key of pilot) {
+    for (const key of cues) {
         const s = sounds[key]
+        const dir = `assets-src/audio/packages/${s.pack}/`
+        const hashes = JSON.parse(readFileSync(dir + "sources.json", "utf8"))
+        const refs = JSON.parse(readFileSync(dir + "conferencia.json", "utf8"))
         expect(s.files).toHaveLength(3)
         for (const file of s.files) {
             const slug = basename(file, ".mp3")
@@ -26,7 +25,7 @@ it("distribui os 45 MP3 V1 distintos com duração, hash e URL versionada", () =
             unique.add(hash)
         }
     }
-    expect(unique.size).toBe(45)
+    expect(unique.size).toBe(audioPaths.length)
     expect([...inventory].filter((p) => p.startsWith("assets/audio/"))).toHaveLength(audioPaths.length)
 })
 

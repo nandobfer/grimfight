@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process"
 import { audioPaths, sounds } from "../../src/game/systems/Audio/AudioCatalog.ts"
 
 const mode = process.argv[2]
+const combat = "combate-universal-01"
 const packs = new Set(Object.values(sounds).map(s => s.pack))
 const selected = process.argv[3]
 if (new Set(audioPaths).size !== audioPaths.length) throw Error("Duplicate sound path")
@@ -23,7 +24,7 @@ function verify(pack: string, source: string, names: string[], folder: string, r
     const hashes = JSON.parse(readFileSync(`${source}/sources.json`, "utf8"))
     const refs = JSON.parse(readFileSync(`${source}/conferencia.json`, "utf8"))
     if (pack === "piloto-01" && names.length !== 45) throw Error("Pilot coverage")
-    if (!names.length || Object.keys(hashes).length !== names.length || Object.keys(refs.mp3).length !== names.length) throw Error(pack)
+    if (!names.length || Object.keys(hashes).length !== names.length || (pack !== "piloto-01" && Object.keys(refs.mp3).length !== names.length)) throw Error(pack)
     for (const s of Object.values(sounds).filter(s => s.pack === pack)) {
         if (s.files.length < 3) throw Error(s.title)
         for (const file of s.files) {
@@ -81,20 +82,39 @@ function render(pack: string, source: string, names: string[], dest: string) {
             ],
             { stdio: "inherit", env: { ...process.env, OPENBLAS_NUM_THREADS: "1", OMP_NUM_THREADS: "1" } },
         )
-    if (mode === "generate") {
+    const strict = pack === "navegacao-01" ? ["--strict"] : []
+    if (pack === combat) renderCombat(source, dest, run)
+    else if (mode === "generate") {
         const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
         console.log(output)
         run(`${source}/forja.py`, output)
         if (pack === "navegacao-01" && process.argv[4] === "--author") {
-            run("scripts/audio-rig/measure.py", output, output)
+            run("scripts/audio-rig/measure.py", output, output, ...strict)
             for (const name of ["sources.json","conferencia.json"]) copyFileSync(join(output,name),join(source,name))
         }
         verify(pack, source, names, output, true)
-        run("scripts/audio-rig/measure.py", source, output)
+        run("scripts/audio-rig/measure.py", source, output, ...strict)
     } else if (mode === "import") {
         verify(pack, source, names, folder, true)
-        run("scripts/audio-rig/measure.py", source, folder)
+        run("scripts/audio-rig/measure.py", source, folder, ...strict)
         mkdirSync(dest, { recursive: true })
         for (const name of names) copyFileSync(`${folder}/${name}.mp3`, `${dest}/${name}.mp3`)
     } else throw Error("Invalid mode")
+}
+
+function renderCombat(source: string, dest: string, run: (file: string, ...args: string[]) => unknown) {
+    if (mode !== "generate" && mode !== "import") throw Error("Invalid mode")
+    const output = mode === "generate" ? mkdtempSync(join(tmpdir(), "grim-combat-")) : process.env.SFX_COMBAT
+    if (!output) throw Error("Set SFX_COMBAT to the generated directory")
+    console.log(output)
+    const family = Object.entries(sounds).filter(([, s]) => s.pack === combat)
+    const spec = JSON.stringify(Object.fromEntries(family.map(([key, s]) => [key, s.duration])))
+    run(`${source}/forja.py`, output, spec, mode)
+    run("scripts/audio-rig/measure.py", output, output)
+    if (mode === "generate") return
+    mkdirSync(dest, { recursive: true })
+    for (const [, s] of family) for (const file of s.files) copyFileSync(join(output, basename(file)), `public/assets/${file}`)
+    for (const name of ["sources.json", "conferencia.json"]) copyFileSync(join(output, name), join(source, name))
+    const names = family.flatMap(([, s]) => s.files.map((file) => basename(file, ".mp3")))
+    verify(combat, source, names, dest, false)
 }
