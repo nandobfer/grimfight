@@ -3,7 +3,7 @@ import { desktop } from "../platform/desktop"
 type Prompt = Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> }
 type Status = "checking" | "loading" | "complete" | "ready" | "failed" | "quota" | "waiting"
 type Message = { kind: "grim-offline"; state: Status; done: number; total: number; version: string }
-type MusicMessage = {kind:"grim-music"; state:"idle"|"paused"|"loading"|"ready"|"failed"|"quota"; done:number; total:number; version:string; bytes:number}
+type MusicMessage = {kind:"grim-music"; state:"idle"|"paused"|"loading"|"ready"|"failed"|"quota"; done:number; total:number; version:string; bytes:number; owner:boolean}
 type Snapshot = { prompt?: Prompt; installed: boolean; status?: Status; done?: number; total?: number; updating?: boolean; music?:MusicMessage }
 export function musicPackage(action:"download"|"pause"|"remove"|"status") {
     registration?.active?.postMessage({kind:"grim-music", version:__ASSET_VERSION__, action})
@@ -71,11 +71,15 @@ export function startPwa() {
     const sw = navigator.serviceWorker
     sw.addEventListener(
         "message",
-        ({ data, source }: MessageEvent<Message | MusicMessage>) => {
+        ({ data, source }: MessageEvent<Message | MusicMessage | {kind:"grim-music-evicted"}>) => {
+            if (data?.kind === "grim-music-evicted") {
+                musicPackage("status")
+                return
+            }
             if (data?.kind === "grim-music") {
                 if (source === registration?.active && data.version === __ASSET_VERSION__) {
                     publish({music:data})
-                    events.dispatchEvent(new CustomEvent("music",{detail:data}))
+                    if (data.owner) events.dispatchEvent(new CustomEvent("music",{detail:data}))
                 }
                 return
             }

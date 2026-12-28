@@ -4,6 +4,76 @@ import { music } from "../../src/game/systems/Audio/MusicCatalog"
 import { fixture, settle } from "./musicFixture"
 
 afterEach(()=>vi.unstubAllGlobals())
+it("keeps the loop marker gapless on first pass and return at 4 Mbit/s",async()=>{
+    const {ctx,context,sources,fetch}=fixture()
+    const read=fetch.getMockImplementation()!
+    fetch.mockImplementation(async url=>{
+        const response=await read(url)
+        context.currentTime+=.15+(await response.arrayBuffer()).byteLength*8/4_000_000
+        return response
+    })
+    const interrupted=vi.fn()
+    const p=new MusicPlayer("grimfight",ctx,ctx.destination,vi.fn(),vi.fn(),vi.fn(),true,interrupted)
+    p.start()
+    await settle()
+    let expected=sources[0].start.mock.calls[0][0]
+    for(let i=0;i<music.grimfight.chunks.length+2;i++){
+        const [at,,duration]=sources[i].start.mock.calls[0]
+        expect(at).toBeCloseTo(expected,7)
+        expected=at+duration
+        context.currentTime=expected
+        sources[i].onended?.()
+        await settle()
+    }
+    expect(interrupted).not.toHaveBeenCalled()
+    p.dispose()
+})
+it("ignores an unfinished return after loop is disabled",async()=>{
+    const {ctx,context,sources,fetch}=fixture()
+    const end=vi.fn(),fail=vi.fn()
+    const p=new MusicPlayer("gathering",ctx,ctx.destination,vi.fn(),fail,end,false)
+    const track=music.gathering
+    p.start(track.chunks.at(-1)!.start/track.rate)
+    await settle()
+    const read=fetch.getMockImplementation()!
+    let release!:()=>void
+    const pending=new Promise<void>(resolve=>{release=resolve})
+    fetch.mockImplementationOnce(async url=>{await pending;return read(url)})
+    p.repeat=true
+    expect(fetch).toHaveBeenCalledTimes(2)
+    p.repeat=false
+    release()
+    await settle()
+    expect(sources).toHaveLength(1)
+    context.currentTime=sources[0].start.mock.calls[0][2]
+    sources[0].onended?.()
+    expect(end).toHaveBeenCalledOnce()
+    expect(fail).not.toHaveBeenCalled()
+    p.dispose()
+})
+it.each([true,false])("reconciles loop=%s while the final block is playing",async enabled=>{
+    const {ctx,context,sources}=fixture()
+    const end=vi.fn()
+    const p=new MusicPlayer("gathering",ctx,ctx.destination,vi.fn(),vi.fn(),end,!enabled)
+    const track=music.gathering
+    p.start(track.chunks.at(-2)!.start/track.rate)
+    await settle()
+    const [at,,duration]=sources[1].start.mock.calls[0]
+    context.currentTime=at
+    sources[0].onended?.()
+    await settle()
+    context.currentTime+=duration/2
+    p.repeat=enabled
+    await settle()
+    expect(sources[2].start.mock.calls[0][0]).toBeCloseTo(at+duration)
+    expect(sources[2].stop).toHaveBeenCalledTimes(enabled?0:1)
+    context.currentTime=at+duration
+    sources[1].onended?.()
+    await settle()
+    expect(end).toHaveBeenCalledTimes(enabled?0:1)
+    expect(sources).toHaveLength(enabled?4:3)
+    p.dispose()
+})
 it("compensates a decoder that exposes complete MPEG frames",async()=>{
     const {ctx,context,sources}=fixture()
     const block=music.grimfight.chunks[0]

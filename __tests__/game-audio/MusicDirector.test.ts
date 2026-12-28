@@ -4,6 +4,28 @@ import { AudioMixer } from "../../src/game/systems/Audio/AudioMixer"
 import { fixture, settle } from "./musicFixture"
 
 afterEach(()=>vi.unstubAllGlobals())
+it("retries from the audible cursor after a later block fails",async()=>{
+    const {ctx,context,fetch,sources}=fixture()
+    const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
+    d.select("grimfight")
+    await settle()
+    const [at,offset,duration]=sources[1].start.mock.calls[0]
+    context.currentTime=at
+    fetch.mockImplementationOnce(async()=>{
+        context.currentTime+=1.25
+        throw Error("offline")
+    })
+    sources[0].onended?.()
+    await settle()
+    expect(d.snapshot.state).toContain("Falha")
+    expect(d.snapshot.position).toBeCloseTo(at+1.25)
+    context.currentTime+=60
+    d.retry()
+    await settle()
+    expect(fetch.mock.calls[3][0]).toEqual(fetch.mock.calls[1][0])
+    expect(sources[2].start).toHaveBeenCalledWith(context.currentTime,offset+1.25,duration-1.25)
+    d.stop()
+})
 it("anticipates only the first compressed block and consumes it once",async()=>{
     const {ctx,context,fetch}=fixture()
     const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()),vi.fn(),true)

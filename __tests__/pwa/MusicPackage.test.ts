@@ -1,5 +1,5 @@
 import { expect, it, vi, afterEach } from "vitest"
-import { readPwa, startPwa, musicPackage } from "../../src/pwa/PwaRegistration"
+import { readPwa, startPwa, musicPackage, observeMusicPackage } from "../../src/pwa/PwaRegistration"
 
 afterEach(()=>{vi.unstubAllEnvs();vi.unstubAllGlobals()})
 it("separates worker progress by publication and package",async()=>{
@@ -18,9 +18,17 @@ it("separates worker progress by publication and package",async()=>{
     await new Promise(resolve=>setImmediate(resolve))
     musicPackage("download")
     expect(active.postMessage).toHaveBeenCalledWith({kind:"grim-music",action:"download",version:"v1"})
-    const message=(version:string,state:string)=>sw.dispatchEvent(Object.assign(new Event("message"),{
-        source:active,data:{kind:"grim-music",state,done:2,total:10,version}
+    const message=(version:string,state:string,owner=false)=>sw.dispatchEvent(Object.assign(new Event("message"),{
+        source:active,data:{kind:"grim-music",state,done:2,total:10,version,owner}
     }))
+    const metric=vi.fn()
+    const off=observeMusicPackage(metric)
+    message("v1","quota")
+    expect(readPwa().music?.state).toBe("quota")
+    expect(metric).not.toHaveBeenCalled()
+    message("v1","quota",true)
+    expect(metric).toHaveBeenCalledOnce()
+    off()
     message("v1","paused")
     message("v2","ready")
     expect(readPwa().music).toMatchObject({state:"paused",done:2,total:10})

@@ -84,3 +84,20 @@ exclui `assets-src/`. `pnpm test` passou em 76 casos nos arquivos abaixo
 
 Suíte completa, TypeScript, build e inventários público e `dist` reservados
 ao GitHub Actions. D2 ainda é condição para integração definitiva.
+
+## Revisão 1 · F1–F6
+
+Reexportação offline a partir dos WAV de `~/grimfight-maddox/gri-241-replay`,
+com saída em `f3/music`. Só `grimfight-03.mp3` e `grimfight-04.mp3` mudaram.
+O retorno continua no quadro 864733; o corte seguinte passou ao quadro
+1049766. A nova janela é de 4,196 s. Tamanho total e medições da tabela
+permaneceram iguais. `pnpm music:check` verificou 39 blocos.
+
+`pnpm test` passou em 17 casos nesses quatro arquivos:
+
+- `__tests__/game-audio/MusicDirector.test.ts`: retomada após falha durante a faixa.
+- `__tests__/game-audio/MusicPlayer.test.ts`: primeira passagem e retorno a 4 Mbit/s
+  com 150 ms adicionais simulados por bloco, troca de loop e cancelamento pendente.
+- `__tests__/pwa/Worker.test.ts`: duas versões compartilhando cota, recusa de gravação,
+  pedido duplicado com pausa e atribuição das falhas em duas janelas simuladas.
+- `__tests__/pwa/MusicPackage.test.ts`: estado compartilhado e métrica exclusiva da origem.

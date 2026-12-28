@@ -30,18 +30,18 @@
       },
       {
         "file": "music/grimfight-03.mp3",
-        "bytes": 23239,
-        "hash": "5df73311722073dd8a7c8239c297315a6e6abcb523de00c737b859dcae0afaea",
+        "bytes": 114772,
+        "hash": "2fb6c8735e661ea5535a295254ffcfa1034788c41ff3f4d53cca880a909411ae",
         "start": 864733,
-        "frames": 17267,
+        "frames": 185033,
         "pad": 11520
       },
       {
         "file": "music/grimfight-04.mp3",
-        "bytes": 206305,
-        "hash": "b6cc81db48918b554825a8ba3252b07ffe2872781b48aa7de99c6940f8dfab36",
-        "start": 882000,
-        "frames": 352800,
+        "bytes": 114772,
+        "hash": "e1b2494651f66f4ddc9b7a6bd259be20df9deb41e3b9bc474b029973655b6936",
+        "start": 1049766,
+        "frames": 185034,
         "pad": 11520
       },
       {

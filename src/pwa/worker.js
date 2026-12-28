@@ -3,20 +3,21 @@ const byUrl = new Map(release.files.map((file) => [file.url, file]))
 const unique = new Map(release.files.filter(f => f.group !== "music").map((file) => [file.hash, file]))
 const songs = new Map(release.files.filter(f => f.group === "music").map(f => [f.hash, f]))
 const songSize = [...songs.values()].reduce((sum, file) => sum + file.size, 0)
-const musicStorage = () => caches.open("grimfight-music-v1")
+const musicCache = "grimfight-music-v1"
+const musicStorage = () => caches.open(musicCache)
 let musicJob, musicAbort
 
 async function musicReport(state, done, bytes = 0, source) {
     const message = { kind: "grim-music", version: release.version, state, done, total: songSize }
     for (const client of await self.clients.matchAll({includeUncontrolled:true, type:"window"}))
-        client.postMessage({...message, bytes: client.id === source?.id ? bytes : 0})
+        client.postMessage({...message, owner: !!source?.id && client.id === source.id, bytes: client.id === source?.id ? bytes : 0})
 }
 
 async function prepareMusic(action, signal, source) {
     let done = 0, bytes = 0
     try {
         if (action === "remove") {
-            await caches.delete("grimfight-music-v1")
+            await caches.delete(musicCache)
             return await musicReport("idle", 0)
         }
         const cache = await musicStorage(), missing = []
@@ -52,12 +53,12 @@ async function prepareMusic(action, signal, source) {
     }
 }
 
-async function serveMusic(file, request) {
+async function serveMusic(file, request, clientId) {
     try {
         const cache = await musicStorage()
         const hit = await cache.match(key(file))
         if (hit && await valid(hit.clone(), file)) return hit
-        if (hit) await musicReport("failed", 0)
+        if (hit) await musicReport("failed", 0, 0, {id:clientId})
     } catch { /* Online playback remains independent of optional storage. */ }
     return fetch(request)
 }
@@ -97,6 +98,8 @@ async function repair(cache, file) {
     return clean
 }
 
+// An installing worker shares the origin quota with the active release.
+// Reclaim only optional storage, once, even if several writes fail together.
 async function prepare() {
     controller = new AbortController()
     const { signal } = controller
@@ -111,13 +114,33 @@ async function prepare() {
             else missing.push(file)
         }
         const estimate = await self.navigator.storage?.estimate?.().catch(() => null)
-        if (estimate && total - done > estimate.quota - estimate.usage) throw new DOMException("Storage", "QuotaExceededError")
+        let recovery
+        async function releaseMusic() {
+            if (!await caches.delete(musicCache)) return false
+            await musicReport("idle", 0)
+            for (const client of await self.clients.matchAll({includeUncontrolled:true, type:"window"}))
+                client.postMessage({kind:"grim-music-evicted"})
+            return true
+        }
+        if (estimate && total - done > estimate.quota - estimate.usage) {
+            recovery = releaseMusic()
+            if (!await recovery) throw new DOMException("Storage", "QuotaExceededError")
+            const after = await self.navigator.storage.estimate().catch(() => null)
+            if (after && total - done > after.quota - after.usage) throw new DOMException("Storage", "QuotaExceededError")
+        }
         let last = 0
         async function consume() {
             while (missing.length) {
                 if (signal.aborted) throw new DOMException("Paused", "AbortError")
                 const file = missing.pop()
-                await cache.put(key(file), await download(file, signal))
+                const response = await download(file, signal)
+                try {
+                    await cache.put(key(file), response.clone())
+                } catch (error) {
+                    if (error.name !== "QuotaExceededError" || !await (recovery ??= releaseMusic())) throw error
+                    signal.throwIfAborted()
+                    await cache.put(key(file), response)
+                }
                 if (signal.aborted) return
                 done += file.size
                 if (Date.now() - last > 120) {
@@ -164,15 +187,20 @@ self.addEventListener("message", (event) => {
         const {action} = event.data
         if (action === "pause") musicAbort?.abort()
         else if (["status","download","remove"].includes(action)) {
-            const runMusic = () => {
-                musicAbort = new AbortController()
-                return prepareMusic(action, musicAbort.signal, event.source)
-            }
             if (musicJob && action === "status") return
-            if (musicJob && action === "remove") musicAbort?.abort()
-            const next = (musicJob ?? Promise.resolve()).then(runMusic)
+            if (action === "download" && musicAbort && !musicAbort.signal.aborted) {
+                event.waitUntil(musicJob)
+                return
+            }
+            if (action === "remove") musicAbort?.abort()
+            const cancel = new AbortController()
+            if (action === "download") musicAbort = cancel
+            const next = (musicJob ?? Promise.resolve()).then(() => prepareMusic(action, cancel.signal, event.source))
             musicJob = next
-            event.waitUntil(next.finally(() => { if (musicJob === next) musicJob = undefined }))
+            event.waitUntil(next.finally(() => {
+                if (musicJob === next) musicJob = undefined
+                if (musicAbort === cancel) musicAbort = undefined
+            }))
         }
         return
     }
@@ -219,5 +247,5 @@ self.addEventListener("fetch", (event) => {
     const navigation = request.mode === "navigate"
     if (navigation && url.pathname !== "/" && url.pathname !== "/index.html") return
     const file = byUrl.get(navigation ? "/index.html" : url.pathname + url.search)
-    if (file) event.respondWith(file.group === "music" ? serveMusic(file, request) : serve(file, navigation))
+    if (file) event.respondWith(file.group === "music" ? serveMusic(file, request, event.clientId) : serve(file, navigation))
 })

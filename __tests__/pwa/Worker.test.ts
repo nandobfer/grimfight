@@ -37,17 +37,28 @@ const origin = "https://game.test"
 function entry(url: string, body: string) {
     return { url, body, group: "app", type: "text/html", hash: createHash("sha256").update(body).digest("hex"), size: body.length }
 }
-function worker(version: string, blobs = new Map<string, Response>(), quota = 999, music = false) {
+function worker(version: string, blobs = new Map<string, Response>(), quota = 999, music = false, optional = new Map<string,Response>()) {
     const files = [entry("/index.html", version), entry("/atlas?v=" + version, "fixed")]
     if (music) files.push(...["a","b"].map(k=>({...entry("/"+k,k.repeat(10)),group:"music"})))
     const requested: string[] = []
     const states: string[] = []
-    const cache = {
+    const store = (blobs:Map<string,Response>) => ({
         match: (k: string) => blobs.get(k)?.clone(),
         put: (k: string, r: Response) => blobs.set(k, r),
         keys: () => [...blobs.keys()].map((k) => new Request(origin + k)),
         delete: (r: Request) => blobs.delete(new URL(r.url).pathname),
+    })
+    const cache=store(blobs), songs=store(optional)
+    const usage=async()=>{
+        let bytes=0
+        for(const response of [...blobs.values(),...optional.values()]) bytes+=(await response.clone().arrayBuffer()).byteLength
+        return bytes
     }
+    const messages:{id:string;state:string;owner:boolean}[]=[]
+    const clients=["first","second"].map(id=>({id,postMessage:({state,owner}:{state:string;owner:boolean})=>{
+        if(id==="first" && state) states.push(state)
+        messages.push({id,state,owner})
+    }}))
     const listeners = new Map<string, (event: object) => void>()
     const environment = {
         release: { version, files },
@@ -57,13 +68,21 @@ function worker(version: string, blobs = new Map<string, Response>(), quota = 99
         Response,
         DOMException,
         self: {
-            navigator: { storage: { estimate: async () => ({ quota, usage: 0 }) } },
-            clients: { matchAll: async () => [{ postMessage: ({ state }: { state: string }) => states.push(state) }] },
+            navigator: { storage: { estimate: async () => ({ quota, usage: await usage() }) } },
+            clients: { matchAll: async () => clients },
             location: { origin },
             addEventListener: (k: string, f: (event: object) => void) => listeners.set(k, f),
         },
-        caches: { open: () => cache },
-        fetch: async (url: string) => {
+        caches: {
+            open: (name:string) => name==="grimfight-music-v1"?songs:cache,
+            delete: (name:string)=>{
+                if(name!=="grimfight-music-v1" || !optional.size) return false
+                optional.clear()
+                return true
+            },
+        },
+        fetch: async (request: string | Request) => {
+            const url=typeof request==="string"?request:new URL(request.url).pathname
             requested.push(url)
             return new Response(files.find((f) => f.url === url)?.body)
         },
@@ -76,37 +95,72 @@ function worker(version: string, blobs = new Map<string, Response>(), quota = 99
         }
         const request = new Request(new URL(path, origin), { method })
         if (type === "navigate") Object.defineProperty(request, "mode", { value: "navigate" })
-        listeners.get(type === "navigate" ? "fetch" : type)!({ request, waitUntil: accept, respondWith: accept })
+        listeners.get(type === "navigate" ? "fetch" : type)!({ request, clientId:"second", waitUntil: accept, respondWith: accept })
         return result
     }
     function command(action:string) {
         let result: Promise<void> | undefined
-        listeners.get("message")!({data:{kind:"grim-music",version,action},waitUntil:(p:Promise<void>)=>{result=p}})
+        listeners.get("message")!({source:clients[0],data:{kind:"grim-music",version,action},waitUntil:(p:Promise<void>)=>{result=p}})
         return result
     }
-    return { blobs, files, requested, fire, cache, states, command }
+    return { blobs, optional, songs, files, requested, fire, cache, states, command, messages }
 }
+it("reclaims optional storage to install B while keeping A navigable",async()=>{
+    const a=worker("a",new Map(),26,true)
+    await a.fire("install")
+    await a.command("download")
+    expect(a.states.at(-1)).toBe("ready")
+    const b=worker("bb",a.blobs,26,true,a.optional)
+    await b.fire("install")
+    expect(b.states.at(-1)).toBe("complete")
+    expect(a.optional.size).toBe(0)
+    expect(await (await a.fire("navigate"))?.text()).toBe("a")
+    await b.fire("activate")
+    expect(await (await b.fire("navigate"))?.text()).toBe("bb")
+})
+it("retries the verified base response when quota fails only at write time",async()=>{
+    const a=worker("a",new Map(),999,true)
+    await a.fire("install")
+    await a.command("download")
+    const b=worker("b",a.blobs,999,true,a.optional)
+    const put=b.cache.put
+    let refused=0
+    b.cache.put=(key,response)=>{
+        if(a.optional.size){
+            refused++
+            throw new DOMException("full","QuotaExceededError")
+        }
+        return put(key,response)
+    }
+    await b.fire("install")
+    expect(refused).toBe(1)
+    expect(b.requested).toEqual(["/index.html"])
+    expect(await (await b.fire("navigate"))?.text()).toBe("b")
+})
 it("keeps optional music out of install, resumes verified files and rejects corruption",async()=>{
     const w=worker("a",new Map(),999,true)
     await w.fire("install")
     expect(w.requested).toHaveLength(2)
-    const put=w.cache.put
-    w.cache.put=(key,response)=>{
+    const put=w.songs.put
+    w.songs.put=(key,response)=>{
         const result=put(key,response)
         w.command("pause")
         return result
     }
-    await w.command("download")
+    await Promise.all([w.command("download"),w.command("download")])
     expect(w.states.at(-1)).toBe("paused")
-    w.cache.put=put
+    expect(w.requested).not.toContain("/b")
+    w.songs.put=put
     await w.command("download")
     expect(w.states.at(-1)).toBe("ready")
     expect(w.requested.filter(k=>k==="/a")).toHaveLength(1)
-    w.blobs.set("/_grimfight/"+w.files[2].hash,new Response("bad"))
+    w.optional.set("/_grimfight/"+w.files[2].hash,new Response("bad"))
+    expect(await (await w.fire("fetch","/a"))?.text()).toBe(w.files[2].body)
+    expect(w.messages.filter(m=>m.state==="failed" && m.owner).map(m=>m.id)).toEqual(["second"])
     await w.command("status")
     expect(w.states.at(-1)).toBe("paused")
     await w.command("download")
-    expect(w.requested.filter(k=>k==="/a")).toHaveLength(2)
+    expect(w.requested.filter(k=>k==="/a")).toHaveLength(3)
     expect(w.states.at(-1)).toBe("ready")
 })
 it("music quota cannot fail base installation",async()=>{
@@ -114,6 +168,9 @@ it("music quota cannot fail base installation",async()=>{
     await w.fire("install")
     await w.command("download")
     expect(w.states.at(-1)).toBe("quota")
+    expect(w.messages.filter(m=>m.state==="quota")).toEqual([
+        {id:"first",state:"quota",owner:true},{id:"second",state:"quota",owner:false},
+    ])
     expect(await (await w.fire("navigate"))?.text()).toBe("a")
 })
 it("serves verified network responses on write refusal but requires storage to finish installation", async () => {

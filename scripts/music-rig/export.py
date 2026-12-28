@@ -16,6 +16,12 @@ def export(name, path, loop, folder):
         raise ValueError(path)
     folder.mkdir(parents=True, exist_ok=True)
     edges = sorted({0, loop, len(signal), *range(4*rate, len(signal), 8*rate)})
+    # Keep the loop sample exact. Share the next span equally when the
+    # regular cut would leave less than one opening block to fetch ahead.
+    if loop:
+        i = edges.index(loop)
+        if i + 2 < len(edges) and edges[i+1] - loop < 4*rate:
+            edges[i+1] = (loop + edges[i+2]) // 2
     chunks = []
     for index, (lo, hi) in enumerate(zip(edges, edges[1:])):
         dest = folder / f"{name}-{index:02}.mp3"

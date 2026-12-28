@@ -40,7 +40,12 @@ export class MusicDirector {
         this.timer = setTimeout(() => this.clearOutgoing(), seconds * 1000 + 20)
     }
     select(key: Track, repeat = true) {
-        if (this.target === key && !this.error && !this.paused && this.loop === repeat) return
+        if (this.target === key) {
+            this.loop = repeat
+            if (this.current?.key === key) this.current.repeat = repeat
+            if (this.pending?.key === key) this.pending.repeat = repeat
+            return
+        }
         this.target = key
         this.loop = repeat
         this.paused = this.error = false
@@ -67,6 +72,7 @@ export class MusicDirector {
             this.notify("start", Math.round(performance.now() - since))
             if (this.anticipate) this.loader.anticipate(music[key === "grimfight" ? "gathering" : "grimfight"].chunks[0])
         }, error => {
+            if (this.current === player && this.target === key) this.saved = player.position()
             player.dispose()
             if (this.current === player) this.current = undefined
             if (this.pending === player) this.pending = undefined
@@ -78,7 +84,9 @@ export class MusicDirector {
         player.start(this.saved)
     }
     retry() {
-        if (this.target && this.error) this.select(this.target, this.loop)
+        if (!this.target || !this.error) return
+        this.error = false
+        this.begin()
     }
     gamePause(value: boolean) {
         if (this.gamePaused === value) return
