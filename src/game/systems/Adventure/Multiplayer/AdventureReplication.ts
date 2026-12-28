@@ -151,7 +151,7 @@ export class AdventureReplication {
                 const registered=this.party.some(p=>p.unit===master) ||
                     this.economy.formation?.npc.get(owner-this.base)?.unit===master
                 return !!master && registered && this.special.summonAudible(id,owner,terminal,recent)
-            })
+            }, id => this.special.minions.get(id)?.sprite)
         const group = economy.expedition?.group
         if (group && session.host) {
             group.onJoin = (u) => {
@@ -446,7 +446,7 @@ export class AdventureReplication {
             this.combat.noteAudioFrame(f.seq)
         }
         if (f.full) {
-            this.combat.resetAudio(f.seq)
+            this.combat.resetAudio(f.seq, f.end)
             this.special.resetSummonAudio()
             this.ready = true
             this.session.suspended = f.halt

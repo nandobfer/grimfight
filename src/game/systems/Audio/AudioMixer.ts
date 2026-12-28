@@ -81,13 +81,13 @@ export interface Voice {
     move?: (pan:number,volume:number)=>void
     fade?:()=>void
     result?: boolean
-    onRelease?: () => void
+    onRelease?: (evicted?: boolean) => void
     key: Cue
     file: string
     priority: number
     channel: Channel
     preview: boolean
-    stop: () => void
+    stop: (evicted?: boolean) => void
 }
 export class AudioMixer {
     // Physical beds have the lowest priority. Wait for a slot before requesting a decode.
@@ -174,7 +174,7 @@ export class AudioMixer {
             if(loop && sounds[voice.key].pack===physicalPack && victim.priority===voice.priority)return false
             if(victim.key.endsWith("-warning") && victim.priority===voice.priority && !voice.result) return false
             if (!victim.preview) this.metric("dropped")
-            victim.stop()
+            victim.stop(true)
         }
         const source = this.ctx.createBufferSource()
         const panner = this.ctx.createStereoPanner()
@@ -197,9 +197,9 @@ export class AudioMixer {
         source.connect(panner)
         panner.connect(gain)
         gain.connect(this.channels[voice.channel])
-        const release = () => {
+        const release = (evicted = false) => {
             if (!this.voices.delete(voice)) return
-            voice.onRelease?.()
+            voice.onRelease?.(evicted)
             voice.move=undefined
             source.onended = null
             source.disconnect()
@@ -207,8 +207,8 @@ export class AudioMixer {
             gain.disconnect()
             this.balance()
         }
-        voice.stop = () => {
-            release()
+        voice.stop = (evicted = false) => {
+            release(evicted)
             try {
                 source.stop()
             } catch {

@@ -1,4 +1,5 @@
 import { physicalCoverage } from "../../game/systems/Audio/PhysicalHeroAudioCatalog"
+import { bestiary } from "../../game/systems/Audio/BestiaryAudio"
 import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
@@ -33,6 +34,11 @@ const comparisons = {
     "Posturas":["kiGuard","kiDash","kiMist"],
 } as const
 for(const [group,keys] of Object.entries(comparisons))for(const key of keys)searchText.set(key,`${searchText.get(key)} ${fold(group)}`)
+for (const [name, s] of bestiary) {
+    for (const key of [s.step,s.death,s.attack,...s.effects]) {
+        if (key) searchText.set(key, `${searchText.get(key)} ${name} ${name.replace(/_/g," ")} ${fold(s.label)}`)
+    }
+}
 export function DebugSounds() {
     const [query, set] = useState("")
     const [repeat, toggle] = useState(false)

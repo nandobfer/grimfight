@@ -21,7 +21,7 @@ it("confere as emendas do pacote após a decodificação e a preservação dos p
     }
 })
 
-it.each([["tecnicas-fisicas-08",29],["piloto-01", 15], ["progressao-20", 7], ["comercio-18", 29], ["combate-universal-01", 76]] as const)("distribui %s com duração, hash e URL versionada", (pack, count) => {
+it.each([["tecnicas-fisicas-08",29], ["piloto-01", 15], ["progressao-20", 7], ["comercio-18", 29], ["combate-universal-01", 76], ["bestiario-04",40]] as const)("distribui %s com duração, hash e URL versionada", (pack, count) => {
     const dir = `assets-src/audio/packages/${pack}/`
     const hashes = JSON.parse(readFileSync(dir + "sources.json", "utf8"))
     const refs = JSON.parse(readFileSync(dir + "conferencia.json", "utf8"))
@@ -32,7 +32,7 @@ it.each([["tecnicas-fisicas-08",29],["piloto-01", 15], ["progressao-20", 7], ["c
     const unique = new Set<string>()
     const reels = pack === "piloto-01" ? ["grimfight-15-efeitos","grimfight-combate"] : []
     expect(Object.keys(refs.mp3).sort()).toEqual([...Object.keys(hashes), ...reels].sort())
-    if (pack === "comercio-18" || pack === "progressao-20") {
+    if (pack === "comercio-18" || pack === "progressao-20" || pack === "bestiario-04") {
         const original = JSON.parse(readFileSync("assets-src/audio/packages/piloto-01/conferencia.json", "utf8"))
         for (const [key, sample] of Object.entries(refs.samples)) expect(sample).toEqual(original.samples[key])
     }
@@ -54,6 +54,10 @@ it.each([["tecnicas-fisicas-08",29],["piloto-01", 15], ["progressao-20", 7], ["c
                 expect(refs.mp3[slug].onset).toBeLessThan(.03)
                 expect(refs.mp3[slug].tail).toBeLessThan(.3)
                 if(s.mode==="persistent")expect(refs.mp3[slug]).toMatchObject({loopStart:.1,loopEnd:s.duration-.1,seam:expect.any(Number)})
+            }
+            if(pack==="bestiario-04") {
+                expect(refs.mp3[slug].onsetMs).toBeLessThan(50)
+                expect(hashes[slug].wav).toMatch(/^[a-f0-9]{64}$/)
             }
             expect(inventory.has(`assets/${file}?v=teste`)).toBe(true)
             unique.add(hash)

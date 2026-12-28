@@ -1,5 +1,6 @@
 import { attackVariantAt } from "../AttackVariant"
 import { ExplosivePumpkinFx } from "../../fx/ExplosivePumpkinFx"
+import { during, occurrenceId } from "../../systems/Audio/CombatAudio"
 import { Fireball } from "../../objects/Projectile/Fireball"
 import { Game } from "../../scenes/Game"
 import { Skeleton } from "./Skeleton"
@@ -51,8 +52,12 @@ export class SkeletonPyromancer extends Skeleton {
         return [...this.pumpkins].flatMap((p) => (p.pendingMs === undefined ? [] : [{ x: p.x, y: p.y, elapsed: p.pendingMs }]))
     }
 
-    plant(x: number, y: number, elapsed = 0) {
+    plant(x: number, y: number, elapsed?: number) {
         const pumpkin = new ExplosivePumpkinFx(this.scene, x, y, 1)
+        const director = this.scene.audioDirector
+        const id = occurrenceId(pumpkin)
+        if(elapsed === undefined) director?.emit("pumpkinFuse",pumpkin,this,false,undefined,id)
+        pumpkin.once("destroy",()=>director?.cancelCue?.(id))
         if (this.control) {
             // A pumpkin dies with its planter: a dismissed Adventure summon leaves no fuse behind.
             const defuse = () => pumpkin.cleanup()
@@ -65,6 +70,8 @@ export class SkeletonPyromancer extends Skeleton {
         }
         pumpkin.onExplode = () => {
             if (!this.scene) return
+            director?.cancelCue?.(id)
+            director?.emit("pumpkinBlast",pumpkin,this)
             const enemyTeam = this.getEnemyTeam()
             const enemies = enemyTeam.getChildren(true, true)
 
@@ -72,7 +79,7 @@ export class SkeletonPyromancer extends Skeleton {
                 const distance = Phaser.Math.Distance.Between(x, y, enemy.x, enemy.y)
                 if (distance <= PUMPKIN_RADIUS && this.control?.clearLine({ x, y }, enemy) !== false) {
                     const damage = this.calculateDamage(this.abilityPower * 2)
-                    enemy.takeDamage(damage.value, this, "fire", damage.crit, true, this.abilityName)
+                    during(this,{victim:enemy,occurrence:pumpkin},()=>enemy.takeDamage(damage.value, this, "fire", damage.crit, true, this.abilityName))
                 }
             }
         }
