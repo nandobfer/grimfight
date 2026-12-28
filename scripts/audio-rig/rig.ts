@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, readdirSync, copyFileSync, mkdtempSync } from 
 import { basename, join } from "node:path"
 import { tmpdir } from "node:os"
 import { execFileSync } from "node:child_process"
-import { audioPaths } from "../../src/game/systems/Audio/AudioCatalog.ts"
+import { audioPaths, sounds } from "../../src/game/systems/Audio/AudioCatalog.ts"
 
 const source = "assets-src/audio/packages/piloto-01"
 const dest = "public/assets/audio/piloto-01"
@@ -20,7 +20,21 @@ function verify(folder: string, raw: boolean) {
     }
 }
 const mode = process.argv[2]
-if (mode === "check") verify(dest, false)
+const pack="combate-universal-01"
+const recipes=`assets-src/audio/packages/${pack}`
+const published=`public/assets/audio/${pack}`
+const combat=Object.entries(sounds).filter(([,s])=>s.pack===pack)
+function checkCombat(){
+    const manifest=JSON.parse(readFileSync(`${recipes}/sources.json`,"utf8"))
+    const files=combat.flatMap(([,s])=>s.files)
+    if(files.length!==Object.keys(manifest).length || files.length!==readdirSync(published).length) throw Error("Combat coverage")
+    for(const file of files){
+        const hash=createHash("sha256").update(readFileSync(`public/assets/${file}`)).digest("hex")
+        if(hash!==manifest[basename(file,".mp3")]?.mp3) throw Error(file)
+    }
+    console.log(`${files.length}/${files.length} ${pack}`)
+}
+if (mode === "check") {verify(dest, false);checkCombat()}
 else {
     const root = process.env.SFX_SOURCE
     if (!root || !process.env.SFX_VSCO) throw Error("Set SFX_SOURCE and SFX_VSCO")
@@ -47,7 +61,22 @@ else {
             ],
             { stdio: "inherit", env: { ...process.env, OPENBLAS_NUM_THREADS: "1", OMP_NUM_THREADS: "1" } },
         )
-    if (mode === "generate") {
+    if(process.argv.includes(pack)){
+        if(mode!=="generate" && mode!=="import") throw Error("Invalid mode")
+        const output=mode==="generate"?mkdtempSync(join(tmpdir(),"grim-combat-")):process.env.SFX_COMBAT
+        if(!output) throw Error("Set SFX_COMBAT to the generated directory")
+        console.log(output)
+        const spec=JSON.stringify(Object.fromEntries(combat.map(([key,s])=>[key,s.duration])))
+        run(`${recipes}/forja.py`,output,spec,mode)
+        run("scripts/audio-rig/measure.py",output,output)
+        if(mode==="import"){
+            mkdirSync(published,{recursive:true})
+            for(const [,s] of combat) for(const file of s.files) copyFileSync(join(output,basename(file)),`public/assets/${file}`)
+            for(const name of ["sources.json","conferencia.json"]) copyFileSync(join(output,name),join(recipes,name))
+            checkCombat()
+        }
+        verify(dest,false)
+    } else if (mode === "generate") {
         const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
         console.log(output)
         run(`${source}/forja.py`, output)

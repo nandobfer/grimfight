@@ -1,0 +1,1674 @@
+{
+  "samples": {
+    "drawKnife2": {
+      "file": "OGG/drawKnife2.ogg",
+      "sha256": "d5df6a4130cbb016f97b4883769a418917b9629cb4c21717030b186e0c73281a"
+    },
+    "swish_2": {
+      "file": "battle_sound_effects/swish_2.wav",
+      "sha256": "690725fd44a99a4abd32d59c0efe8e28486afb564d3f5710cca75a2c786cf0f1"
+    },
+    "knifeSlice": {
+      "file": "OGG/knifeSlice.ogg",
+      "sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f"
+    },
+    "swish_3": {
+      "file": "battle_sound_effects/swish_3.wav",
+      "sha256": "7767c7b6ba063d8d5de6e05ba29c037af5c4a19d02b00b6b5ff398f72732e1c9"
+    },
+    "swish_4": {
+      "file": "battle_sound_effects/swish_4.wav",
+      "sha256": "a53382f21d9c7e4d7a1d6e8cddc9ce9779740f9ad2ba4d9012ee20318c04f24c"
+    },
+    "creak2": {
+      "file": "OGG/creak2.ogg",
+      "sha256": "8a990afdc03aebb91d528f5385e2f95582dbfa8e2c12c71098ab01be9142294a"
+    },
+    "metalLatch": {
+      "file": "OGG/metalLatch.ogg",
+      "sha256": "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708"
+    },
+    "metalClick": {
+      "file": "OGG/metalClick.ogg",
+      "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3"
+    },
+    "glock_medium_G5": {
+      "file": "VSCO-2-CE-master/Percussion/Glock/glock_medium_G5.wav",
+      "sha256": "7045c0ef7260e2f1ad11a64406cf7575ed898d1207a91104d33d78caefac63e4"
+    },
+    "dropLeather": {
+      "file": "OGG/dropLeather.ogg",
+      "sha256": "097e1d3b74949b0145fda0519d40b7e0773ab82ec4858727f95be830927e1a45"
+    },
+    "chop": {
+      "file": "OGG/chop.ogg",
+      "sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486"
+    },
+    "Anvil_Hit1_v3_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/Anvil_Hit1_v3_Sum.wav",
+      "sha256": "ac62de051bfb948a022bb2b06e785f0f62dadd8ef39a11a8d5304869a013945a"
+    },
+    "Bow": {
+      "file": "battle_sound_effects/Bow.wav",
+      "sha256": "0dc8cf132cf583563936ac3a4d776e196210d5f6703b4ebdd7c68e8f35b9f3e3"
+    },
+    "LogDrumLo_MedM_v3_rr1_Sum": {
+      "file": "VSCO-2-CE-master/Percussion/LogDrumLo_MedM_v3_rr1_Sum.wav",
+      "sha256": "1428c9b05398c3b08aac4c36c5c5f57c52bca3c89627d693f3ecc00759c43fea"
+    },
+    "bookClose": {
+      "file": "OGG/bookClose.ogg",
+      "sha256": "81e976532565f4372abd14e83d2684195fa548d0a28d345de221e56052454f32"
+    },
+    "metalPot3": {
+      "file": "OGG/metalPot3.ogg",
+      "sha256": "d306e5b848f6843332d0ca19f8f7dfe5796aeb56d8273902b085df463273f1dc"
+    },
+    "beltHandle2": {
+      "file": "OGG/beltHandle2.ogg",
+      "sha256": "f3b692d5c83263c25bce779805b212dbab515d18a603c695fc6a1e8650cf5366"
+    },
+    "gongscrape_pp": {
+      "file": "VSCO-2-CE-master/Percussion/gongscrape_pp.wav",
+      "sha256": "0166526b453fa54a2d978796f2c4e696a213ac947c9cf2ec105f6af16667bd9e"
+    }
+  },
+  "mp3": {
+    "ready-sword-a": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.72,
+      "onset": 0.00503,
+      "tail": 0.01098
+    },
+    "ready-sword-b": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.3,
+      "onset": 0.00517,
+      "tail": 0.01054
+    },
+    "ready-sword-c": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -4.74,
+      "onset": 0.00503,
+      "tail": 0.0095
+    },
+    "ready-axe-a": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.49,
+      "onset": 0.00503,
+      "tail": 0.0181
+    },
+    "ready-axe-b": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.18,
+      "onset": 0.00503,
+      "tail": 0.01728
+    },
+    "ready-axe-c": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.43,
+      "onset": 0.00503,
+      "tail": 0.01535
+    },
+    "release-axe-a": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.24,
+      "onset": 0.00376,
+      "tail": 0.0544
+    },
+    "release-axe-b": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.35,
+      "onset": 0.00508,
+      "tail": 0.05608
+    },
+    "release-axe-c": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.5,
+      "onset": 0.00506,
+      "tail": 0.05887
+    },
+    "ready-knife-a": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.29,
+      "onset": 0.00286,
+      "tail": 0.00776
+    },
+    "ready-knife-b": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -4.08,
+      "onset": 0.00152,
+      "tail": 0.00649
+    },
+    "ready-knife-c": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.69,
+      "onset": 0.00111,
+      "tail": 0.00698
+    },
+    "release-knife-a": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.37,
+      "onset": 2e-05,
+      "tail": 0.05828
+    },
+    "release-knife-b": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.08,
+      "onset": 0.00079,
+      "tail": 0.05125
+    },
+    "release-knife-c": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.36,
+      "onset": 2e-05,
+      "tail": 0.05159
+    },
+    "ready-katana-a": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.34,
+      "onset": 0.00506,
+      "tail": 0.01907
+    },
+    "ready-katana-b": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -4.34,
+      "onset": 0.00503,
+      "tail": 0.01535
+    },
+    "ready-katana-c": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.13,
+      "onset": 0.0051,
+      "tail": 0.0171
+    },
+    "release-katana-a": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.63,
+      "onset": 0.00093,
+      "tail": 0.05816
+    },
+    "release-katana-b": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.59,
+      "onset": 0.0,
+      "tail": 0.05313
+    },
+    "release-katana-c": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.56,
+      "onset": 0.00014,
+      "tail": 0.04859
+    },
+    "ready-hammer-a": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.27,
+      "onset": 0.00503,
+      "tail": 0.0154
+    },
+    "ready-hammer-b": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.43,
+      "onset": 0.00506,
+      "tail": 0.01583
+    },
+    "ready-hammer-c": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.35,
+      "onset": 0.00508,
+      "tail": 0.01882
+    },
+    "release-hammer-a": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.32,
+      "onset": 0.0051,
+      "tail": 0.04379
+    },
+    "release-hammer-b": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.21,
+      "onset": 0.00506,
+      "tail": 0.03984
+    },
+    "release-hammer-c": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.47,
+      "onset": 0.00508,
+      "tail": 0.04392
+    },
+    "ready-bow-a": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.14,
+      "onset": 0.00517,
+      "tail": 0.01769
+    },
+    "ready-bow-b": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.0,
+      "onset": 0.00503,
+      "tail": 0.01807
+    },
+    "ready-bow-c": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.44,
+      "onset": 0.00503,
+      "tail": 0.01912
+    },
+    "ready-crossbow-a": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.48,
+      "onset": 0.0,
+      "tail": 0.01644
+    },
+    "ready-crossbow-b": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -6.06,
+      "onset": 2e-05,
+      "tail": 0.01937
+    },
+    "ready-crossbow-c": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.25,
+      "onset": 0.0,
+      "tail": 0.01875
+    },
+    "release-crossbow-a": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.0,
+      "onset": 0.0,
+      "tail": 0.05007
+    },
+    "release-crossbow-b": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.42,
+      "onset": 0.0,
+      "tail": 0.05551
+    },
+    "release-crossbow-c": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.94,
+      "onset": 0.0,
+      "tail": 0.05091
+    },
+    "ready-throw-a": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.54,
+      "onset": 0.00503,
+      "tail": 0.0161
+    },
+    "ready-throw-b": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.83,
+      "onset": 0.00503,
+      "tail": 0.01814
+    },
+    "ready-throw-c": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -4.82,
+      "onset": 0.00501,
+      "tail": 0.01327
+    },
+    "release-throw-a": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.41,
+      "onset": 0.00297,
+      "tail": 0.05766
+    },
+    "release-throw-b": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.1,
+      "onset": 0.00129,
+      "tail": 0.05626
+    },
+    "release-throw-c": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.31,
+      "onset": 0.00197,
+      "tail": 0.07299
+    },
+    "ready-staff-a": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.44,
+      "onset": 0.00018,
+      "tail": 0.01392
+    },
+    "ready-staff-b": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -4.89,
+      "onset": 0.00016,
+      "tail": 0.01104
+    },
+    "ready-staff-c": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.9,
+      "onset": 5e-05,
+      "tail": 0.0134
+    },
+    "release-staff-a": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.18,
+      "onset": 0.0,
+      "tail": 0.02948
+    },
+    "release-staff-b": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.22,
+      "onset": 0.0,
+      "tail": 0.03054
+    },
+    "release-staff-c": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -4.77,
+      "onset": 0.0,
+      "tail": 0.03186
+    },
+    "ready-fist-a": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.24,
+      "onset": 0.0051,
+      "tail": 0.0078
+    },
+    "ready-fist-b": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.37,
+      "onset": 0.00503,
+      "tail": 0.00753
+    },
+    "ready-fist-c": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.38,
+      "onset": 0.00512,
+      "tail": 0.00812
+    },
+    "release-fist-a": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.47,
+      "onset": 0.00506,
+      "tail": 0.04517
+    },
+    "release-fist-b": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -4.82,
+      "onset": 0.00134,
+      "tail": 0.03703
+    },
+    "release-fist-c": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.22,
+      "onset": 0.00281,
+      "tail": 0.04739
+    },
+    "ready-claw-a": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -6.12,
+      "onset": 0.00236,
+      "tail": 0.01342
+    },
+    "ready-claw-b": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -4.98,
+      "onset": 0.0,
+      "tail": 0.01048
+    },
+    "ready-claw-c": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.12,
+      "onset": 0.00048,
+      "tail": 0.01125
+    },
+    "release-claw-a": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.93,
+      "onset": 2e-05,
+      "tail": 0.019
+    },
+    "release-claw-b": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -4.94,
+      "onset": 0.0,
+      "tail": 0.02769
+    },
+    "release-claw-c": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -4.95,
+      "onset": 5e-05,
+      "tail": 0.02061
+    },
+    "ready-bite-a": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.41,
+      "onset": 0.00231,
+      "tail": 0.0193
+    },
+    "ready-bite-b": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.18,
+      "onset": 0.00059,
+      "tail": 0.01961
+    },
+    "ready-bite-c": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.31,
+      "onset": 0.00068,
+      "tail": 0.01803
+    },
+    "release-bite-a": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.31,
+      "onset": 9e-05,
+      "tail": 0.0607
+    },
+    "release-bite-b": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.24,
+      "onset": 0.0,
+      "tail": 0.05517
+    },
+    "release-bite-c": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.31,
+      "onset": 0.0,
+      "tail": 0.0619
+    },
+    "ready-spirit-a": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.22,
+      "onset": 0.00503,
+      "tail": 0.00825
+    },
+    "ready-spirit-b": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.32,
+      "onset": 0.00506,
+      "tail": 0.00986
+    },
+    "ready-spirit-c": {
+      "duration": 0.18,
+      "bytes": 4746,
+      "dBTP": -5.33,
+      "onset": 0.00503,
+      "tail": 0.00921
+    },
+    "release-spirit-a": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.2,
+      "onset": 0.00454,
+      "tail": 0.03036
+    },
+    "release-spirit-b": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.31,
+      "onset": 0.00508,
+      "tail": 0.02637
+    },
+    "release-spirit-c": {
+      "duration": 0.32,
+      "bytes": 7880,
+      "dBTP": -5.28,
+      "onset": 0.00508,
+      "tail": 0.03692
+    },
+    "hit-cut-flesh-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.52,
+      "onset": 0.00034,
+      "tail": 0.05705
+    },
+    "hit-cut-flesh-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -4.97,
+      "onset": 0.0002,
+      "tail": 0.06324
+    },
+    "hit-cut-flesh-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -4.99,
+      "onset": 0.0,
+      "tail": 0.07317
+    },
+    "critical-cut-flesh-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.07,
+      "onset": 0.0005,
+      "tail": 0.03816
+    },
+    "critical-cut-flesh-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.18,
+      "onset": 0.00107,
+      "tail": 0.0339
+    },
+    "critical-cut-flesh-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.3,
+      "onset": 0.00036,
+      "tail": 0.03878
+    },
+    "hit-pierce-flesh-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.22,
+      "onset": 0.00041,
+      "tail": 0.07431
+    },
+    "hit-pierce-flesh-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.22,
+      "onset": 0.0,
+      "tail": 0.06045
+    },
+    "hit-pierce-flesh-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.55,
+      "onset": 7e-05,
+      "tail": 0.06961
+    },
+    "critical-pierce-flesh-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.31,
+      "onset": 0.00102,
+      "tail": 0.03714
+    },
+    "critical-pierce-flesh-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.42,
+      "onset": 0.00077,
+      "tail": 0.03628
+    },
+    "critical-pierce-flesh-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.19,
+      "onset": 0.00254,
+      "tail": 0.03615
+    },
+    "hit-crush-flesh-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.28,
+      "onset": 0.00043,
+      "tail": 0.07197
+    },
+    "hit-crush-flesh-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.25,
+      "onset": 0.00014,
+      "tail": 0.05771
+    },
+    "hit-crush-flesh-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.39,
+      "onset": 0.00025,
+      "tail": 0.06429
+    },
+    "critical-crush-flesh-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.09,
+      "onset": 9e-05,
+      "tail": 0.03327
+    },
+    "critical-crush-flesh-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -4.9,
+      "onset": 0.00036,
+      "tail": 0.03662
+    },
+    "critical-crush-flesh-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.09,
+      "onset": 0.00057,
+      "tail": 0.03054
+    },
+    "hit-arcane-flesh-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.41,
+      "onset": 0.0,
+      "tail": 0.0622
+    },
+    "hit-arcane-flesh-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.23,
+      "onset": 7e-05,
+      "tail": 0.06005
+    },
+    "hit-arcane-flesh-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.14,
+      "onset": 0.0,
+      "tail": 0.05776
+    },
+    "critical-arcane-flesh-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.21,
+      "onset": 5e-05,
+      "tail": 0.03839
+    },
+    "critical-arcane-flesh-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.12,
+      "onset": 5e-05,
+      "tail": 0.03485
+    },
+    "critical-arcane-flesh-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.2,
+      "onset": 0.00068,
+      "tail": 0.03732
+    },
+    "hit-cut-metal-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.19,
+      "onset": 0.0,
+      "tail": 0.01662
+    },
+    "hit-cut-metal-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.21,
+      "onset": 0.0,
+      "tail": 0.01587
+    },
+    "hit-cut-metal-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.5,
+      "onset": 0.0,
+      "tail": 0.01585
+    },
+    "critical-cut-metal-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.24,
+      "onset": 0.00018,
+      "tail": 0.02392
+    },
+    "critical-cut-metal-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.2,
+      "onset": 0.0,
+      "tail": 0.02569
+    },
+    "critical-cut-metal-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.12,
+      "onset": 0.0,
+      "tail": 0.02474
+    },
+    "hit-pierce-metal-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.0,
+      "onset": 7e-05,
+      "tail": 0.01306
+    },
+    "hit-pierce-metal-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.55,
+      "onset": 5e-05,
+      "tail": 0.01605
+    },
+    "hit-pierce-metal-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.28,
+      "onset": 0.00011,
+      "tail": 0.01463
+    },
+    "critical-pierce-metal-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.28,
+      "onset": 0.0,
+      "tail": 0.02299
+    },
+    "critical-pierce-metal-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.46,
+      "onset": 0.00052,
+      "tail": 0.02556
+    },
+    "critical-pierce-metal-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.55,
+      "onset": 0.0,
+      "tail": 0.02245
+    },
+    "hit-crush-metal-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.01,
+      "onset": 0.0,
+      "tail": 0.01608
+    },
+    "hit-crush-metal-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.14,
+      "onset": 0.0,
+      "tail": 0.01707
+    },
+    "hit-crush-metal-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -4.98,
+      "onset": 5e-05,
+      "tail": 0.01773
+    },
+    "critical-crush-metal-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -4.88,
+      "onset": 0.0,
+      "tail": 0.02129
+    },
+    "critical-crush-metal-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.01,
+      "onset": 0.0,
+      "tail": 0.02283
+    },
+    "critical-crush-metal-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.17,
+      "onset": 0.00011,
+      "tail": 0.02186
+    },
+    "hit-arcane-metal-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.01,
+      "onset": 2e-05,
+      "tail": 0.01655
+    },
+    "hit-arcane-metal-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.38,
+      "onset": 0.0,
+      "tail": 0.01544
+    },
+    "hit-arcane-metal-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.3,
+      "onset": 0.0,
+      "tail": 0.01619
+    },
+    "critical-arcane-metal-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.19,
+      "onset": 0.0,
+      "tail": 0.02245
+    },
+    "critical-arcane-metal-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.26,
+      "onset": 0.00027,
+      "tail": 0.02281
+    },
+    "critical-arcane-metal-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.22,
+      "onset": 0.0,
+      "tail": 0.02719
+    },
+    "hit-cut-wood-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.27,
+      "onset": 0.00029,
+      "tail": 0.0383
+    },
+    "hit-cut-wood-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.29,
+      "onset": 0.0,
+      "tail": 0.04202
+    },
+    "hit-cut-wood-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.23,
+      "onset": 0.00093,
+      "tail": 0.04619
+    },
+    "critical-cut-wood-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.21,
+      "onset": 5e-05,
+      "tail": 0.03728
+    },
+    "critical-cut-wood-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -4.82,
+      "onset": 0.0002,
+      "tail": 0.04227
+    },
+    "critical-cut-wood-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.4,
+      "onset": 0.00066,
+      "tail": 0.04143
+    },
+    "hit-pierce-wood-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.04,
+      "onset": 0.00136,
+      "tail": 0.04435
+    },
+    "hit-pierce-wood-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.13,
+      "onset": 0.00073,
+      "tail": 0.04639
+    },
+    "hit-pierce-wood-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.26,
+      "onset": 2e-05,
+      "tail": 0.03755
+    },
+    "critical-pierce-wood-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.29,
+      "onset": 0.0,
+      "tail": 0.03982
+    },
+    "critical-pierce-wood-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.62,
+      "onset": 0.00215,
+      "tail": 0.03692
+    },
+    "critical-pierce-wood-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.48,
+      "onset": 0.00082,
+      "tail": 0.03562
+    },
+    "hit-crush-wood-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.32,
+      "onset": 0.00136,
+      "tail": 0.0471
+    },
+    "hit-crush-wood-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.2,
+      "onset": 0.0,
+      "tail": 0.04433
+    },
+    "hit-crush-wood-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.33,
+      "onset": 0.00166,
+      "tail": 0.0427
+    },
+    "critical-crush-wood-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.4,
+      "onset": 0.00063,
+      "tail": 0.04027
+    },
+    "critical-crush-wood-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.27,
+      "onset": 5e-05,
+      "tail": 0.03739
+    },
+    "critical-crush-wood-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.13,
+      "onset": 0.00048,
+      "tail": 0.03948
+    },
+    "hit-arcane-wood-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.29,
+      "onset": 0.0007,
+      "tail": 0.04642
+    },
+    "hit-arcane-wood-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.21,
+      "onset": 0.0,
+      "tail": 0.04397
+    },
+    "hit-arcane-wood-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.28,
+      "onset": 0.0,
+      "tail": 0.04122
+    },
+    "critical-arcane-wood-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.27,
+      "onset": 0.00057,
+      "tail": 0.03864
+    },
+    "critical-arcane-wood-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.25,
+      "onset": 0.0,
+      "tail": 0.03796
+    },
+    "critical-arcane-wood-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.06,
+      "onset": 9e-05,
+      "tail": 0.04776
+    },
+    "hit-cut-stone-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.17,
+      "onset": 0.0,
+      "tail": 0.02578
+    },
+    "hit-cut-stone-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.21,
+      "onset": 5e-05,
+      "tail": 0.02753
+    },
+    "hit-cut-stone-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.38,
+      "onset": 2e-05,
+      "tail": 0.0283
+    },
+    "critical-cut-stone-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -4.97,
+      "onset": 0.00032,
+      "tail": 0.032
+    },
+    "critical-cut-stone-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -4.97,
+      "onset": 0.0,
+      "tail": 0.03556
+    },
+    "critical-cut-stone-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.21,
+      "onset": 0.0,
+      "tail": 0.03889
+    },
+    "hit-pierce-stone-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.31,
+      "onset": 0.0002,
+      "tail": 0.03361
+    },
+    "hit-pierce-stone-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.29,
+      "onset": 0.00011,
+      "tail": 0.02698
+    },
+    "hit-pierce-stone-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.37,
+      "onset": 0.00023,
+      "tail": 0.0322
+    },
+    "critical-pierce-stone-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.09,
+      "onset": 5e-05,
+      "tail": 0.03413
+    },
+    "critical-pierce-stone-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.27,
+      "onset": 0.0,
+      "tail": 0.02889
+    },
+    "critical-pierce-stone-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.18,
+      "onset": 0.00043,
+      "tail": 0.03395
+    },
+    "hit-crush-stone-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.29,
+      "onset": 0.0,
+      "tail": 0.03664
+    },
+    "hit-crush-stone-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.35,
+      "onset": 5e-05,
+      "tail": 0.03136
+    },
+    "hit-crush-stone-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.33,
+      "onset": 0.00014,
+      "tail": 0.03381
+    },
+    "critical-crush-stone-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.39,
+      "onset": 0.00016,
+      "tail": 0.03748
+    },
+    "critical-crush-stone-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.34,
+      "onset": 0.0,
+      "tail": 0.03751
+    },
+    "critical-crush-stone-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.25,
+      "onset": 7e-05,
+      "tail": 0.03406
+    },
+    "hit-arcane-stone-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.14,
+      "onset": 0.0,
+      "tail": 0.03032
+    },
+    "hit-arcane-stone-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.14,
+      "onset": 0.0,
+      "tail": 0.03458
+    },
+    "hit-arcane-stone-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.25,
+      "onset": 0.00016,
+      "tail": 0.0327
+    },
+    "critical-arcane-stone-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.27,
+      "onset": 0.0,
+      "tail": 0.03472
+    },
+    "critical-arcane-stone-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.68,
+      "onset": 0.00027,
+      "tail": 0.0417
+    },
+    "critical-arcane-stone-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.42,
+      "onset": 0.0,
+      "tail": 0.03034
+    },
+    "hit-cut-bone-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.27,
+      "onset": 0.0,
+      "tail": 0.05741
+    },
+    "hit-cut-bone-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.32,
+      "onset": 0.00023,
+      "tail": 0.0571
+    },
+    "hit-cut-bone-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -4.94,
+      "onset": 5e-05,
+      "tail": 0.05299
+    },
+    "critical-cut-bone-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.09,
+      "onset": 0.00016,
+      "tail": 0.03651
+    },
+    "critical-cut-bone-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.03,
+      "onset": 0.00063,
+      "tail": 0.04662
+    },
+    "critical-cut-bone-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -4.69,
+      "onset": 0.0002,
+      "tail": 0.03748
+    },
+    "hit-pierce-bone-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.25,
+      "onset": 0.00018,
+      "tail": 0.05435
+    },
+    "hit-pierce-bone-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.3,
+      "onset": 7e-05,
+      "tail": 0.06372
+    },
+    "hit-pierce-bone-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.33,
+      "onset": 0.0,
+      "tail": 0.05857
+    },
+    "critical-pierce-bone-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.25,
+      "onset": 0.00023,
+      "tail": 0.03689
+    },
+    "critical-pierce-bone-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.29,
+      "onset": 0.0,
+      "tail": 0.03741
+    },
+    "critical-pierce-bone-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.12,
+      "onset": 0.0,
+      "tail": 0.03873
+    },
+    "hit-crush-bone-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.34,
+      "onset": 0.00045,
+      "tail": 0.05526
+    },
+    "hit-crush-bone-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.37,
+      "onset": 0.00034,
+      "tail": 0.05812
+    },
+    "hit-crush-bone-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.25,
+      "onset": 0.0,
+      "tail": 0.05426
+    },
+    "critical-crush-bone-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.47,
+      "onset": 2e-05,
+      "tail": 0.03599
+    },
+    "critical-crush-bone-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.22,
+      "onset": 7e-05,
+      "tail": 0.04145
+    },
+    "critical-crush-bone-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -4.58,
+      "onset": 0.0,
+      "tail": 0.03853
+    },
+    "hit-arcane-bone-a": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.28,
+      "onset": 0.00018,
+      "tail": 0.06533
+    },
+    "hit-arcane-bone-b": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.23,
+      "onset": 2e-05,
+      "tail": 0.05667
+    },
+    "hit-arcane-bone-c": {
+      "duration": 0.38,
+      "bytes": 8925,
+      "dBTP": -5.23,
+      "onset": 0.00025,
+      "tail": 0.0561
+    },
+    "critical-arcane-bone-a": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.37,
+      "onset": 2e-05,
+      "tail": 0.0349
+    },
+    "critical-arcane-bone-b": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.28,
+      "onset": 0.0,
+      "tail": 0.03862
+    },
+    "critical-arcane-bone-c": {
+      "duration": 0.48,
+      "bytes": 11015,
+      "dBTP": -5.26,
+      "onset": 0.00023,
+      "tail": 0.04224
+    },
+    "absorb-a": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.0,
+      "onset": 2e-05,
+      "tail": 0.02955
+    },
+    "absorb-b": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -4.94,
+      "onset": 0.0,
+      "tail": 0.03197
+    },
+    "absorb-c": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.45,
+      "onset": 0.0,
+      "tail": 0.0334
+    },
+    "breach-a": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.16,
+      "onset": 0.00018,
+      "tail": 0.04218
+    },
+    "breach-b": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.36,
+      "onset": 0.0,
+      "tail": 0.09234
+    },
+    "breach-c": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -4.62,
+      "onset": 0.0,
+      "tail": 0.07073
+    },
+    "evade-a": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.41,
+      "onset": 0.00503,
+      "tail": 0.13293
+    },
+    "evade-b": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.21,
+      "onset": 0.00503,
+      "tail": 0.0822
+    },
+    "evade-c": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.12,
+      "onset": 0.00506,
+      "tail": 0.19288
+    },
+    "drain-a": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.2,
+      "onset": 0.00503,
+      "tail": 0.01984
+    },
+    "drain-b": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.33,
+      "onset": 0.00503,
+      "tail": 0.01735
+    },
+    "drain-c": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.22,
+      "onset": 0.00508,
+      "tail": 0.01129
+    },
+    "root-a": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.13,
+      "onset": 0.00503,
+      "tail": 0.05229
+    },
+    "root-b": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.18,
+      "onset": 0.00501,
+      "tail": 0.03295
+    },
+    "root-c": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.85,
+      "onset": 0.00503,
+      "tail": 0.04578
+    },
+    "web-a": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.53,
+      "onset": 0.00034,
+      "tail": 0.02259
+    },
+    "web-b": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -4.99,
+      "onset": 5e-05,
+      "tail": 0.02125
+    },
+    "web-c": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.0,
+      "onset": 9e-05,
+      "tail": 0.02692
+    },
+    "pull-a": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -4.82,
+      "onset": 0.0,
+      "tail": 0.12152
+    },
+    "pull-b": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.15,
+      "onset": 0.0,
+      "tail": 0.13422
+    },
+    "pull-c": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -4.82,
+      "onset": 0.0,
+      "tail": 0.13011
+    },
+    "fade-a": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -4.9,
+      "onset": 7e-05,
+      "tail": 0.03515
+    },
+    "fade-b": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.04,
+      "onset": 5e-05,
+      "tail": 0.03236
+    },
+    "fade-c": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -4.85,
+      "onset": 0.0,
+      "tail": 0.03576
+    },
+    "pulse-a": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.37,
+      "onset": 0.0,
+      "tail": 0.01526
+    },
+    "pulse-b": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.4,
+      "onset": 0.0,
+      "tail": 0.01385
+    },
+    "pulse-c": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.27,
+      "onset": 0.0,
+      "tail": 0.0156
+    },
+    "crumble-a": {
+      "duration": 0.95,
+      "bytes": 20419,
+      "dBTP": -5.66,
+      "onset": 0.00154,
+      "tail": 0.18769
+    },
+    "crumble-b": {
+      "duration": 0.95,
+      "bytes": 20419,
+      "dBTP": -5.29,
+      "onset": 0.00125,
+      "tail": 0.20612
+    },
+    "crumble-c": {
+      "duration": 0.95,
+      "bytes": 20419,
+      "dBTP": -5.16,
+      "onset": 0.00395,
+      "tail": 0.22912
+    },
+    "vanish-a": {
+      "duration": 0.95,
+      "bytes": 20419,
+      "dBTP": -5.21,
+      "onset": 0.00501,
+      "tail": 0.0168
+    },
+    "vanish-b": {
+      "duration": 0.95,
+      "bytes": 20419,
+      "dBTP": -5.34,
+      "onset": 0.00254,
+      "tail": 0.01478
+    },
+    "vanish-c": {
+      "duration": 0.95,
+      "bytes": 20419,
+      "dBTP": -5.5,
+      "onset": 0.00508,
+      "tail": 0.01608
+    },
+    "cloud-a": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -4.66,
+      "onset": 0.0002,
+      "tail": 0.03853
+    },
+    "cloud-b": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.09,
+      "onset": 0.0,
+      "tail": 0.04834
+    },
+    "cloud-c": {
+      "duration": 0.46,
+      "bytes": 10493,
+      "dBTP": -5.07,
+      "onset": 0.00063,
+      "tail": 0.02646
+    }
+  }
+}

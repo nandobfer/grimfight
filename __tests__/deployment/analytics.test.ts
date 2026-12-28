@@ -64,7 +64,11 @@ it("aguarda o script sem bloquear e envia somente páginas canônicas, sem repet
     expect(track).toHaveBeenCalledTimes(3)
 })
 
-it("agrega áudio por sessão sem enviar eventos individuais, prévias ou texto livre",()=>{
+it.each([
+    {batches:[70000],overflow:4469},
+    {batches:[65000,2500,2500],overflow:4469},
+    {batches:[200000],overflow:65535},
+])("agrega áudio por sessão e conta excedentes por impacto: $batches",({batches,overflow})=>{
     const { track, script, bus, scene } = browser()
     const stop = startAnalytics(true)!.observe({kind:"continue"},bus)
     script.onload!()
@@ -73,6 +77,9 @@ it("agrega áudio por sessão sem enviar eventos individuais, prévias ou texto 
     vi.advanceTimersByTime(40)
     scene.events.emit("audio-metric","played")
     scene.events.emit("audio-metric","private")
+    scene.events.emit("audio-metric","impact_played")
+    scene.events.emit("audio-metric","impact_grouped",3)
+    for(const count of batches) scene.events.emit("audio-metric","impact_dropped",count)
     scene.events.emit("audio-metric","requests")
     audioDirector.debug=true
     scene.events.emit("audio-metric","requests")
@@ -83,7 +90,9 @@ it("agrega áudio por sessão sem enviar eventos individuais, prévias ou texto 
     stop()
     expect(track).toHaveBeenCalledTimes(3)
     expect(track.mock.calls[2][0]).toMatchObject({name:"play_summary",data:{
-        audio_attempt:1,audio_activated:1,audio_played:1,audioFirstMs:40,audio_requests:1
+        audio_attempt:1,audio_activated:1,audio_played:1,audioFirstMs:40,audio_requests:1,
+        audio_impact_eligible:65535,audio_impact_played:1,audio_impact_grouped:3,audio_impact_dropped:65531,
+        audio_impact_samples:0,audio_impact_fps:"unknown",audioOverflow:overflow
     }})
     expect(JSON.stringify(track.mock.calls)).not.toContain("private")
     expect(scene.events.listenerCount("audio-metric")).toBe(0)
@@ -114,6 +123,21 @@ it("agrega rodadas e FPS na Torre, ignora pausas e testes e remove as assinatura
     expect(bus.listenerCount("game-ready")).toBe(0)
     expect(scene.events.listenerCount("round-resolved")).toBe(0)
     expect(vi.getTimerCount()).toBe(0)
+})
+
+it("mede FPS de impacto apenas no intervalo com contato da Aventura",()=>{
+    const { track, script, bus, scene } = browser()
+    const stop=startAnalytics(true)!.observe({kind:"adventure"} as Launch,bus)
+    script.onload!()
+    bus.emit("game-ready",{...scene,state:"fighting"})
+    vi.advanceTimersByTime(10000)
+    scene.game.loop.actualFps=61
+    scene.events.emit("audio-metric","impact_played")
+    vi.advanceTimersByTime(5000)
+    stop()
+    expect(track.mock.calls.at(-1)![0]).toMatchObject({data:{
+        samples:3,audio_impact_samples:1,audio_impact_fps:"60+",audio_impact_eligible:1
+    }})
 })
 
 it("conta transições na Aventura cooperativa, sem serializar a sala ou o estado do jogador", () => {

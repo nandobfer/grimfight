@@ -1,4 +1,5 @@
 import type { DamageType } from "../../ui/DamageNumbers"
+import { during } from "../../systems/Audio/CombatAudio"
 import { calculateRemainingDotDamage } from "./DotDamage"
 import { StatusEffect, type StatusEffectParams } from "./StatusEffect"
 
@@ -34,7 +35,7 @@ export class Dot extends StatusEffect {
 
     tick() {
         const { value: damage, crit } = this.user.calculateDamage(this.tickDamage)
-        this.target.takeDamage(damage, this.user, this.damageType, crit, this.emitDamageEvents, this.abilityName)
+        during(this.user,{silent:true},()=>this.target.takeDamage(damage, this.user, this.damageType, crit, this.emitDamageEvents, this.abilityName))
 
         this.onTick?.(damage)
     }

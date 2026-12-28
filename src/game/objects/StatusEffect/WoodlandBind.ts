@@ -18,6 +18,17 @@ export class WoodlandBind extends Condition {
         })
         this.kind = kind
     }
+    override onApply(){
+        const previous=this.target.rooted||this.target.webbed
+        super.onApply()
+        if(!previous) this.target.scene.audioDirector?.emit(this.kind,this.target,this.user,false,this.target)
+    }
+    override onExpire(){
+        super.onExpire()
+        const t=this.target
+        if(this.totalTimePassed>=this.duration && t.active && t.health>0 && !t.rooted && !t.webbed)
+            t.scene.audioDirector?.emit("fade",t,t,false,t)
+    }
 }
 /** Applies `kind` explicitly: a boss strike carries its own control, whatever the caster's species. */
 export function bind(user: Creature, target: Creature, kind: BindKind = speciesBind(user.name)) {
