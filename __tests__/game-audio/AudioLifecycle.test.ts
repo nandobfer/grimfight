@@ -65,6 +65,15 @@ afterEach(() => {
     vi.unstubAllGlobals()
 })
 
+it("silenciar só música mantém combate e o canal de avisos ativos", async () => {
+    const {director, actor, sources} = fixture()
+    audioSettings.update({music:0},false)
+    await settle()
+    director.play("heal",actor,actor)
+    expect(sources.length).toBe(1)
+    expect(director.mixer?.musicInput.gain.value).toBe(0)
+})
+
 it("valida preferências por campo e mantém as mudanças sem acesso ao disco", () => {
     const prefs = new AudioSettings()
     vi.stubGlobal("localStorage", {

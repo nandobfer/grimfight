@@ -3,6 +3,7 @@ import type { AdventureView, Launch } from "../game/systems/Adventure/AdventureT
 import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../game/systems/Performance/SoakRunner"
 import { Lifetime, type LifetimeEmitter } from "../game/tools/Lifetime"
 import { desktop } from "./desktop"
+import type { MusicMetric } from "../game/systems/Audio/MusicDirector"
 
 const website = "f155df5b-ba2f-40bf-939c-9f8235203911"
 const hostname = "grimfight.com.br"
@@ -52,6 +53,32 @@ type AudioField = typeof audioFields[number]
 class GameAnalytics {
     private readonly send = loadTracker()
     private screen?: Screen
+    private music: Record<string, number> = {}
+    private playing = false
+    private debug = () => false
+    recordMusic = (key:MusicMetric, value = 0) => {
+        if (!["attempt","start","load","cache","decode","interrupt","bytes"].includes(key) ||
+            document.hidden || navigator.doNotTrack === "1" || !navigator.onLine || this.debug() ||
+            !Number.isSafeInteger(value) || value < 0) return
+        const add = (field:string, n:number) => {
+            const sum = (this.music[field] ?? 0) + n
+            if (sum > 2147483647) this.music.musicOverflow = Math.min(65535,(this.music.musicOverflow ?? 0)+1)
+            else this.music[field] = sum
+        }
+        add(`music_${key}`,key === "bytes" ? value : 1)
+        if (key === "start") add("musicMs",value)
+    }
+    private takeMusic() {
+        const data = this.music
+        this.music = {}
+        return data
+    }
+    flushMenu = () => {
+        if (this.playing) return
+        const music = this.takeMusic()
+        if (Object.keys(music).length && navigator.doNotTrack !== "1" && navigator.onLine)
+            this.report("menu",{name:"play_summary",data:{mode:"menu",averageFps:"unknown",samples:0,...music}})
+    }
 
     view(screen: Screen) {
         if (this.screen === screen) return
@@ -70,6 +97,8 @@ class GameAnalytics {
         const party = launch.kind === "adventure" && launch.session ? "coop" : "solo"
         const resumed = launch.kind === "continue" || (launch.kind === "adventure" && !!launch.roster?.saved)
         let scene: Game | undefined
+        this.playing = true
+        this.debug = () => !!(scene?.audioDirector?.debug || scene?.arenaDebug?.active || scene?.isDebugSessionActive())
         let sceneLifetime: Lifetime | undefined
         lifetime.add(() => sceneLifetime?.dispose())
         let wins = 0, losses = 0, samples = 0, fps = 0
@@ -91,10 +120,11 @@ class GameAnalytics {
         }
 
         const flush = () => {
-            if (samples || wins || losses || Object.keys(audio).length) {
+            const music = this.takeMusic()
+            if (samples || wins || losses || Object.keys(audio).length || Object.keys(music).length) {
                 const mean = fps / samples
                 const averageFps = !samples ? "unknown" : mean < 30 ? "<30" : mean < 50 ? "30-49" : mean < 60 ? "50-59" : "60+"
-                if(navigator.doNotTrack!=="1") this.report(mode, { name: "play_summary", data: { mode, party, wins, losses, averageFps, samples,...audio } })
+                if(navigator.doNotTrack!=="1") this.report(mode, { name: "play_summary", data: { mode, party, wins, losses, averageFps, samples,...audio,...music } })
                 audio={}
                 wins = losses = samples = fps = 0
             }
@@ -113,8 +143,6 @@ class GameAnalytics {
                 this.report(mode, { name: "play_start", data: { mode, party, entry: resumed ? "continue" : "new" } })
                 const timer = window.setInterval(sample, 5000)
                 lifetime.add(() => window.clearInterval(timer))
-                window.addEventListener("pagehide", flush)
-                lifetime.add(() => window.removeEventListener("pagehide", flush))
             }
             scene = current
             // Phaser clears scene listeners at shutdown; rebind only for the new scene lifetime.
@@ -133,6 +161,8 @@ class GameAnalytics {
                 })
             }
         }
+        window.addEventListener("pagehide", flush)
+        lifetime.add(() => window.removeEventListener("pagehide", flush))
         lifetime.on(bus, "game-ready", ready)
         if (mode === "adventure") {
             lifetime.on(bus, "adventure-view", (view: AdventureView) => {
@@ -148,6 +178,8 @@ class GameAnalytics {
         return () => {
             lifetime.dispose()
             flush()
+            this.playing = false
+            this.debug = () => false
         }
     }
 }

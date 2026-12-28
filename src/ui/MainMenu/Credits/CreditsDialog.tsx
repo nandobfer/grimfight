@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { music, tracks } from "../../../game/systems/Audio/MusicCatalog"
 import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Dialog, DialogContent, DialogTitle, Divider, IconButton, Link, Typography } from "@mui/material"
 import { Close, ExpandMore } from "@mui/icons-material"
 import { CREDITS_AI_NOTICE, CREDITS_AUTHOR, CREDITS_AUTHOR_URL, GAME_LICENSE, THIRD_PARTY_CREDITS, licenseBlocks } from "./creditsContent"
@@ -20,6 +21,13 @@ export const CreditsBody = () => (
             <Typography variant="body2">Código-fonte: <Link href={GAME_LICENSE.source} target="_blank" rel="noopener noreferrer">{GAME_LICENSE.source}</Link></Typography>
         </Box>
         <Divider />
+        <Box sx={{ flexDirection: "column", gap: 0.5 }}>
+            <Typography variant="overline" color="text.secondary">Trilha musical</Typography>
+            {tracks.map(id => <Typography variant="body2" key={id}>{music[id].title} · Fernando Burgos · composição gerada com {music[id].author} (IA)</Typography>)}
+            <Typography variant="body2">Síntese e amostras VSCO 2 CE de Versilian Studios (CC0).
+                {" "}<Link href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Músicas: CC BY 4.0</Link>
+            </Typography>
+        </Box>
         <Box sx={{ flexDirection: "column", gap: 0.5 }}>
             <Typography variant="overline" color="text.secondary">Efeitos sonoros · Piloto 01</Typography>
             <Typography variant="body2">Síntese própria e amostras de Versilian Studios (VSCO 2 CE), Kenney (RPG Sounds),

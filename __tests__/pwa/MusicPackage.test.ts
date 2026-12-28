@@ -1,0 +1,29 @@
+import { expect, it, vi, afterEach } from "vitest"
+import { readPwa, startPwa, musicPackage } from "../../src/pwa/PwaRegistration"
+
+afterEach(()=>{vi.unstubAllEnvs();vi.unstubAllGlobals()})
+it("separates worker progress by publication and package",async()=>{
+    vi.stubEnv("PROD",true)
+    vi.stubGlobal("__ASSET_VERSION__","v1")
+    const sw=Object.assign(new EventTarget(),{register:vi.fn(),ready:Promise.resolve({})})
+    const active={postMessage:vi.fn()}
+    sw.register.mockResolvedValue(Object.assign(new EventTarget(),{active}))
+    vi.stubGlobal("navigator",{serviceWorker:sw})
+    vi.stubGlobal("caches",{})
+    vi.stubGlobal("window",Object.assign(new EventTarget(),{isSecureContext:true,caches:{}}))
+    vi.stubGlobal("location",{pathname:"/"})
+    vi.stubGlobal("document",new EventTarget())
+    vi.stubGlobal("matchMedia",()=>new EventTarget())
+    startPwa()
+    await new Promise(resolve=>setImmediate(resolve))
+    musicPackage("download")
+    expect(active.postMessage).toHaveBeenCalledWith({kind:"grim-music",action:"download",version:"v1"})
+    const message=(version:string,state:string)=>sw.dispatchEvent(Object.assign(new Event("message"),{
+        source:active,data:{kind:"grim-music",state,done:2,total:10,version}
+    }))
+    message("v1","paused")
+    message("v2","ready")
+    expect(readPwa().music).toMatchObject({state:"paused",done:2,total:10})
+    expect(readPwa().status).toBe("checking")
+    window.dispatchEvent(new Event("pagehide"))
+})

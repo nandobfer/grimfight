@@ -1,5 +1,7 @@
 # Grim Fight no celular
 
+O grupo `music` de `offline.json` é opcional. **Baixar músicas** grava os trechos em `grimfight-music-v1`, com verificação por SHA-256. O progresso conta bytes verificados. Interrompa e retome para aproveitar trechos completos; ao reabrir, o worker reconstrói o estado pelo cache. Para liberar espaço, escolha **Remover músicas offline**. A instalação base, os saves e a reprodução online sob demanda são independentes. Arquivos da versão anterior só são descartados automaticamente depois da verificação integral da substituta.
+
 O checkpoint da Aventura fica no armazenamento local da origem do anfitrião. Limpar os dados do site também apaga o progresso e as credenciais de retorno. A prévia `?preview=expedition` usa um checkpoint próprio.
 
 Em HTTPS, escolha **Instalar jogo** se o navegador oferecer instalação. No Safari do iPhone ou iPad, toque em Compartilhar → Adicionar à Tela de Início → Adicionar. Abra o jogo pelo ícone ainda com internet. O navegador pode separar o armazenamento do site e o do aplicativo, inclusive as partidas salvas.

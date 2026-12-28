@@ -9,7 +9,8 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY
 WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
 PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
 
-Scope: this license covers the whole repository, both the source code and the
+Scope: except for the music described in LICENSE-MUSIC, this license covers
+both the source code and the
 game assets: everything under public/ and assets-src/ (creature, portrait,
 arena, item, interface and effect art), the logo (public/grimfight.png) and the
 application icons.

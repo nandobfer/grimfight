@@ -83,6 +83,11 @@ export interface Voice {
 export class AudioMixer {
     readonly voices = new Set<Voice>()
     readonly cache: BufferCache
+    get musicInput() { return this.channels.music }
+    route(destination: AudioNode) {
+        this.limiter.disconnect()
+        this.limiter.connect(destination)
+    }
     private master: GainNode
     private limiter: DynamicsCompressorNode
     private channels: Record<Channel, GainNode>

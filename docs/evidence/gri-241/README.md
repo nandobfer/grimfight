@@ -1,6 +1,6 @@
 # GRI-241 · Escuta D1 — Grimfight, revisão 1
 
-Base: S01, PR #547, `83de5649`. Avaliação artística pendente. A autorização
+Base: S01, PR #547, `83de5649`. D1 aprovada pelo dono: “Aprovar revisão 1”. A autorização
 de licenciamento e importação (D3) foi registrada no plano aprovado v2.
 
 Partitura original de Astra, 60 compassos. O violoncelo anuncia o motivo
@@ -40,4 +40,26 @@ O renderizador mediu intensidade e pico com `ebur128` do imageio-ffmpeg.
 O verificador confirmou os hashes, formato, duração, sinal finito, ausência
 de blocos inteiros silenciosos e margem de pico interpolado a 4×. O salto
 linear de 0,00208 na emenda da matriz ficou abaixo do percentil 99,9 das
-diferenças locais. A escuta humana continua necessária.
+diferenças locais.
+
+## D2 · escuta em jogo pendente
+
+Matrizes e 39 blocos regenerados offline byte a byte pelo [Music Rig](../../music-rig.md),
+sem depender do acervo de melodias. Saídas importadas da pasta privada
+`~/grimfight-maddox/gri-241-r1`, repetição independente em `gri-241-replay`.
+As medições abaixo usam o sinal dos MP3 estéreo de 192 kbps após remoção das margens.
+
+| r1 | segundos | bytes | LUFS-I | dBTP | salto máximo interno / retorno |
+|---|---:|---:|---:|---:|---:|
+| Grimfight | 169,415 | 4394558 | -18,7 | -5,7 | 0,02029 / 0,00647 |
+| The Gathering | 122,512 | 3169224 | -18,8 | -5,7 | 0,03376 / 0,07017 |
+
+Sem saturação ou janela muda de 100 ms. No retorno de The Gathering, o salto
+supera o percentil 99,9 local (0,05852); os passos vizinhos também são
+acentuados. Preservada a gravação para conferir por ouvido em 2:02,51.
+
+Na prévia ouvir menu → Jogar → arena → personagens → lobby → menu, repetir
+com convite, ajustar o volume, interromper o foco e retornar da partida.
+Comparar os loops em Debug → Sons, confirmar equilíbrio, passagem entre
+faixas e ausência de estalo. Sem navegador local, escuta, decodificação Web
+Audio efetiva e teste da distribuição instalada ficam pendentes.

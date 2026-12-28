@@ -49,7 +49,7 @@ export const CREDITS_AI_NOTICE =
 export const GAME_LICENSE = {
     name: "GNU Affero General Public License v3.0 (AGPL-3.0-only)",
     copyright: "Copyright (C) 2025-2026 Fernando Burgos",
-    scope: "Vale para o código-fonte e para os assets do jogo.",
+    scope: "Vale para o código-fonte e para os assets do jogo, exceto a trilha musical (CC BY 4.0).",
     source: "https://github.com/nandobfer/grimfight",
 } as const
 

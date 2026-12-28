@@ -26,6 +26,7 @@ it("distribui os 45 MP3 V1 distintos com duração, hash e URL versionada", () =
         }
     }
     expect(unique.size).toBe(45)
+    expect(audioPaths.every(path => !path.startsWith("music/"))).toBe(true)
     expect([...inventory].filter((p) => p.startsWith("assets/audio/"))).toHaveLength(audioPaths.length)
 })
 

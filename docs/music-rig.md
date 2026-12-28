@@ -1,0 +1,47 @@
+# Music Rig · S21
+
+O primeiro gesto habilita o áudio. **Grimfight** apresenta o menu. **The Gathering**
+acompanha modo, arena, personagens e lobby. Ao iniciar a partida a trilha sai
+em fade. Em **Áudio**, Música controla somente a trilha. Em **Debug → Sons**,
+selecione o título para ouvir desde o início, marque Loop para testar a emenda,
+pause, continue ou pare. Tocar um efeito encerra a prévia musical e vice-versa.
+
+## Produção
+
+`scripts/music-rig/score.py` interpreta a escrita por compassos das duas
+partituras originais de Astra. `orchestra.py` adapta o motor instrumental
+Sete Mundos V3 e calcula o perfil de afinação das amostras. As partituras,
+o catálogo e os MP3 finais estão no repositório. O banco original e as
+matrizes de produção ficam em área privada. Consulte [LICENSE-MUSIC](../LICENSE-MUSIC).
+
+Use Python 3.14.4, uv com cache das versões de `rig.ts`, banco VSCO 2 CE
+CC0 1.0 (hash em `rig.ts`) e uma pasta privada vazia para gerar. A geração
+sobrescreve os WAV e os blocos dessa pasta. Não aponte para a cópia de escuta.
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+export MUSIC_SOURCE="$HOME/grimfight-maddox/gri-241-replay"
+export SFX_VSCO="$HOME/dndicas-maddox/acervo-dnd-105-v2/fontes/vsco.zip"
+pnpm music:generate
+pnpm music:import
+pnpm music:check
+```
+
+`export.py` escreve o manifesto de produção ao lado das matrizes. Para uma
+nova revisão, confira os marcadores, compare a escuta e promova o `blocks.json`
+gerado para `assets-src/audio/music/` junto com os dados de `MusicCatalog`.
+A geração compara com a revisão versionada e acusa divergências. A importação
+valida o conjunto e copia sem recodificar. O jogo busca somente o trecho
+atual e o próximo. A duração audível exclui as margens de codificação;
+o agendamento usa o relógio do contexto e os quadros a 44,1 kHz. O carregamento
+online confere tamanho e, onde Web Crypto está disponível, SHA-256. A PWA
+valida ambos obrigatoriamente antes de anunciar disponibilidade offline.
+
+## Telemetria · audio / musica-iniciar
+
+`play_summary` inclui `music_attempt`, `music_start`, `musicMs` (soma;
+dividir pelos inícios), `music_interrupt`, `music_load`, `music_decode`,
+`music_cache`, `music_bytes` e `musicOverflow` quando presentes. O menu
+transfere os agregados à próxima janela ou emite ao sair (`samples=0`).
+Comparar por janela de deploy, FPS e amostra, com a retenção usual da fonte.
+Um início técnico ou uma requisição no nginx não comprova audição.

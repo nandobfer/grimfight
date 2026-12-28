@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react"
 import { IRefPhaserGame, PhaserGame } from "./PhaserGame"
 import { Ui } from "./ui/Ui"
 import { enableAudio } from "./game/main"
+import { audioSession } from "./game/systems/Audio/AudioSession"
+import { analytics } from "./platform/analytics"
+import { observeMusicPackage } from "./pwa/PwaRegistration"
 import { EventBus } from "./game/tools/EventBus"
 import { MainMenu } from "./ui/MainMenu/MainMenu"
 import type { Launch } from './game/systems/Adventure/AdventureTypes'
@@ -22,6 +25,22 @@ function App() {
 }
 
 function GameApp() {
+    useEffect(() => audioSession.mount(), [])
+    useEffect(() => {
+        if (!analytics) return
+        audioSession.report = analytics.recordMusic
+        window.addEventListener("pagehide", analytics.flushMenu)
+        const off = observeMusicPackage(({state,bytes}) => {
+            if (bytes) analytics.recordMusic("bytes", bytes)
+            if (state === "quota" || state === "failed") analytics.recordMusic("cache")
+        })
+        return () => {
+            off()
+            window.removeEventListener("pagehide", analytics.flushMenu)
+            analytics.flushMenu()
+            audioSession.report = undefined
+        }
+    }, [])
     const [appState, setAppState] = useState<AppState>("menu")
     const [launch, setLaunch] = useState<Launch>({ kind: "continue" })
     const [message,notify]=useState('')

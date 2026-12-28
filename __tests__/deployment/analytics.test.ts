@@ -25,6 +25,32 @@ function browser() {
     return { script, appendChild, track, bus, scene }
 }
 
+it("inclui música do menu uma vez e ignora debug e DNT", () => {
+    const { script, track, bus, scene } = browser()
+    const a = startAnalytics(true)!
+    script.onload!()
+    a.recordMusic("attempt")
+    a.recordMusic("start",73)
+    expect(track).not.toHaveBeenCalled()
+    const stop = a.observe({kind:"continue"},bus)
+    bus.emit("game-ready",scene)
+    scene.arenaDebug.active = true
+    a.recordMusic("cache")
+    scene.arenaDebug.active = false
+    vi.advanceTimersByTime(60000)
+    stop()
+    expect(track.mock.calls.at(-1)?.[0]).toMatchObject({name:"play_summary",data:{music_attempt:1,music_start:1,musicMs:73,samples:12}})
+    expect(JSON.stringify(track.mock.calls)).not.toContain("music_cache")
+    a.recordMusic("bytes",100)
+    a.flushMenu()
+    expect(track.mock.calls.at(-1)?.[0]).toMatchObject({data:{music_bytes:100, mode:"menu"}})
+    const count = track.mock.calls.length
+    vi.stubGlobal("navigator",{onLine:true,doNotTrack:"1"})
+    a.recordMusic("load")
+    a.flushMenu()
+    expect(track).toHaveBeenCalledTimes(count)
+})
+
 it("não injeta tracker no desenvolvimento, prévias, desktop, DNT ou início offline", () => {
     const { appendChild } = browser()
     expect(startAnalytics(false)).toBeUndefined()

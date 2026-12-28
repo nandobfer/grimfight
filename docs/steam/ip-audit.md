@@ -163,7 +163,9 @@ Todos esses assets são cobertos pela licença do repositório (seção 3.5).
 
 ### 3.3 Sons e músicas
 
-O piloto de efeitos sonoros combina síntese própria e amostras CC0 1.0. As fontes e as licenças estão no [guia do acervo](../../assets-src/audio/packages/piloto-01/guia.txt). As saídas distribuídas são os MP3 originais. Não há trilha musical.
+O piloto de efeitos sonoros combina síntese própria e amostras CC0 1.0. As fontes e as licenças estão no [guia do acervo](../../assets-src/audio/packages/piloto-01/guia.txt). As saídas distribuídas são os MP3 originais.
+
+**S21:** Grimfight e The Gathering, geradas com Astra (IA). Partituras e dados em `assets-src/audio/music/`, gravações em `public/assets/music/`, [CC BY 4.0](../../LICENSE-MUSIC), inclusive para distribuição comercial na Steam, com atribuição e indicação de alterações. Exceção à licença geral da seção seguinte. Síntese e VSCO 2 CE (Versilian Studios, CC0 1.0); sem distribuição do banco. [Inventário por trecho e hashes das matrizes](../../assets-src/audio/music/blocks.json).
 
 ### 3.4 Fontes
 
@@ -232,7 +234,7 @@ Texto pronto para o formulário de divulgação de conteúdo gerado por IA da St
 >
 > **Conteúdo gerado em tempo real:** nenhum. O jogo não gera imagens, textos nem áudio com IA durante a partida.
 >
-> **Áudio:** efeitos sonoros pré-renderizados por síntese e combinação de amostras CC0. Sem trilha musical.
+> **Áudio:** efeitos sonoros pré-renderizados por síntese e combinação de amostras CC0. Duas composições geradas com IA (Astra), orquestradas e renderizadas offline com síntese e amostras CC0.
 
 ---
 

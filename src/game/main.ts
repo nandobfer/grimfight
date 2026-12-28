@@ -1,4 +1,5 @@
 import { Boot } from "./scenes/Boot"
+import { audioSession } from "./systems/Audio/AudioSession"
 import type { Launch } from "./systems/Adventure/AdventureTypes"
 import { AdventureScene } from './scenes/AdventureScene'
 import { Game as MainGame } from "./scenes/Game"
@@ -104,21 +105,13 @@ const config: Phaser.Types.Core.GameConfig = {
 }
 
 // Obtain the context inside the launch gesture, before React mounts the canvas.
-let pendingAudio: AudioContext | undefined
-export function enableAudio() {
-    try {
-        pendingAudio ??= new AudioContext()
-        void pendingAudio.resume().catch(()=>{})
-    } catch { /* Audio may be disabled by the device. */ }
-}
+export const enableAudio = audioSession.unlock
 const StartGame = (parent: string, launch: Launch) => {
     const adventure = launch.kind === 'adventure'
     const scene = adventure ? new AdventureScene(launch.hero,launch.config,launch.session,launch.roster) : new MainGame(launch)
-    if (!pendingAudio) enableAudio()
-    const context=pendingAudio
-    pendingAudio=undefined
+    const context=audioSession.launch()
     const game=new Game({ ...config, audio:context?{context}:{noAudio:true}, parent, scene: [Boot, new Preloader(adventure ? 'Adventure' : 'Game', adventure?launch.config.theme:undefined), scene] })
-    if(context) game.events.once("destroy",()=>queueMicrotask(()=>void context.close().catch(()=>{})))
+    if(context) game.events.once("destroy",()=>queueMicrotask(()=>audioSession.close(context)))
     return game
 }
 

@@ -4,6 +4,7 @@ import { Lifetime } from "../../tools/Lifetime"
 import { sounds, Variations, type Cue, type Point } from "./AudioCatalog"
 import { AudioMixer, budget, type Metric, type Voice } from "./AudioMixer"
 import { audioSettings } from "./AudioSettings"
+import { audioSession } from "./AudioSession"
 
 type Listener = { focus: () => Point; sees: (p: Point) => boolean; hero: Creature }
 export function spatial(p: Point, center: Point, halfWidth: number, world: boolean) {
@@ -66,11 +67,13 @@ export class AudioDirector {
             life.on(events, "pause", () => {
                 suspended.add(events)
                 this.paused = true
+                if (!this.debug) audioSession.music?.gamePause(true)
                 this.clear(events === scene.events)
             })
             life.on(events, "resume", () => {
                 suspended.delete(events)
                 this.paused = suspended.size > 0
+                if (!this.debug) audioSession.music?.gamePause(this.paused)
                 this.resumePersistent()
             })
         }
@@ -78,8 +81,8 @@ export class AudioDirector {
         if (!manager?.context || !manager.destination) return
         try {
             const ctx = manager.context
-            const mixer = (this.mixer = new AudioMixer(ctx, manager.destination, this.metric))
-            life.add(() => mixer.dispose())
+            const mixer = (this.mixer = audioSession.attach(ctx, manager.destination, this.metric) ?? new AudioMixer(ctx, manager.destination, this.metric))
+            life.add(() => audioSession.detach(mixer))
             const old = manager.pauseOnBlur
             manager.pauseOnBlur = false
             life.add(() => {
@@ -124,6 +127,11 @@ export class AudioDirector {
     private metric = (key: Metric) => {
         if (key === "dropped") this.dropped++
         if (!this.debug && !this.life.disposed) this.scene.events.emit("audio-metric", key)
+    }
+    setAudition(active: boolean) {
+        this.debug = active
+        audioSession.music?.gamePause(!active && this.paused)
+        if (!active) this.resumePersistent()
     }
     private volume = () => this.metric("volume")
     unlock = () => {
@@ -354,6 +362,7 @@ export class AudioDirector {
         this.mixer?.stop(true)
     }
     preview(key: Cue, index: number, repeat: boolean) {
+        audioSession.music?.stop()
         this.stopPreview()
         const mixer = this.mixer,
             id = this.audition

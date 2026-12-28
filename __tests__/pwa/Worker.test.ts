@@ -37,8 +37,9 @@ const origin = "https://game.test"
 function entry(url: string, body: string) {
     return { url, body, group: "app", type: "text/html", hash: createHash("sha256").update(body).digest("hex"), size: body.length }
 }
-function worker(version: string, blobs = new Map<string, Response>(), quota = 999) {
+function worker(version: string, blobs = new Map<string, Response>(), quota = 999, music = false) {
     const files = [entry("/index.html", version), entry("/atlas?v=" + version, "fixed")]
+    if (music) files.push(...["a","b"].map(k=>({...entry("/"+k,k.repeat(10)),group:"music"})))
     const requested: string[] = []
     const states: string[] = []
     const cache = {
@@ -78,8 +79,43 @@ function worker(version: string, blobs = new Map<string, Response>(), quota = 99
         listeners.get(type === "navigate" ? "fetch" : type)!({ request, waitUntil: accept, respondWith: accept })
         return result
     }
-    return { blobs, files, requested, fire, cache, states }
+    function command(action:string) {
+        let result: Promise<void> | undefined
+        listeners.get("message")!({data:{kind:"grim-music",version,action},waitUntil:(p:Promise<void>)=>{result=p}})
+        return result
+    }
+    return { blobs, files, requested, fire, cache, states, command }
 }
+it("keeps optional music out of install, resumes verified files and rejects corruption",async()=>{
+    const w=worker("a",new Map(),999,true)
+    await w.fire("install")
+    expect(w.requested).toHaveLength(2)
+    const put=w.cache.put
+    w.cache.put=(key,response)=>{
+        const result=put(key,response)
+        w.command("pause")
+        return result
+    }
+    await w.command("download")
+    expect(w.states.at(-1)).toBe("paused")
+    w.cache.put=put
+    await w.command("download")
+    expect(w.states.at(-1)).toBe("ready")
+    expect(w.requested.filter(k=>k==="/a")).toHaveLength(1)
+    w.blobs.set("/_grimfight/"+w.files[2].hash,new Response("bad"))
+    await w.command("status")
+    expect(w.states.at(-1)).toBe("paused")
+    await w.command("download")
+    expect(w.requested.filter(k=>k==="/a")).toHaveLength(2)
+    expect(w.states.at(-1)).toBe("ready")
+})
+it("music quota cannot fail base installation",async()=>{
+    const w=worker("a",new Map(),10,true)
+    await w.fire("install")
+    await w.command("download")
+    expect(w.states.at(-1)).toBe("quota")
+    expect(await (await w.fire("navigate"))?.text()).toBe("a")
+})
 it("serves verified network responses on write refusal but requires storage to finish installation", async () => {
     const a = worker("a")
     await a.fire("install")

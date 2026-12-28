@@ -1,6 +1,66 @@
 // release is injected by vite/pwaInventory.mjs. A worker owns exactly one URL map.
 const byUrl = new Map(release.files.map((file) => [file.url, file]))
-const unique = new Map(release.files.map((file) => [file.hash, file]))
+const unique = new Map(release.files.filter(f => f.group !== "music").map((file) => [file.hash, file]))
+const songs = new Map(release.files.filter(f => f.group === "music").map(f => [f.hash, f]))
+const songSize = [...songs.values()].reduce((sum, file) => sum + file.size, 0)
+const musicStorage = () => caches.open("grimfight-music-v1")
+let musicJob, musicAbort
+
+async function musicReport(state, done, bytes = 0, source) {
+    const message = { kind: "grim-music", version: release.version, state, done, total: songSize }
+    for (const client of await self.clients.matchAll({includeUncontrolled:true, type:"window"}))
+        client.postMessage({...message, bytes: client.id === source?.id ? bytes : 0})
+}
+
+async function prepareMusic(action, signal, source) {
+    let done = 0, bytes = 0
+    try {
+        if (action === "remove") {
+            await caches.delete("grimfight-music-v1")
+            return await musicReport("idle", 0)
+        }
+        const cache = await musicStorage(), missing = []
+        for (const file of songs.values()) {
+            signal.throwIfAborted()
+            if (await valid(await cache.match(key(file)), file)) done += file.size
+            else missing.push(file)
+        }
+        if (action === "status") return await musicReport(!missing.length ? "ready" : done ? "paused" : "idle", done)
+        await musicReport("loading", done)
+        const estimate = await self.navigator.storage?.estimate?.().catch(() => null)
+        if (estimate && songSize - done > estimate.quota - estimate.usage) throw new DOMException("Storage","QuotaExceededError")
+        for (const file of missing) {
+            signal.throwIfAborted()
+            await cache.put(key(file), await download(file, signal))
+            done += file.size
+            bytes += file.size
+            await musicReport("loading", done)
+        }
+        done = 0
+        for (const file of songs.values()) {
+            signal.throwIfAborted()
+            if (!(await valid(await cache.match(key(file)), file))) throw Error("cache")
+            done += file.size
+        }
+        signal.throwIfAborted()
+        // Only a verified replacement may evict previous content.
+        for (const request of await cache.keys())
+            if (!songs.has(new URL(request.url).pathname.split("/").pop())) await cache.delete(request)
+        await musicReport("ready", done, bytes, source)
+    } catch (error) {
+        await musicReport(signal.aborted ? "paused" : error.name === "QuotaExceededError" ? "quota" : "failed", done, bytes, source)
+    }
+}
+
+async function serveMusic(file, request) {
+    try {
+        const cache = await musicStorage()
+        const hit = await cache.match(key(file))
+        if (hit && await valid(hit.clone(), file)) return hit
+        if (hit) await musicReport("failed", 0)
+    } catch { /* Online playback remains independent of optional storage. */ }
+    return fetch(request)
+}
 const total = [...unique.values()].reduce((sum, file) => sum + file.size, 0)
 const storage = () => caches.open("grimfight-content-v1")
 const key = (file) => "/_grimfight/" + file.hash
@@ -100,6 +160,22 @@ self.addEventListener("activate", (event) =>
     ),
 )
 self.addEventListener("message", (event) => {
+    if (event.data?.kind === "grim-music" && event.data.version === release.version) {
+        const {action} = event.data
+        if (action === "pause") musicAbort?.abort()
+        else if (["status","download","remove"].includes(action)) {
+            const runMusic = () => {
+                musicAbort = new AbortController()
+                return prepareMusic(action, musicAbort.signal, event.source)
+            }
+            if (musicJob && action === "status") return
+            if (musicJob && action === "remove") musicAbort?.abort()
+            const next = (musicJob ?? Promise.resolve()).then(runMusic)
+            musicJob = next
+            event.waitUntil(next.finally(() => { if (musicJob === next) musicJob = undefined }))
+        }
+        return
+    }
     if (event.data === "pause") controller?.abort()
     if (event.data === "status" && progress) event.source.postMessage(progress)
     if (event.data === "verify")
@@ -143,5 +219,5 @@ self.addEventListener("fetch", (event) => {
     const navigation = request.mode === "navigate"
     if (navigation && url.pathname !== "/" && url.pathname !== "/index.html") return
     const file = byUrl.get(navigation ? "/index.html" : url.pathname + url.search)
-    if (file) event.respondWith(serve(file, navigation))
+    if (file) event.respondWith(file.group === "music" ? serveMusic(file, request) : serve(file, navigation))
 })
