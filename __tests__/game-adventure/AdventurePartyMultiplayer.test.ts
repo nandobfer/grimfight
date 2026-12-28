@@ -17,6 +17,7 @@ import { ExpeditionRuntime } from "../../src/game/systems/Adventure/Expedition/E
 import { EventBus } from "../../src/game/tools/EventBus"
 import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition/AdventureExpedition"
 import { BossStrikeAudio } from "../../src/game/systems/Audio/BossStrikeAudio"
+import { TempleAbyssAudio } from "../../src/game/systems/Audio/TempleAbyssAudio"
 import { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 
 it.each([
@@ -40,6 +41,7 @@ it.each([
             dungeonMetric:vi.fn(),play:vi.fn((_key,_point,_actor,_volley,options)=>options.started?.())}
         const game={audioDirector:audio,combatClock:{nowMs:0,speed:1},isAdventureReplica:true}
         const guest=Object.assign(Object.create(ExpeditionRuntime.prototype),{
+            nativeAudio:new TempleAbyssAudio(),
             game,session,sound:new BossStrikeAudio(),pendingImpacts:new Map(),economy:{authority:false},
             flow:new AdventureExpedition(),king:{id:"king",scene:game,visible:true,active:true,health:100},
             config:{floor:1},resolved:-1,effects:{resolve:vi.fn()},plan:{attacks:["royal-strike"]},
@@ -67,6 +69,7 @@ it("reenvia preparação vigente na reconexão e limpa o aviso no convidado", ()
     const audio={hero:{active:true,visible:true,health:10,...origin},play:vi.fn(),audible:()=>true,canHear:()=>true,dungeonMetric:vi.fn()}
     const game={audioDirector:audio,combatClock:{nowMs:0,speed:1},isAdventureReplica:true}
     const guest = Object.assign(Object.create(ExpeditionRuntime.prototype), {
+        nativeAudio: new TempleAbyssAudio(),
         game,sound:new BossStrikeAudio(),pendingImpacts:new Map(),
         economy: {local: {seat:'vania'}},
         flow: new AdventureExpedition(), king: {id:"king",scene:game,visible:true,active:true,health:100}, boss: {tick:vi.fn()}, config:{floor:1}, resolved:-1, effects:{resolve},
