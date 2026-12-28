@@ -89,7 +89,7 @@ export class ExpeditionRuntime {
     private readonly commonImpact = (unit: Creature, strike: Strike) => {
         const sequence = strike.commonSequence
         if(nativeStrike(unit.name) && sequence && this.economy.authority){
-            this.session?.send("common-impact",{floor:this.config.floor,actor:unit.id,species:unit.name,sequence,sentAt:performance.now()})
+            if(this.session) this.nativeAudio.queueImpact(unit,sequence,this.config.floor)
             return
         }
         if (!sequence || !Number.isSafeInteger(sequence) || !strike.dragonArt || sequence <= (this.commonResolved.get(unit) ?? 0)) return
@@ -106,7 +106,10 @@ export class ExpeditionRuntime {
     }
 
     afterReveal() {
-        if(this.flow.phase==="battle" || this.flow.phase==="explore") this.nativeAudio.reveal(this.session?.clockUncertaintyMs)
+        if(this.flow.phase==="battle" || this.flow.phase==="explore"){
+            if(this.economy.authority && this.session) this.nativeAudio.publish(this.session,this.config.floor)
+            else this.nativeAudio.reveal(this.session?.clockUncertaintyMs)
+        }
         else this.nativeAudio.clear()
         if(this.game.audioDirector){
             const host=!!this.economy.authority

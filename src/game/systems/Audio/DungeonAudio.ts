@@ -16,7 +16,6 @@ export class DungeonAudio {
     private index=0
     private entered=false
     private region?:Realm
-    private since=0
     private arenaPoint?:Point
     private active=false
     private pressure=0
@@ -79,17 +78,16 @@ export class DungeonAudio {
         this.next=now+100
         if(!this.entered){
             this.entered=true
-            this.since=performance.now()
             audio.dungeonMetric(r?`${r}_entries`:"dungeon_entries")
         }
         this.pressure=Math.min(1,Math.max(0,this.pressure+(fight ? .25 : -.14)))
-        audio.layer("cavern",r?`${r}-air`:"cavern",undefined,1-this.pressure*.58,()=>{
+        audio.layer("cavern",r?`${r}-air`:"cavern",undefined,1-this.pressure*.58,elapsedMs=>{
             if(!this.active && valid()){
                 this.active=true
                 audio.dungeonMetric(r?`${r}_active`:"dungeon_active")
                 if(r){
                     audio.dungeonMetric(`${r}_loads`)
-                    audio.dungeonMetric(`${r}_load_ms`,Math.round(performance.now()-this.since))
+                    audio.dungeonMetric(`${r}_load_ms`,Math.round(elapsedMs))
                 }
             }
         })

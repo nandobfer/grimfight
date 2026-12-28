@@ -2,7 +2,7 @@ import {EventEmitter} from "node:events"
 import {afterEach,it,expect,vi} from "vitest"
 import {AudioDirector} from "../../src/game/systems/Audio/AudioDirector"
 import {AudioMixer,budget,type Voice} from "../../src/game/systems/Audio/AudioMixer"
-import {defaults} from "../../src/game/systems/Audio/AudioSettings"
+import {audioSettings,defaults} from "../../src/game/systems/Audio/AudioSettings"
 import {DungeonAudio} from "../../src/game/systems/Audio/DungeonAudio"
 import type {Game} from "../../src/game/scenes/Game"
 import type {Creature} from "../../src/game/creature/Creature"
@@ -35,6 +35,28 @@ it("protege o herói e alterna pelo arquivo iniciado, inclusive após decodifica
     await Promise.resolve()
     expect(start.mock.calls.map(c=>c[0].priority)).toEqual([1,1])
     expect(new Set(start.mock.calls.map(c=>c[0].file)).size).toBe(2)
+})
+it("conta a entrada em silêncio e mede só a decodificação após habilitar Ambiente",async()=>{
+    const {scene,director,cache,events}=setup()
+    const metric=vi.fn()
+    events.on("audio-metric",metric)
+    const now=vi.spyOn(performance,"now").mockReturnValue(0)
+    const settings=vi.spyOn(audioSettings,"read").mockReturnValue({...defaults,ambient:0})
+    const environment=new DungeonAudio(scene,director)
+    cache.ready.mockReturnValue(undefined)
+    environment.tick(false,{x:0,y:0})
+    expect(metric).toHaveBeenCalledWith("abyss_entries",1)
+    expect(cache.get).not.toHaveBeenCalled()
+    settings.mockReturnValue(defaults)
+    now.mockReturnValue(30000)
+    Object.assign(scene.combatClock,{nowMs:30000})
+    environment.tick(false,{x:0,y:0})
+    expect(cache.get).toHaveBeenCalled()
+    now.mockReturnValue(30042)
+    await Promise.resolve()
+    expect(metric).toHaveBeenCalledWith("abyss_load_ms",42)
+    expect(metric.mock.calls.filter(([k])=>k==="abyss_entries")).toHaveLength(1)
+    expect(metric.mock.calls.filter(([k])=>k==="abyss_loads")).toHaveLength(1)
 })
 it("falha de buffer, recuperação, pausa, debug e desligamento",async()=>{
     const {scene,director,cache,voices,events}=setup()

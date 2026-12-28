@@ -5,7 +5,7 @@ import {startAnalytics} from "../../src/platform/analytics"
 afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals()})
 it("templo-abismo: agrega por tema, filtra debug e DNT, satura e fecha janela parcial",()=>{
     vi.useFakeTimers()
-    const track=vi.fn(async (_payload:object)=>{})
+    const track=vi.fn(async (_payload:{name?:string})=>{})
     const script={dataset:{},onload:undefined as undefined|(()=>void)}
     vi.stubGlobal("window",Object.assign(new EventTarget(),{umami:{track},setInterval,clearInterval}))
     vi.stubGlobal("document",{createElement:()=>script,head:{appendChild:vi.fn()}})
@@ -27,10 +27,15 @@ it("templo-abismo: agrega por tema, filtra debug e DNT, satura e fecha janela pa
     scene.arenaDebug.active=false
     Object.assign(navigator,{doNotTrack:"1"})
     send("temple_timely")
+    scene.game.loop.actualFps=5
+    vi.advanceTimersByTime(20000)
     Object.assign(navigator,{doNotTrack:"0"})
-    vi.advanceTimersByTime(60000)
+    scene.game.loop.actualFps=56
+    vi.advanceTimersByTime(55000)
+    expect(track.mock.calls.some(([p])=>p.name==="play_summary")).toBe(false)
+    vi.advanceTimersByTime(5000)
     expect(track.mock.calls.at(-1)?.[0]).toMatchObject({name:"play_summary",data:{audio_temple_entries:1,
-        audio_temple_samples:12,audio_temple_fps:"50-59",audio_temple_load_ms:65535,audio_temple_overflow:2,audio_temple_timely:1}})
+        samples:12,audio_temple_samples:12,audio_temple_fps:"50-59",audio_temple_load_ms:65535,audio_temple_overflow:2,audio_temple_timely:1}})
     scene.appearance.theme="abyssal-void"
     send("abyss_missed")
     vi.advanceTimersByTime(5000)

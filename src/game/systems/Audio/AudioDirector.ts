@@ -358,11 +358,12 @@ export class AudioDirector {
         const camera=this.scene.cameras.main
         return point ? spatial(point,this.listener?.focus()??camera.midPoint,camera.worldView.width/2,!!this.listener) : {pan:0,volume:1}
     }
-    layer(id:string,key:Cue,point:Point|undefined,level:number,started?:()=>void,valid?:()=>boolean,unavailable?:()=>void){
+    layer(id:string,key:Cue,point:Point|undefined,level:number,started?:(elapsedMs:number)=>void,valid?:()=>boolean,unavailable?:()=>void){
         if(!this.audible(sounds[key].channel==="combat"?"combat":"ambient") || (point && !this.sees(point))) return this.stopPersistent(id)
         const voice=this.loops.get(id)
         if(!voice){
-            this.play(key,point,undefined,false,{loop:id,started,layer:{point,level},valid,unavailable})
+            const requested=performance.now()
+            this.play(key,point,undefined,false,{loop:id,started:started && (()=>started(performance.now()-requested)),layer:{point,level},valid,unavailable})
             return
         }
         voice.layer={point,level}

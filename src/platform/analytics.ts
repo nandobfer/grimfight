@@ -305,7 +305,7 @@ class GameAnalytics {
             }
         }
         const sample = () => {
-            if (!scene || !navigator.onLine || document.hidden || paused || scene.game.isPaused || !scene.sys.isActive() || scene.isDebugSessionActive()) return
+            if (!scene || !navigator.onLine || navigator.doNotTrack==="1" || document.hidden || paused || scene.game.isPaused || !scene.sys.isActive() || scene.isDebugSessionActive()) return
             if(scene.audioDirector?.debug || scene.arenaDebug?.active) return
             const value = scene.game.loop.actualFps
             if (!Number.isFinite(value) || value <= 0) return

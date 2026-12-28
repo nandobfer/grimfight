@@ -70,6 +70,15 @@ Cada linha passou separadamente com `pnpm exec vitest run <arquivo>`. Para o pri
 
 Sem execução remota nesta etapa. Suíte completa, TypeScript, build, `pnpm audio:check` e `pnpm check:assets` ficam para o GitHub Actions; conferir os logs porque o workflow não explicita todas essas etapas. Rede e Web Audio simulados. Sem partida multijogador real.
 
+### Revisão 1
+
+Na rodada de correção, `TempleAbyssReplication.test.ts` passou com 13 casos, `TempleAbyssLifecycle.test.ts` com 6 e `TempleAbyssAudioAnalytics.test.ts` com 1. Execuções individuais, com rede e relógio simulados.
+
+- A visão é compartilhada pelo grupo. O anfitrião exige visibilidade no impacto e após a revelação do quadro. Uma confirmação descartada não reaparece com a criatura.
+- A confirmação da sequência 4 antes da observação ou entre observação e revelação produz apenas impacto e cauda, uma vez. A janela de 150 ms inclui trânsito e espera local. A troca de andar, a sincronização integral e o vencimento descartam pendências. Após omissão temporária do aviso, a mesma sequência retoma só a preparação restante.
+- A entrada com Ambiente em zero conta uma vez. Após 30 s em silêncio e 42 ms de decodificação, `load_ms` registra 42 ms. A medição começa na solicitação elegível da camada que iniciou.
+- Quatro intervalos de cinco segundos com DNT ativo e 5 FPS ficaram fora da janela. O resumo fechou após 12 amostras permitidas a 56 FPS, na faixa 50–59.
+
 ## Telemetria · audio / templo-abismo
 
 No `play_summary` somar `audio_temple_*` e `audio_abyss_*` separadamente por deploy, modo e composição. Janelas de até 12 amostras de cinco segundos ativos e fechamento parcial. Calcular `active/entries`, `load_ms/loads`, `timely/announced`, `missed/announced` e `residual/exits` após somar os campos e apenas com denominador positivo. Cancelamentos não entram em `missed`. `samples` e `fps` dão cobertura e faixa de desempenho. `overflow` aponta saturação; não interpretar o total saturado como exato. Sem nomes, arquivos, posições, seeds ou eventos por golpe. Desktop, offline, DNT, debug, prévia, bloqueios e encerramentos incompletos limitam a amostra.
