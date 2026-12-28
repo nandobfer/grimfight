@@ -5,7 +5,7 @@ import type { Creature } from "../../../creature/Creature"
 import { ItemRegistry } from "../../Items/ItemRegistry"
 import { EventBus } from "../../../tools/EventBus"
 import { Lifetime } from "../../../tools/Lifetime"
-import { AdventureEconomy, type Market, type Panel, type Action, requestValid } from "../Economy/AdventureEconomy"
+import { AdventureEconomy, type Market, type Panel, type Action, requestValid, isTrade } from "../Economy/AdventureEconomy"
 import { AdventureEquipment, heroProgress, preview, stats, statKeys, type Progress, type Stats } from "../Economy/AdventureEquipment"
 import { AdventureLoot, type Source } from "../Economy/AdventureLoot"
 import type { Copy, Wallet } from "../Economy/AdventureInventory"
@@ -40,6 +40,7 @@ type Snapshot = Receipt & {
     full?: boolean
 }
 export type EconomyView = Snapshot & {
+    arrival?: (arrived: boolean) => void
     compare: (item: Copy, npc?: string) => ReturnType<typeof preview>
     targetAt: (x: number, y: number, id?: string) => ReturnType<typeof potionTarget>
 }
@@ -67,6 +68,9 @@ export class AdventureEconomyReplication {
     private lifetime = new Lifetime()
     private sources = new Map<Creature, { source: Source; id: string }>()
     private counter = 0
+    private trades?: Map<number, Request>
+    private get trading() { return this.trades ??= new Map<number, Request>() }
+    get commerce() { return this.game.audioDirector?.commerce }
     get nextSequence() {
         return this.counter + 1
     }
@@ -159,11 +163,12 @@ export class AdventureEconomyReplication {
             patient: (id?: string) => (id ? this.formation?.ally(id) : this.party.find((p) => p.unit === u)?.unit),
         }
     }
-    private publish() {
+    private publish(arrival?: EconomyView["arrival"]) {
         const s = this.current
         if (s)
             EventBus.emit("adventure-economy", {
                 ...s,
+                arrival,
                 compare: (item: Copy, id?: string) => {
                     const n = id && this.formation?.companion(id)
                     return n && id
@@ -180,6 +185,52 @@ export class AdventureEconomyReplication {
         p.unit.stopMoving()
         p.unit.target = undefined
         if (p === this.local) this.clear()
+    }
+    private merchantVisit?: object
+    private feedback(s: Snapshot) {
+        const old = this.current
+        if (s.full || s.panel !== "shop") this.merchantVisit = undefined
+        const request = this.trading.get(s.seq)
+        if (s.full || !old) this.trading.clear()
+        else for (const seq of this.trading.keys()) if (seq <= s.seq) this.trading.delete(seq)
+        if (!old || s.full) return
+        const fresh = s.revision > old.revision
+        const audio = this.game.audioDirector
+        if (fresh && s.panel !== old.panel && (s.panel === "bag" || s.panel === "shop")) {
+            if (s.panel === "shop") {
+                const visit = this.merchantVisit = {}
+                audio?.play("merchant", undefined, undefined, false, { merchantOpen: () => this.merchantVisit === visit })
+            }
+            audio?.warmPanel?.(["buy", "sell", "equip", "remove", "combine", "refused"])
+        }
+        const ground = fresh && s.placed ? s.market.ground.find(d => d.id === s.placed) : undefined
+        const point = ground?.kind === "item" ? { x: ground.x, y: ground.y } : undefined
+        const t = s.trade
+        if (!t) {
+            if (ground?.kind === "item" && point) this.commerce?.touch("land", ground.item.key, point)
+            return
+        }
+        if (s.seq <= old.seq && t.seq === s.seq) return this.commerce?.duplicate()
+        if (!request || t.seq !== request.seq || s.seq !== request.seq) return
+        const outcome = t.outcome
+        if (outcome === "refused" || outcome === "cancelled") {
+            this.commerce?.report(outcome, undefined, undefined, request)
+            return
+        }
+        if (!fresh || !isTrade(outcome) || (outcome !== request.action.op &&
+            !(outcome === "combine" && request.action.op === "equip"))) return
+        if (outcome === "drop" && !point) return
+        if (outcome === "drop") return this.commerce?.report(outcome, point, t.key, request)
+        if (outcome === "move") return this.commerce?.report(outcome, undefined, t.key, request, true)
+        this.commerce?.report(outcome, undefined, t.key, request)
+        const key = t.key
+        if (!key) return
+        let delivered = false
+        return (arrived: boolean) => {
+            if (delivered) return
+            delivered = true
+            if (arrived) this.commerce?.touch("land", key)
+        }
     }
     private apply(s: Snapshot) {
         if (!s || s.wallet?.playerId !== this.local.encounter.playerId || s.revision < (this.current?.revision ?? 0)) return
@@ -219,8 +270,11 @@ export class AdventureEconomyReplication {
             if (collectedGold(s, this.current.revision)) this.game.audioDirector?.play("gold")
         }
         delete s.openedChest
+        const arrival = this.feedback(s)
+        delete s.trade
+        delete s.placed
         this.current = s
-        this.publish()
+        this.publish(typeof arrival === "function" ? arrival : undefined)
         // Queries re-publish state, never transient feedback.
         delete s.purchase
         delete s.share
@@ -285,7 +339,7 @@ export class AdventureEconomyReplication {
     private broadcast(actor?: Participant, message?: string, receipt?: Receipt) {
         this.world.sync(this.authority!.market)
         for (const p of this.party)
-            this.send(p, p === actor ? message : undefined, false, p === actor ? receipt : { openedChest:receipt?.openedChest, share: receipt?.share, pooled: receipt?.pooled })
+            this.send(p, p === actor ? message : undefined, false, p === actor ? receipt : { placed: receipt?.placed, openedChest:receipt?.openedChest, share: receipt?.share, pooled: receipt?.pooled })
     }
     private execute(p: Participant, r: Request) {
         const a = this.authority!,
@@ -346,7 +400,7 @@ export class AdventureEconomyReplication {
         }
         const receipt: Receipt = {}
         const message = a.run(id, r.seq, action, this.access(p.unit, action.op === "use" ? action.id : undefined), receipt)
-        if (a.revision === before) return this.send(p, message)
+        if (a.revision === before) return this.send(p, message, false, receipt.trade ? receipt : undefined)
         const npc = action.target && action.op !== "drink" && formation?.companion(action.target)
         if (npc) this.gear.sync(npc.unit, npc.gear.equipped)
         else this.gear.sync(p.unit, wallet.equipped)
@@ -378,6 +432,7 @@ export class AdventureEconomyReplication {
         )
             return
         const r = { floor: this.config.floor, seq: ++this.counter, action }
+        if (isTrade(action.op)) this.trading.set(r.seq, r)
         if (this.authority) this.execute(p, r)
         else {
             if (
@@ -405,6 +460,8 @@ export class AdventureEconomyReplication {
             if (a.panels.delete(id)) p.epoch++
         }
         if (p === this.local) {
+            this.merchantVisit = undefined
+            this.trading.clear()
             this.pending = false
             if (this.current) {
                 this.current.panel = ""
@@ -459,10 +516,12 @@ export class AdventureEconomyReplication {
         }
     }
     dispose() {
+        this.merchantVisit = undefined
         this.lifetime.dispose()
         this.world.dispose()
         this.sources.clear()
         this.sent.clear()
+        this.trading.clear()
         this.current = undefined
     }
 }

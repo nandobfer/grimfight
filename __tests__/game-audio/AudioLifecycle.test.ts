@@ -5,6 +5,9 @@ import { AudioSettings, audioSettings, defaults } from "../../src/game/systems/A
 import { sounds } from "../../src/game/systems/Audio/AudioCatalog"
 import { budget } from "../../src/game/systems/Audio/AudioMixer"
 import { navigateSound, navigation } from "../../src/game/systems/Audio/NavigationAudio"
+import { PreparationDragController } from "../../src/game/ui/Preparation/PreparationDragController"
+vi.mock("../../src/game/ui/Preparation/PreparationCharacterSprite", () => ({PreparationCharacterSprite: class {}}))
+vi.mock("../../src/game/tools/EventBus", () => ({EventBus: new EventEmitter()}))
 import { AdventureCombatState } from "../../src/game/systems/Adventure/AdventureCombatState"
 import { Lifetime } from "../../src/game/tools/Lifetime"
 import type { Game } from "../../src/game/scenes/Game"
@@ -87,6 +90,140 @@ it("na pausa somente a navegação responde e a escuta individual a silencia", a
     navigateSound("uiConfirm")
     await settle()
     expect(sources).toHaveLength(1)
+})
+
+it("mede vozes independentes do mesmo gesto no mixer e separa a repetição bloqueada", async () => {
+    const {director, events, sources, scene} = fixture()
+    const metrics: string[] = []
+    events.on("audio-metric", key => { if (key.startsWith("trade_")) metrics.push(key) })
+    const trade = director.commerce
+    const canvas = Object.assign(new EventTarget(), {
+        setPointerCapture: vi.fn(), hasPointerCapture: () => false,
+        getBoundingClientRect: () => ({left:0,top:0,width:100,height:100}),
+    })
+    Object.assign(scene.game, {canvas})
+    Object.assign(scene, {audioDirector:director, canPrepare:()=>true, scale:{width:100,height:100}})
+    Object.assign(document, {elementFromPoint:()=>canvas})
+    const tap = vi.fn().mockImplementationOnce(() => {
+        trade.report("buy")
+        trade.settle("buy") // repeated handler, blocked before playback
+        director.play("buy") // independent emission bypassing the handler
+    }).mockImplementationOnce(() => {
+        trade.record("cancelled")
+        trade.settle("move", undefined, "sword")
+    })
+    const hud = {purchase:{active:false},hit:()=>({source:"store",tap})}
+    const input = new PreparationDragController(scene as never, hud as never)
+    try {
+        for (const pointerId of [1,2]) {
+            const coords = {pointerId,button:0,clientX:1,clientY:1}
+            canvas.dispatchEvent(Object.assign(new Event("pointerdown"),coords))
+            window.dispatchEvent(Object.assign(new Event("pointerup"),coords))
+        }
+    } finally { input.dispose() }
+    expect(tap).toHaveBeenCalledTimes(2)
+    expect(metrics).not.toContain("trade_confirmed")
+    await settle()
+    expect(sources.filter(s => s.start.mock.calls.length)).toHaveLength(3)
+    expect(metrics.sort()).toEqual(["trade_gestures","trade_accepted","trade_confirmed","trade_duplicates",
+        "trade_blocked","trade_gestures","trade_cancelled","trade_false_success"].sort())
+})
+
+it("conta a mudança na decisão e só confirma o contato na chegada", async () => {
+    const {director,events,sources} = fixture()
+    const metrics: string[] = []
+    events.on("audio-metric", key => { if (key.startsWith("trade_")) metrics.push(key) })
+    const contact = director.commerce.report("move", undefined, "bow", {}, true)
+    expect(metrics).toEqual(["trade_gestures","trade_accepted"])
+    expect(sources).toHaveLength(0)
+    if (typeof contact !== "function") throw Error("missing contact")
+    contact(true)
+    contact(true)
+    await settle()
+    expect(metrics.at(-1)).toBe("trade_confirmed")
+    const interrupted = director.commerce.report("move", undefined, "bow", {}, true)
+    if (typeof interrupted !== "function") throw Error("missing contact")
+    interrupted(false)
+    interrupted(true)
+    await settle()
+    expect(metrics.at(-1)).toBe("trade_dropped")
+    expect(sources).toHaveLength(1)
+})
+
+it.each([true,false])("reativa o atendimento durante decodificação de 120 ms, visita aberta: %s", async open => {
+    vi.useFakeTimers({toFake:["setTimeout","performance"]})
+    try {
+        audioSettings.update({muted:true}, false)
+        const {director, context, sources,fetch} = fixture()
+        context.decodeAudioData.mockImplementation(() => new Promise(resolve =>
+            setTimeout(() => resolve({length:100,numberOfChannels:2}),120)))
+        expect(fetch).not.toHaveBeenCalled()
+        audioSettings.update({muted:false}, false)
+        expect(fetch).toHaveBeenCalledTimes(sounds.merchant.files.length)
+        let visiting = true
+        director.play("merchant", undefined, undefined, false, {merchantOpen:()=>visiting})
+        await settle()
+        await vi.advanceTimersByTimeAsync(119)
+        expect(sources).toHaveLength(0)
+        visiting = open
+        expect(sounds.merchant.files.map(file => director.mixer!.cache.ready(file))).toEqual([undefined,undefined,undefined])
+        await vi.advanceTimersByTimeAsync(1)
+        expect(sounds.merchant.files.every(file => director.mixer!.cache.ready(file))).toBe(true)
+        expect(sources).toHaveLength(open ? 1 : 0)
+        if (open) expect(sources[0].start).toHaveBeenCalledOnce()
+    } finally { vi.useRealTimers() }
+})
+
+it("descarta o atendimento após três segundos com a loja aberta e usa o cache na visita seguinte", async () => {
+    vi.useFakeTimers({toFake:["setTimeout","performance"]})
+    try {
+        audioSettings.update({muted:true}, false)
+        const {director, context, sources, fetch} = fixture()
+        context.decodeAudioData.mockImplementation(() => new Promise(resolve =>
+            setTimeout(() => resolve({length:100,numberOfChannels:2}),3000)))
+        audioSettings.update({muted:false}, false)
+        const visit = {merchantOpen: () => true}
+        director.play("merchant", undefined, undefined, false, visit)
+        await settle()
+        await vi.advanceTimersByTimeAsync(3000)
+        expect(sounds.merchant.files.every(file => director.mixer!.cache.ready(file))).toBe(true)
+        expect(sources).toHaveLength(0)
+        fetch.mockClear()
+        director.play("merchant", undefined, undefined, false, {merchantOpen: () => true})
+        expect(sources).toHaveLength(1)
+        expect(sources[0].start).toHaveBeenCalledOnce()
+        expect(fetch).not.toHaveBeenCalled()
+    } finally { vi.useRealTimers() }
+})
+
+it("confirma compras próximas só no início real; separa silêncio, falha, recuperação e visibilidade", async () => {
+    const {director, events, sources, context} = fixture()
+    const metrics: string[] = []
+    events.on("audio-metric", k => { if (k.startsWith("trade_")) metrics.push(k) })
+    const trade = director.commerce
+    trade.report("buy")
+    trade.report("buy")
+    expect(metrics).not.toContain("trade_confirmed")
+    await settle()
+    expect(sources).toHaveLength(2)
+    expect(metrics.filter(k=>k==="trade_confirmed")).toHaveLength(2)
+    audioSettings.update({interface:0}, false)
+    trade.report("sell")
+    expect(metrics.at(-1)).toBe("trade_muted")
+    audioSettings.update(defaults, false)
+    trade.report("drop",{x:-1,y:0},"bow")
+    expect(metrics.at(-1)).toBe("trade_dropped")
+    context.decodeAudioData.mockRejectedValueOnce(Error())
+    trade.report("equip")
+    await settle()
+    expect(metrics.at(-1)).toBe("trade_dropped")
+    trade.report("equip")
+    await settle()
+    expect(metrics.at(-1)).toBe("trade_confirmed")
+    trade.report("remove")
+    director.dispose()
+    await settle()
+    expect(sources).toHaveLength(3)
 })
 
 it("valida preferências por campo e mantém as mudanças sem acesso ao disco", () => {

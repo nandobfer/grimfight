@@ -1,5 +1,7 @@
 # Preparação da rodada
 
+`CharacterStore` confirma a compra após cobrar, com o destino da entrega. A compra com fusão na reserva produz uma evolução consolidada. A fusão no campo soa quando o sobrevivente evolui. Animação de compra, prévia de posição e restauração de oferta são silenciosas. O som dos painéis acompanha a alternância manual.
+
 `PointerGesture` compartilha projeção, limiar por dispositivo, interrupções e liberação de captura com a mochila da Aventura. Os destinos da preparação e a validação de compra permanecem nos respectivos controladores da Torre.
 
 Canvas e HUD usam a área útil definida em `public/style.css`. `PreparationDragController` lê o retângulo atual do canvas em cada evento e usa `clientToCanvas` de `ArenaProjection`; aplique a projeção da câmera apenas após essa conversão.

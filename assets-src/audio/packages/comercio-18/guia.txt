@@ -1,0 +1,14 @@
+Comércio 18 · Grim Fight · GRI-238
+Autoria das receitas, síntese e montagem: Astra. Primeira edição.
+Fontes CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/):
+Kenney, RPG Sounds — https://opengameart.org/content/50-rpg-sound-effects
+Versilian Studios, VSCO 2 Community Edition — https://github.com/sgossner/VSCO-2-CE
+Arquivos usados e SHA-256: conferencia.json, seção samples. A forja exige a
+mesma gravação do piloto V1. sources.json registra cada WAV e MP3 resultante.
+Os bancos e matrizes não fazem parte da distribuição.
+
+O fecho e as moedas identificam a compra. Passos indicam tabuleiro; madeira e
+couro, reserva. Venda tem cascata descendente. Sino marca ofertas novas;
+o atendimento tem ataque de madeira. Forja usa bigorna; a evolução abre
+harmônicos sobre bumbo. Compare os contatos em pares up/down no canal Interface.
+As variantes a/b/c variam velocidade, posição, textura e espaçamento.

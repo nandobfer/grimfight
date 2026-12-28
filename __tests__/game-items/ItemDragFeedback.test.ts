@@ -13,6 +13,10 @@ import type { Game } from "../../src/game/scenes/Game"
 import { EventBus } from "../../src/game/tools/EventBus"
 import type { Item } from "../../src/game/systems/Items/Item"
 
+import { ItemInventory } from "../../src/game/systems/Items/ItemInventory"
+import { AudioDirector } from "../../src/game/systems/Audio/AudioDirector"
+import { EventEmitter } from "node:events"
+
 type Handler = (...args: unknown[]) => void
 
 /** Chainable game object double that dispatches its own events like Phaser. */
@@ -136,6 +140,29 @@ describe("Item drag over the backpack", () => {
     afterEach(() => {
         EventBus.off("item-tooltip", record)
         vi.unstubAllGlobals()
+    })
+
+    it.each([false,true])("measures the actual slot independently of a false move request: %s", falseMove => {
+        const {scene, bag} = createWorld()
+        const inventory = new ItemInventory()
+        const item = ItemRegistry.create("sword", scene)
+        const complete = ItemRegistry.create("adaptivehelm", scene)
+        inventory.add(item).add(complete)
+        const events = new EventEmitter(), metrics: string[] = []
+        events.on("audio-metric", key => { if (key.startsWith("trade_")) metrics.push(key) })
+        Object.assign(scene,{availableItems:inventory, events, game:{events:new EventEmitter()}, cameras:{main:{}}})
+        const director = scene.audioDirector = new AudioDirector(scene)
+        const start = vi.fn(() => true)
+        Object.assign(director,{mixer:{ctx:{state:"running"},cache:{ready:()=>({})},start,stop:vi.fn()}})
+        bag.handleSlotDrop.mockImplementation(() => inventory.reorder(item.id, 0) || falseMove)
+        try {
+            sprite(item).emit("dragstart", pointer())
+            sprite(item).emit("dragend", pointer())
+        } finally { director.dispose() }
+        expect(bag.handleSlotDrop).toHaveReturnedWith(falseMove)
+        expect([...inventory].map(i => i.id)).toEqual([item.id, complete.id])
+        expect(start).toHaveBeenCalledTimes(falseMove ? 2 : 1)
+        expect(metrics).toEqual(["trade_gestures", "trade_cancelled", ...(falseMove ? ["trade_false_success"] : [])])
     })
 
     it("clips the slot hit area at either edge and resets it during drag", () => {

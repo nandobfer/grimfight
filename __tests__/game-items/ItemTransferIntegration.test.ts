@@ -208,6 +208,7 @@ function createWorld() {
         isHydratingSavedRun: false,
         inventory: new ItemInventory(),
         inventoryBag: undefined,
+        audioDirector: undefined,
         enemyTeam: { getChildren: () => [] },
         scale: { width: 768, height: 768 },
         // Shared creature animations live in the game-wide manager.
