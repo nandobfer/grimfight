@@ -74,7 +74,7 @@ export class AdventureMusic {
             this.director?.stop()
             this.desired=this.warm=undefined
             this.pause()
-        }
+        } else if(this.manual) this.director?.stop()
         this.manual=active
     }
     close(){
@@ -125,7 +125,7 @@ export class AdventureMusic {
             this.since=this.active
             if(key){
                 const position=this.cursors.get(key) ?? (mode==="intense"?music.flight.markers[1]/music.flight.rate:0)
-                d.select(key,true,{position,interrupted:()=>this.report("interruptions")})
+                d.select(key,true,{position,failed:()=>this.report("interruptions")})
             } else d.stop(true,mode==="victory"?2.5:1.5)
         }
         d.intensity(level)

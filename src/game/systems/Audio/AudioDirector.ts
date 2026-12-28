@@ -10,6 +10,7 @@ import { ProgressionAudio } from "./ProgressionAudio"
 import { AudioMixer, budget, type Metric, type Voice, type DungeonMetric } from "./AudioMixer"
 import { audioSettings } from "./AudioSettings"
 import { audioSession } from "./AudioSession"
+import type { TowerMusic } from "./TowerMusic"
 import { navigation } from "./NavigationAudio"
 import { navigationSounds } from "./NavigationSounds"
 import { CommerceAudio, type tradeMetrics } from "./CommerceAudio"
@@ -54,6 +55,7 @@ export function preparation(remainingMs: number, speed: number) {
 }
 export class AudioDirector {
     adventureMusic?:AdventureMusic
+    tower?:TowerMusic
     readonly life = new Lifetime()
     private variants = new Variations()
     private recent = new Map<string, Batch>()
@@ -78,7 +80,7 @@ export class AudioDirector {
         this.lastDeath = death
     }
     readonly progression = new ProgressionAudio(this)
-    private results = new Map<string, Cue>()
+    private results = new Map<string, Cue | "music">()
     private lastDeath?: { voice: Voice; at: number; actor?: Creature }
     private resultVoice?: Voice
     private terminalVoice?: Voice
@@ -151,13 +153,13 @@ export class AudioDirector {
                 suspended.add(events)
                 this.adventureMusic?.pause()
                 this.paused = true
-                if (!this.debug) audioSession.music?.gamePause(true)
+                if (!this.debug && AudioDirector.current===this) audioSession.music?.gamePause(true)
                 this.clear(events === scene.events && !!this.terminalVoice && this.resultVoice === this.terminalVoice, true)
             })
             life.on(events, "resume", () => {
                 suspended.delete(events)
                 this.paused = suspended.size > 0
-                if (!this.debug) audioSession.music?.gamePause(this.paused)
+                if (!this.debug && AudioDirector.current===this) audioSession.music?.gamePause(this.paused)
                 this.resumePersistent()
             })
         }
@@ -264,9 +266,12 @@ export class AudioDirector {
         for (const key of keys) for (const file of sounds[key].files) void this.mixer.cache.get(file)
     }
     setAudition(active: boolean) {
+        if (AudioDirector.current!==this || this.life.disposed) return
         this.adventureMusic?.audition(active)
+        if (active) this.tower?.audition(true)
         this.debug = active
         audioSession.music?.gamePause(!active && this.paused)
+        if (!active) this.tower?.audition(false)
         if (!active) this.resumePersistent()
     }
     private volume = () => this.metric("volume")
@@ -357,15 +362,34 @@ export class AudioDirector {
         this.metric(reason === "restore" ? "result_restored" : "result_repeat_suppressed")
     }
     /** First confirmed signal owns the result across combat, interface and music. */
+    claimResult(id:string, start:()=>boolean) {
+        if (this.results.has(id) || this.life.disposed) return false
+        this.results.set(id,"music")
+        if (!start()) {
+            this.results.delete(id)
+            return false
+        }
+        if (this.resultVoice && fatal(this.resultVoice.key)) {
+            const death=this.resultVoice
+            this.resultVoice=undefined // A pending decode checks this identity before playback.
+            death.stop()
+        }
+        return true
+    }
     result(id: string, key: Cue) {
         if (this.life.disposed) return false
         const previous = this.results.get(id)
-        if (previous) {
+        if (previous && previous !== "music") {
             this.metric(previous === key ? "result_duplicate" : "result_conflict")
             return false
         }
         this.results.set(id, key)
         this.metric("result_confirmed")
+        // Music already is the cue; the caller still adds its independent reward sounds.
+        if (previous === "music") {
+            this.metric("result_played")
+            return true
+        }
         if (key === "death" && this.lastDeath && performance.now() - this.lastDeath.at <= budget.late) {
             this.resultVoice = this.lastDeath.voice
             this.resultVoice.result = true

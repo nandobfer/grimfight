@@ -10,7 +10,9 @@ export function DebugMusicPlayer() {
     const [repeat, setRepeat] = useState(true)
     const [error,setError] = useState(false)
     const [attached,setAttached] = useState(()=>!!adventureCatalog.explore("dark-dungeon"))
-    useEffect(() => () => player?.stop(), [player])
+    useEffect(() => () => {
+        if (AudioDirector.current?.debug) player?.stop()
+    }, [player])
     const info = player?.snapshot
     const track = info?.key && music[info.key]
     const paused = info?.state === "Pausada"

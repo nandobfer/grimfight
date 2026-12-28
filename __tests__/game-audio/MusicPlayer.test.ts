@@ -4,6 +4,17 @@ import { music } from "../../src/game/systems/Audio/MusicCatalog"
 import { fixture, settle } from "./musicFixture"
 
 afterEach(()=>vi.unstubAllGlobals())
+it("ends a short resolution after just its opening block",async()=>{
+    const {ctx,sources,fetch}=fixture()
+    const end=vi.fn()
+    const player=new MusicPlayer("grimfight",ctx,ctx.destination,vi.fn(),vi.fn(),end,false,undefined,undefined,true)
+    player.start()
+    await settle()
+    expect(fetch).toHaveBeenCalledOnce()
+    sources[0].onended?.()
+    expect(end).toHaveBeenCalledOnce()
+    player.dispose()
+})
 it.each(["grimfight","flight","king"] as const)("keeps the %s loop gapless on first pass and return at 4 Mbit/s",async key=>{
     const {ctx,context,sources,fetch}=fixture()
     const read=fetch.getMockImplementation()!

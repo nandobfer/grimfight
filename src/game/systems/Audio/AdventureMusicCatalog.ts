@@ -1,5 +1,5 @@
 import type { DungeonTheme } from "../Adventure/Dungeon/DungeonThemeRegistry"
-import { bossMusic, music, type Track } from "./MusicCatalog"
+import { bossMusic, bossThemes, music, type Track } from "./MusicCatalog"
 
 const exploration: Partial<Record<DungeonTheme,Track>> = {"dark-dungeon":"steps"}
 
@@ -28,6 +28,6 @@ export class AdventureMusicCatalog {
         const track = exploration[theme]
         return track && (music[track].distributable || this.files.size) ? track : undefined
     }
-    boss(species:string) { return bossMusic(species) }
+    boss(species:string) { return bossMusic(species,bossThemes,"flight") }
 }
 export const adventureCatalog = new AdventureMusicCatalog()

@@ -1,6 +1,6 @@
 # GRI-253 · Música adaptativa da Aventura
 
-Base S21 integrada, contrato `bossThemes` e `bossMusic(species)` disponível para a S22. A Torre ainda depende da integração da sua própria seleção. Créditos, PWA e verificação de assets já consomem o catálogo filtrado. Sem mudança de save, protocolo, sorteios ou balanceamento.
+Base S21 e S22 integradas. Aventura e Torre compartilham `bossThemes`: o Rei Esqueleto toca King of the Dead nos dois modos; sem tema, a Aventura usa No Way Back e a Torre usa Até o Último Homem (a Torre segue em escuta privada). Créditos, PWA e verificação de assets já consomem o catálogo filtrado. Sem mudança de save, protocolo, sorteios ou balanceamento.
 
 ## Produção e medições
 

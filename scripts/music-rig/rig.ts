@@ -6,6 +6,7 @@ import { resolve } from "node:path"
 const mode = process.argv[2]
 const source = process.env.MUSIC_SOURCE
 const adventure = process.argv[3] === "s23"
+const tower = process.argv[3] === "s22"
 if (mode === "generate") {
     if (!source) throw Error("Set MUSIC_SOURCE to the private master directory")
     const archive = process.env.SFX_VSCO
@@ -24,6 +25,15 @@ if (mode === "generate") {
         render("scripts/music-rig/adventure.py")
         process.exit(0)
     }
+    if (tower) {
+        // Exclusive output: never overwrite a previous take or a source directory.
+        mkdirSync(source, {mode:0o700})
+        render("scripts/music-rig/orchestra.py")
+        for (const score of ["before-the-battle","the-endless-tower","ascension","the-last-breath"])
+            render(`assets-src/audio/music/${score}.py`)
+        render("scripts/music-rig/tower.py")
+        process.exit(0)
+    }
     mkdirSync(source, {recursive:true})
     const {music,tracks} = await import("../../src/game/systems/Audio/MusicCatalog.ts")
     render("scripts/music-rig/orchestra.py")
@@ -35,9 +45,10 @@ if (!root) throw Error("Set MUSIC_SOURCE")
 const files = new Set<string>()
 let verified=0
 const {music,tracks} = await import("../../src/game/systems/Audio/MusicCatalog.ts")
+if (mode==="import" && tower && !music.before.distributable) throw Error("S22 pending D9 clearance")
 for (const id of tracks) {
     const track = music[id]
-    if (mode !== "check" && track.pack !== (adventure ? "s23" : "s21")) continue
+    if (mode!=="check" && track.pack!==(tower?"s22":adventure?"s23":"s21")) continue
     verified++
     if (!track.distributable || !existsSync(track.recipe) || track.terms !== "CC-BY-4.0" ||
         !readFileSync(track.license,"utf8").includes("CC BY 4.0") || !track.instruments.includes("CC0") ||

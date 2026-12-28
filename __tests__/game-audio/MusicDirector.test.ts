@@ -19,6 +19,24 @@ it("keeps the requested cursor when pausing a transition and smooths intensity s
     expect(context.createGain.mock.results.at(-1)?.value.gain.setTargetAtTime).toHaveBeenCalledWith(.61,2,expect.any(Number))
     d.stop()
 })
+it("ignores stale scene disposal and cancels a superseded start",async()=>{
+    const {ctx}=fixture()
+    const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
+    const old={close:vi.fn(),availability:vi.fn()}
+    const current={close:vi.fn(),availability:vi.fn()}
+    d.attach(old)
+    d.attach(current)
+    expect(old.close).toHaveBeenCalledOnce()
+    const started=vi.fn()
+    d.select("grimfight",true,{position:1,started})
+    d.select("gathering",true,{position:2,started})
+    d.detach(old)
+    await settle()
+    expect(started).toHaveBeenCalledOnce()
+    expect(d.snapshot).toMatchObject({position:2,key:"gathering"})
+    d.detach(current)
+    expect(d.snapshot.key).toBeUndefined()
+})
 it("retries from the audible cursor after a later block fails",async()=>{
     const {ctx,context,fetch,sources}=fixture()
     const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))

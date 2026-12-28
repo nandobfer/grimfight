@@ -24,7 +24,7 @@ it("plays on the navigation mixer through launch and return, without a second co
     const scene={debug:false}
     nav.attach(scene,ctx,ctx.destination,vi.fn())
     expect(s.music).toBe(music)
-    music!.select("flight",true,{position:1,interrupted:vi.fn()})
+    music!.select("flight",true,{position:1,failed:vi.fn()})
     await settle()
     expect(music!.sounding("flight")).toBe(true)
     context.state="suspended"
@@ -34,11 +34,14 @@ it("plays on the navigation mixer through launch and return, without a second co
     context.dispatchEvent(new Event("statechange"))
     await settle()
     expect(music!.cursor("flight")).toBe(1)
+    const tower={close:vi.fn(),availability:vi.fn()}
+    music?.attach(tower)
     expect(create).toHaveBeenCalledTimes(1)
     nav.returnToMenu("uiBack")
     s.menu("grimfight")
     await settle()
     expect(s.music).not.toBe(music)
+    expect(tower.close).toHaveBeenCalledOnce()
     expect(s.music?.snapshot.state).toBe("Tocando")
     off()
     expect(s.music).toBeUndefined()

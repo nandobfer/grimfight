@@ -26,7 +26,7 @@ export class AudioSession {
     private bind = (mixer?: AudioMixer) => {
         if (mixer === this.mixer) return
         this.contextEvents?.abort()
-        this.music?.stop()
+        this.music?.disconnect()
         this.music = undefined
         this.mixer = mixer
         if (!mixer) return
