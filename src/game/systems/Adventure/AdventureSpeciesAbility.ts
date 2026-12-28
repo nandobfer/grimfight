@@ -2,7 +2,8 @@ import { clipIce } from "./Expedition/IceVisibility"
 import { markNative, wireWarning } from "../Audio/TempleAbyssAudio"
 import { nativeStrike } from "../Audio/TempleAbyssAudioCatalog"
 import { BossStrikeAudio } from "../Audio/BossStrikeAudio"
-import { announce } from "../Audio/CombatAudio"
+import { announce, occurrenceId } from "../Audio/CombatAudio"
+import { preparation14 } from "../Audio/InfernoNecropolisAudio"
 import { crawlerReach, usesAreaStrike, underworldStrike, resolveUnderworld } from "../MonsterAttacks/UnderworldStrike"
 import type { Creature } from "../../creature/Creature"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
@@ -51,17 +52,21 @@ export class AdventureSpeciesAbility {
         private readonly clearLine: (from: Point, to: Point) => boolean,
         private readonly bind?: Binder,
     ) {
-        const interrupt = () => {
-            this.cancel()
-        }
+        const interrupt = () => this.cancel()
         actor.on("frozen", interrupt).on("died", interrupt)
         actor.once("destroy", () => {
+            this.cancel()
             this.sound?.restore()
             actor.off("frozen", interrupt).off("died", interrupt)
         })
     }
     cancel() {
         this.sound?.cancel()
+        this.release()
+    }
+    // A resolved cast drops its telegraph without cancelling the impact still to be confirmed.
+    private release() {
+        if(this.warning && preparation14(this.actor.name))this.actor.scene?.audioDirector?.cancelCue?.(occurrenceId(this.warning))
         this.warning = undefined
     }
     /** Returns true while the ability owns the actor this frame. */
@@ -79,7 +84,7 @@ export class AdventureSpeciesAbility {
                 this.sound?.update(u,u.name,s,this.sequence,this.restored)
                 return true
             }
-            this.warning = undefined
+            this.release()
             this.readyAt = now + 3900
             const p = s.landing ?? s.points[0]
             if ((u.name === 'abyssal_crawler' && !isFreeLanding(p, bodyExtentsOf(u), landingWorld(u))) ||

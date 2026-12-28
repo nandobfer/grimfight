@@ -1,3 +1,4 @@
+import { drainReturn, occurrenceId } from "../Audio/CombatAudio"
 import { dragonStrike } from './DragonStrike'
 import type { Creature } from "../../creature/Creature"
 import type { Point, Strike } from "./StrikeGeometry"
@@ -29,13 +30,20 @@ export function resolveUnderworld(owner: Creature, s: Strike, targets: readonly 
     const n = owner.name
     if (!usesAreaStrike(n)) return
     const raw = owner.attackDamage * towerCommonAbilities[n].attackDamageRatio
+    let returned=false
+    if(n==="wraith" || n==="infernal_brute"){
+        owner.scene?.audioDirector?.emit(n==="wraith"?"spectralBurst":"hammerBreak",s.points[0]??owner,owner,false,undefined,occurrenceId(s))
+    }
     applyStrikeImpact(owner, s, targets, {
         type: "normal", requireCaster: true,
         accepts: t => t.active && t.health > 0 && !t.isInvulnerable && clear(t),
         roll: () => ({ value: raw, crit: false }),
         afterHit: target => {
             victims?.add(target)
-            if (n === "wraith" && owner.active && owner.health > 0) owner.heal(raw * 0.35)
+            if(n!=="wraith" || !owner.active || owner.health<=0)return
+            const before=owner.health
+            drainReturn(owner,raw*.35,owner,occurrenceId(s),!returned)
+            if(owner.health>before)returned=true
         },
     })
 }

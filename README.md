@@ -1,5 +1,7 @@
 # Grim Fight
 
+Em **Debug → Sons**, pesquise `sinergias-11`, o trait ou um personagem. Compare as mudanças de formação no canal Interface e as manifestações no canal Combate. [Roteiro de escuta da S11](docs/evidence/gri-250/README.md).
+
 Em **Debug → Sons**, busque `gelo-eletricidade-05` ou o nome de Jadis, Statikk, Reno, Arthas, Ymir ou Jacrost. **Ouvir fases** percorre a sequência; **Comparar** alterna as variantes de um efeito. [Roteiro de escuta em combate](docs/evidence/gri-244/README.md).
 
 **Música** controla a trilha do menu, seleção, lobby e Aventura. Em combate, **No Way Back** acompanha o grupo e **King of the Dead** anuncia a batalha do Rei Esqueleto. Use **Baixar músicas** para ouvir offline na PWA. [Music Rig](docs/music-rig.md) · [Licença musical](LICENSE-MUSIC).
@@ -7,6 +9,8 @@ Em **Debug → Sons**, busque `gelo-eletricidade-05` ou o nome de Jadis, Statikk
 A música adaptativa da Torre está em [avaliação privada](docs/evidence/gri-252/README.md). As seis gravações aguardam aprovação artística e de distribuição.
 
 **Áudio** no menu inicial ou na pausa controla os volumes e o silêncio ao perder foco. **Debug → Sons** permite comparar as três variações de cada efeito. [Audio Rig e produção offline](docs/audio-rig.md).
+
+[Roteiro de escuta do Trono Infernal e da Necrópole](docs/evidence/gri-255/README.md): seeds para encontrar o Arquidemônio, o Lich e o Necromante, comparar avisos e conferir a troca de andar.
 
 Para ouvir o Templo Celestial e o Vazio Abissal, pesquise `templo-abismo-15` em **Debug → Sons**. [Roteiro de exploração e chefes](docs/evidence/gri-256/README.md).
 

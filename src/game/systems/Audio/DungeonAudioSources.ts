@@ -4,12 +4,22 @@ import type { Point } from "./AudioCatalog"
 // One bounded neighbourhood per listener; independent of the lighting renderer.
 export class DungeonAudioSources {
     private buckets=new Map<number, Point[]>()
-    constructor(map:DungeonLayout,tile:number){
-        for(const cell of map.channels??[]){
+    constructor(map:DungeonLayout,tile:number,theme="dark-dungeon"){
+        const add=(p:Point)=>{
+            const key=Math.floor(p.x/400)+Math.floor(p.y/400)*1024
+            const bucket=this.buckets.get(key)??[]
+            bucket.push(p)
+            this.buckets.set(key,bucket)
+        }
+        if(theme==="infernal-throne") for(const cell of map.bridges){
+            if([1,-1,map.width,-map.width].some(offset=>map.channels.has(cell+offset)))
+                add({x:(cell%map.width+.5)*tile,y:(Math.floor(cell/map.width)+.5)*tile})
+        }
+        if(theme==="celestial-temple" || theme==="abyssal-void") for(const cell of map.channels??[]){
             const x=cell%map.width,y=Math.floor(cell/map.width)
             for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
                 if(!map.free(x+dx,y+dy)) continue
-                this.index({x:(x+dx+.5)*tile,y:(y+dy+.5)*tile})
+                add({x:(x+dx+.5)*tile,y:(y+dy+.5)*tile})
                 break
             }
         }
@@ -18,11 +28,12 @@ export class DungeonAudioSources {
             let x=r.x
             while(Math.abs(x-r.x)<3 && map.free(x+sign,r.y)) x+=sign
             const p={x:(x+.5)*tile,y:(r.y+.5)*tile}
-            this.index(p)
+            add(p)
         }
         for(const link of map.links){
             const cell=link.path[Math.floor(link.path.length/2)]
             if(cell) this.drops.push({x:(cell.x+.5)*tile,y:(cell.y+.5)*tile})
+            if(cell && theme==="necropolis")add(this.drops[this.drops.length-1])
         }
         for(const door of map.doors) this.links.push({x:door.x+door.width/2,y:door.y+door.height/2})
     }

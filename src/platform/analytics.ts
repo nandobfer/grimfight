@@ -1,5 +1,6 @@
 import { realm, realmMetrics } from "../game/systems/Audio/TempleAbyssAudioCatalog"
 import type { Game } from "../game/scenes/Game"
+import { TraitAudioMetrics, synergyMetrics, type SynergyMetric } from "../game/systems/Audio/TraitAudioMetrics"
 import type { AdventureView, Launch } from "../game/systems/Adventure/AdventureTypes"
 import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../game/systems/Performance/SoakRunner"
 import { Lifetime, type LifetimeEmitter } from "../game/tools/Lifetime"
@@ -11,6 +12,7 @@ import { adventureFields } from "../game/systems/Audio/AdventureMusic"
 import { navigationFields, type NavigationMetric } from "../game/systems/Audio/NavigationAudio"
 import { tradeMetrics } from "../game/systems/Audio/CommerceAudio"
 import { skillMetrics } from "../game/systems/Audio/IceLightningSounds"
+import { arcaneMetrics } from "../game/systems/Audio/ArcaneMetrics"
 
 const website = "f155df5b-ba2f-40bf-939c-9f8235203911"
 const hostname = "grimfight.com.br"
@@ -55,13 +57,15 @@ function loadTracker() {
     return send
 }
 
-const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
+import { regionalMetrics, regions, regionFor } from "../game/systems/Audio/InfernoNecropolisMetrics"
+const audioFields = [...synergyMetrics,"attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
+    ...regionalMetrics,
     ...realmMetrics,
     "poison_eligible","poison_played","poison_grouped","poison_dropped",
     "skill_fire_played","skill_fire_dropped","skill_fire_channels","skill_fire_residual",
     "result_confirmed","result_played","result_duplicate","result_conflict","result_dropped","level_grouped",
     "result_restored","result_repeat_suppressed",
-    "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics,...skillMetrics,...bestMetrics,...abilityMetrics] as const
+    "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics,...skillMetrics,...arcaneMetrics,...bestMetrics,...abilityMetrics] as const
 type AudioField = typeof audioFields[number]
 class GameAnalytics {
     private readonly send = loadTracker()
@@ -133,15 +137,17 @@ class GameAnalytics {
         let skillSamples=0, skillFps=0, recentSkill=false
         let dungeonSamples=0,dungeonFps=0,recentWarning=false
         const realms={temple:{samples:0,fps:0},abyss:{samples:0,fps:0}}
+        const performanceByRegion={inferno:{n:0,sum:0},necropole:{n:0,sum:0}}
         let poisonSamples=0,poisonFps=0,recentPoison=false
         let fireSamples=0,fireFps=0,recentFire=false
         let paused = false, bossWon = false, defeated = false
         let audio:Record<string,number>={}
+        const synergy=new TraitAudioMetrics()
         let bestFps=0,bestSamples=0,bestActivity=false
         let abilityFps=0,abilitySamples=0,abilityActivity=false
         const once=new Set<AudioField>()
         const begin=performance.now()
-        const audioMetric=(key:AudioField,count=1)=>{
+        const audioMetric=(key:AudioField,count=1,confirmation?:object)=>{
             if ((key?.startsWith?.("trade_") || key?.startsWith?.("best_")) && (paused || scene?.game.isPaused || !scene?.sys.isActive())) return
             if(!scene || !audioFields.includes(key) || !navigator.onLine || document.hidden || navigator.doNotTrack==="1" ||
                 scene.audioDirector?.debug || scene.arenaDebug?.active || scene.isDebugSessionActive()) return
@@ -151,6 +157,22 @@ class GameAnalytics {
                 if(key==="played") audio.audioFirstMs=Math.round(performance.now()-begin)
             }
             const name=`audio_${key}`
+            if(key.startsWith("inferno_") || key.startsWith("necropole_")){
+                const closing=key.endsWith("_exits") || key.endsWith("_residual") || key.endsWith("_missed")
+                if(!closing && (paused || scene.game.isPaused || !scene.sys.isActive()))return
+                if(!Number.isSafeInteger(count) || count<0)return
+                const outcome=key.endsWith("_timely") || key.endsWith("_missed")
+                const total=outcome?name.replace(/_(timely|missed)$/,"_eligible"):name
+                const accepted=Math.min(count,(key.endsWith("_ms")?2147483647:65535)-(audio[total]??0))
+                if(accepted<count)audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+count-accepted)
+                if(outcome)audio[total]=(audio[total]??0)+accepted
+                audio[name]=(audio[name]??0)+accepted
+                return
+            }
+            if(key.startsWith("synergy_")){
+                if(!paused && !scene.game.isPaused && scene.sys.isActive())synergy.add(key as SynergyMetric,count,confirmation)
+                return
+            }
             if(key.startsWith("ability_")){
                 if(paused || scene.game.isPaused || !scene.sys.isActive() || !Number.isSafeInteger(count) || count<1)return
                 abilityActivity=true
@@ -175,7 +197,7 @@ class GameAnalytics {
             }
             if(key.startsWith("skill_")){
                 if(paused || scene.game.isPaused || !scene.sys.isActive() || !Number.isSafeInteger(count) || count<1) return
-                const execution=key==="skill_played" || key==="skill_dropped"
+                const execution=key==="skill_played" || key==="skill_dropped" || key==="skill_grouped"
                 const accepted=Math.min(count,65535-(audio[execution?"audio_skill_eligible":name]??0))
                 if(accepted<count) audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+count-accepted)
                 if(execution){
@@ -230,12 +252,22 @@ class GameAnalytics {
         // Local identities span reporting windows. Never serialize them.
         let musicWindow={discarded:false}
         const eligibleMusic=new WeakMap<object,typeof musicWindow>()
-        const flush = () => {
+        const flush = (final=false) => {
             const music = this.takeMusic()
-            if (samples || wins || losses || Object.keys(audio).length || Object.keys(this.nav).length || Object.keys(music).length) {
+            const synergyFields=synergy.flush(final)
+            if (samples || wins || losses || Object.keys(audio).length || Object.keys(synergyFields).length || Object.keys(this.nav).length || Object.keys(music).length) {
                 const mean = fps / samples
                 const averageFps = !samples ? "unknown" : mean < 30 ? "<30" : mean < 50 ? "30-49" : mean < 60 ? "50-59" : "60+"
-                const impacts:Record<string,string|number>={}
+                const impacts:Record<string,string|number>={...synergyFields}
+                for(const region of regions){
+                    const stats=performanceByRegion[region]
+                    const prefix=`audio_${region}_`
+                    if(!stats.n && !Object.keys(audio).some(key=>key.startsWith(prefix)))continue
+                    const avg=stats.sum/stats.n
+                    impacts[prefix+"samples"]=stats.n
+                    impacts[prefix+"fps"]=!stats.n?"unknown":avg<30?"<30":avg<50?"30-49":avg<60?"50-59":"60+"
+                    stats.n=stats.sum=0
+                }
                 if(poisonSamples || recentPoison){
                     const avg=poisonFps/poisonSamples
                     Object.assign(impacts,{audio_poison_eligible:0,audio_poison_played:0,audio_poison_grouped:0,audio_poison_dropped:0,
@@ -275,7 +307,8 @@ class GameAnalytics {
                 const fightingMean=impactFps/impactSamples
                 const skillMean=skillFps/skillSamples
                 if(audio.audio_skill_eligible) Object.assign(impacts,{
-                    audio_skill_played:0,audio_skill_dropped:0,audio_skill_samples:skillSamples,
+                    audio_skill_played:0,audio_skill_dropped:0,audio_skill_grouped:0,audio_skill_early:0,
+                    audio_skill_duplicate:0,audio_skill_suppressed:0,audio_skill_early_blocked:0,audio_skill_samples:skillSamples,
                     audio_skill_fps:!skillSamples?"unknown":skillMean<30?"<30":skillMean<50?"30-49":skillMean<60?"50-59":"60+"
                 })
                 if(audio.audio_impact_eligible) Object.assign(impacts,{
@@ -312,6 +345,12 @@ class GameAnalytics {
             fps += value
             const current=realm(scene.appearance?.theme)
             if(current){realms[current].samples++;realms[current].fps+=value}
+            const region=regionFor(scene.appearance?.theme)
+            if(region && navigator.doNotTrack!=="1"){
+                performanceByRegion[region].n++
+                performanceByRegion[region].sum+=value
+            }
+            synergy.sample(value)
             if(recentPoison){
                 poisonSamples++
                 poisonFps+=value
@@ -421,9 +460,11 @@ class GameAnalytics {
             }
         }
         const hide = (event:PageTransitionEvent) => {
+            if(!event.persisted)scene?.audioDirector?.finishWarnings?.()
             scene?.audioDirector?.bestiary?.finish()
             if (!event.persisted) settleRound()
-            flush()
+            // The browser may evict a cached page without another lifecycle event.
+            flush(true)
         }
         window.addEventListener("pagehide", hide)
         lifetime.add(() => window.removeEventListener("pagehide", hide))
@@ -440,9 +481,10 @@ class GameAnalytics {
             })
         }
         return () => {
+            scene?.audioDirector?.finishWarnings?.()
             scene?.audioDirector?.bestiary?.finish()
             lifetime.dispose()
-            flush()
+            flush(true)
             this.active = undefined
         }
     }

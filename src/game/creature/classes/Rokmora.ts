@@ -1,5 +1,6 @@
 import { Heal } from "../../fx/Heal"
 import { during, pulse } from "../../systems/Audio/CombatAudio"
+import { windup } from "../../systems/Audio/ArcaneAudio"
 import { RokmoraConstellationFx } from "../../fx/RokmoraConstellationFx"
 import { RokmoraStarFlightFx } from "../../fx/RokmoraStarFlightFx"
 import { RokmoraChaliceWaveFx } from "../../fx/RokmoraChaliceWaveFx"
@@ -27,6 +28,7 @@ interface ConstellationStarDefinition {
 }
 
 interface OrbitingArcherStar extends ConstellationStarDefinition {
+    stopCharge?:()=>void
     id: number
     target: Creature
     timer?: Phaser.Time.TimerEvent
@@ -162,17 +164,18 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         this.chaliceElapsed = state.pulse
         for (const s of state.waiting) {
             const t = units.get(s.target!)
-            if (t?.active) this.fireStarArrow(t, s.remaining)
+            if (t?.active) this.fireStarArrow(t, s.remaining,true)
         }
         for (const s of state.flying) {
             const t = units.get(s.target!)
             if (t?.active) this.launchArcherStarProjectile(t, s.x, s.y, s.size, s)
         }
     }
-    private fireStarArrow(target: Creature, remaining = ROKMORA_ARCHER_STAR_DELAY_MS) {
+    private fireStarArrow(target: Creature, remaining = ROKMORA_ARCHER_STAR_DELAY_MS, restored=false) {
         if (this.frozen || !target.active) return
 
         const star = this.createOrbitingArcherStar(target)
+        if(!restored) star.stopCharge=windup(this,"skyCharge",target)
         star.timer = this.scene.time.delayedCall(remaining, () => {
             star.timer = undefined
             this.releaseOrbitingArcherStar(star)
@@ -186,7 +189,9 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         if (this.active && this.activeConstellation === "dragon" && incomingDamage > 0) {
             const shield = calculateRokmoraDragonShield(incomingDamage, this.armor)
             if (shield > 0) {
+                const before=this.shield
                 this.gainShield(shield, { healer: this, source: this.abilityName })
+                if(this.shield>before) this.scene.audioDirector?.emit("skyWard",this,this)
             }
         }
 
@@ -238,6 +243,8 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
                 this.emitChaliceAura()
             } else {
                 this.advanceConstellation(event.constellation)
+                const transitions={archer:"skyArcher",dragon:"skyDragon",chalice:"skyCup"} as const
+                this.scene.audioDirector?.emit(transitions[event.constellation],this,this)
             }
         }
 
@@ -334,6 +341,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
     }
 
     private removeOrbitingArcherStar(star: OrbitingArcherStar) {
+        star.stopCharge?.()
         star.timer?.remove(false)
         star.timer = undefined
         this.orbitingArcherStars = this.orbitingArcherStars.filter((candidate) => candidate !== star)
@@ -341,6 +349,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
 
     private clearOrbitingArcherStars() {
         for (const star of this.orbitingArcherStars) {
+            star.stopCharge?.()
             star.timer?.remove(false)
             star.timer = undefined
         }
@@ -389,6 +398,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         body.allowGravity = false
         body.setCircle(archerStarHitboxSize / 2)
         const flight = new RokmoraStarFlightFx(scene, x, y, angle, size * 1.25, this.depth + 10)
+        let stopFlight:(()=>void)|undefined
 
         const onZoneDestroy = () => cleanup(true)
         const end = () => cleanup(false)
@@ -396,6 +406,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
             if (cleaned) return
             cleaned = true
 
+            stopFlight?.()
             scene.events.off("postupdate", updateProjectile)
             scene.events.off("gamestate", end)
             scene.events.off("shutdown", end)
@@ -427,7 +438,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
             }
 
             const damage = calculateRokmoraArcherDamage(this.maxHealth, this.abilityPower)
-            during(this,{weapon:"staff",victim:target},()=>target.takeDamage(damage, this, "holy", false, true, this.abilityName))
+            during(this,{weapon:"staff",victim:target,specific:"skyHit"},()=>target.takeDamage(damage, this, "holy", false, true, this.abilityName))
             this.onHit(target)
             cleanup()
         }
@@ -468,7 +479,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         target.once("destroy", end)
 
         this.scene.physics.velocityFromRotation(angle, archerStarProjectileSpeed, body.velocity)
-        if(!saved) this.scene.audioDirector?.emit("release-staff",{x,y},this,false,target)
+        if(!saved) stopFlight=windup(this,"skyShot",target,{x,y})
     }
 
     private drawConstellationFx() {
@@ -557,6 +568,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         const healing = calculateRokmoraChaliceHealingPerAlly(this.maxHealth, woundedAllies.length)
 
         this.drawChaliceAura()
+        this.scene.audioDirector?.emit("skyWave",this,this)
 
         if (healing <= 0) return
 

@@ -4,7 +4,8 @@ import type { Game } from "../../scenes/Game"
 import type { Point } from "./AudioCatalog"
 import type { AudioDirector } from "./AudioDirector"
 import type { DungeonAudioSources } from "./DungeonAudioSources"
-import { dungeonPack } from "./DungeonAudioCatalog"
+import { dungeonProfile } from "./DungeonAudioProfiles"
+import { regionFor } from "./InfernoNecropolisMetrics"
 import { sounds } from "./AudioCatalog"
 
 export class DungeonAudio {
@@ -15,12 +16,15 @@ export class DungeonAudio {
     private sparse=0
     private index=0
     private entered=false
-    private region?:Realm
+    private realm?:Realm
     private arenaPoint?:Point
     private active=false
     private pressure=0
     private generation=0
-    private layer?: "tension"|"embers"
+    private layer?: string
+    private profile?: ReturnType<typeof dungeonProfile>
+    private floor?: number
+    private region?: ReturnType<typeof regionFor>
     constructor(private game:Game, private audio:AudioDirector, private sources?:DungeonAudioSources){
         audio.life.add(()=>this.close())
         audio.life.on(game.events,"pause",()=>this.resetSteps())
@@ -52,12 +56,28 @@ export class DungeonAudio {
         if(!this.step || actor===this.audio.hero) this.step={actor,point:{x,y},track:last}
     }
     private sees=(p:Point)=>this.audio.sees(p)
+    private arenaSource(center:Point){
+        let nearest:Point|undefined
+        let distance=Infinity
+        for(const p of this.game.arenaRiverCenters??[]){
+            const d=Math.hypot(center.x-p.x,center.y-p.y)-(p===this.fire?33:0)
+            if(d<distance){nearest=p;distance=d}
+        }
+        return nearest
+    }
     tick(fight:boolean,center:Point){
         const {game,audio,sources}=this
-        const r=realm(game.appearance.theme)
-        if(!r && game.appearance.theme!=="dark-dungeon") return this.close()
-        if(this.region!==r) this.close()
-        this.region=r
+        const theme=game.appearance.theme
+        const profile=dungeonProfile(theme)
+        const floor=game.floor
+        if(this.profile!==profile || this.floor!==floor)this.close()
+        if(!profile)return
+        this.profile=profile
+        this.floor=floor
+        this.region=regionFor(theme)
+        const region=this.region
+        const r=this.realm=realm(theme)
+        const tag=r??region
         if(r && !sources){
             this.arenaPoint??={x:center.x+(r==="temple"?145:-145),y:center.y}
             if(fight) for(const u of game.playerTeam.getChildren())
@@ -68,7 +88,7 @@ export class DungeonAudio {
         this.step=undefined
         const generation=this.generation
         if(step && step.actor.active && step.actor.visible && audio.canHear(step.actor,step.point))
-            audio.play(r?`${r}-walk`:"stoneStep",step.point,step.actor,false,{
+            audio.play(profile.step,step.point,step.actor,false,{
                 valid:()=>generation===this.generation && step.actor.active && this.positions.get(step.actor)===step.track,
                 priority:step.actor===audio.hero?3:4,
             })
@@ -78,63 +98,67 @@ export class DungeonAudio {
         this.next=now+100
         if(!this.entered){
             this.entered=true
-            audio.dungeonMetric(r?`${r}_entries`:"dungeon_entries")
+            audio.dungeonMetric(tag?`${tag}_entries`:"dungeon_entries")
         }
         this.pressure=Math.min(1,Math.max(0,this.pressure+(fight ? .25 : -.14)))
-        audio.layer("cavern",r?`${r}-air`:"cavern",undefined,1-this.pressure*.58,elapsedMs=>{
+        audio.layer(profile.bed,profile.bed,undefined,1-this.pressure*profile.duck,elapsedMs=>{
             if(!this.active && valid()){
                 this.active=true
-                audio.dungeonMetric(r?`${r}_active`:"dungeon_active")
+                audio.dungeonMetric(tag?`${tag}_active`:"dungeon_active")
                 if(r){
                     audio.dungeonMetric(`${r}_loads`)
                     audio.dungeonMetric(`${r}_load_ms`,Math.round(elapsedMs))
                 }
             }
         })
-        const fire=sources?.nearest(center,this.fire,this.sees)??this.arenaPoint
-        const layer=this.pressure>0?"tension":fire || !sources?"embers":undefined
-        if(this.layer && (layer!==this.layer || (layer==="embers" && fire!==this.fire))) audio.stopPersistent(this.layer)
+        const fire=sources?sources.nearest(center,this.fire,this.sees):r?this.arenaPoint:region?this.arenaSource(center):undefined
+        const layer=this.pressure>0?profile.battle:fire || !sources?profile.source:undefined
+        if(this.layer && (layer!==this.layer || (layer===profile.source && fire!==this.fire))) audio.stopPersistent(this.layer,!!region)
         this.fire=fire
         this.layer=layer
-        if(layer==="tension") audio.layer(layer,r?`${r}-fight`:layer,undefined,this.pressure)
-        if(layer==="embers"){
+        if(layer===profile.battle) audio.layer(layer,layer,undefined,this.pressure)
+        if(layer===profile.source){
             const distance=fire?Math.hypot(center.x-fire.x,center.y-fire.y):200
-            audio.layer(layer,r?`${r}-near`:layer,fire,1/(1+(distance/145)**2))
+            audio.layer(layer,layer,fire,1/(1+(distance/145)**2))
         }
         if(!this.sparse) this.sparse=now+1800
         if(now<this.sparse) return
         this.sparse=now+(fight?8500:3100)+(++this.index*1879%3600)
-        if((sources || r && fight) && this.index%3===0){
+        if((sources || region || r && fight) && this.index%3===0){
             const enemy=game.enemyTeam.getChildren(true).find(u=>u.active && u.visible && u.health>0 &&
                 Math.hypot(u.x-center.x,u.y-center.y)<230 && audio.canHear(u,u))
             if(enemy){
-                audio.play(r?`${r}-approach`:"presence",enemy,enemy,false,{valid:()=>valid() && enemy.active && enemy.visible})
+                audio.play(profile.presence,enemy,enemy,false,{valid:()=>valid() && enemy.active && enemy.visible})
                 return
             }
         }
-        const key=this.index%2?"drip":"chains"
-        const points=key==="drip"?sources?.drops:sources?.links
+        const key=profile.details[this.index%2?0:1]
+        const points=this.index%2?sources?.drops:sources?.links
         const point=points?.find(p=>Math.hypot(center.x-p.x,center.y-p.y)<420 && this.sees(p))??fire
-        if(!sources || point) audio.play(r?key==="drip"?`${r}-echo`:`${r}-dust`:key,point,undefined,false,{valid})
+        if(!sources || point) audio.play(key,point,undefined,false,{valid})
     }
     close(){
-        if(!this.entered) return
+        if(!this.entered || !this.profile) return
         this.generation++
         this.resetSteps()
-        for(const id of ["cavern","embers","tension"]) this.audio.stopPersistent(id)
-        const r=this.region
-        const pack=r?templePack:dungeonPack
+        const {bed,source,battle}=this.profile
+        for(const id of [bed,source,battle]) this.audio.stopPersistent(id)
+        const region=this.region, r=this.realm
+        const tag=r??region
+        // Regional and realm packs also drop their one-shots on exit.
+        const whole=!!tag
+        if(region)this.audio.endUnderworld?.()
         if(r) this.audio.invalidateTheme()
         for(const voice of this.audio.mixer?.voices??[]){
             const def=sounds[voice.key]
-            if(def.pack!==pack || voice.preview || (!r && def.channel!=="ambient")) continue
+            if(def.pack!==sounds[bed].pack || voice.preview || (!whole && def.channel!=="ambient")) continue
             voice.stop()
         }
         let residual=0
-        for(const v of this.audio.mixer?.voices??[]) if(!v.preview && sounds[v.key].pack===pack && (r || sounds[v.key].mode==="persistent")) residual++
-        this.audio.dungeonMetric(r?`${r}_exits`:"dungeon_exits")
-        if(residual) this.audio.dungeonMetric(r?`${r}_residual`:"dungeon_residual",residual)
-        this.region=this.arenaPoint=undefined
+        for(const v of this.audio.mixer?.voices??[]) if(!v.preview && sounds[v.key].pack===sounds[bed].pack && (whole || sounds[v.key].mode==="persistent")) residual++
+        this.audio.dungeonMetric(tag?`${tag}_exits`:"dungeon_exits")
+        if(residual) this.audio.dungeonMetric(tag?`${tag}_residual`:"dungeon_residual",residual)
+        this.profile=this.realm=this.arenaPoint=this.region=undefined
         this.entered=this.active=false
         this.next=this.sparse=this.pressure=0
         this.layer=this.fire=undefined

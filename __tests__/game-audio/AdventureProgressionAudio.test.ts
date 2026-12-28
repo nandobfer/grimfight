@@ -91,7 +91,7 @@ it("reproduz no convidado as transições e o crédito publicados pelo anfitriã
         const config = {floor:2}, encounter = {playerId:"guest"}
         const world = {sync:vi.fn()}
         const guest = Object.assign(Object.create(AdventureEconomyReplication.prototype),{
-            config, world, game:{audioDirector:director,events}, counter:0,
+            config, world, game:{audioDirector:director,events,playerTeam:{activeTraits:[]}}, counter:0,
             local:{encounter,unit:{attributes:{damage:{reset:vi.fn()},power:{reset:vi.fn()}}}},
             formation:{apply:()=>true}, halt:vi.fn(), publish:vi.fn(),
         })

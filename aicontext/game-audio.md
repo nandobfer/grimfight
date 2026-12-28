@@ -12,6 +12,22 @@ Na Aventura, `AdventureCombatEvents` aceita da S15 apenas ações corporais comp
 
 `AudioDirector` usa o ciclo da zona de Edno para manter a camada da barreira, independentemente da vida do dono e do escudo pessoal. Correntes, deslocamento de Dracula e anúncios de aura usam cancelamento por ocorrência. Os quadros integrais da Aventura transportam apenas as barreiras vigentes para retomada após revelação. Nenhum estado sonoro entra no save. [Cobertura e aceite S09](../docs/evidence/gri-248/README.md).
 
+## Magia arcana e destino · S10
+
+`ArcaneAudioCatalog` associa cada som ao herói, função e exigência de vítima. `ArcaneAudio` agrupa os exemplos do debug e vincula preparações e voos a ocorrências canceláveis. A classe encerra o som no descarte, mesmo durante a decodificação. Os impactos passam por `CombatAudio.during`, com precedência das defesas. O diretor permite que contatos e resultados recentes terminem na transição para preparação e os interrompe na próxima luta.
+
+`IceLightningAudio` também mantém carga e buraco negro de Robilton e o fluxo de Dranho. No convidado, o fluxo depende do feixe A10 e da visibilidade dos dois atores no quadro. A restauração usa o tempo e a fase da ação; `resumeFlight` não anuncia lançamentos anteriores. Rodolfo usa o projétil escolhido, o primeiro contato da corrente e a transição de dano de `RodolfoNukeFx`. A explosão preserva as defesas com `defensesOnly`; `silent` silencia também defesas em pulsos periódicos.
+
+No protocolo `actions-9`, a ação do D6 carrega a face, a ocorrência e a vítima. O convidado cria o dado e publica `adventure-result` antes de pedir o som. O quadro de reconciliação exclui o histórico; a S10 usa a idade estimada da entrega ao vivo. A Torre confirma o saque na bolsa. Na Aventura, a fila salva origem e face opcionais até a colocação. O recibo de inserção identifica o drop e a categoria. Só o primeiro desenho, se visível, confirma o som na posição do item. Retratos integrais e filas antigas sem origem permanecem silenciosos.
+
+`ArcaneMetrics` compartilha a família `audio_skill_*` com S05. O diretor conta a assinatura da execução e os agrupamentos quando o mixer inicia a voz. A [evidência](../docs/evidence/gri-249/README.md) detalha a escuta e os limites da medição.
+
+## Sinergias · S11
+
+Cada `AudioDirector` possui um `TraitAudio`. `TraitAudioMap` classifica os nomes do registro, compara estágios positivos e reduz ganhos e perdas simultâneos a uma troca. `baseline` invalida confirmações pendentes e registra o estado inicial, restaurado ou integral em silêncio. Na Torre, `prepare` consolida os recálculos síncronos da preparação em uma microtarefa. Na Aventura, `AdventureEconomyReplication.apply` compara a composição após aceitar a formação incremental. A confirmação de Interface é local.
+
+O combate usa `emit`, com origem, vítima e ocorrência. A réplica confere quadro revelado, formação, visibilidade, mestre, validade temporal e identidade da ocorrência. A ameaça Feral fica no diretor, fora do escopo descartável dos modificadores; a reconciliação do quadro restaura só a textura visível. Encerrar o estado libera a voz. `TraitAudioMetrics` agrega os indicadores locais descritos em [Audio Rig](../docs/audio-rig.md).
+
 ## Gelo e eletricidade · S05
 
 `IceLightningSounds` define o catálogo, a origem de cada fase e as assinaturas contadas. `IceLightningExamples` agrupa a escuta isolada de Debug → Sons. `sustain` registra uma ocorrência por efeito em `IceLightningAudio` e devolve sua função de encerramento. O registro por cena aceita estados restaurados antes do diretor; `AdventureScene` sincroniza após `restoreActions` e a criação do diretor. O jogo usa os estados de combate existentes, sem gravar vozes no save. A réplica reconcilia as persistências observadas e o diretor acompanha posição e progresso no `postupdate`.
@@ -82,7 +98,7 @@ Uma recusa assíncrona que devolve o jogador ao menu usa o contexto ativo. `Phas
 | `gold`, `chest` | Crédito ou abertura da bolsa na Torre; na Aventura, recibo de divisão positiva, ouro acumulado para a próxima divisão ou abertura aceita, somente em revisão nova e incremental. |
 | `heal`, `death` | Recuperação positiva de vida e morte de unidade ativa em combate. |
 
-O catálogo define o canal de interface para ouro e baú, sem posição; os demais usam combate. A Torre usa o centro da câmera. A Aventura usa o herói ou o aliado acompanhado e atenua detalhes distantes. O anfitrião publica os acontecimentos visíveis mesmo com áudio local desativado. O protocolo `actions-7` indica o próximo quadro de mundo, a vítima visível e a ocorrência coletiva quando aplicável. Invocações usam o índice do mestre e o identificador `summon:` validado contra a apresentação da réplica. O convidado verifica sequência, visibilidade, posição e vínculo com o mestre. A fila expira e é descartada na ressincronização. Predição e reposição integral não geram som.
+O catálogo define o canal de interface para ouro e baú, sem posição; os demais usam combate. A Torre usa o centro da câmera. A Aventura usa o herói ou o aliado acompanhado e atenua detalhes distantes. O anfitrião publica os acontecimentos visíveis mesmo com áudio local desativado. O protocolo `actions-8` indica o próximo quadro de mundo, a vítima visível e a ocorrência coletiva quando aplicável. Invocações usam o índice do mestre e o identificador `summon:` validado contra a apresentação da réplica. O convidado verifica sequência, visibilidade, posição e vínculo com o mestre. A fila expira e é descartada na ressincronização. Predição e reposição integral não geram som.
 
 ## Combate universal
 
@@ -119,6 +135,18 @@ Em `play_summary`, comparar `audio_result_played` (início ou promoção de voz 
 `Variations` alterna os arquivos por família sem sorteios de jogo. `BufferCache` compartilha carregamentos, mantém os buffers recentes e cancela a rede no descarte. O diretor descarta ações vencidas e agrupa contatos próximos. O mixer prioriza morte local e habilidades, limita vozes por família, canal e total, reduz canais secundários e comprime picos. A velocidade modifica a janela de preparação; o timbre permanece estável. Pausa, silêncio e mudança de rodada invalidam pedidos pendentes. A aba Sons isola a audição e interrompe a sequência ao desmontar.
 
 ## Masmorra e golpes anunciados
+
+`DungeonAudioProfiles` associa o ambiente à aparência efetiva. Trono Infernal e Necrópole compartilham o controlador da Dark Dungeon. A lava parte das salas e travessias de canais; as manifestações espectrais também ocupam passagens. Na Torre, o deslocamento dos personagens em combate alimenta os passos. Ao mudar de andar, inclusive no mesmo tema, o diretor encerra as vozes regionais e invalida decodificações pendentes. A rotação A/B/C avança quando a voz começa.
+
+`InfernoNecropolisCatalog` complementa `BestiaryAudio.signature` sem alterar a lista original. A espécie determina movimento, ataque, reação, morte e fúria. A partida de Deathbolt usa a assinatura do Espectro. Marreta e Drenagem prendem a preparação à ocorrência; a ruptura acompanha a resolução mesmo se todos escaparem. A primeira cura efetiva da drenagem confirma o retorno. `Summon.guard` confirma o chamado do Lich após criar o guarda. O Necromante mantém `raiseBones`.
+
+`BossStrikeAudio` usa o ID do golpe da rotação mesmo para chefes promovidos ou mistos. A fúria segue a transição confirmada na expedição. A Torre usa o padrão fixo da espécie. A restauração pode retomar o trecho restante da preparação sem repetir o alerta.
+
+### Telemetria · audio / inferno-necropole
+
+Em `play_summary`, separe `audio_inferno_` e `audio_necropole_` por implantação, `mode`, `party` e faixa `fps`, informando `samples`. Some os campos antes de dividir, omitindo denominadores vazios: `active/entries` mede fundos iniciados por entrada, `ms/loads` mede o tempo médio até a decodificação (inclui aquecimento, exclui desbloqueio, cache pronto e espera duplicada), `timely/eligible` e `missed/eligible` medem os avisos, `residual/exits` mede vozes restantes por saída. `audioOverflow` registra saturação. Avisos S14 usam o ambiente atual e, fora desses dois temas, a família do golpe. Os do Rei continuam nas métricas da masmorra.
+
+Cada aviso visível com som de combate habilitado fecha uma vez, ao iniciar dentro do prazo ou ao perder a oportunidade. A janela reúne até doze amostras de cinco segundos de jogo ativo. Encerramentos abruptos podem perder dados. Aplicam-se os filtros e a retenção da telemetria web existente: excluir DNT, debug, prévia, desktop e offline. Sem áudio, identificadores de atores, coordenadas, seeds ou eventos por ataque. Requisições nginx indicam tráfego; o início no mixer ainda exige confirmação perceptiva em jogo.
 
 `DungeonAudio` acompanha a aparência da Torre e a expedição da Aventura. O vento continua na preparação da Torre. A pressão de confronto acompanha a rodada ou a atividade do grupo e a fase da expedição. Ela ocupa a vaga do fogo durante o combate. `DungeonAudioSources` localiza fontes na planta já gerada, com preferência pela fonte atual. A visão limita detalhes e presença inimiga. O diretor atualiza ganho e panorama do loop por identidade e tenta novamente se a voz faltar. A saída invalida pedidos e libera as vozes ambientais.
 

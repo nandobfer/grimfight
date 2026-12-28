@@ -17,6 +17,7 @@ export function isTrade(op: string): op is Trade {
     return ["buy", "sell", "equip", "remove", "combine", "move", "drop"].includes(op)
 }
 export type Receipt = {
+    destiny?: {drop:string; tier:NonNullable<ReturnType<typeof resolveSoritaDrop>>}
     openedChest?: true; share?: number; pooled?: boolean; purchase?: { seq: number; id: string; target?: string }
     trade?: { seq: number; outcome: Trade | "refused" | "cancelled"; key?: string }
     placed?: string
@@ -57,7 +58,7 @@ export class AdventureEconomy {
     // A separate descending range keeps ordinary loot IDs (and glove seeds) unchanged.
     private debugSerial = Number.MAX_SAFE_INTEGER
     private reserved = new Set<string>()
-    private entryQueue: Copy[] = []
+    private entryQueue: (Copy & {destiny?:{source:string;face:number}})[] = []
     revision = 0
     snapshot(){
         return {market:structuredClone(this.market),rewarded:[...this.rewarded],serial:this.serial,potionSerial:this.potionSerial,
@@ -129,9 +130,10 @@ export class AdventureEconomy {
         this.reserved.add(id)
         const item={id,key:destinyStream(this.loot.config,'sorita:'+source).pick(pool)}
         const point=access.place(access.position,this.market.ground)
-        if(point)this.market.ground.push({id:'drop:'+id.slice(1),kind:'item',item,...point})
-        else this.entryQueue.unshift(item)
-        return {face,item}
+        const drop='drop:'+id.slice(1)
+        if(point)this.market.ground.push({id:drop,kind:'item',item,x:point.x,y:point.y})
+        else this.entryQueue.unshift({...item,destiny:{source,face}})
+        return {face,item,tier,drop:point?drop:undefined}
     }
     private next() {
         let id: string
@@ -237,7 +239,14 @@ export class AdventureEconomy {
             if(d.kind==='item' && full)return 'Mochila cheia.'
             m.ground.splice(m.ground.indexOf(d), 1)
             const next=this.entryQueue.pop()
-            if(next)this.dropCopy(next,d)
+            if(next){
+                const {destiny,...item}=next
+                this.dropCopy(item,d)
+                if(destiny && this.dice.has(destiny.source)){
+                    const tier=resolveSoritaDrop(destiny.face)
+                    if(tier) receipt.destiny={drop:m.ground[m.ground.length-1].id,tier}
+                }
+            }
             if (d.kind === "gold") {
                 const monster = d.source === 'common' || d.source === 'strong'
                 const total = d.amount + (monster ? this.goldRemainder : 0)

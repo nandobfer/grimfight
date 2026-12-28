@@ -1,4 +1,7 @@
 import { templeSounds } from "./TempleAbyssAudioCatalog.ts"
+import { underworldSounds } from "./InfernoNecropolisCatalog.ts"
+import { traitSounds } from "./TraitSounds.ts"
+import { arcaneSounds } from "./ArcaneAudioCatalog.ts"
 import { poisonSounds } from "./PoisonAudioCatalog.ts"
 import { heroSounds, type HeroCue } from "./HeroAbilityAudioCatalog.ts"
 import { fireSounds } from "./FireAudioCatalog.ts"
@@ -63,6 +66,7 @@ export const progressionSounds = {
     gameOver: progression("fim", "Fim da partida", 1.86, 1, .95),
 }
 export const sounds = {
+    ...traitSounds,
     ...heroSounds as Record<HeroCue,SoundDefinition>,
     ...progressionSounds,
     slash: pilot("01-espada", "Corte de espada · Maximus", 0.64),
@@ -86,9 +90,11 @@ export const sounds = {
     ...commerceSounds,
     ...fireSounds,
     ...iceSounds,
+    ...arcaneSounds,
     ...poisonSounds,
     ...bestiarySounds,
     ...templeSounds,
+    ...underworldSounds,
 }
 export type Cue = keyof typeof sounds
 export const cues = Object.keys(sounds) as Cue[]

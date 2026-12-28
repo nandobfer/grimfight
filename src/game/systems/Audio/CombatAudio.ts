@@ -1,3 +1,4 @@
+import { preparation14 } from "./InfernoNecropolisAudio"
 import { heroHeal } from "./HeroAbilityAudio"
 import { reaction, signature } from "./BestiaryAudio"
 import type { Creature } from "../../creature/Creature"
@@ -8,7 +9,7 @@ import { contact, release, impact } from "./CombatAudioResolver"
 import type { Weapon } from "./CombatAudioCatalog"
 import { hit, type Strike } from "../MonsterAttacks/StrikeGeometry"
 
-type Manifestation={weapon?:Weapon; specific?:Cue; victim?:Creature; silent?:boolean; consumed?:boolean; occurrence?:object; point?:{x:number;y:number}}
+type Manifestation={weapon?:Weapon; specific?:Cue; victim?:Creature; silent?:boolean; defensesOnly?:boolean; consumed?:boolean; occurrence?:object; point?:{x:number;y:number}}
 const occurrences=new WeakMap<object,number>()
 let serial=0
 export function occurrenceId(event:object){
@@ -32,15 +33,26 @@ export function pulse<T extends object>(plot:T):T{
     periodicHealing.add(plot)
     return plot
 }
+const rebirth=new WeakSet<Creature>()
+export function rebirthHeal(unit:Creature){
+    rebirth.add(unit)
+    try { unit.heal(1) } finally { rebirth.delete(unit) }
+}
 export function confirmHealing(unit: Creature, plot?:{source:string;healer:Creature}){
+    if(!plot && rebirth.delete(unit))return
+    if(plot?.source==="Trait: Holy"){
+        unit.scene.audioDirector?.traits?.signal("holyMend",plot.healer,unit)
+        return
+    }
     if(heroHeal(unit,plot))return
+    if(plot && plot.healer?.name==="rokmora" && periodicHealing.has(plot)) return
     if(plot && periodicHealing.has(plot) && plot.healer.name==="helyna"){
         const key=plot.source==="Rejuvenation"?"sprout":plot.source==="Regeneração Frenética"?"bearPulse":undefined
         if(key)return unit.scene.audioDirector?.emit(key,unit,plot.healer,false,unit)
     }
     const link=returns.get(unit)
     if(!plot && link) {
-        if(link.valid) unit.scene.audioDirector?.emit("soulReturn",unit,link.caster,false,unit,link.id)
+        if(link.valid) unit.scene.audioDirector?.emit(link.caster.name==="wraith"?"spectralReturn":"soulReturn",unit,link.caster,false,unit,link.id)
         return
     }
     const cue=healing(plot)
@@ -50,15 +62,24 @@ export function healing(plot?:{source:string}){
     return plot && periodicHealing.has(plot)?"pulse":plot?.source==="Lifesteal"?"drain":"heal"
 }
 const threatened=new WeakMap<Strike,Set<Creature>>()
-export function announce(actor:Creature,strike:Strike,targets:readonly Creature[],specialized=false){
+export function announce(actor:Creature,strike:Strike,targets:readonly Creature[],specialized=false,bossRotation=false){
     if(!actor.scene?.audioDirector) return
     const inside=targets.filter(t=>t.active && t.health>0 && !t.isInvulnerable && hit(strike,t))
     threatened.set(strike,new Set(inside))
+    if(specialized) return
+    const preparation=bossRotation?undefined:preparation14(actor.name)
+    if(preparation){
+        const audio=actor.scene.audioDirector
+        const point=strike.points[0]??actor
+        const recipients=inside.filter(t=>t.visible && audio.canHear(t,point))
+        const victim=recipients.find(t=>t===audio.hero)??recipients[0]
+        audio.emit(preparation,point,actor,false,victim,occurrenceId(strike),undefined,recipients)
+        return
+    }
     if(actor.name==="skeleton_cryomancer") {
         actor.scene.audioDirector.emit("snowWarning",strike.points[0],actor,false,undefined,occurrenceId(strike))
         return
     }
-    if(specialized) return
     const weapon=profile(actor).weapon??"spirit"
     actor.scene.audioDirector.emit(`ready-${weapon}`,actor,actor,false,inside[0])
 }
@@ -93,6 +114,7 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     if(direct && ctx.silent) return
     if(actor.name==="megumin" && source===actor.abilityName) return
     const defense=r.type==="block" || r.absorbed>0
+    if(direct && ctx.defensesOnly && !defense) return
     if(!basic && !defense && !direct && hitFxType!=="fire") return
     if(direct && ctx.victim) ctx.consumed=true
     const w=(direct && ctx.weapon) || profile(actor).weapon || "spirit"

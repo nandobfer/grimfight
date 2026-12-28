@@ -6,6 +6,18 @@ Na Aventura, `AudioDirector` entrega ataques e contatos visíveis com vítima ao
 
 **S09 · Proteção, cura e necromancia.** Em Debug → Sons, escolha **Heróis S09** ou pesquise `herois-09`. Os filtros **Curas**, **Proteções**, **Formas**, **Correntes**, **Caçada e drenagem** e **Invocações** isolam as comparações. [Receita, medições, telemetria e roteiro de escuta](evidence/gri-248/README.md).
 
+## S11 · Sinergias
+
+`TraitSounds.ts` registra `sinergias-11` no catálogo compartilhado. O diretor prepara as frases de composição e as manifestações dos estágios presentes. A rotação só confirma o arquivo iniciado pelo mixer e reavalia a escolha depois da decodificação concorrente. A respiração usa a margem declarada no clipe; o fim da ameaça libera a voz mesmo com carga pendente.
+
+Para reproduzir o pacote, siga o [guia da receita](../assets-src/audio/packages/sinergias-11/guia.txt). A [evidência da GRI-250](evidence/gri-250/README.md) inclui medições e roteiro de escuta.
+
+### Leitura de `play_summary` · áudio / sinergia
+
+Compare janelas de deploy no mesmo modo e com a mesma retenção da fonte. Informe a quantidade de resumos e `audio_synergy_samples` (amostras com atividade). Some `audio_synergy_played` e `audio_synergy_dropped` para conferir `audio_synergy_eligible`. Divida o total iniciado pelo total elegível apenas quando houver denominador. Descartes incluem silêncio e contexto indisponível. `grouped` conta transições adicionais agrupadas, `recompute` conta recomposições sem mudança e `duplicate` conta reinícios da mesma confirmação. Esses sufixos usam o prefixo `audio_synergy_`.
+
+Compare `combat` (inícios), `peak` (máximo simultâneo, inclusive Interface) e a distribuição de `fps` por faixa. Separe `unknown` e janelas com `overflow`. O resumo reúne até doze amostras de cinco segundos ativos e fecha a fração restante ao sair. Aplicam-se os filtros de produção web, privacidade e disponibilidade do rastreador. Não há identificadores de criaturas nem envio por efeito. Solicitações de assets no nginx não demonstram reprodução.
+
 O pacote `piloto-01` distribui o material do acervo `sfx-piloto` V1. Para ouvir, entre na Torre ou na Aventura e abra **Debug → Sons**. Busque por habilidade, personagem, nome, chave ou pacote. Use A/B/C, **Comparar**, **Repetir** e **Parar**. A comparação reproduz o arquivo integral e respeita o canal e o silêncio geral. A aba mostra as vozes, o estado do contexto e o carregamento por variante. Toque novamente para repetir um download que falhou.
 
 **Áudio** está no menu inicial e nos menus das duas partidas. O [Music Rig](music-rig.md) usa o canal de música e o mesmo mixer dos efeitos. O navegador pode exigir outro toque após uma interrupção.
@@ -18,6 +30,7 @@ Com as fontes abaixo e o ambiente offline, rode `pnpm audio:generate veneno-alqu
 
 ## Reprodução offline
 
+Para [Magia arcana e destino · S10](evidence/gri-249/README.md), use `pnpm audio:generate arcano-10` para reproduzir e conferir o pacote ou `pnpm audio:import arcano-10` para publicar uma nova composição no diretório local. A [receita](../assets-src/audio/packages/arcano-10/forja.py) verifica as amostras contra o piloto. Os limites de repetição em segundos excluem as margens do arquivo; `seam` mede a diferença entre amostras na junção interna após decodificação. Procure `arcano-10` em **Debug → Sons** para comparar fases e variantes.
 Para [Fogo e lava](evidence/gri-245/README.md), configure `SFX_SOURCE` e `SFX_VSCO` como abaixo. Rode `pnpm audio:generate fogo-lava-01` duas vezes e compare as pastas temporárias. Aponte `SFX_FIRE` para a pasta verificada e rode `pnpm audio:import fogo-lava-01`. O importador confere os hashes de áudio, as medições e os insumos antes de copiar os MP3. Os pontos de emenda usam a margem `loopMargin` do catálogo em cada ponta.
 
 Para [Gelo e eletricidade · S05](evidence/gri-244/README.md), `pnpm audio:generate gelo-eletricidade-05` recompõe as variantes do catálogo em um diretório temporário. `pnpm audio:import gelo-eletricidade-05` grava os manifestos e copia os MP3 verificados. A [receita e os créditos](../assets-src/audio/packages/gelo-eletricidade-05/guia.txt) usam as fontes CC0 da V1. O campo `seam` mede a maior diferença absoluta entre primeira e última amostras decodificadas por canal. `lead` e `tail` contam amostras nas extremidades abaixo do limiar de atividade.
@@ -51,6 +64,22 @@ Somente para autoria deliberada de novas referências, `pnpm audio:generate nave
 Com as mesmas variáveis e o `uv` no PATH, execute `pnpm audio:generate combate-universal-01`. Guarde a pasta impressa, com matrizes, MP3 e medições. Para publicar uma revisão local, aponte `SFX_COMBAT` para essa pasta e execute `pnpm audio:import combate-universal-01`. A importação lê novamente os pares WAV/MP3 e confere as medições, amostras e hashes antes da cópia. A geração sem argumento continua dedicada ao piloto.
 
 `CombatAudioCatalog` define os movimentos, contatos e respostas; as durações alimentam também a receita. Em **Debug → Sons**, procure a chave, o material, a arma ou o nome interno do combatente. A busca inclui famílias compatíveis. A manifestação concreta pode substituir uma família, como nos projéteis de fogo. Veja o [roteiro de escuta S02](evidence/gri-237/README.md).
+
+## Trono Infernal e Necrópole · S14
+
+`inferno-necropole-14` contém 70 famílias com versões A/B/C. O [roteiro de escuta](evidence/gri-255/README.md) reúne os resultados da produção e os cenários para aprovação. Créditos, licença das amostras, receita, hashes e medições ficam em [assets-src](../assets-src/audio/packages/inferno-necropole-14/).
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+export SFX_SOURCE="$HOME/grimfight-maddox/sfx-piloto"
+export SFX_VSCO="$HOME/dndicas-maddox/acervo-dnd-105-v2/fontes/vsco.zip"
+pnpm audio:generate inferno-necropole-14
+pnpm audio:generate inferno-necropole-14
+```
+
+Use um `UV_CACHE_DIR` local completo. Compare os dois diretórios indicados com `diff -qr`. Se forem idênticos, defina `SFX_UNDERWORLD` com o caminho absoluto do primeiro e execute `pnpm audio:import inferno-necropole-14`. O rig copia os MP3 sem recodificar. Mantenha as matrizes fora do repositório. Na validação global, execute `pnpm audio:check` e `pnpm check:assets`.
+
+O fundo, a fonte espacial e a pressão de cada tema repetem o trecho entre as margens indicadas no catálogo. Use **Debug → Sons** para comparar as emendas e percorrer as fases pelo nome do golpe. Essa sequência serve para identificar timbres; a duração da preparação em partida acompanha o relógio do combate.
 
 ## Dark Dungeon 01
 
