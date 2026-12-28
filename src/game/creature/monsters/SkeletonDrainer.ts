@@ -1,5 +1,6 @@
 import { SoulParticles } from "../../fx/SoulParticles"
 import { VitalDrainChannel } from "../../fx/VitalDrainChannel"
+import { drainReturn, occurrenceId } from "../../systems/Audio/CombatAudio"
 import { Deathbolt } from "../../objects/Projectile/Deathbolt"
 import { Dot } from "../../objects/StatusEffect/Dot"
 import { Game } from "../../scenes/Game"
@@ -112,6 +113,16 @@ export class SkeletonDrainer extends Skeleton {
             } else this.playDrainPose()
         }
         const lifeDrain = new VitalDrainChannel(this.target, this)
+        const id = occurrenceId(lifeDrain)
+        const director = this.scene.audioDirector
+        let audible = true
+        const stopAudio = () => {
+            if (!audible) return
+            audible = false
+            director?.cancelCue?.(id)
+            this.off("died",stopAudio).off("destroy",stopAudio)
+        }
+        this.once("died",stopAudio).once("destroy",stopAudio)
 
         const interrupt = () => drain.cancel()
         const drain = new Dot({
@@ -123,6 +134,7 @@ export class SkeletonDrainer extends Skeleton {
             tickRate: saved?.tickRate ?? 750,
             user: this,
             onExpire: () => {
+                stopAudio()
                 this.off("frozen", interrupt)
                 lifeDrain.destroy(true)
                 if (--this.drains > 0) return
@@ -132,6 +144,7 @@ export class SkeletonDrainer extends Skeleton {
                 if (this.active && !this.attacking) this.idle()
             },
             onTick: (damage) => {
+                if(audible) director?.emit("soulSip",target,this,false,target,id)
                 // A controlled Drainer heals its side in sight: the summoner's party, or itself as a boss.
                 const lowestHealth = this.control
                     ? (this.master?.team ?? this.team)
@@ -140,13 +153,14 @@ export class SkeletonDrainer extends Skeleton {
                           .sort((a, b) => a.health / a.maxHealth - b.health / b.maxHealth)[0]
                     : this.team.getLowestHealth()
                 if (lowestHealth) {
-                    lowestHealth.heal(damage)
+                    drainReturn(lowestHealth,damage,this,id,audible)
                     new SoulParticles(this.scene, lowestHealth.x, lowestHealth.y)
                 }
             },
         })
         this.once("frozen", interrupt)
         drain.start()
+        if (!saved && audible) director?.emit("soulLink",target,this,false,target,id)
         if (saved) {
             drain.totalTimePassed = saved.totalTimePassed
             drain.timeSinceLastTick = saved.timeSinceLastTick

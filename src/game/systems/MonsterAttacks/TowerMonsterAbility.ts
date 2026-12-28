@@ -6,7 +6,7 @@ import type { DamageType } from "../../ui/DamageNumbers"
 import { Lifetime } from "../../tools/Lifetime"
 import { StrikePreparation } from './StrikePreparation'
 import { combatDelta } from "../CombatClock"
-import { announce, resolveWarning } from "../Audio/CombatAudio"
+import { announce, occurrenceId, resolveWarning } from "../Audio/CombatAudio"
 import { bodyExtentsOf } from "../Movement/ArenaBounds"
 import type { BossAttack, BossPattern } from "./MonsterAttackPatterns"
 import { BossStrikeEffects, drawStrike, type BossVisualTheme } from "./StrikeEffects"
@@ -68,7 +68,7 @@ export class TowerMonsterAbility {
      * Announces a cast. `remaining` resumes a saved warning: the same strike, only the time left,
      * with the animation continued from the matching frame.
      */
-    start(cast: TowerCast, remaining = cast.strike.duration) {
+    start(cast: TowerCast, remaining = cast.strike.duration, restoring = false) {
         this.cancel()
         const owner = this.owner
         const scene = owner.scene
@@ -101,7 +101,8 @@ export class TowerMonsterAbility {
             life.add(() => graphics.destroy())
         }
         const { strike } = cast
-        if(scene.audioDirector && left===strike.duration) announce(owner,strike,enemiesOf(owner))
+        if(scene.audioDirector && !restoring && left===strike.duration) announce(owner,strike,enemiesOf(owner))
+        if(owner.name==="skeleton_cryomancer") life.add(()=>scene.audioDirector?.cancelCue?.(occurrenceId(strike)))
         if (strike.preparation) {
             const preparation = this.preparation = new StrikePreparation(owner, pending.view)
             life.add(() => {
@@ -142,6 +143,7 @@ export class TowerMonsterAbility {
             const strike = { ...pending.cast.strike, remaining: 0 }
             owner.idle()
             resolveWarning(owner,pending.cast.strike)
+            if(owner.name==="skeleton_cryomancer") owner.scene.audioDirector?.emit("snowBlast",strike.points[0],owner)
             pending.cast.impact(strike)
             this.effects?.resolve(strike, this.sequence)
             return

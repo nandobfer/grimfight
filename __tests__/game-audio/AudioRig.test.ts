@@ -5,7 +5,7 @@ import { it, expect, vi } from "vitest"
 import { runtimePaths } from "../../vite/pwaInventory.mjs"
 import { audioPaths, cues, sounds, Variations } from "../../src/game/systems/Audio/AudioCatalog"
 
-it.each([["piloto-01", 15], ["comercio-18", 29], ["combate-universal-01", 76]] as const)("distribui %s com duração, hash e URL versionada", (pack, count) => {
+it.each([["piloto-01", 15], ["comercio-18", 29], ["combate-universal-01", 76], ["bestiario-04",40]] as const)("distribui %s com duração, hash e URL versionada", (pack, count) => {
     const dir = `assets-src/audio/packages/${pack}/`
     const hashes = JSON.parse(readFileSync(dir + "sources.json", "utf8"))
     const refs = JSON.parse(readFileSync(dir + "conferencia.json", "utf8"))
@@ -16,7 +16,7 @@ it.each([["piloto-01", 15], ["comercio-18", 29], ["combate-universal-01", 76]] a
     const unique = new Set<string>()
     const reels = pack === "piloto-01" ? ["grimfight-15-efeitos","grimfight-combate"] : []
     expect(Object.keys(refs.mp3).sort()).toEqual([...Object.keys(hashes), ...reels].sort())
-    if (pack === "comercio-18") {
+    if (pack === "comercio-18" || pack === "bestiario-04") {
         const original = JSON.parse(readFileSync("assets-src/audio/packages/piloto-01/conferencia.json", "utf8"))
         for (const [key, sample] of Object.entries(refs.samples)) expect(sample).toEqual(original.samples[key])
     }
@@ -33,6 +33,10 @@ it.each([["piloto-01", 15], ["comercio-18", 29], ["combate-universal-01", 76]] a
             expect(hash).toBe(hashes[slug].mp3)
             expect(refs.mp3[slug]).toMatchObject({ duration: s.duration, bytes: bytes.length })
             expect(refs.mp3[slug].dBTP).toBeLessThan(-.95)
+            if(pack==="bestiario-04") {
+                expect(refs.mp3[slug].onsetMs).toBeLessThan(50)
+                expect(hashes[slug].wav).toMatch(/^[a-f0-9]{64}$/)
+            }
             expect(inventory.has(`assets/${file}?v=teste`)).toBe(true)
             unique.add(hash)
         }

@@ -188,6 +188,10 @@ it("classifica todo o elenco e as formas sem consultar armadura",()=>{
     expect(profile({name:"helyna",druidForm:"human"}).weapon).toBe("bow")
     expect(profile({name:"helyna",druidForm:"cat"},"attacking2").weapon).toBe("bite")
     expect(profile({name:"helyna",druidForm:"bear"}).weapon).toBe("claw")
+    expect(profile({name:"zombie"},"attacking2").weapon).toBe("bite")
+    expect(profile({name:"zombie"},"attacking1").weapon).toBe("claw")
+    expect(profile({name:"armored_skeleton"}).death).toBe("fallPlate")
+    expect(profile({name:"slime"}).death).toBe("fallGel")
 })
 
 it("separa preparação, execução e contato no quadro real, inclusive com interrupção",()=>{

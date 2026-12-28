@@ -1,3 +1,4 @@
+import { bestiaryPack, bestiarySounds } from "../../src/game/systems/Audio/BestiaryAudioCatalog.ts"
 import { createHash } from "node:crypto"
 import { mkdirSync, readFileSync, readdirSync, copyFileSync, mkdtempSync } from "node:fs"
 import { basename, join } from "node:path"
@@ -7,7 +8,7 @@ import { audioPaths, sounds } from "../../src/game/systems/Audio/AudioCatalog.ts
 import { commerceSounds } from "../../src/game/systems/Audio/CommerceSounds.ts"
 
 const mode = process.argv[2]
-const packs = ["piloto-01", "comercio-18"]
+const packs = ["piloto-01", "comercio-18", bestiaryPack]
 const combatPack = "combate-universal-01"
 const combat = Object.entries(sounds).filter(([, s]) => s.pack === combatPack)
 const selected = process.argv[3]
@@ -115,7 +116,8 @@ function produce(pack: string) {
     if (mode === "generate" || (!pilot && mode === "import")) {
         const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
         console.log(output)
-        run(`${source}/forja.py`, output, ...(pilot ? [] : [JSON.stringify(commerceSounds)]))
+        const catalog = pack === bestiaryPack ? bestiarySounds : commerceSounds
+        run(`${source}/forja.py`, output, ...(pilot ? [] : [JSON.stringify(catalog)]))
         const manifest = mode === "import" ? output : source
         verify(pack, output, true, manifest)
         run("scripts/audio-rig/measure.py", manifest, output)

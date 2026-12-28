@@ -68,6 +68,43 @@ afterEach(() => {
     vi.unstubAllGlobals()
 })
 
+it("falha em lote não confirma a assinatura e uma voz removida não volta após decodificação",async()=>{
+    const {director,actor,events,sources}=fixture()
+    const metrics=vi.fn()
+    events.on("audio-metric",metrics)
+    director.emit("stepPlate",actor,actor)
+    director.emit("stepPlate",actor,actor)
+    actor.emit("destroy")
+    await settle()
+    expect(sources).toHaveLength(0)
+    expect(metrics).toHaveBeenCalledWith("best_dropped",2)
+    expect(metrics.mock.calls.some(([k])=>k==="best_signed"||k==="best_grouped")).toBe(false)
+    events.emit("gamestate","idle")
+    expect(metrics).toHaveBeenCalledWith("best_eligible",1)
+})
+
+it("cancela uma preparação em decodificação e encerra só a ocorrência indicada",async()=>{
+    const {director,actor,events,sources}=fixture()
+    const metrics:string[]=[]
+    events.on("audio-metric",k=>metrics.push(k))
+    director.emit("snowWarning",actor,actor,false,undefined,1)
+    director.cancelCue(1)
+    await settle()
+    expect(sources).toHaveLength(0)
+    director.emit("snowWarning",actor,actor,false,undefined,2)
+    director.emit("snowWarning",actor,actor,false,undefined,2)
+    director.emit("soulLink",actor,actor,false,undefined,4)
+    await settle()
+    expect(sources).toHaveLength(2)
+    expect(metrics.filter(k=>k==="best_signed")).toHaveLength(1)
+    expect(metrics.filter(k=>k==="best_grouped")).toHaveLength(1)
+    director.cancelCue(2)
+    expect(sources.filter(s=>s.stop.mock.calls.length)).toHaveLength(1)
+    actor.emit("destroy")
+    expect(sources.every(s=>s.stop.mock.calls.length===1)).toBe(true)
+    expect(actor.listenerCount("died")).toBe(0)
+})
+
 it("mede vozes independentes do mesmo gesto no mixer e separa a repetição bloqueada", async () => {
     const {director, events, sources, scene} = fixture()
     const metrics: string[] = []

@@ -5,9 +5,16 @@ import { Item } from "../../systems/Items/Item"
 import { computeCR } from "../../tools/ChallengeRating"
 import { PreferredPosition } from "../../tools/Grid"
 import { Creature } from "../Creature"
+import { BestiaryMovement } from "../../systems/Audio/BestiaryMovement"
 import { scaleMonsterStats, scaledMonsterBaseScale } from "../CreatureProfile"
 
 export class Monster extends Creature {
+    private readonly footsteps = new BestiaryMovement()
+
+    override markMovedOutsidePhysics() {
+        this.footsteps?.reset()
+        super.markMovedOutsidePhysics()
+    }
     /** Largest base scale this kind reaches when scaled (planner and instance read the same cap). */
     static readonly maxScale?: number
 
@@ -113,6 +120,7 @@ export class Monster extends Creature {
 
     override update(time: number, delta: number): void {
         super.update(time, delta)
+        this.footsteps.update(this)
 
         this.updateFx()
     }

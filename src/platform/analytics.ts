@@ -3,6 +3,7 @@ import type { AdventureView, Launch } from "../game/systems/Adventure/AdventureT
 import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../game/systems/Performance/SoakRunner"
 import { Lifetime, type LifetimeEmitter } from "../game/tools/Lifetime"
 import { desktop } from "./desktop"
+import { bestMetrics } from "../game/systems/Audio/BestiaryMetrics"
 import { tradeMetrics } from "../game/systems/Audio/CommerceAudio"
 
 const website = "f155df5b-ba2f-40bf-939c-9f8235203911"
@@ -48,7 +49,7 @@ function loadTracker() {
     return send
 }
 
-const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped", ...tradeMetrics] as const
+const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped", ...tradeMetrics,...bestMetrics] as const
 type AudioField = typeof audioFields[number]
 class GameAnalytics {
     private readonly send = loadTracker()
@@ -77,10 +78,11 @@ class GameAnalytics {
         let impactSamples=0, impactFps=0, recentContact=false
         let paused = false, bossWon = false, defeated = false
         let audio:Record<string,number>={}
+        let bestFps=0,bestSamples=0,bestActivity=false
         const once=new Set<AudioField>()
         const begin=performance.now()
         const audioMetric=(key:AudioField,count=1)=>{
-            if (key?.startsWith?.("trade_") && (paused || scene?.game.isPaused || !scene?.sys.isActive())) return
+            if ((key?.startsWith?.("trade_") || key?.startsWith?.("best_")) && (paused || scene?.game.isPaused || !scene?.sys.isActive())) return
             if(!scene || !audioFields.includes(key) || !navigator.onLine || document.hidden || navigator.doNotTrack==="1" ||
                 scene.audioDirector?.debug || scene.arenaDebug?.active || scene.isDebugSessionActive()) return
             if (key==="attempt" || key==="activated" || key==="played") {
@@ -89,6 +91,15 @@ class GameAnalytics {
                 if(key==="played") audio.audioFirstMs=Math.round(performance.now()-begin)
             }
             const name=`audio_${key}`
+            if(key.startsWith("best_")){
+                if(!Number.isSafeInteger(count)||count<1) return
+                if(key==="best_requests" || key==="best_played") bestActivity=true
+                const current=audio[name]??0
+                const next=key==="best_peak"?Math.max(current,count):current+count
+                audio[name]=Math.min(65535,next)
+                if(next>65535) audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+next-65535)
+                return
+            }
             if(key.startsWith("impact_")){
                 if(!Number.isSafeInteger(count)||count<1) return
                 recentContact=true
@@ -107,6 +118,12 @@ class GameAnalytics {
                 const mean = fps / samples
                 const averageFps = !samples ? "unknown" : mean < 30 ? "<30" : mean < 50 ? "30-49" : mean < 60 ? "50-59" : "60+"
                 const impacts:Record<string,string|number>={}
+                if(bestMetrics.some(k=>audio[`audio_${k}`])){
+                    const rate=bestFps/bestSamples
+                    for(const k of bestMetrics) impacts[`audio_${k}`]=0
+                    impacts.audio_best_samples=bestSamples
+                    impacts.audio_best_fps=!bestSamples?"unknown":rate<30?"<30":rate<50?"30-49":rate<60?"50-59":"60+"
+                }
                 const fightingMean=impactFps/impactSamples
                 if(audio.audio_impact_eligible) Object.assign(impacts,{
                     audio_impact_played:0,audio_impact_grouped:0,audio_impact_dropped:0,
@@ -114,6 +131,8 @@ class GameAnalytics {
                 })
                 if(navigator.doNotTrack!=="1") this.report(mode, { name: "play_summary", data: { mode, party, wins, losses, averageFps, samples,...impacts,...audio } })
                 audio={}
+                bestFps=bestSamples=0
+                bestActivity=false
                 wins = losses = samples = fps = 0
                 impactFps=impactSamples=0
                 recentContact=false
@@ -125,6 +144,7 @@ class GameAnalytics {
             const value = scene.game.loop.actualFps
             if (!Number.isFinite(value) || value <= 0) return
             fps += value
+            if(bestActivity){ bestSamples++; bestFps+=value; bestActivity=false }
             if(mode==="tower"?scene.state==="fighting":recentContact){
                 impactFps+=value
                 impactSamples++
@@ -138,8 +158,9 @@ class GameAnalytics {
                 this.report(mode, { name: "play_start", data: { mode, party, entry: resumed ? "continue" : "new" } })
                 const timer = window.setInterval(sample, 5000)
                 lifetime.add(() => window.clearInterval(timer))
-                window.addEventListener("pagehide", flush)
-                lifetime.add(() => window.removeEventListener("pagehide", flush))
+                const close=()=>{scene?.audioDirector?.bestiary?.finish();flush()}
+                window.addEventListener("pagehide", close)
+                lifetime.add(() => window.removeEventListener("pagehide", close))
             }
             scene = current
             // Phaser clears scene listeners at shutdown; rebind only for the new scene lifetime.
@@ -171,6 +192,7 @@ class GameAnalytics {
             })
         }
         return () => {
+            scene?.audioDirector?.bestiary?.finish()
             lifetime.dispose()
             flush()
         }

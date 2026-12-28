@@ -1,3 +1,4 @@
+import { bestiarySounds } from "./BestiaryAudioCatalog.ts"
 import { commerceSounds } from "./CommerceSounds.ts"
 import { combatSounds } from "./CombatAudioCatalog.ts"
 
@@ -55,6 +56,7 @@ export const sounds = {
     death: pilot("15-morte", "Morte", 2.12, { priority: 2 }),
     ...combatSounds,
     ...commerceSounds,
+    ...bestiarySounds,
 }
 export type Cue = keyof typeof sounds
 export const cues = Object.keys(sounds) as Cue[]
