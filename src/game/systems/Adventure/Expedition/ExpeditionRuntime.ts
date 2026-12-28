@@ -28,6 +28,7 @@ import { BossStrikeAudio } from "../../Audio/BossStrikeAudio"
 
 type Channel = { from: Participant; to: Participant; start: number; point: Point; cancel: () => void }
 export type ExpeditionView = {
+    sentAt?:number
     full?:boolean
     carrier?:string
     bossesDefeated: number
@@ -103,7 +104,7 @@ export class ExpeditionRuntime {
             const s=host?this.boss.strike:this.view?.strike
             const seq=host?this.boss.sequence:this.view?.sequence??0
             if(this.flow.phase==="battle" && actor && s && (host || this.view?.floor===this.config.floor))
-                this.sound.update(actor,this.plan.attacks[s.kind],s,seq,seq===this.restored)
+                this.sound.update(actor,this.plan.attacks[s.kind],s,seq,seq===this.restored,host?undefined:this.replicaDue)
             else if(!this.view?.impact || host) this.sound.cancel()
             if(!this.heardRage && (host?this.boss.enraged:this.view?.rage)){
                 this.heardRage=true
@@ -199,6 +200,7 @@ export class ExpeditionRuntime {
     private disposed = false
     private preview = ['expedition','a08','a09','a10'].includes(previewMode()??'')
     view?: ExpeditionView
+    private replicaDue?:number
     constructor(
         private game: Game,
         private config: Config,
@@ -728,11 +730,11 @@ export class ExpeditionRuntime {
             preview: this.preview,
         }
         if(full){
-            this.session?.send("expedition",{...view,full:true},false,to)
+            this.session?.send("expedition",{...view,full:true,sentAt:performance.now()},false,to)
             return
         }
         if (impact) {
-            this.session?.send('expedition',{...view,impact},false)
+            this.session?.send('expedition',{...view,impact,sentAt:performance.now()},false)
             return
         }
         const key = JSON.stringify(view)
@@ -741,7 +743,7 @@ export class ExpeditionRuntime {
             this.view = view
             this.last = key
         }
-        this.session?.send("expedition", view, false, to)
+        this.session?.send("expedition", s ? {...view,sentAt:performance.now()} : view, false, to)
     }
     private revivalProgress(revivals: ExpeditionView['revivals']) {
         if (!revivals?.length) return
@@ -754,6 +756,10 @@ export class ExpeditionRuntime {
         if (v.floor !== undefined && v.floor !== this.config.floor) return
         const sequence = v.sequence ?? 0
         if (sequence < (this.view?.sequence ?? 0) || (v.strike && sequence <= this.resolved)) return
+        if(v.strike && this.session){
+            const clock=this.game.combatClock
+            this.replicaDue=clock.nowMs+v.strike.remaining-this.session.hostAge(v.sentAt)*clock.speed
+        }
         if(v.full){
             this.sound.restore()
             this.restored=sequence
@@ -763,7 +769,7 @@ export class ExpeditionRuntime {
             if (v.impact && sequence > this.resolved && v.phase === 'battle'){
                 const actor=this.soundActor()
                 if(!v.full && actor && v.floor===this.config.floor && v.carrier===actor.id)
-                    this.sound.resolve(actor,this.plan.attacks[v.impact.kind],v.impact,sequence)
+                    this.sound.resolve(actor,this.plan.attacks[v.impact.kind],v.impact,sequence,this.session?.hostAge(v.sentAt))
                 this.effects.resolve(v.impact,sequence)
             } else this.sound.cancel()
             this.resolved = sequence

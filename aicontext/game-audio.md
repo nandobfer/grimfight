@@ -35,7 +35,11 @@ Contatos no jogador têm prioridade máxima. `result` arbitra uma vez por result
 
 `walk` recebe posições do grupo ou coordenadas aceitas de `applyWorld` antes da previsão. Pausa, sincronização, descontinuidades e reposicionamentos reiniciam a referência. Os passos concorrem por uma emissão com preferência local.
 
-`BossStrikeAudio` pertence à rotação da expedição ou à habilidade da Torre. A espécie determina a rotação fixa da Torre; na expedição o plano do andar identifica cada golpe, inclusive de outra espécie. `announce` continua registrando ameaçados para a esquiva. A preparação usa a janela restante no relógio de combate. Só a resolução do controlador libera ruptura e cauda. O cliente reconstrói pelo portador e pela sequência de `ExpeditionView`; sincronização integral marca a retomada e suprime anúncios passados. O protocolo `expedition-9` exige pares compatíveis. Nenhuma voz é salva.
+`BossStrikeAudio` pertence à rotação da expedição ou à habilidade da Torre. A espécie determina a rotação fixa da Torre; na expedição o plano do andar identifica cada golpe, inclusive de outra espécie. `announce` continua registrando ameaçados para a esquiva. A preparação usa a janela restante no relógio de combate. Só a resolução do controlador libera ruptura e cauda. O cliente reconstrói pelo portador e pela sequência de `ExpeditionView`; sincronização integral marca a retomada e suprime anúncios passados. Nenhuma voz é salva.
+
+O protocolo `expedition-10` exige pares compatíveis. Antes de `loaded`, inclusive na reconexão, o convidado estima a diferença entre relógios monotônicos pelo ponto médio da ida e volta no canal confiável. `sentAt` permite descontar o trânsito do prazo sonoro sem alterar a geometria ou o tempo visual. Sem referência válida, o cliente descarta o som. A estimativa perde precisão com latência assimétrica.
+
+O diretor aquece todas as variantes de aviso do encontro e repete o aquecimento ao reativar o áudio. Um anúncio visível com som habilitado entra em `dungeon_announced` mesmo com contexto bloqueado; só o início da voz dentro da janela conta em `dungeon_timely`. Camadas pendentes usam a posição e o nível mais recentes. Cada passo exige que a referência de movimento do ator continue válida após a decodificação.
 
 ### Telemetria · audio / masmorra
 

@@ -1,5 +1,5 @@
 import { versionRuntimeAsset } from "../../creature/visual/runtimeAssetUrl"
-import { sounds, type Channel, type Cue } from "./AudioCatalog"
+import { sounds, type Channel, type Cue, type Point } from "./AudioCatalog"
 import type { Settings } from "./AudioSettings"
 import { dungeonPack } from "./DungeonAudioCatalog"
 
@@ -73,6 +73,7 @@ export class BufferCache {
 }
 
 export interface Voice {
+    layer?: {point?:Point;level:number}
     move?: (pan:number,volume:number)=>void
     result?: boolean
     onRelease?: () => void

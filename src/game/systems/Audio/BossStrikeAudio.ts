@@ -18,10 +18,10 @@ export class BossStrikeAudio {
     private announced=false
     private caster?:Creature
     private attack?:Royal
-    private audible(actor:Creature,s:Strike){
+    private audible(actor:Creature,s:Strike,requireRunning=true){
         const audio=actor.scene?.audioDirector
         return actor.active && actor.visible && !actor.frozen && actor.health>0 &&
-            audio?.audible("combat") && audio.canHear(actor,s.origin)
+            audio?.audible("combat",requireRunning) && audio.canHear(actor,s.origin)
     }
     private victim(actor:Creature,s:Strike){
         const hero=actor.scene.audioDirector?.hero
@@ -44,7 +44,7 @@ export class BossStrikeAudio {
         this.stop()
         this.sequence=this.resolved
     }
-    update(actor:Creature,id:string|undefined,s:Strike,seq:number,restore=false){
+    update(actor:Creature,id:string|undefined,s:Strike,seq:number,restore=false,replicaDue?:number){
         if(!royal(id) || seq<=this.resolved || seq<this.sequence || !Number.isSafeInteger(seq)) return
         const audio=actor.scene?.audioDirector
         if(!audio) return
@@ -61,8 +61,9 @@ export class BossStrikeAudio {
             this.announced=restore
         }
         if(this.caster!==actor || this.attack!==id) return this.cancel()
-        this.due=Math.min(this.due,clock.nowMs+s.remaining)
+        this.due=Math.min(this.due,replicaDue??clock.nowMs+s.remaining)
         const left=()=> (this.due-clock.nowMs)/clock.speed
+        if(!this.announced && this.audible(actor,s,false)) audio.dungeonMetric("dungeon_announced")
         if(!this.audible(actor,s) || !(left()>0)){
             this.announced=true
             this.stop()
@@ -73,7 +74,6 @@ export class BossStrikeAudio {
         if(!this.announced){
             this.announced=true
             const victim=this.victim(actor,s)
-            audio.dungeonMetric("dungeon_announced")
             if(left()>65) this.warning=audio.play(`${id}-warning`,s.origin,actor,false,{
                 victim,priority:victim?1:2,valid:()=>valid() && left()>65,
                 started:()=>audio.dungeonMetric("dungeon_timely"),
@@ -94,10 +94,10 @@ export class BossStrikeAudio {
             },
         })
     }
-    resolve(actor:Creature,id:string|undefined,s:Strike,seq:number){
+    resolve(actor:Creature,id:string|undefined,s:Strike,seq:number,transitMs=0){
         if(!royal(id) || seq<=this.resolved || seq<this.sequence || !Number.isSafeInteger(seq)) return
         const late=actor.scene.isAdventureReplica && (seq!==this.sequence || this.caster!==actor || this.attack!==id ||
-            actor.scene.combatClock.nowMs>this.due+150)
+            Math.max(transitMs,(actor.scene.combatClock.nowMs-this.due)/actor.scene.combatClock.speed)>150)
         this.stop()
         this.resolved=seq
         if(late || !this.audible(actor,s)) return

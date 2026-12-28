@@ -8,7 +8,7 @@ import { sounds } from "./AudioCatalog"
 
 export class DungeonAudio {
     private positions=new Map<Creature,Point & {distance:number}>()
-    private step?:{actor:Creature;point:Point}
+    private step?:{actor:Creature;point:Point;track:Point}
     private fire?:Point
     private next=0
     private sparse=0
@@ -39,14 +39,14 @@ export class DungeonAudio {
         const d=Math.hypot(x-last.x,y-last.y)
         last.x=x;last.y=y
         if(!Number.isFinite(d) || d>32){
-            last.distance=0
+            this.positions.set(actor,{x,y,distance:0})
             if(this.step?.actor===actor) this.step=undefined
             return
         }
         last.distance+=d
         if(last.distance<29) return
         last.distance%=29
-        if(!this.step || actor===this.audio.hero) this.step={actor,point:{x,y}}
+        if(!this.step || actor===this.audio.hero) this.step={actor,point:{x,y},track:last}
     }
     private sees=(p:Point)=>this.audio.sees(p)
     tick(fight:boolean,center:Point){
@@ -56,7 +56,10 @@ export class DungeonAudio {
         this.step=undefined
         const generation=this.generation
         if(step && step.actor.active && step.actor.visible && audio.canHear(step.actor,step.point))
-            audio.play("stoneStep",step.point,step.actor,false,{valid:()=>generation===this.generation && step.actor.active,priority:step.actor===audio.hero?3:4})
+            audio.play("stoneStep",step.point,step.actor,false,{
+                valid:()=>generation===this.generation && step.actor.active && this.positions.get(step.actor)===step.track,
+                priority:step.actor===audio.hero?3:4,
+            })
         const now=game.combatClock.nowMs
         if(now<this.next) return
         const valid=()=>generation===this.generation

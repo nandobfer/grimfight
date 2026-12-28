@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events"
 import { it, expect, vi, afterEach } from "vitest"
 import { AudioDirector, preparation, spatial } from "../../src/game/systems/Audio/AudioDirector"
 import { BossStrikeAudio } from "../../src/game/systems/Audio/BossStrikeAudio"
+import { DungeonAudio } from "../../src/game/systems/Audio/DungeonAudio"
 import { AudioSettings, audioSettings, defaults } from "../../src/game/systems/Audio/AudioSettings"
 import { sounds } from "../../src/game/systems/Audio/AudioCatalog"
 import { budget } from "../../src/game/systems/Audio/AudioMixer"
@@ -11,6 +12,74 @@ import type { Game } from "../../src/game/scenes/Game"
 import type { Creature } from "../../src/game/creature/Creature"
 
 const settle = () => new Promise<void>((done) => setImmediate(done))
+it("inicia fogo e pressão com o último ganho solicitado durante a decodificação",async()=>{
+    const {director,actor}=fixture()
+    const start=vi.spyOn(director.mixer!,"start")
+    director.layer("embers","embers",{x:20,y:0},.8)
+    const point={x:300,y:20}
+    director.layer("embers","embers",point,.15)
+    director.layer("tension","tension",undefined,.25)
+    await settle()
+    const pos=spatial(point,actor,400,true)
+    expect(start.mock.calls.find(([voice])=>voice.key==="embers")?.slice(2,4))
+        .toEqual([pos.pan,pos.volume*sounds.embers.gain*.15])
+    expect(start.mock.calls.find(([voice])=>voice.key==="tension")?.[3]).toBeCloseTo(sounds.tension.gain*.25)
+})
+it.each(["integral","ator","salto"])("descarta passo ainda em decodificação após reset %s",async reset=>{
+    const {director,actor,scene}=fixture()
+    Object.assign(actor,{visible:true,health:100})
+    const dungeon=new DungeonAudio(Object.assign(scene,{appearance:{theme:"dark-dungeon"}}) as unknown as Game,director)
+    const start=vi.spyOn(director.mixer!,"start")
+    dungeon.walk(actor,0,0)
+    dungeon.walk(actor,30,0)
+    dungeon.tick(false,actor)
+    expect(director.mixer!.cache.status(sounds.stoneStep.files[0])).toBe("carregando")
+    if(reset==="integral") dungeon.resetSteps()
+    dungeon.walk(actor,reset==="salto"?180:32,0,reset==="ator")
+    await settle()
+    expect(director.mixer!.cache.ready(sounds.stoneStep.files[0])).toBeDefined()
+    expect(start.mock.calls.some(([v])=>v.key==="stoneStep")).toBe(false)
+})
+it("aquece A/B/C ao sair do mudo e inicia os três avisos sem aguardar rede",async()=>{
+    const {director,fetch}=fixture()
+    audioSettings.update({...defaults,muted:true},false)
+    director.warmWarnings(["royal-strike"])
+    audioSettings.update(defaults,false)
+    await settle()
+    const now=vi.spyOn(performance,"now")
+    fetch.mockClear()
+    try {
+        const key="royal-strike-warning"
+        for(const [index,file] of sounds[key].files.entries()){
+            now.mockReturnValue(index*1000)
+            const started=vi.fn()
+            const voice=director.play(key,undefined,undefined,false,{started})
+            now.mockReturnValue(index*1000+150)
+            expect(voice?.file).toBe(file)
+            expect(started).toHaveBeenCalledOnce()
+            voice?.stop()
+        }
+        expect(fetch).not.toHaveBeenCalled()
+    } finally {now.mockRestore()}
+})
+it("conta o anúncio bloqueado uma vez, exclui silêncio voluntário e mede só a voz iniciada",async()=>{
+    const {director,context,scene,actor}=fixture()
+    Object.assign(actor,{visible:true,health:100,scene:Object.assign(scene,{audioDirector:director})})
+    director.warmWarnings(["royal-strike"])
+    await settle()
+    const metrics=vi.spyOn(director,"dungeonMetric")
+    const sound=new BossStrikeAudio()
+    const s={kind:0,origin:actor,points:[actor],angle:0,radius:30,length:0,duration:900,remaining:900}
+    context.state="suspended"
+    sound.update(actor,"royal-strike",s,1)
+    sound.update(actor,"royal-strike",s,1)
+    context.state="running"
+    audioSettings.update({...defaults,muted:true},false)
+    sound.update(actor,"royal-strike",s,2)
+    audioSettings.update(defaults,false)
+    sound.update(actor,"royal-strike",s,3)
+    expect(metrics.mock.calls.flat()).toEqual(["dungeon_announced","dungeon_announced","dungeon_timely"])
+})
 it("move a fonte em loop, retoma uma vez e cancela a decodificação pendente",async()=>{
     const {director,sources,events}=fixture()
     const started=vi.fn()
