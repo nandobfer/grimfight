@@ -193,7 +193,7 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
             shot.fireAtAngle(angle, x, y)
             continue
         } else if (kind === "holy") {
-            const bolt = new Holybolt(u.scene, x, y, u).fireAtAngle(angle, x, y)
+            const bolt = new Holybolt(u.scene, x, y, u).resumeFlight(angle, x, y)
             if (intended) {
                 bolt.intendedTarget = units.get(intended)
                 if (!bolt.intendedTarget) bolt.destroy()

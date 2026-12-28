@@ -74,6 +74,7 @@ type Frame = {
     actors: Actor[]
     doors: number[]
     shots: Shot[]
+    barriers?:ReturnType<AdventureCombatEvents["captureBarriers"]>
     ice?: import("../../Audio/IceLightningAudio").IceFrame[]
     lines?:Line[]
     halt: boolean
@@ -406,6 +407,7 @@ export class AdventureReplication {
             if(u.control?.warning||u.webbed||u.rooted)risks.push([i,u.webbed,u.rooted,u.control?.warning])
         }
         const frame: Frame = {
+            barriers:full && !this.ended ? this.combat.captureBarriers() : undefined,
             fire:this.fire.capture(full?"sync":"update"),
             bases: full ? this.actors.slice(this.party.length,this.base).map(u => [u.baseMaxHealth,u.baseAttackDamage,u.baseAbilityPower]) : undefined,
             groups: full ? this.economy.expedition?.groups() : undefined,
@@ -463,6 +465,7 @@ export class AdventureReplication {
             // connection clears ready before any restoration frame arrives.
             const pauseTransition=this.ready && !f.end && this.session.suspended!==f.halt
             if(!pauseTransition) this.game.audioDirector?.adventureMusic?.reset()
+            if(f.barriers && !f.end && !f.halt)this.combat.restoreBarriers(f.barriers)
             this.special.resetSummonAudio()
             this.ready = true
             this.session.suspended = f.halt
