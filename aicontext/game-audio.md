@@ -1,5 +1,15 @@
 # Áudio
 
+## Manifestações de equipamento e aprimoramento
+
+Na ruptura com dano à vida, o contato de equipamento conserva a defesa e a assinatura da mesma ocorrência. Absorção integral toca apenas a defesa. `audio_artifact_evicted` registra vozes já iniciadas que o mixer expulsou por saturação, sem alterar o total elegível.
+
+Na derrota cooperativa ao vivo, o quadro final leva a mesma ação de equipamento que causou o golpe letal. A réplica valida a sequência, a visão e o prazo antes de preservar só essa voz de equipamento pela transição automática para a pausa do resultado. A restauração e a troca de andar descartam a ocorrência.
+
+`ArtifactAudio` associa cada ativação à resolução síncrona de combate. `gearHit` especializa o contato pelo resolvedor universal; `gearArea` preserva uma voz espacial para a forma toda e deixa as defesas com o resolvedor. `gearRecovery` identifica a origem sem alterar o registro de cura. O diretor só preserva a voz de impacto que estava em resolução quando `RoundFlow` iniciou o encerramento. A reprodução continua sujeita ao prazo do mixer e termina ao abandonar, pausar, silenciar ou reiniciar.
+
+`audio_artifact_*` em `play_summary` mede resultados técnicos por janela ativa. Calcule `(played + grouped) / eligible` apenas com denominador positivo. `duplicate`, `suppressed` e `residual` são diagnósticos separados. Compare por deploy, modo, grupo, faixa de FPS e amostra; consulte o [roteiro da S12](../docs/evidence/gri-251/README.md) para a avaliação perceptiva.
+
 `AdventureScene` cria `AdventureMusic` por tentativa e andar. Após a revelação, combina o último contato novo da autoridade com as ações validadas por `AudioDirector` e `AdventureCombatEvents`. O relógio de combate alimenta `AdventureMusicState`; o contexto compartilhado agenda os blocos e modula um ganho por player. Sincronização integral e desconexão invalidam transientes, pausa guarda o cursor e a saída descarta o controlador. A vitória depende de uma mudança de fase com avanço de revisão. A derrota preserva `AudioDirector.result`.
 
 `AdventureMusicCatalog` separa exploração por tema e chefe por espécie. Só consultar a espécie em batalha. `tracks` e `musicPaths` filtram as gravações distribuíveis para créditos e empacotamento. A fonte privada é local, temporária e validada por bloco. [Evidência S23](../docs/evidence/gri-253/README.md).
@@ -14,7 +24,7 @@
 
 `IceLightningAudio` também mantém carga e buraco negro de Robilton e o fluxo de Dranho. No convidado, o fluxo depende do feixe A10 e da visibilidade dos dois atores no quadro. A restauração usa o tempo e a fase da ação; `resumeFlight` não anuncia lançamentos anteriores. Rodolfo usa o projétil escolhido, o primeiro contato da corrente e a transição de dano de `RodolfoNukeFx`. A explosão preserva as defesas com `defensesOnly`; `silent` silencia também defesas em pulsos periódicos.
 
-No protocolo `actions-9`, a ação do D6 carrega a face, a ocorrência e a vítima. O convidado cria o dado e publica `adventure-result` antes de pedir o som. O quadro de reconciliação exclui o histórico; a S10 usa a idade estimada da entrega ao vivo. A Torre confirma o saque na bolsa. Na Aventura, a fila salva origem e face opcionais até a colocação. O recibo de inserção identifica o drop e a categoria. Só o primeiro desenho, se visível, confirma o som na posição do item. Retratos integrais e filas antigas sem origem permanecem silenciosos.
+No protocolo `actions-10`, a ação do D6 carrega a face, a ocorrência e a vítima. O convidado cria o dado e publica `adventure-result` antes de pedir o som. O quadro de reconciliação exclui o histórico; a S10 usa a idade estimada da entrega ao vivo. A Torre confirma o saque na bolsa. Na Aventura, a fila salva origem e face opcionais até a colocação. O recibo de inserção identifica o drop e a categoria. Só o primeiro desenho, se visível, confirma o som na posição do item. Retratos integrais e filas antigas sem origem permanecem silenciosos.
 
 `ArcaneMetrics` compartilha a família `audio_skill_*` com S05. O diretor conta a assinatura da execução e os agrupamentos quando o mixer inicia a voz. A [evidência](../docs/evidence/gri-249/README.md) detalha a escuta e os limites da medição.
 

@@ -1,6 +1,7 @@
 import type { CastPositions, Creature } from "../../../creature/Creature"
 import { isWithinRange } from "../../../creature/TargetDistance"
 import { Game } from "../../../scenes/Game"
+import { gearHit } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -48,7 +49,7 @@ export class Ionicspark extends Item {
             const dy = (origin.y - holder.y) / cellH
             if (!isWithinRange(0, 0, dx, dy, RANGE_IN_CELLS + RANGE_EPSILON)) return
 
-            caster.takeDamage(caster.maxHealth * MAX_HEALTH_RATIO, creature, "lightning", false, "received-only", this.name)
+            gearHit(creature,"ionicspark",caster,()=>caster.takeDamage(caster.maxHealth * MAX_HEALTH_RATIO, creature, "lightning", false, "received-only", this.name))
         })
     }
 }

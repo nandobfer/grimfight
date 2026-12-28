@@ -1,6 +1,7 @@
 import { Creature } from "../../../creature/Creature"
 import { DarkSlashFx } from "../../../fx/DarkSlashFx"
 import { Game } from "../../../scenes/Game"
+import { gearArea } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -37,11 +38,13 @@ export class UnendingDespair extends Item {
 
         const onShieldBroken = () => {
             const targets = creature.getEnemiesInRange(64) || []
-            for (const target of targets) {
-                const { value, crit } = creature.calculateDamage(this.shieldValue * 1.5)
-                target.takeDamage(value, creature, "dark", crit, false, this.name)
-                new DarkSlashFx(target)
-            }
+            gearArea(creature,"unendingdespair",targets[0],creature,()=>{
+                for (const target of targets) {
+                    const { value, crit } = creature.calculateDamage(this.shieldValue * 1.5)
+                    target.takeDamage(value, creature, "dark", crit, false, this.name)
+                    new DarkSlashFx(target)
+                }
+            })
 
             this.shieldValue = 0
             if(this.expedition)this.expedition.elapsed=0

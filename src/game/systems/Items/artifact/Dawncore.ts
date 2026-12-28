@@ -1,5 +1,6 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
+import { activate } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -32,7 +33,9 @@ export class Dawncore extends Item {
         if(this.expedition?.preview)return
         this.modifierScope(creature).on(creature, "cast", () => {
             if(this.expedition)this.expedition.hits++
+            const before = creature.maxMana
             this.reduceMaxMana(creature, CAST_REDUCTION)
+            if (before > MINIMUM_MANA && creature.maxMana === MINIMUM_MANA) activate(creature,"dawncore")
         })
     }
 

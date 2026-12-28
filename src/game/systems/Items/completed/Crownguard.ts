@@ -1,5 +1,6 @@
 import { Creature } from "../../../creature/Creature"
 import { Game, GameState } from "../../../scenes/Game"
+import { gearRecovery } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -23,7 +24,7 @@ export class Crownguard extends Item {
 
         const shieldOnStart = (state: GameState) => {
             if (state === "fighting") {
-                creature.gainShield(creature.abilityPower * 2, { healer: creature, source: this.name })
+                creature.gainShield(creature.abilityPower * 2, gearRecovery("crownguard",{ healer: creature, source: this.name }))
             }
         }
 

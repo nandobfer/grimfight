@@ -1,5 +1,6 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
+import { activate } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -27,6 +28,7 @@ export class Manazane extends Item {
                 if(p.spent)return
                 p.spent=true
                 p.elapsed=5000
+                activate(creature,"manazane")
                 creature.addStatValue('manaPerSecond',40)
             })
             scope.on(creature.scene.events,'preupdate',()=>{
@@ -40,6 +42,7 @@ export class Manazane extends Item {
         const onCast = () => {
             if (!creature.buffs.has(`manazane_${this.id}`)) {
                 creature.buffs.add(`manazane_${this.id}`)
+                activate(creature,"manazane")
 
                 creature.addStatValue("manaPerSecond", 40) // 200 mana over 5 seconds
                 scope.addTimer(

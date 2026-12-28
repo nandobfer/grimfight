@@ -440,8 +440,8 @@ export class AdventureEconomyReplication {
         const message = a.run(id, r.seq, action, this.access(p.unit, action.op === "use" ? action.id : undefined), receipt)
         if (a.revision === before) return this.send(p, message, false, receipt.trade ? receipt : undefined)
         const npc = action.target && action.op !== "drink" && formation?.companion(action.target)
-        if (npc) this.gear.sync(npc.unit, npc.gear.equipped)
-        else this.gear.sync(p.unit, wallet.equipped)
+        if (npc) this.gear.sync(npc.unit, npc.gear.equipped, true)
+        else this.gear.sync(p.unit, wallet.equipped, true)
         this.broadcast(p, message, receipt)
     }
     receive(id: string, kind: string, data: unknown) {

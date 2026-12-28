@@ -1,6 +1,8 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
 import { Lifetime } from "../../../tools/Lifetime"
+import { activate, gearHit } from "../../Audio/ArtifactAudio"
+import { occurrenceId } from "../../Audio/CombatAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -57,13 +59,15 @@ export class ProwlersClaw extends Item {
 
             const advance = () => {
                 if (!stillValid()) return cancel()
+                activate(creature,"prowlersclaw",target,creature,strike)
+                strike.add(()=>creature.scene.audioDirector?.cancelCue?.(occurrenceId(strike)))
                 const stop = creature.pounceToTarget(target, () => {
                     if (strike.disposed) return
                     if (!stillValid()) return cancel()
                     if (Math.hypot(target.x - creature.x, target.y - creature.y) > ProwlersClaw.contactRange + 1e-6) return cancel()
                     strike.dispose()
                     const damage = creature.calculateDamage(creature.attackDamage)
-                    target.takeDamage(damage.value, creature, "normal", damage.crit, true, this.name)
+                    gearHit(creature,"clawArrival",target,()=>target.takeDamage(damage.value, creature, "normal", damage.crit, true, this.name),strike)
                     creature.onHit(target)
                 }, ProwlersClaw.contactRange)
                 strike.add(stop)

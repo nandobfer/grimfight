@@ -1,5 +1,6 @@
 import { Creature } from "../../../creature/Creature"
 import { Game } from "../../../scenes/Game"
+import { gearHit } from "../../Audio/ArtifactAudio"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
@@ -23,7 +24,7 @@ export class Nashor extends Item {
 
         const afterAttack = (victim: Creature) => {
             const { value, crit } = creature.calculateDamage(creature.abilityPower * 0.15)
-            victim.takeDamage(value, creature, "dark", crit, false, this.name)
+            gearHit(creature,"nashor",victim,()=>victim.takeDamage(value, creature, "dark", crit, false, this.name))
         }
 
         scope.on(creature, "afterAttack", afterAttack)
