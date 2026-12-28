@@ -274,9 +274,11 @@ export class AudioDirector {
             voice.move(pos.pan,pos.volume*level*sounds[key].gain)
         }
     }
-    private metric = (key: Metric | typeof tradeMetrics[number] | typeof skillMetrics[number] | BestMetric | SynergyMetric, count=1) => {
+    private metric = (key: Metric | typeof tradeMetrics[number] | typeof skillMetrics[number] | BestMetric | SynergyMetric, count=1, confirmation?:object) => {
         if (key === "dropped") this.dropped++
-        if (!this.debug && !this.life.disposed) this.scene.events.emit("audio-metric", key,count)
+        if (this.debug || this.life.disposed) return
+        if (confirmation) this.scene.events.emit("audio-metric",key,count,confirmation)
+        else this.scene.events.emit("audio-metric",key,count)
     }
     readonly commerce = new CommerceAudio(this, this.metric)
     readonly traits = new TraitAudio(this,this.metric)

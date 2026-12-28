@@ -135,7 +135,7 @@ class GameAnalytics {
         let bestFps=0,bestSamples=0,bestActivity=false
         const once=new Set<AudioField>()
         const begin=performance.now()
-        const audioMetric=(key:AudioField,count=1)=>{
+        const audioMetric=(key:AudioField,count=1,confirmation?:object)=>{
             if ((key?.startsWith?.("trade_") || key?.startsWith?.("best_")) && (paused || scene?.game.isPaused || !scene?.sys.isActive())) return
             if(!scene || !audioFields.includes(key) || !navigator.onLine || document.hidden || navigator.doNotTrack==="1" ||
                 scene.audioDirector?.debug || scene.arenaDebug?.active || scene.isDebugSessionActive()) return
@@ -146,7 +146,7 @@ class GameAnalytics {
             }
             const name=`audio_${key}`
             if(key.startsWith("synergy_")){
-                if(!paused && !scene.game.isPaused && scene.sys.isActive())synergy.add(key as SynergyMetric,count)
+                if(!paused && !scene.game.isPaused && scene.sys.isActive())synergy.add(key as SynergyMetric,count,confirmation)
                 return
             }
             if(key.startsWith("skill_fire_")){

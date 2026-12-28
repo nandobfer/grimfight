@@ -28,7 +28,11 @@ it("contabiliza desfechos, máximo, exclusões e janela parcial",()=>{
     game.isPaused=true
     metric("played",20)
     game.isPaused=false
-    metric("played");metric("dropped");metric("peak",3);metric("peak",2)
+    const confirmation={private:"local"}
+    events.emit("audio-metric","synergy_dropped",1,confirmation)
+    events.emit("audio-metric","synergy_dropped",1,{})
+    events.emit("audio-metric","synergy_played",1,confirmation)
+    metric("peak",3);metric("peak",2)
     metric("recompute");metric("private")
     vi.advanceTimersByTime(60000)
     expect(track.mock.calls[2][0].data).toMatchObject({audio_synergy_eligible:2,audio_synergy_played:1,

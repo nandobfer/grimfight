@@ -60,6 +60,8 @@ it("poção encerra efeito, voz e quadro Feral com uma única recuperação",asy
         Object.assign(scene,{audioDirector:director})
         hero.setVisible(true)
         const normal=hero.traitScale
+        const stats=()=>[hero.attackDamage,hero.attackSpeed,hero.maxHealth]
+        const base=stats()
         hero.health=hero.maxHealth*FERAL_THREATENED_HEALTH_RATIO*.9
         hero.emit("damage-taken")
         await settle()
@@ -68,18 +70,33 @@ it("poção encerra efeito, voz e quadro Feral com uma única recuperação",asy
         expect(voices()).toContain("feralThreat")
         expect(director.traits.capture([hero])).toHaveLength(1)
         const credited=vi.fn()
+        const boosted=stats()
+        boosted.forEach((value,i)=>expect(value).toBeGreaterThan(base[i]))
         hero.once("healed",credited)
         expect(AdventureHealthPotion.consume(hero)).toBe("")
         expect(credited).not.toHaveBeenCalled()
+        expect(stats()).toEqual(boosted)
         expect(isFeralThreatened(hero.health,hero.maxHealth)).toBe(false)
         expect(hero.traitScale).toBe(normal)
         expect(director.traits.capture([hero])).toEqual([])
         hero.heal(1,{source:"ally",healer:hero})
         expect(credited).toHaveBeenCalledOnce()
+        stats().forEach((value,i)=>expect(value).toBeCloseTo(base[i]))
         await settle()
         expect(voices()).not.toContain("feralThreat")
         expect(voices().filter(k=>k==="feralExit")).toHaveLength(1)
     }finally{director.dispose();vi.unstubAllGlobals()}
+})
+it("nova ameaça após poção retoma a manifestação sem reaplicar atributos",()=>{
+    const {hero,cues}=arena("grok","Feral")
+    const wound=()=>{hero.health=hero.maxHealth*FERAL_THREATENED_HEALTH_RATIO*.9;hero.emit("damage-taken")}
+    wound()
+    const boosted=[hero.attackDamage,hero.attackSpeed,hero.maxHealth]
+    expect(AdventureHealthPotion.consume(hero)).toBe("")
+    wound()
+    expect(hero.traitScale).toBeGreaterThan(1)
+    expect([hero.attackDamage,hero.attackSpeed,hero.maxHealth]).toEqual(boosted)
+    expect(cues().filter(k=>k.startsWith("feral"))).toEqual(["feralEnter","feralExit","feralEnter"])
 })
 it("recomposição com vida máxima aumentada não inventa ameaça após restaurar a proporção",async()=>{
     const {hero,scene,t,startPersistent,stopPersistent}=arena("grok","Feral")

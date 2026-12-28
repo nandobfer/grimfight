@@ -44,6 +44,22 @@ it("duas solicitações ao mixer pela mesma confirmação contam uma mudança e 
     d.traits.commit(team)
     expect(metrics.summary()).toMatchObject({audio_synergy_eligible:3,audio_synergy_played:3,audio_synergy_duplicate:1})
 })
+it("rejeição seguida de dois inícios corrige o descarte e conta uma duplicação",async()=>{
+    const {director:d,events}=fixture(),metrics=new TraitAudioMetrics()
+    events.on("audio-metric",(key,count,confirmation)=>{if(synergyMetrics.includes(key))metrics.add(key,count,confirmation)})
+    const play=vi.spyOn(d,"play"),start=vi.spyOn(d.mixer!,"start").mockReturnValueOnce(false)
+    d.traits.baseline([])
+    await settle()
+    d.traits.commit([{name:"Druid",activeStage:1}])
+    expect(metrics.summary()).toMatchObject({audio_synergy_eligible:1,audio_synergy_dropped:1,audio_synergy_played:0})
+    const confirmation=play.mock.calls[0][4]!.confirmation
+    const retry=()=>d.play("synergyOn",undefined,undefined,false,{confirmation})
+    retry()
+    expect(metrics.summary()).toMatchObject({audio_synergy_eligible:1,audio_synergy_dropped:0,audio_synergy_played:1,audio_synergy_duplicate:0})
+    retry()
+    expect(start.mock.results.map(r=>!!r.value)).toEqual([false,true,true])
+    expect(metrics.summary()).toMatchObject({audio_synergy_eligible:1,audio_synergy_dropped:0,audio_synergy_played:1,audio_synergy_duplicate:1})
+})
 it("sem contexto mantém a referência e não anuncia o passado",()=>{
     const {director:d,events,context}=fixture(),metrics=vi.fn()
     events.on("audio-metric",metrics)
@@ -53,6 +69,6 @@ it("sem contexto mantém a referência e não anuncia o passado",()=>{
     d.traits.commit(team)
     context.state="running"
     d.traits.commit(team)
-    expect(metrics).toHaveBeenCalledWith("synergy_dropped",1)
-    expect(metrics).not.toHaveBeenCalledWith("synergy_played",1)
+    expect(metrics).toHaveBeenCalledWith("synergy_dropped",1,expect.any(Object))
+    expect(metrics.mock.calls.some(([key])=>key==="synergy_played")).toBe(false)
 })

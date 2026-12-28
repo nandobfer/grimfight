@@ -7,14 +7,22 @@ export class TraitAudioMetrics {
     private samples=0
     private fps=0
     private fields:Record<string,number>={}
-    add(key:SynergyMetric,count:number){
+    private dropped=new WeakSet<object>()
+    add(key:SynergyMetric,count:number,confirmation?:object){
         if(!Number.isSafeInteger(count) || count<1)return
         this.activity=true
         const name=`audio_${key}`, f=this.fields
+        // Reclassify only a rejection accepted in this aggregation window.
+        if(key==="synergy_played" && confirmation && this.dropped.delete(confirmation)){
+            f.audio_synergy_dropped--
+            f.audio_synergy_played=(f.audio_synergy_played??0)+1
+            return
+        }
         const outcome=key==="synergy_played" || key==="synergy_dropped"
         const total=outcome?"audio_synergy_eligible":name
         const delta=key==="synergy_peak"?Math.max(0,count-(f[name]??0)):count
         const accepted=Math.min(delta,65535-(f[total]??0))
+        if(key==="synergy_dropped" && confirmation && accepted)this.dropped.add(confirmation)
         if(delta>accepted) f.audio_synergy_overflow=Math.min(65535,(f.audio_synergy_overflow??0)+delta-accepted)
         if(outcome) f[total]=(f[total]??0)+accepted
         f[name]=(f[name]??0)+accepted

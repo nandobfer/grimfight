@@ -16,7 +16,7 @@ export class TraitAudio {
     private revivals=new WeakMap<Creature,number>()
     private fire=new WeakMap<Creature,WeakSet<Creature>>()
     private outcomes=new WeakMap<object,"played"|"dropped">()
-    constructor(private director:AudioDirector,private metric:(key:SynergyMetric,count?:number)=>void){}
+    constructor(private director:AudioDirector,private metric:(key:SynergyMetric,count?:number,confirmation?:object)=>void){}
 
     warm(){
         if(!this.previous)return
@@ -48,7 +48,7 @@ export class TraitAudio {
         this.warm()
         const generation=this.generation
         // One identity per consolidated change, shared by all playback requests.
-        const confirmation=next
+        const confirmation={}
         this.director.play(key,undefined,undefined,false,{
             confirmation,
             valid:()=>this.generation===generation,
@@ -57,9 +57,9 @@ export class TraitAudio {
     }
     private outcome(confirmation:object,result:"played"|"dropped"){
         const previous=this.outcomes.get(confirmation)
-        if(!previous){
+        if(!previous || (previous==="dropped" && result==="played")){
             this.outcomes.set(confirmation,result)
-            this.metric(result==="played"?"synergy_played":"synergy_dropped")
+            this.metric(result==="played"?"synergy_played":"synergy_dropped",1,confirmation)
         }else if(previous==="played" && result==="played")this.metric("synergy_duplicate")
     }
     started(key:TraitCue,confirmation?:object){

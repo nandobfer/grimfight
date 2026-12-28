@@ -23,7 +23,7 @@ export class FeralTrait extends Trait {
     private threatenedEffects = new WeakMap<Character, Phaser.GameObjects.Sprite>()
 
     isThreatened(character: Character) {
-        return this.threatenedCharacters.has(character)
+        return this.threatenedEffects.has(character)
     }
 
     constructor(comp: string[]) {
@@ -44,7 +44,11 @@ export class FeralTrait extends Trait {
         scope.on(character, "damage-taken", updateThreatenedBonus)
         scope.on(character, "healed", updateThreatenedBonus)
         scope.on(character, "uncredited-heal", () => {
-            if (this.isThreatened(character)) updateThreatenedBonus()
+            // Potions end the presentation only. The next normal combat event
+            // still owns the stat recalculation.
+            if (this.isThreatened(character) && !isFeralThreatened(character.health, character.maxHealth)) {
+                this.endThreat(character, true)
+            }
         })
         scope.on(character, "died", updateThreatenedBonus)
         // The threatened visual belongs to this scope: a rebuilt trait instance (or the unit
@@ -71,20 +75,28 @@ export class FeralTrait extends Trait {
         const threatened = character.active && isFeralThreatened(character.health, character.maxHealth)
         const applied = this.threatenedCharacters.has(character)
 
-        if (threatened && !applied) {
-            this.applyBonus(character, values, false)
+        if (threatened) {
+            if (!applied) {
+                this.applyBonus(character, values, false)
+                this.threatenedCharacters.add(character)
+            }
+            if (this.isThreatened(character)) return
             this.startThreatenedEffect(character)
-            this.threatenedCharacters.add(character)
             if(character.scene.state==="fighting" && !character.scene.isAdventureReplica)
                 character.scene.audioDirector?.traits?.enter(character,announce)
             return
         }
 
-        if (!threatened && applied) {
-            character.scene?.audioDirector?.traits?.leave(character,announce && character.active && character.health>0)
+        if (applied) {
+            if (this.isThreatened(character)) this.endThreat(character, announce)
             this.removeThreatenedBonus(character, values)
             this.threatenedCharacters.delete(character)
         }
+    }
+
+    private endThreat(character: Character, announce: boolean) {
+        character.scene?.audioDirector?.traits?.leave(character, announce && character.active && character.health > 0)
+        this.stopThreatenedEffect(character)
     }
 
     private applyBonus(character: Character, values: FeralStage, threatened: boolean): void {
