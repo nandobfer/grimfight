@@ -1,6 +1,7 @@
 // src/game/characters/monsters/Skeleton.ts
 
 import { Game } from "../../scenes/Game"
+import { during } from "../../systems/Audio/CombatAudio"
 import { Skeleton } from "./Skeleton"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 
@@ -27,7 +28,10 @@ export class SkeletonAssassin extends Skeleton {
 
     override castAbility(): void {
         if (this.control) {
-            if (this.target && this.control.destination) this.control.motion?.start(this.target, this.control.destination)
+            if (this.target && this.control.destination && this.control.motion) {
+                this.control.motion.start(this.target, this.control.destination)
+                if(this.control.motion.step) this.scene.audioDirector?.emit("shadeDash",this,this)
+            }
             return
         }
         this.casting = true
@@ -35,6 +39,7 @@ export class SkeletonAssassin extends Skeleton {
         const target = this.getFartestEnemy()
         if (target) {
             const position = target.randomPointAround()
+            this.scene.audioDirector?.emit("shadeDash",this,this)
             this.dashTo(position.x, position.y, () => this.arrive(target))
             this.target = target
         }
@@ -44,7 +49,7 @@ export class SkeletonAssassin extends Skeleton {
 
     arrive(target: NonNullable<typeof this.target>) {
         const damage = this.calculateDamage(this.abilityPower)
-        target.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName)
+        during(this,{victim:target,specific:"shadeHit"},()=>target.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName))
     }
 
     override refreshStats(): void {

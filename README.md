@@ -2,6 +2,8 @@
 
 **Música** controla a trilha do menu, seleção e lobby. Use **Baixar músicas** para ouvir offline na PWA. [Music Rig](docs/music-rig.md) · [Licença musical](LICENSE-MUSIC).
 
+A música adaptativa da Torre está em [avaliação privada](docs/evidence/gri-252/README.md). As seis gravações aguardam aprovação artística e de distribuição.
+
 **Áudio** no menu inicial ou na pausa controla os volumes e o silêncio ao perder foco. **Debug → Sons** permite comparar as três variações de cada efeito. [Audio Rig e produção offline](docs/audio-rig.md).
 
 O volume **Interface** controla os sons de navegação, seleção de heróis e convites. Para comparar esses efeitos, procure `navegacao-01` em **Debug → Sons**.

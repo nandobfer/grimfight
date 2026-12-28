@@ -22,7 +22,9 @@ export class ArmoredSkeleton extends Skeleton {
         this.casting = true
 
         new MagicShieldFx(this.scene, this.x, this.y, this.scale * 0.4)
+        const before = this.shield
         this.gainShield(this.abilityPower * 2 + this.maxHealth * 0.1)
+        if(this.shield>before) this.scene.audioDirector?.emit("plateWard",this,this)
 
         this.casting = false
         this.manaLocked = true

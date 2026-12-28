@@ -1,5 +1,9 @@
 # Áudio
 
+`BestiaryAudio` associa as espécies originais aos sons de movimento, execução, habilidade e morte. `BestiaryMovement` mede deslocamento em `Monster.update` com o relógio de combate; reposicionamentos invalidam a referência. `CombatAudio.confirm` resolve uma resposta por contato, com defesa antes da habilidade e do material. O projétil mantém a identidade do disparo. `resumeFlight` conserva a posição salva e suprime o som da partida.
+
+`AudioDirector` acompanha vozes vinculadas ao ator e ao identificador de ocorrência. O cancelamento invalida também a decodificação pendente. A Aventura encaminha `stopCue` somente para ocorrências anunciadas, sem nova exposição de posição ou conteúdo de áudio. O convidado resolve índices após a revelação do mundo e descarta pendências na ressincronização. `BestiaryMetrics` mede inícios de voz, simultaneidade e cobertura local, consolidada no `play_summary`. [Evidência, limitações e escuta](../docs/evidence/gri-243/README.md).
+
 ## Veneno, alquimia e criaturas
 
 `PoisonAudioCatalog` associa fases a heróis e identifica a assinatura de conjuração (`cast`). Lizwan e Nala especializam o contato confirmado via `during`; defesas prevalecem. A bolha usa a ruptura física, o frasco usa as transições do arremesso e a eclosão usa a ninhada consumida. Pulsos, gotas e segmentos ficam sem assinatura própria. `occurrenceId` relaciona contatos irmãos durante o voo, inclusive quando a defesa muda o timbre.
@@ -13,6 +17,12 @@
 `NavigationAudio` é o único dono do `AudioContext` e do mixer, na navegação e na música. `AudioSession` acompanha o mixer ativo (`onMixer`) e conduz o `MusicDirector` sobre ele. Após hidratação, `Game` e `AdventureScene` vinculam o mixer ao destino do gerenciador via `AudioDirector`; a trilha de menu encerra na entrada do jogo e recomeça sobre o mixer do menu no retorno.
 
 `MainMenu` informa a intenção a `MusicDirector`. `MusicPlayer` agenda os trechos do `MusicCatalog` no relógio do contexto e `MusicLoader` não usa o cache de efeitos. A seleção e o lobby compartilham uma intenção. A prévia musical é exclusiva com a de efeitos e termina ao fechar Sons. Ver [Music Rig](../docs/music-rig.md).
+
+### Torre · S22
+
+Após hidratar o andar, `Game` instala `TowerMusic` quando o catálogo está disponível. O controlador acompanha `gamestate`, a expiração do relógio de batalha e `ROUND_RESOLVED_EVENT`. `idle` com `isEnding` cancela a luta e aguarda o desfecho. `AudioDirector.claimResult` reserva a confirmação por rodada, devolvendo-a ao efeito se a entrada musical falhar. O bloco de resultado precisa estar decodificado na confirmação. Um download posterior só aquece a próxima ocorrência.
+
+`TowerMusicState` salva em `gameStorage()` (`grimfight:tower-music:v1`) o `runId`, a próxima escolha convencional e os cursores recorrentes com hash da matriz. Saves sem esse dado começam no início. A rotação avança no início efetivo e independe do RNG. `MusicDirector` mantém um único controlador, encerra o anterior ao anexar outro e ignora o descarte tardio. A audição de debug interrompe o fluxo e volta à fase vigente. O catálogo mantém a S22 fora da distribuição até aprovação D9.
 
 Na Torre, `duringTrade` compartilha a identidade da soltura entre os manipuladores síncronos. Na Aventura a identidade é o pedido local. O diretor captura a identidade antes da decodificação e compara cada voz iniciada com o desfecho registrado, distinguindo a repetição bloqueada da duplicação audível. O diretor aquece o atendimento quando o canal de interface fica audível. O som só começa durante a mesma visita e dentro da janela `budget.merchantLate`. Uma decodificação tardia abastece o cache para a próxima abertura. Fechar, desconectar ou receber um estado integral invalida a visita.
 
@@ -58,7 +68,7 @@ Contatos no jogador têm prioridade máxima. `result` arbitra uma vez por result
 
 ## Progressão · S20
 
-`ProgressionAudio` pertence ao diretor da cena. Os sinais são locais, instantâneos e usam Interface. O cache prepara a próxima variante quando o áudio volta a ficar disponível e sempre que o cursor avança, inclusive se a voz anterior falhar ou chegar tarde. A arbitragem usa `victory` ou `defeat`, inclusive para futuros consumidores musicais.
+`ProgressionAudio` pertence ao diretor da cena. Os sinais são locais, instantâneos e usam Interface. O cache prepara a próxima variante quando o áudio volta a ficar disponível e sempre que o cursor avança, inclusive se a voz anterior falhar ou chegar tarde. A arbitragem usa `victory` ou `defeat`, compartilhada com a música da Torre. Quando a S22 reivindica a confirmação, ela substitui o sinal curto de resultado e os complementos de ouro, conclusão e prêmio permanecem.
 
 A pausa comum interrompe a vitória e invalida a decodificação pendente. Só a voz selecionada por `terminal` na derrota da Aventura pode atravessar a pausa da cena após `idle`. Pausar o jogo inteiro também interrompe essa voz.
 

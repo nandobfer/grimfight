@@ -5,6 +5,7 @@ import type { Game } from "../../scenes/Game"
 import { Projectile } from "./Projectile"
 
 export class Deathbolt extends Projectile {
+    protected override launchCue = "darkBolt" as const
     override speed = 400
     override destroyOnWallHit = true
     protected override readonly lightUpdateEvent = "postupdate"
@@ -33,11 +34,9 @@ export class Deathbolt extends Projectile {
         }
     }
 
-    resumeFlight(angle:number){return super.fireAtAngle(angle,this.x,this.y)}
-
     override fireAtAngle(angle: number, startX?: number, startY?: number): this {
         super.fireAtAngle(angle, startX, startY)
-        if (this.active) this.setPosition(this.x + deathboltLaunchOffset, this.y + deathboltLaunchOffset)
+        if (this.active && !this.restoringFlight) this.setPosition(this.x + deathboltLaunchOffset, this.y + deathboltLaunchOffset)
         return this
     }
 

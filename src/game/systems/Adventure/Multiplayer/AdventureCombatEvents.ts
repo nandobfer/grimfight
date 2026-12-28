@@ -5,6 +5,7 @@ import { validLine, type Line } from "./AdventureLines"
 import { sounds, type Cue } from "../../Audio/AudioCatalog"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
 import { fatal } from "../../Audio/CombatAudioResolver"
+import { scopedCues } from "../../Audio/BestiaryAudio"
 import {
     rokmoraVisuals,
     robiltonVisuals,
@@ -62,6 +63,7 @@ type CombatEvent = {
     summon?: string
     victimSummon?: string
     occurrence?:number
+    stopCue?:boolean
     world?: number
     route?: (Point & { actor: number })[]
     outcome?: Outcome
@@ -111,6 +113,7 @@ export class AdventureCombatEvents {
     private readonly poison:AdventurePoisonAudio
     private seen = new Sequence()
     private sequence = 0
+    private announced = new Set<number>()
     private next = 0
     private links: Phaser.GameObjects.Graphics[] = []
     private sampled = new Set<number>()
@@ -135,6 +138,7 @@ export class AdventureCombatEvents {
         private openDoor: (index: number) => void,
         private nextWorld: () => number = () => 1,
         private summonVisible?: (id:string,owner:number,terminal:boolean,recent:boolean)=>boolean,
+        private summonSprite?: (id:string)=>Phaser.GameObjects.Sprite | undefined,
     ) {
         this.poison=new AdventurePoisonAudio(game,actors)
         if (!session.host) return
@@ -143,6 +147,7 @@ export class AdventureCombatEvents {
         game.events.on("adventure-impact", this.impact)
         game.events.on("adventure-action", this.action)
         game.events.on("adventure-end-prime",this.endPrime)
+        game.events.on("adventure-audio-stop",this.stopCue)
         game.events.on("adventure-result", this.result)
         game.events.on("adventure-lightning", this.lightning)
         game.events.on("adventure-attack", this.attack)
@@ -201,6 +206,10 @@ export class AdventureCombatEvents {
         this.session.send("combat", { ...event, seq: ++this.sequence })
     }
     private readonly publishedPrimes=new Map<number,{actor:Creature;index:number;links:WeakSet<object>}>()
+    private stopCue = (occurrence:number) => {
+        if(!this.announced.delete(occurrence)) return
+        this.send({action:"action",index:0,stopCue:true,occurrence,world:this.nextWorld()})
+    }
     private action = (actor: Creature, event:Cue, point:Point, volley:boolean, target?: Creature, occurrence?:number) => {
         const summon=actor.master && /^summon:\d+$/.test(actor.id)?actor.id:undefined
         const victimSummon=target?.master && /^summon:\d+$/.test(target.id)?target.id:undefined
@@ -208,6 +217,8 @@ export class AdventureCombatEvents {
         const victim = target?.visible ? this.actors.indexOf(victimSummon?target.master!:target) : -1
         if(target && victim<0) return
         if (index<0 || !actor.visible) return
+        if(occurrence && scopedCues.has(event))
+            this.announced.add(occurrence)
         const packet={action:"action" as const,index,event,point,volley,
             world: this.nextWorld(), summon,victimSummon,occurrence,victim: victim >= 0 ? victim : undefined}
         if ((event==="flaskPrime" || event==="alchemyPrime") && occurrence) {
@@ -223,9 +234,14 @@ export class AdventureCombatEvents {
         this.session.send("combat",{action:"endPrime",index:start.index,occurrence,seq:++this.sequence},
             false,undefined,{only:start.links})
     }
-    resetAudio(seq = this.world,clearLayers=true) {
+    /** Full frames drop the layers before the world rebuilds them. */
+    resetLayers() {
+        this.poison.clear()
+    }
+    resetAudio(seq = this.world, defeat = false, clearLayers = true) {
+        this.game.audioDirector?.resetRemoteAudio?.(defeat)
         if(!this.session.host) this.game.audioDirector?.stopPrime?.()
-        if(clearLayers) this.poison.clear()
+        if(clearLayers) this.resetLayers()
         this.pending.clear()
         this.recentFrames.clear()
         this.observed = undefined
@@ -240,6 +256,15 @@ export class AdventureCombatEvents {
             this.recentFrames.delete(frame)
         }
         this.recentFrames.set(seq,now+replicaAudioWindowMs)
+    }
+    // The first state that covers a missing frame starts its deadline.
+    // Later packets must never extend it.
+    private recentAction(world: number) {
+        if (world <= this.expiredThrough) return false
+        for (const [frame, expires] of this.recentFrames) {
+            if (frame >= world) return expires > performance.now()
+        }
+        return false
     }
     /** Called after reveal(), when both the world snapshot and local sight agree. */
     revealAudio(seq: number, observed: ReadonlySet<Creature>) {
@@ -262,7 +287,10 @@ export class AdventureCombatEvents {
     }
     private playAction(e: CombatEvent, actor: Creature) {
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
-        const options={victim,occurrence:e.occurrence}
+        const summon = e.summon && !fatal(e.event!) ? this.summonSprite?.(e.summon) : undefined
+        const options = {
+            victim, occurrence:e.occurrence, summon, summonId:fatal(e.event!) ? e.summon : undefined,
+        }
         this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true,
             isPoison(e.event!)?{...options,valid:()=>e.world!>this.resync && this.actionReady(e,actor)}:options)
     }
@@ -280,7 +308,7 @@ export class AdventureCombatEvents {
         const point=e.point!
         const death=fatal(e.event!)
         if(!this.audible(actor,point) && !(death && !e.summon && actor.visible && this.game.audioDirector?.canHear(actor,point))) return false
-        if(e.victim!==undefined && !this.audible(this.actors[e.victim],point)) return false
+        if(e.victim!==undefined && (!this.actors[e.victim] || !this.audible(this.actors[e.victim],point))) return false
         // A death identifies the same summon and master on both sides. The state
         // channel may already have removed it, even before its first snapshot.
         const terminal=death && !!e.summon && e.summon===e.victimSummon && e.index===e.victim
@@ -314,12 +342,20 @@ export class AdventureCombatEvents {
             return
         }
         if (e.action==="action") {
+            if(e.stopCue===true) {
+                if(!Number.isSafeInteger(e.occurrence) || e.occurrence!<=0 || !Number.isSafeInteger(e.world) || e.world!<=this.resync) return
+                for(const [id,p] of this.pending) if(p.event.occurrence===e.occurrence) this.pending.delete(id)
+                this.game.audioDirector?.cancelCue?.(e.occurrence!)
+                return
+            }
             const {event,point}=e
             if (typeof event !== "string" || !Object.prototype.hasOwnProperty.call(sounds,event) || !sounds[event].spatial || sounds[event].channel !== "combat" || sounds[event].pack===dungeonPack ||
                 !point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || Math.max(Math.abs(point.x),Math.abs(point.y))>1e5 ||
                 !Number.isSafeInteger(e.world) || e.world! <= this.resync ||
                 (e.occurrence!==undefined && (!Number.isSafeInteger(e.occurrence)||e.occurrence<=0)) ||
-                (e.victim !== undefined && (!Number.isSafeInteger(e.victim) || e.victim < 0 || !this.actors[e.victim]))) return
+                (e.victim !== undefined && (!Number.isSafeInteger(e.victim) || e.victim < 0))) return
+            // Removed summons also have their own, independently dated visibility record.
+            if(!(e.summon && fatal(event)) && e.world!<=this.world && !this.recentAction(e.world!)) return
             if([e.summon,e.victimSummon].some(id=>id!==undefined && (typeof id!=="string" || !/^summon:\d{1,16}$/.test(id))) ||
                 (e.victimSummon && e.victim===undefined)) return
             if(isPoison(event) && (!u || u.name!==poisonSounds[event].owner || !e.occurrence || e.summon || e.volley ||
@@ -435,10 +471,12 @@ export class AdventureCombatEvents {
     }
     dispose() {
         this.publishedPrimes.clear()
+        this.announced.clear()
         this.resetAudio()
         this.game.events.off("adventure-impact", this.impact)
         this.game.events.off("adventure-action", this.action)
         this.game.events.off("adventure-end-prime",this.endPrime)
+        this.game.events.off("adventure-audio-stop",this.stopCue)
         this.game.events.off("adventure-result", this.result)
         this.game.events.off("adventure-lightning", this.lightning)
         this.game.events.off("adventure-attack", this.attack)

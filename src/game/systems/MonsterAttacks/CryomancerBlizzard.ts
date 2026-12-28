@@ -63,7 +63,7 @@ export class CryomancerBlizzard {
     resume(warning: Strike) {
         const owner = this.owner
         if (!owner.active || owner.health <= 0 || owner.frozen || !(warning.remaining > 0)) return
-        this.runner.start(this.castAt({ ...warning, remaining: warning.duration }), warning.remaining)
+        this.runner.start(this.castAt({ ...warning, remaining: warning.duration }), warning.remaining, true)
     }
 
     tick(delta: number) {

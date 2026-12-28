@@ -1,0 +1,7 @@
+Grim Fight · Bestiário 04 · GRI-243
+Composição e síntese: Astra. Camadas e exportação derivadas da receita Comércio 18.
+Gravações CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/):
+Kenney · RPG Sounds · https://opengameart.org/content/50-rpg-sound-effects
+Versilian Studios · VSCO 2 Community Edition · https://github.com/sgossner/VSCO-2-CE
+Arquivos e hashes individuais em conferencia.json, conferidos pelo manifesto do piloto V1.
+Os direitos das gravações não alteram a licença do jogo.

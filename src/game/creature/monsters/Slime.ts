@@ -132,6 +132,7 @@ export class Slime extends Monster {
             // Follow the moving unit without replacing a pending attack's animation.
             this.glowTemporarily(0x4dc9ff, 3, 400)
         }
+        this.scene.audioDirector?.emit("gelBloom",this,this)
         this.heal(this.abilityPower * slimeBloomHealApRatio, { healer: this, source: this.abilityName })
         if (decision?.allowed) this.split(decision.nextGeneration)
 
@@ -223,6 +224,7 @@ export class Slime extends Monster {
         clone.enterSplitSplashState()
         Freeze.inherit(this, clone)
         // Encounter owners (the Adventure boss lineage) adopt the new half; the Tower ignores it.
+        this.scene.audioDirector?.emit("gelSplit",this,this)
         this.emit("split", clone, this)
     }
 

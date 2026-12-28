@@ -215,7 +215,7 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
             drill.fireAtAngle(angle, x, y)
             continue
         } else if (kind === "ice" && u instanceof SkeletonCryomancer) {
-            new IceShard(u.scene, x, y, u).fireAtAngle(angle, x, y)
+            new IceShard(u.scene, x, y, u).resumeFlight(angle, x, y)
             continue
         }
         if (kind === "ice" || kind === "lance") {

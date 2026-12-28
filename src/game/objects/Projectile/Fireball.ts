@@ -7,6 +7,10 @@ import { Projectile } from "./Projectile"
 
 export class Fireball extends Projectile {
     protected override launchCue = "fireball" as const
+    infernalVolley = false
+    protected override get specialLaunch() {
+        return this.infernalVolley ? "hellVolley" as const : undefined
+    }
     override speed = 400
     override destroyOnWallHit = true
     constructor(scene: Game, x: number, y: number, owner: Creature, visualScale = 1) {

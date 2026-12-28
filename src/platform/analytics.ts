@@ -3,6 +3,7 @@ import type { AdventureView, Launch } from "../game/systems/Adventure/AdventureT
 import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../game/systems/Performance/SoakRunner"
 import { Lifetime, type LifetimeEmitter } from "../game/tools/Lifetime"
 import { desktop } from "./desktop"
+import { bestMetrics } from "../game/systems/Audio/BestiaryMetrics"
 import type { MusicMetric } from "../game/systems/Audio/MusicDirector"
 import { navigationFields, type NavigationMetric } from "../game/systems/Audio/NavigationAudio"
 import { tradeMetrics } from "../game/systems/Audio/CommerceAudio"
@@ -54,7 +55,7 @@ const audioFields = ["attempt","activated","played","volume","load","decode","re
     "poison_eligible","poison_played","poison_grouped","poison_dropped",
     "result_confirmed","result_played","result_duplicate","result_conflict","result_dropped","level_grouped",
     "result_restored","result_repeat_suppressed",
-    "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics] as const
+    "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics,...bestMetrics] as const
 type AudioField = typeof audioFields[number]
 class GameAnalytics {
     private readonly send = loadTracker()
@@ -127,10 +128,11 @@ class GameAnalytics {
         let poisonSamples=0,poisonFps=0,recentPoison=false
         let paused = false, bossWon = false, defeated = false
         let audio:Record<string,number>={}
+        let bestFps=0,bestSamples=0,bestActivity=false
         const once=new Set<AudioField>()
         const begin=performance.now()
         const audioMetric=(key:AudioField,count=1)=>{
-            if (key?.startsWith?.("trade_") && (paused || scene?.game.isPaused || !scene?.sys.isActive())) return
+            if ((key?.startsWith?.("trade_") || key?.startsWith?.("best_")) && (paused || scene?.game.isPaused || !scene?.sys.isActive())) return
             if(!scene || !audioFields.includes(key) || !navigator.onLine || document.hidden || navigator.doNotTrack==="1" ||
                 scene.audioDirector?.debug || scene.arenaDebug?.active || scene.isDebugSessionActive()) return
             if (key==="attempt" || key==="activated" || key==="played") {
@@ -139,6 +141,15 @@ class GameAnalytics {
                 if(key==="played") audio.audioFirstMs=Math.round(performance.now()-begin)
             }
             const name=`audio_${key}`
+            if(key.startsWith("best_")){
+                if(!Number.isSafeInteger(count)||count<1) return
+                if(key==="best_requests" || key==="best_played") bestActivity=true
+                const current=audio[name]??0
+                const next=key==="best_peak"?Math.max(current,count):current+count
+                audio[name]=Math.min(65535,next)
+                if(next>65535) audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+next-65535)
+                return
+            }
             if(key.startsWith("dungeon_") || key.startsWith("poison_")){
                 if(!Number.isSafeInteger(count)||count<1) return
                 if(key.startsWith("poison_")){
@@ -175,6 +186,12 @@ class GameAnalytics {
                     Object.assign(impacts,{audio_poison_eligible:0,audio_poison_played:0,audio_poison_grouped:0,audio_poison_dropped:0,
                         audio_poison_samples:poisonSamples,audio_poison_fps:!poisonSamples?"unknown":avg<30?"<30":avg<50?"30-49":avg<60?"50-59":"60+"})
                 }
+                if(bestMetrics.some(k=>audio[`audio_${k}`])){
+                    const rate=bestFps/bestSamples
+                    for(const k of bestMetrics) impacts[`audio_${k}`]=0
+                    impacts.audio_best_samples=bestSamples
+                    impacts.audio_best_fps=!bestSamples?"unknown":rate<30?"<30":rate<50?"30-49":rate<60?"50-59":"60+"
+                }
                 if(dungeonSamples || Object.keys(audio).some(k=>k.startsWith("audio_dungeon_"))){
                     const avg=dungeonFps/dungeonSamples
                     impacts.audio_dungeon_samples=dungeonSamples
@@ -188,6 +205,8 @@ class GameAnalytics {
                 if(navigator.doNotTrack!=="1" && navigator.onLine) this.report(mode, { name: "play_summary", data: { mode, party, wins, losses, averageFps, samples,...impacts,...audio,...this.nav,...music } })
                 this.nav = {}
                 audio={}
+                bestFps=bestSamples=0
+                bestActivity=false
                 wins = losses = samples = fps = 0
                 impactFps=impactSamples=0
                 dungeonFps=dungeonSamples=0
@@ -208,6 +227,7 @@ class GameAnalytics {
                 poisonFps+=value
                 recentPoison=false
             }
+            if(bestActivity){ bestSamples++; bestFps+=value; bestActivity=false }
             if(recentWarning || scene.appearance?.theme==="dark-dungeon"){
                 dungeonSamples++
                 dungeonFps+=value
@@ -219,6 +239,18 @@ class GameAnalytics {
             }
             recentContact=false
             if (++samples === 12) flush()
+        }
+        // Keep a pending fight across periodic summaries; settle both counters together.
+        let pendingRound:number|undefined
+        const settleRound = (played=false) => {
+            if (pendingRound===undefined) return
+            pendingRound=undefined
+            if (audio.music_tower_eligible>=65535) {
+                audio.music_tower_overflow=Math.min(65535,(audio.music_tower_overflow??0)+1)
+                return
+            }
+            audio.music_tower_eligible=(audio.music_tower_eligible??0)+1
+            if (played) audio.music_tower_played=(audio.music_tower_played??0)+1
         }
         const ready = (current: Game) => {
             if (!scene) {
@@ -237,15 +269,47 @@ class GameAnalytics {
                 if(current.audioDirector.mixer?.ctx.state==="running") audioMetric("activated")
             }
             if (mode === "tower") {
+                let lastRound=-1
+                sceneLifetime.add(()=>settleRound())
+                sceneLifetime.on(current.events,"tower-music",(key:string,value:number,round:number)=>{
+                    if (key==="eligible") {
+                        if (!Number.isSafeInteger(round) || round<=lastRound) return
+                        lastRound=round
+                        settleRound()
+                    }
+                    if (key==="played" && (pendingRound===undefined || pendingRound!==round)) return
+                    if (!["eligible","played","intro_restart","overlap","transition"].includes(key) ||
+                        !Number.isSafeInteger(value) || value<0 || paused || current.game.isPaused || !current.sys.isActive() ||
+                        !this.active?.() || !navigator.onLine || navigator.doNotTrack==="1" || document.hidden) return
+                    if (key==="eligible") {
+                        pendingRound=round
+                        return
+                    }
+                    if (key==="played") return settleRound(true)
+                    const field="music_tower_"+(key==="transition"?"transitions":key)
+                    const ms=(audio.music_tower_transition_ms??0)+(key==="transition"?value:0)
+                    if (audio[field]>=65535 || ms>2147483647) {
+                        audio.music_tower_overflow=Math.min(65535,(audio.music_tower_overflow??0)+1)
+                        return
+                    }
+                    audio[field]=(audio[field]??0)+1
+                    if (key==="transition") audio.music_tower_transition_ms=ms
+                })
                 sceneLifetime.on(current.events, ROUND_RESOLVED_EVENT, (result: SoakOutcome) => {
+                    settleRound()
                     if (!navigator.onLine || current.isDebugSessionActive() || current.arenaDebug.active) return
                     if (result === "victory") wins++
                     if (result === "defeat") losses++
                 })
             }
         }
-        window.addEventListener("pagehide", flush)
-        lifetime.add(() => window.removeEventListener("pagehide", flush))
+        const hide = (event:PageTransitionEvent) => {
+            scene?.audioDirector?.bestiary?.finish()
+            if (!event.persisted) settleRound()
+            flush()
+        }
+        window.addEventListener("pagehide", hide)
+        lifetime.add(() => window.removeEventListener("pagehide", hide))
         lifetime.on(bus, "game-ready", ready)
         if (mode === "adventure") {
             lifetime.on(bus, "adventure-view", (view: AdventureView) => {
@@ -259,6 +323,7 @@ class GameAnalytics {
             })
         }
         return () => {
+            scene?.audioDirector?.bestiary?.finish()
             lifetime.dispose()
             flush()
             this.active = undefined
