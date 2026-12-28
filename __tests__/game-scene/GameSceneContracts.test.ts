@@ -37,7 +37,8 @@ describe("Game Scene contracts", () => {
         const flowSource = readSource(join(root, "src/game/systems/Run/RoundFlow.ts"))
 
         // The scene delegates the cycle to RoundFlow and only provides the Phaser side.
-        expect(source).toContain("return this.roundFlow.start()")
+        expect(source).toContain("const started = this.roundFlow.start()")
+        expect(source).toContain("return started")
         expect(source).toContain("this.roundFlow.requestEnd()")
         expect(source).toContain("this.time.delayedCall(0, callback)")
         expect(flowSource).toContain('this.host.setState("fighting")')

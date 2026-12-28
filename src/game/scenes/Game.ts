@@ -357,7 +357,10 @@ export class Game extends Scene {
             isDebugSessionActive: () => this.isDebugSessionActive(),
             grantVictoryReward: (floor, fastVictory) => this.playerTeam.grantFloorReward(floor, fastVictory),
             rollLootPercent: () => Phaser.Math.RND.between(1, 100),
-            grantLoot: (components) => this.spawnItems(components, true),
+            grantLoot: (components) => {
+                this.spawnItems(components, true)
+                if (components > 0) this.audioDirector?.progression.grantLoot()
+            },
             changeLives: (lives) => this.changePlayerLives(lives),
             grantDefeatConsolation: (floor) => this.playerTeam.grantDefeatConsolation(floor),
             advanceToFloor: (floor) => {
@@ -397,8 +400,14 @@ export class Game extends Scene {
             roundResolved: (outcome) => {
                 this.events.emit(ROUND_RESOLVED_EVENT, outcome)
             },
-            onVictory: (fastVictory) => this.onFloorDefeated(fastVictory),
-            onDefeat: () => this.onPlayerDefeated(),
+            onVictory: (fastVictory) => {
+                this.onFloorDefeated(fastVictory)
+                this.audioDirector?.progression.victory()
+            },
+            onDefeat: () => {
+                const outcome = this.onPlayerDefeated()
+                this.audioDirector?.progression.loss(outcome === "game-over")
+            },
         }
     }
 
@@ -886,7 +895,9 @@ export class Game extends Scene {
         if (this.playerTeam?.getChildren().some((character) => character.merging)) return false
         if(this.arenaDebug?.changing===true) return false
         if(!this.crowdSession && this.playerTeam?.getChildren().length>this.playerTeam?.getMaxBoardCharacters?.()) return false
-        return this.roundFlow.start()
+        const started = this.roundFlow.start()
+        if (started) this.audioDirector?.progression.start(this.roundFlow.startedRounds)
+        return started
     }
 
     /** Whether the player can prepare right now (see RoundFlow.canPrepare). */
@@ -1142,7 +1153,10 @@ export class Game extends Scene {
             this.saveProgress()
             return true
         })
-        if (claimed) this.presentItemChoice()
+        if (claimed) {
+            this.audioDirector?.progression.reward()
+            this.presentItemChoice()
+        }
         return claimed
     }
 
@@ -1183,7 +1197,7 @@ export class Game extends Scene {
 
     /** Defeat: one life less and the floor again, or the end of the run; saved once. */
     onPlayerDefeated() {
-        this.runPersistence.batch(() => this.runProgression.loseRound())
+        return this.runPersistence.batch(() => this.runProgression.loseRound())
     }
 
     changePlayerLives(lives: number) {
@@ -1239,6 +1253,7 @@ export class Game extends Scene {
     }
 
     resetProgress() {
+        this.audioDirector?.resetProgression()
         this.runPersistence.batch(() => {
             this.roundFlow.reset()
             this.currentEncounter = undefined
@@ -1276,6 +1291,7 @@ export class Game extends Scene {
      * order (bench, store, progress, board) is the order the random offers always used.
      */
     loadRun(saved?: ReturnType<RunPersistence["read"]>) {
+        this.audioDirector?.resetProgression()
         // the run is rebuilt from storage: writes kept in memory for the replaced run are dropped,
         // and a commit interrupted by a failed write is completed before anything is read
         if (!saved) {
@@ -1454,7 +1470,7 @@ export class Game extends Scene {
     addPlayerGold(gold: number, result?: "victory" | "defeat") {
         this.changePlayerGold(this.playerGold + gold)
         if (gold > 0 && !this.isHydratingSavedRun) {
-            if (result) this.audioDirector?.result(result, "gold")
+            if (result) this.audioDirector?.progression.credit()
             else this.audioDirector?.play("gold")
         }
         this.goldCoinFx.explodeCameraCenterToCounter(gold)
