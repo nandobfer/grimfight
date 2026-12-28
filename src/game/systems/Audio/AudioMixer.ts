@@ -3,7 +3,7 @@ import { sounds, type Channel, type Cue } from "./AudioCatalog"
 import type { Settings } from "./AudioSettings"
 
 export const budget = { total: 16, combat: 12, interface: 4, ambient: 3, music: 2, bytes: 24 * 1024 * 1024, late: 100, radius: 96 }
-export type Metric = "attempt" | "activated" | "played" | "volume" | "load" | "decode" | "requests" | "dropped"
+export type Metric = "attempt" | "activated" | "played" | "volume" | "load" | "decode" | "requests" | "dropped" | "impact_played" | "impact_grouped" | "impact_dropped"
     | "result_confirmed" | "result_duplicate" | "result_conflict" | "result_played" | "result_dropped" | "level_grouped"
     | "result_restored" | "result_repeat_suppressed"
 export class BufferCache {

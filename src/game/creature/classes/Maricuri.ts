@@ -400,6 +400,7 @@ export class Maricuri extends Character {
         const cloud = this.buildAttackCloudConfig()
         cloud.armedByLaunch = armedByLaunch
         this.throwFlask(point, Maricuri.attackFlaskConfig, cloud, origin)
+        this.scene.audioDirector?.emit("release-throw",origin,this,false,target)
     }
 
     override castAbility(multiplier = 1): boolean | void {
@@ -477,7 +478,10 @@ export class Maricuri extends Character {
             origin.y,
             point,
             flaskConfig,
-            (detonationX, detonationY) => this.spawnGasCloud(detonationX, detonationY, cloudConfig),
+            (detonationX, detonationY) => {
+                this.scene.audioDirector?.emit("cloud",{x:detonationX,y:detonationY},this)
+                this.spawnGasCloud(detonationX, detonationY, cloudConfig)
+            },
             () => {
                 this.flasks.delete(flask)
                 this.effectCleanups.delete(cleanup)

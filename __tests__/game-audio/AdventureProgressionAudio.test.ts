@@ -150,8 +150,8 @@ it("reproduz no convidado as transições e o crédito publicados pelo anfitriã
         host.tick(16)
         await vi.runAllTimersAsync()
         expect(voices()).toEqual(["roundVictory","levelUp","floorClear","reward"])
-        expect(metrics).toHaveBeenCalledWith("level_grouped")
-        expect(metrics).not.toHaveBeenCalledWith("result_restored")
+        expect(metrics).toHaveBeenCalledWith("level_grouped",1)
+        expect(metrics).not.toHaveBeenCalledWith("result_restored",1)
         reconnect()
         await vi.runAllTimersAsync()
         expect(metrics.mock.calls.filter(([key]) => key === "result_restored")).toHaveLength(1)
@@ -169,7 +169,7 @@ it.each([true,false])("quadro integral distingue encerramento ao vivo: %s",liveE
     const defeat=vi.fn()
     const net=Object.assign(Object.create(AdventureReplication.prototype),{
         session:{},sight:{geo:{doors:[]}}, transitions:{accept:()=>true},frames:{accept:()=>false},
-        combat:{resetAudio:vi.fn()},defeat,
+        combat:{resetAudio:vi.fn()},special:{resetSummonAudio:vi.fn()},defeat,
     })
     net.apply({full:true, halt:false,end:true,liveEnd,actors:[],shots:[],doors:[],seq:1},false)
     expect(defeat).toHaveBeenCalledExactlyOnceWith(liveEnd)

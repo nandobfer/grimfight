@@ -1,4 +1,5 @@
 import { Heal } from "../../fx/Heal"
+import { during, pulse } from "../../systems/Audio/CombatAudio"
 import { RokmoraConstellationFx } from "../../fx/RokmoraConstellationFx"
 import { RokmoraStarFlightFx } from "../../fx/RokmoraStarFlightFx"
 import { RokmoraChaliceWaveFx } from "../../fx/RokmoraChaliceWaveFx"
@@ -426,7 +427,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
             }
 
             const damage = calculateRokmoraArcherDamage(this.maxHealth, this.abilityPower)
-            target.takeDamage(damage, this, "holy", false, true, this.abilityName)
+            during(this,{weapon:"staff",victim:target},()=>target.takeDamage(damage, this, "holy", false, true, this.abilityName))
             this.onHit(target)
             cleanup()
         }
@@ -467,6 +468,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
         target.once("destroy", end)
 
         this.scene.physics.velocityFromRotation(angle, archerStarProjectileSpeed, body.velocity)
+        if(!saved) this.scene.audioDirector?.emit("release-staff",{x,y},this,false,target)
     }
 
     private drawConstellationFx() {
@@ -560,7 +562,7 @@ Passiva: Rokmora navega por constelações enquanto está ativa. Cada constelaç
 
         for (const ally of woundedAllies) {
             new Heal(ally)
-            ally.heal(healing, { healer: this, source: this.abilityName })
+            ally.heal(healing, pulse({ healer: this, source: this.abilityName }))
         }
     }
 

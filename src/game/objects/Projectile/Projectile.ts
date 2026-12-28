@@ -1,4 +1,7 @@
 // src/objects/Arrow.ts
+import { during } from "../../systems/Audio/CombatAudio"
+import { profile } from "../../systems/Audio/CombatAudioProfiles"
+import { release } from "../../systems/Audio/CombatAudioResolver"
 import Phaser from "phaser"
 import { flightPosition, wallContact, type WallContact } from "../../systems/Adventure/AdventureFlight"
 import { Game } from "../../scenes/Game"
@@ -10,7 +13,7 @@ import { projectileContactPosition } from "../../fx/HolyCombatGeometry"
 import type { EffectAnimationConfig } from "../../fx/visual/EffectVisualDefinition"
 import { EffectVisualRegistry } from "../../fx/visual/EffectVisualRegistry"
 import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights,delegateLight } from "../../systems/Graphics/SceneGraphics"
-import { PROJECTILE_WALL_LINGER_MS, ProjectileLifecycle, projectileFlightLimitMs, resolveWallPolicy } from "./ProjectileLifecycle"
+import { DEFAULT_PROJECTILE_SPEED, flightDistance, PROJECTILE_WALL_LINGER_MS, ProjectileLifecycle, projectileFlightLimitMs, resolveWallPolicy } from "./ProjectileLifecycle"
 
 export interface ProjectileVisualOptions {
     flipX?: boolean
@@ -24,12 +27,14 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     protected launchCue?: "arrow" | "fireball"
     protected contactCue?: "arrowHit" | "shatter"
     private restoringFlight = false
+    private audioWeapon?: ReturnType<typeof profile>["weapon"]
+    audioOccurrence?:object
     protected get individualShot() { return true }
     owner: Creature
     readonly sprite: string
     startX = 0
     startY = 0
-    speed = 500
+    speed = DEFAULT_PROJECTILE_SPEED
     damageType: DamageType
     destroyOnWallHit = false
     light?: Phaser.GameObjects.Light
@@ -158,9 +163,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         }
 
         this.alreadyOverlaped.add(enemy)
-        if(this.contactCue) this.scene.audioDirector?.emit(this.contactCue,enemy,this.owner,false,enemy)
-
-        this.onHit(enemy)
+        const weapon=this.audioWeapon??profile(this.owner).weapon
+        during(this.owner,{weapon,victim:enemy,occurrence:this.audioOccurrence,specific:this.contactCue==="shatter"?"shatter":undefined},()=>this.onHit(enemy))
     }
 
     get flightRemaining(){return this.lifecycle.remaining}
@@ -194,7 +198,12 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
         this.scene.physics.velocityFromRotation(angle, this.speed, this.body.velocity)
         this.lifecycle.armFlight(projectileFlightLimitMs(this.speed, this.maxFlightDistance()))
-        if(this.launchCue && this.individualShot && !this.restoringFlight) this.scene.audioDirector?.emit(this.launchCue,this,this.owner)
+        this.audioWeapon=this.launchCue==="arrow" && this.owner.name!=="vania"?"bow":profile(this.owner).weapon??"staff"
+        if(this.individualShot && !this.restoringFlight){
+            const weapon=this.audioWeapon
+            const cue=this.launchCue==="fireball"?"fireball":release(weapon)
+            this.scene.audioDirector?.emit(cue,this,this.owner,false,this.owner.target)
+        }
 
         return this
     }
@@ -207,12 +216,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
     /** Longest straight line inside the visible arena. */
     protected maxFlightDistance(): number {
-        const arena=this.scene?.arena
-        if(arena) return Math.hypot(Math.max(768,arena.width),Math.max(768,arena.height))
-        const camera = this.scene?.cameras?.main
-        if (!camera) return 0
-
-        return Math.hypot(camera.width, camera.height)
+        return flightDistance(this.scene)
     }
 
     onHit(target: Creature) {

@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, readdirSync, copyFileSync, mkdtempSync } from 
 import { basename, join } from "node:path"
 import { tmpdir } from "node:os"
 import { execFileSync } from "node:child_process"
-import { audioPaths } from "../../src/game/systems/Audio/AudioCatalog.ts"
+import { audioPaths, sounds } from "../../src/game/systems/Audio/AudioCatalog.ts"
 
 const mode = process.argv[2]
 const packages = [...new Set(audioPaths.map(path => path.split("/")[1]))]
@@ -14,7 +14,7 @@ for (const pack of mode === "check" ? packages : [selected]) processPack(pack)
 function processPack(pack: string) {
     const source = `assets-src/audio/packages/${pack}`
     const dest = `public/assets/audio/${pack}`
-    const hashes = JSON.parse(readFileSync(`${source}/sources.json`, "utf8"))
+    let hashes = JSON.parse(readFileSync(`${source}/sources.json`, "utf8"))
     const names = audioPaths.filter((p) => p.startsWith(`audio/${pack}/`)).map((p) => basename(p, ".mp3"))
     function verify(folder: string, raw: boolean) {
         if (pack === "piloto-01" && names.length !== 45) throw Error("Pilot coverage")
@@ -57,7 +57,23 @@ function processPack(pack: string) {
             ],
             { stdio: "inherit", env: { ...process.env, OPENBLAS_NUM_THREADS: "1", OMP_NUM_THREADS: "1" } },
         )
-    if (mode === "generate") {
+    if (pack === "combate-universal-01") {
+        if(mode!=="generate" && mode!=="import") throw Error("Invalid mode")
+        const output=mode==="generate"?mkdtempSync(join(tmpdir(),"grim-combat-")):process.env.SFX_COMBAT
+        if(!output) throw Error("Set SFX_COMBAT to the generated directory")
+        console.log(output)
+        const combat=Object.entries(sounds).filter(([,s])=>s.pack===pack)
+        const spec=JSON.stringify(Object.fromEntries(combat.map(([key,s])=>[key,s.duration])))
+        run(`${source}/forja.py`,output,spec,mode)
+        run("scripts/audio-rig/measure.py",output,output)
+        if(mode==="import"){
+            mkdirSync(dest,{recursive:true})
+            for(const [,s] of combat) for(const file of s.files) copyFileSync(join(output,basename(file)),`public/assets/${file}`)
+            for(const name of ["sources.json","conferencia.json"]) copyFileSync(join(output,name),join(source,name))
+            // The import replaced the manifest.
+            hashes = JSON.parse(readFileSync(`${source}/sources.json`, "utf8"))
+        }
+    } else if (mode === "generate") {
         const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
         console.log(output)
         run(`${source}/forja.py`, output)
