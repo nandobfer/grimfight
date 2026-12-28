@@ -213,6 +213,7 @@ export class Game extends Scene {
     projectiles: Phaser.GameObjects.Group
     grid: Grid
     private arenaRig: ArenaRig
+    get arenaRiverCenters(){ return this.arenaRig?.riverCenters }
     /** Graphics preset (Econômico/Normal/Alto): lights, glow, particles and decorative detail. */
     graphicsQuality?: GraphicsQualityController<Phaser.GameObjects.Light>
     /** Shared, capped emitters for frequent bursts (hits, teleports). */
@@ -1598,6 +1599,12 @@ export class Game extends Scene {
     }
 
     update(_time: number, delta: number): void {
+        if(this.dungeonAudio && (this.appearance.theme==="infernal-throne" || this.appearance.theme==="necropolis")){
+            if(this.state==="fighting"){
+                for(const u of this.playerTeam.getChildren())
+                    this.dungeonAudio.walk(u,u.x,u.y,!u.moving || !(u.body?.velocity.x || u.body?.velocity.y))
+            }else this.dungeonAudio.resetSteps()
+        }
         this.dungeonAudio?.tick(this.state==="fighting",this.cameras.main.midPoint)
         const speed=this.graphicsQuality?.profile.arena.speed??1
         this.preparation?.update()

@@ -24,6 +24,7 @@ import { bossPattern, bossPlan, type AdventureBossPlan } from './AdventureBossPl
 import { bossReference, promoteBoss } from './AdventureBossPromotion'
 import { AdventureBossGroup, type BossGroupState } from './AdventureBossGroup'
 import { AdventureWarningRelay } from './AdventureWarningRelay'
+import { rage as rageSound } from "../../Audio/InfernoNecropolisAudio"
 import { BossStrikeAudio } from "../../Audio/BossStrikeAudio"
 
 type Channel = { from: Participant; to: Participant; start: number; point: Point; cancel: () => void }
@@ -110,8 +111,9 @@ export class ExpeditionRuntime {
             else if(!this.view?.impact || host) this.sound.cancel()
             if(!this.heardRage && (host?this.boss.enraged:this.view?.rage)){
                 this.heardRage=true
-                if(this.flow.phase==="battle" && actor?.visible && actor.active && actor.name==="skeleton_king")
-                    this.game.audioDirector.play("kingRage",actor,actor)
+                const key=actor && rageSound(actor.name)
+                if(this.flow.phase==="battle" && actor?.visible && actor.active && key)
+                    this.game.audioDirector.play(key,actor,actor)
             }
         }
         if (!this.pendingImpacts.size) return

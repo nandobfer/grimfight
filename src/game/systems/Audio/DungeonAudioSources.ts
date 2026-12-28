@@ -4,20 +4,28 @@ import type { Point } from "./AudioCatalog"
 // One bounded neighbourhood per listener; independent of the lighting renderer.
 export class DungeonAudioSources {
     private buckets=new Map<number, Point[]>()
-    constructor(map:DungeonLayout,tile:number){
-        for(const r of map.rooms){
-            const sign=((map.art^r.id)&1)?1:-1
-            let x=r.x
-            while(Math.abs(x-r.x)<3 && map.free(x+sign,r.y)) x+=sign
-            const p={x:(x+.5)*tile,y:(r.y+.5)*tile}
+    constructor(map:DungeonLayout,tile:number,theme="dark-dungeon"){
+        const add=(p:Point)=>{
             const key=Math.floor(p.x/400)+Math.floor(p.y/400)*1024
             const bucket=this.buckets.get(key)??[]
             bucket.push(p)
             this.buckets.set(key,bucket)
         }
+        if(theme==="infernal-throne") for(const cell of map.bridges){
+            if([1,-1,map.width,-map.width].some(offset=>map.channels.has(cell+offset)))
+                add({x:(cell%map.width+.5)*tile,y:(Math.floor(cell/map.width)+.5)*tile})
+        }
+        for(const r of map.rooms){
+            const sign=((map.art^r.id)&1)?1:-1
+            let x=r.x
+            while(Math.abs(x-r.x)<3 && map.free(x+sign,r.y)) x+=sign
+            const p={x:(x+.5)*tile,y:(r.y+.5)*tile}
+            add(p)
+        }
         for(const link of map.links){
             const cell=link.path[Math.floor(link.path.length/2)]
             if(cell) this.drops.push({x:(cell.x+.5)*tile,y:(cell.y+.5)*tile})
+            if(cell && theme==="necropolis")add(this.drops[this.drops.length-1])
         }
         for(const door of map.doors) this.links.push({x:door.x+door.width/2,y:door.y+door.height/2})
     }

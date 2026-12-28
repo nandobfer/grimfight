@@ -142,6 +142,18 @@ Em `play_summary`, comparar `audio_result_played` (início ou promoção de voz 
 
 ## Masmorra e golpes anunciados
 
+`DungeonAudioProfiles` associa o ambiente à aparência efetiva. Trono Infernal e Necrópole compartilham o controlador da Dark Dungeon. A lava parte das salas e travessias de canais; as manifestações espectrais também ocupam passagens. Na Torre, o deslocamento dos personagens em combate alimenta os passos. Ao mudar de andar, inclusive no mesmo tema, o diretor encerra as vozes regionais e invalida decodificações pendentes. A rotação A/B/C avança quando a voz começa.
+
+`InfernoNecropolisCatalog` complementa `BestiaryAudio.signature` sem alterar a lista original. A espécie determina movimento, ataque, reação, morte e fúria. A partida de Deathbolt usa a assinatura do Espectro. Marreta e Drenagem prendem a preparação à ocorrência; a ruptura acompanha a resolução mesmo se todos escaparem. A primeira cura efetiva da drenagem confirma o retorno. `Summon.guard` confirma o chamado do Lich após criar o guarda. O Necromante mantém `raiseBones`.
+
+`BossStrikeAudio` usa o ID do golpe da rotação mesmo para chefes promovidos ou mistos. A fúria segue a transição confirmada na expedição. A Torre usa o padrão fixo da espécie. A restauração pode retomar o trecho restante da preparação sem repetir o alerta.
+
+### Telemetria · audio / inferno-necropole
+
+Em `play_summary`, separe `audio_inferno_` e `audio_necropole_` por implantação, `mode`, `party` e faixa `fps`, informando `samples`. Some os campos antes de dividir, omitindo denominadores vazios: `active/entries` mede fundos iniciados por entrada, `ms/loads` mede o tempo médio até a decodificação (inclui aquecimento, exclui desbloqueio, cache pronto e espera duplicada), `timely/eligible` e `missed/eligible` medem os avisos, `residual/exits` mede vozes restantes por saída. `audioOverflow` registra saturação. Avisos S14 usam o ambiente atual e, fora desses dois temas, a família do golpe. Os do Rei continuam nas métricas da masmorra.
+
+Cada aviso visível com som de combate habilitado fecha uma vez, ao iniciar dentro do prazo ou ao perder a oportunidade. A janela reúne até doze amostras de cinco segundos de jogo ativo. Encerramentos abruptos podem perder dados. Aplicam-se os filtros e a retenção da telemetria web existente: excluir DNT, debug, prévia, desktop e offline. Sem áudio, identificadores de atores, coordenadas, seeds ou eventos por ataque. Requisições nginx indicam tráfego; o início no mixer ainda exige confirmação perceptiva em jogo.
+
 `DungeonAudio` acompanha a aparência da Torre e a expedição da Aventura. O vento continua na preparação da Torre. A pressão de confronto acompanha a rodada ou a atividade do grupo e a fase da expedição. Ela ocupa a vaga do fogo durante o combate. `DungeonAudioSources` localiza fontes na planta já gerada, com preferência pela fonte atual. A visão limita detalhes e presença inimiga. O diretor atualiza ganho e panorama do loop por identidade e tenta novamente se a voz faltar. A saída invalida pedidos e libera as vozes ambientais.
 
 `walk` recebe posições do grupo ou coordenadas aceitas de `applyWorld` antes da previsão. Pausa, sincronização, descontinuidades e reposicionamentos reiniciam a referência. Os passos concorrem por uma emissão com preferência local.

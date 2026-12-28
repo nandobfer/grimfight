@@ -23,6 +23,8 @@ export class Summon {
         const guard = this.summon(name,master,{scale:0.65,place:u=>guardPosition(master,u)})
         if (!guard?.scene) return
         guardsRaised.set(master,raised+1)
+        if(master.name==="lich")master.scene.audioDirector?.emit("lichGuard",guard,master,false,guard,
+            undefined,undefined,undefined,()=>guard.active && guard.visible && master.active && master.visible)
         if (!master.control) {
             const remove = () => guard.destroy(true)
             master.once('died',remove).once('destroy',remove)
