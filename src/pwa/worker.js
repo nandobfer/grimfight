@@ -122,9 +122,18 @@ async function repair(cache, file) {
 
 // An installing worker shares the origin quota with the active release.
 // Reclaim only optional storage, once, even if several writes fail together.
-async function prepare() {
+async function prepare(installing) {
     controller = new AbortController()
     const { signal } = controller
+    // Install already owns the reservation. Active verification must never
+    // hold it while waiting on the network for an older release.
+    function mutateCache(work) {
+        const locks = self.navigator.locks
+        return installing || !locks ? work() : locks.request(quotaLock, () => {
+            signal.throwIfAborted()
+            return work()
+        })
+    }
     let done = 0
     try {
         await report("checking")
@@ -145,7 +154,7 @@ async function prepare() {
             return true
         }
         if (estimate && total - done > estimate.quota - estimate.usage) {
-            recovery = releaseMusic()
+            recovery = mutateCache(releaseMusic)
             if (!await recovery) throw new DOMException("Storage", "QuotaExceededError")
             const after = await self.navigator.storage.estimate().catch(() => null)
             if (after && total - done > after.quota - after.usage) throw new DOMException("Storage", "QuotaExceededError")
@@ -156,13 +165,15 @@ async function prepare() {
                 if (signal.aborted) throw new DOMException("Paused", "AbortError")
                 const file = missing.pop()
                 const response = await download(file, signal)
-                try {
-                    await cache.put(key(file), response.clone())
-                } catch (error) {
-                    if (error.name !== "QuotaExceededError" || !await (recovery ??= releaseMusic())) throw error
-                    signal.throwIfAborted()
-                    await cache.put(key(file), response)
-                }
+                await mutateCache(async () => {
+                    try {
+                        await cache.put(key(file), response.clone())
+                    } catch (error) {
+                        if (error.name !== "QuotaExceededError" || !await (recovery ??= releaseMusic())) throw error
+                        signal.throwIfAborted()
+                        await cache.put(key(file), response)
+                    }
+                })
                 if (signal.aborted) return
                 done += file.size
                 if (Date.now() - last > 120) {
@@ -186,14 +197,14 @@ async function prepare() {
     }
 }
 
-function run() {
+function run(installing = false) {
     const locks = self.navigator.locks
-    return (job ??= (locks ? locks.request(quotaLock, prepare) : prepare()).finally(() => {
+    return (job ??= (installing && locks ? locks.request(quotaLock, () => prepare(true)) : prepare(installing)).finally(() => {
         job = undefined
     }))
 }
 // Failed installs leave the active worker in place. Verified blobs survive retries.
-self.addEventListener("install", (event) => event.waitUntil(run()))
+self.addEventListener("install", (event) => event.waitUntil(run(true)))
 self.addEventListener("activate", (event) =>
     event.waitUntil(
         (async () => {

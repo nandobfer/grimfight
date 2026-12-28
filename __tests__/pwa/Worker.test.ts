@@ -101,7 +101,8 @@ function worker(version: string, blobs = new Map<string, Response>(), quota = 99
     }
     function command(action:string) {
         let result: Promise<void> | undefined
-        listeners.get("message")!({source:clients[0],data:{kind:"grim-music",version,action},waitUntil:(p:Promise<void>)=>{result=p}})
+        const data=action==="verify"?action:{kind:"grim-music",version,action}
+        listeners.get("message")!({source:clients[0],data,waitUntil:(p:Promise<void>)=>{result=p}})
         return result
     }
     return { blobs, optional, songs, files, requested, fire, cache, states, command, messages, environment }
@@ -111,6 +112,43 @@ function gate() {
     const wait=new Promise<void>(resolve=>{open=resolve})
     return {open,wait}
 }
+it("installs B while A is still fetching a missing file during verify",async()=>{
+    const loading=gate(), resume=gate(), blocked=gate()
+    let held=false
+    const locks={
+        async request(_name:string,work:()=>Promise<void>){
+            if(held) {
+                blocked.open()
+                await resume.wait
+            }
+            held=true
+            try {await work()} finally {held=false}
+        },
+    }
+    const a=worker("a",new Map(),999,false,new Map(),locks)
+    await a.fire("install")
+    await a.fire("activate")
+    a.blobs.delete("/_grimfight/"+a.files[0].hash)
+    const fetch=a.environment.fetch
+    a.environment.fetch=async request=>{
+        loading.open()
+        await resume.wait
+        return fetch(request)
+    }
+    const checking=a.command("verify")
+    await loading.wait
+    const b=worker("b",a.blobs,999,false,a.optional,locks)
+    const installing=b.fire("install")!
+    try {
+        await Promise.race([installing,blocked.wait])
+        expect(b.states.at(-1)).toBe("complete")
+        expect(b.requested).toEqual(["/index.html"])
+    } finally {
+        resume.open()
+        await Promise.all([checking,installing])
+    }
+    expect(a.states.at(-1)).toBe("ready")
+})
 it.each([true,false])("prevents A from refilling reclaimed quota while B awaits the base (locks=%s)",async useLocks=>{
     const held=new Set<string>()
     type Callback=(lock:object|null)=>unknown
