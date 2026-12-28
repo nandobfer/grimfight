@@ -7,6 +7,7 @@ import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
 import { examples as iceExamples } from "../../game/systems/Audio/IceLightningExamples"
 import { manifestations, transitions } from "../../game/systems/Audio/TraitAudioMap"
 import { TraitsRegistry } from "../../game/systems/Traits/TraitsRegistry"
+import { arcaneExamples } from "../../game/systems/Audio/ArcaneAudio"
 import { sounds, cues } from "../../game/systems/Audio/AudioCatalog"
 import { DebugMusicPlayer } from "./DebugMusicPlayer"
 import { audioSession } from "../../game/systems/Audio/AudioSession"
@@ -19,6 +20,7 @@ const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLo
 const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack,...sounds[k].files].join(" "))]))
 const examples:typeof iceExamples={
     ...iceExamples,
+    ...arcaneExamples,
     "Sinergia · estágios":transitions.slice(0,4),
     "Sinergia · troca":["synergySwap"],
     "Feral · ameaça e recuperação":manifestations.Feral,
@@ -112,7 +114,7 @@ export function DebugSounds() {
                 />
                 <Button onClick={() => audio?.stopPreview()}>Parar</Button>
             </Stack>
-            {Object.entries(examples).filter(([name,keys])=>fold(`${name} ${name in iceExamples?"gelo-eletricidade-05":"sinergias-11"}`).includes(fold(query)) ||
+            {Object.entries(examples).filter(([name,keys])=>fold(`${name} ${name in arcaneExamples?"arcano-10":name in iceExamples?"gelo-eletricidade-05":"sinergias-11"}`).includes(fold(query)) ||
                 keys.some(key=>fold(sounds[key].title).includes(fold(query)))).map(([label,keys])=>
                 <Button key={label} disabled={!mixer} onClick={()=>void audio?.example(keys,repeat)}>Ouvir fases · {label}</Button>)}
             {!matches.length && "Nenhum som encontrado"}

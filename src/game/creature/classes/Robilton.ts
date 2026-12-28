@@ -1,4 +1,7 @@
 import { Game } from "../../scenes/Game"
+import { resolution, windup, type Resolution } from "../../systems/Audio/ArcaneAudio"
+import { during, occurrenceId } from "../../systems/Audio/CombatAudio"
+import { sustain } from "../../systems/Audio/IceLightningAudio"
 import { RobiltonGravityArrowFx } from "../../fx/RobiltonGravityArrowFx"
 import { RobiltonGravityOrbsFx } from "../../fx/RobiltonGravityOrbsFx"
 import { RobiltonNeutronStarFx } from "../../fx/RobiltonNeutronStarFx"
@@ -192,10 +195,12 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         body.setCircle(attackProjectileHitboxSize / 2)
         const angle = saved?.angle ?? Phaser.Math.Angle.Between(hitbox.x, hitbox.y, target.x, target.y - 12)
         const visual = new RobiltonGravityArrowFx(this.scene, hitbox, angle, this.depth + 10)
+        let stopFlight:(()=>void)|undefined
 
         const cleanup = () => {
             if (cleaned) return
             cleaned = true
+            stopFlight?.()
             visual.destroy()
             this.scene.events.off("gamestate", cleanup)
             target.off("destroy", cleanup)
@@ -211,9 +216,10 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
             if (cleaned) return
             if (target.active && this.active && this.beginBasicHit(target) && !cleaned) {
                 const { value, crit } = this.calculateDamage(this.attackDamage)
-                target.takeDamage(value, this, "normal", crit, true, "Attack", "basic-attack")
+                during(this,{specific:"massHit",victim:target},()=>target.takeDamage(value, this, "normal", crit, true, "Attack", "basic-attack"))
                 this.onHit(target)
                 this.addGravityOrb(target)
+                if(this.gravityOrbs.has(target)) this.scene.audioDirector?.emit("massMark",target,this,false,target)
             }
             cleanup()
         }
@@ -234,7 +240,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         this.activeFxCleanups.add(cleanup)
 
         this.scene.physics.velocityFromRotation(angle, ROBILTON_ATTACK_PROJECTILE_SPEED, body.velocity)
-        if(!saved) this.scene.audioDirector?.emit("arrow",this,this,false,target)
+        if(!saved) stopFlight=windup(this,"massArrow",target)
     }
 
     private addGravityOrb(target: Creature): void {
@@ -315,6 +321,10 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
                 duration: saved?.duration ?? duration,
             }
         const visual = new RobiltonNeutronStarFx(this.scene, this, finalRadius, this.depth + 12)
+        const stopStart=saved?undefined:windup(this,"massStart",this.target)
+        const until=combatNow(this.scene,this.scene.time.now)+duration
+        const stopCharge=sustain(this,"massPull",this,()=>Phaser.Math.Clamp(
+            1-(until-combatNow(this.scene,this.scene.time.now))/Math.max(1,saved?.duration??duration),0,1))
         let cleaned = false
         let tween: Phaser.Tweens.Tween | undefined
 
@@ -322,6 +332,8 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
             if (cleaned) return
             cleaned = true
             this.scene.events.off("gamestate", stopChannel)
+            stopStart?.()
+            stopCharge()
             releaseRound()
             this.channel = undefined
             this.activeFxCleanups.delete(stopChannel)
@@ -393,10 +405,13 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         body.setCircle(neutronProjectileHitboxSize / 2)
         const angle = saved?.angle ?? Phaser.Math.Angle.Between(startX, startY, target.x, target.y - 12)
         const visual = new RobiltonNeutronStarFx(this.scene, hitbox, starRadius, this.depth + 14, true)
+        const stopFlight=saved?undefined:windup(this,"massFlight",target,hitbox)
         const detonate = (detonationX = hitbox.x, detonationY = hitbox.y) => {
             if (cleaned) return
             cleanup()
-            this.detonateNeutronStar(detonationX, detonationY, multiplier)
+            if (!this.active || this.scene.state !== "fighting") return
+            this.detonations.set(hitbox, resolution("massCollapse", occurrenceId(hitbox)))
+            this.detonateNeutronStar(detonationX, detonationY, multiplier, hitbox)
         }
         const detonateOnEnemy = (_hitbox: unknown, enemyObject: unknown) => {
             const enemy = enemyObject as Creature
@@ -408,6 +423,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         const cleanup = () => {
             if (cleaned) return
             cleaned = true
+            stopFlight?.()
             visual.destroy()
             this.scene.events.off("gamestate", cleanup)
             overlap?.destroy()
@@ -443,10 +459,19 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
 
         this.scene.physics.velocityFromRotation(angle, ROBILTON_NEUTRON_STAR_SPEED, body.velocity)
     }
-    private detonateNeutronStar(x: number, y: number, multiplier: number): void {
+    private readonly detonations = new WeakMap<object, Resolution>()
+
+    private announceCollapse(star: object, x: number, y: number): void {
+        const decision = this.detonations.get(star)
+        this.scene.audioDirector?.emit("massCollapse", { x, y }, this, false, undefined, occurrenceId(star), undefined, undefined, undefined, decision)
+    }
+
+    private detonateNeutronStar(x: number, y: number, multiplier: number, star?: object): void {
         if (!this.active || this.scene.state !== "fighting") return
 
         const radius = calculateRobiltonExplosionRadius(this.abilityPower)
+        if (star) this.announceCollapse(star, x, y)
+        let consumed=false
         const affected = this.getEnemyTeam()
             .getChildren(true, true)
             .filter(
@@ -466,6 +491,8 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
 
             const stacks = this.consumeGravityOrbs(enemy)
             if (stacks > 0 && enemy.active) {
+                if(!consumed) this.scene.audioDirector?.emit("massBreak",enemy,this,false,enemy)
+                consumed=true
                 const orbDamage = this.calculateDamage(calculateRobiltonGravityOrbDamage(this.abilityPower, stacks, multiplier))
                 enemy.takeDamage(orbDamage.value, this, "dark", orbDamage.crit, true, `${this.abilityName}: Orbes de Gravidade`)
                 if (this.scene.state !== "fighting") break
@@ -484,6 +511,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         const startedAt = combatNow(this.scene, this.scene.time.now) + remaining - ROBILTON_BLACK_HOLE_DURATION_MS
         const hole = { x, y, radius, strength: pullStrength, until: startedAt + ROBILTON_BLACK_HOLE_DURATION_MS }
         if (this.control) this.holes.add(hole)
+        const stopHole=sustain(this,"massHole",hole)
         const visual = new RobiltonBlackHoleFx(this.scene, x, y, radius, this.depth + 12)
         let cleaned = false
         let timer: Phaser.Time.TimerEvent | undefined
@@ -501,6 +529,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
             if (cleaned) return
             cleaned = true
             this.holes.delete(hole)
+            stopHole()
             this.scene.events.off("update", updateBlackHole)
             this.scene.events.off("gamestate", cleanup)
             releaseRound()

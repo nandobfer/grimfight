@@ -17,7 +17,7 @@ it("revisão local aceita altera formação; reposição integral e reenvio sile
     const playerTeam={activeTraits:[] as {name:string;activeStage:number}[]}
     Object.assign(scene,{playerTeam,audioDirector:d})
     const economy=Object.assign(Object.create(AdventureEconomyReplication.prototype),{
-        game:scene,authority:{},formation:{},local:{encounter:{playerId:"here"}},
+        game:scene,world:{objects:new Map()},authority:{},formation:{},local:{encounter:{playerId:"here"}},
         halt:vi.fn(),feedback:vi.fn(),publish:vi.fn(),counter:0,
     })
     const send=(revision:number,full=false)=>economy.apply({wallet:{playerId:"here",gold:0},formation:{total:0,members:[]},revision,full})

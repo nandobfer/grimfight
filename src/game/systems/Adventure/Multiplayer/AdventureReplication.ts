@@ -99,6 +99,7 @@ export class AdventureReplication {
     private audioFrame = 0
     private iceFrame: Frame["ice"]
     private feralFrame: Frame["feral"]
+    private beamFrame?:NonNullable<Frame["special"]>["beams"]
     private frames = new Sequence()
     private transitions = new Sequence()
     private prediction = new AdventurePrediction()
@@ -587,6 +588,7 @@ export class AdventureReplication {
         this.combat.apply(f.shots,f.lines)
         this.iceFrame=f.ice??[]
         this.feralFrame=f.feral??[]
+        this.beamFrame=f.special?.beams
         if(f.special)this.special.apply(f.special)
     }
     before(delta: number) {
@@ -627,7 +629,8 @@ export class AdventureReplication {
                 this.feralFrame=undefined
             }
             if(this.iceFrame!==undefined){
-                this.game.audioDirector?.ice?.apply(this.iceFrame,this.actors,this.observed)
+                this.game.audioDirector?.ice?.apply(this.iceFrame,this.actors,this.observed,this.beamFrame)
+                this.beamFrame=undefined
                 this.iceFrame=undefined
             }
         }

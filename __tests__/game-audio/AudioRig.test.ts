@@ -21,7 +21,7 @@ it("confere as emendas do pacote após a decodificação e a preservação dos p
     }
 })
 
-it.each([["piloto-01", 15], ["progressao-20", 7], ["comercio-18", 29], ["combate-universal-01", 76], ["gelo-eletricidade-05",25], ["veneno-alquimia-07",22], ["bestiario-04",40]] as const)("distribui %s com duração, hash e URL versionada", (pack, count) => {
+it.each([["piloto-01", 15], ["progressao-20", 7], ["comercio-18", 29], ["combate-universal-01", 76], ["gelo-eletricidade-05",25], ["veneno-alquimia-07",22], ["bestiario-04",40],["arcano-10",42]] as const)("distribui %s com duração, hash e URL versionada", (pack, count) => {
     const dir = `assets-src/audio/packages/${pack}/`
     const hashes = JSON.parse(readFileSync(dir + "sources.json", "utf8"))
     const refs = JSON.parse(readFileSync(dir + "conferencia.json", "utf8"))
@@ -29,6 +29,12 @@ it.each([["piloto-01", 15], ["progressao-20", 7], ["comercio-18", 29], ["combate
     expect(keys).toHaveLength(count)
     expect(readdirSync(`public/assets/audio/${pack}`).sort()).toEqual(Object.keys(hashes).map(k => k+".mp3").sort())
     const inventory = runtimePaths("teste")
+    if(pack==="arcano-10"){
+        const original=JSON.parse(readFileSync("assets-src/audio/packages/piloto-01/conferencia.json","utf8"))
+        for(const [k,sample] of Object.entries(refs.samples)){
+            expect(sample).toMatchObject({...original.samples[k],license:"CC0-1.0",author:expect.any(String)})
+        }
+    }
     const unique = new Set<string>()
     const reels = pack === "piloto-01" ? ["grimfight-15-efeitos","grimfight-combate"] : []
     expect(Object.keys(refs.mp3).sort()).toEqual([...Object.keys(hashes), ...reels].sort())
@@ -49,6 +55,16 @@ it.each([["piloto-01", 15], ["progressao-20", 7], ["comercio-18", 29], ["combate
             expect(hash).toBe(hashes[slug].mp3)
             expect(refs.mp3[slug]).toMatchObject({ duration: s.duration, bytes: bytes.length })
             expect(refs.mp3[slug].dBTP).toBeLessThan(-.95)
+            if(pack==="arcano-10"){
+                expect(refs.mp3[slug].onsetMs).toBeLessThan(30)
+                expect(refs.mp3[slug].tailMs).toBeLessThan(300)
+                expect(hashes[slug].wav).toMatch(/^[a-f0-9]{64}$/)
+                if(s.mode==="persistent"){
+                    expect(refs.mp3[slug].loopStart).toBe(.1)
+                    expect(refs.mp3[slug].loopEnd).toBe(s.duration-.1)
+                    expect(refs.mp3[slug].seam).toBeLessThan(.06)
+                }
+            }
             if(pack==="bestiario-04") {
                 expect(refs.mp3[slug].onsetMs).toBeLessThan(50)
                 expect(hashes[slug].wav).toMatch(/^[a-f0-9]{64}$/)
