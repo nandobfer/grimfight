@@ -6,6 +6,37 @@ import { sustain } from "../../src/game/systems/Audio/IceLightningAudio"
 
 const guest=()=>({host:false,clockUncertaintyMs:0,hostAge:(sentAt:number)=>performance.now()-sentAt} as AdventureSession)
 
+it("sondagem 20/400 ms: aceita entrega rápida após sincronizar e expira no limite superior",()=>{
+    const a=iceArena(),actors=[a.hero("statikk"),a.enemy]
+    const session=new AdventureSession(vi.fn())
+    session.id="guest"
+    session.lobby.attempt="round"
+    const replica=new AdventureCombatEvents(a.scene,session,actors,new Map(),vi.fn())
+    const now=vi.spyOn(performance,"now").mockReturnValue(100)
+    try {
+        session.spawned("map")
+        replica.revealAudio(42,new Set(actors))
+        const event={action:"action",event:"sparkJump",sentAt:5100,index:0,victim:1,seq:1,world:42,
+            point:{x:50,y:20},step:1,occurrence:8}
+        replica.receive(event)
+        expect(a.play).not.toHaveBeenCalled()
+        now.mockReturnValue(520)
+        session["receive"]("host",{kind:"clock-reply",attempt:"round",data:[100,5120],v:"",room:""},false)
+        expect(session.clockUncertaintyMs).toBe(210)
+        now.mockReturnValue(1020)
+        replica.revealAudio(43,new Set(actors))
+        replica.receive({...event,world:43,seq:2,step:2,sentAt:6000})
+        expect(a.play).toHaveBeenCalledOnce()
+        expect(session.hostAge(6000)).toBe(0)
+        expect(session.hostAge(6000,"upper")).toBe(40)
+        const {valid}=a.play.mock.calls[0][4]
+        now.mockReturnValue(1179)
+        expect(valid()).toBe(true)
+        now.mockReturnValue(1180)
+        expect(valid()).toBe(false)
+    } finally {now.mockRestore();replica.dispose()}
+})
+
 it("sondagem 10/120 ms: limita a idade na revelação e antes de iniciar a voz",()=>{
     const a=iceArena(),actors=[a.hero("statikk"),a.enemy]
     const session=new AdventureSession(vi.fn())
