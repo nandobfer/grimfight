@@ -89,6 +89,10 @@ O anfitrião registra as vítimas em `afterHit` da resolução real e envia `her
 
 Com o canal de combate cheio de vozes de prioridade 1, o impacto no herói local também recebe prioridade 1 e substitui uma voz comum; o outro impacto não desloca nenhuma voz. A cauda mantém sua prioridade própria. Execuções individuais: `TempleAbyssReplication.test.ts` e `TempleAbyssLifecycle.test.ts`.
 
+### Revisão 4
+
+`TempleAbyssReplication.test.ts` agora executa o anúncio e a resolução do Olhar da Ruína por `AdventureSpeciesAbility.step`, com o ouvinte de `common-impact` registrado pelo construtor de `ExpeditionRuntime`. O envio só ocorre em `afterReveal`: `heroHit: true` para o atingido e `false` para o outro convidado. Remover `victims` da emissão e, separadamente, do encaminhamento a `queueImpact` fez o teste falhar nas duas execuções: o atingido recebeu `false`. Com ambos os repasses restaurados, os 15 testes passaram.
+
 ## Telemetria · audio / templo-abismo
 
 No `play_summary` somar `audio_temple_*` e `audio_abyss_*` separadamente por deploy, modo e composição. Janelas de até 12 amostras de cinco segundos ativos e fechamento parcial. Calcular `active/entries`, `load_ms/loads`, `timely/announced`, `missed/announced` e `residual/exits` após somar os campos e apenas com denominador positivo. Cancelamentos não entram em `missed`. `samples` e `fps` dão cobertura e faixa de desempenho. `overflow` aponta saturação; não interpretar o total saturado como exato. Sem nomes, arquivos, posições, seeds ou eventos por golpe. Desktop, offline, DNT, debug, prévia, bloqueios e encerramentos incompletos limitam a amostra.

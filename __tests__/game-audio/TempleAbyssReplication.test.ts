@@ -1,4 +1,5 @@
 import {afterEach,it,expect,vi} from "vitest"
+import {EventEmitter} from "node:events"
 const runtime=await vi.hoisted(async()=>{
     const {createPhaserRuntimeStub}=await import("../support/phaserRuntimeStub")
     return Object.assign(globalThis,{Phaser:createPhaserRuntimeStub()}).Phaser
@@ -10,7 +11,9 @@ import "../../src/game/scenes/Game"
 import {ExpeditionRuntime} from "../../src/game/systems/Adventure/Expedition/ExpeditionRuntime"
 import {AdventureReplication} from "../../src/game/systems/Adventure/Multiplayer/AdventureReplication"
 import {Sequence} from "../../src/game/systems/Adventure/Multiplayer/AdventurePrediction"
-import {resolveUnderworld} from "../../src/game/systems/MonsterAttacks/UnderworldStrike"
+import {AdventureSpeciesAbility} from "../../src/game/systems/Adventure/AdventureSpeciesAbility"
+import {legacyBossPlan} from "../../src/game/systems/Adventure/Expedition/AdventureBossPlan"
+import {createTowerAbilityArena} from "../support/towerAbilityArena"
 import type {AdventureSession} from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import {TempleAbyssAudio,markNative,wireWarning,bodyAction} from "../../src/game/systems/Audio/TempleAbyssAudio"
 import type {Creature} from "../../src/game/creature/Creature"
@@ -75,24 +78,42 @@ it("o host só publica ao grupo o impacto visível após a revelação do quadro
 })
 it("confirmação confiável → quadro N+1 sem aviso → N rejeitado: uma ruptura no ponto anunciado",()=>{
     const now=vi.spyOn(performance,"now").mockReturnValue(100)
-    const {actor,wire,replica,play,party,hero}=setup("void_watcher")
+    const {actor,replica,play,party,hero}=setup("void_watcher")
     actor.control!.warning=undefined
-    wire.points=[{x:45,y:28}]
-    const host=new TempleAbyssAudio(),send=vi.fn()
+    let wire:Strike
+    const send=vi.fn()
     const local=party.humans[0]
-    Object.assign(actor,{attackDamage:10})
-    Object.assign(hero,wire.points[0],{takeDamage:vi.fn()})
+    Object.assign(hero,{x:45,y:28,takeDamage:vi.fn()})
     const other=Object.assign({...hero},{takeDamage:vi.fn()}) as unknown as Creature
     party.humans.push({unit:other,encounter:{playerId:"other"}})
-    const victims=new Set<Creature>()
-    resolveUnderworld(actor,wire,[local.unit,other],target=>target!==other,victims)
-    expect(local.unit.takeDamage).toHaveBeenCalledOnce()
-    expect(other.takeDamage).not.toHaveBeenCalled()
-    host.queueImpact(actor,4,1,wire,victims)
-    host.publish({send} as unknown as AdventureSession,1,party)
+    const arena=createTowerAbilityArena()
+    Object.assign(arena.scene,{events:new EventEmitter()})
+    const watcher=arena.spawn("void_watcher","enemy",10,28)
+    watcher.id=actor.id
+    watcher.visible=true
+    type Args=ConstructorParameters<typeof ExpeditionRuntime>
+    const nav={geo:{doors:[],nearby:()=>[],interaction:{elements:[]},map:{room:()=>({x:5,y:5})}}} as unknown as Args[2]
+    const host=new ExpeditionRuntime(arena.scene,{floor:1,theme:"abyssal-void"} as Args[1],nav,
+        {...party,warn:vi.fn(),people:party.humans.map(p=>({...p,pilot:"maximus"}))} as unknown as Args[3],
+        {authority:{}} as Args[4],{send,id:"host"} as unknown as AdventureSession,{} as Args[6],vi.fn(),legacyBossPlan("abyssal-void"))
+    try {
+        Object.assign(arena.scene,{audioDirector:{sees:()=>true,audible:()=>false}})
+        const ability=new AdventureSpeciesAbility(watcher,nav,(_,target)=>target!==other)
+        const step=(at:number)=>ability.step(at,true,35,local.unit,[local.unit,other],false)
+        expect(step(0)).toBe(true)
+        wire=structuredClone(wireWarning(ability.warning)!)
+        expect(step(wire.duration)).toBe(true)
+        expect(local.unit.takeDamage).toHaveBeenCalledOnce()
+        expect(other.takeDamage).not.toHaveBeenCalled()
+        expect(send).not.toHaveBeenCalled()
+        host.afterReveal()
+        expect(send).toHaveBeenCalledTimes(2)
+    } finally {
+        host.dispose()
+    }
     const [kind,data]=send.mock.calls[0]
     expect(kind).toBe("common-impact")
-    expect(data).toEqual({actor:"enemy",species:"void_watcher",floor:1,sequence:4,sentAt:100,position:{x:45,y:28},heroHit:true})
+    expect(data).toEqual({actor:"enemy",species:"void_watcher",floor:1,sequence:wire.commonSequence,sentAt:100,position:{x:45,y:28},heroHit:true})
     expect(send.mock.calls).toEqual([[kind,data,false,"guest"],[kind,{...data,heroHit:false},false,"other"]])
     const expedition=Object.assign(Object.create(ExpeditionRuntime.prototype),{
         nativeAudio:replica,economy:{authority:false,local},config:{floor:1},flow:{phase:"explore"},
