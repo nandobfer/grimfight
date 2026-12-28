@@ -1,4 +1,5 @@
 import type { Creature } from "../../creature/Creature"
+import { occurrenceId } from "../Audio/CombatAudio"
 import { ChainLightningFx } from "../../fx/ChainLightningFx"
 import { chainDamage, orderChainTargets } from "./ChainLightningRules"
 
@@ -33,14 +34,15 @@ export class ChainLightning {
         // A damage reaction may move another unit or end the fight synchronously.
         const start = caster.control && targets[0] !== primary ? origin : { x: caster.x, y: caster.y }
         const points = targets.map(({ x, y }) => ({ x, y }))
-        const contacts = []
+        const contacts: {x:number;y:number}[] = []
         const follow = config.visual === "rodolfo" ? [caster] : undefined
         for (const [index, target] of targets.entries()) {
             if (scene.state !== "fighting") return
             if (!target.active) continue
             const { value, crit } = caster.calculateDamage(chainDamage(config.damage, index, config.ratio))
             contacts.push(points[index])
-            if (contacts.length === 1 && caster.name === "statikk") scene.audioDirector?.emit("lightning",points[index],caster,false,target)
+            if (caster.name === "statikk") scene.audioDirector?.emit(contacts.length===1?"lightning":"sparkJump",
+                points[index],caster,false,target,occurrenceId(contacts),contacts.length-1)
             follow?.push(target)
             target.takeDamage(value, caster, "lightning", crit, true, config.source)
         }
