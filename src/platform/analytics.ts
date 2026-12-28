@@ -6,6 +6,7 @@ import { desktop } from "./desktop"
 import { abilityMetrics } from "../game/systems/Audio/HeroAbilityMetrics"
 import { bestMetrics } from "../game/systems/Audio/BestiaryMetrics"
 import type { MusicMetric } from "../game/systems/Audio/MusicDirector"
+import { adventureFields } from "../game/systems/Audio/AdventureMusic"
 import { navigationFields, type NavigationMetric } from "../game/systems/Audio/NavigationAudio"
 import { tradeMetrics } from "../game/systems/Audio/CommerceAudio"
 import { skillMetrics } from "../game/systems/Audio/IceLightningSounds"
@@ -216,6 +217,9 @@ class GameAnalytics {
             else audio[name]=(audio[name]??0)+1
         }
 
+        // Local identities span reporting windows. Never serialize them.
+        let musicWindow={discarded:false}
+        const eligibleMusic=new WeakMap<object,typeof musicWindow>()
         const flush = () => {
             const music = this.takeMusic()
             if (samples || wins || losses || Object.keys(audio).length || Object.keys(this.nav).length || Object.keys(music).length) {
@@ -263,6 +267,8 @@ class GameAnalytics {
                     audio_impact_samples:impactSamples,audio_impact_fps:!impactSamples?"unknown":fightingMean<30?"<30":fightingMean<50?"30-49":fightingMean<60?"50-59":"60+"
                 })
                 if(navigator.doNotTrack!=="1" && navigator.onLine) this.report(mode, { name: "play_summary", data: { mode, party, wins, losses, averageFps, samples,...impacts,...audio,...this.nav,...music } })
+                else musicWindow.discarded=true
+                musicWindow={discarded:false}
                 this.nav = {}
                 audio={}
                 bestFps=bestSamples=0
@@ -337,6 +343,26 @@ class GameAnalytics {
             sceneLifetime?.dispose()
             sceneLifetime = new Lifetime().bindTo(current.events, ["shutdown", "destroy"])
             sceneLifetime.on(current.events,"audio-metric",audioMetric)
+            if(mode==="adventure") sceneLifetime.on(current.events,"music-adventure",(field:typeof adventureFields[number],n=1,encounter?:object)=>{
+                if(!adventureFields.includes(field) || !Number.isSafeInteger(n) || n<0 ||
+                    !navigator.onLine || document.hidden || navigator.doNotTrack==="1" || current.game.isPaused ||
+                    !current.sys.isActive() || current.audioDirector?.debug || current.arenaDebug?.active || current.isDebugSessionActive()) return
+                const key=`music_adv_${field}`
+                const accepted=Math.min(n,2147483647-(audio[key]??0))
+                if(field==="eligible" || field==="matched"){
+                    if(!encounter || typeof encounter!=="object" || n!==1) return
+                    if(field==="eligible"){
+                        if(eligibleMusic.has(encounter)) return
+                        if(accepted) eligibleMusic.set(encounter,musicWindow)
+                    } else {
+                        const origin=eligibleMusic.get(encounter)
+                        if(!origin || origin.discarded) return
+                        eligibleMusic.delete(encounter)
+                    }
+                }
+                if(accepted<n) audio.music_adv_overflow=Math.min(2147483647,(audio.music_adv_overflow??0)+n-accepted)
+                audio[key]=(audio[key]??0)+accepted
+            })
             if(current.audioDirector) {
                 audioMetric("attempt")
                 if(current.audioDirector.mixer?.ctx.state==="running") audioMetric("activated")

@@ -168,7 +168,7 @@ it("reproduz no convidado as transições e o crédito publicados pelo anfitriã
 it.each([true,false])("quadro integral distingue encerramento ao vivo: %s",liveEnd=>{
     const defeat=vi.fn(), reset=vi.fn()
     const net=Object.assign(Object.create(AdventureReplication.prototype),{
-        session:{},sight:{geo:{doors:[]}}, transitions:{accept:()=>true},frames:{accept:()=>false},
+        session:{},game:{},sight:{geo:{doors:[]}}, transitions:{accept:()=>true},frames:{accept:()=>false},
         combat:{resetAudio:vi.fn()},special:{resetSummonAudio:vi.fn()},fire:{reset},defeat,
     })
     net.apply({full:true, halt:false,end:true,liveEnd,actors:[],shots:[],doors:[],seq:1},false)
@@ -193,11 +193,11 @@ it("soma saltos e companheiros conhecidos somente em crédito incremental", () =
 })
 
 it("aguarda o último humano e a recuperação; confirma o fim antes de idle e pausa", async () => {
-    const terminal = vi.fn(), pause = vi.fn(), changeState = vi.fn()
+    const terminal = vi.fn(), pause = vi.fn(), changeState = vi.fn(), close=vi.fn()
     const unit = {active:true, adventureCombat:{revival:true}}
     const scene = Object.assign(Object.create(AdventureScene.prototype), {
         encounter:{phase:"playing",finish:vi.fn()}, party:[{unit}], hero:unit, living:[],
-        expedition:{defeat:vi.fn()}, audioDirector:{terminal}, rig:{hide:vi.fn()},
+        expedition:{defeat:vi.fn()}, audioDirector:{terminal,adventureMusic:{close}}, rig:{hide:vi.fn()},
         syncIndicators:vi.fn(), controls:{clear:vi.fn()}, changeState, disposeRoundResources:vi.fn(),
         scene:{pause}, publish:vi.fn(),
     })
@@ -208,8 +208,10 @@ it("aguarda o último humano e a recuperação; confirma o fim antes de idle e p
     unit.adventureCombat.revival=false
     scene.finishRound()
     expect(terminal).toHaveBeenCalledOnce()
+    expect(terminal).toHaveBeenCalledBefore(close)
     expect(pause).not.toHaveBeenCalled()
     await Promise.resolve()
     expect(changeState).toHaveBeenCalledWith("idle")
+    expect(close).toHaveBeenCalledBefore(changeState)
     expect(pause).toHaveBeenCalledOnce()
 })

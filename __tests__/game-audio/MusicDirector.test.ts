@@ -4,6 +4,21 @@ import { AudioMixer } from "../../src/game/systems/Audio/AudioMixer"
 import { fixture, settle } from "./musicFixture"
 
 afterEach(()=>vi.unstubAllGlobals())
+it("keeps the requested cursor when pausing a transition and smooths intensity separately",async()=>{
+    const {ctx,context}=fixture()
+    const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
+    d.select("flight")
+    await settle()
+    context.currentTime=2
+    d.select("king",true,{position:7,interrupted:vi.fn()})
+    d.gamePause(true)
+    d.gamePause(false)
+    d.intensity(.61)
+    await settle()
+    expect(d.cursor("king")).toBe(7)
+    expect(context.createGain.mock.results.at(-1)?.value.gain.setTargetAtTime).toHaveBeenCalledWith(.61,2,expect.any(Number))
+    d.stop()
+})
 it("ignores stale scene disposal and cancels a superseded start",async()=>{
     const {ctx}=fixture()
     const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))

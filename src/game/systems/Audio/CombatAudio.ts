@@ -4,7 +4,7 @@ import type { Creature } from "../../creature/Creature"
 import type { ResolvedDamage } from "../../creature/components/CreatureDamage"
 import type { Cue } from "./AudioCatalog"
 import { profile } from "./CombatAudioProfiles"
-import { contact, release } from "./CombatAudioResolver"
+import { contact, release, impact } from "./CombatAudioResolver"
 import type { Weapon } from "./CombatAudioCatalog"
 import { hit, type Strike } from "../MonsterAttacks/StrikeGeometry"
 
@@ -101,4 +101,6 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     const specific=(direct?ctx.specific:undefined) ?? (hitFxType==="fire"?"fireHit":undefined)
     const cue=contact(w,profile(victim).surface,crit,r,specific ?? reaction(victim.name,crit))
     victim.scene.audioDirector?.emit(cue,direct && ctx.point || victim,actor,false,victim,ctx?.occurrence?occurrenceId(ctx.occurrence):undefined)
+    // Cues the adventure score ignores still need the attacker on the impact event.
+    return impact(cue)
 }
