@@ -9,7 +9,7 @@ import { hit, type Strike } from "../MonsterAttacks/StrikeGeometry"
 type Manifestation={weapon?:Weapon; specific?:Cue; victim?:Creature; silent?:boolean; consumed?:boolean; occurrence?:object}
 const occurrences=new WeakMap<object,number>()
 let serial=0
-function occurrenceId(event:object){
+export function occurrenceId(event:object){
     let id=occurrences.get(event)
     if(!id) occurrences.set(event,id=++serial)
     return id
@@ -56,17 +56,17 @@ export function attackFrame(actor:Creature, victim:Creature, animation:string, l
         return during(actor,{weapon,victim},land)
     }
 }
-export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boolean,basic:boolean,source:string){
+export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boolean,basic:boolean,source:string,hitFxType:ResolvedDamage["type"]){
     const ctx=current.get(actor)
     if(ctx?.consumed && ctx.victim===victim && !basic) return
     const direct=ctx && (!ctx.victim || victim===ctx.victim) && !ctx.consumed
     if(direct && ctx.silent) return
     if(actor.name==="megumin" && source===actor.abilityName) return
     const defense=r.type==="block" || r.absorbed>0
-    if(!basic && !defense && !direct && r.type!=="fire") return
+    if(!basic && !defense && !direct && hitFxType!=="fire") return
     if(direct && ctx.victim) ctx.consumed=true
     const w=(direct && ctx.weapon) || profile(actor).weapon || "spirit"
-    const specific=r.type==="fire"?"fireHit":direct?ctx.specific:undefined
+    const specific=hitFxType==="fire"?"fireHit":direct?ctx.specific:undefined
     const cue=contact(w,profile(victim).surface,crit,r,specific)
     victim.scene.audioDirector?.emit(cue,victim,actor,false,victim,ctx?.occurrence?occurrenceId(ctx.occurrence):undefined)
 }

@@ -126,7 +126,7 @@ export class AdventureCombatEvents {
         private targets: Map<Phaser.GameObjects.Sprite, { x: number; y: number }>,
         private openDoor: (index: number) => void,
         private nextWorld: () => number = () => 1,
-        private summonVisible?: (id:string,owner:number)=>boolean,
+        private summonVisible?: (id:string,owner:number,terminal:boolean,current:boolean)=>boolean,
     ) {
         if (!session.host) return
         for (const o of game.children?.list ?? []) this.add(o)
@@ -214,7 +214,7 @@ export class AdventureCombatEvents {
             if (now < expires && event.world! > seq) continue
             this.pending.delete(id)
             const actor = this.actors[event.index]
-            if (now < expires && actor && this.summonsReady(event) && this.audible(actor, event.point!)) this.playAction(event, actor)
+            if (now < expires && actor && this.actionReady(event,actor)) this.playAction(event, actor)
         }
     }
     private audible(actor: Creature, point: Point) {
@@ -222,12 +222,19 @@ export class AdventureCombatEvents {
     }
     private playAction(e: CombatEvent, actor: Creature) {
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
-        if(victim && (!victim.visible || !this.observed?.has(victim) || !this.game.audioDirector?.canHear(victim,e.point!))) return
         this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {victim,occurrence:e.occurrence})
     }
-    private summonsReady(e:CombatEvent){
-        return (!e.summon || this.summonVisible?.(e.summon,e.index)) &&
-            (!e.victimSummon || this.summonVisible?.(e.victimSummon,e.victim!))
+    private actionReady(e:CombatEvent, actor:Creature){
+        const point=e.point!
+        const death=fatal(e.event!)
+        if(!this.audible(actor,point) && !(death && !e.summon && actor.visible && this.game.audioDirector?.canHear(actor,point))) return false
+        if(e.victim!==undefined && !this.audible(this.actors[e.victim],point)) return false
+        // A death identifies the same summon and master on both sides. The state
+        // channel may already have removed it, even before its first snapshot.
+        const terminal=death && !!e.summon && e.summon===e.victimSummon && e.index===e.victim
+        if(death && (e.summon || e.victimSummon) && !terminal) return false
+        if(e.summon && !this.summonVisible?.(e.summon,e.index,terminal,e.world!>=this.world)) return false
+        return terminal || !e.victimSummon || !!this.summonVisible?.(e.victimSummon,e.victim!,false,false)
     }
     private lightning = (follow: Creature[], points: Point[]) => {
         const route = points.map(({ x, y }, i) => ({ x, y, actor: this.actors.indexOf(follow[i]) }))
@@ -253,7 +260,7 @@ export class AdventureCombatEvents {
                 (e.victim !== undefined && (!Number.isSafeInteger(e.victim) || e.victim < 0 || !this.actors[e.victim]))) return
             if([e.summon,e.victimSummon].some(id=>id!==undefined && (typeof id!=="string" || !/^summon:\d{1,16}$/.test(id))) ||
                 (e.victimSummon && e.victim===undefined)) return
-            if (u && this.summonsReady(e) && (this.audible(u, point) || (fatal(event) && u.visible && this.game.audioDirector?.canHear(u,point)))) this.playAction(e, u)
+            if (u && this.actionReady(e,u)) this.playAction(e, u)
             else if (e.world! > this.world && this.pending.size < 128)
                 this.pending.set(e.seq, { event: e, expires: performance.now() + 200 })
             return

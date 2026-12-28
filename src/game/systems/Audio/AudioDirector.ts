@@ -8,6 +8,15 @@ import { fatal, impact } from "./CombatAudioResolver"
 import { profile } from "./CombatAudioProfiles"
 
 type Listener = { focus: () => Point; sees: (p: Point) => boolean; hero: Creature }
+type Batch = {
+    at: number; point: Point; priority: number; volley: boolean; started: boolean; followers: number
+    rank: number; pending: boolean
+}
+const collectiveWindow = 110
+function emphasis(key:Cue){
+    if(key==="block" || key==="absorb" || key==="breach") return 2
+    return key.startsWith("critical-") ? 1 : 0
+}
 export function spatial(p: Point, center: Point, halfWidth: number, world: boolean) {
     const dx = p.x - center.x
     return {
@@ -22,7 +31,8 @@ export function preparation(remainingMs: number, speed: number) {
 export class AudioDirector {
     readonly life = new Lifetime()
     private variants = new Variations()
-    private recent = new Map<string, { at: number; point: Point; priority: number; volley: boolean; started:boolean; followers:number; occurrence?:number }>()
+    private recent = new Map<string, Batch>()
+    private collective = new Map<number, Batch>()
     private results = new Set<string>()
     private lastDeath?: { voice: Voice; at: number }
     private resultVoice?: Voice
@@ -45,6 +55,7 @@ export class AudioDirector {
         const life = this.life
         AudioDirector.current = this
         life.add(() => {
+            this.collective.clear()
             this.sustained.clear()
             this.loops.clear()
             if (AudioDirector.current === this) AudioDirector.current = undefined
@@ -52,6 +63,7 @@ export class AudioDirector {
         life.bindTo(scene.events, ["shutdown", "destroy"])
         life.on(scene.events, "gamestate", (state: string) => {
             this.recent.clear()
+            this.collective.clear()
             if (state === "fighting") {
                 this.resultVoice?.stop()
                 this.resultVoice = undefined
@@ -169,6 +181,7 @@ export class AudioDirector {
         this.stopPreview()
         this.mixer?.stop(undefined, keepResult)
         this.recent.clear()
+        this.collective.clear()
     }
     dispose() {
         this.clear()
@@ -238,29 +251,48 @@ export class AudioDirector {
         const detail=key.startsWith("ready-")||key==="pulse"||key==="drain"
         const priority = options.result || (danger && !detail) || (local && fatal(key)) ? 1 : detail?def.priority:volley || local ? 2 : volume < 0.35 ? 4 : def.priority
         const group=measured && key.startsWith("hit-") ? `contact-${key.split("-")[1]}-${priority}` : `${key}:${measured}`
-        const at = performance.now(),
-            last = this.recent.get(group)
+        const at = performance.now()
+        const id=measured ? options.occurrence : undefined
+        if(id!==undefined){
+            for(const [other,b] of this.collective){
+                if(at-b.at<collectiveWindow) break
+                this.collective.delete(other)
+            }
+        }
+        const last=id===undefined ? this.recent.get(group) : this.collective.get(id)
+        const rank=emphasis(key)
+        let followers=0
         if (
             loop === undefined && !options.result && last &&
             last.volley === volley &&
-            last.occurrence===options.occurrence &&
             !fatal(key) &&
-            priority >= last.priority &&
-            at - last.at < def.groupMs &&
-            (!point || Math.hypot(point.x - last.point.x, point.y - last.point.y) < budget.radius)
+            (id!==undefined || (priority >= last.priority && at - last.at < def.groupMs &&
+                (!point || Math.hypot(point.x - last.point.x, point.y - last.point.y) < budget.radius)))
         ) {
-            this.grouped++
-            if(measured) {
-                if(last.started) this.metric("impact_grouped")
-                else last.followers++
+            // Choose one representative across timbres in the same physics step.
+            // After dispatch only a newly threatened local player can break through.
+            if(id!==undefined && last.pending && (priority<last.priority || (priority===last.priority && rank>last.rank))){
+                followers=last.followers+1
+                last.pending=false
+                this.grouped++
+            } else if(id===undefined || priority!==1 || last.priority===1){
+                this.grouped++
+                if(measured) {
+                    if(last.started) this.metric("impact_grouped")
+                    else last.followers++
+                }
+                return
             }
-            return
         }
-        const batch={at,priority,point:point??{x:0,y:0},volley,started:false,followers:0,occurrence:options.occurrence}
-        this.recent.set(group,batch)
-        const file = key === "explosion" && actor && this.prepared?.actor === actor ? this.prepared.file : this.variants.next(key),
-            epoch = this.epoch
-        const voice: Voice = { key, file, priority, channel: def.channel, preview: false, stop: () => {} }
+        const batch:Batch={at,priority,point:point??{x:0,y:0},volley,started:false,followers,rank,pending:id!==undefined}
+        if(id===undefined) this.recent.set(group,batch)
+        else {
+            this.collective.delete(id)
+            this.collective.set(id,batch)
+        }
+        const prepared = key === "explosion" && actor && this.prepared?.actor === actor ? this.prepared.file : undefined
+        const epoch = this.epoch
+        const voice: Voice = { key, file: "", priority, channel: def.channel, preview: false, stop: () => {} }
         if (fatal(key)) this.lastDeath = { voice, at }
         if (options.result) {
             this.resultVoice = voice
@@ -272,6 +304,7 @@ export class AudioDirector {
         }
         const failed = () => {
             if(this.recent.get(group)===batch) this.recent.delete(group)
+            if(id!==undefined && this.collective.get(id)===batch) this.collective.delete(id)
             if(measured) this.metric("impact_dropped",1+batch.followers)
             voice.onRelease?.()
             this.drop()
@@ -316,13 +349,17 @@ export class AudioDirector {
                 failed()
             }
         }
-        const cached = mixer.cache.ready(file)
-        if (cached) start(cached)
-        else
-            void mixer.cache
-                .get(file)
-                .then(start)
-                .catch(failed)
+        const dispatch=()=>{
+            if(id!==undefined && !batch.pending) return
+            batch.pending=false
+            if(this.life.disposed || (!voice.result && epoch!==this.epoch)) return failed()
+            const file = voice.file = prepared ?? this.variants.next(key)
+            const cached = mixer.cache.ready(file)
+            if (cached) start(cached)
+            else void mixer.cache.get(file).then(start).catch(failed)
+        }
+        if(id===undefined) dispatch()
+        else queueMicrotask(dispatch)
     }
     private drop() {
         this.metric("dropped")

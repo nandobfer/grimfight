@@ -18,6 +18,10 @@ import { createCombatArena } from "../support/combatArena"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { Arrow } from "../../src/game/objects/Projectile/Arrow"
+import { EdnoSpectralShield } from "../../src/game/fx/EdnoSpectralShield"
+import { AudioDirector } from "../../src/game/systems/Audio/AudioDirector"
+import type { Voice } from "../../src/game/systems/Audio/AudioMixer"
+import { EventEmitter } from "node:events"
 import { LAHERCE_VOLLEY_ARROWS } from "../../src/game/creature/classes/LaherceVolley"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { Freeze } from "../../src/game/objects/StatusEffect/Freeze"
@@ -25,6 +29,7 @@ import { WoodlandBind } from "../../src/game/objects/StatusEffect/WoodlandBind"
 import { Hot } from "../../src/game/objects/StatusEffect/Hot"
 import { ChainLightning } from "../../src/game/systems/ChainLightning/ChainLightning"
 import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
+import { AdventureA10Events } from "../../src/game/systems/Adventure/Multiplayer/AdventureA10Events"
 import { collectedGold } from "../../src/game/systems/Adventure/Multiplayer/AdventureEconomyReplication"
 import type { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import { AdventureEconomy } from "../../src/game/systems/Adventure/Economy/AdventureEconomy"
@@ -78,6 +83,76 @@ it("Laherce solta a salva uma vez e libera os ouvintes de todas as flechas após
     resolveProjectiles()
     expect(cues().slice(1)).toEqual(Array.from({length:LAHERCE_VOLLEY_ARROWS},()=>expect.stringMatching(/^(arrowHit|critical-pierce-flesh)$/)))
     expect(EventBus.listenerCount("gamestate")).toBe(before)
+})
+
+it("uma salva mista de Laherce resolve cada flecha e inicia só o contato representativo",async()=>{
+    const {scene,hero,enemy,addEnemy,overlaps,enemyTeam}=arena()
+    const archer=hero("laherce")
+    const bone=addEnemy(MonsterRegistry.create("skeleton",scene),51,20)
+    const guard=addEnemy(MonsterRegistry.create("zombie",scene),52,20)
+    guard.shield=100000
+    bone.health=100000
+    const health=[enemy.health,bone.health,guard.health]
+    const starts:string[]=[]
+    const director=new AudioDirector(Object.assign(scene,{game:{events:new EventEmitter()},events:new EventEmitter(),
+        sound:{},cameras:{main:{midPoint:enemy,worldView:{width:800}}}}))
+    Object.assign(director,{mixer:{ctx:{state:"running"},cache:{ready:()=>({})},stop:vi.fn(),
+        start:(v:Voice)=>{starts.push(v.key);return true}}})
+    scene.audioDirector=director
+    const emitted=vi.spyOn(director,"emit")
+    vi.spyOn(archer,"tryCrit").mockReturnValue(false).mockReturnValueOnce(false).mockReturnValueOnce(true)
+    try{
+        archer.castAbility()
+        const shots=overlaps.filter(o=>o.projectile instanceof Arrow && o.group===enemyTeam)
+        expect(shots).toHaveLength(LAHERCE_VOLLEY_ARROWS)
+        const targets=[enemy,enemy,bone,guard]
+        shots.forEach((o,i)=>o.callback(o.projectile,targets[i%targets.length]))
+        await Promise.resolve()
+        expect(enemy.health).toBeLessThan(health[0])
+        expect(bone.health).toBeLessThan(health[1])
+        expect(guard.health).toBe(health[2])
+        expect(guard.shield).toBeLessThan(100000)
+        expect(emitted.mock.calls.map(([key])=>key)).toEqual(expect.arrayContaining([
+            "arrowHit","critical-pierce-flesh","hit-pierce-bone","absorb"
+        ]))
+        expect(starts).toEqual(["arrow","absorb"])
+        expect(director.grouped).toBe(shots.length-1)
+    }finally{director.dispose()}
+})
+
+it("Banguela mantém dano normal e contato de fogo salvo quando absorvido",()=>{
+    const {hero,enemy,cues,resolveProjectiles}=arena()
+    const u=hero("banguela")
+    const damage=vi.spyOn(enemy,"takeDamage")
+    const before=enemy.health
+    u.landAttack()
+    resolveProjectiles()
+    expect(damage.mock.calls[0][2]).toBe("normal")
+    expect(enemy.health).toBeLessThan(before)
+    enemy.shield=100000
+    u.landAttack()
+    resolveProjectiles()
+    expect(cues()).toEqual(["fireball","fireHit","fireball","absorb"])
+})
+
+it("a interceptação de Edno emite só um bloqueio com atacante e defensor",()=>{
+    const {hero,scene,enemy,emit,cues,overlaps,resolveProjectiles}=arena()
+    const edno=hero("edno"), ally=hero("frank")
+    enemy.target=ally
+    Object.assign(scene,{projectiles:{add:vi.fn(),remove:vi.fn(),contains:()=>false}})
+    const barrier=new EdnoSpectralShield(edno,1,()=>{})
+    try{
+        const shield=overlaps.find(o=>o.group===scene.projectiles)!
+        const before=ally.health
+        const arrow=new Arrow(scene,enemy.x,enemy.y,enemy).fire(ally)
+        shield.callback(shield.projectile,arrow)
+        shield.callback(shield.projectile,arrow)
+        resolveProjectiles()
+        expect(arrow.active).toBe(false)
+        expect(ally.health).toBe(before)
+        expect(cues()).toEqual(["arrow","block"])
+        expect(emit.mock.calls[1].slice(2,5)).toEqual([enemy,false,edno])
+    }finally{barrier.cleanup()}
 })
 
 it("cura exige vida recuperada e morte acompanha o golpe letal",()=>{
@@ -147,6 +222,57 @@ it("bolha confirma uma ruptura antes dos pulsos e Freud não duplica o contato",
     knife.landAttack()
     resolveProjectiles()
     expect(cues().slice(2)).toEqual(["release-throw","critical-crush-flesh"])
+})
+
+it.each([true,false])("aguarda o quadro da vítima antes do contato; revelada=%s",revealed=>{
+    const {hero,scene,enemy,play}=arena()
+    const victim=hero("frank")
+    enemy.visible=true
+    victim.visible=false
+    const replica=new AdventureCombatEvents(scene,{host:false} as AdventureSession,[enemy,victim],new Map(),vi.fn())
+    const e={action:"action",index:0,victim:1,event:"arrowHit",world:2,seq:1,point:{x:0,y:0}}
+    replica.revealAudio(1,new Set([enemy]))
+    replica.receive(e)
+    expect(play).not.toHaveBeenCalled()
+    victim.visible=revealed
+    replica.revealAudio(2,new Set(revealed?[enemy,victim]:[enemy]))
+    victim.visible=true
+    replica.revealAudio(3,new Set([enemy,victim]))
+    replica.receive(e)
+    expect(play).toHaveBeenCalledTimes(revealed?1:0)
+    if(revealed) expect(play.mock.calls[0][4].victim).toBe(victim)
+    replica.dispose()
+})
+
+it.each(["antes","depois","sem sprite"])("morte de invocação %s da remoção preserva mestre e visão",order=>{
+    const {hero,scene,enemy,play}=arena()
+    const owner=hero("dranho")
+    owner.visible=enemy.visible=true
+    const special=new AdventureA10Events(scene,[owner,enemy])
+    if(order!=="sem sprite"){
+        Object.assign(scene,{textures:{exists:()=>true,get:()=>({has:()=>true})}})
+        special.apply({minions:[{id:"summon:1",owner:0,name:"skeleton",texture:"skeleton",frame:"idle",target:1,
+            x:10,y:10,depth:0,hp:10,max:10,mana:0,scale:1,alpha:1}],beams:[],chains:[]})
+        expect(special.minions.size).toBe(1)
+    }
+    const replica=new AdventureCombatEvents(scene,{host:false} as AdventureSession,[owner,enemy],new Map(),vi.fn(),()=>1,
+        (id,index,terminal,current)=>special.summonAudible(id,index,terminal,current))
+    const e={action:"action",event:"crumble",index:0,victim:0,world:2,seq:1,point:{x:10,y:10},summon:"summon:1",victimSummon:"summon:1"}
+    replica.revealAudio(1,new Set([owner,enemy]))
+    if(order!=="depois") replica.receive(e)
+    special.apply({minions:[],beams:[],chains:[]})
+    expect(special.minions.size).toBe(0)
+    if(order!=="sem sprite") expect(special.summonAudible("summon:1",1,true,true)).toBe(false)
+    expect(special.summonAudible("summon:99",0,true,false)).toBe(false)
+    replica.revealAudio(2,new Set([owner,enemy]))
+    replica.receive(e)
+    replica.receive({...e,seq:2,victim:1})
+    replica.receive({...e,seq:3,victimSummon:"summon:2"})
+    replica.receive({...e,seq:4,event:"arrowHit"})
+    vi.spyOn(scene.audioDirector!,"canHear").mockReturnValue(false)
+    replica.receive({...e,seq:5})
+    expect(play).toHaveBeenCalledOnce()
+    replica.dispose()
 })
 
 it("invocação exige sprite observado do mesmo dono e vítima válida na réplica",()=>{

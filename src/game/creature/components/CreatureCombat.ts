@@ -166,7 +166,7 @@ export class CreatureCombat {
         const hitFxType = origin === "basic-attack" && type === "normal" ? attacker.basicAttackHitFx ?? type : type
         scene.onHitFx(hitFxType, owner.x, owner.y, owner)
         if(scene.audioDirector && damage>0 && hit.healthBefore>0 && owner.active && !owner.isInvulnerable)
-            confirm(attacker,owner,resolved,crit,origin==="basic-attack",source)
+            confirm(attacker,owner,resolved,crit,origin==="basic-attack",source,hitFxType)
         // Adventure observes lethal hits here too, before the early return on death.
         if(owner.control)scene.events?.emit('adventure-impact',owner,hitFxType,finalDamage)
 

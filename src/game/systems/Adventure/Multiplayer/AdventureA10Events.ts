@@ -49,6 +49,19 @@ type Effects = { minions: Minion[]; beams: Beam[]; chains: Chain[] }
 
 /** Only presentation objects live on the peer. No secondary combat groups or physics. */
 export class AdventureA10Events {
+    private removed = new Map<string,{owner:number; visible:boolean; expires:number}>()
+    summonAudible(id:string,owner:number,terminal:boolean,current:boolean){
+        const entry=this.minions.get(id)
+        if(entry) return entry.unit.owner===owner && entry.sprite.visible && entry.sprite.active
+        if(!terminal) return false
+        const previous=this.removed.get(id)
+        // A summon may be born and die between two state packets. In that case
+        // the authoritative self-death event is its only presentation record.
+        return previous ? previous.owner===owner && previous.visible && previous.expires>performance.now() : current
+    }
+    resetSummonAudio(){
+        this.removed.clear()
+    }
     readonly minions = new Map<
         string,
         { unit: Minion; sprite: Phaser.GameObjects.Sprite; bar: Phaser.GameObjects.Rectangle; ring?: Phaser.GameObjects.Graphics }
@@ -102,6 +115,8 @@ export class AdventureA10Events {
     apply(state: Effects) {
         if (!state || !Array.isArray(state.minions) || !Array.isArray(state.beams) || !Array.isArray(state.chains)) return
         const live = new Set<string>()
+        const now=performance.now()
+        for(const [id,entry] of this.removed) if(entry.expires<=now) this.removed.delete(id)
         for (const m of state.minions) {
             if (
                 !m ||
@@ -134,10 +149,12 @@ export class AdventureA10Events {
                 .setScale(Math.min(1, Math.max(0, m.hp / m.max)), 1)
                 .setDepth(m.depth + 10000)
             this.minions.set(m.id, entry)
+            this.removed.delete(m.id)
             live.add(m.id)
         }
         for (const [id, m] of this.minions)
             if (!live.has(id)) {
+                this.removed.set(id,{owner:m.unit.owner,visible:m.sprite.active && m.sprite.visible,expires:now+200})
                 m.sprite.destroy()
                 m.bar.destroy()
                 m.ring?.destroy()
@@ -220,5 +237,6 @@ export class AdventureA10Events {
     }
     dispose() {
         this.apply({ minions: [], beams: [], chains: [] })
+        this.resetSummonAudio()
     }
 }

@@ -91,7 +91,7 @@ class GameAnalytics {
                 if(!Number.isSafeInteger(count)||count<1) return
                 recentContact=true
                 const accepted=Math.min(count,65535-(audio.audio_impact_eligible??0))
-                if(accepted<count) audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+1)
+                if(accepted<count) audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+(count-accepted))
                 audio.audio_impact_eligible=(audio.audio_impact_eligible??0)+accepted
                 audio[name]=(audio[name]??0)+accepted
                 return

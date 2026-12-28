@@ -294,6 +294,18 @@ it("agrupa uma área só depois de iniciar a voz representativa",async()=>{
     expect(director.mixer!.voices.size).toBe(1)
 })
 
+it("uma salva mantém a prioridade do herói mesmo com um crítico anterior em outro alvo",async()=>{
+    const {director,actor,sources}=fixture()
+    const enemy={x:10,y:3} as Creature
+    director.emit("critical-pierce-flesh",enemy,enemy,false,enemy,12)
+    director.emit("arrowHit",actor,enemy,false,actor,12)
+    director.emit("absorb",enemy,enemy,false,enemy,12)
+    await settle()
+    expect(sources).toHaveLength(1)
+    expect([...director.mixer!.voices][0]).toMatchObject({key:"arrowHit",priority:1})
+    expect(director.grouped).toBe(2)
+})
+
 it("não atribui cobertura a uma área sem decodificação nem mistura ocorrências",async()=>{
     const {director,events,actor,context}=fixture()
     const metrics=vi.fn()

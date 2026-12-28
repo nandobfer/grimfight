@@ -33,6 +33,15 @@ Arquivos executados individualmente com `pnpm exec vitest run`:
 
 Os testes usam arena controlada, Web Audio simulado e mensagens de réplica locais. A conferência geral de distribuição (`audio:check`, `check:assets`), tipos, suíte completa e build ficam para CI. Sem sessão real de navegador ou multiplayer nesta etapa.
 
+## Revisão adversarial 1
+
+Arquivos reexecutados individualmente: `__tests__/game-audio/PilotCombatAudio.test.ts` (27), `__tests__/game-audio/AudioLifecycle.test.ts` (18) e `__tests__/deployment/analytics.test.ts` (8).
+
+- A réplica aguarda a confirmação da vítima no quadro de visão. A morte de invocação é testada antes e depois da remoção e sem apresentação anterior. O evento terminal exige a mesma invocação e o mesmo mestre nos campos de origem e vítima.
+- A salva real de Laherce contra corpo, osso e escudo consome vida e escudo independentemente. Com crítico e absorção na mesma resolução, o diretor inicia uma soltura e uma voz de contato. No mixer simulado, um contato no herói local supera o crítico e a absorção em outros alvos com prioridade 1.
+- Banguela preserva dano normal e som de fogo; a absorção substitui o fogo. Edno intercepta a flecha, figura como defensor do evento e deixa o aliado ileso.
+- Com quatro contatos já registrados, 70.000 adicionais produzem 4.469 excedentes em lote único ou dividido. O excesso satura em 65.535.
+
 ## Escuta na prévia · pendente de aprovação do dono
 
 1. Em **Debug → Sons**, buscar `combate-universal-01`, comparar A/B/C e repetir. Fechar a aba para ouvir a batalha.

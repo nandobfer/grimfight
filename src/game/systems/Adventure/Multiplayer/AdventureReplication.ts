@@ -144,10 +144,7 @@ export class AdventureReplication {
                         .setDepth(11000),
                 )
         this.combat = new AdventureCombatEvents(game, session, this.actors, this.targets, (i) => sight.geo.doors[i]?.activate(), () => this.tick + 1,
-            (id,owner)=>{
-                const entry=this.special.minions.get(id)
-                return !!entry && entry.unit.owner===owner && entry.sprite.visible && entry.sprite.active
-            })
+            (id,owner,terminal,current)=>this.party.some(p=>p.unit===this.actors[owner]) && this.special.summonAudible(id,owner,terminal,current))
         const group = economy.expedition?.group
         if (group && session.host) {
             group.onJoin = (u) => {
@@ -165,6 +162,7 @@ export class AdventureReplication {
                 this.economy.disconnect(this.local)
                 this.ready = false
                 this.combat.resetAudio()
+                this.special.resetSummonAudio()
                 this.local.unit.stopMoving()
                 this.prediction.reset()
             }
@@ -438,6 +436,7 @@ export class AdventureReplication {
         }
         if (f.full) {
             this.combat.resetAudio(f.seq)
+            this.special.resetSummonAudio()
             this.ready = true
             this.session.suspended = f.halt
             if (f.end) this.defeat()
