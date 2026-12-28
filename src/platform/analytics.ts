@@ -47,7 +47,8 @@ function loadTracker() {
     return send
 }
 
-const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped"] as const
+const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped",
+    "result_confirmed","result_played","result_duplicate","result_conflict","result_dropped","level_grouped"] as const
 type AudioField = typeof audioFields[number]
 class GameAnalytics {
     private readonly send = loadTracker()

@@ -228,6 +228,7 @@ export class PlayerTeam extends CreatureGroup {
                             }
                             keep.merging = false
                             keep.levelUp()
+                            scene.audioDirector?.level()
                             enable(keep)
                             this.resetTraits()
                             this.refreshAllStats()

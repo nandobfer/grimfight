@@ -232,7 +232,7 @@ it.each([true,false])("preserva somente a morte terminal na pausa, cache pronto:
     if(warm) await settle()
     director.emit("heal",actor,actor)
     director.emit("death",actor,actor)
-    director.result("defeat","death")
+    director.terminal([{unit:actor}])
     director.result("defeat","gold")
     events.emit("gamestate","idle")
     events.emit("pause")
@@ -242,6 +242,69 @@ it.each([true,false])("preserva somente a morte terminal na pausa, cache pronto:
     expect(death.stop).not.toHaveBeenCalled()
     events.emit("shutdown")
     expect(death.stop).toHaveBeenCalledOnce()
+})
+
+it("sinaliza o fim ao vivo sem promover a morte de um inimigo e arbitra uma única vez", async () => {
+    const {director, events, actor, scene} = fixture()
+    scene.isAdventureReplica = true
+    await settle()
+    const metrics = vi.fn()
+    events.on("audio-metric",metrics)
+    director.play("death",actor,{x:1} as Creature)
+    director.terminal([{unit:actor}])
+    director.result("defeat","gameOver")
+    director.result("defeat","gold")
+    events.emit("gamestate","idle")
+    events.emit("pause")
+    expect([...director.mixer!.voices].map(v=>v.key)).toEqual(["gameOver"])
+    expect(metrics.mock.calls.map(([k])=>k).filter(k=>k.startsWith("result_"))).toEqual([
+        "result_confirmed","result_played","result_duplicate","result_conflict"
+    ])
+})
+
+it("cancela os complementos ao pausar e não repete a vitória ao retomar", async () => {
+    const {director, events} = fixture()
+    await settle()
+    vi.useFakeTimers()
+    try {
+        const play = vi.spyOn(director,"play")
+        director.progression.victory(true)
+        events.emit("pause")
+        events.emit("resume")
+        director.progression.victory(true)
+        vi.runAllTimers()
+        expect(play.mock.calls.map(([k])=>k)).toEqual(["roundVictory"])
+    } finally { vi.useRealTimers() }
+})
+
+it("descarta decodificação na restauração e volta a tocar apenas na rodada seguinte", async () => {
+    const {director, events, sources} = fixture()
+    director.progression.victory(true)
+    director.resetProgression()
+    await settle()
+    expect(sources).toHaveLength(0)
+    events.emit("gamestate","fighting")
+    director.progression.start(2)
+    await settle()
+    expect([...director.mixer!.voices].map(v=>v.key)).toEqual(["roundStart"])
+})
+
+it("falha de carregamento não repete o resultado nem impede o próximo", async () => {
+    const {director, events, sources} = fixture()
+    await settle()
+    const metrics = vi.fn()
+    events.on("audio-metric",metrics)
+    vi.spyOn(director.mixer!.cache,"ready").mockReturnValueOnce(undefined)
+    vi.spyOn(director.mixer!.cache,"get").mockResolvedValueOnce(undefined)
+    director.progression.loss(true)
+    await settle()
+    expect(metrics).toHaveBeenCalledWith("result_dropped")
+    director.progression.loss(true)
+    expect(sources).toHaveLength(0)
+    events.emit("gamestate","fighting")
+    director.progression.loss(true)
+    await settle()
+    expect(sources).toHaveLength(1)
 })
 
 it("expulsa golpe comum por perigo local e contabiliza expulsão e recusa",async()=>{

@@ -22,6 +22,10 @@ for file in sorted(Path(sys.argv[2]).glob("*.mp3")):
         raise ValueError(master)
     if abs(x[[0,-1]]).max() > .01:
         print("MP3 edge (original preserved):", file.name, abs(x[[0,-1]]).max())
+    if Path(sys.argv[1]).name == "progressao-20":
+        active = np.flatnonzero(abs(x).max(axis=1) > .001)
+        if not active.size or active[0] > .03*rate or len(x)-active[-1] > .3*rate:
+            raise ValueError(f"Excess silence: {file}")
     peak = 20*np.log10(abs(resample_poly(x,4,1,axis=0)).max())
     if (rate != 44100 or x.shape != (round(rate*ref["duration"]), 2) or
         not np.isfinite(x).all() or np.std(x) < .001 or

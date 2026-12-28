@@ -27,6 +27,7 @@ import { AdventureWarningRelay } from './AdventureWarningRelay'
 
 type Channel = { from: Participant; to: Participant; start: number; point: Point; cancel: () => void }
 export type ExpeditionView = {
+    transition?: "battle" | "won" | "restore"
     bossesDefeated: number
     phase: Phase
     revision: number
@@ -452,6 +453,8 @@ export class ExpeditionRuntime {
             this.session?.send('boss-bases', { group, bases: [k.baseMaxHealth,k.baseAttackDamage,k.baseAbilityPower] })
             k.hud?.setVisible(true)
             k.teleportTo(this.center.x, this.center.y)
+            this.game.audioDirector?.progression.start(f.revision)
+            return this.sync(undefined, undefined, "battle")
         }
         this.sync()
     }
@@ -624,7 +627,8 @@ export class ExpeditionRuntime {
                     for (const n of this.party.npc.values()) this.raise(n.unit, 1)
                     this.warning = `Vitória! +30 ouro · Nível ${this.party.experience.progress.level} · Escadaria ao norte`
                     this.economy.changed()
-                    this.sync()
+                    this.game.audioDirector?.progression.victory(true)
+                    this.sync(undefined, undefined, "won")
                 }
             }
             if (now >= this.next) {
@@ -668,7 +672,7 @@ export class ExpeditionRuntime {
                     .lineBetween(p.unit.x - 9, p.unit.y, p.unit.x + 9, p.unit.y)
                     .lineBetween(p.unit.x, p.unit.y - 9, p.unit.x, p.unit.y + 9)
     }
-    sync(to?: string, impact?: Strike) {
+    sync(to?: string, impact?: Strike, transition?: ExpeditionView["transition"]) {
         const f = this.flow,
             s = this.boss.strike,
             revivals = this.channels.size ? Array.from(this.channels.values(), ch => ({
@@ -701,12 +705,12 @@ export class ExpeditionRuntime {
             return
         }
         const key = JSON.stringify(view)
-        if (!to && key === this.last) return
+        if (!transition && !to && key === this.last) return
         if (!to) {
             this.view = view
             this.last = key
         }
-        this.session?.send("expedition", view, false, to)
+        this.session?.send("expedition", transition ? {...view, transition} : view, false, to)
     }
     private revivalProgress(revivals: ExpeditionView['revivals']) {
         if (!revivals?.length) return
@@ -722,6 +726,12 @@ export class ExpeditionRuntime {
         if (!v.strike) {
             if (v.impact && sequence > this.resolved && v.phase === 'battle') this.effects.resolve(v.impact,sequence)
             this.resolved = sequence
+        }
+        const audio = this.game.audioDirector?.progression
+        if (v.transition === "restore") this.game.audioDirector?.resetProgression()
+        else if (v.floor === this.config.floor && v.revision > this.flow.revision && v.phase === v.transition) {
+            if (v.phase === "battle" && this.flow.phase === "explore") audio?.start(v.revision)
+            if (v.phase === "won" && this.flow.phase === "battle") audio?.victory(true)
         }
         if (v.phase === "won" && this.flow.phase !== "won") this.room(true)
         this.flow.phase = v.phase

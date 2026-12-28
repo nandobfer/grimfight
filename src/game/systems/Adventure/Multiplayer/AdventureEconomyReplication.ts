@@ -1,4 +1,5 @@
 import type { Game } from "../../../scenes/Game"
+import { raised } from "../../Audio/ProgressionAudio"
 import {training} from '../AdventureTypes'
 import type {Character} from '../../../creature/character/Character'
 import type { Creature } from "../../../creature/Creature"
@@ -24,6 +25,7 @@ import { AdventureCompanionEquipment } from "../Economy/AdventureCompanionEquipm
 import { potionTarget } from "../Economy/AdventureItemTargets"
 import { characterChanged, characterDetails, type Details } from "../AdventureCharacterPresentation"
 type Snapshot = Receipt & {
+    floor?: number
     details: Details
     companions: Record<string, { equipped: Copy[]; temporary: Copy[]; stats: Stats; hits: Progress; details: Details }>
     formation?: Formation
@@ -183,6 +185,7 @@ export class AdventureEconomyReplication {
     }
     private apply(s: Snapshot) {
         if (!s || s.wallet?.playerId !== this.local.encounter.playerId || s.revision < (this.current?.revision ?? 0)) return
+        if (s.floor !== undefined && s.floor !== this.config.floor) return
         // A refused formation is never published: the sheet keeps reading the last one the party accepted.
         // The recruitment panel only exists with that formation's offer; without one the host is asked to close it,
         // and the controls stay held until the host confirms.
@@ -208,6 +211,8 @@ export class AdventureEconomyReplication {
             }
         }
         const previous = this.current?.formation
+        const levels = raised(this.current, s)
+        if (levels) this.game.audioDirector?.level(levels)
         if (!s.full && previous && s.formation && s.formation.total > previous.total)
             this.game.events.emit('experience-gained', s.formation.total - previous.total, s.formation.level > previous.level ? s.formation.level : 0)
         const gain = s.wallet.gold - (this.current?.wallet.gold ?? s.wallet.gold)
@@ -239,6 +244,7 @@ export class AdventureEconomyReplication {
             this.halt(p, !!panel)
         }
         const snapshot: Snapshot = {
+            floor: this.config.floor,
             companions: Object.fromEntries(
                 Array.from(this.formation?.npc.values() ?? [], ({ unit, gear }) => [
                     unit.id,

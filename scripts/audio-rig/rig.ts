@@ -5,26 +5,36 @@ import { tmpdir } from "node:os"
 import { execFileSync } from "node:child_process"
 import { audioPaths } from "../../src/game/systems/Audio/AudioCatalog.ts"
 
-const source = "assets-src/audio/packages/piloto-01"
-const dest = "public/assets/audio/piloto-01"
-const hashes = JSON.parse(readFileSync(`${source}/sources.json`, "utf8"))
-const names = audioPaths.filter((p) => p.startsWith("audio/piloto-01/")).map((p) => basename(p, ".mp3"))
-function verify(folder: string, raw: boolean) {
-    if (new Set(names).size !== 45 || names.length !== 45 || Object.keys(hashes).length !== 45) throw Error("Pilot coverage")
-    for (const ext of raw ? ["wav", "mp3"] : ["mp3"]) {
-        if (readdirSync(folder).filter((f) => f.endsWith("." + ext)).length !== names.length) throw Error(`Unexpected ${ext} inventory`)
-        for (const name of names) {
-            const path = join(folder, `${name}.${ext}`)
-            if (createHash("sha256").update(readFileSync(path)).digest("hex") !== hashes[name][ext]) throw Error(`Divergent V1: ${path}`)
+const mode = process.argv[2]
+const packages = [...new Set(audioPaths.map(path => path.split("/")[1]))]
+const selected = process.argv[3] ?? "piloto-01"
+if (!packages.includes(selected)) throw Error(`Unknown package: ${selected}`)
+for (const pack of mode === "check" ? packages : [selected]) processPack(pack)
+
+function processPack(pack: string) {
+    const source = `assets-src/audio/packages/${pack}`
+    const dest = `public/assets/audio/${pack}`
+    const hashes = JSON.parse(readFileSync(`${source}/sources.json`, "utf8"))
+    const names = audioPaths.filter((p) => p.startsWith(`audio/${pack}/`)).map((p) => basename(p, ".mp3"))
+    function verify(folder: string, raw: boolean) {
+        if (pack === "piloto-01" && names.length !== 45) throw Error("Pilot coverage")
+        if (new Set(names).size !== names.length || Object.keys(hashes).length !== names.length) throw Error(`Coverage: ${pack}`)
+        for (const ext of raw ? ["wav", "mp3"] : ["mp3"]) {
+            if (readdirSync(folder).filter((f) => f.endsWith("." + ext)).length !== names.length) throw Error(`Unexpected ${ext} inventory`)
+            for (const name of names) {
+                const path = join(folder, `${name}.${ext}`)
+                if (createHash("sha256").update(readFileSync(path)).digest("hex") !== hashes[name]?.[ext]) throw Error(`Divergent: ${path}`)
+            }
         }
     }
-}
-const mode = process.argv[2]
-if (mode === "check") verify(dest, false)
-else {
+    if (mode === "check") {
+        verify(dest, false)
+        console.log(`${names.length}/${names.length} ${pack}`)
+        return
+    }
     const root = process.env.SFX_SOURCE
     if (!root || !process.env.SFX_VSCO) throw Error("Set SFX_SOURCE and SFX_VSCO")
-    const folder = join(root, "masters")
+    const folder = process.env.SFX_MASTERS ?? join(root, "masters")
     const run = (file: string, ...args: string[]) =>
         execFileSync(
             "uv",
@@ -59,5 +69,5 @@ else {
         mkdirSync(dest, { recursive: true })
         for (const name of names) copyFileSync(`${folder}/${name}.mp3`, `${dest}/${name}.mp3`)
     } else throw Error("Invalid mode")
+    console.log(`${names.length}/${names.length} ${pack}`)
 }
-console.log("45/45 piloto-01")

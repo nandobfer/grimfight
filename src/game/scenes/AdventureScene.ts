@@ -292,7 +292,7 @@ export class AdventureScene extends Game {
                     this.publish(true)
                 },
                 this.reload,
-                () => this.finishRound(),
+                live => this.finishRound(live),
                 this.economy,
             )
             this.scene.pause()
@@ -656,13 +656,13 @@ export class AdventureScene extends Game {
         } else this.scene.resume()
         this.publish()
     }
-    override finishRound() {
+    override finishRound(live = !this.isAdventureReplica) {
         if (this.encounter.phase !== "playing" || this.party.some((p) => p.unit.active||p.unit.adventureCombat?.revival)) return
         this.living.length = 0
         this.menu = false
         this.autosave?.cancel()
         this.expedition.defeat()
-        this.audioDirector?.result("defeat", "death")
+        if (live) this.audioDirector?.terminal(this.party)
         this.loading = false
         this.replication?.finish()
         this.rig.hide()

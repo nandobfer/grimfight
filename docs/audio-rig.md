@@ -6,7 +6,7 @@ O pacote `piloto-01` distribui o material do acervo `sfx-piloto` V1. Para ouvir,
 
 ## Reprodução offline
 
-`pnpm audio:check` lê o catálogo e compara as saídas públicas com `assets-src/audio/packages/piloto-01/sources.json`. Só precisa de Node com suporte nativo a TypeScript. `pnpm check:assets` verifica o inventário geral. O catálogo alimenta também `runtimePaths`, com URLs versionadas no `offline.json` usado pela PWA e pelo desktop.
+`pnpm audio:check` percorre os pacotes registrados em `audioPaths` e compara as saídas públicas com o `sources.json` de cada pacote. A cobertura de 45 arquivos do `piloto-01` é obrigatória. Só precisa de Node com suporte nativo a TypeScript. `pnpm check:assets` verifica o inventário geral. O catálogo alimenta também `runtimePaths`, com URLs versionadas no `offline.json` usado pela PWA e pelo desktop.
 
 Para produzir, use o acervo autorizado com `amostras/` e o ZIP original do VSCO. A importação exige também `masters/`. Prepare `uv` no PATH, com as versões de `scripts/audio-rig/rig.ts` disponíveis em cache. A geração usa `uv run --offline`, um processo separado e uma pasta temporária nova.
 
@@ -24,7 +24,13 @@ pnpm audio:check
 
 1. Crie um pacote próprio sob `assets-src/audio/packages/`. Registre autoria, revisão, licença e SHA-256 de cada fonte. Consulte o [guia V1](../assets-src/audio/packages/piloto-01/guia.txt) para as seis origens CC0. A licença das amostras não constitui licença sobre o jogo.
 2. Na receita de referência `forja.py`, `sample`, `filt`, `fade`, `speed`, `noise`, `osc` e `hall` formam as camadas. `render` inicia o gerador local por família e variante. `save` exporta o MP3 e mede o pico. Preserve a semente e a ordem das camadas ao reproduzir um pacote. Versione novos timbres em outro pacote, mantendo `sources.json` V1 intacto.
-3. Declare o efeito em `src/game/systems/Audio/AudioCatalog.ts` com arquivos, título, canal, duração, posição, marcador de impacto em segundos, ganho, prioridade, intervalo de agrupamento, limite e modo. O gerador e o verificador atuais são específicos do piloto: acrescente a conferência do novo manifesto ao script antes de importar. O inventário e a aba usam o catálogo comum.
+3. Declare o efeito em `src/game/systems/Audio/AudioCatalog.ts` com arquivos, título, canal, duração, posição, marcador de impacto em segundos, ganho, prioridade, intervalo de agrupamento, limite e modo. Use `audio/<pacote>/<nome>.mp3`. O inventário e a aba usam o catálogo comum.
 4. Emita o acontecimento após confirmação da regra. Para combate, use `audioDirector?.emit` com posição e ator; para uma confirmação já replicada use `play`. Não use nomes de arquivos no combate. Teste silêncio, duplicatas, interrupção, visibilidade e restauração. Valide o balanço com outros sons tocando.
 
 Veja [contratos e mapa](../aicontext/game-audio.md) e [evidências e roteiro de escuta](evidence/gri-236/README.md).
+
+## Progressão · S20
+
+Com as variáveis acima, rode `pnpm audio:generate progressao-20`. Use o caminho absoluto de `masters` impresso como `SFX_MASTERS` em `pnpm audio:import progressao-20`. Sem argumento, os dois comandos continuam selecionando o piloto. Sem `SFX_MASTERS`, a importação usa `$SFX_SOURCE/masters`. O importador valida os dois formatos antes de copiar os MP3.
+
+A receita da S20 importa os componentes de `piloto-01/forja.py`. Ao criar uma revisão, produza em pasta externa vazia, revise os manifestos gerados ao lado de `masters` e as gravações CC0 antes de incorporar os manifestos. A geração regular compara as saídas com os hashes versionados. [Créditos](../assets-src/audio/packages/progressao-20/guia.txt) · [Escuta e medições](evidence/gri-240/README.md).

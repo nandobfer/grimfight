@@ -1,0 +1,123 @@
+import { expect, it, vi } from "vitest"
+import { raised } from "../../src/game/systems/Audio/ProgressionAudio"
+import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition/AdventureExpedition"
+import type { Formation } from "../../src/game/systems/Adventure/Party/AdventureParty"
+vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
+await import("../support/fakePhaser")
+// Initialize registries in the same order as the scene entry point.
+await import("../../src/game/scenes/Game")
+const { ExpeditionRuntime } = await import("../../src/game/systems/Adventure/Expedition/ExpeditionRuntime")
+const { AdventureReplication } = await import("../../src/game/systems/Adventure/Multiplayer/AdventureReplication")
+const { AdventureScene } = await import("../../src/game/scenes/AdventureScene")
+const { AdventureEconomyReplication } = await import("../../src/game/systems/Adventure/Multiplayer/AdventureEconomyReplication")
+
+it("não aplica crédito atrasado de outro andar mesmo com revisão superior", () => {
+    const current = {revision: 1}
+    const economy = Object.assign(Object.create(AdventureEconomyReplication.prototype), {
+        local:{encounter:{playerId:"guest"}}, config:{floor:2}, current,
+    })
+    economy.apply({floor:1,revision:30,wallet:{playerId:"guest"}})
+    expect(economy.current).toBe(current)
+})
+
+it.each(["cancel","ready"])("voto %s sem entrada efetiva não convoca combate", action => {
+    const flow = new AdventureExpedition()
+    flow.call(["host"],0,"solo")
+    const start = vi.fn()
+    const host = Object.assign(Object.create(ExpeditionRuntime.prototype), {
+        flow, game:{combatClock:{nowMs:0},audioDirector:{progression:{start}}},
+        place:()=>false, composition:()=>"solo", sync:vi.fn(),
+    })
+    host.vote("host",[flow.revision,action])
+    expect(flow.phase).toBe("explore")
+    expect(start).not.toHaveBeenCalled()
+})
+
+function replica() {
+    const progression = { cancel: vi.fn(), start: vi.fn(), victory: vi.fn() }
+    const flow = new AdventureExpedition()
+    const runtime = Object.assign(Object.create(ExpeditionRuntime.prototype), {
+        game: {audioDirector:{progression,resetProgression:progression.cancel}}, config:{floor:2}, flow, resolved:-1,
+        room:vi.fn(), plan:{monster:"slime"}, economy:{local:{seat:1}},
+    }) as InstanceType<typeof ExpeditionRuntime>
+    return {progression, runtime}
+}
+
+it("confirma entrada e vitória uma vez, descartando histórico e outro andar", () => {
+    const {progression,runtime} = replica()
+    const battle = {floor:2,revision:2,phase:"battle",transition:"battle"}
+    const won = {floor:2,revision:3,phase:"won",transition:"won"}
+    runtime.apply({...battle,floor:1})
+    runtime.apply(battle)
+    runtime.apply(battle)
+    runtime.apply(won)
+    runtime.apply(battle)
+    runtime.apply(won)
+    expect(progression.start).toHaveBeenCalledExactlyOnceWith(2)
+    expect(progression.victory).toHaveBeenCalledExactlyOnceWith(true)
+})
+
+it("salvamento vencido e reconexão apenas recompõem o estado", () => {
+    const {progression,runtime} = replica()
+    runtime.apply({floor:2,revision:2,phase:"battle",transition:"restore"})
+    runtime.apply({floor:2,revision:3,phase:"won",transition:"restore"})
+    runtime.apply({floor:2,revision:3,phase:"won",transition:"won"})
+    expect(progression.cancel).toHaveBeenCalledTimes(2)
+    expect(progression.start).not.toHaveBeenCalled()
+    expect(progression.victory).not.toHaveBeenCalled()
+})
+
+it("aceita a vitória nova depois de restaurar uma batalha", () => {
+    const {progression,runtime} = replica()
+    runtime.apply({floor:2,revision:2,phase:"battle",transition:"restore"})
+    runtime.apply({floor:2,revision:3,phase:"won",transition:"won"})
+    expect(progression.victory).toHaveBeenCalledOnce()
+})
+
+it.each([true,false])("quadro integral distingue encerramento ao vivo: %s",liveEnd=>{
+    const defeat=vi.fn()
+    const net=Object.assign(Object.create(AdventureReplication.prototype),{
+        session:{},sight:{geo:{doors:[]}}, transitions:{accept:()=>true},frames:{accept:()=>false},
+        combat:{resetAudio:vi.fn()},defeat,
+    })
+    net.apply({full:true, halt:false,end:true,liveEnd,actors:[],shots:[],doors:[],seq:1},false)
+    expect(defeat).toHaveBeenCalledExactlyOnceWith(liveEnd)
+})
+
+it("soma saltos e companheiros conhecidos somente em crédito incremental", () => {
+    const receipt = (revision:number, level:number, npc:number) => ({
+        revision, formation:{level,total:revision, members:[{serial:1,level:npc}]} as Formation,
+    })
+    const old=receipt(1,1,1), next=receipt(2,3,2)
+    expect(raised(undefined,next)).toBe(0)
+    expect(raised(old,next)).toBe(3)
+    expect(raised(old,receipt(2,1,2))).toBe(1)
+    expect(raised(old,receipt(2,1,1))).toBe(0)
+    expect(raised(old,{...next,full:true})).toBe(0)
+    expect(raised(next,next)).toBe(0)
+    expect(raised(next,old)).toBe(0)
+    next.formation.members[0].serial=2
+    expect(raised(old,next)).toBe(2)
+})
+
+it("aguarda o último humano e a recuperação; confirma o fim antes de idle e pausa", async () => {
+    const terminal = vi.fn(), pause = vi.fn(), changeState = vi.fn()
+    const unit = {active:true, adventureCombat:{revival:true}}
+    const scene = Object.assign(Object.create(AdventureScene.prototype), {
+        encounter:{phase:"playing",finish:vi.fn()}, party:[{unit}], hero:unit, living:[],
+        expedition:{defeat:vi.fn()}, audioDirector:{terminal}, rig:{hide:vi.fn()},
+        syncIndicators:vi.fn(), controls:{clear:vi.fn()}, changeState, disposeRoundResources:vi.fn(),
+        scene:{pause}, publish:vi.fn(),
+    })
+    scene.finishRound()
+    unit.active=false
+    scene.finishRound()
+    expect(terminal).not.toHaveBeenCalled()
+    unit.adventureCombat.revival=false
+    scene.finishRound()
+    expect(terminal).toHaveBeenCalledOnce()
+    expect(pause).not.toHaveBeenCalled()
+    await Promise.resolve()
+    expect(changeState).toHaveBeenCalledWith("idle")
+    expect(pause).toHaveBeenCalledOnce()
+})

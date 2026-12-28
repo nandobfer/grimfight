@@ -73,8 +73,12 @@ it("agrega áudio por sessão sem enviar eventos individuais, prévias ou texto 
     vi.advanceTimersByTime(40)
     scene.events.emit("audio-metric","played")
     scene.events.emit("audio-metric","private")
+    scene.events.emit("audio-metric","result_confirmed")
+    scene.events.emit("audio-metric","result_played")
+    scene.events.emit("audio-metric","level_grouped")
     scene.events.emit("audio-metric","requests")
     audioDirector.debug=true
+    scene.events.emit("audio-metric","result_played")
     scene.events.emit("audio-metric","requests")
     audioDirector.debug=false
     bus.emit("game-ready",{...scene,audioDirector})
@@ -83,7 +87,8 @@ it("agrega áudio por sessão sem enviar eventos individuais, prévias ou texto 
     stop()
     expect(track).toHaveBeenCalledTimes(3)
     expect(track.mock.calls[2][0]).toMatchObject({name:"play_summary",data:{
-        audio_attempt:1,audio_activated:1,audio_played:1,audioFirstMs:40,audio_requests:1
+        audio_attempt:1,audio_activated:1,audio_played:1,audioFirstMs:40,audio_requests:1,
+        audio_result_confirmed:1,audio_result_played:1,audio_level_grouped:1
     }})
     expect(JSON.stringify(track.mock.calls)).not.toContain("private")
     expect(scene.events.listenerCount("audio-metric")).toBe(0)

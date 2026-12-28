@@ -4,6 +4,7 @@ import type { Settings } from "./AudioSettings"
 
 export const budget = { total: 16, combat: 12, interface: 4, ambient: 3, music: 2, bytes: 24 * 1024 * 1024, late: 100, radius: 96 }
 export type Metric = "attempt" | "activated" | "played" | "volume" | "load" | "decode" | "requests" | "dropped"
+    | "result_confirmed" | "result_duplicate" | "result_conflict" | "result_played" | "result_dropped" | "level_grouped"
 export class BufferCache {
     private pending = new Map<string, Promise<AudioBuffer | undefined>>()
     private buffers = new Map<string, AudioBuffer>()

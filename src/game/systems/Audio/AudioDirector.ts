@@ -1,7 +1,8 @@
 import type { Game } from "../../scenes/Game"
 import type { Creature } from "../../creature/Creature"
 import { Lifetime } from "../../tools/Lifetime"
-import { sounds, Variations, type Cue, type Point } from "./AudioCatalog"
+import { sounds, progressionSounds, Variations, type Cue, type Point } from "./AudioCatalog"
+import { ProgressionAudio } from "./ProgressionAudio"
 import { AudioMixer, budget, type Metric, type Voice } from "./AudioMixer"
 import { audioSettings } from "./AudioSettings"
 
@@ -21,17 +22,24 @@ export class AudioDirector {
     readonly life = new Lifetime()
     private variants = new Variations()
     private recent = new Map<Cue, { at: number; point: Point; priority: number; volley: boolean }>()
-    private results = new Set<string>()
-    private lastDeath?: { voice: Voice; at: number }
+    readonly progression = new ProgressionAudio(this)
+    private results = new Map<string, Cue>()
+    private lastDeath?: { voice: Voice; at: number; actor?: Creature }
     private resultVoice?: Voice
     private loops = new Map<string, Voice>()
     private sustained = new Map<string, () => void>()
     private prepared?: { actor: Creature; file: string }
     private epoch = 0
+    private progressionEpoch = 0
     private audition = 0
     private blurred = false
     private paused = false
-    debug = false
+    private auditionActive = false
+    get debug() { return this.auditionActive }
+    set debug(value: boolean) {
+        this.auditionActive = value
+        if (value) this.resetProgression()
+    }
     grouped = 0
     dropped = 0
     mixer?: AudioMixer
@@ -43,6 +51,7 @@ export class AudioDirector {
         const life = this.life
         AudioDirector.current = this
         life.add(() => {
+            this.progression.cancel()
             this.sustained.clear()
             this.loops.clear()
             if (AudioDirector.current === this) AudioDirector.current = undefined
@@ -51,6 +60,7 @@ export class AudioDirector {
         life.on(scene.events, "gamestate", (state: string) => {
             this.recent.clear()
             if (state === "fighting") {
+                this.resetProgression()
                 this.resultVoice?.stop()
                 this.resultVoice = undefined
                 this.lastDeath = undefined
@@ -89,7 +99,10 @@ export class AudioDirector {
                 const prefs = audioSettings.read()
                 mixer.apply(prefs)
                 if (this.silent()) this.clear()
-                else this.resumePersistent()
+                else {
+                    if (!prefs.interface) this.resetProgression()
+                    this.resumePersistent()
+                }
             }
             const state = () => {
                 if (ctx.state !== "running") this.clear()
@@ -138,6 +151,10 @@ export class AudioDirector {
         const mixer = this.mixer
         if (!mixer || this.silent()) return
         const needed = new Set<Cue>(["gold", "chest", "death", "heal"])
+        for (const key of Object.keys(progressionSounds) as Cue[]) {
+            if (this.listener && key === "roundDefeat") continue
+            void mixer.cache.get(this.variants.peek(key))
+        }
         const roster: Record<string, Cue[]> = {
             maximus: ["slash", "steel", "block"],
             laherce: ["arrow", "arrowHit"],
@@ -149,6 +166,7 @@ export class AudioDirector {
         for (const k of needed) for (const file of sounds[k].files) void mixer.cache.get(file)
     }
     private clear(keepResult = false) {
+        this.progression.cancel()
         this.epoch++
         this.loops.clear()
         this.lastDeath = undefined
@@ -161,18 +179,43 @@ export class AudioDirector {
         this.clear()
         this.life.dispose()
     }
+    resetProgression() {
+        this.progressionEpoch++
+        this.progression.cancel()
+    }
+    canSignal() {
+        return !this.life.disposed && !this.debug && !this.paused && !this.silent() &&
+            audioSettings.read().interface > 0 && this.mixer?.ctx.state === "running"
+    }
+    level(count = 1) {
+        if (this.progression.level(count)) this.metric("level_grouped")
+    }
+    terminal(humans: readonly {unit: Creature}[]) {
+        const death = this.lastDeath
+        const eligible = death && performance.now() - death.at <= budget.late &&
+            humans.some(p => p.unit === death.actor)
+        this.result("defeat", eligible ? "death" : "gameOver")
+    }
     /** First confirmed signal owns the result across combat, interface and music. */
     result(id: string, key: Cue) {
-        if (this.results.has(id) || this.life.disposed) return
-        this.results.add(id)
+        if (this.life.disposed) return false
+        const previous = this.results.get(id)
+        if (previous) {
+            this.metric(previous === key ? "result_duplicate" : "result_conflict")
+            return false
+        }
+        this.results.set(id, key)
+        this.metric("result_confirmed")
         if (key === "death" && this.lastDeath && performance.now() - this.lastDeath.at <= budget.late) {
             this.resultVoice = this.lastDeath.voice
             this.resultVoice.result = true
             this.resultVoice.priority = 1
+            if (this.mixer?.voices.has(this.resultVoice)) this.metric("result_played")
         } else if (key !== "death" || !this.scene.isAdventureReplica) {
             // A full snapshot can end the replica without a live death event.
             this.play(key, undefined, undefined, false, { result: true })
         }
+        return true
     }
     private resumePersistent() {
         if (this.paused || this.silent() || this.mixer?.ctx.state !== "running") return
@@ -210,7 +253,10 @@ export class AudioDirector {
         if (point && this.listener && !this.listener.sees(point)) return
         this.metric("requests")
         const mixer = this.mixer
-        if (!mixer || mixer.ctx.state !== "running") return this.drop()
+        if (!mixer || mixer.ctx.state !== "running") {
+            if (options.result) this.metric("result_dropped")
+            return this.drop()
+        }
         const local = actor && (this.listener ? actor === this.listener.hero : actor.team === this.scene.playerTeam)
         const camera = this.scene.cameras.main
         const { pan, volume } =
@@ -233,9 +279,12 @@ export class AudioDirector {
         }
         this.recent.set(key, { at, priority, point: point ?? { x: 0, y: 0 }, volley })
         const file = key === "explosion" && actor && this.prepared?.actor === actor ? this.prepared.file : this.variants.next(key),
-            epoch = this.epoch
+            epoch = this.epoch, progressionEpoch = this.progressionEpoch
         const voice: Voice = { key, file, priority, channel: def.channel, preview: false, stop: () => {} }
-        if (key === "death") this.lastDeath = { voice, at }
+        if (key === "death") {
+            this.lastDeath = { voice, at, actor }
+            voice.onRelease = () => { if (this.lastDeath?.voice === voice) this.lastDeath = undefined }
+        }
         if (options.result) {
             this.resultVoice = voice
             voice.result = true
@@ -245,6 +294,7 @@ export class AudioDirector {
             voice.onRelease = () => { if (this.loops.get(loop) === voice) this.loops.delete(loop) }
         }
         const failed = () => {
+            if (voice.result) this.metric("result_dropped")
             voice.onRelease?.()
             this.drop()
         }
@@ -253,6 +303,7 @@ export class AudioDirector {
             if (
                 !buffer ||
                 this.life.disposed ||
+                (progressionEpoch !== this.progressionEpoch && (key in progressionSounds || key === "gold")) ||
                 (voice.result ? this.resultVoice !== voice : epoch !== this.epoch) ||
                 this.debug ||
                 this.silent() ||
@@ -276,6 +327,8 @@ export class AudioDirector {
                 )
                     return failed()
                 this.metric("played")
+                if (voice.result) this.metric("result_played")
+                if (key in progressionSounds) void mixer.cache.get(this.variants.peek(key))
             } catch {
                 failed()
             }
