@@ -12,6 +12,7 @@ export function activate(actor: Creature, key: Gear, target?: Creature, point: P
 /** Only the synchronous damage call may claim a finishing voice. Nested hits restore their parent. */
 export class ArtifactAudio {
     private resolving?: number
+    get currentOccurrence() { return this.resolving }
     private candidate?: Voice
     terminal?: Voice
 

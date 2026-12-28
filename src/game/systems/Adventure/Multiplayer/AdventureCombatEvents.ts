@@ -132,6 +132,10 @@ export class AdventureCombatEvents {
     private expiredThrough = 0
     private observed?: ReadonlySet<Creature>
     private resync = 0
+    private lastGear?: CombatEvent
+    private lethal?: {hit:CombatEvent; victim:Creature}
+    get finalImpact() { return this.lethal?.hit }
+    get finalVictim() { return this.lethal?.victim }
     private get emitter() {
         return (this.game as Game & { visualEmitter?: VisualEmitter }).visualEmitter
     }
@@ -206,7 +210,10 @@ export class AdventureCombatEvents {
         this.tracked.delete(o)
     }
     private send(event: Omit<CombatEvent, "seq">) {
-        this.session.send("combat", { ...event, seq: ++this.sequence })
+        const packet = { ...event, seq: ++this.sequence }
+        if (event.sound !== undefined && event.occurrence === this.game.audioDirector?.artifacts?.currentOccurrence)
+            this.lastGear = packet
+        this.session.send("combat", packet)
     }
     private stopCue = (occurrence:number) => {
         if(!this.announced.delete(occurrence)) return
@@ -227,11 +234,27 @@ export class AdventureCombatEvents {
             world: this.nextWorld(), summon,victimSummon,occurrence,step,victim: victim >= 0 ? victim : undefined})
     }
     resetAudio(seq = this.world, defeat = false) {
+        this.lastGear = this.lethal = undefined
         this.game.audioDirector?.resetRemoteAudio?.(defeat)
         this.pending.clear()
         this.recentFrames.clear()
         this.observed = undefined
         this.resync = Math.max(this.resync, seq)
+    }
+    /** The reliable final frame carries the same action as the combat stream.
+     * Validate it through receive, then retain only that pending hit across reset. */
+    finishAudio(seq:number, observed:ReadonlySet<Creature>, hit:CombatEvent) {
+        if (hit.action==="action" && hit.sound!==undefined && hit.world===seq && !hit.stopCue)
+            this.receive(hit)
+        const queued = this.pending.get(hit.seq)
+        this.resetAudio(seq,true)
+        this.world = seq
+        if (!queued || queued.expires<=performance.now()) return
+        const e = queued.event
+        if (e.world!==seq || e.sound===undefined || e.sound!==hit.sound || e.occurrence!==hit.occurrence) return
+        this.observed = observed
+        const actor = this.actors[e.index]
+        if (actor && this.actionReady(e,actor)) this.playAction(e,actor,true)
     }
     /** State packets can overtake reliable combat packets between two renders. */
     noteAudioFrame(seq:number){
@@ -269,7 +292,7 @@ export class AdventureCombatEvents {
     private audible(actor: Creature, point: Point) {
         return actor.visible && this.observed?.has(actor) && this.game.audioDirector?.canHear(actor, point)
     }
-    private playAction(e: CombatEvent, actor: Creature) {
+    private playAction(e: CombatEvent, actor: Creature, finalImpact = false) {
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
         // Private snapshots also advance world. Check the host clock after
         // visibility resolves and again when the decoded voice can start.
@@ -280,6 +303,7 @@ export class AdventureCombatEvents {
         const summon = e.summon && !fatal(e.event!) ? this.summonSprite?.(e.summon) : undefined
         this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {
             victim, occurrence:e.occurrence, step:e.step, valid, summon, summonId:fatal(e.event!) ? e.summon : undefined,
+            ...(finalImpact && {finalImpact:true}),
         })
     }
     private actionReady(e:CombatEvent, actor:Creature){
@@ -302,7 +326,13 @@ export class AdventureCombatEvents {
         this.send({ action: "lightning", index: route[0].actor, route })
     }
     private result = (u: Creature, outcome: Outcome) => this.send({ action: "result", index: this.actors.indexOf(u), outcome })
-    private impact = (u: Creature, kind: Hit, value: number) => this.send({ action: "impact", index: this.actors.indexOf(u), kind, value })
+    private impact = (u: Creature, kind: Hit, value: number) => {
+        if (u.health<=0 && u.team===this.game.playerTeam) {
+            const id = this.game.audioDirector?.artifacts?.currentOccurrence
+            this.lethal = id && this.lastGear?.occurrence===id ? {hit:this.lastGear,victim:u} : undefined
+        }
+        this.send({ action: "impact", index: this.actors.indexOf(u), kind, value })
+    }
     private attack = (u: Creature) => this.send({ action: "attack", index: this.actors.indexOf(u), frame: u.frame.name })
     door(index: number) {
         this.send({ action: "door", index })

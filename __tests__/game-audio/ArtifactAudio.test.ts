@@ -5,6 +5,44 @@ import {TitanicHydraCone} from "../../src/game/systems/Items/TitanicHydraCone"
 import {Game} from "../../src/game/scenes/Game"
 import {BonusHealthAugment} from "../../src/game/systems/Augment/BonusHealthAugment"
 import {MonsterRegistry} from "../../src/game/creature/monsters/MonsterRegistry"
+import {ColossusAugment} from "../../src/game/systems/Augment/ColossusAugment"
+import {gearHit} from "../../src/game/systems/Audio/ArtifactAudio"
+
+it("Colossus acompanha a entrada na frente depois da escolha e ignora reconstruções",async()=>{
+    const a=iceArena(),actor=a.hero("reno"),choice=new ColossusAugment()
+    const placement=vi.spyOn(actor,"getPlacement").mockReturnValue("back")
+    Object.assign(a.scene,{state:"idle",canPrepare:()=>true})
+    vi.spyOn(a.scene.runProgression,"takeAugmentOffer").mockReturnValue(true)
+    a.scene.playerTeam.addAugment=aug=>aug.applyModifier(actor)
+    expect(Game.prototype.chooseAugment.call(a.scene,choice)).toBe(true)
+    expect(a.play).not.toHaveBeenCalled()
+    placement.mockReturnValue("front")
+    const scale=actor.scale
+    choice.applyModifier(actor)
+    expect(actor.scale).toBeGreaterThan(scale)
+    await Promise.resolve()
+    actor.scale=scale
+    choice.applyModifier(actor)
+    expect(a.play.mock.calls).toEqual([["colossus"]])
+    placement.mockReturnValue("back")
+    choice.applyModifier(actor)
+    a.scene.isHydratingSavedRun=true
+    placement.mockReturnValue("front")
+    choice.applyModifier(actor)
+    a.scene.isHydratingSavedRun=false
+    choice.applyModifier(actor)
+    expect(a.play).toHaveBeenCalledOnce()
+})
+
+it.each([false,true])("ruptura preserva defesa e assinatura pelo dano real (letal=%s)",lethal=>{
+    const a=iceArena(),actor=a.hero("reno"),victim=a.enemy
+    victim.health=lethal?5:50
+    victim.shield=2
+    gearHit(actor,"goldcollector",victim,()=>victim.takeDamage(10,actor,"true",false,false,"Gold Collector"))
+    expect(victim.health<=0).toBe(lethal)
+    expect(a.cues().slice(0,2)).toEqual(["breach","goldcollector"])
+    expect(a.emit.mock.calls[1][5]).toBe(a.emit.mock.calls[0][5])
+})
 
 it("o crescimento confirmado soa uma vez; reconstruções e pilhas anteriores ficam mudas",()=>{
     const a=iceArena(), actor=a.hero("reno")

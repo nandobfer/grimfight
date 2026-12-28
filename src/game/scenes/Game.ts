@@ -1116,8 +1116,7 @@ export class Game extends Scene {
             const lives = this.playerLives
             this.playerTeam.addAugment(augment)
             if (isAudibleAugment(augment.name) &&
-                (augment.name !== "bonushealth" || this.playerLives > lives) &&
-                (augment.name !== "colossus" || this.playerTeam.getChildren().some(u=>u.getPlacement()==="front")))
+                augment.name !== "colossus" && (augment.name !== "bonushealth" || this.playerLives > lives))
                 this.audioDirector?.play(augment.name)
             return true
         })

@@ -1,4 +1,5 @@
 import { confirmRecovery } from "./ArtifactAudio"
+import { isGear } from "./ArtifactAudioCatalog"
 import { reaction, signature } from "./BestiaryAudio"
 import type { Creature } from "../../creature/Creature"
 import type { ResolvedDamage } from "../../creature/components/CreatureDamage"
@@ -95,5 +96,8 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     const w=(direct && ctx.weapon) || profile(actor).weapon || "spirit"
     const specific=(direct?ctx.specific:undefined) ?? (hitFxType==="fire"?"fireHit":undefined)
     const cue=contact(w,profile(victim).surface,crit,r,specific ?? reaction(victim.name,crit))
-    victim.scene.audioDirector?.emit(cue,victim,actor,false,victim,ctx?.occurrence?occurrenceId(ctx.occurrence):undefined)
+    const id=ctx?.occurrence?occurrenceId(ctx.occurrence):undefined
+    victim.scene.audioDirector?.emit(cue,victim,actor,false,victim,id)
+    if(cue==="breach" && direct && specific && isGear(specific))
+        victim.scene.audioDirector?.emit(specific,victim,actor,false,victim,id)
 }

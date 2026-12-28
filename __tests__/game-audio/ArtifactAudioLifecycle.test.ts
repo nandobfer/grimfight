@@ -54,12 +54,19 @@ it("canal saturado prioriza vítima local e preserva aviso e morte",()=>{
     const mixer=d.mixer=new AudioMixer(ctx,node,vi.fn())
     mixer.apply(defaults)
     vi.spyOn(mixer.cache,"ready").mockReturnValue({})
+    const metrics=vi.fn()
+    scene.events.on("audio-metric",metrics)
+    const detail=d.play("dragonclaw",actor,actor,false,{priority:5})
     const warning=d.play("royal-strike-warning",actor,actor,false,{priority:1})
     for(let i=0;i<budget.combat;i++){
         const k=["orbHit","flameSlashHit","lavaHit","empowerHit","fireHit"][i%5]
         d.emit(k,{x:i*200,y:0},actor,false,actor)
     }
     expect(mixer.voices.size).toBe(budget.combat)
+    expect(mixer.voices.has(detail)).toBe(false)
+    expect(metrics.mock.calls.filter(([k])=>k.startsWith("artifact_"))).toEqual([
+        ["artifact_played",1],["artifact_evicted",1],
+    ])
     const contact=d.emit("nashor",victim,actor,false,victim,10)
     const death=d.emit("death",victim,victim,false,victim)
     d.emit("nashor",actor,actor,false,actor,11)

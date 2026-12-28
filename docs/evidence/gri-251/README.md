@@ -51,6 +51,17 @@ pnpm audio:generate artefatos-12
 
 ## Validação da mesa
 
+### Revisão adversarial 1
+
+35 testes passaram nos quatro arquivos alterados: `__tests__/game-audio/ArtifactAudio.test.ts`, `__tests__/game-audio/ArtifactAudioLifecycle.test.ts`, `__tests__/game-audio/ArtifactAudioReplication.test.ts` e `__tests__/deployment/ArtifactAudioAnalytics.test.ts`. Rede e mixer simulados; validações gerais reservadas ao GitHub Actions.
+
+- F1: a derrota ao vivo leva a ação letal no quadro integral com o mesmo número de sequência. A réplica reproduz uma vez com o pacote antes ou depois do quadro, conserva a vítima local e a prioridade 1 e encerra a voz ao descartar a réplica. Visão bloqueada, restauração e prazo vencido impedem o início.
+- F2: a absorção integral preserva apenas a defesa. Quando a ruptura também causa dano à vida, `breach` e o contato do item compartilham a ocorrência, inclusive no dano letal.
+- F3: escolher Colossus sem unidade à frente fica em silêncio. O posicionamento posterior sinaliza o crescimento; hidratar e recalcular a mesma formação não repetem a voz.
+- F4: a expulsão de uma voz iniciada incrementa `audio_artifact_evicted` sem somar outra ativação elegível. No teste do agregado, uma reprodução, duas ativações agrupadas, uma perda e uma expulsão resultam em quatro elegíveis.
+
+### Implementação inicial
+
 31 testes passaram nos seis arquivos individuais abaixo, com `pnpm exec vitest run` e caminhos explícitos:
 
 - `__tests__/game-audio/ArtifactAudioRig.test.ts`

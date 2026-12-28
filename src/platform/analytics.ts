@@ -54,7 +54,7 @@ function loadTracker() {
 
 const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
     "skill_fire_played","skill_fire_dropped","skill_fire_channels","skill_fire_residual",
-    "artifact_played","artifact_grouped","artifact_dropped","artifact_duplicate","artifact_suppressed","artifact_residual",
+    "artifact_played","artifact_grouped","artifact_dropped","artifact_duplicate","artifact_suppressed","artifact_residual","artifact_evicted",
     "result_confirmed","result_played","result_duplicate","result_conflict","result_dropped","level_grouped",
     "result_restored","result_repeat_suppressed",
     "dungeon_entries","dungeon_active","dungeon_announced","dungeon_timely","dungeon_exits","dungeon_residual", ...tradeMetrics,...skillMetrics,...bestMetrics] as const
@@ -211,7 +211,7 @@ class GameAnalytics {
                     Object.assign(impacts,{audio_artifact_samples:artifactSamples,
                         audio_artifact_fps:!artifactSamples?"unknown":avg<30?"<30":avg<50?"30-49":avg<60?"50-59":"60+",
                         audio_artifact_eligible:0,audio_artifact_played:0,audio_artifact_grouped:0,audio_artifact_dropped:0,
-                        audio_artifact_duplicate:0,audio_artifact_suppressed:0,audio_artifact_residual:0})
+                        audio_artifact_duplicate:0,audio_artifact_suppressed:0,audio_artifact_residual:0,audio_artifact_evicted:0})
                 }
                 if(fireSamples || Object.keys(audio).some(k=>k.startsWith("audio_skill_fire_"))){
                     const avg=fireFps/fireSamples

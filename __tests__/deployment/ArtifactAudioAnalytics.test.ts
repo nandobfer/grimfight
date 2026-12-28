@@ -22,11 +22,12 @@ it("separa resultados de supressões e limita contadores por janela",()=>{
     metric("grouped",2)
     metric("dropped")
     metric("suppressed")
+    metric("evicted")
     metric("private")
     vi.advanceTimersByTime(60000)
     expect(track.mock.calls[2][0].data).toMatchObject({audio_artifact_eligible:4,audio_artifact_played:1,
         audio_artifact_grouped:2,audio_artifact_dropped:1,audio_artifact_suppressed:1,audio_artifact_residual:0,
-        audio_artifact_samples:1,audio_artifact_fps:"50-59"})
+        audio_artifact_evicted:1,audio_artifact_samples:1,audio_artifact_fps:"50-59"})
     metric("played",65537)
     stop()
     expect(track.mock.calls[3][0].data).toMatchObject({audio_artifact_eligible:65535,audioOverflow:2})

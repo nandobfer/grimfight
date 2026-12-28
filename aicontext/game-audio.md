@@ -2,6 +2,10 @@
 
 ## Manifestações de equipamento e aprimoramento
 
+Na ruptura com dano à vida, o contato de equipamento conserva a defesa e a assinatura da mesma ocorrência. Absorção integral toca apenas a defesa. `audio_artifact_evicted` registra vozes já iniciadas que o mixer expulsou por saturação, sem alterar o total elegível.
+
+Na derrota cooperativa ao vivo, o quadro final leva a mesma ação de equipamento que causou o golpe letal. A réplica valida a sequência, a visão e o prazo antes de preservar só essa voz de equipamento pela transição automática para a pausa do resultado. A restauração e a troca de andar descartam a ocorrência.
+
 `ArtifactAudio` associa cada ativação à resolução síncrona de combate. `gearHit` especializa o contato pelo resolvedor universal; `gearArea` preserva uma voz espacial para a forma toda e deixa as defesas com o resolvedor. `gearRecovery` identifica a origem sem alterar o registro de cura. O diretor só preserva a voz de impacto que estava em resolução quando `RoundFlow` iniciou o encerramento. A reprodução continua sujeita ao prazo do mixer e termina ao abandonar, pausar, silenciar ou reiniciar.
 
 `audio_artifact_*` em `play_summary` mede resultados técnicos por janela ativa. Calcule `(played + grouped) / eligible` apenas com denominador positivo. `duplicate`, `suppressed` e `residual` são diagnósticos separados. Compare por deploy, modo, grupo, faixa de FPS e amostra; consulte o [roteiro da S12](../docs/evidence/gri-251/README.md) para a avaliação perceptiva.

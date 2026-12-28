@@ -6,7 +6,7 @@ import { navigationSounds } from "./NavigationSounds"
 export const budget = { total: 16, combat: 12, interface: 4, ambient: 3, music: 2, bytes: 24 * 1024 * 1024, late: 100, merchantLate: 200, radius: 96 }
 export type DungeonMetric = `dungeon_${"entries"|"active"|"announced"|"timely"|"exits"|"residual"}`
 export type Metric = DungeonMetric | "attempt" | "activated" | "played" | "volume" | "load" | "decode" | "requests" | "dropped" | "impact_played" | "impact_grouped" | "impact_dropped"
-    | `artifact_${"played"|"grouped"|"dropped"|"suppressed"|"duplicate"|"residual"}`
+    | `artifact_${"played"|"grouped"|"dropped"|"suppressed"|"duplicate"|"residual"|"evicted"}`
     | "result_confirmed" | "result_duplicate" | "result_conflict" | "result_played" | "result_dropped" | "level_grouped"
     | "result_restored" | "result_repeat_suppressed"
 export class BufferCache {

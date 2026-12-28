@@ -28,6 +28,7 @@ import { royal, royalNames } from "./DungeonAudioCatalog"
 
 type Listener = { focus: () => Point; sees: (p: Point) => boolean; hero: Creature; isPartyHero?:(actor:Creature)=>boolean; group?:(actor?:Creature,victim?:Creature,step?:boolean)=>object|undefined }
 type Playback = {
+    finalImpact?: boolean
     resumed?: boolean
     layer?: Voice["layer"]
     step?: number
@@ -95,6 +96,7 @@ export class AudioDirector {
     private lastDeath?: { voice: Voice; at: number; actor?: Creature }
     private resultVoice?: Voice
     private terminalVoice?: Voice
+    private finalImpactPause = false
     private loops = new Map<string, Voice>()
     private sustained = new Map<string, () => void>()
     private prepared?: { actor: Creature; file: string }
@@ -161,7 +163,7 @@ export class AudioDirector {
                     this.resultVoice.result=true
                     this.resultVoice.priority=1
                 }
-                this.clear(true,false,!this.listener && !!scene.roundFlow?.isEnding)
+                this.clear(true,false,!this.listener && !!scene.roundFlow?.isEnding,this.finalImpactPause)
             }
         })
         const suspended = new Set<unknown>()
@@ -170,7 +172,9 @@ export class AudioDirector {
                 suspended.add(events)
                 this.paused = true
                 if (!this.debug && AudioDirector.current===this) audioSession.music?.gamePause(true)
-                this.clear(events === scene.events && !!this.terminalVoice && this.resultVoice === this.terminalVoice, true)
+                this.clear(events === scene.events && !!this.terminalVoice && this.resultVoice === this.terminalVoice, true,
+                    false,events===scene.events && this.finalImpactPause)
+                this.finalImpactPause=false
             })
             life.on(events, "resume", () => {
                 suspended.delete(events)
@@ -350,9 +354,12 @@ export class AudioDirector {
         }
         for(const k of needed) if(isGear(k)) void mixer.cache.get(this.variants.peek(k))
     }
-    private clear(keepResult = false, keepNavigation = false, finishing = false) {
+    private clear(keepResult = false, keepNavigation = false, finishing = false, keepImpact = false) {
         if(finishing) this.artifacts.finish()
-        else this.artifacts.reset()
+        else if(!keepImpact) {
+            this.finalImpactPause=false
+            this.artifacts.reset()
+        }
         this.progression.cancel()
         this.epoch++
         for(const stop of this.attachedVoices) stop()
@@ -374,7 +381,10 @@ export class AudioDirector {
     }
     resetProgression(resetCombat = true) {
         this.progressionEpoch++
-        if (resetCombat) this.artifacts.reset()
+        if (resetCombat) {
+            this.finalImpactPause=false
+            this.artifacts.reset()
+        }
         for (const v of this.mixer?.voices ?? [])
             if (!v.preview && v.channel==="interface" && sounds[v.key]?.pack===artifactPack) v.stop()
         this.progression.cancel()
@@ -632,6 +642,10 @@ export class AudioDirector {
         if(artifact) {
             batch.artifactVoice=voice
             this.artifacts.bind(options.occurrence,voice)
+            if(options.finalImpact && this.scene.isAdventureReplica && isGear(key)) {
+                this.artifacts.terminal=voice
+                this.finalImpactPause=true
+            }
         }
         if(id!==undefined) voice.onRelease=()=>{batch.playing=false}
         const observeStart = this.commerce.observer(key, options.gesture)
@@ -704,6 +718,7 @@ export class AudioDirector {
             if(attached && owner) for(const e of ["frozen","destroy","died"]) owner.once?.(e,leave)
         }
         voice.onRelease=(evicted)=>{
+            if(artifact && batch.started && evicted) this.metric("artifact_evicted")
             detach()
             release?.()
             if(best && batch.started) {
@@ -745,7 +760,7 @@ export class AudioDirector {
                 (key.startsWith("ready-") && actor && (!actor.active || actor.frozen || (victim && !victim.active) ||
                     (!this.scene.isAdventureReplica && !actor.attacking && !actor.casting && actor.team===this.scene.playerTeam))) ||
                 this.life.disposed ||
-                (this.paused && voice !== this.terminalVoice) ||
+                (this.paused && voice !== this.terminalVoice && voice !== this.artifacts.terminal) ||
                 (progressionEpoch !== this.progressionEpoch && (key in progressionSounds || key === "gold" || (artifact && def.channel==="interface"))) ||
                 (voice.result ? this.resultVoice !== voice : epoch !== this.epoch && this.artifacts.terminal!==voice) ||
                 this.debug ||

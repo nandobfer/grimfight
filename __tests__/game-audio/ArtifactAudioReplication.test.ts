@@ -2,8 +2,72 @@ import {it,vi,expect} from "vitest"
 import {iceArena} from "./iceArena"
 import {AdventureCombatEvents} from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
 import {AudioDirector} from "../../src/game/systems/Audio/AudioDirector"
-import {activate} from "../../src/game/systems/Audio/ArtifactAudio"
+import {activate,gearArea} from "../../src/game/systems/Audio/ArtifactAudio"
+import {AdventureReplication} from "../../src/game/systems/Adventure/Multiplayer/AdventureReplication"
+import {Sequence} from "../../src/game/systems/Adventure/Multiplayer/AdventurePrediction"
+import {AudioMixer} from "../../src/game/systems/Audio/AudioMixer"
 import {EventEmitter} from "node:events"
+
+it.each(["antes","depois","oculto","restauração","vencido"])("Hydra letal no quadro integral: %s",order=>{
+    const a=iceArena(), hero=a.hero("reno"),actor=a.enemy,actors=[hero,actor]
+    Object.assign(a.scene,{children:{list:[]},game:{events:new EventEmitter()},sound:{},
+        cameras:{main:{midPoint:hero,worldView:{width:800}}}})
+    const host=new AdventureCombatEvents(a.scene,{host:true,send:vi.fn()},actors,new Map(),vi.fn(),()=>42)
+    const listener={hero,sees:()=>true,focus:()=>hero}
+    let director=a.scene.audioDirector=new AudioDirector(a.scene,listener)
+    const session={host:false,hostAge:()=>order==="vencido"?500:0}
+    const replica=new AdventureCombatEvents(a.scene,session,actors,new Map(),vi.fn())
+    try {
+        gearArea(actor,"titanichydra",hero,hero,()=>{
+            hero.health=0
+            a.scene.events.emit("adventure-impact",hero,"normal",1)
+            hero.active=false
+        })
+        const packet=host.finalImpact
+        expect(packet).toMatchObject({victim:0,index:1,world:42})
+        actor.visible=false
+        vi.spyOn(host,"capture").mockReturnValue([])
+        for(const unit of actors)unit.frame??={name:"idle"}
+        const send=vi.fn()
+        const authority=Object.assign(Object.create(AdventureReplication.prototype),{
+            game:a.scene,session:{host:true,send,suspended:false},combat:host,party:[{unit:hero}],
+            ready:true,actors,tick:41,base:2,elapsed:1000,extras:new Map(),labels:new Map(),
+            economy:{},sight:{geo:{doors:[]},sees:()=>order!=="oculto",changes:[]},
+            fire:{capture:vi.fn()},special:{capture:vi.fn()},
+        })
+        authority.after(16)
+        expect(send).not.toHaveBeenCalled()
+        authority.finish()
+        const frame=JSON.parse(JSON.stringify(send.mock.calls[0][1]))
+        expect(frame.seq).toBe(packet.world)
+        actor.visible=true
+        director.life.dispose()
+        director=a.scene.audioDirector=new AudioDirector(a.scene,listener)
+        Object.defineProperty(a.scene,"isAdventureReplica",{value:true})
+        const voices=new Set(),start=vi.fn(v=>{
+            voices.add(v)
+            v.stop=()=>voices.delete(v)
+            return true
+        })
+        director.mixer={voices,start,stop:AudioMixer.prototype.stop,ctx:{state:"running"},
+            cache:{ready:()=>({}),get:vi.fn()}}
+        const peer=Object.assign(Object.create(AdventureReplication.prototype),{
+            session,combat:replica,ready:true,party:[{unit:hero}],sight:{geo:{doors:[]}},
+            transitions:new Sequence(),frames:new Sequence(),applyWorld:vi.fn(),
+            observed:new Set(frame.actors.map(row=>actors[row[0]])),fire:{reset:vi.fn()},special:{resetSummonAudio:vi.fn()},
+            defeat:()=>{a.scene.events.emit("gamestate","idle");a.scene.events.emit("pause")},
+        })
+        if(order!=="depois") replica.receive(packet)
+        peer.apply({...frame,bases:undefined,liveEnd:order!=="restauração"},false)
+        replica.receive(packet)
+        const count=Number(order==="antes" || order==="depois")
+        expect(start).toHaveBeenCalledTimes(count)
+        expect(voices.size).toBe(count)
+        if(count)expect(start.mock.calls[0][0]).toMatchObject({key:"titanichydra",priority:1})
+        replica.dispose()
+        expect(voices.size).toBe(0)
+    }finally{host.dispose();director.life.dispose()}
+})
 
 it("anfitrião sem mixer transmite; convidado confere alvo, quadro, prazo, visibilidade e sequência",()=>{
     const a=iceArena(),actor=a.hero("reno"),actors=[actor,a.enemy],send=vi.fn()
