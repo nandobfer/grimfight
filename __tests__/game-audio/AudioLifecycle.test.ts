@@ -161,6 +161,25 @@ it("compara variantes, respeita parada e protege vozes de alta prioridade", asyn
     expect([...director.mixer!.voices].every((v) => v.priority === 1)).toBe(true)
 })
 
+it.each(["na entrada", "durante o carregamento"])("preserva a primeira reprodução para a Interface com Combate zerado %s", async (quando) => {
+    if (quando === "na entrada") audioSettings.update({ combat: 0 }, false)
+    const { director, actor, events, sources } = fixture()
+    const metrics: string[] = []
+    events.on("audio-metric", (key: string) => metrics.push(key))
+    const scope = new Lifetime()
+    director.prepare(actor, sounds.explosion.impact * 1000, scope)
+    events.emit("preupdate")
+    if (quando === "durante o carregamento") audioSettings.update({ combat: 0 }, false)
+    await settle()
+    expect(metrics).toEqual([])
+    expect(sources).toHaveLength(0)
+    director.play("gold")
+    await settle()
+    expect(metrics).toEqual(["requests", "played"])
+    expect([...director.mixer!.voices].map(v => v.channel)).toEqual(["interface"])
+    scope.dispose()
+})
+
 it("contabiliza o pedido da preparação expulsa por outra explosão", async () => {
     const { director, actor, events, sources } = fixture()
     const metrics: string[] = []

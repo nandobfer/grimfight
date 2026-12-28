@@ -324,6 +324,7 @@ export class AudioDirector {
                             !life.disposed &&
                             this.epoch === epoch &&
                             !this.debug &&
+                            audioSettings.read()[voice.channel] > 0 &&
                             mixer.ctx.state === "running" &&
                             due > clock.nowMs
                         ) {
