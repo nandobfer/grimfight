@@ -1,4 +1,7 @@
 // src/objects/Arrow.ts
+import { during } from "../../systems/Audio/CombatAudio"
+import { profile } from "../../systems/Audio/CombatAudioProfiles"
+import { release } from "../../systems/Audio/CombatAudioResolver"
 import Phaser from "phaser"
 import { flightPosition, wallContact, type WallContact } from "../../systems/Adventure/AdventureFlight"
 import { Game } from "../../scenes/Game"
@@ -24,6 +27,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     protected launchCue?: "arrow" | "fireball"
     protected contactCue?: "arrowHit" | "shatter"
     private restoringFlight = false
+    private audioWeapon?: ReturnType<typeof profile>["weapon"]
+    audioOccurrence?:object
     protected get individualShot() { return true }
     owner: Creature
     readonly sprite: string
@@ -158,9 +163,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         }
 
         this.alreadyOverlaped.add(enemy)
-        if(this.contactCue) this.scene.audioDirector?.emit(this.contactCue,enemy,this.owner,false,enemy)
-
-        this.onHit(enemy)
+        const weapon=this.audioWeapon??profile(this.owner).weapon
+        during(this.owner,{weapon,victim:enemy,occurrence:this.audioOccurrence,specific:this.contactCue==="shatter"?"shatter":undefined},()=>this.onHit(enemy))
     }
 
     get flightRemaining(){return this.lifecycle.remaining}
@@ -194,7 +198,12 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
         this.scene.physics.velocityFromRotation(angle, this.speed, this.body.velocity)
         this.lifecycle.armFlight(projectileFlightLimitMs(this.speed, this.maxFlightDistance()))
-        if(this.launchCue && this.individualShot && !this.restoringFlight) this.scene.audioDirector?.emit(this.launchCue,this,this.owner)
+        this.audioWeapon=this.launchCue==="arrow" && this.owner.name!=="vania"?"bow":profile(this.owner).weapon??"staff"
+        if(this.individualShot && !this.restoringFlight){
+            const weapon=this.audioWeapon
+            const cue=this.launchCue==="fireball"?"fireball":release(weapon)
+            this.scene.audioDirector?.emit(cue,this,this.owner,false,this.owner.target)
+        }
 
         return this
     }

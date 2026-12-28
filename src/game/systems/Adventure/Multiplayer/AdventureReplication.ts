@@ -143,7 +143,11 @@ export class AdventureReplication {
                         .setOrigin(0.5)
                         .setDepth(11000),
                 )
-        this.combat = new AdventureCombatEvents(game, session, this.actors, this.targets, (i) => sight.geo.doors[i]?.activate(), () => this.tick + 1)
+        this.combat = new AdventureCombatEvents(game, session, this.actors, this.targets, (i) => sight.geo.doors[i]?.activate(), () => this.tick + 1,
+            (id,owner)=>{
+                const entry=this.special.minions.get(id)
+                return !!entry && entry.unit.owner===owner && entry.sprite.visible && entry.sprite.active
+            })
         const group = economy.expedition?.group
         if (group && session.host) {
             group.onJoin = (u) => {

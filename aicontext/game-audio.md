@@ -8,8 +8,8 @@
 
 | Chaves | Confirmação |
 |---|---|
-| `slash`, `steel`, `block` | Ataque de Maximus, contato físico básico sem absorção, Raise Shield ou absorção real. |
-| `arrow`, `arrowHit` | Soltura básica ou uma salva coletiva. O projétil valida a colisão antes do `onHit`, inclusive quando a habilidade o substitui. `resumeFlight` não dispara. |
+| `slash`, `steel`, `block` | Execução da espada, contato da espada com metal, Raise Shield ou mitigação integral pela armadura. |
+| `arrow`, `arrowHit` | Soltura de arco ou salva coletiva e perfuração de corpo. O contato é confirmado dentro do `onHit`, na resolução do dano. `resumeFlight` não dispara. |
 | `fireball`, `fireHit` | Partida do projétil, impacto de fogo ou parede. O dano da habilidade de Megumin exclui impactos adicionais da área. |
 | `explosion` | A conjuração começa no marcador de impacto. A reconjuração do trait permite ouvir a preparação limitada pelo tempo restante do `CombatClock`; o escopo do modificador ou a invalidação do ator cancela a preparação. Só a execução dispara o impacto. |
 | `freeze`, `shatter` | Formação da primeira camada e saída da última com alvo vivo, ou contato de IceShard. A herança da camada na divisão é silenciosa. |
@@ -17,7 +17,13 @@
 | `gold`, `chest` | Crédito ou abertura da bolsa na Torre; na Aventura, recibo de divisão positiva, ouro acumulado para a próxima divisão ou abertura aceita, somente em revisão nova e incremental. |
 | `heal`, `death` | Recuperação positiva de vida e morte de unidade ativa em combate. |
 
-O catálogo define o canal de interface para ouro e baú, sem posição; os demais usam combate. A Torre usa o centro da câmera. A Aventura usa o herói ou o aliado acompanhado e atenua detalhes distantes. O anfitrião publica os acontecimentos visíveis mesmo com áudio local desativado. O protocolo `actions-2` indica o próximo quadro de mundo e, em contatos, a vítima visível. A réplica deduplica por sequência e toca imediatamente quando já observa o ator e enxerga o ponto. Se falta confirmação, aguarda a atualização de visão correspondente. Mortes já visíveis podem tocar imediatamente. A fila expira e é descartada na ressincronização. Predição e reposição integral não geram som.
+O catálogo define o canal de interface para ouro e baú, sem posição; os demais usam combate. A Torre usa o centro da câmera. A Aventura usa o herói ou o aliado acompanhado e atenua detalhes distantes. O anfitrião publica os acontecimentos visíveis mesmo com áudio local desativado. O protocolo `actions-3` indica o próximo quadro de mundo, a vítima visível e a ocorrência coletiva quando aplicável. Invocações usam o índice do mestre e o identificador `summon:` validado contra a apresentação da réplica. O convidado verifica sequência, visibilidade, posição e vínculo com o mestre. A fila expira e é descartada na ressincronização. Predição e reposição integral não geram som.
+
+## Combate universal
+
+`CombatAudioProfiles` registra arma, uso de projétil, superfície e morte. Inclua todo novo combatente, inclusive formas e exceções sem ataque básico. `attackFrame` recebe a animação já escolhida. A preparação é uma voz breve; o callback da animação controla a execução. O projétil guarda a arma de lançamento e `during` delimita a resolução síncrona, inclusive com reentrada. `confirm` recebe o resultado de `CreatureCombat`, sem repetir a rolagem. `CombatAudioResolver` resolve primeiro a defesa (`block`, `absorb`, `breach`), depois a composição específica e a combinação de arma, superfície e crítico. Efeitos próprios podem substituir o contato na mesma chamada. A bolha confirma a ruptura ao aplicar veneno; o frasco confirma a detonação no chão. Pulsos de `Dot` não disparam a arma.
+
+Avisos guardam os participantes inicialmente dentro da geometria em referência fraca à ocorrência. A resolução verifica a saída de cada participante ainda válido. `WoodlandBind` distingue aplicação de expiração natural e `Freeze` só rompe a última camada ao vencer com o alvo vivo. `pulse` identifica curas periódicas sem mudar o DTO da cura; roubo de vida usa a origem de cura já registrada. A transição para morte escolhe corpo, fragmentação ou dissipação espectral. Reviver reabilita a próxima transição.
 
 Contatos no jogador têm prioridade máxima. `result` arbitra uma vez por resultado entre canais: a Torre usa a recompensa e a Aventura preserva a última morte até o fim do arquivo através da pausa de derrota. Silêncio e saída continuam interrompendo a voz. As reconjurações reservam a mesma variante para preparo e impacto. `startPersistent` e `stopPersistent` identificam cada efeito pela ocorrência; apenas identidades ainda válidas retomam após pausa. A troca de rodada encerra todas. Expulsões pelo orçamento contam como descartes; paradas voluntárias ficam fora da contagem.
 
@@ -30,3 +36,9 @@ A preparação e o impacto de uma reconjuração ocupam vozes distintas. Cada um
 `GameAnalytics.observe()` agrega em `play_summary` nas janelas de FPS e no encerramento. `audio_attempt`, `audio_activated`, `audio_played` e `audioFirstMs` registram uma vez por sessão a tentativa, disponibilidade, primeira voz iniciada e tempo desde a montagem. `audio_volume`, `audio_load`, `audio_decode`, `audio_requests`, `audio_dropped` e `audioOverflow` contam confirmações, falhas, pedidos, descartes e saturação. Ausência de contador significa zero; tempo ausente significa sem primeira voz registrada.
 
 Compare somas de ativações por tentativa e descartes por pedido entre janelas de deploy, separando `mode`, `party` e `averageFps` e conferindo `samples`. Mantenha os filtros de produção, conectividade, DNT, desktop, prévia e debug. Não há mensagem de rede por som na telemetria, gravação de áudio ou identificação do jogador. O aceite artístico exige escuta.
+
+## Telemetria · audio / impacto
+
+Em `play_summary`, `audio_impact_eligible` é a soma de `audio_impact_played` (voz iniciada), `audio_impact_grouped` (representada por uma voz iniciada) e `audio_impact_dropped` (recusa, atraso ou falha). Atribua o grupo inteiro ao intervalo em que o mixer decide seu resultado. Só entram contatos com vítima, canal audível e contexto ativo. Uma expulsão posterior continua no descarte geral. O limite é compartilhado pelos três resultados, com excesso em `audioOverflow`.
+
+Compare a soma de reproduzidos e agrupados dividida pela soma de elegíveis, deixando sem estimativa janelas sem denominador. Segmente por implantação, `mode`, `party` e `audio_impact_fps`; confira `audio_impact_samples`. Na Torre entram amostras em combate. Na Aventura só entram intervalos de amostragem com contato elegível, inclusive na réplica. Desktop, offline, bloqueadores, DNT e debug ficam fora. Os dados não contêm chaves de som, identidades, texto livre ou coordenadas. A cobertura mede início da reprodução técnica.

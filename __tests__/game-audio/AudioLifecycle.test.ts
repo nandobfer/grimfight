@@ -281,6 +281,31 @@ it("prioriza o contato no herói quando outras famílias ocupam todo o canal",as
     expect(director.dropped).toBe(1)
 })
 
+it("agrupa uma área só depois de iniciar a voz representativa",async()=>{
+    const {director,events,actor}=fixture()
+    const metrics=vi.fn()
+    events.on("audio-metric",metrics)
+    director.emit("hit-cut-bone",actor,actor,false,actor)
+    director.emit("hit-cut-stone",actor,actor,false,actor)
+    expect(metrics.mock.calls.flat()).not.toContain("impact_grouped")
+    await settle()
+    expect(metrics).toHaveBeenCalledWith("impact_played",1)
+    expect(metrics).toHaveBeenCalledWith("impact_grouped",1)
+    expect(director.mixer!.voices.size).toBe(1)
+})
+
+it("não atribui cobertura a uma área sem decodificação nem mistura ocorrências",async()=>{
+    const {director,events,actor,context}=fixture()
+    const metrics=vi.fn()
+    events.on("audio-metric",metrics)
+    context.decodeAudioData.mockRejectedValue(new Error("invalid"))
+    for(const id of [1,1,2]) director.emit("hit-crush-stone",actor,actor,false,actor,id)
+    await settle()
+    expect(metrics).toHaveBeenCalledWith("impact_dropped",2)
+    expect(metrics).toHaveBeenCalledWith("impact_dropped",1)
+    expect(metrics.mock.calls.flat()).not.toContain("impact_grouped")
+})
+
 it("isola efeitos persistentes por identidade inclusive durante a decodificação",async()=>{
     const {director,actor,events}=fixture()
     const original=sounds.freeze.mode
