@@ -1,3 +1,4 @@
+import { fireSounds } from "./FireAudioCatalog.ts"
 import { bestiarySounds } from "./BestiaryAudioCatalog.ts"
 import { commerceSounds } from "./CommerceSounds.ts"
 import { iceSounds } from "./IceLightningSounds.ts"
@@ -8,6 +9,7 @@ import { navigationSounds } from "./NavigationSounds.ts"
 export type Channel = "combat" | "interface" | "music" | "ambient"
 export type Point = { x: number; y: number }
 export interface SoundDefinition {
+    loopMargin?: number
     pack: string
     title: string
     channel: Channel
@@ -78,6 +80,7 @@ export const sounds = {
     ...combatSounds,
     ...dungeonSounds,
     ...commerceSounds,
+    ...fireSounds,
     ...iceSounds,
     ...bestiarySounds,
 }
