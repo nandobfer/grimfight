@@ -1,3 +1,5 @@
+import { confirm, during } from "../../src/game/systems/Audio/CombatAudio"
+import type { Cue } from "../../src/game/systems/Audio/AudioCatalog"
 import {it,expect,vi,afterEach} from "vitest"
 import { EventEmitter } from "node:events"
 const runtime=await vi.hoisted(async()=>{
@@ -76,6 +78,16 @@ it("replica dano sombrio periódico de Dranho sem ataque básico, som ou retalia
     music.close()
 })
 
+it("pede o atacante no impacto quando o som de contato não alimenta a música",()=>{
+    const emit=vi.fn()
+    const actor={name:"silvia"} as Creature,victim={name:"zombie",scene:{audioDirector:{emit}}} as unknown as Creature
+    const hit={type:"dark",absorbed:0,healthDamage:5} as const
+    const land=(specific:Cue)=>during(actor,{victim,specific},()=>confirm(actor,victim,hit as never,false,false,"skill","dark"))
+    expect(land("chainsLock")).toBe(false)
+    expect(land("snakeBite")).toBe(true)
+    expect(emit.mock.calls.map(([cue])=>cue)).toEqual(["chainsLock","snakeBite"])
+})
+
 it("preserva o encontro e cursor nos dois quadros integrais de pausa, mas limpa após perda de vínculo",async()=>{
     const {ctx,context}=fixture()
     const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
@@ -94,7 +106,7 @@ it("preserva o encontro e cursor nos dois quadros integrais de pausa, mas limpa 
     const resetAudio=vi.fn(),reset=vi.spyOn(music,"reset")
     const net=Object.assign(Object.create(AdventureReplication.prototype),{
         ready:true,session:{suspended:false},game:{audioDirector:{adventureMusic:music}},sight:{geo:{doors:[]}},
-        transitions:new Sequence(),frames:new Sequence(),applyWorld:vi.fn(),combat:{resetAudio,noteAudioFrame:vi.fn()},
+        transitions:new Sequence(),frames:new Sequence(),applyWorld:vi.fn(),combat:{resetAudio,resetLayers:vi.fn(),noteAudioFrame:vi.fn()},
         special:{resetSummonAudio:vi.fn()},fire:{reset:vi.fn(),receive:vi.fn()},pause:()=>{music.pause();d.gamePause(true)},resume:()=>d.gamePause(false),
     })
     const snapshot=(seq:number,halt:boolean)=>net.apply({seq,halt,full:true,end:false,actors:[],shots:[],doors:[]},false)
@@ -104,7 +116,7 @@ it("preserva o encontro e cursor nos dois quadros integrais de pausa, mas limpa 
     snapshot(2,false)
     tick(timing.confirm+2)
     await settle()
-    expect(resetAudio.mock.calls).toEqual([[1,false],[2,false]])
+    expect(resetAudio.mock.calls).toEqual([[1,false,false],[2,false,false]])
     expect(reset).not.toHaveBeenCalled()
     expect(d.sounding("flight")).toBe(true)
     expect(d.cursor("flight")).toBe(2)

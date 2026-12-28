@@ -7,7 +7,7 @@ const tau = 2 * Math.PI
 
 /** Only the projectile owns physics. Each bead stays at its sampled world position. */
 export class PoisonBubbleFx {
-    private readonly film: Phaser.GameObjects.Sprite
+    readonly film: Phaser.GameObjects.Sprite
     private readonly beads: { sprite: Phaser.GameObjects.Sprite; scale: number; key: string }[] = []
     private readonly capacity: number
     private previousX: number

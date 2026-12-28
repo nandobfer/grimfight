@@ -11,7 +11,7 @@ interface Atlas {
 
 /** One sampled sprite. Its controller owns the round lifetime, even if Phaser removes the sprite early. */
 export abstract class AlchemyFx {
-    protected readonly sprite: Phaser.GameObjects.Sprite
+    readonly sprite: Phaser.GameObjects.Sprite
     protected atlas: Atlas
     private removed = false
 

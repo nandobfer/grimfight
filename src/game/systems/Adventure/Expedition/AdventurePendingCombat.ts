@@ -180,6 +180,7 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
     return shots
 }
 export function launch(shots: Flight[], units: Map<string, Creature>) {
+    const novas=new Map<string,object>()
     for (const { owner, x, y, angle, velocity, kind, hit, multiplier, bounces, smite, consumed, remaining, intended, orb, damage } of shots) {
         const u = units.get(owner)
         if (!u) continue
@@ -229,12 +230,16 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
             }
             projectile = shard
         } else if (kind === "knife" && u instanceof Freud) projectile = u.knife(x, y)
-        else if (kind === "bubble" || kind === "nova")
+        else if (kind === "bubble" || kind === "nova") {
+            // Siblings have the same saved flight clock. Keep older casts separate.
+            const group=`${owner}:${remaining}`
+            if(kind==="nova" && !novas.has(group)) novas.set(group,{})
             projectile = new PoisonBubble(u.scene, x, y, u, kind === "bubble" ? "Poison Bubble" : u.abilityName, {
                 triggerOnHit: kind === "bubble",
+                nova:kind==="nova"?novas.get(group):undefined,
                 multiplier,
             })
-        else if ((kind === "orb" || kind === "fireball") && u instanceof Banguela) {
+        } else if ((kind === "orb" || kind === "fireball") && u instanceof Banguela) {
             const shot = kind === "orb" ? u.orbShot() : u.createFireball()
             if (kind === "fireball") shot.damageType = "normal"
             projectile = shot

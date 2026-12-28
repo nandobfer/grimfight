@@ -9,6 +9,7 @@ export class NalaSerpentFx {
     private readonly lifecycle = new FxLifecycle(EventBus, () => this.destroy())
     private readonly geometry: NalaSerpentGeometry
     private readonly sprites: Phaser.GameObjects.Sprite[] = []
+    get head(){return this.sprites[0]}
 
     constructor(scene: Game, x: number, y: number, angle: number, index: number, depth: number) {
         this.geometry = new NalaSerpentGeometry(x, y, angle, index)

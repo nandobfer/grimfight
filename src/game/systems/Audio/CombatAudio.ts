@@ -4,11 +4,11 @@ import type { Creature } from "../../creature/Creature"
 import type { ResolvedDamage } from "../../creature/components/CreatureDamage"
 import type { Cue } from "./AudioCatalog"
 import { profile } from "./CombatAudioProfiles"
-import { contact, release } from "./CombatAudioResolver"
+import { contact, release, impact } from "./CombatAudioResolver"
 import type { Weapon } from "./CombatAudioCatalog"
 import { hit, type Strike } from "../MonsterAttacks/StrikeGeometry"
 
-type Manifestation={weapon?:Weapon; specific?:Cue; victim?:Creature; silent?:boolean; consumed?:boolean; occurrence?:object}
+type Manifestation={weapon?:Weapon; specific?:Cue; victim?:Creature; silent?:boolean; consumed?:boolean; occurrence?:object; point?:{x:number;y:number}}
 const occurrences=new WeakMap<object,number>()
 let serial=0
 export function occurrenceId(event:object){
@@ -98,6 +98,7 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     const w=(direct && ctx.weapon) || profile(actor).weapon || "spirit"
     const specific=(direct?ctx.specific:undefined) ?? (hitFxType==="fire"?"fireHit":undefined)
     const cue=contact(w,profile(victim).surface,crit,r,specific ?? reaction(victim.name,crit))
-    victim.scene.audioDirector?.emit(cue,victim,actor,false,victim,ctx?.occurrence?occurrenceId(ctx.occurrence):undefined)
-    return true
+    victim.scene.audioDirector?.emit(cue,direct && ctx.point || victim,actor,false,victim,ctx?.occurrence?occurrenceId(ctx.occurrence):undefined)
+    // Cues the adventure score ignores still need the attacker on the impact event.
+    return impact(cue)
 }
