@@ -120,9 +120,9 @@ export class SkeletonDrainer extends Skeleton {
             if (!audible) return
             audible = false
             director?.cancelCue?.(id)
-            this.off("died",stopAudio).off("destroy",stopAudio)
         }
-        this.once("died",stopAudio).once("destroy",stopAudio)
+        // The channel already ends with either unit, so the cue follows it without more caster listeners.
+        lifeDrain.once("destroy", stopAudio)
 
         const interrupt = () => drain.cancel()
         const drain = new Dot({

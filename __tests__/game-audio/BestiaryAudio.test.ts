@@ -140,6 +140,13 @@ it("liga e interrompe o canal pelo vínculo próprio",()=>{
     expect(emit.mock.calls.filter(c=>c[0]==="soulLink")).toHaveLength(1)
 })
 
+it.each(["died","destroy"])("interrompe o som do vínculo quando o conjurador emite %s",event=>{
+    const {unit,hero,emit,cancelCue}=arena("skeleton_drainer")
+    ;(unit as SkeletonDrainer).beginDrain(hero)
+    unit.emit(event)
+    expect(cancelCue).toHaveBeenCalledWith(emit.mock.calls[0][5])
+})
+
 it("planta uma vez e não reacende o pavio salvo nem com tempo zero",()=>{
     const {unit,cues}=arena("skeleton_pyromancer")
     const pyro=unit as SkeletonPyromancer
