@@ -24,11 +24,14 @@ it("plays on the navigation mixer through launch and return, without a second co
     const scene={debug:false}
     nav.attach(scene,ctx,ctx.destination,vi.fn())
     expect(s.music).toBe(music)
+    const tower={close:vi.fn(),availability:vi.fn()}
+    music?.attach(tower)
     expect(create).toHaveBeenCalledTimes(1)
     nav.returnToMenu("uiBack")
     s.menu("grimfight")
     await settle()
     expect(s.music).not.toBe(music)
+    expect(tower.close).toHaveBeenCalledOnce()
     expect(s.music?.snapshot.state).toBe("Tocando")
     off()
     expect(s.music).toBeUndefined()

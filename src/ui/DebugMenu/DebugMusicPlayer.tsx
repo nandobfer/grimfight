@@ -7,7 +7,9 @@ import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
 export function DebugMusicPlayer() {
     const player = audioSession.music
     const [repeat, setRepeat] = useState(true)
-    useEffect(() => () => player?.stop(), [player])
+    useEffect(() => () => {
+        if (AudioDirector.current?.debug) player?.stop()
+    }, [player])
     const info = player?.snapshot
     const track = info?.key && music[info.key]
     const paused = info?.state === "Pausada"

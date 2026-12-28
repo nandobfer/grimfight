@@ -2,6 +2,25 @@ import { versionRuntimeAsset } from "../../creature/visual/runtimeAssetUrl"
 import type { Block } from "./MusicCatalog"
 
 export class MusicLoader {
+    private readonly entries = new Map<string, { buffer:AudioBuffer; offset:number }>()
+    private preparing = new Map<string,AbortController>()
+    prepare(block:Block) {
+        if (this.entries.has(block.file) || this.preparing.has(block.file)) return
+        const job = new AbortController()
+        this.preparing.set(block.file,job)
+        void this.load(block,job.signal).then(entry=>{
+            if (!job.signal.aborted) this.entries.set(block.file,entry)
+        }).catch(()=>{}).finally(()=>{
+            if (this.preparing.get(block.file)===job) this.preparing.delete(block.file)
+        })
+    }
+    ready(block:Block) { return this.entries.get(block.file) }
+    dispose() {
+        this.clear()
+        for (const job of this.preparing.values()) job.abort()
+        this.preparing.clear()
+        this.entries.clear()
+    }
     private warm?: {file:string; job:Promise<ArrayBuffer | undefined>; cancel:AbortController}
     constructor(private ctx: AudioContext) {}
 
