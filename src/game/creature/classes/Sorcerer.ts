@@ -49,6 +49,7 @@ export class Sorcerer extends Character {
 
         this.startChanneling()
         new Blizzard(this, this.target, this.abilityPower * 0.5 * multiplier, 2, 3500, 1500)
+        this.scene.audioDirector?.emit("blizzardStart",this.target,this,false,this.target)
 
         this.casting = false
     }

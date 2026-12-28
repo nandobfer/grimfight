@@ -21,4 +21,4 @@ export function contact(w:Weapon,m:Surface,crit:boolean,r:Pick<ResolvedDamage,"t
 }
 export const fatal=(key:Cue)=>key==="death" || key==="crumble" || key==="vanish" || key.startsWith("fall")
 export const impact=(key:Cue)=>bestiaryContacts.has(key)||key.startsWith("hit-")||key.startsWith("critical-")||
-    ["steel","arrowHit","fireHit","absorb","breach","block","shatter","cloud"].includes(key)
+    ["steel","arrowHit","fireHit","absorb","breach","block","shatter","cloud","pierceIce","snowHit","frostContact"].includes(key)
