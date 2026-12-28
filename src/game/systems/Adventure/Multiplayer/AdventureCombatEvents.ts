@@ -200,18 +200,28 @@ export class AdventureCombatEvents {
     private send(event: Omit<CombatEvent, "seq">) {
         this.session.send("combat", { ...event, seq: ++this.sequence })
     }
+    private readonly publishedPrimes=new Map<number,{actor:Creature;index:number;links:WeakSet<object>}>()
     private action = (actor: Creature, event:Cue, point:Point, volley:boolean, target?: Creature, occurrence?:number) => {
         const summon=actor.master && /^summon:\d+$/.test(actor.id)?actor.id:undefined
         const victimSummon=target?.master && /^summon:\d+$/.test(target.id)?target.id:undefined
         const index = this.actors.indexOf(summon?actor.master!:actor)
         const victim = target?.visible ? this.actors.indexOf(victimSummon?target.master!:target) : -1
         if(target && victim<0) return
-        if (index>=0 && actor.visible) this.send({action:"action",index,event,point,volley,
-            world: this.nextWorld(), summon,victimSummon,occurrence,victim: victim >= 0 ? victim : undefined})
+        if (index<0 || !actor.visible) return
+        const packet={action:"action" as const,index,event,point,volley,
+            world: this.nextWorld(), summon,victimSummon,occurrence,victim: victim >= 0 ? victim : undefined}
+        if ((event==="flaskPrime" || event==="alchemyPrime") && occurrence) {
+            const links=new WeakSet<object>()
+            this.session.send("combat",{...packet,seq:++this.sequence},false,undefined,{record:links})
+            this.publishedPrimes.set(occurrence,{actor,index,links})
+        } else this.send(packet)
     }
     private endPrime=(actor:Creature,occurrence:number)=>{
-        const index=this.actors.indexOf(actor)
-        if(index>=0) this.send({action:"endPrime",index,occurrence})
+        const start=this.publishedPrimes.get(occurrence)
+        if(!start || start.actor!==actor) return
+        this.publishedPrimes.delete(occurrence)
+        this.session.send("combat",{action:"endPrime",index:start.index,occurrence,seq:++this.sequence},
+            false,undefined,{only:start.links})
     }
     resetAudio(seq = this.world,clearLayers=true) {
         if(!this.session.host) this.game.audioDirector?.stopPrime?.()
@@ -424,6 +434,7 @@ export class AdventureCombatEvents {
             }
     }
     dispose() {
+        this.publishedPrimes.clear()
         this.resetAudio()
         this.game.events.off("adventure-impact", this.impact)
         this.game.events.off("adventure-action", this.action)

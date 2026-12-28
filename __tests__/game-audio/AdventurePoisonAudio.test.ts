@@ -20,7 +20,8 @@ import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistr
 import { EventBus } from "../../src/game/tools/EventBus"
 import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
 import { AdventurePoisonAudio } from "../../src/game/systems/Adventure/Multiplayer/AdventurePoisonAudio"
-import type { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
+import { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
+import { WebRtcTransport } from "../../src/game/systems/Adventure/Multiplayer/WebRtcTransport"
 import { nalaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { follow } from "../../src/game/systems/Audio/PoisonAbilityAudio"
 import {fixture,settle} from "../support/audioFixture"
@@ -131,7 +132,43 @@ it("retém a mordida até revelar o quadro sem serpente e receber contatos tardi
     }finally{peer.dispose();local.director.dispose();vi.unstubAllGlobals()}
 })
 
-it("fim confiável do armamento cancela a voz da réplica e o evento ainda pendente",async()=>{
+it("armamento oculto não anuncia o fim; só a conexão que recebeu o início recebe o cancelamento",()=>{
+    const {hero,scene}=arena()
+    const m=hero("maricuri")
+    m.visible=true
+    const local=fixture()
+    Object.assign(scene,{events:local.events,children:{list:[]}})
+    const session=new AdventureSession(vi.fn())
+    const net=session.net=new WebRtcTransport("room",true,{
+        identity:vi.fn(),open:vi.fn(),receive:vi.fn(),lost:vi.fn(),error:vi.fn(),admit:vi.fn(),
+    })
+    const link=()=>({opened:true,send:vi.fn((_text:string,_fast:boolean)=>true)})
+    const stable=link(),previous=link(),replacement=link(),late=link(),blocked=link()
+    const links=new Map([["a",stable],["b",previous],["c",blocked]])
+    Object.assign(net,{links})
+    const host=new AdventureCombatEvents(scene,session,[m],new Map(),vi.fn())
+    try{
+        local.director.emit("flaskPrime",{x:-1,y:10},m,false,undefined,14)
+        scene.events.emit("adventure-end-prime",m,14)
+        expect(stable.send).not.toHaveBeenCalled()
+        blocked.send.mockReturnValueOnce(false)
+        local.director.emit("flaskPrime",{x:10,y:10},m,false,undefined,15)
+        links.set("b",replacement)
+        links.set("d",late)
+        m.visible=false
+        scene.events.emit("adventure-end-prime",m,15)
+        scene.events.emit("adventure-end-prime",m,15)
+        expect(stable.send.mock.calls.map(([text])=>JSON.parse(text).data)).toMatchObject([
+            {event:"flaskPrime",occurrence:15},{action:"endPrime",occurrence:15},
+        ])
+        expect(previous.send).toHaveBeenCalledOnce()
+        expect(blocked.send).toHaveBeenCalledOnce()
+        expect(replacement.send).not.toHaveBeenCalled()
+        expect(late.send).not.toHaveBeenCalled()
+    }finally{host.dispose();local.director.dispose();vi.unstubAllGlobals()}
+})
+
+it("fim confiável do armamento cancela voz ativa, quadro pendente e decodificação na réplica",async()=>{
     const {hero,scene}=arena()
     const m=hero("maricuri")
     m.visible=true
@@ -139,21 +176,36 @@ it("fim confiável do armamento cancela a voz da réplica e o evento ainda pende
     local.scene.isAdventureReplica=true
     Object.assign(scene,{audioDirector:local.director,events:new EventEmitter(),children:{list:[]}})
     const send=vi.fn()
-    const host=new AdventureCombatEvents(scene,{host:true,send} as unknown as AdventureSession,[m],new Map(),vi.fn())
+    let world=1
+    const host=new AdventureCombatEvents(scene,{host:true,send} as unknown as AdventureSession,[m],new Map(),vi.fn(),()=>world)
     const peer=new AdventureCombatEvents(scene,{host:false} as AdventureSession,[m],new Map(),vi.fn())
-    const event={seq:1,index:0,world:1,point:{x:10,y:10},action:"action",event:"alchemyPrime",occurrence:15}
+    const begin=(id:number)=>scene.events.emit("adventure-action",m,"alchemyPrime",{x:10,y:10},false,undefined,id)
+    send.mockImplementation((_:string,packet:unknown)=>peer.receive(packet))
     try{
         peer.revealAudio(1,new Set([m]))
-        peer.receive(event)
+        begin(15)
         await settle()
         expect(local.director.mixer!.voices.size).toBe(1)
         scene.events.emit("adventure-end-prime",m,15)
-        expect(send.mock.calls[0][1]).toMatchObject({action:"endPrime",occurrence:15,index:0})
-        peer.receive({...send.mock.calls[0][1],seq:2})
+        expect(send.mock.calls[1][1]).toMatchObject({action:"endPrime",occurrence:15,index:0})
         expect(local.director.mixer!.voices.size).toBe(0)
-        peer.receive({...event,seq:3,world:2,occurrence:16})
-        peer.receive({action:"endPrime",seq:4,index:0,occurrence:16})
+        world=2
+        begin(16)
+        scene.events.emit("adventure-end-prime",m,16)
         peer.revealAudio(2,new Set([m]))
+        await settle()
+        expect(local.sources).toHaveLength(1)
+        // Use the other family: the director prefetches the next alchemyPrime variant.
+        const decoded=await local.context.decodeAudioData()
+        let resume!:()=>void
+        local.context.decodeAudioData.mockImplementationOnce(()=>new Promise(resolve=>{
+            resume=()=>resolve(decoded)
+        }))
+        scene.events.emit("adventure-action",m,"flaskPrime",{x:10,y:10},false,undefined,17)
+        await settle()
+        expect(local.sources).toHaveLength(1)
+        scene.events.emit("adventure-end-prime",m,17)
+        resume()
         await settle()
         expect(local.sources).toHaveLength(1)
     }finally{peer.dispose();host.dispose();local.director.dispose();vi.unstubAllGlobals()}

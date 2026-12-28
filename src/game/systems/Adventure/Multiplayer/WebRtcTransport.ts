@@ -2,6 +2,8 @@ import type Pusher from "pusher-js"
 import { messages, version, nonce } from "./AdventureLobby"
 import { AdventureProtocol, type Packet } from "./AdventureProtocol"
 export type { Packet } from "./AdventureProtocol"
+// Local connection identities: a reconnect can reuse a seat but never its Link.
+export type Recipients = { record: WeakSet<object> } | { only: WeakSet<object> }
 
 type Access = { id: string; prefix: string; host: string; key: string; token: string; iceServers: RTCIceServer[] }
 type Signal = { id: string; v: string; epoch: string; sdp?: RTCSessionDescriptionInit; error?: string }
@@ -81,6 +83,7 @@ class Link {
         if (c?.readyState !== "open" || (fast && c.bufferedAmount > 64000)) return
         if (c.bufferedAmount > 4000000 || text.length > 60000) return c.close()
         c.send(text)
+        return true
     }
     close() {
         clearTimeout(this.timer)
@@ -319,9 +322,13 @@ export class WebRtcTransport {
             this.subscriptions.delete(id)
         }
     }
-    send(kind: string, data: unknown, attempt: string, fast = false, to?: string) {
+    send(kind: string, data: unknown, attempt: string, fast = false, to?: string, recipients?:Recipients) {
         this.encoder.encode({ kind, data, attempt, v: version, room: this.room }, fast, (text) => {
-            for (const [id, link] of this.links) if (link.opened && (!to || to === id)) link.send(text, fast)
+            for (const [id, link] of this.links) {
+                if (!link.opened || (to && to !== id)) continue
+                if (recipients && "only" in recipients && !recipients.only.has(link)) continue
+                if (link.send(text, fast) && recipients && "record" in recipients) recipients.record.add(link)
+            }
         })
     }
     close() {

@@ -1,5 +1,5 @@
 import { AdventureLobby, invite, messages, nonce, reservedMs } from "./AdventureLobby"
-import { WebRtcTransport, type Packet } from "./WebRtcTransport"
+import { WebRtcTransport, type Packet, type Recipients } from "./WebRtcTransport"
 import type { Pilot, Launch } from "../AdventureTypes"
 import { readLobby } from "./AdventureProtocol"
 import { AdventureRoster, heroFallen, type Save } from "../Expedition/AdventurePersistence"
@@ -150,8 +150,8 @@ export class AdventureSession {
         if (this.host) this.send("lobby", this.lobby)
         this.changed(this.restoring ? "silent" : feedback)
     }
-    send(kind: string, data: unknown = null, fast = false, to?: string) {
-        this.net?.send(kind, data, this.lobby.attempt, fast, to)
+    send(kind: string, data: unknown = null, fast = false, to?: string, recipients?:Recipients) {
+        this.net?.send(kind, data, this.lobby.attempt, fast, to, recipients)
     }
     connect(input?: string) {
         if (globalThis.navigator?.onLine === false) return
