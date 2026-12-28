@@ -8,6 +8,16 @@
 
 `AudioDirector` usa o ciclo da zona de Edno para manter a camada da barreira, independentemente da vida do dono e do escudo pessoal. Correntes, deslocamento de Dracula e anúncios de aura usam cancelamento por ocorrência. Os quadros integrais da Aventura transportam apenas as barreiras vigentes para retomada após revelação. Nenhum estado sonoro entra no save. [Cobertura e aceite S09](../docs/evidence/gri-248/README.md).
 
+## Magia arcana e destino · S10
+
+`ArcaneAudioCatalog` associa cada som ao herói, função e exigência de vítima. `ArcaneAudio` agrupa os exemplos do debug e vincula preparações e voos a ocorrências canceláveis. A classe encerra o som no descarte, mesmo durante a decodificação. Os impactos passam por `CombatAudio.during`, com precedência das defesas. O diretor permite que contatos e resultados recentes terminem na transição para preparação e os interrompe na próxima luta.
+
+`IceLightningAudio` também mantém carga e buraco negro de Robilton e o fluxo de Dranho. No convidado, o fluxo depende do feixe A10 e da visibilidade dos dois atores no quadro. A restauração usa o tempo e a fase da ação; `resumeFlight` não anuncia lançamentos anteriores. Rodolfo usa o projétil escolhido, o primeiro contato da corrente e a transição de dano de `RodolfoNukeFx`. A explosão preserva as defesas com `defensesOnly`; `silent` silencia também defesas em pulsos periódicos.
+
+No protocolo `actions-10`, a ação do D6 carrega a face, a ocorrência e a vítima. O convidado cria o dado e publica `adventure-result` antes de pedir o som. O quadro de reconciliação exclui o histórico; a S10 usa a idade estimada da entrega ao vivo. A Torre confirma o saque na bolsa. Na Aventura, a fila salva origem e face opcionais até a colocação. O recibo de inserção identifica o drop e a categoria. Só o primeiro desenho, se visível, confirma o som na posição do item. Retratos integrais e filas antigas sem origem permanecem silenciosos.
+
+`ArcaneMetrics` compartilha a família `audio_skill_*` com S05. O diretor conta a assinatura da execução e os agrupamentos quando o mixer inicia a voz. A [evidência](../docs/evidence/gri-249/README.md) detalha a escuta e os limites da medição.
+
 ## Gelo e eletricidade · S05
 
 `IceLightningSounds` define o catálogo, a origem de cada fase e as assinaturas contadas. `IceLightningExamples` agrupa a escuta isolada de Debug → Sons. `sustain` registra uma ocorrência por efeito em `IceLightningAudio` e devolve sua função de encerramento. O registro por cena aceita estados restaurados antes do diretor; `AdventureScene` sincroniza após `restoreActions` e a criação do diretor. O jogo usa os estados de combate existentes, sem gravar vozes no save. A réplica reconcilia as persistências observadas e o diretor acompanha posição e progresso no `postupdate`.
@@ -26,7 +36,7 @@ Os vínculos remotos expiram após quatro intervalos de estado sem renovação p
 
 `CombatAudio.during` associa a manifestação à vítima. `CreatureCombat` confirma o resultado e o resolvedor prioriza bloqueio, absorção e ruptura. O objeto de jogo determina a vida da voz. `PhysicalHeroAudio` atualiza panorama e ganho em `postupdate`, depois que o combate move a fonte. A preparação de orbe termina na soltura ou no cancelamento; em voo, o projétil controla seu próprio descarte. A névoa acompanha o ponto médio entre os participantes visíveis.
 
-O protocolo `actions-9` usa ações confirmadas para sons pontuais e `Frame.techniques` para vínculos ativos. A réplica valida o herói observado, a vítima, a invocação e a textura do projétil ou efeito. A ausência da execução no quadro seguinte encerra a voz. Um retrato integral invalida os vínculos anteriores; o próximo quadro normal reconcilia os ativos. Na restauração local, `AudioDirector.restore` permite vincular as fontes sem emitir ações históricas. IDs transitórios ficam fora dos saves.
+O protocolo `actions-10` usa ações confirmadas para sons pontuais e `Frame.techniques` para vínculos ativos. A réplica valida o herói observado, a vítima, a invocação e a textura do projétil ou efeito. A ausência da execução no quadro seguinte encerra a voz. Um retrato integral invalida os vínculos anteriores; o próximo quadro normal reconcilia os ativos. Na restauração local, `AudioDirector.restore` permite vincular as fontes sem emitir ações históricas. IDs transitórios ficam fora dos saves.
 
 Em `play_summary`, use os campos `audio_skill_physical_*`, separados dos de gelo/eletricidade e de fogo, e compare por implantação, modo e composição do grupo. Divida a soma de `audio_skill_physical_played` pela soma de `audio_skill_physical_eligible` quando houver denominador. Uma assinatura conta uma execução; `grouped` e `dropped` completam o denominador. `motion` conta deslocamentos iniciados, sem contar retomadas da mesma voz local. `orphan` sinaliza início residual ou tentativa de contato descartada depois que a execução foi invalidada. Confira `audioOverflow`, `audio_skill_physical_samples` e `audio_skill_physical_fps`. As amostras consideram janelas ativas com atividade da família. A coleta segue as restrições do resumo da partida e mede apenas o início técnico da voz.
 
@@ -91,7 +101,7 @@ Uma recusa assíncrona que devolve o jogador ao menu usa o contexto ativo. `Phas
 | `gold`, `chest` | Crédito ou abertura da bolsa na Torre; na Aventura, recibo de divisão positiva, ouro acumulado para a próxima divisão ou abertura aceita, somente em revisão nova e incremental. |
 | `heal`, `death` | Recuperação positiva de vida e morte de unidade ativa em combate. |
 
-O catálogo define o canal de interface para ouro e baú, sem posição; os demais usam combate. A Torre usa o centro da câmera. A Aventura usa o herói ou o aliado acompanhado e atenua detalhes distantes. O anfitrião publica os acontecimentos visíveis mesmo com áudio local desativado. O protocolo `actions-9` indica o próximo quadro de mundo, a vítima visível e a ocorrência coletiva quando aplicável. Invocações usam o índice do mestre e o identificador `summon:` validado contra a apresentação da réplica. O convidado verifica sequência, visibilidade, posição e vínculo com o mestre. A fila expira e é descartada na ressincronização. Predição e reposição integral não geram som.
+O catálogo define o canal de interface para ouro e baú, sem posição; os demais usam combate. A Torre usa o centro da câmera. A Aventura usa o herói ou o aliado acompanhado e atenua detalhes distantes. O anfitrião publica os acontecimentos visíveis mesmo com áudio local desativado. O protocolo `actions-10` indica o próximo quadro de mundo, a vítima visível e a ocorrência coletiva quando aplicável. Invocações usam o índice do mestre e o identificador `summon:` validado contra a apresentação da réplica. O convidado verifica sequência, visibilidade, posição e vínculo com o mestre. A fila expira e é descartada na ressincronização. Predição e reposição integral não geram som.
 
 ## Combate universal
 

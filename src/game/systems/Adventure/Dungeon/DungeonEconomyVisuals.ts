@@ -12,6 +12,7 @@ import { tile } from "./DungeonGenerator"
 import { adventureLootVisuals } from "../../../fx/visual/EffectVisualRegistry"
 
 export class DungeonObject implements Interactive {
+    onPlacement?:()=>void
     get verb(): 'Coletar' | 'Negociar' | 'Abrir' {
         return this.drop ? 'Coletar' : this.key === 'shop' ? 'Negociar' : 'Abrir'
     }
@@ -102,6 +103,11 @@ export class DungeonObject implements Interactive {
         if (this.open) this.elapsed += delta
         this.base.setVisible(visible)
         this.image.setVisible(visible)
+        if(this.onPlacement){
+            const present=this.onPlacement
+            this.onPlacement=undefined
+            if(visible) present()
+        }
         this.gem?.setVisible(visible).setScale(near&&!this.open?1.2:1).setAlpha(this.open ? 0.45 : 1)
         const p = this.piece
         if (!visible) return
@@ -122,6 +128,7 @@ export class DungeonObject implements Interactive {
         }
     }
     destroy() {
+        this.onPlacement=undefined
         this.base.destroy()
         this.gem?.destroy()
         this.image.destroy()
@@ -147,6 +154,7 @@ export class DungeonEconomyVisuals {
     sync(m: Market, instant = false) {
         const elements = this.sight.geo.interaction.elements
         for (const [key, o] of this.objects) {
+            if(instant) o.onPlacement=undefined
             if (o.drop && !m.ground.some((d) => d.id === key)) {
                 elements.splice(elements.indexOf(o), 1)
                 this.objects.delete(key)

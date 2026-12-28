@@ -64,5 +64,5 @@ it("após eliminação, o primeiro contato restante recebe a descarga; Rodolfo c
     expect(new Set(a.emit.mock.calls.map(c=>c[5])).size).toBe(1)
     expect(a.emit.mock.calls.map(c=>c[6])).toEqual([0,1,2])
     ChainLightning.strike(a.hero("rodolfo"),a.enemy,{...config,visual:"rodolfo"})
-    expect(a.cues()).toHaveLength(3)
+    expect(a.cues()).toEqual(["lightning","sparkJump","sparkJump","fateChain"])
 })

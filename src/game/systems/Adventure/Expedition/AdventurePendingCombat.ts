@@ -114,7 +114,7 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
             if (shot instanceof Holybolt)
                 shots.push({ ...point, kind: "holy", intended: shot.intendedTarget && ids.get(shot.intendedTarget) })
             else if (shot instanceof Snowball) shots.push({ ...point, kind: "snow" })
-            else if (shot instanceof WaterOrb) shots.push({ ...point, kind: "water", orb: shot.config })
+            else if (shot instanceof WaterOrb) shots.push({ ...point, kind: "water", orb: shot.config, remaining:shot.flightRemaining })
             else
                 shots.push({
                     ...point,
@@ -204,7 +204,7 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
             new Snowball(u.scene, x, y, u).resumeFlight(angle, x, y)
             continue
         } else if (kind === "water") {
-            new WaterOrb(u.scene, x, y, u, orb).fireAtAngle(angle, x, y)
+            new WaterOrb(u.scene, x, y, u, orb).resumeFlight(angle, x, y, remaining)
             continue
         } else if (kind === "drill") {
             const drill = new EarthDrill(u.scene, x, y, u, damage!, u.abilityName, remaining)
@@ -212,7 +212,7 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
                 const t = units.get(k)
                 if (t) drill.alreadyOverlaped.add(t)
             }
-            drill.fireAtAngle(angle, x, y)
+            drill.resumeFlight(angle, x, y)
             continue
         } else if (kind === "ice" && u instanceof SkeletonCryomancer) {
             new IceShard(u.scene, x, y, u).resumeFlight(angle, x, y)

@@ -5,6 +5,8 @@ import { soulKnifeVisual } from "../../fx/visual/EffectVisualRegistry"
 import { Projectile } from "./Projectile"
 
 export class SoulKnife extends Projectile {
+    protected override launchSound() { return "psiThrow" as const }
+    protected override contactSound() { return "psiCut" as const }
     constructor(scene: Game, x: number, y: number, owner: Creature) {
         super(scene, x, y, owner, soulKnifeVisual.textureKey, "dark", { autoPlayVisual: true, flipX: false })
         configureSoulKnife(this)

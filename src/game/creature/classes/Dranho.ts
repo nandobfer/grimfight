@@ -1,4 +1,7 @@
 import { Game } from "../../scenes/Game"
+import { during } from "../../systems/Audio/CombatAudio"
+import { windup } from "../../systems/Audio/ArcaneAudio"
+import { sustain } from "../../systems/Audio/IceLightningAudio"
 import { Creature } from "../Creature"
 import { Character } from "../character/Character"
 import {
@@ -30,6 +33,8 @@ export class Dranho extends Character {
     manaLocked = true
 
     private channelFx?: DranhoArcaneChannelFx
+    private sounding?:Creature
+    private stopFlow?:()=>void
     private allyFlowSources: Creature[] = []
     private allyFlowRefreshedAt?: number
     /** How many times the ally AP-flow list was rebuilt (visual cache, observed by tests). */
@@ -83,6 +88,19 @@ export class Dranho extends Character {
             this.stopMoving()
             this.updateFacingDirection()
             this.ensureChanneling()
+            if(!this.frozen && this.active && this.health>0 && this.sounding!==target){
+                this.stopFlow?.()
+                this.sounding=target
+                const stopStart=this.channel.target===target?undefined:windup(this,"flowStart",target)
+                const stopBeam=sustain(this,"flowBeam",this,undefined,target)
+                this.stopFlow=()=>{
+                    stopStart?.()
+                    stopBeam()
+                    this.sounding=undefined
+                    this.stopFlow=undefined
+                    if(this.active && this.scene?.state==="fighting") this.scene.audioDirector?.emit("flowCut",this,this)
+                }
+            }
 
             const step = this.channel.advance(target, this.lastUpdateDelta, {
                 dealDamage: (channelTarget) => this.dealChannelDamage(channelTarget),
@@ -160,7 +178,7 @@ export class Dranho extends Character {
     private dealChannelDamage(target: Creature): void {
         const rawDamage = calculateDranhoChannelDamage(this.abilityPower, this.getAlliedAverageAbilityPowerExcludingSelf())
         const { value, crit } = this.calculateDamage(rawDamage)
-        target.takeDamage(value, this, "dark", crit, true, this.abilityName)
+        during(this,{specific:"flowPulse",victim:target},()=>target.takeDamage(value, this, "dark", crit, true, this.abilityName))
     }
 
     /** Average AP of the other active allies; the order of the allies does not matter here. */
@@ -198,6 +216,7 @@ export class Dranho extends Character {
     }
 
     private cleanupChannel(): void {
+        this.stopFlow?.()
         if (this.channeling) {
             this.stopChanneling()
             this.channeling = false

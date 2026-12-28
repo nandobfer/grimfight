@@ -1,4 +1,6 @@
 import type { Game } from "../../../scenes/Game"
+import { prizes } from "../../Audio/ArcaneAudioCatalog"
+import { resolution } from "../../Audio/ArcaneAudio"
 import { raised } from "../../Audio/ProgressionAudio"
 import {training} from '../AdventureTypes'
 import type {Character} from '../../../creature/character/Character'
@@ -51,6 +53,23 @@ type Request = { floor: number; seq: number; action: Action }
 export function collectedGold(s: Receipt & {full?: boolean; revision: number}, previous?: number) {
     return !s.full && previous !== undefined && s.revision > previous &&
         ((typeof s.share === "number" && s.share > 0) || s.pooled === true)
+}
+
+/** Only a live insertion, after world.sync, can announce a Destiny reward. */
+export function presentDestiny(game:Game,objects:ReadonlyMap<string,DungeonObject>,s:Pick<Snapshot,"destiny"|"market"|"revision"|"full">,old?:Pick<Snapshot,"market"|"revision">){
+    const reward=s.destiny
+    if(!reward || s.full || !old || s.revision<=old.revision || old.market.ground.some(d=>d.id===reward.drop)) return
+    const drop=s.market.ground.find(d=>d.id===reward.drop)
+    if(drop?.kind!=="item" || !Object.prototype.hasOwnProperty.call(prizes,reward.tier)) return
+    const point={x:drop.x,y:drop.y}
+    if(!Number.isFinite(point.x) || !Number.isFinite(point.y)) return
+    const object=objects.get(drop.id)
+    if(!object) return
+    object.onPlacement=()=>{
+        const result=resolution(prizes[reward.tier])
+        game.audioDirector?.play(result.key,point,undefined,false,{occurrence:result.occurrence,resolution:result,
+            valid:()=>objects.get(drop.id)===object})
+    }
 }
 
 export class AdventureEconomyReplication {
@@ -129,8 +148,12 @@ export class AdventureEconomyReplication {
                         if(caster.name!=='sorita'||!caster.control?.clearLine(caster,u)||Math.hypot(caster.x-u.x,caster.y-u.y)>training.detection)continue
                         const identity=party.find(p=>p.unit===caster)?.seat??caster.id
                         const result=this.authority!.destiny(`${identity}:${source?.id??'king'}`,()=>(caster as Character).rollDestiny(100),this.access(u))
-                        if(result)game.events.emit('adventure-result',caster,{kind:'reward',...result})
-                        if(result?.item)this.changed()
+                        if(result && (!result.item || result.drop))
+                            game.events.emit('adventure-result',caster,{kind:'reward',face:result.face,item:result.item})
+                        if(result?.drop){
+                            this.authority!.revision++
+                            this.broadcast(undefined,undefined,{destiny:{drop:result.drop,tier:result.tier}})
+                        } else if(result?.item) this.changed()
                     }
                 }
                 if (source && !u.active && u.health <= 0 && !u.master && !u.isClone) this.formation?.defeated(source.id)
@@ -275,6 +298,8 @@ export class AdventureEconomyReplication {
             if (s.openedChest === true) this.game.audioDirector?.play("chest")
             if (collectedGold(s, this.current.revision)) this.game.audioDirector?.play("gold")
         }
+        presentDestiny(this.game,this.world.objects,s,this.current)
+        delete s.destiny
         delete s.openedChest
         const arrival = this.feedback(s)
         delete s.trade
@@ -346,7 +371,7 @@ export class AdventureEconomyReplication {
     private broadcast(actor?: Participant, message?: string, receipt?: Receipt) {
         this.world.sync(this.authority!.market)
         for (const p of this.party)
-            this.send(p, p === actor ? message : undefined, false, p === actor ? receipt : { placed: receipt?.placed, openedChest:receipt?.openedChest, share: receipt?.share, pooled: receipt?.pooled })
+            this.send(p, p === actor ? message : undefined, false, p === actor ? receipt : { destiny:receipt?.destiny, placed: receipt?.placed, openedChest:receipt?.openedChest, share: receipt?.share, pooled: receipt?.pooled })
     }
     private execute(p: Participant, r: Request) {
         const a = this.authority!,

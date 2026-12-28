@@ -1,11 +1,14 @@
 import { EventEmitter } from "node:events"
 import { afterEach, expect, it, vi } from "vitest"
 import { startAnalytics } from "../../src/platform/analytics"
+import {fixture,settle} from "../support/audioFixture"
+import {resolution} from "../../src/game/systems/Audio/ArcaneAudio"
+import {sounds} from "../../src/game/systems/Audio/AudioCatalog"
 import { AdventureMusic } from "../../src/game/systems/Audio/AdventureMusic"
 import { MusicDirector } from "../../src/game/systems/Audio/MusicDirector"
 import { AudioMixer } from "../../src/game/systems/Audio/AudioMixer"
 import type { Creature } from "../../src/game/creature/Creature"
-import { fixture,settle } from "../game-audio/musicFixture"
+import { fixture as musicFixture,settle as musicSettle } from "../game-audio/musicFixture"
 import type { Launch } from "../../src/game/systems/Adventure/AdventureTypes"
 
 afterEach(() => {
@@ -59,7 +62,7 @@ it.each([true,false])("vincula cobertura ao mesmo encontro aceito antes da decod
     const stop=startAnalytics(true)!.observe({kind:"adventure"} as Launch,bus)
     script.onload!()
     bus.emit("game-ready",scene)
-    const {ctx}=fixture()
+    const {ctx}=musicFixture()
     const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
     const a=new AdventureMusic("dark-dungeon",{} as Creature,(...args)=>scene.events.emit("music-adventure",...args))
     const battle={phase:"battle",rage:false,revision:1,near:false,shop:false} as const
@@ -78,7 +81,7 @@ it.each([true,false])("vincula cobertura ao mesmo encontro aceito antes da decod
     }
     vi.stubGlobal("navigator",{onLine:true})
     window.dispatchEvent(new Event("pageshow"))
-    await settle()
+    await musicSettle()
     expect(d.sounding("king")).toBe(true)
     tick()
     tick()
@@ -497,4 +500,37 @@ it("conta transições na Aventura cooperativa, sem serializar a sala ou o estad
         data: { mode: "adventure", party: "coop", wins: 1, losses: 1, averageFps: "unknown", samples: 0 } }))
     expect(JSON.stringify(track.mock.calls)).not.toMatch(/secret|private|\?|#/)
     expect(bus.listenerCount("adventure-view")).toBe(0)
+})
+it("mede um pedido anterior ao resultado separado da reprodução confirmada",async()=>{
+    const {director,actor,events,sources}=fixture()
+    await settle()
+    await director.mixer!.cache.get(sounds.die6.files[0])
+    const {track,script,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"adventure"} as Launch,bus)
+    script.onload!()
+    bus.emit("game-ready",{...scene,events})
+    try{
+        director.emit("die6",actor,actor,false,actor,42)
+        expect(sources).toHaveLength(0)
+        const decision=resolution("die6",42)
+        director.emit("die6",actor,actor,false,actor,42,undefined,undefined,undefined,decision)
+        expect(sources).toHaveLength(1)
+        stop()
+        expect(track.mock.calls.at(-1)![0].data).toMatchObject({audio_skill_eligible:1,audio_skill_played:1,
+            audio_skill_early_blocked:1,audio_skill_early:0,audio_skill_suppressed:0})
+    }finally{director.dispose()}
+})
+it("mede assinaturas agrupadas uma vez e separa os bloqueios da cobertura",()=>{
+    const {track,script,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"adventure"} as Launch,bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    for(const key of ["skill_played","skill_grouped","skill_dropped","skill_suppressed","skill_face"])
+        scene.events.emit("audio-metric",key)
+    vi.advanceTimersByTime(5000)
+    stop()
+    const summary=track.mock.calls.at(-1)![0].data
+    expect(summary).toMatchObject({audio_skill_eligible:3,audio_skill_grouped:1,audio_skill_suppressed:1,
+        audio_skill_samples:1,audio_skill_early:0,audio_skill_duplicate:0})
+    expect(summary).not.toHaveProperty("audio_skill_face")
 })
