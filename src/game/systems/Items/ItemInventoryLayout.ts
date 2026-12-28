@@ -56,8 +56,9 @@ export function reorderWithinCategory<T extends InventoryLayoutEntry>(entries: r
     if (!moving) return [...entries]
 
     const others = entries.filter((entry) => entry.id !== id)
-    const categorySize = others.filter((entry) => entry.category === moving.category).length
-    const clampedTarget = clamp(Math.trunc(targetIndex), 0, categorySize)
+    const category = entries.filter((entry) => entry.category === moving.category)
+    const clampedTarget = clamp(Math.trunc(targetIndex), 0, category.length - 1)
+    if (category[clampedTarget] === moving) return [...entries]
 
     const result: T[] = []
     let inserted = false

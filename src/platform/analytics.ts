@@ -3,6 +3,7 @@ import type { AdventureView, Launch } from "../game/systems/Adventure/AdventureT
 import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../game/systems/Performance/SoakRunner"
 import { Lifetime, type LifetimeEmitter } from "../game/tools/Lifetime"
 import { desktop } from "./desktop"
+import { tradeMetrics } from "../game/systems/Audio/CommerceAudio"
 
 const website = "f155df5b-ba2f-40bf-939c-9f8235203911"
 const hostname = "grimfight.com.br"
@@ -47,7 +48,7 @@ function loadTracker() {
     return send
 }
 
-const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped"] as const
+const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped", ...tradeMetrics] as const
 type AudioField = typeof audioFields[number]
 class GameAnalytics {
     private readonly send = loadTracker()
@@ -79,6 +80,7 @@ class GameAnalytics {
         const once=new Set<AudioField>()
         const begin=performance.now()
         const audioMetric=(key:AudioField,count=1)=>{
+            if (key?.startsWith?.("trade_") && (paused || scene?.game.isPaused || !scene?.sys.isActive())) return
             if(!scene || !audioFields.includes(key) || !navigator.onLine || document.hidden || navigator.doNotTrack==="1" ||
                 scene.audioDirector?.debug || scene.arenaDebug?.active || scene.isDebugSessionActive()) return
             if (key==="attempt" || key==="activated" || key==="played") {

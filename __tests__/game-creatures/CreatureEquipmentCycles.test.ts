@@ -25,6 +25,8 @@ import type { Creature } from "../../src/game/creature/Creature"
 import { Archer } from "../../src/game/creature/classes/Archer"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
+import { materialCue } from "../../src/game/systems/Audio/ItemSoundMaterial"
+import { AdventureHealthPotion } from "../../src/game/systems/Adventure/Economy/AdventureHealthPotion"
 import type { Item } from "../../src/game/systems/Items/Item"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { createCombatArena, type CombatArena } from "../support/combatArena"
@@ -57,6 +59,28 @@ function holders(arena: CombatArena, item: Item, creatures: Creature[]) {
     const places = creatures.filter((creature) => creature.items.has(item)).length
     return places + (arena.scene.availableItems.has(item) ? 1 : 0)
 }
+
+it("todos os itens e a poção têm material para manipulação", () => {
+    expect([...ItemRegistry.entries(), AdventureHealthPotion.key].filter(key => !materialCue("land",key))).toEqual([])
+})
+
+it("só sonoriza solicitações resolvidas, inclusive transferência, receita, origem e luvas", () => {
+    const arena = idleArena(), u = character(arena), ally = character(arena)
+    const commerce = {report:vi.fn(), touch:vi.fn()}
+    Object.assign(arena.scene,{audioDirector:{commerce}})
+    const item = bagItem(arena,"sword")
+    u.equipItem(item)
+    u.refreshStats()
+    expect(commerce.report).not.toHaveBeenCalled()
+    u.requestEquip(item)
+    ally.requestEquip(item)
+    const result = ally.requestEquip(bagItem(arena,"bow"))!
+    ally.requestUnequip(result)
+    ally.requestEquip(bagItem(arena,"thiefsgloves"))
+    ally.requestEquip(result)
+    expect(commerce.report.mock.calls.map(([key])=>key)).toEqual(["cancelled","equip","combine","remove","equip","refused"])
+    expect(commerce.touch).toHaveBeenCalledTimes(4)
+})
 
 describe("equip, unequip and recalculate without accumulating bonuses", () => {
     it("stacks Giantslayer stats but keeps penetration only while at least one copy is equipped", () => {
