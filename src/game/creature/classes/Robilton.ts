@@ -1,6 +1,6 @@
 import { Game } from "../../scenes/Game"
-import { announceResult, resolution, windup } from "../../systems/Audio/ArcaneAudio"
-import { during } from "../../systems/Audio/CombatAudio"
+import { resolution, windup, type Resolution } from "../../systems/Audio/ArcaneAudio"
+import { during, occurrenceId } from "../../systems/Audio/CombatAudio"
 import { sustain } from "../../systems/Audio/IceLightningAudio"
 import { RobiltonGravityArrowFx } from "../../fx/RobiltonGravityArrowFx"
 import { RobiltonGravityOrbsFx } from "../../fx/RobiltonGravityOrbsFx"
@@ -409,7 +409,9 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         const detonate = (detonationX = hitbox.x, detonationY = hitbox.y) => {
             if (cleaned) return
             cleanup()
-            this.detonateNeutronStar(detonationX, detonationY, multiplier)
+            if (!this.active || this.scene.state !== "fighting") return
+            this.detonations.set(hitbox, resolution("massCollapse", occurrenceId(hitbox)))
+            this.detonateNeutronStar(detonationX, detonationY, multiplier, hitbox)
         }
         const detonateOnEnemy = (_hitbox: unknown, enemyObject: unknown) => {
             const enemy = enemyObject as Creature
@@ -457,11 +459,18 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
 
         this.scene.physics.velocityFromRotation(angle, ROBILTON_NEUTRON_STAR_SPEED, body.velocity)
     }
-    private detonateNeutronStar(x: number, y: number, multiplier: number): void {
+    private readonly detonations = new WeakMap<object, Resolution>()
+
+    private announceCollapse(star: object, x: number, y: number): void {
+        const decision = this.detonations.get(star)
+        this.scene.audioDirector?.emit("massCollapse", { x, y }, this, false, undefined, occurrenceId(star), undefined, decision)
+    }
+
+    private detonateNeutronStar(x: number, y: number, multiplier: number, star?: object): void {
         if (!this.active || this.scene.state !== "fighting") return
 
         const radius = calculateRobiltonExplosionRadius(this.abilityPower)
-        announceResult(this,resolution("massCollapse"),{x,y})
+        if (star) this.announceCollapse(star, x, y)
         let consumed=false
         const affected = this.getEnemyTeam()
             .getChildren(true, true)

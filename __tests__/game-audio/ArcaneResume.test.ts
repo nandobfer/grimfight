@@ -1,10 +1,14 @@
-import {it,expect,vi} from "vitest"
+import {afterAll,it,expect,vi} from "vitest"
 import {arena} from "../support/robiltonArena"
 import {IceLightningAudio} from "../../src/game/systems/Audio/IceLightningAudio"
 import {launch} from "../../src/game/systems/Adventure/Expedition/AdventurePendingCombat"
 import {CharacterRegistry} from "../../src/game/creature/CharacterRegistry"
 import {RodolfoNukeFx} from "../../src/game/fx/RodolfoNukeFx"
 import {Dot} from "../../src/game/objects/StatusEffect/Dot"
+import {fixture} from "../support/audioFixture"
+import {sounds} from "../../src/game/systems/Audio/AudioCatalog"
+
+afterAll(()=>{vi.unstubAllGlobals()})
 
 it("o escudo silencia o pulso periódico e confirma a defesa nuclear",()=>{
     const a=battle(),r=a.addPlayer(CharacterRegistry.create("rodolfo",a.s,"r"))
@@ -48,6 +52,32 @@ it("a flecha confirma a marca uma vez; a parede colapsa a estrela e rompe o orbe
     Reflect.apply(wall,null,[])
     Reflect.apply(wall,null,[])
     expect(a.cues().slice(3)).toEqual(["massStart","massFlight","massCollapse","massBreak"])
+})
+it("Robilton só pode anunciar o colapso da estrela após a detonação",async()=>{
+    const a=battle()
+    const {director,events,sources}=fixture()
+    const now=vi.spyOn(performance,"now").mockReturnValue(1000)
+    const metric=vi.fn()
+    try{
+        await Promise.all(sounds.massCollapse.files.map(file=>director.mixer!.cache.get(file)))
+        a.r.castAbility()
+        Reflect.apply(a.counters.at(-1)!.onComplete!,null,[])
+        const shot=a.overlaps.at(-1)!
+        Object.assign(a.s,{audioDirector:director})
+        events.on("audio-metric",metric)
+        a.r["announceCollapse"](shot.projectile,a.target.x,a.target.y)
+        expect(sources).toHaveLength(0)
+        expect(metric).toHaveBeenCalledWith("skill_early_blocked",1)
+        expect(metric).not.toHaveBeenCalledWith("played",1)
+        now.mockReturnValue(1100)
+        shot.callback(shot.projectile,a.target)
+        const voices=[...director.mixer!.voices].filter(v=>v.key==="massCollapse")
+        expect(voices).toHaveLength(1)
+        expect(voices[0].resolution?.at).toBe(1100)
+        expect(metric).toHaveBeenCalledWith("played",1)
+        expect(metric).not.toHaveBeenCalledWith("skill_early",1)
+        expect(metric.mock.calls.filter(([key])=>key==="skill_early_blocked")).toHaveLength(1)
+    }finally{director.dispose();now.mockRestore()}
 })
 it.each(["flight","charge","hole","fresh"])("gravidade %s só resolve fases pendentes",phase=>{
     const a=battle(),state=a.r.gravity(new Map())

@@ -279,7 +279,9 @@ export class AdventureCombatEvents {
         const valid = timedSkill(e.event!,e.step)
             ? () => e.world!>this.resync && this.session.hostAge(e.sentAt,spell?"estimate":"upper") < 200
             : undefined
-        if(valid && !valid()) return
+        // A late voice must not suppress a visible die in a current world frame.
+        const timely = !valid || valid()
+        if(!timely && e.outcome?.kind!=="dice") return
         let result:Resolution|undefined
         if(spell?.role==="result"){
             const id=e.occurrence!
@@ -290,6 +292,7 @@ export class AdventureCombatEvents {
                 const o=e.outcome
                 new SoritaDiceFx(actor,o.roll,o.x,o.y)
                 this.game.events.emit("adventure-result",actor,o)
+                if(!timely) return
             }
             result=resolution(e.event!,id)
         }
@@ -356,6 +359,7 @@ export class AdventureCombatEvents {
             if([e.summon,e.victimSummon].some(id=>id!==undefined && (typeof id!=="string" || !/^summon:\d{1,16}$/.test(id))) ||
                 (e.victimSummon && e.victim===undefined)) return
             const spell=arcane(event)
+            if(e.outcome && (spell?.role!=="result" || spell.owner!=="sorita")) return
             if(spell?.role==="result"){
                 if(spell.owner==="sorita"){
                     const o=e.outcome

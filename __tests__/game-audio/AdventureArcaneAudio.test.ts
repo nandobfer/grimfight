@@ -1,5 +1,6 @@
 import {it,expect,vi} from "vitest"
 import {iceArena} from "./iceArena"
+import * as dice from "../../src/game/fx/SoritaDiceFx"
 import {AdventureCombatEvents} from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
 import {AdventureSession} from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import {AdventureProtocol} from "../../src/game/systems/Adventure/Multiplayer/AdventureProtocol"
@@ -26,7 +27,7 @@ it("aceita o resultado visível uma vez e recusa ator, tempo e vítima inválido
         events.receive({...e,seq:2,action:"result",outcome})
         events.receive({...e,seq:3,outcome,event:"die5"})
         events.receive({...e,seq:4,outcome,victim:undefined})
-        events.receive({...e,seq:5,outcome,sentAt:0})
+        events.receive({...e,seq:5,outcome,sentAt:-1})
         events.receive({...e,seq:6,outcome,occurrence:undefined})
         expect(a.play).not.toHaveBeenCalled()
         expect(show).not.toHaveBeenCalled()
@@ -40,6 +41,27 @@ it("aceita o resultado visível uma vez e recusa ator, tempo e vítima inválido
         expect(a.play).toHaveBeenCalledOnce()
         expect(a.play.mock.calls[0][4]).toMatchObject({victim:a.enemy,occurrence:5})
     }finally{events.dispose()}
+})
+it("D6 visível entregue com 230 ms mostra o seis uma vez, sem voz ou repetição",()=>{
+    const a=iceArena(),actors=[a.hero("sorita"),a.enemy]
+    const guest={host:false,hostAge:(sent:number)=>1000-sent} as AdventureSession
+    const events=new AdventureCombatEvents(a.scene,guest,actors,new Map(),vi.fn())
+    const show=vi.fn(), visual=vi.spyOn(dice,"SoritaDiceFx")
+    a.scene.events.on("adventure-result",show)
+    const point={x:50,y:20},outcome={kind:"dice",roll:6,...point}
+    const packet={action:"action",index:0,event:"die6",occurrence:8,point,victim:1,world:2,sentAt:770,outcome}
+    try{
+        events.revealAudio(2,new Set(actors))
+        events.receive({...packet,seq:1})
+        expect(show).toHaveBeenCalledWith(actors[0],outcome)
+        events.receive({...packet,seq:2,sentAt:990})
+        events.resetAudio(2)
+        events.revealAudio(3,new Set(actors))
+        events.receive({...packet,seq:3})
+        expect(visual).toHaveBeenCalledExactlyOnceWith(actors[0],6,point.x,point.y)
+        expect(show).toHaveBeenCalledOnce()
+        expect(a.play).not.toHaveBeenCalled()
+    }finally{events.dispose();visual.mockRestore();a.scene.events.off("adventure-result",show)}
 })
 it.each([[110,110],[40,180],[180,40]])("calibração %i/%i ms preserva o colapso atual e rejeita o histórico",(up,down)=>{
     const a=iceArena(),actors=[a.hero("robilton")]
