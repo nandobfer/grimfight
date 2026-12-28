@@ -246,7 +246,6 @@ export class AdventureCombatEvents {
         const terminal=death && !!e.summon && e.summon===e.victimSummon && e.index===e.victim
         if(death && (e.summon || e.victimSummon) && !terminal) return false
         const recent=e.world!>this.world || (this.recentFrames.get(e.world!)??0)>performance.now()
-        if(terminal && !recent) return false
         if(e.summon && !this.summonVisible?.(e.summon,e.index,terminal,recent)) return false
         return terminal || !e.victimSummon || !!this.summonVisible?.(e.victimSummon,e.victim!,false,false)
     }

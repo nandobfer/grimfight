@@ -52,8 +52,9 @@ export class AdventureA10Events {
     private removed = new Map<string,{owner:number; visible:boolean; expires:number}>()
     summonAudible(id:string,owner:number,terminal:boolean,recent:boolean){
         const entry=this.minions.get(id)
-        if(entry) return entry.unit.owner===owner && entry.sprite.visible && entry.sprite.active
+        if(entry) return (!terminal || recent) && entry.unit.owner===owner && entry.sprite.visible && entry.sprite.active
         if(!terminal) return false
+        // A later snapshot can remove a visible summon even if the death frame was lost.
         const previous=this.removed.get(id)
         // A summon may be born and die between two state packets. In that case
         // the authoritative self-death event is its only presentation record.

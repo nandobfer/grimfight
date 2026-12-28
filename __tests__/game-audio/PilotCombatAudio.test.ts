@@ -288,6 +288,38 @@ it.each(["antes","depois","sem sprite"])("morte de invocação %s da remoção p
     replica.dispose()
 })
 
+it.each([
+    {visible:true,delay:150,plays:1},
+    {visible:false,delay:150,plays:0},
+    {visible:true,delay:201,plays:0},
+])("perda do quadro da morte: sprite visível=$visible, confirmação após $delay ms",({visible,delay,plays})=>{
+    const {hero,scene,play}=arena()
+    const owner=hero("zairon"), other=hero("frank")
+    owner.visible=other.visible=true
+    const actors=[owner,other]
+    const special=new AdventureA10Events(scene,actors)
+    const replica=new AdventureCombatEvents(scene,{host:false} as AdventureSession,actors,new Map(),vi.fn(),()=>1,
+        special.summonAudible.bind(special))
+    const clock=vi.spyOn(performance,"now").mockReturnValue(1000)
+    try{
+        Object.assign(scene,{textures:{exists:()=>true,get:()=>({has:()=>true})}})
+        special.apply({minions:[{id:"summon:1",owner:0,name:"skeleton",texture:"skeleton",frame:"idle",target:-1,
+            x:10,y:10,depth:0,hp:10,max:10,mana:0,scale:1,alpha:1}],beams:[],chains:[]})
+        special.minions.get("summon:1")!.sprite.visible=visible
+        replica.revealAudio(1,new Set(actors))
+        special.apply({minions:[],beams:[],chains:[]})
+        replica.revealAudio(3,new Set(actors))
+        clock.mockReturnValue(1000+delay)
+        const event={action:"action",event:"crumble",index:0,victim:0,world:2,seq:3,point:{x:10,y:10},summon:"summon:1",victimSummon:"summon:1"}
+        replica.receive({...event,seq:1,index:1,victim:1})
+        replica.receive({...event,seq:2,summon:"summon:2",victimSummon:"summon:2"})
+        expect(play).not.toHaveBeenCalled()
+        replica.receive(event)
+        replica.receive(event)
+        expect(play).toHaveBeenCalledTimes(plays)
+    }finally{clock.mockRestore();replica.dispose();special.dispose()}
+})
+
 it("morte sem sprite que chega após o quadro seguinte respeita prazo, sequência e ressincronização",()=>{
     const {hero,scene,play}=arena()
     const owner=hero("zairon")
