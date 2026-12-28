@@ -86,10 +86,10 @@ export class ExpeditionRuntime {
         return entry
     }
 
-    private readonly commonImpact = (unit: Creature, strike: Strike) => {
+    private readonly commonImpact = (unit: Creature, strike: Strike, victims?:ReadonlySet<Creature>) => {
         const sequence = strike.commonSequence
         if(nativeStrike(unit.name) && sequence && this.economy.authority){
-            if(this.session) this.nativeAudio.queueImpact(unit,sequence,this.config.floor,strike)
+            if(this.session) this.nativeAudio.queueImpact(unit,sequence,this.config.floor,strike,victims)
             return
         }
         if (!sequence || !Number.isSafeInteger(sequence) || !strike.dragonArt || sequence <= (this.commonResolved.get(unit) ?? 0)) return
@@ -107,7 +107,7 @@ export class ExpeditionRuntime {
 
     afterReveal() {
         if(this.flow.phase==="battle" || this.flow.phase==="explore"){
-            if(this.economy.authority && this.session) this.nativeAudio.publish(this.session,this.config.floor)
+            if(this.economy.authority && this.session) this.nativeAudio.publish(this.session,this.config.floor,this.party)
             else this.nativeAudio.reveal(this.session?.clockUncertaintyMs)
         }
         else this.nativeAudio.clear()
@@ -149,12 +149,14 @@ export class ExpeditionRuntime {
     }
 
     applyCommonImpact(data: unknown) {
-        const packet = data as { floor: number; actor: string; strike: Strike; species?:string; sequence:number; sentAt:number; position?:{x:number;y:number} }
+        const packet = data as { floor: number; actor: string; strike: Strike; species?:string; sequence:number; sentAt:number; position?:{x:number;y:number}; heroHit?:boolean }
         if(packet?.species && nativeStrike(packet.species)){
             if(this.economy.authority || packet.floor!==this.config.floor || !this.session ||
                 !Number.isFinite(packet.sentAt) || !["battle","explore"].includes(this.flow.phase))return
             const u=this.game.enemyTeam.getChildren().find(u=>u.id===packet.actor && u.name===packet.species)
-            if(u) this.nativeAudio.confirm(u,packet.sequence,this.session.hostAge(packet.sentAt,"upper"),packet.position)
+            const local=this.economy.local
+            const victim=packet.heroHit===true && local?.encounter.playerId===this.session.id ? local.unit : undefined
+            if(u) this.nativeAudio.confirm(u,packet.sequence,this.session.hostAge(packet.sentAt,"upper"),packet.position,victim)
             return
         }
         if (this.economy.authority || packet?.floor !== this.config.floor || !packet.strike?.dragonArt) return

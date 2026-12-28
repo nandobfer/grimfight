@@ -83,7 +83,11 @@ Na rodada de correção, `TempleAbyssReplication.test.ts` passou com 13 casos, `
 
 `TempleAbyssReplication.test.ts`: 15 casos aprovados na execução individual. Com relógio e rede simulados, o pacote confiável do Observador traz apenas `position: {x, y}` além dos identificadores e do instante. O teste aplica a confirmação, aceita o quadro 11 sem aviso e rejeita o quadro 10 com aviso pela sequência de `AdventureReplication`. O impacto e a cauda já tocaram uma vez no ponto anunciado antes da chegada do quadro 10. A confirmação duplicada não reinicia a sequência. O ponto oculto do Olhar não é enviado.
 
-Sem o aviso, a reprodução usa somente o ponto confirmado e não infere uma vítima pela geometria ausente. Quando o aviso está disponível, continua valendo a avaliação de ameaça pela geometria do golpe.
+### Revisão 3
+
+O anfitrião registra as vítimas em `afterHit` da resolução real e envia `heroHit` individualmente pelo canal confiável. No teste do Olhar da Ruína, dois heróis ocupam o mesmo ponto, mas um está sem linha de visão. Só o destinatário atingido recebe `true`. Nenhuma lista de vítimas ou geometria adicional circula. O convidado confere o participante local e a identidade do herói do diretor antes de priorizar a ruptura sem aviso.
+
+Com o canal de combate cheio de vozes de prioridade 1, o impacto no herói local também recebe prioridade 1 e substitui uma voz comum; o outro impacto não desloca nenhuma voz. A cauda mantém sua prioridade própria. Execuções individuais: `TempleAbyssReplication.test.ts` e `TempleAbyssLifecycle.test.ts`.
 
 ## Telemetria · audio / templo-abismo
 

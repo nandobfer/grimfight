@@ -91,11 +91,10 @@ export class AdventureSpeciesAbility {
             u.idle()
             if (usesAreaStrike(u.name)) {
                 if (s.dragonArt) u.scene?.events?.emit('common-impact', u, s)
-                if(nativeStrike(u.name)){
-                    u.scene?.events?.emit("common-impact",u,wireWarning(s))
-                    this.sound?.resolve(u,u.name,s,this.sequence)
-                }
-                resolveUnderworld(u,s,targets,t=>this.clearLine(u,t))
+                const victims=nativeStrike(u.name)?new Set<Creature>():undefined
+                if(victims) this.sound?.resolve(u,u.name,s,this.sequence)
+                resolveUnderworld(u,s,targets,t=>this.clearLine(u,t),victims)
+                if(victims) u.scene?.events?.emit("common-impact",u,wireWarning(s),victims)
                 return true
             }
             applyStrikeImpact(u, s, targets, {

@@ -4,6 +4,7 @@ import {AudioDirector} from "../../src/game/systems/Audio/AudioDirector"
 import {AudioMixer,budget,type Voice} from "../../src/game/systems/Audio/AudioMixer"
 import {audioSettings,defaults} from "../../src/game/systems/Audio/AudioSettings"
 import {DungeonAudio} from "../../src/game/systems/Audio/DungeonAudio"
+import {TempleAbyssAudio} from "../../src/game/systems/Audio/TempleAbyssAudio"
 import type {Game} from "../../src/game/scenes/Game"
 import type {Creature} from "../../src/game/creature/Creature"
 
@@ -94,8 +95,7 @@ it("a troca de tema durante a decodificação invalida as duas camadas anteriore
     environment.close()
     expect(voices.size).toBe(0)
 })
-it("com o canal cheio preserva o aviso, o contato e a morte do herói",()=>{
-    const {director,actor,hero}=setup()
+function combatMixer(director:AudioDirector){
     const param=()=>({value:0,cancelScheduledValues:vi.fn(),setTargetAtTime:vi.fn()})
     const node={connect:vi.fn(),disconnect:vi.fn()}
     const ctx={state:"running",currentTime:0,createGain:()=>({...node,gain:param()}),
@@ -104,6 +104,31 @@ it("com o canal cheio preserva o aviso, o contato e a morte do herói",()=>{
     const mixer=director.mixer=new AudioMixer(ctx as unknown as AudioContext,node as unknown as AudioNode,vi.fn())
     mixer.apply(defaults)
     vi.spyOn(mixer.cache,"ready").mockReturnValue({} as AudioBuffer)
+    return mixer
+}
+it.each([true,false])("sem quadro de aviso, canal cheio e acerto no herói local: %s",heroHit=>{
+    const {director,actor,hero}=setup()
+    Object.assign(actor,{name:"void_watcher",health:100})
+    const mixer=combatMixer(director)
+    for(let i=0;i<budget.combat;i++){
+        const key=(["wings-build","solar-blade-build","void-waves-build","gravity-build"] as const)[i%4]
+        director.play(key,actor,actor,false,{priority:1})
+    }
+    const before=[...mixer.voices]
+    expect(before).toHaveLength(budget.combat)
+    expect(before.every(v=>v.priority===1)).toBe(true)
+    const replica=new TempleAbyssAudio()
+    replica.confirm(actor,4,10,{x:10,y:0},heroHit?hero:undefined)
+    replica.reveal()
+    const burst=[...mixer.voices].find(v=>v.key==="void_watcher-burst")
+    expect(burst?.priority).toBe(heroHit?1:undefined)
+    expect(before.filter(v=>!mixer.voices.has(v))).toHaveLength(heroHit?1:0)
+    replica.clear()
+    mixer.dispose()
+})
+it("com o canal cheio preserva o aviso, o contato e a morte do herói",()=>{
+    const {director,actor,hero}=setup()
+    const mixer=combatMixer(director)
     const warning=director.play("light-judgment-warning",actor,actor,false,{victim:hero})
     for(let i=0;i<budget.combat;i++){
         const key=(["wings-build","solar-blade-build","void-waves-build","gravity-build"] as const)[i%4]
