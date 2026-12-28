@@ -1,3 +1,4 @@
+import { reaction, signature } from "./BestiaryAudio"
 import type { Creature } from "../../creature/Creature"
 import type { ResolvedDamage } from "../../creature/components/CreatureDamage"
 import type { Cue } from "./AudioCatalog"
@@ -17,9 +18,26 @@ export function occurrenceId(event:object){
 /** Only synchronous dispatch: nested callbacks restore the enclosing manifestation. */
 const current=new WeakMap<Creature,Manifestation>()
 const periodicHealing=new WeakSet<object>()
+const returns = new WeakMap<Creature,{caster:Creature; id:number; valid:boolean}>()
+export function drainReturn(unit: Creature, damage: number, caster:Creature, id:number, valid:boolean) {
+    const previous=returns.get(unit)
+    returns.set(unit,{caster,id,valid})
+    try { unit.heal(damage) } finally {
+        if(previous) returns.set(unit,previous)
+        else returns.delete(unit)
+    }
+}
 export function pulse<T extends object>(plot:T):T{
     periodicHealing.add(plot)
     return plot
+}
+export function confirmHealing(unit: Creature, plot?:{source:string;healer:Creature}){
+    const link=returns.get(unit)
+    if(!plot && link) {
+        if(link.valid) unit.scene.audioDirector?.emit("soulReturn",unit,link.caster,false,unit,link.id)
+        return
+    }
+    unit.scene.audioDirector?.emit(healing(plot),unit,plot?.healer??unit,false,unit)
 }
 export function healing(plot?:{source:string}){
     return plot && periodicHealing.has(plot)?"pulse":plot?.source==="Lifesteal"?"drain":"heal"
@@ -29,6 +47,10 @@ export function announce(actor:Creature,strike:Strike,targets:readonly Creature[
     if(!actor.scene?.audioDirector) return
     const inside=targets.filter(t=>t.active && t.health>0 && !t.isInvulnerable && hit(strike,t))
     threatened.set(strike,new Set(inside))
+    if(actor.name==="skeleton_cryomancer") {
+        actor.scene.audioDirector.emit("snowWarning",strike.points[0],actor,false,undefined,occurrenceId(strike))
+        return
+    }
     if(specialized) return
     const weapon=profile(actor).weapon??"spirit"
     actor.scene.audioDirector.emit(`ready-${weapon}`,actor,actor,false,inside[0])
@@ -53,7 +75,7 @@ export function attackFrame(actor:Creature, victim:Creature, animation:string, l
     if(weapon) actor.scene.audioDirector?.emit(`ready-${weapon}`,actor,actor,false,victim)
     return ()=>{
         if(weapon && !flight && actor.active && !actor.frozen && !actor.attackLocked && actor.health>0 && actor.target===victim)
-            actor.scene.audioDirector?.emit(release(weapon),actor,actor,false,victim)
+            actor.scene.audioDirector?.emit(signature(actor.name)?.attack ?? release(weapon),actor,actor,false,victim)
         return during(actor,{weapon,victim},land)
     }
 }
@@ -68,6 +90,6 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     if(direct && ctx.victim) ctx.consumed=true
     const w=(direct && ctx.weapon) || profile(actor).weapon || "spirit"
     const specific=(direct?ctx.specific:undefined) ?? (hitFxType==="fire"?"fireHit":undefined)
-    const cue=contact(w,profile(victim).surface,crit,r,specific)
+    const cue=contact(w,profile(victim).surface,crit,r,specific ?? reaction(victim.name,crit))
     victim.scene.audioDirector?.emit(cue,victim,actor,false,victim,ctx?.occurrence?occurrenceId(ctx.occurrence):undefined)
 }

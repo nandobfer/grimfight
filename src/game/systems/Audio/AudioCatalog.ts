@@ -1,4 +1,5 @@
 import { fireSounds } from "./FireAudioCatalog.ts"
+import { bestiarySounds } from "./BestiaryAudioCatalog.ts"
 import { commerceSounds } from "./CommerceSounds.ts"
 import { combatSounds } from "./CombatAudioCatalog.ts"
 import { dungeonSounds } from "./DungeonAudioCatalog.ts"
@@ -79,6 +80,7 @@ export const sounds = {
     ...dungeonSounds,
     ...commerceSounds,
     ...fireSounds,
+    ...bestiarySounds,
 }
 export type Cue = keyof typeof sounds
 export const cues = Object.keys(sounds) as Cue[]

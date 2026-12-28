@@ -1,4 +1,5 @@
 import { firePack } from "../../src/game/systems/Audio/FireAudioCatalog.ts"
+import { bestiaryPack, bestiarySounds } from "../../src/game/systems/Audio/BestiaryAudioCatalog.ts"
 import { createHash } from "node:crypto"
 import { mkdirSync, readFileSync, readdirSync, copyFileSync, mkdtempSync } from "node:fs"
 import { basename, join } from "node:path"
@@ -88,7 +89,8 @@ function render(pack: string, source: string, names: string[], dest: string) {
         )
     const strict = pack === "navegacao-01" ? ["--strict"] : []
     if (pack === combat || pack === dungeonPack || pack === firePack) renderCombat(pack, source, dest, run)
-    else if (pack === commerce) renderCommerce(source, names, dest, run)
+    else if (pack === commerce) renderCatalog(pack, commerceSounds, source, names, dest, run)
+    else if (pack === bestiaryPack) renderCatalog(pack, bestiarySounds, source, names, dest, run)
     else if (mode === "generate") {
         const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
         console.log(output)
@@ -125,13 +127,13 @@ function renderCombat(pack: string, source: string, dest: string, run: (file: st
     verify(pack, source, names, dest, false)
 }
 
-function renderCommerce(source: string, names: string[], dest: string, run: (file: string, ...args: string[]) => unknown) {
+function renderCatalog(pack: string, catalog: object, source: string, names: string[], dest: string, run: (file: string, ...args: string[]) => unknown) {
     if (mode !== "generate" && mode !== "import") throw Error("Invalid mode")
     const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
     console.log(output)
-    run(`${source}/forja.py`, output, JSON.stringify(commerceSounds))
+    run(`${source}/forja.py`, output, JSON.stringify(catalog))
     const manifest = mode === "import" ? output : source
-    verify(commerce, manifest, names, output, true)
+    verify(pack, manifest, names, output, true)
     run("scripts/audio-rig/measure.py", manifest, output)
     if (mode === "generate") return
     mkdirSync(dest, { recursive: true })

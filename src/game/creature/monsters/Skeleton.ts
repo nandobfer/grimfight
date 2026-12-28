@@ -1,6 +1,7 @@
 // src/game/characters/monsters/Skeleton.ts
 
 import { Game } from "../../scenes/Game"
+import { during } from "../../systems/Audio/CombatAudio"
 import { BONE_BURST_PARTICLES, burstParticles } from "../../fx/Blood"
 import { Monster } from "./Monster"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
@@ -58,7 +59,8 @@ export class Skeleton extends Monster {
         })
 
         const damage = this.calculateDamage(this.abilityPower - 10)
-        this.target.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName)
+        const target = this.target
+        during(this,{victim:target,specific:"boneSlam"},()=>target.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName))
 
         this.casting = false
     }
