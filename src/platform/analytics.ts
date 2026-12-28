@@ -205,7 +205,7 @@ class GameAnalytics {
                 const skillMean=skillFps/skillSamples
                 if(audio.audio_skill_eligible) Object.assign(impacts,{
                     audio_skill_played:0,audio_skill_dropped:0,audio_skill_grouped:0,audio_skill_early:0,
-                    audio_skill_duplicate:0,audio_skill_suppressed:0,audio_skill_samples:skillSamples,
+                    audio_skill_duplicate:0,audio_skill_suppressed:0,audio_skill_early_blocked:0,audio_skill_samples:skillSamples,
                     audio_skill_fps:!skillSamples?"unknown":skillMean<30?"<30":skillMean<50?"30-49":skillMean<60?"50-59":"60+"
                 })
                 if(audio.audio_impact_eligible) Object.assign(impacts,{

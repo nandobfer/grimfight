@@ -4,6 +4,19 @@ import {IceLightningAudio} from "../../src/game/systems/Audio/IceLightningAudio"
 import {launch} from "../../src/game/systems/Adventure/Expedition/AdventurePendingCombat"
 import {CharacterRegistry} from "../../src/game/creature/CharacterRegistry"
 import {RodolfoNukeFx} from "../../src/game/fx/RodolfoNukeFx"
+import {Dot} from "../../src/game/objects/StatusEffect/Dot"
+
+it("o escudo silencia o pulso periódico e confirma a defesa nuclear",()=>{
+    const a=battle(),r=a.addPlayer(CharacterRegistry.create("rodolfo",a.s,"r"))
+    a.target.shield=100000
+    const dot=new Dot({target:a.target,user:r,duration:500,tickRate:100,tickDamage:10,damageType:"fire",abilityName:"Burn"})
+    dot.tick()
+    expect(a.target.shield).toBeLessThan(100000)
+    expect(a.cues()).toEqual([])
+    new RodolfoNukeFx(r,a.target.x,a.target.y,10,80,"Nuclear",{elapsed:50,damaged:false})
+    Reflect.apply(a.counters.at(-1)!.onUpdate!,null,[{getValue:()=>1}])
+    expect(a.cues()).toEqual(["fateBlast","absorb"])
+})
 
 function battle(){
     const a=arena()

@@ -1,5 +1,5 @@
 import { signature, scopedCues } from "./BestiaryAudio"
-import { arcaneFlights, arcaneScopes } from "./ArcaneAudio"
+import { arcaneFlights, arcaneScopes, type Resolution } from "./ArcaneAudio"
 import { arcane, arcaneSounds } from "./ArcaneAudioCatalog"
 import { arcaneMetrics, executionKey } from "./ArcaneMetrics"
 import { bestiaryPack } from "./BestiaryAudioCatalog"
@@ -27,7 +27,7 @@ import { royal, royalNames } from "./DungeonAudioCatalog"
 
 type Listener = { focus: () => Point; sees: (p: Point) => boolean; hero: Creature; isPartyHero?:(actor:Creature)=>boolean; group?:(actor?:Creature,victim?:Creature,step?:boolean)=>object|undefined }
 type Playback = {
-    confirmed?:boolean
+    resolution?:Resolution
     layer?: Voice["layer"]
     step?: number
     victim?: Creature; loop?: string; result?: boolean; occurrence?:number
@@ -473,19 +473,31 @@ export class AudioDirector {
     canHear(actor: Creature, point: Point) {
         return !this.listener || (this.listener.sees(point) && this.listener.sees(actor))
     }
-    emit(key: Cue, point: Point, actor: Creature, volley = false, victim?: Creature, occurrence?:number, step?:number) {
+    private premature(key:Cue, occurrence?:number, result?:Resolution){
+        if(arcane(key)?.role!=="result") return false
+        if(result && result.key===key && occurrence && result.occurrence===occurrence &&
+            Number.isFinite(result.at) && result.at<=performance.now()) return false
+        this.metric("skill_early_blocked")
+        return true
+    }
+    emit(key: Cue, point: Point, actor: Creature, volley = false, victim?: Creature, occurrence?:number, step?:number, result?:Resolution) {
         if (key in navigationSounds) return
         if (this.life.disposed || this.scene.isAdventureReplica) return
         if (this.scene.state !== "fighting" && !(key.startsWith("loot") && arcane(key) && this.scene.roundFlow?.isEnding)) return
         const p = { x: point.x, y: point.y }
+        if(this.premature(key,occurrence,result)) return
         if(iceSignature.has(key) || arcane(key)) occurrence??=occurrenceId(p)
         if (!this.canHear(actor, p) || (victim && this.listener && !this.listener.sees(victim))) return
         if (this.listener) {
-            if(step!==undefined) this.scene.events.emit("adventure-action",actor,key,p,volley,victim,occurrence,step)
+            if(result) {
+                // Dice and loot travel with the visual result and economy receipt respectively.
+                if(key==="massCollapse" || key==="fateBlast")
+                    this.scene.events.emit("adventure-action",actor,key,p,volley,victim,occurrence,step,result)
+            } else if(step!==undefined) this.scene.events.emit("adventure-action",actor,key,p,volley,victim,occurrence,step)
             else if(occurrence) this.scene.events.emit("adventure-action",actor,key,p,volley,victim,occurrence)
             else this.scene.events.emit("adventure-action", actor, key, p, volley, victim)
         }
-        this.play(key, p, actor, volley, { victim,occurrence,step,confirmed:arcane(key)?.role==="result"?true:undefined })
+        this.play(key, p, actor, volley, { victim,occurrence,step,resolution:result })
     }
     private rememberSkill(id:string) {
         if(this.seenSkills.has(id)) return false
@@ -504,10 +516,7 @@ export class AudioDirector {
         this.metric("requests")
         const step=options.step
         const spell=arcane(key)
-        if(spell?.role==="result" && (!options.confirmed || !options.occurrence)){
-            this.metric("skill_suppressed")
-            return
-        }
+        if(this.premature(key,options.occurrence,options.resolution)) return
         const skill=spell?executionKey(key,spell.role):iceSignature.has(key) && !step
         const tracked=options.occurrence && (spell || iceSignature.has(key) || key==="sparkJump" || (key==="shatter" && step===0))
         const identity=tracked?`${key}:${options.occurrence}:${step??0}`:undefined
@@ -597,6 +606,10 @@ export class AudioDirector {
         const prepared = key === "explosion" && actor && this.prepared?.actor === actor ? this.prepared.file : undefined
         const epoch = this.epoch, progressionEpoch = this.progressionEpoch
         const voice: Voice = { key, file: "", priority, channel: def.channel, preview: false, stop: () => {}, layer:options.layer }
+        if(spell?.role==="result"){
+            voice.occurrence=options.occurrence
+            voice.resolution=options.resolution
+        }
         if(spell?.role==="result" || spell?.role==="contact" || key==="fateChain"){
             if(this.spellTails.size>=budget.combat) this.spellTails.delete(this.spellTails.keys().next().value!)
             this.spellTails.set(voice,at)
@@ -738,7 +751,6 @@ export class AudioDirector {
                     return failed()
                 this.metric("played")
                 if(key==="novaWave" || spell) this.variants.played(key,voice.file)
-                if(spell?.role==="result" && !options.confirmed) this.metric("skill_early")
                 if(batch.skillFollowers) this.metric("skill_grouped",batch.skillFollowers)
                 if(skill) this.metric("skill_played")
                 if(identity && !this.rememberSkill(`started:${identity}`)){

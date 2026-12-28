@@ -1,5 +1,6 @@
 import { Game } from "../../scenes/Game"
 import { faces, prizes } from "../../systems/Audio/ArcaneAudioCatalog"
+import { announceResult, resolution } from "../../systems/Audio/ArcaneAudio"
 import { Item } from "../../systems/Items/Item"
 import { ItemRegistry } from "../../systems/Items/ItemRegistry"
 import { SoritaDiceFx } from "../../fx/SoritaDiceFx"
@@ -67,9 +68,10 @@ Passive: whenever an enemy dies, she rolls a hundred-sided die and keeps the bes
 
         const roll = this.rollDestiny(SORITA_DIE_FACES)
         const { x, y } = this.randomPointAround()
-        this.scene.audioDirector?.emit(faces[roll-1],{x,y},this,false,target)
-        if(this.control)this.scene.events.emit('adventure-result',this,{kind:'dice',roll,x,y})
         new SoritaDiceFx(this, roll, x, y)
+        const result=resolution(faces[roll-1])
+        if(this.control)this.scene.events.emit('adventure-result',this,{kind:'dice',roll,x,y},target,result.occurrence)
+        announceResult(this,result,{x,y},target)
 
         const { value, crit } = this.calculateDamage(soritaRollDamage(this.attackDamage, roll), soritaRollsCrit(roll))
         if (target.active) {
@@ -107,7 +109,7 @@ Passive: whenever an enemy dies, she rolls a hundred-sided die and keeps the bes
         const item = this.createDropItem(drop)
         // Sorita's loot flies into the bag from the creature that produced it.
         this.scene.addItemToBag(item, { from: { x: this.x, y: this.y } })
-        this.scene.audioDirector?.emit(prizes[drop],this,this)
+        announceResult(this,resolution(prizes[drop]),this)
         this.scene.saveProgress()
     }
 

@@ -4,8 +4,8 @@ import { iceOwners, signature } from "../../Audio/IceLightningSounds"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
 import { fatal } from "../../Audio/CombatAudioResolver"
 import { scopedCues } from "../../Audio/BestiaryAudio"
-import { arcaneScopes } from "../../Audio/ArcaneAudio"
-import { arcane } from "../../Audio/ArcaneAudioCatalog"
+import { arcaneScopes, resolution, type Resolution } from "../../Audio/ArcaneAudio"
+import { arcane, faces } from "../../Audio/ArcaneAudioCatalog"
 import {
     rokmoraVisuals,
     robiltonVisuals,
@@ -69,6 +69,7 @@ type CombatEvent = {
     sentAt?: number
     route?: (Point & { actor: number })[]
     outcome?: Outcome
+    decision?: Resolution
     frame?: string
     kind?: Hit
     value?: number
@@ -117,6 +118,7 @@ export class AdventureCombatEvents {
     private sequence = 0
     private announced = new Set<number>()
     private stopped = new Set<number>()
+    private presented = new Set<number>()
     private next = 0
     private links: Phaser.GameObjects.Graphics[] = []
     private sampled = new Set<number>()
@@ -210,7 +212,7 @@ export class AdventureCombatEvents {
         if(!this.announced.delete(occurrence)) return
         this.send({action:"action",index:0,stopCue:true,occurrence,world:this.nextWorld()})
     }
-    private action = (actor: Creature, event:Cue, point:Point, volley:boolean, target?: Creature, occurrence?:number,step?:number) => {
+    private action = (actor: Creature, event:Cue, point:Point, volley:boolean, target?: Creature, occurrence?:number,step?:number,decision?:Resolution,outcome?:Outcome) => {
         const summon=actor.master && /^summon:\d+$/.test(actor.id)?actor.id:undefined
         const victimSummon=target?.master && /^summon:\d+$/.test(target.id)?target.id:undefined
         const index = this.actors.indexOf(summon?actor.master!:actor)
@@ -219,7 +221,7 @@ export class AdventureCombatEvents {
         if (index<0 || !actor.visible) return
         if(occurrence && (scopedCues.has(event)||arcaneScopes.has(event)))
             this.announced.add(occurrence)
-        this.send({action:"action",index,event,point,volley,
+        this.send({action:"action",index,event,point,volley,decision,outcome,
             sentAt: timedSkill(event,step) ? performance.now() : undefined,
             world: this.nextWorld(), summon,victimSummon,occurrence,step,victim: victim >= 0 ? victim : undefined})
     }
@@ -227,6 +229,7 @@ export class AdventureCombatEvents {
         this.game.audioDirector?.resetRemoteAudio?.(defeat)
         this.pending.clear()
         this.stopped.clear()
+        this.presented.clear()
         this.recentFrames.clear()
         this.observed = undefined
         this.resync = Math.max(this.resync, seq)
@@ -271,14 +274,29 @@ export class AdventureCombatEvents {
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
         // Private snapshots also advance world. Check the host clock after
         // visibility resolves and again when the decoded voice can start.
+        const spell=arcane(e.event!)
+        // resync rejects history by world; live S10 uses estimated transit, not the full probe RTT.
         const valid = timedSkill(e.event!,e.step)
-            ? () => this.session.hostAge(e.sentAt,"upper") < 200
+            ? () => e.world!>this.resync && this.session.hostAge(e.sentAt,spell?"estimate":"upper") < 200
             : undefined
         if(valid && !valid()) return
+        let result:Resolution|undefined
+        if(spell?.role==="result"){
+            const id=e.occurrence!
+            if(this.presented.has(id)) return
+            this.presented.add(id)
+            if(this.presented.size>1024)this.presented.delete(this.presented.values().next().value!)
+            if(e.outcome?.kind==="dice"){
+                const o=e.outcome
+                new SoritaDiceFx(actor,o.roll,o.x,o.y)
+                this.game.events.emit("adventure-result",actor,o)
+            }
+            result=resolution(e.event!,id)
+        }
         const summon = e.summon && !fatal(e.event!) ? this.summonSprite?.(e.summon) : undefined
         this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {
             victim, occurrence:e.occurrence, step:e.step, valid, summon, summonId:fatal(e.event!) ? e.summon : undefined,
-            confirmed:arcane(e.event!)?.role==="result"?true:undefined,
+            resolution:result,
         })
     }
     private actionReady(e:CombatEvent, actor:Creature){
@@ -300,7 +318,14 @@ export class AdventureCombatEvents {
         const route = points.map(({ x, y }, i) => ({ x, y, actor: this.actors.indexOf(follow[i]) }))
         this.send({ action: "lightning", index: route[0].actor, route })
     }
-    private result = (u: Creature, outcome: Outcome) => this.send({ action: "result", index: this.actors.indexOf(u), outcome })
+    private result = (u: Creature, outcome: Outcome, victim?:Creature, occurrence?:number) => {
+        if(outcome.kind==="dice"){
+            const {x,y,roll}=outcome
+            if(victim && occurrence) this.action(u,faces[roll-1],{x,y},false,victim,occurrence,undefined,undefined,outcome)
+            return
+        }
+        this.send({ action: "result", index: this.actors.indexOf(u), outcome })
+    }
     private impact = (u: Creature, kind: Hit, value: number) => this.send({ action: "impact", index: this.actors.indexOf(u), kind, value })
     private attack = (u: Creature) => this.send({ action: "attack", index: this.actors.indexOf(u), frame: u.frame.name })
     door(index: number) {
@@ -331,6 +356,14 @@ export class AdventureCombatEvents {
             if([e.summon,e.victimSummon].some(id=>id!==undefined && (typeof id!=="string" || !/^summon:\d{1,16}$/.test(id))) ||
                 (e.victimSummon && e.victim===undefined)) return
             const spell=arcane(event)
+            if(spell?.role==="result"){
+                if(spell.owner==="sorita"){
+                    const o=e.outcome
+                    if(o?.kind!=="dice" || !Number.isInteger(o.roll) || faces[o.roll-1]!==event ||
+                        o.x!==point.x || o.y!==point.y) return
+                } else if(e.outcome || e.decision?.key!==event || e.decision.occurrence!==e.occurrence ||
+                    !Number.isFinite(e.decision.at) || e.decision.at<0 || e.decision.at>e.sentAt!) return
+            }
             if(e.occurrence && this.stopped.has(e.occurrence)) return
             if(spell && (!e.occurrence || e.summon || e.volley || (u && u.name!==spell.owner) || (spell.target && e.victim===undefined))) return
             if(sounds[event].mode==="persistent" || (iceOwners[event] && u && u.name!==iceOwners[event]) ||
@@ -360,15 +393,7 @@ export class AdventureCombatEvents {
         }
         if (e.action === "result" && e.outcome) {
             const o = e.outcome
-            if (
-                o.kind === "dice" &&
-                u.name === "sorita" &&
-                Number.isInteger(o.roll) &&
-                o.roll >= 1 &&
-                o.roll <= 6 &&
-                [o.x, o.y].every(Number.isFinite)
-            )
-                new SoritaDiceFx(u, o.roll, o.x, o.y)
+            if(o.kind==="dice") return
             this.game.events.emit("adventure-result", u, o)
             return
         }

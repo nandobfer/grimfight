@@ -4,7 +4,7 @@ import {sustain} from "../../src/game/systems/Audio/IceLightningAudio"
 import {sounds} from "../../src/game/systems/Audio/AudioCatalog"
 import {AudioDirector} from "../../src/game/systems/Audio/AudioDirector"
 import {budget} from "../../src/game/systems/Audio/AudioMixer"
-import {windup} from "../../src/game/systems/Audio/ArcaneAudio"
+import {windup,resolution} from "../../src/game/systems/Audio/ArcaneAudio"
 
 it("o cravamento da lâmina cancela o voo ainda em decodificação",async()=>{
     const {director,actor,scene,sources}=fixture()
@@ -52,16 +52,30 @@ it("agrupa escudos só após o mixer iniciar e bloqueia confirmação duplicada"
 it("o último colapso letal termina após idle, sem manter sucção",async()=>{
     const {director,events,actor}=fixture()
     director.startPersistent("hole","massHole",actor)
-    director.emit("massCollapse",actor,actor)
+    const result=resolution("massCollapse")
+    director.emit(result.key,actor,actor,false,undefined,result.occurrence,undefined,result)
     events.emit("gamestate","idle")
     await settle()
     expect([...director.mixer!.voices].map(v=>v.key)).toEqual(["massCollapse"])
 })
 it("duas confirmações simultâneas usam variantes diferentes",async()=>{
     const {director,actor}=fixture()
-    for(let i=0;i<2;i++) director.emit("die6",actor,actor,false,actor)
+    for(let i=0;i<2;i++){
+        const result=resolution("die6")
+        director.emit(result.key,actor,actor,false,actor,result.occurrence,undefined,result)
+    }
     await settle()
     expect(new Set([...director.mixer!.voices].map(v=>v.file)).size).toBe(2)
+})
+it("o mixer detecta início sem decisão mesmo quando o pedido contorna o diretor",async()=>{
+    const {director,events}=fixture()
+    const metric=vi.fn()
+    events.on("audio-metric",metric)
+    const mixer=director.mixer!
+    const file="die.mp3"
+    const buffer=await mixer.cache.get(file)
+    expect(mixer.start({key:"die6",file,channel:"combat",priority:2,preview:false,stop:vi.fn()},buffer!,0,1,0)).toBe(true)
+    expect(metric).toHaveBeenCalledWith("skill_early",1)
 })
 it("resultado previsto ou pedido pela réplica não inicia som",async()=>{
     const {director,actor,scene,sources}=fixture()
@@ -91,11 +105,13 @@ it.each(["rede","decoder"])("falha de %s descarta sem contar início nem bloquea
     events.on("audio-metric",metric)
     if(stage==="rede") fetch.mockRejectedValueOnce(Error("offline"))
     else context.decodeAudioData.mockRejectedValueOnce(Error("decode"))
-    director.emit("die1",actor,actor,false,actor)
+    const first=resolution("die1")
+    director.emit(first.key,actor,actor,false,actor,first.occurrence,undefined,first)
     await settle()
     expect(metric).toHaveBeenCalledWith("skill_dropped",1)
     expect(metric).not.toHaveBeenCalledWith("skill_played",1)
-    director.emit("die1",actor,actor,false,actor)
+    const second=resolution("die1")
+    director.emit(second.key,actor,actor,false,actor,second.occurrence,undefined,second)
     await settle()
     expect(metric).toHaveBeenCalledWith("skill_played",1)
 })

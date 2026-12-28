@@ -1,5 +1,5 @@
 import Phaser from "phaser"
-import { windup } from "../systems/Audio/ArcaneAudio"
+import { announceResult, resolution, windup } from "../systems/Audio/ArcaneAudio"
 import { during } from "../systems/Audio/CombatAudio"
 import { rodolfoVisuals } from "./visual/EffectVisualRegistry"
 import { FxLifecycle } from "./FxLifecycle"
@@ -133,7 +133,7 @@ export class RodolfoNukeFx {
         this.damaged = true
         this.stopIgnition?.()
         this.stopIgnition=undefined
-        this.scene.audioDirector?.emit("fateBlast",{x:this.x,y:this.y},this.caster)
+        announceResult(this.caster,resolution("fateBlast"),{x:this.x,y:this.y})
 
         for (const enemy of this.caster.getEnemyTeam().getChildren(true, true)) {
             if (!enemy.active || !enemy.canBeTargeted) continue
@@ -141,7 +141,7 @@ export class RodolfoNukeFx {
             if (Phaser.Math.Distance.Between(this.x, this.y, enemy.x, enemy.y) > this.radius) continue
 
             const { value, crit } = this.caster.calculateDamage(this.baseDamage)
-            during(this.caster,{victim:enemy,silent:true},()=>enemy.takeDamage(value, this.caster, "fire", crit, true, this.source))
+            during(this.caster,{victim:enemy,defensesOnly:true},()=>enemy.takeDamage(value, this.caster, "fire", crit, true, this.source))
         }
     }
 

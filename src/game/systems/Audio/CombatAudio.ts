@@ -7,7 +7,7 @@ import { contact, release } from "./CombatAudioResolver"
 import type { Weapon } from "./CombatAudioCatalog"
 import { hit, type Strike } from "../MonsterAttacks/StrikeGeometry"
 
-type Manifestation={weapon?:Weapon; specific?:Cue; victim?:Creature; silent?:boolean; consumed?:boolean; occurrence?:object}
+type Manifestation={weapon?:Weapon; specific?:Cue; victim?:Creature; silent?:boolean; defensesOnly?:boolean; consumed?:boolean; occurrence?:object}
 const occurrences=new WeakMap<object,number>()
 let serial=0
 export function occurrenceId(event:object){
@@ -85,9 +85,10 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     const ctx=current.get(actor)
     if(ctx?.consumed && ctx.victim===victim && !basic) return
     const direct=ctx && (!ctx.victim || victim===ctx.victim) && !ctx.consumed
-    if(direct && ctx.silent && r.type!=="block" && !r.absorbed) return
+    if(direct && ctx.silent) return
     if(actor.name==="megumin" && source===actor.abilityName) return
     const defense=r.type==="block" || r.absorbed>0
+    if(direct && ctx.defensesOnly && !defense) return
     if(!basic && !defense && !direct && hitFxType!=="fire") return
     if(direct && ctx.victim) ctx.consumed=true
     const w=(direct && ctx.weapon) || profile(actor).weapon || "spirit"

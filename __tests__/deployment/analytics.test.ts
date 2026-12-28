@@ -1,6 +1,9 @@
 import { EventEmitter } from "node:events"
 import { afterEach, expect, it, vi } from "vitest"
 import { startAnalytics } from "../../src/platform/analytics"
+import {fixture,settle} from "../support/audioFixture"
+import {resolution} from "../../src/game/systems/Audio/ArcaneAudio"
+import {sounds} from "../../src/game/systems/Audio/AudioCatalog"
 import type { Launch } from "../../src/game/systems/Adventure/AdventureTypes"
 
 afterEach(() => {
@@ -384,6 +387,25 @@ it("conta transições na Aventura cooperativa, sem serializar a sala ou o estad
         data: { mode: "adventure", party: "coop", wins: 1, losses: 1, averageFps: "unknown", samples: 0 } }))
     expect(JSON.stringify(track.mock.calls)).not.toMatch(/secret|private|\?|#/)
     expect(bus.listenerCount("adventure-view")).toBe(0)
+})
+it("mede um pedido anterior ao resultado separado da reprodução confirmada",async()=>{
+    const {director,actor,events,sources}=fixture()
+    await settle()
+    await director.mixer!.cache.get(sounds.die6.files[0])
+    const {track,script,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"adventure"} as Launch,bus)
+    script.onload!()
+    bus.emit("game-ready",{...scene,events})
+    try{
+        director.emit("die6",actor,actor,false,actor,42)
+        expect(sources).toHaveLength(0)
+        const decision=resolution("die6",42)
+        director.emit("die6",actor,actor,false,actor,42,undefined,decision)
+        expect(sources).toHaveLength(1)
+        stop()
+        expect(track.mock.calls.at(-1)![0].data).toMatchObject({audio_skill_eligible:1,audio_skill_played:1,
+            audio_skill_early_blocked:1,audio_skill_early:0,audio_skill_suppressed:0})
+    }finally{director.dispose()}
 })
 it("mede assinaturas agrupadas uma vez e separa os bloqueios da cobertura",()=>{
     const {track,script,bus,scene}=browser()

@@ -1,5 +1,5 @@
 import { Game } from "../../scenes/Game"
-import { windup } from "../../systems/Audio/ArcaneAudio"
+import { announceResult, resolution, windup } from "../../systems/Audio/ArcaneAudio"
 import { during } from "../../systems/Audio/CombatAudio"
 import { sustain } from "../../systems/Audio/IceLightningAudio"
 import { RobiltonGravityArrowFx } from "../../fx/RobiltonGravityArrowFx"
@@ -461,7 +461,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         if (!this.active || this.scene.state !== "fighting") return
 
         const radius = calculateRobiltonExplosionRadius(this.abilityPower)
-        this.scene.audioDirector?.emit("massCollapse",{x,y},this)
+        announceResult(this,resolution("massCollapse"),{x,y})
         let consumed=false
         const affected = this.getEnemyTeam()
             .getChildren(true, true)

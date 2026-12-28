@@ -3,6 +3,16 @@ import type { Cue, Point } from "./AudioCatalog"
 import { faces, prizes } from "./ArcaneAudioCatalog"
 import { occurrenceId } from "./CombatAudio"
 
+/** Created at the gameplay decision or when the authoritative presentation is applied. */
+export function resolution(key:Cue, occurrence=occurrenceId({})) {
+    return Object.freeze({key,occurrence,at:performance.now()})
+}
+export type Resolution=ReturnType<typeof resolution>
+
+export function announceResult(actor:Creature, result:Resolution, point:Point, victim?:Creature){
+    actor.scene.audioDirector?.emit(result.key,point,actor,false,victim,result.occurrence,undefined,result)
+}
+
 export const arcaneExamples: Record<string,readonly Cue[]> = {
     "Freud · Mente Ágil e Mente Afiada":["ready-throw","psiThrow","psiCut","psiShield"],
     "Rokmora · Arqueiro":["skyArcher","skyCharge","skyShot","skyHit"],
