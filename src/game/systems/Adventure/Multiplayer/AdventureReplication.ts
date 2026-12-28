@@ -153,11 +153,11 @@ export class AdventureReplication {
                         .setDepth(11000),
                 )
         this.combat = new AdventureCombatEvents(game, session, this.actors, this.targets, (i) => sight.geo.doors[i]?.activate(), () => this.tick + 1,
-            (id,owner,terminal,recent)=>{
+            (id,owner,terminal,recent,removedOnly)=>{
                 const master=this.actors[owner]
                 const registered=this.party.some(p=>p.unit===master) ||
                     this.economy.formation?.npc.get(owner-this.base)?.unit===master
-                return !!master && registered && this.special.summonAudible(id,owner,terminal,recent)
+                return !!master && registered && this.special.summonAudible(id,owner,terminal,recent,removedOnly)
             }, id => this.special.minions.get(id)?.sprite)
         const group = economy.expedition?.group
         if (group && session.host) {

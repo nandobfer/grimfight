@@ -36,6 +36,7 @@ type Playback = {
     summon?: Phaser.GameObjects.Sprite; summonId?: string
     valid?:()=>boolean; started?:()=>void; priority?:number
     rejected?:()=>void
+    confirmation?:object
     timing?:()=>{offset:number;duration?:number}
     gesture?:object
     merchantOpen?:()=>boolean
@@ -733,7 +734,7 @@ export class AudioDirector {
                 !buffer || canceled || (options.valid && !options.valid()) || (members ? !representative :
                     attached && (options.summon ? !options.summon.active || !options.summon.visible : actor && (!actor.active || actor.frozen))) ||
                 (key==="feralEnter" && options.occurrence && !this.sustained.has(`feral:${options.occurrence}`) && !this.scene.isAdventureReplica) ||
-                (key==="deathMark" && !options.summon && actor?.active) ||
+                (key==="deathMark" && !options.summonId && !options.summon && actor?.active) ||
                 (key.startsWith("ready-") && actor && (!actor.active || actor.frozen || (victim && !victim.active) ||
                     (!this.scene.isAdventureReplica && !actor.attacking && !actor.casting && actor.team===this.scene.playerTeam))) ||
                 this.life.disposed ||
@@ -770,7 +771,7 @@ export class AudioDirector {
                     return failed()
                 this.metric("played")
                 if(def.pack===firePack || def.pack===traitPack) this.variants.played(key,voice.file)
-                if(traitCue(key))this.traits.started(key)
+                if(traitCue(key))this.traits.started(key,options.confirmation)
                 settleSkill(true)
                 if(key==="novaWave") this.variants.played(key,voice.file)
                 if(skill) this.metric("skill_played")

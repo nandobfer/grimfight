@@ -23,6 +23,8 @@ Attacker, Arcanist, Colossi, Swift, Assassin, Poisoner, Druid e Destiny só acre
 
 ## Validação
 
+Na rodada 1, os quatro testes de regressão reproduziram os achados antes das correções. Em `TraitCombatAudio`, a poção real encerra a ameaça, remove a voz e o quadro replicado e emite uma recuperação sem atribuir a cura. O recálculo com vida máxima aumentada segue o estado confirmado pelo trait. Em `AdventureTraitAudio`, a marca de Zairon exige o registro recente e visível da mesma invocação e do mesmo mestre. Em `TraitCompositionAudio`, duas vozes iniciadas para a mesma confirmação contam uma mudança elegível, uma reprodução e uma duplicação. A identidade da composição permanece local.
+
 Vitest com caminhos explícitos: `__tests__/game-audio/TraitAudioMap.test.ts`, `TraitCompositionAudio.test.ts`, `TraitCombatAudio.test.ts`, `TraitAudioLifecycle.test.ts`, `AdventureTraitAudio.test.ts`, `TraitAudioRig.test.ts` no mesmo diretório e `__tests__/deployment/TraitAudioAnalytics.test.ts`. Cooperativo, mixer e rastreador simulados. Sem envio de telemetria real.
 
 Suíte completa, TypeScript e build reservados ao GitHub Actions. Não há etapas explícitas de `pnpm audio:check` e `pnpm check:assets` nos workflows consultados; essas verificações globais ficaram pendentes. Escuta em jogo e aprovação artística pelo dono pendentes antes do merge.

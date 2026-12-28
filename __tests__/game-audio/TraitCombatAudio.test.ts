@@ -3,6 +3,9 @@ import {afterEach,it,expect,vi} from "vitest"
 import {createCombatArena} from "../support/combatArena"
 import {fixture,settle} from "../support/audioFixture"
 import {audioSettings} from "../../src/game/systems/Audio/AudioSettings"
+import {AdventureHealthPotion} from "../../src/game/systems/Adventure/Economy/AdventureHealthPotion"
+import {AdventureEquipment} from "../../src/game/systems/Adventure/Economy/AdventureEquipment"
+import {FERAL_THREATENED_HEALTH_RATIO,isFeralThreatened} from "../../src/game/systems/Traits/formulas/FeralTraitFormulas"
 import {CharacterRegistry} from "../../src/game/creature/CharacterRegistry"
 import {MonsterRegistry} from "../../src/game/creature/monsters/MonsterRegistry"
 import {TraitsRegistry} from "../../src/game/systems/Traits/TraitsRegistry"
@@ -49,6 +52,60 @@ it("Feral entra uma vez e sai naturalmente; morte interrompe sem expiração",()
     hero.emit("died")
     expect(cues().filter(k=>k.startsWith("feral"))).toEqual(["feralEnter","feralExit","feralEnter"])
     expect(stopPersistent).toHaveBeenCalledTimes(2)
+})
+it("poção encerra efeito, voz e quadro Feral com uma única recuperação",async()=>{
+    const {hero,scene}=arena("grok","Feral")
+    const {director}=fixture()
+    try{
+        Object.assign(scene,{audioDirector:director})
+        hero.setVisible(true)
+        const normal=hero.traitScale
+        hero.health=hero.maxHealth*FERAL_THREATENED_HEALTH_RATIO*.9
+        hero.emit("damage-taken")
+        await settle()
+        const voices=()=>[...director.mixer!.voices].map(v=>v.key)
+        expect(hero.traitScale).toBeGreaterThan(normal)
+        expect(voices()).toContain("feralThreat")
+        expect(director.traits.capture([hero])).toHaveLength(1)
+        const credited=vi.fn()
+        hero.once("healed",credited)
+        expect(AdventureHealthPotion.consume(hero)).toBe("")
+        expect(credited).not.toHaveBeenCalled()
+        expect(isFeralThreatened(hero.health,hero.maxHealth)).toBe(false)
+        expect(hero.traitScale).toBe(normal)
+        expect(director.traits.capture([hero])).toEqual([])
+        hero.heal(1,{source:"ally",healer:hero})
+        expect(credited).toHaveBeenCalledOnce()
+        await settle()
+        expect(voices()).not.toContain("feralThreat")
+        expect(voices().filter(k=>k==="feralExit")).toHaveLength(1)
+    }finally{director.dispose();vi.unstubAllGlobals()}
+})
+it("recomposição com vida máxima aumentada não inventa ameaça após restaurar a proporção",async()=>{
+    const {hero,scene,t,startPersistent,stopPersistent}=arena("grok","Feral")
+    Object.assign(scene.audioDirector!,{life:{disposed:false}})
+    scene.playerTeam.activeTraits=[t]
+    const normal=hero.traitScale
+    hero.setVisible(true)
+    hero.maxHealth*=3
+    hero.health=hero.maxHealth*FERAL_THREATENED_HEALTH_RATIO*.9
+    const gear=new AdventureEquipment({} as never)
+    gear.rebuild(hero)
+    await settle()
+    expect(isFeralThreatened(hero.health,hero.maxHealth)).toBe(true)
+    expect(hero.traitScale).toBe(normal)
+    expect(startPersistent).not.toHaveBeenCalled()
+    expect(scene.audioDirector!.traits.capture([hero])).toEqual([])
+    hero.emit("damage-taken")
+    expect(hero.traitScale).toBeGreaterThan(normal)
+    expect(scene.audioDirector!.traits.capture([hero])).toHaveLength(1)
+    hero.maxHealth*=3
+    hero.health=hero.maxHealth*FERAL_THREATENED_HEALTH_RATIO*.9
+    gear.rebuild(hero)
+    expect(scene.audioDirector!.traits.capture([hero])).toEqual([])
+    await settle()
+    expect(hero.traitScale).toBe(normal)
+    expect(stopPersistent).toHaveBeenCalledOnce()
 })
 it("Sniper consome a proteção uma única vez",()=>{
     const {hero,enemy,cues}=arena("reno","Sniper")

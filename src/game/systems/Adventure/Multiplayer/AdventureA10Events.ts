@@ -50,15 +50,15 @@ type Effects = { minions: Minion[]; beams: Beam[]; chains: Chain[] }
 /** Only presentation objects live on the peer. No secondary combat groups or physics. */
 export class AdventureA10Events {
     private removed = new Map<string,{owner:number; visible:boolean; expires:number}>()
-    summonAudible(id:string,owner:number,terminal:boolean,recent:boolean){
+    summonAudible(id:string,owner:number,terminal:boolean,recent:boolean,removedOnly=false){
         const entry=this.minions.get(id)
-        if(entry) return (!terminal || recent) && entry.unit.owner===owner && entry.sprite.visible && entry.sprite.active
+        if(entry) return !removedOnly && (!terminal || recent) && entry.unit.owner===owner && entry.sprite.visible && entry.sprite.active
         if(!terminal) return false
         // A later snapshot can remove a visible summon even if the death frame was lost.
         const previous=this.removed.get(id)
         // A summon may be born and die between two state packets. In that case
         // the authoritative self-death event is its only presentation record.
-        return previous ? previous.owner===owner && previous.visible && previous.expires>performance.now() : recent
+        return previous ? previous.owner===owner && previous.visible && previous.expires>performance.now() : !removedOnly && recent
     }
     resetSummonAudio(){
         this.removed.clear()

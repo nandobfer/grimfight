@@ -4,7 +4,6 @@ import type { SynergyMetric } from "./TraitAudioMetrics"
 import { difference, manifestations, stages, transitions, type Stage } from "./TraitAudioMap"
 import { traitCue, type TraitCue } from "./TraitSounds"
 import { occurrenceId } from "./CombatAudio"
-import { isFeralThreatened } from "../Traits/formulas/FeralTraitFormulas"
 
 type Threat={id:number; retiring?:boolean}
 export type FeralFrame={index:number; id:number}
@@ -16,7 +15,7 @@ export class TraitAudio {
     private souls=new WeakSet<Creature>()
     private revivals=new WeakMap<Creature,number>()
     private fire=new WeakMap<Creature,WeakSet<Creature>>()
-    private feralMembers=new WeakSet<Creature>()
+    private outcomes=new WeakMap<object,"played"|"dropped">()
     constructor(private director:AudioDirector,private metric:(key:SynergyMetric,count?:number)=>void){}
 
     warm(){
@@ -48,18 +47,23 @@ export class TraitAudio {
         if(count>1)this.metric("synergy_grouped",count-1)
         this.warm()
         const generation=this.generation
-        let settled=false
-        const outcome=(started:boolean)=>{
-            if(!settled)this.metric(started?"synergy_played":"synergy_dropped")
-            else if(started)this.metric("synergy_duplicate")
-            settled=true
-        }
+        // One identity per consolidated change, shared by all playback requests.
+        const confirmation=next
         this.director.play(key,undefined,undefined,false,{
+            confirmation,
             valid:()=>this.generation===generation,
-            started:()=>outcome(true),rejected:()=>outcome(false),
+            rejected:()=>this.outcome(confirmation,"dropped"),
         })
     }
-    started(key:TraitCue){
+    private outcome(confirmation:object,result:"played"|"dropped"){
+        const previous=this.outcomes.get(confirmation)
+        if(!previous){
+            this.outcomes.set(confirmation,result)
+            this.metric(result==="played"?"synergy_played":"synergy_dropped")
+        }else if(previous==="played" && result==="played")this.metric("synergy_duplicate")
+    }
+    started(key:TraitCue,confirmation?:object){
+        if(confirmation)this.outcome(confirmation,"played")
         if(!transitions.includes(key))this.metric("synergy_combat")
         let peak=0
         for(const voice of this.director.mixer?.voices??[])if(!voice.preview && traitCue(voice.key))peak++
@@ -87,14 +91,6 @@ export class TraitAudio {
         queueMicrotask(()=>this.souls.delete(dead))
         this.director.emit("clericSouls",actor,actor,false,dead,occurrenceId({}))
     }
-    bind(actor:Creature){
-        this.feralMembers.add(actor)
-        // Adventure restores proportional health after applying all modifiers.
-        if(actor.adventureCombat)queueMicrotask(()=>{
-            if(!this.director.life.disposed && this.feralMembers.has(actor) && actor.active &&
-                actor.scene?.state==="fighting" && isFeralThreatened(actor.health,actor.maxHealth))this.enter(actor,false)
-        })
-    }
     enter(actor:Creature,announce:boolean){
         const known=this.threats.get(actor)
         if(known){known.retiring=false;return}
@@ -104,15 +100,13 @@ export class TraitAudio {
         if(announce && this.threats.has(actor))this.director.emit("feralEnter",actor,actor,false,actor,threat.id)
     }
     retire(actor:Creature){
-        this.feralMembers.delete(actor)
         const threat=this.threats.get(actor)
         if(!threat)return
         threat.retiring=true
         queueMicrotask(()=>{
             if(!threat.retiring || this.threats.get(actor)!==threat)return
-            if(this.feralMembers.has(actor) && actor.active && isFeralThreatened(actor.health,actor.maxHealth))
-                threat.retiring=false
-            else this.leave(actor,false)
+            // Only a confirmed re-entry by FeralTrait can cancel retirement.
+            this.leave(actor,false)
         })
     }
     leave(actor:Creature,natural:boolean){
@@ -133,13 +127,13 @@ export class TraitAudio {
         for(const [actor,threat] of this.threats)this.follow(actor,threat)
     }
     clear(){
-        this.feralMembers=new WeakSet()
         this.revivals=new WeakMap()
         for(const actor of this.threats.keys())this.leave(actor,false)
     }
     capture(actors:readonly Creature[]){
         const frame:FeralFrame[]=[]
-        for(const [actor,{id}] of this.threats){
+        for(const [actor,{id,retiring}] of this.threats){
+            if(retiring)continue
             const index=actors.indexOf(actor)
             if(index>=0 && actor.visible && actor.active && this.director.canHear(actor,actor))frame.push({index,id})
         }

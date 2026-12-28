@@ -22,6 +22,10 @@ export class FeralTrait extends Trait {
     private threatenedCharacters = new WeakSet<Character>()
     private threatenedEffects = new WeakMap<Character, Phaser.GameObjects.Sprite>()
 
+    isThreatened(character: Character) {
+        return this.threatenedCharacters.has(character)
+    }
+
     constructor(comp: string[]) {
         super(comp)
         this.setMaxStage()
@@ -33,13 +37,15 @@ export class FeralTrait extends Trait {
 
         this.cleanup(character)
         const scope = this.modifierScope(character)
-        if(!character.scene?.isAdventureReplica)character.scene?.audioDirector?.traits?.bind(character)
         this.applyBonus(character, values, false)
 
         const updateThreatenedBonus = () => this.updateThreatenedBonus(character, values,true)
 
         scope.on(character, "damage-taken", updateThreatenedBonus)
         scope.on(character, "healed", updateThreatenedBonus)
+        scope.on(character, "uncredited-heal", () => {
+            if (this.isThreatened(character)) updateThreatenedBonus()
+        })
         scope.on(character, "died", updateThreatenedBonus)
         // The threatened visual belongs to this scope: a rebuilt trait instance (or the unit
         // going away) stops it even though only this instance knows about it.
@@ -74,8 +80,8 @@ export class FeralTrait extends Trait {
             return
         }
 
-        if(!threatened && announce)character.scene?.audioDirector?.traits?.leave(character,character.active && character.health>0)
         if (!threatened && applied) {
+            character.scene?.audioDirector?.traits?.leave(character,announce && character.active && character.health>0)
             this.removeThreatenedBonus(character, values)
             this.threatenedCharacters.delete(character)
         }

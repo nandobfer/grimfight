@@ -140,7 +140,7 @@ export class AdventureCombatEvents {
         private targets: Map<Phaser.GameObjects.Sprite, { x: number; y: number }>,
         private openDoor: (index: number) => void,
         private nextWorld: () => number = () => 1,
-        private summonVisible?: (id:string,owner:number,terminal:boolean,recent:boolean)=>boolean,
+        private summonVisible?: (id:string,owner:number,terminal:boolean,recent:boolean,removedOnly?:boolean)=>boolean,
         private summonSprite?: (id:string)=>Phaser.GameObjects.Sprite | undefined,
     ) {
         if (!session.host) return
@@ -278,7 +278,7 @@ export class AdventureCombatEvents {
         if(valid && !valid()) return
         const summon = e.summon && !fatal(e.event!) ? this.summonSprite?.(e.summon) : undefined
         this.game.audioDirector?.play(e.event!, e.point, actor, e.event === "arrow" && e.volley === true, {
-            victim, occurrence:e.occurrence, step:e.step, valid, summon, summonId:fatal(e.event!) ? e.summon : undefined,
+            victim, occurrence:e.occurrence, step:e.step, valid, summon, summonId:fatal(e.event!) || e.event==="deathMark" ? e.summon : undefined,
         })
     }
     private actionReady(e:CombatEvent, actor:Creature){
@@ -300,10 +300,11 @@ export class AdventureCombatEvents {
         if(e.victim!==undefined && (!this.actors[e.victim] || !this.audible(this.actors[e.victim],point))) return false
         // A death identifies the same summon and master on both sides. The state
         // channel may already have removed it, even before its first snapshot.
-        const terminal=death && !!e.summon && e.summon===e.victimSummon && e.index===e.victim
+        const mark=cue==="deathMark" && !!e.summon
+        const terminal=(death || mark) && !!e.summon && e.summon===e.victimSummon && e.index===e.victim
         if(death && (e.summon || e.victimSummon) && !terminal) return false
         const recent=e.world!>this.world || (this.recentFrames.get(e.world!)??0)>performance.now()
-        if(e.summon && !this.summonVisible?.(e.summon,e.index,terminal,recent)) return false
+        if(e.summon && !this.summonVisible?.(e.summon,e.index,terminal,recent,mark)) return false
         return terminal || !e.victimSummon || !!this.summonVisible?.(e.victimSummon,e.victim!,false,false)
     }
     private lightning = (follow: Creature[], points: Point[]) => {

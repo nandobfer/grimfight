@@ -2,6 +2,7 @@ import {afterEach,expect,it,vi} from "vitest"
 import {fixture,settle} from "../support/audioFixture"
 import {AudioDirector} from "../../src/game/systems/Audio/AudioDirector"
 import {AdventureCombatEvents} from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
+import {AdventureA10Events} from "../../src/game/systems/Adventure/Multiplayer/AdventureA10Events"
 import {AdventureEconomyReplication} from "../../src/game/systems/Adventure/Multiplayer/AdventureEconomyReplication"
 import type {AdventureSession} from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import type {Game} from "../../src/game/scenes/Game"
@@ -54,6 +55,38 @@ it("revela uma única evasão com vítima local e recusa estado inválido ou ven
     events.receive({...row,seq:8,occurrence:46})
     await settle()
     expect(start).toHaveBeenCalledOnce()
+})
+it("marca do esqueleto exige remoção visível recente, mesma invocação e mestre",async()=>{
+    const {director:d,actor,scene}=fixture()
+    Object.assign(actor,{name:"zairon",visible:true})
+    Object.assign(scene,{isAdventureReplica:true,audioDirector:d,playerTeam:{activeTraits:[{name:"Deatheater",activeStage:1,comp:["zairon"]}]}})
+    const game=scene as unknown as Game
+    const fx=new AdventureA10Events(game,[actor])
+    const events=new AdventureCombatEvents(game,{host:false,hostAge:()=>1} as unknown as AdventureSession,
+        [actor],new Map(),vi.fn(),()=>1,fx.summonAudible.bind(fx))
+    const now=vi.spyOn(performance,"now").mockReturnValue(1000)
+    try{
+        for(const [id,visible,owner] of [[1,true,0],[2,false,0],[3,true,1],[4,true,0]] as const){
+            fx.minions.set(`summon:${id}`,{unit:{owner},sprite:{active:true,visible,destroy:vi.fn()},bar:{destroy:vi.fn()}} as never)
+        }
+        fx.apply({minions:[],chains:[],beams:[]})
+        const start=vi.spyOn(d.mixer!,"start")
+        let seq=0
+        const send=(id:number,victim=id,world=2)=>events.receive({action:"action",event:"deathMark",index:0,victim:0,
+            summon:`summon:${id}`,victimSummon:`summon:${victim}`,point:{x:5,y:3},world,sentAt:performance.now()-1,occurrence:++seq,seq})
+        events.revealAudio(2,new Set([actor]))
+        send(2);send(3);send(1,4);send(9)
+        await settle()
+        expect(start).not.toHaveBeenCalled()
+        send(1)
+        await settle()
+        expect(start.mock.calls.map(([v])=>v.key)).toEqual(["deathMark"])
+        now.mockReturnValue(1300)
+        events.revealAudio(3,new Set([actor]))
+        send(4,4,3)
+        await settle()
+        expect(start).toHaveBeenCalledOnce()
+    }finally{now.mockRestore()}
 })
 it("reconcilia a respiração, sem ataques de entrada históricos",async()=>{
     const {director:d,actor}=fixture()

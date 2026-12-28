@@ -2,6 +2,7 @@ import Phaser from "phaser"
 import { navigateSound } from "../systems/Audio/NavigationAudio"
 import { Game } from "./Game"
 import { AudioDirector } from "../systems/Audio/AudioDirector"
+import { FeralTrait } from "../systems/Traits/FeralTrait"
 import { AdventureAudioGroups } from "../systems/Audio/BestiaryMetrics"
 import { DungeonAudio } from "../systems/Audio/DungeonAudio"
 import { DungeonAudioSources } from "../systems/Audio/DungeonAudioSources"
@@ -369,8 +370,8 @@ export class AdventureScene extends Game {
         this.audioDirector?.traits.baseline(this.playerTeam.activeTraits)
         if(this.audioDirector && !this.isAdventureReplica){
             const feral=this.playerTeam.activeTraits.find(t=>t.name==="Feral" && t.activeStage)
-            if(feral)for(const actor of this.playerTeam.getChildren())
-                if(feral.comp.includes(actor.name))this.audioDirector.traits.bind(actor)
+            if(feral instanceof FeralTrait)for(const actor of this.playerTeam.getChildren())
+                if(feral.isThreatened(actor))this.audioDirector.traits.enter(actor,false)
         }
         this.audioDirector?.warmWarnings(this.expedition.plan.attacks)
         if(this.audioDirector && this.settings.theme==="dark-dungeon")
