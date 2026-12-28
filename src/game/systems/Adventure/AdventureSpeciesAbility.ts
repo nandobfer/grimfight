@@ -1,5 +1,6 @@
 import { clipIce } from "./Expedition/IceVisibility"
-import { announce } from "../Audio/CombatAudio"
+import { announce, occurrenceId } from "../Audio/CombatAudio"
+import { speciesSound } from "../Audio/FrostForestAudio"
 import { crawlerReach, usesAreaStrike, underworldStrike, resolveUnderworld } from "../MonsterAttacks/UnderworldStrike"
 import type { Creature } from "../../creature/Creature"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
@@ -40,6 +41,7 @@ export class AdventureSpeciesAbility {
     private readyAt = 0
     private announcedAt = 0
     private sequence = 0
+    private sound?:number
     constructor(
         private readonly actor: Creature,
         private readonly nav: DungeonNavigation,
@@ -47,12 +49,14 @@ export class AdventureSpeciesAbility {
         private readonly bind?: Binder,
     ) {
         const interrupt = () => {
-            this.warning = undefined
+            this.cancel()
         }
         actor.on("frozen", interrupt).on("died", interrupt)
-        actor.once("destroy", () => actor.off("frozen", interrupt).off("died", interrupt))
+        actor.once("destroy", () => {this.cancel();actor.off("frozen", interrupt).off("died", interrupt)})
     }
     cancel() {
+        if(this.sound)this.actor.scene?.audioDirector?.cancelCue?.(this.sound)
+        this.sound=undefined
         this.warning = undefined
     }
     /** Returns true while the ability owns the actor this frame. */
@@ -67,12 +71,13 @@ export class AdventureSpeciesAbility {
             u.stopMoving()
             s.remaining = s.duration - (now - this.announcedAt)
             if (s.remaining > 0) return true
-            this.warning = undefined
+            this.cancel()
             this.readyAt = now + 3900
             const p = s.landing ?? s.points[0]
             if (u.name === 'abyssal_crawler' && !isFreeLanding(p, bodyExtentsOf(u), landingWorld(u))) return true
             if (wolf && (u.rooted || !nav.clear(u, p, bodyExtentsOf(u)))) return true
             if (wolf) u.teleportTo(p.x, p.y)
+            speciesSound(u,s,targets,"land",occurrenceId(s))
             u.idle()
             if (usesAreaStrike(u.name)) {
                 if (s.dragonArt) u.scene?.events?.emit('common-impact', u, s)
@@ -116,7 +121,10 @@ export class AdventureSpeciesAbility {
         if (u.name === 'abyssal_crawler') this.warning.landing = p
         if (usesAreaStrike(u.name)) clipIce(this.warning,nav.geo)
         this.announcedAt = now
-        announce(u,this.warning,targets)
+        const id=occurrenceId(this.warning)
+        const native=speciesSound(u,this.warning,targets,"warn",id)
+        if(native)this.sound=id
+        announce(u,this.warning,targets,native)
         u.stopMoving()
         u.facing = facingFromAngle(angle)
         this.animate(this.warning.duration)

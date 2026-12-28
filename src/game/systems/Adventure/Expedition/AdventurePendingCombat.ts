@@ -468,7 +468,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
     }
     if (s.hidden) u.removeFromEnemyTarget(s.hidden)
     u.recoverUntil=s.recovery?u.scene.combatClock.nowMs+s.recovery:0
-    for(const f of s.binds??[]){const user=units.get(f.user);if(user)new WoodlandBind(u,user,f.kind,f.remaining).start()}
+    for(const f of s.binds??[]){const user=units.get(f.user);if(user)new WoodlandBind(u,user,f.kind,f.remaining,true).start()}
     for (const f of s.freezes) {
         const user = units.get(f.user)
         if (user) new Freeze(u, user, f.remaining, undefined, true).start()

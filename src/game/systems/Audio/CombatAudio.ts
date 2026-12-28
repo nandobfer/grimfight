@@ -54,11 +54,11 @@ export function announce(actor:Creature,strike:Strike,targets:readonly Creature[
     if(!actor.scene?.audioDirector) return
     const inside=targets.filter(t=>t.active && t.health>0 && !t.isInvulnerable && hit(strike,t))
     threatened.set(strike,new Set(inside))
+    if(specialized) return
     if(actor.name==="skeleton_cryomancer") {
         actor.scene.audioDirector.emit("snowWarning",strike.points[0],actor,false,undefined,occurrenceId(strike))
         return
     }
-    if(specialized) return
     const weapon=profile(actor).weapon??"spirit"
     actor.scene.audioDirector.emit(`ready-${weapon}`,actor,actor,false,inside[0])
 }

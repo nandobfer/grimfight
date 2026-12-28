@@ -4,7 +4,8 @@ import { bestiary } from "../../game/systems/Audio/BestiaryAudio"
 import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
-import { examples } from "../../game/systems/Audio/IceLightningExamples"
+import { examples as iceExamples } from "../../game/systems/Audio/IceLightningExamples"
+import { forestPack,strikes13,type Strike13 } from "../../game/systems/Audio/FrostForestAudioCatalog"
 import { sounds, cues } from "../../game/systems/Audio/AudioCatalog"
 import { DebugMusicPlayer } from "./DebugMusicPlayer"
 import { audioSession } from "../../game/systems/Audio/AudioSession"
@@ -15,6 +16,14 @@ import { surfaces, weapons, type Surface } from "../../game/systems/Audio/Combat
 
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack,...sounds[k].files].join(" "))]))
+const examples={...iceExamples}
+for(const id of Object.keys(strikes13) as Strike13[])
+    examples[strikes13[id]]=[`${id}-warning`,`${id}-build`,`${id}-burst`,`${id}-tail`]
+for(const k of cues)if(sounds[k].pack===forestPack){
+    const theme=/ice|glacial|crystal|winter/.test(k)?"Catedral Congelada Frozen Cathedral":"Floresta Esquecida Forgotten Forest"
+    const group=/-(warning|build|burst|tail|rage)$/.test(k)?"Chefes":k.includes("_")||k.endsWith("-hold")?"Bestiário":"Ambiente"
+    searchText.set(k,`${searchText.get(k)} ${fold(theme+" "+group)}`)
+}
 for(const key of Object.keys(poisonSounds) as PoisonCue[]){
     const {owner,role}=poisonSounds[key]
     searchText.set(key,`${searchText.get(key)} ${role} ${fold(poisonCoverage[owner][0])}`)
@@ -93,8 +102,11 @@ export function DebugSounds() {
                 />
                 <Button onClick={() => audio?.stopPreview()}>Parar</Button>
             </Stack>
-            {Object.entries(examples).filter(([name,keys])=>fold(`${name} gelo-eletricidade-05`).includes(fold(query)) ||
-                keys.some(key=>fold(sounds[key].title).includes(fold(query)))).map(([label,keys])=>
+            <Stack direction="row" flexWrap="wrap">
+                {["Catedral","Floresta","Bestiário","Chefes"].map(label=>
+                    <Button key={label} onClick={()=>set(label)}>{label}</Button>)}
+            </Stack>
+            {Object.entries(examples).filter(([,keys])=>keys.some(key=>matches.includes(key))).map(([label,keys])=>
                 <Button key={label} disabled={!mixer} onClick={()=>void audio?.example(keys,repeat)}>Ouvir fases · {label}</Button>)}
             {!matches.length && "Nenhum som encontrado"}
             {matches.map((k) => {

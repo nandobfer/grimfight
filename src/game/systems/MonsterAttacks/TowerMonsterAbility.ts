@@ -9,7 +9,10 @@ import { combatDelta } from "../CombatClock"
 import { announce, occurrenceId, resolveWarning } from "../Audio/CombatAudio"
 import { BossStrikeAudio } from "../Audio/BossStrikeAudio"
 import { legacyAttacks } from "../Adventure/Expedition/AdventureBossCatalog"
-import { BOSS_SPECIES } from "./MonsterAttackPatterns"
+import { BOSS_SPECIES, isBossSpecies } from "./MonsterAttackPatterns"
+import { royal } from "../Audio/DungeonAudioCatalog"
+import { isStrike13 } from "../Audio/FrostForestAudioCatalog"
+import { speciesSound } from "../Audio/FrostForestAudio"
 import { bodyExtentsOf } from "../Movement/ArenaBounds"
 import type { BossAttack, BossPattern } from "./MonsterAttackPatterns"
 import { BossStrikeEffects, drawStrike, type BossVisualTheme } from "./StrikeEffects"
@@ -106,11 +109,17 @@ export class TowerMonsterAbility {
             life.add(() => graphics.destroy())
         }
         const { strike } = cast
-        this.soundId=owner.name==="skeleton_king"?legacyAttacks(BOSS_SPECIES.skeleton_king.theme)[strike.kind]:undefined
-        if(scene.audioDirector && !restoring && left===strike.duration) announce(owner,strike,enemiesOf(owner),!!this.soundId)
+        const id=isBossSpecies(owner.name)?legacyAttacks(BOSS_SPECIES[owner.name].theme)[strike.kind]:undefined
+        this.soundId=royal(id)||isStrike13(id)?id:undefined
+        if(scene.audioDirector && !restoring && left===strike.duration){
+            const targets=enemiesOf(owner)
+            const native=speciesSound(owner,strike,targets,"warn",occurrenceId(strike))
+            if(native)life.add(()=>scene.audioDirector?.cancelCue?.(occurrenceId(strike)))
+            announce(owner,strike,targets,!!this.soundId || native)
+        }
         if(scene.audioDirector && this.soundId){
             this.sound??=new BossStrikeAudio()
-            this.sound.update(owner,this.soundId,pending.view,this.sequence,left!==strike.duration)
+            this.sound.update(owner,this.soundId,pending.view,this.sequence,restoring || left!==strike.duration)
             life.add(()=>{if(pending.remaining>0) this.sound?.cancel()})
         }
         if(owner.name==="skeleton_cryomancer") life.add(()=>scene.audioDirector?.cancelCue?.(occurrenceId(strike)))
@@ -202,7 +211,9 @@ function enemiesOf(owner: Creature): Creature[] {
 }
 
 function hitAll(owner: Creature, strike: Strike, type: DamageType, raw: number, after?: (target: Creature) => void, origin?: "basic-attack") {
-    applyStrikeImpact(owner, strike, enemiesOf(owner), {
+    const enemies=enemiesOf(owner)
+    speciesSound(owner,strike,enemies,"land",occurrenceId(strike))
+    applyStrikeImpact(owner, strike, enemies, {
         type,
         origin,
         requireCaster: true,

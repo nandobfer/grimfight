@@ -3,7 +3,7 @@ import type { Game } from "../../scenes/Game"
 import type { Point } from "./AudioCatalog"
 import type { AudioDirector } from "./AudioDirector"
 import type { DungeonAudioSources } from "./DungeonAudioSources"
-import { dungeonPack } from "./DungeonAudioCatalog"
+import { environments } from "./DungeonAudioProfiles"
 import { sounds } from "./AudioCatalog"
 
 export class DungeonAudio {
@@ -17,7 +17,9 @@ export class DungeonAudio {
     private active=false
     private pressure=0
     private generation=0
-    private layer?: "tension"|"embers"
+    private layer?: keyof typeof sounds
+    private profile?: ReturnType<typeof environments.get>
+    private start=0
     constructor(private game:Game, private audio:AudioDirector, private sources?:DungeonAudioSources){
         audio.life.add(()=>this.close())
         audio.life.on(game.events,"pause",()=>this.resetSteps())
@@ -51,12 +53,20 @@ export class DungeonAudio {
     private sees=(p:Point)=>this.audio.sees(p)
     tick(fight:boolean,center:Point){
         const {game,audio,sources}=this
-        if(game.appearance.theme!=="dark-dungeon") return this.close()
+        const p=environments.get(game.appearance.theme)
+        if(this.profile!==p) this.close()
+        if(!p) return
+        this.profile=p
+        if(!sources && p.region){
+            if(!fight) this.resetSteps()
+            else for(const u of game.playerTeam.getChildren(true))
+                this.walk(u,u.x,u.y,!u.moving || !!u.control?.motion?.step)
+        }
         const step=this.step
         this.step=undefined
         const generation=this.generation
         if(step && step.actor.active && step.actor.visible && audio.canHear(step.actor,step.point))
-            audio.play("stoneStep",step.point,step.actor,false,{
+            audio.play(p.step,step.point,step.actor,false,{
                 valid:()=>generation===this.generation && step.actor.active && this.positions.get(step.actor)===step.track,
                 priority:step.actor===audio.hero?3:4,
             })
@@ -66,52 +76,59 @@ export class DungeonAudio {
         this.next=now+100
         if(!this.entered){
             this.entered=true
-            audio.dungeonMetric("dungeon_entries")
+            this.start=performance.now()
+            audio.dungeonMetric(`${p.region??"dungeon"}_entries`)
         }
         this.pressure=Math.min(1,Math.max(0,this.pressure+(fight ? .25 : -.14)))
-        audio.layer("cavern","cavern",undefined,1-this.pressure*.58,()=>{
-            if(!this.active && valid()){this.active=true;audio.dungeonMetric("dungeon_active")}
-        })
+        audio.layer(p.bed,p.bed,undefined,1-this.pressure*.58,()=>{
+            if(this.active || !valid())return
+            this.active=true
+            audio.dungeonMetric(`${p.region??"dungeon"}_active`)
+            if(p.region)audio.dungeonMetric(`${p.region}_ms`,Math.round(performance.now()-this.start))
+        },valid)
         const fire=sources?.nearest(center,this.fire,this.sees)
-        const layer=this.pressure>0?"tension":fire || !sources?"embers":undefined
-        if(this.layer && (layer!==this.layer || (layer==="embers" && fire!==this.fire))) audio.stopPersistent(this.layer)
+        const layer=this.pressure>0?p.fight:fire || !sources?p.near:undefined
+        if(this.layer && (layer!==this.layer || (layer===p.near && fire!==this.fire))) audio.stopPersistent(this.layer)
         this.fire=fire
         this.layer=layer
-        if(layer==="tension") audio.layer(layer,layer,undefined,this.pressure)
-        if(layer==="embers"){
+        if(layer===p.fight) audio.layer(layer,layer,undefined,this.pressure,undefined,valid)
+        if(layer===p.near){
             const distance=fire?Math.hypot(center.x-fire.x,center.y-fire.y):200
-            audio.layer(layer,layer,fire,1/(1+(distance/145)**2))
+            audio.layer(layer,layer,fire,1/(1+(distance/145)**2),undefined,valid)
         }
         if(!this.sparse) this.sparse=now+1800
         if(now<this.sparse) return
         this.sparse=now+(fight?8500:3100)+(++this.index*1879%3600)
-        if(sources && this.index%3===0){
+        if((sources || (p.region && fight)) && this.index%3===0){
             const enemy=game.enemyTeam.getChildren(true).find(u=>u.active && u.visible && u.health>0 &&
                 Math.hypot(u.x-center.x,u.y-center.y)<230 && audio.canHear(u,u))
             if(enemy){
-                audio.play("presence",enemy,enemy,false,{valid:()=>valid() && enemy.active && enemy.visible})
+                audio.play(p.presence,enemy,enemy,false,{valid:()=>valid() && enemy.active && enemy.visible})
                 return
             }
         }
-        const key=this.index%2?"drip":"chains"
-        const points=key==="drip"?sources?.drops:sources?.links
+        const key=this.index%2?p.detail:p.far
+        const points=key===p.detail?sources?.drops:sources?.links
         const point=points?.find(p=>Math.hypot(center.x-p.x,center.y-p.y)<420 && this.sees(p))??fire
         if(!sources || point) audio.play(key,point,undefined,false,{valid})
     }
     close(){
-        if(!this.entered) return
+        const p=this.profile
+        if(!p || !this.entered) return
+        this.profile=undefined
         this.generation++
         this.resetSteps()
-        for(const id of ["cavern","embers","tension"]) this.audio.stopPersistent(id)
+        for(const id of [p.bed,p.near,p.fight]) this.audio.stopPersistent(id)
         let residual=0
         for(const voice of this.audio.mixer?.voices??[]){
             const def=sounds[voice.key]
-            if(def.pack!==dungeonPack || voice.preview || def.channel!=="ambient") continue
+            if(def.pack!==sounds[p.bed].pack || voice.preview || (def.channel!=="ambient" && voice.key!==p.step)) continue
             if(def.mode==="persistent") residual++
             voice.stop()
         }
-        this.audio.dungeonMetric("dungeon_exits")
-        if(residual) this.audio.dungeonMetric("dungeon_residual",residual)
+        this.audio.dungeonMetric(`${p.region??"dungeon"}_exits`)
+        if(residual) this.audio.dungeonMetric(`${p.region??"dungeon"}_residual`,residual)
+        if(p.region)this.audio.leaveForestTheme?.()
         this.entered=this.active=false
         this.next=this.sparse=this.pressure=0
         this.layer=this.fire=undefined

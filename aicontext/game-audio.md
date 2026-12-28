@@ -4,6 +4,16 @@
 
 `AudioDirector` usa o ciclo da zona de Edno para manter a camada da barreira, independentemente da vida do dono e do escudo pessoal. Correntes, deslocamento de Dracula e anúncios de aura usam cancelamento por ocorrência. Os quadros integrais da Aventura transportam apenas as barreiras vigentes para retomada após revelação. Nenhum estado sonoro entra no save. [Cobertura e aceite S09](../docs/evidence/gri-248/README.md).
 
+## Catedral e Floresta · S13
+
+`DungeonAudio` escolhe o perfil pela aparência efetiva, acompanha deslocamentos e invalida fontes antigas na troca de tema. Na réplica os passos usam as posições aceitas antes da reconciliação. `BestiaryAudio.signature` consulta `thematic` e a coleção compartilhada em separado. `CombatAudio` mantém o registro de ameaças para a esquiva mesmo quando o aviso especializado substitui a preparação genérica. O contato passa pelo resolvedor comum, com precedência das defesas.
+
+`BossStrikeAudio` acompanha sequência, portador e golpe. O identificador vem da rotação da espécie na Torre e do plano da expedição na Aventura. `AdventureCombatEvents` transporta os eventos de espécie, vítimas, ocorrências e cancelamentos. O cliente valida visibilidade, origem e idade antes de tocar. `WoodlandBind` registra a camada pelo alvo e a encerra ao expirar. A restauração recria apenas a sustentação. `AdventureFrostForestAudio` reconcilia o identificador, alvo, tipo e tempo restante publicados pelo anfitrião com o controle visível e o relógio local. O áudio não acrescenta campos ao save.
+
+### Telemetria · audio / gelo-mata
+
+Em `play_summary`, `audio_ice_` e `audio_wood_` separam os temas. Agrupe por deploy e modo, somando antes de dividir: `active / entries` mede fundos iniciados, `ms / active` mede a carga média até o início, `(announced - timely) / announced` mede avisos de chefe perdidos e `residual / exits` mede fontes persistentes residuais por saída. Os avisos pertencem ao tema de origem do golpe. Entradas e respostas podem cair em janelas diferentes. Avalie `fps` com `samples` e descarte estimativas sem denominador ou com amostragem insuficiente. `audioOverflow` indica saturação compartilhada. Até doze amostras de cinco segundos ativos, com descarga parcial no encerramento. Cobertura limitada à produção web elegível; desktop, offline, DNT, bloqueadores, debug e prévia deixam lacunas.
+
 ## Gelo e eletricidade · S05
 
 `IceLightningSounds` define o catálogo, a origem de cada fase e as assinaturas contadas. `IceLightningExamples` agrupa a escuta isolada de Debug → Sons. `sustain` registra uma ocorrência por efeito em `IceLightningAudio` e devolve sua função de encerramento. O registro por cena aceita estados restaurados antes do diretor; `AdventureScene` sincroniza após `restoreActions` e a criação do diretor. O jogo usa os estados de combate existentes, sem gravar vozes no save. A réplica reconcilia as persistências observadas e o diretor acompanha posição e progresso no `postupdate`.

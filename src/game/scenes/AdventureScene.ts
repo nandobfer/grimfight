@@ -4,6 +4,7 @@ import { Game } from "./Game"
 import { restoringFlows } from "../systems/Audio/PoisonAbilityAudio"
 import { AudioDirector } from "../systems/Audio/AudioDirector"
 import { AdventureAudioGroups } from "../systems/Audio/BestiaryMetrics"
+import { environments } from "../systems/Audio/DungeonAudioProfiles"
 import { DungeonAudio } from "../systems/Audio/DungeonAudio"
 import { DungeonAudioSources } from "../systems/Audio/DungeonAudioSources"
 import { CharacterRegistry } from "../creature/CharacterRegistry"
@@ -371,7 +372,7 @@ export class AdventureScene extends Game {
         resumeFlows?.(this.audioDirector)
         this.audioDirector?.ice.sync()
         this.audioDirector?.warmWarnings(this.expedition.plan.attacks)
-        if(this.audioDirector && this.settings.theme==="dark-dungeon")
+        if(this.audioDirector && environments.has(this.settings.theme))
             this.dungeonAudio=new DungeonAudio(this,this.audioDirector,new DungeonAudioSources(this.layout,tile))
         if(this.dungeonAudio && !this.isAdventureReplica) for(const {unit:u} of this.party)
             this.audioDirector?.life.on(u,"move",(_actor:Creature,x?:number)=>{

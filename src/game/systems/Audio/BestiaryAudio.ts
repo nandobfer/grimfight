@@ -1,3 +1,4 @@
+import { animal, thematic } from "./FrostForestAudio"
 import type { Cue } from "./AudioCatalog"
 import type { BestiaryCue } from "./BestiaryAudioCatalog"
 import type { MonsterName } from "../../creature/monsters/MonsterRoster"
@@ -24,13 +25,19 @@ export const bestiary = new Map<MonsterName, Signature>([
     ["demonic", { label:"Demoníaco", step:"stepAsh", death:"fallAsh", attack:"hellBolt", effects:["hellVolley","ashHit"] }],
 ])
 export function signature(name: string) {
-    return bestiary.get(name as MonsterName)
+    return animal(name) ?? bestiary.get(name as MonsterName)
 }
 
 export function reaction(name: string, crit: boolean): Cue | undefined {
+    const beast=animal(name)
+    if(beast)return beast.reaction
     if (name === "slime") return crit ? "gelCrit" : "gelHit"
     if (name === "demonic" && !crit) return "ashHit"
 }
 
 export const bestiaryContacts = new Set<Cue>(["gelHit","gelCrit","ashHit","rotBite","shadeHit","boneSlam","piercingHit"])
 export const scopedCues = new Set<Cue>(["snowWarning","pumpkinFuse","soulLink","soulSip","soulReturn"])
+for(const s of thematic.values()){
+    bestiaryContacts.add(s.reaction)
+    if(s.effects.length)scopedCues.add(s.effects[0])
+}

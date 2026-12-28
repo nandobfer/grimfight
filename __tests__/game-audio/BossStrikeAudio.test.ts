@@ -3,7 +3,7 @@ import {BossStrikeAudio} from "../../src/game/systems/Audio/BossStrikeAudio"
 import {bossCatalog} from "../../src/game/systems/Adventure/Expedition/AdventureBossCatalog"
 import type {Creature} from "../../src/game/creature/Creature"
 
-it.each(bossCatalog.filter(e=>e.theme==="dark-dungeon"))("$id: prepara, acelera, resolve uma vez e cancela",({id,attack})=>{
+it.each(bossCatalog.filter(e=>["dark-dungeon","frozen-cathedral","forgotten-forest"].includes(e.theme)))("$id: prepara, acelera, resolve uma vez e cancela",({id,attack})=>{
     const hero={active:true,health:10,visible:true,x:5,y:0}
     const stop=vi.fn()
     const audio={hero,audible:()=>true,canHear:()=>true,sees:()=>true,dungeonMetric:vi.fn(),

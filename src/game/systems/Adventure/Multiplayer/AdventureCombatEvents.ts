@@ -6,6 +6,8 @@ import { fireSounds, type FireCue } from "../../Audio/FireAudioCatalog"
 import { sounds, type Cue } from "../../Audio/AudioCatalog"
 import { iceOwners, signature } from "../../Audio/IceLightningSounds"
 import { dungeonPack } from "../../Audio/DungeonAudioCatalog"
+import { forestPack } from "../../Audio/FrostForestAudioCatalog"
+import { animal } from "../../Audio/FrostForestAudio"
 import { fatal } from "../../Audio/CombatAudioResolver"
 import { heroScopes, heroGroups, needsRecipient, heroCue } from "../../Audio/HeroAbilityAudioCatalog"
 import { scopedCues } from "../../Audio/BestiaryAudio"
@@ -112,7 +114,7 @@ function validEmission(value: Emission): value is NonNullable<Emission> {
     )
 }
 
-const timedSkill = (event:Cue, step?:number) => !!iceOwners[event] || (event==="shatter" && step===0)
+const timedSkill = (event:Cue, step?:number) => !!iceOwners[event] || (event==="shatter" && step===0) || sounds[event]?.pack===forestPack
 
 /** Observe sprites when added to the display list. Some ability effects (e.g.
  * Explosion) own their lifetime and are not in perRoundFx. Peers only create
@@ -329,6 +331,10 @@ export class AdventureCombatEvents {
     }
     private tryAction(e: CombatEvent, actor: Creature) {
         const local=this.game.audioDirector?.hero
+        if(local && Array.isArray(e.recipients) && animal(actor.name)?.effects.includes(e.event!) &&
+            e.victim!==undefined && this.actors[e.victim]?.team===local.team && actor.team!==local.team &&
+            e.recipients.some(i=>Number.isSafeInteger(i) && i>=0 && this.actors[i]===local) && this.audible(local,e.point!))
+            e={...e,victim:this.actors.indexOf(local),victimSummon:undefined}
         if(heroGroups.has(e.event!) && Array.isArray(e.recipients) && e.victim!==undefined){
             const original=this.actors[e.victim]
             if(!original || original.team!==actor.team)return false
@@ -354,6 +360,14 @@ export class AdventureCombatEvents {
         return true
     }
     private actionReady(e:CombatEvent, actor:Creature){
+        if(sounds[e.event!].pack===forestPack){
+            const s=animal(actor.name)
+            const target=e.victim===undefined?undefined:this.actors[e.victim]
+            const key=e.event!
+            if(!(target && animal(target.name)?.reaction===key) &&
+                (e.summon || !(key===s?.step || (key===s?.death && target===actor) ||
+                (key===s?.attack && target) || (s?.effects.includes(key) && e.occurrence))))return false
+        }
         const owner=iceOwners[e.event!]
         if(owner && (actor.name!==owner || e.summon)) return false
         if(isPoison(e.event!)){

@@ -1,5 +1,6 @@
 import Phaser from "phaser"
 import { AdventureFireAudio } from "./AdventureFireAudio"
+import { AdventureFrostForestAudio } from "./AdventureFrostForestAudio"
 import type { Strike } from '../Expedition/AdventureStrike'
 import type { ExpeditionRuntime } from '../Expedition/ExpeditionRuntime'
 import {AdventureA10Events} from './AdventureA10Events'
@@ -63,6 +64,7 @@ type Actor = [
 ]
 type Frame = {
     fire?:unknown
+    binds?:ReturnType<AdventureFrostForestAudio["capture"]>
     risks?: [number,Creature['webbed'],boolean,Strike?][]
     bases?: [number,number,number][]
     groups?: ReturnType<ExpeditionRuntime['groups']>
@@ -86,6 +88,7 @@ const frequency = { command: 30, state: 20 }
 
 export class AdventureReplication {
     private fire:AdventureFireAudio
+    private forest:AdventureFrostForestAudio
     readonly special:AdventureA10Events
     private actors: Creature[]
     private base: number
@@ -124,6 +127,7 @@ export class AdventureReplication {
         this.actors = [...party.map((p) => p.unit), ...game.enemyTeam.getChildren()]
         this.special=new AdventureA10Events(game,this.actors)
         this.fire=new AdventureFireAudio(game,session,this.actors)
+        this.forest=new AdventureFrostForestAudio(game,session,this.actors)
         this.base = this.actors.length
         this.spawnSignature=JSON.stringify(this.actors.map(a=>[a.name,a.x,a.y]))
         if (economy.formation)
@@ -176,6 +180,7 @@ export class AdventureReplication {
                 this.ready = false
                 this.combat.resetAudio()
                 this.fire.reset()
+                this.forest.receive()
                 this.iceFrame=undefined
                 if(!this.session.host) this.game.audioDirector?.ice?.clear()
                 this.game.dungeonAudio?.resetSteps()
@@ -408,6 +413,7 @@ export class AdventureReplication {
         const frame: Frame = {
             barriers:full && !this.ended ? this.combat.captureBarriers() : undefined,
             fire:this.fire.capture(full?"sync":"update"),
+            binds:this.forest.capture(),
             bases: full ? this.actors.slice(this.party.length,this.base).map(u => [u.baseMaxHealth,u.baseAttackDamage,u.baseAbilityPower]) : undefined,
             groups: full ? this.economy.expedition?.groups() : undefined,
             risks,
@@ -455,6 +461,7 @@ export class AdventureReplication {
         if(f.full && f.seq>this.audioFrame) this.combat.resetLayers()
         if (this.frames.accept(f.seq)) {
             this.applyWorld(f)
+            this.forest.receive(f.end||f.halt?undefined:f.binds)
             if(!f.end && !f.halt)this.fire.receive(f.fire)
             this.audioFrame = f.seq
             this.combat.noteAudioFrame(f.seq)
@@ -610,6 +617,7 @@ export class AdventureReplication {
     after(delta: number) {
         if (!this.session.host && this.ready && !this.ended) {
             this.combat.revealAudio(this.audioFrame, this.observed)
+            if(!this.session.suspended)this.forest.reveal(this.observed)
             if(this.iceFrame!==undefined){
                 this.game.audioDirector?.ice?.apply(this.iceFrame,this.actors,this.observed)
                 this.iceFrame=undefined
@@ -653,6 +661,7 @@ export class AdventureReplication {
     dispose() {
         this.combat.dispose()
         this.fire.dispose()
+        this.forest.receive()
         this.special.dispose()
         for (const label of this.labels.values()) label.destroy()
         this.session.changed = () => {}

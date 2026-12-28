@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process"
 import { audioPaths, sounds } from "../../src/game/systems/Audio/AudioCatalog.ts"
 import { commerceSounds } from "../../src/game/systems/Audio/CommerceSounds.ts"
 import { icePack, iceSounds } from "../../src/game/systems/Audio/IceLightningSounds.ts"
+import { forestPack } from "../../src/game/systems/Audio/FrostForestAudioCatalog.ts"
 import { dungeonPack } from "../../src/game/systems/Audio/DungeonAudioCatalog.ts"
 
 const mode = process.argv[2]
@@ -91,7 +92,7 @@ function render(pack: string, source: string, names: string[], dest: string) {
             { stdio: "inherit", env: { ...process.env, OPENBLAS_NUM_THREADS: "1", OMP_NUM_THREADS: "1" } },
         )
     const strict = pack === "navegacao-01" ? ["--strict"] : []
-    if (pack === combat || pack === dungeonPack || pack === firePack || pack === poisonPack) renderCombat(pack, source, dest, run)
+    if (pack === forestPack || pack === combat || pack === dungeonPack || pack === firePack || pack === poisonPack) renderCombat(pack, source, dest, run)
     else if (pack === icePack) renderCatalog(pack, iceSounds, source, names, dest, run)
     else if (pack === commerce) renderCatalog(pack, commerceSounds, source, names, dest, run)
     else if (pack === bestiaryPack) renderCatalog(pack, bestiarySounds, source, names, dest, run)
@@ -116,7 +117,7 @@ function render(pack: string, source: string, names: string[], dest: string) {
 
 function renderCombat(pack: string, source: string, dest: string, run: (file: string, ...args: string[]) => unknown) {
     if (mode !== "generate" && mode !== "import") throw Error("Invalid mode")
-    const variable = pack === poisonPack ? "SFX_POISON" : pack === firePack ? "SFX_FIRE" : pack === dungeonPack ? "SFX_DUNGEON" : "SFX_COMBAT"
+    const variable = pack === forestPack ? "SFX_FOREST" : pack === poisonPack ? "SFX_POISON" : pack === firePack ? "SFX_FIRE" : pack === dungeonPack ? "SFX_DUNGEON" : "SFX_COMBAT"
     const output = mode === "generate" ? mkdtempSync(join(tmpdir(), `grim-${pack}-`)) : process.env[variable]
     if (!output) throw Error(`Set ${variable} to the generated directory`)
     console.log(output)

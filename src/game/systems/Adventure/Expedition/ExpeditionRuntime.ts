@@ -110,8 +110,11 @@ export class ExpeditionRuntime {
             else if(!this.view?.impact || host) this.sound.cancel()
             if(!this.heardRage && (host?this.boss.enraged:this.view?.rage)){
                 this.heardRage=true
-                if(this.flow.phase==="battle" && actor?.visible && actor.active && actor.name==="skeleton_king")
-                    this.game.audioDirector.play("kingRage",actor,actor)
+                if(this.flow.phase==="battle" && actor?.visible && actor.active){
+                    const key=actor.name==="skeleton_king"?"kingRage":actor.name==="glacial_guardian"?"ice-rage":
+                        actor.name==="ancient_ent"?"wood-rage":undefined
+                    if(key)this.game.audioDirector.play(key,actor,actor)
+                }
             }
         }
         if (!this.pendingImpacts.size) return

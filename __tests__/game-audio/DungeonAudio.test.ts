@@ -6,6 +6,24 @@ import {bossPlan} from "../../src/game/systems/Adventure/Expedition/AdventureBos
 import type {Game} from "../../src/game/scenes/Game"
 import type {AudioDirector} from "../../src/game/systems/Audio/AudioDirector"
 
+it("descarta carga antiga, acompanha passos e muda da Catedral para a Floresta",()=>{
+    const actor={active:true,visible:true,moving:true,x:0,y:0,health:1}
+    const game={appearance:{theme:"frozen-cathedral"},combatClock:{nowMs:0},game:{},playerTeam:{getChildren:()=>[actor]}}
+    const audio={life:{on:vi.fn(),add:vi.fn()},dungeonMetric:vi.fn(),layer:vi.fn(),play:vi.fn(),stopPersistent:vi.fn(),canHear:()=>true}
+    const d=new DungeonAudio(game as unknown as Game,audio as unknown as AudioDirector)
+    d.tick(true,actor)
+    actor.x=30
+    d.tick(true,actor)
+    expect(audio.play.mock.calls[0][0]).toBe("ice-step")
+    game.appearance.theme="forgotten-forest"
+    d.tick(false,actor)
+    audio.layer.mock.calls[0][4]()
+    expect(audio.layer.mock.calls[0][5]()).toBe(false)
+    expect(audio.stopPersistent).toHaveBeenCalledWith("ice-bed")
+    expect(audio.dungeonMetric).not.toHaveBeenCalledWith("ice_active")
+    expect(audio.layer.mock.calls.slice(-2).map(c=>c[0])).toEqual(["wood-bed","wood-near"])
+})
+
 it("seleciona fogo estável perto da entrada e rejeita pontos invisíveis",()=>{
     const config={size:"small",theme:"dark-dungeon",seed:42,floor:1} as const
     const map=generate(config)

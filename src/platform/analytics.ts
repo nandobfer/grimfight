@@ -55,6 +55,8 @@ function loadTracker() {
 
 const audioFields = ["attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
     "poison_eligible","poison_played","poison_grouped","poison_dropped",
+    "ice_entries","ice_active","ice_ms","ice_announced","ice_timely","ice_exits","ice_residual",
+    "wood_entries","wood_active","wood_ms","wood_announced","wood_timely","wood_exits","wood_residual",
     "skill_fire_played","skill_fire_dropped","skill_fire_channels","skill_fire_residual",
     "result_confirmed","result_played","result_duplicate","result_conflict","result_dropped","level_grouped",
     "result_restored","result_repeat_suppressed",
@@ -129,6 +131,9 @@ class GameAnalytics {
         let impactSamples=0, impactFps=0, recentContact=false
         let skillSamples=0, skillFps=0, recentSkill=false
         let dungeonSamples=0,dungeonFps=0,recentWarning=false
+        const regions=["ice","wood"] as const
+        const stats=()=>({samples:0,fps:0,recent:false})
+        const forest={ice:stats(),wood:stats()}
         let poisonSamples=0,poisonFps=0,recentPoison=false
         let fireSamples=0,fireFps=0,recentFire=false
         let paused = false, bossWon = false, defeated = false
@@ -190,7 +195,13 @@ class GameAnalytics {
                 if(next>65535) audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+next-65535)
                 return
             }
-            if(key.startsWith("dungeon_") || key.startsWith("poison_")){
+            const region=regions.find(r=>key.startsWith(`${r}_`))
+            if(region){
+                if(paused || scene.game.isPaused || !scene.sys.isActive() || document.hasFocus?.()===false ||
+                    !Number.isSafeInteger(count) || count<0)return
+                forest[region].recent=true
+            }
+            if(region || key.startsWith("dungeon_") || key.startsWith("poison_")){
                 if(!Number.isSafeInteger(count)||count<1) return
                 if(key.startsWith("poison_")){
                     if(paused || scene.game.isPaused || !scene.sys.isActive()) return
@@ -221,6 +232,14 @@ class GameAnalytics {
                 const mean = fps / samples
                 const averageFps = !samples ? "unknown" : mean < 30 ? "<30" : mean < 50 ? "30-49" : mean < 60 ? "50-59" : "60+"
                 const impacts:Record<string,string|number>={}
+                for(const r of regions){
+                    const {samples:n,fps:sum,recent}=forest[r]
+                    if(n || recent){
+                        impacts[`audio_${r}_samples`]=n
+                        impacts[`audio_${r}_fps`]=!n?"unknown":sum/n<30?"<30":sum/n<50?"30-49":sum/n<60?"50-59":"60+"
+                    }
+                    forest[r]=stats()
+                }
                 if(poisonSamples || recentPoison){
                     const avg=poisonFps/poisonSamples
                     Object.assign(impacts,{audio_poison_eligible:0,audio_poison_played:0,audio_poison_grouped:0,audio_poison_dropped:0,
@@ -286,6 +305,14 @@ class GameAnalytics {
             const value = scene.game.loop.actualFps
             if (!Number.isFinite(value) || value <= 0) return
             fps += value
+            if(document.hasFocus?.()!==false && navigator.doNotTrack!=="1")for(const r of regions){
+                const s=forest[r]
+                if(s.recent || scene.appearance?.theme===(r==="ice"?"frozen-cathedral":"forgotten-forest")){
+                    s.fps+=value
+                    s.samples++
+                    s.recent=false
+                }
+            }
             if(recentPoison){
                 poisonSamples++
                 poisonFps+=value

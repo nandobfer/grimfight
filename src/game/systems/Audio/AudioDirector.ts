@@ -24,7 +24,10 @@ import { combatNow } from "../CombatClock"
 import { IceLightningAudio } from "./IceLightningAudio"
 import { occurrenceId } from "./CombatAudio"
 import { iceOwners, signature as iceSignature, skillMetrics } from "./IceLightningSounds"
-import { royal, royalNames } from "./DungeonAudioCatalog"
+import { royal } from "./DungeonAudioCatalog"
+import { forestPack,isStrike13 } from "./FrostForestAudioCatalog"
+import { legacyAttacks } from "../Adventure/Expedition/AdventureBossCatalog"
+import { BOSS_SPECIES, isBossSpecies } from "../MonsterAttacks/MonsterAttackPatterns"
 import { PoisonAbilityAudio } from "./PoisonAbilityAudio"
 import { isPoison, poisonSounds, type PoisonCue } from "./PoisonAudioCatalog"
 
@@ -174,6 +177,12 @@ export class AudioDirector {
     private sustained = new Map<string, () => void>()
     private prepared?: { actor: Creature; file: string }
     private epoch = 0
+    private forestEpoch=0
+    leaveForestTheme(){
+        this.forestEpoch++
+        for(const voice of this.mixer?.voices??[])
+            if(!voice.preview && sounds[voice.key].pack===forestPack)voice.stop()
+    }
     get generation(){return this.epoch}
     private progressionEpoch = 0
     private audition = 0
@@ -392,7 +401,7 @@ export class AudioDirector {
         this.warnings=attacks
         const mixer=this.mixer
         if(!mixer || this.silent() || !audioSettings.read().combat) return
-        for(const id of attacks) if(royal(id))
+        for(const id of attacks) if(royal(id)||isStrike13(id))
             for(const file of sounds[`${id}-warning`].files) void mixer.cache.get(file)
     }
     private warmPoison(){
@@ -405,7 +414,8 @@ export class AudioDirector {
     private warm() {
         const mixer = this.mixer
         if (!mixer) return
-        if(!this.listener) this.warmWarnings(this.scene.enemyTeam?.getChildren?.().some(u=>u.name==="skeleton_king") ? Object.keys(royalNames) : [])
+        if(!this.listener) this.warmWarnings(this.scene.enemyTeam?.getChildren?.().flatMap(u=>
+            isBossSpecies(u.name)?legacyAttacks(BOSS_SPECIES[u.name].theme):[])??[])
         if(this.silent()) return
         this.warmPoison()
         const needed = new Set<Cue>(["gold", "chest", "death", "heal"])
@@ -645,7 +655,9 @@ export class AudioDirector {
         }
         const step=options.step
         const skill=iceSignature.has(key) && !step
-        const tracked=options.occurrence && (iceSignature.has(key) || key==="sparkJump" || (key==="shatter" && step===0))
+        const forestEpoch=this.forestEpoch
+        const tracked=options.occurrence && (iceSignature.has(key) || key==="sparkJump" || (key==="shatter" && step===0) ||
+            (def.pack===forestPack && (key.startsWith("warn-") || key.startsWith("land-"))))
         const identity=tracked?`${key}:${options.occurrence}:${step??0}`:undefined
         if(identity && !this.rememberSkill(identity)){
             if(key==="sparkJump") this.metric("skill_jump_blocked")
@@ -879,6 +891,7 @@ export class AudioDirector {
             const heard=voice.layer ? voice.layer.point : point
             if (
                 !buffer || this.life.disposed || canceled || (hero && this.lastAbilityFile.get(key)===voice.file) ||
+                (def.pack===forestPack && forestEpoch!==this.forestEpoch) ||
                 (poison && !this.scene.isAdventureReplica && this.scene.state!=="fighting") ||
                 (options.valid && !options.valid()) || (members ? !representative :
                     attached && (options.summon ? !options.summon.active || !options.summon.visible : actor && (!actor.active || actor.frozen))) ||
