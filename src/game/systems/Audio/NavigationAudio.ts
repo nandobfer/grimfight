@@ -30,6 +30,8 @@ export class NavigationAudio {
             // A pointer/key activation also generates a click. Do not count it as a retry.
             if (event.type === "click" && this.finishUnlock) return
             if (event.type === "pointerdown" && (event as PointerEvent).pointerType === "touch") return
+            // Capture the previous outcome before Phaser handles this gesture, even after launch.
+            this.finishUnlock?.(this.context?.state === "running")
             this.exit?.finish()
             if (!this.scene && !this.transferred) this.enable()
         }
@@ -187,8 +189,7 @@ export class NavigationAudio {
         if (this.pending && now - this.pending.at <= budget.late && this.pending.priority < def.priority) return drop()
         const request = this.pending = { at: now, priority: def.priority }
         const choices = this.variants.candidates(key)
-        const file = choices.find(candidate => mixer.cache.ready(candidate)) ?? choices[0]
-        const start = (buffer?: AudioBuffer) => {
+        const start = (file: string, buffer?: AudioBuffer) => {
             if (generation !== this.generation || request !== this.pending) return drop()
             this.pending = undefined
             if (!buffer || this.scene?.debug ||
@@ -201,13 +202,27 @@ export class NavigationAudio {
                 this.metric?.("responded")
             } catch { drop() }
         }
-        if (mixer.ctx.state !== "running" && this.resuming) {
-            void Promise.all([mixer.cache.get(file), this.resuming]).then(([buffer]) => start(buffer), drop)
+        const resume = mixer.ctx.state !== "running" ? this.resuming : undefined
+        for (const file of choices) {
+            const hit = mixer.cache.ready(file)
+            if (!hit) continue
+            if (resume) void resume.then(() => start(file, hit), drop)
+            else start(file, hit)
             return
         }
-        const hit = mixer.cache.ready(file)
-        if (hit) start(hit)
-        else void mixer.cache.get(file).then(start, drop)
+        // A failed download resolves to undefined. Only the first decoded alternative wins.
+        let remaining = choices.length
+        const loaded = (file: string, buffer?: AudioBuffer) => {
+            if (!remaining) return
+            remaining--
+            if (!buffer && remaining > 0) return
+            remaining = 0
+            if (resume && buffer) void resume.then(() => start(file, buffer), drop)
+            else start(file, buffer)
+        }
+        for (const file of choices) {
+            void mixer.cache.get(file).then(buffer => loaded(file, buffer), () => loaded(file))
+        }
     }
 }
 

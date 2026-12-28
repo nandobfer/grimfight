@@ -17,7 +17,7 @@ Execuções individuais com `pnpm test <arquivo>`:
 | `__tests__/game-audio/AudioRig.test.ts` | 2 |
 | `__tests__/game-audio/NavigationRig.test.ts` | 1 |
 | `__tests__/game-audio/AudioLifecycle.test.ts` | 16 |
-| `__tests__/game-audio/NavigationAudio.test.ts` | 10 |
+| `__tests__/game-audio/NavigationAudio.test.ts` | 12 |
 | `__tests__/game-adventure/LobbyAudio.test.ts` | 5 |
 | `__tests__/deployment/analytics.test.ts` | 7 |
 
@@ -28,6 +28,10 @@ O inventário em memória e os hashes públicos foram exercitados pelos testes d
 `NavigationAudio.test.ts` cobre retorno sem ativação transitória durante carregamento e jogo, liberação em `onended`, atrasos de variantes, recusa pelo mixer e retomada após primeiro desbloqueio pendente. `LobbyAudio.test.ts` reapresenta a mesma solicitação antes de trocar de herói e verifica os tickets.
 
 Teste individual adicional: `node --test __tests__/game-audio/NavigationControls.browser.test.cjs` com `CHROME_PATH` apontando para o Chromium da imagem local do Playwright. Uma aba, Vite local, relógio controlado, saída do mixer simulada e sinalização interceptada. Passou o percurso pelos controles reais, incluindo silêncio durante foco, digitação e nova renderização, com uma recusa e nenhuma admissão. A audição em dispositivo real continua pendente.
+
+### Revisão 2
+
+`NavigationAudio.test.ts` reproduziu os dois defeitos antes da correção. Após tocar A, o retorno com cache frio solicita B e C em paralelo e toca C uma vez se B falhar. A captura de um novo gesto após `launch()` registra a falha da primeira tentativa ainda suspensa antes da retomada pelo Phaser.
 
 ## Escuta do dono · pendente antes do merge
 

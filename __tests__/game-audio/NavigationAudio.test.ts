@@ -154,6 +154,58 @@ it.each([20, 2 * budget.late])("não credita ao primeiro gesto o desbloqueio ap�
     nav.release()
 })
 
+it("encerra a primeira tentativa na captura do segundo gesto antes de o Phaser retomar o contexto", async () => {
+    vi.useFakeTimers()
+    const {nav,ctx,metric} = setup()
+    const listeners = vi.spyOn(window, "addEventListener")
+    const stop = nav.mount()
+    const gesture = listeners.mock.calls.find(([name]) => name === "keydown")![1] as EventListener
+    ctx.state = "suspended"
+    let finish!: () => void
+    ctx.resume.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve }))
+    gesture({ type: "keydown", isTrusted: true } as Event)
+    const context = nav.launch()!
+    await vi.advanceTimersByTimeAsync(budget.late / 2)
+    gesture({ type: "keydown", isTrusted: false } as Event)
+    gesture({ type: "click", isTrusted: true } as Event)
+    expect(metric.mock.calls.flat()).toEqual(["unlock_attempt"])
+    gesture({ type: "keydown", isTrusted: true } as Event)
+    expect(ctx.resume).toHaveBeenCalledOnce()
+    await context.resume()
+    finish()
+    await vi.advanceTimersByTimeAsync(budget.late)
+    expect(metric.mock.calls.flat()).toEqual(["unlock_attempt","unlock_failed"])
+    stop()
+})
+
+it("toca C fora do cache quando B falha após A, sem repetir A nem duplicar a resposta", async () => {
+    const {nav,metric} = setup()
+    let time = 0
+    vi.spyOn(performance,"now").mockImplementation(() => time)
+    nav.enable()
+    await settle()
+    const ctx = nav.launch()!
+    const scene: {debug:boolean; mixer?:AudioMixer} = {debug:false}
+    const mixer = scene.mixer = nav.attach(scene,ctx,ctx.destination,vi.fn())
+    const [a,b,c] = navigationSounds.uiBack.files
+    await mixer.cache.get(a)
+    nav.play("uiBack")
+    expect([...mixer.voices].map(v => v.file)).toEqual([a])
+    mixer.stop()
+    time += 300
+    expect(mixer.cache.ready(c)).toBeUndefined()
+    const load = mixer.cache.get.bind(mixer.cache)
+    const get = vi.spyOn(mixer.cache,"get").mockImplementation(file => file === b ? Promise.resolve(undefined) : load(file))
+    nav.play("uiBack")
+    await settle()
+    expect(get.mock.calls.map(([file]) => file)).toEqual([b,c])
+    expect([...mixer.voices].map(v => v.file)).toEqual([c])
+    expect(metric.mock.calls.flat()).toEqual(["unlock_attempt","accepted","responded","accepted","responded"])
+    mixer.dispose()
+    nav.detach(scene)
+    nav.release()
+})
+
 it("usa alternativas prontas e só avança após início real, mesmo com dois atrasos", async () => {
     const {nav,metric} = setup()
     let time = 0
