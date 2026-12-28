@@ -1,4 +1,5 @@
 import { artifactSounds } from "./ArtifactAudioCatalog.ts"
+import { arcaneSounds } from "./ArcaneAudioCatalog.ts"
 import { poisonSounds } from "./PoisonAudioCatalog.ts"
 import { heroSounds, type HeroCue } from "./HeroAbilityAudioCatalog.ts"
 import { fireSounds } from "./FireAudioCatalog.ts"
@@ -87,6 +88,7 @@ export const sounds = {
     ...commerceSounds,
     ...fireSounds,
     ...iceSounds,
+    ...arcaneSounds,
     ...poisonSounds,
     ...bestiarySounds,
 }

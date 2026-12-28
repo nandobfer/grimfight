@@ -1,4 +1,5 @@
 import { artifactPack, artifactSounds } from "../../src/game/systems/Audio/ArtifactAudioCatalog.ts"
+import { arcanePack, arcaneSounds } from "../../src/game/systems/Audio/ArcaneAudioCatalog.ts"
 import { poisonPack } from "../../src/game/systems/Audio/PoisonAudioCatalog.ts"
 import { heroPack, heroSounds } from "../../src/game/systems/Audio/HeroAbilityAudioCatalog.ts"
 import { firePack } from "../../src/game/systems/Audio/FireAudioCatalog.ts"
@@ -95,6 +96,7 @@ function render(pack: string, source: string, names: string[], dest: string) {
     if (pack === combat || pack === dungeonPack || pack === firePack || pack === poisonPack) renderCombat(pack, source, dest, run)
     else if (pack === artifactPack) renderCatalog(pack, artifactSounds, source, names, dest, run)
     else if (pack === icePack) renderCatalog(pack, iceSounds, source, names, dest, run)
+    else if (pack === arcanePack) renderCatalog(pack, arcaneSounds, source, names, dest, run)
     else if (pack === commerce) renderCatalog(pack, commerceSounds, source, names, dest, run)
     else if (pack === bestiaryPack) renderCatalog(pack, bestiarySounds, source, names, dest, run)
     else if (pack === heroPack) renderCatalog(pack, heroSounds, source, names, dest, run)

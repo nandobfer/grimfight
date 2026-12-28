@@ -37,6 +37,7 @@ export function pulse<T extends object>(plot:T):T{
 export function confirmHealing(unit: Creature, plot?:{source:string;healer:Creature}){
     if(plot && confirmRecovery(unit,plot)) return
     if(heroHeal(unit,plot))return
+    if(plot && plot.healer?.name==="rokmora" && periodicHealing.has(plot)) return
     if(plot && periodicHealing.has(plot) && plot.healer.name==="helyna"){
         const key=plot.source==="Rejuvenation"?"sprout":plot.source==="Regeneração Frenética"?"bearPulse":undefined
         if(key)return unit.scene.audioDirector?.emit(key,unit,plot.healer,false,unit)
@@ -96,7 +97,7 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     if(direct && ctx.silent) return
     if(actor.name==="megumin" && source===actor.abilityName) return
     const defense=r.type==="block" || r.absorbed>0
-    if(ctx?.defensesOnly && !defense) return
+    if(direct && ctx.defensesOnly && !defense) return
     if(!basic && !defense && !direct && hitFxType!=="fire") return
     if(direct && ctx.victim) ctx.consumed=true
     const w=(direct && ctx.weapon) || profile(actor).weapon || "spirit"

@@ -2,7 +2,7 @@
 
 ## Itens, artefatos e aprimoramentos · S12
 
-`ArtifactAudioCatalog` relaciona os registros às manifestações de combate, escolhas de preparação e silêncios intencionais. A ordem de `gear` define os índices de som no protocolo de Aventura `actions-9`. Ao mudar essa ordem, atualize a compatibilidade da sala. A seleção de variante é local.
+`ArtifactAudioCatalog` relaciona os registros às manifestações de combate, escolhas de preparação e silêncios intencionais. A ordem de `gear` define os índices de som no protocolo de Aventura `actions-10`. Ao mudar essa ordem, atualize a compatibilidade da sala. A seleção de variante é local.
 
 Com as fontes do piloto V1 e cache offline, use `pnpm audio:generate artefatos-12` para comparar as matrizes e os MP3 com os hashes versionados. `pnpm audio:import artefatos-12` produz o pacote para distribuição. Consulte o [mapa, medições e roteiro de escuta](evidence/gri-251/README.md).
 
@@ -22,6 +22,7 @@ Com as fontes abaixo e o ambiente offline, rode `pnpm audio:generate veneno-alqu
 
 ## Reprodução offline
 
+Para [Magia arcana e destino · S10](evidence/gri-249/README.md), use `pnpm audio:generate arcano-10` para reproduzir e conferir o pacote ou `pnpm audio:import arcano-10` para publicar uma nova composição no diretório local. A [receita](../assets-src/audio/packages/arcano-10/forja.py) verifica as amostras contra o piloto. Os limites de repetição em segundos excluem as margens do arquivo; `seam` mede a diferença entre amostras na junção interna após decodificação. Procure `arcano-10` em **Debug → Sons** para comparar fases e variantes.
 Para [Fogo e lava](evidence/gri-245/README.md), configure `SFX_SOURCE` e `SFX_VSCO` como abaixo. Rode `pnpm audio:generate fogo-lava-01` duas vezes e compare as pastas temporárias. Aponte `SFX_FIRE` para a pasta verificada e rode `pnpm audio:import fogo-lava-01`. O importador confere os hashes de áudio, as medições e os insumos antes de copiar os MP3. Os pontos de emenda usam a margem `loopMargin` do catálogo em cada ponta.
 
 Para [Gelo e eletricidade · S05](evidence/gri-244/README.md), `pnpm audio:generate gelo-eletricidade-05` recompõe as variantes do catálogo em um diretório temporário. `pnpm audio:import gelo-eletricidade-05` grava os manifestos e copia os MP3 verificados. A [receita e os créditos](../assets-src/audio/packages/gelo-eletricidade-05/guia.txt) usam as fontes CC0 da V1. O campo `seam` mede a maior diferença absoluta entre primeira e última amostras decodificadas por canal. `lead` e `tail` contam amostras nas extremidades abaixo do limiar de atividade.
