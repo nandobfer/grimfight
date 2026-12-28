@@ -770,7 +770,8 @@ export class AudioDirector {
                 (key === "merchant" && options.merchantOpen
                     ? !options.merchantOpen() || performance.now() - at > budget.merchantLate
                     : loop === undefined && performance.now() - at > budget.late) ||
-                (!members && !voice.result && heard && this.listener && (!this.listener.sees(heard) ||
+                (!members && !voice.result && !(options.finalImpact && this.artifacts.terminal===voice) &&
+                    heard && this.listener && (!this.listener.sees(heard) ||
                     (actor && !this.listener.sees(actor)) || (victim && !this.listener.sees(victim))))
             )
                 return failed()

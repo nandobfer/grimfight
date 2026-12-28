@@ -6,32 +6,52 @@ import {Game} from "../../src/game/scenes/Game"
 import {BonusHealthAugment} from "../../src/game/systems/Augment/BonusHealthAugment"
 import {MonsterRegistry} from "../../src/game/creature/monsters/MonsterRegistry"
 import {ColossusAugment} from "../../src/game/systems/Augment/ColossusAugment"
+import {Grid} from "../../src/game/tools/Grid"
+import {ArenaGeometry} from "../../src/game/systems/Arena/ArenaGeometry"
+import {classic} from "../../src/game/systems/Arena/ArenaPresets"
+import {PlayerTeam} from "../../src/game/creature/character/PlayerTeam"
+import {CharacterRegistry} from "../../src/game/creature/CharacterRegistry"
 import {gearHit} from "../../src/game/systems/Audio/ArtifactAudio"
 
 it("Colossus acompanha a entrada na frente depois da escolha e ignora reconstruções",async()=>{
-    const a=iceArena(),actor=a.hero("reno"),choice=new ColossusAugment()
-    const placement=vi.spyOn(actor,"getPlacement").mockReturnValue("back")
-    Object.assign(a.scene,{state:"idle",canPrepare:()=>true})
-    vi.spyOn(a.scene.runProgression,"takeAugmentOffer").mockReturnValue(true)
-    a.scene.playerTeam.addAugment=aug=>aug.applyModifier(actor)
-    expect(Game.prototype.chooseAugment.call(a.scene,choice)).toBe(true)
-    expect(a.play).not.toHaveBeenCalled()
-    placement.mockReturnValue("front")
+    const {scene,play}=iceArena(),choice=new ColossusAugment()
+    const grid=Object.assign(Object.create(Grid.prototype),{scene,showDropOverlay:vi.fn(),
+        hideDropOverlay:vi.fn(),showHighlightAtWorld:vi.fn(),hideHighlight:vi.fn(),updateCharacterCount:vi.fn()})
+    Object.assign(scene,{state:"idle",canPrepare:()=>true,runArena:new ArenaGeometry(classic),arenaDebug:undefined,
+        grid,preparation:undefined,camera:{getWorldPoint:(x,y)=>({x,y})}})
+    const team=scene.playerTeam=new PlayerTeam(scene,true)
+    vi.spyOn(scene,"saveProgress").mockImplementation(()=>{})
+    vi.spyOn(team,"saveCurrentCharacters").mockImplementation(()=>{})
+    const actor=CharacterRegistry.create("reno",scene,"reno")
+    team.addCombatant(actor)
+    const back=grid.cellToCenter(1,classic.rows-1), front=grid.cellToCenter(1,classic.enemyRows)
+    team.placeAt(actor,back,{refreshStats:true})
+    expect(actor.getPlacement()).toBe("back")
+    scene.runProgression.offerAugments([choice])
+    expect(scene.chooseAugment(choice)).toBe(true)
+    expect(play).not.toHaveBeenCalledWith("colossus")
     const scale=actor.scale
-    choice.applyModifier(actor)
+    const pointer={downX:back.x,downY:back.y,worldX:front.x,worldY:front.y,wasTouch:true,event:{type:"touchend"}}
+    vi.stubGlobal("window",new EventTarget())
+    vi.stubGlobal("document",new EventTarget())
+    try {
+        actor.input={}
+        actor.emit("dragstart",pointer)
+        actor.emit("drag",pointer,front.x,front.y)
+        actor.emit("dragend",pointer)
+        expect(play.mock.calls.map(([key])=>key)).toEqual(["liftHero","landHero","colossus"])
+    } finally {vi.unstubAllGlobals()}
+    expect({x:actor.boardX,y:actor.boardY}).toEqual(front)
+    expect(actor.getPlacement()).toBe("front")
     expect(actor.scale).toBeGreaterThan(scale)
     await Promise.resolve()
-    actor.scale=scale
-    choice.applyModifier(actor)
-    expect(a.play.mock.calls).toEqual([["colossus"]])
-    placement.mockReturnValue("back")
-    choice.applyModifier(actor)
-    a.scene.isHydratingSavedRun=true
-    placement.mockReturnValue("front")
-    choice.applyModifier(actor)
-    a.scene.isHydratingSavedRun=false
-    choice.applyModifier(actor)
-    expect(a.play).toHaveBeenCalledOnce()
+    actor.refreshStats()
+    scene.isHydratingSavedRun=true
+    team.placeAt(actor,back,{refreshStats:true})
+    team.placeAt(actor,front,{refreshStats:true})
+    scene.isHydratingSavedRun=false
+    actor.refreshStats()
+    expect(play.mock.calls.filter(([key])=>key==="colossus")).toHaveLength(1)
 })
 
 it.each([false,true])("ruptura preserva defesa e assinatura pelo dano real (letal=%s)",lethal=>{

@@ -294,10 +294,13 @@ export class AdventureCombatEvents {
     }
     private playAction(e: CombatEvent, actor: Creature, finalImpact = false) {
         const victim = e.victim === undefined ? undefined : this.actors[e.victim]
-        // Private snapshots also advance world. Check the host clock after
-        // visibility resolves and again when the decoded voice can start.
+        // finishRound hides the attackers after the final visibility check.
+        // Only this hit may reuse that decision, until resetAudio or expiry.
+        const finalView = finalImpact ? this.observed : undefined
         const valid = timedSkill(e.event!,e.step)
-            ? () => this.session.hostAge(e.sentAt,"upper") < 200 && (!isGear(e.event!) || this.actionReady(e,actor))
+            ? () => this.session.hostAge(e.sentAt,"upper") < 200 && (!isGear(e.event!) ||
+                (finalView ? this.observed===finalView && this.world===e.world && this.game.isAdventureReplica
+                    : this.actionReady(e,actor)))
             : undefined
         if(valid && !valid()) return
         const summon = e.summon && !fatal(e.event!) ? this.summonSprite?.(e.summon) : undefined

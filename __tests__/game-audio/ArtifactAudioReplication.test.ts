@@ -7,16 +7,19 @@ import {AdventureReplication} from "../../src/game/systems/Adventure/Multiplayer
 import {Sequence} from "../../src/game/systems/Adventure/Multiplayer/AdventurePrediction"
 import {AudioMixer} from "../../src/game/systems/Audio/AudioMixer"
 import {EventEmitter} from "node:events"
+import {AdventureScene} from "../../src/game/scenes/AdventureScene"
 
-it.each(["antes","depois","oculto","restauração","vencido"])("Hydra letal no quadro integral: %s",order=>{
+it.each(["antes","depois","oculto","restauração","vencido","descarte","expirou"])("Hydra letal no quadro integral: %s",async order=>{
     const a=iceArena(), hero=a.hero("reno"),actor=a.enemy,actors=[hero,actor]
     Object.assign(a.scene,{children:{list:[]},game:{events:new EventEmitter()},sound:{},
         cameras:{main:{midPoint:hero,worldView:{width:800}}}})
     const host=new AdventureCombatEvents(a.scene,{host:true,send:vi.fn()},actors,new Map(),vi.fn(),()=>42)
     const listener={hero,sees:()=>true,focus:()=>hero}
     let director=a.scene.audioDirector=new AudioDirector(a.scene,listener)
-    const session={host:false,hostAge:()=>order==="vencido"?500:0}
-    const replica=new AdventureCombatEvents(a.scene,session,actors,new Map(),vi.fn())
+    let age=order==="vencido"?500:0
+    const session={host:false,hostAge:()=>age}
+    const guest=new AdventureScene("reno",{},session)
+    const replica=new AdventureCombatEvents(guest,session,actors,new Map(),vi.fn())
     try {
         gearArea(actor,"titanichydra",hero,hero,()=>{
             hero.health=0
@@ -42,30 +45,49 @@ it.each(["antes","depois","oculto","restauração","vencido"])("Hydra letal no q
         expect(frame.seq).toBe(packet.world)
         actor.visible=true
         director.life.dispose()
-        director=a.scene.audioDirector=new AudioDirector(a.scene,listener)
-        Object.defineProperty(a.scene,"isAdventureReplica",{value:true})
+        Object.assign(guest,{hero,party:[{unit:hero}],living:[hero],enemyTeam:a.scene.enemyTeam,
+            events:new EventEmitter(),game:a.scene.game,cameras:a.scene.cameras,sound:{},view:undefined,
+            encounter:{phase:"playing",finish(){this.phase="defeat"}},projectiles:{getChildren:()=>[]},
+            sight:{update:vi.fn(),sees:()=>true},expedition:{defeat:vi.fn(),afterReveal:vi.fn()},
+            formation:{flushExperience:vi.fn(),recruit:{draw:vi.fn()}},economy:{world:{draw:vi.fn()}},
+            rig:{hide:vi.fn()},lighting:{sync:vi.fn()},minimap:{sync:vi.fn()},controls:{clear:vi.fn()},
+            rangeRing:{setVisible:vi.fn()},combatClock:{frameDeltaMs:16},
+            drawMarkers:vi.fn(),publish:vi.fn(),disposeRoundResources:vi.fn(),dungeonAudio:undefined,
+            scene:{pause:()=>guest.events.emit("pause")}})
+        director=guest.audioDirector=new AudioDirector(guest,{...listener,sees:()=>guest.encounter.phase==="playing"})
+        let decode!:(buffer:object)=>void
+        const pending=new Promise<object>(resolve=>{decode=resolve})
         const voices=new Set(),start=vi.fn(v=>{
             voices.add(v)
             v.stop=()=>voices.delete(v)
             return true
         })
         director.mixer={voices,start,stop:AudioMixer.prototype.stop,ctx:{state:"running"},
-            cache:{ready:()=>({}),get:vi.fn()}}
+            cache:{ready:()=>undefined,get:()=>pending}}
         const peer=Object.assign(Object.create(AdventureReplication.prototype),{
             session,combat:replica,ready:true,party:[{unit:hero}],sight:{geo:{doors:[]}},
             transitions:new Sequence(),frames:new Sequence(),applyWorld:vi.fn(),
             observed:new Set(frame.actors.map(row=>actors[row[0]])),fire:{reset:vi.fn()},special:{resetSummonAudio:vi.fn()},
-            defeat:()=>{a.scene.events.emit("gamestate","idle");a.scene.events.emit("pause")},
+            labels:new Map(),defeat:live=>guest.finishRound(live),
         })
+        guest.replication=peer
         if(order!=="depois") replica.receive(packet)
         peer.apply({...frame,bases:undefined,liveEnd:order!=="restauração"},false)
         replica.receive(packet)
+        await Promise.resolve()
+        expect(actor.visible).toBe(false)
+        expect(guest.encounter.phase).toBe("defeat")
+        expect(start).not.toHaveBeenCalled()
+        if(order==="descarte")replica.dispose()
+        if(order==="expirou")age=500
+        decode({})
+        await Promise.resolve()
         const count=Number(order==="antes" || order==="depois")
-        expect(start).toHaveBeenCalledTimes(count)
-        expect(voices.size).toBe(count)
-        if(count)expect(start.mock.calls[0][0]).toMatchObject({key:"titanichydra",priority:1})
+        const impacts=start.mock.calls.filter(([v])=>v.key==="titanichydra")
+        expect(impacts).toHaveLength(count)
+        if(count)expect(impacts[0][0].priority).toBe(1)
         replica.dispose()
-        expect(voices.size).toBe(0)
+        expect([...voices].some(v=>v.key==="titanichydra")).toBe(false)
     }finally{host.dispose();director.life.dispose()}
 })
 
