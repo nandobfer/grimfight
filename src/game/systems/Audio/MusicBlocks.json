@@ -1,0 +1,330 @@
+{
+  "grimfight": {
+    "rate": 44100,
+    "frames": 7471211,
+    "loop": 864733,
+    "chunks": [
+      {
+        "file": "music/grimfight-00.mp3",
+        "bytes": 110384,
+        "hash": "54b0977604f3800044d7aafcfa9260a2308c60ba629788f8092b3cdf9381ebc6",
+        "start": 0,
+        "frames": 176400,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-01.mp3",
+        "bytes": 206305,
+        "hash": "4a130d54bc0add6c92224688a4013a00ef7574bc6c38bd5fe39a4f380e38f2ff",
+        "start": 176400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-02.mp3",
+        "bytes": 196901,
+        "hash": "a54d2284c0fcea299b8b1c9b7caeb92a6641f797b981b0bdd33a2cde58715ffb",
+        "start": 529200,
+        "frames": 335533,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-03.mp3",
+        "bytes": 114772,
+        "hash": "2fb6c8735e661ea5535a295254ffcfa1034788c41ff3f4d53cca880a909411ae",
+        "start": 864733,
+        "frames": 185033,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-04.mp3",
+        "bytes": 114772,
+        "hash": "e1b2494651f66f4ddc9b7a6bd259be20df9deb41e3b9bc474b029973655b6936",
+        "start": 1049766,
+        "frames": 185034,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-05.mp3",
+        "bytes": 206305,
+        "hash": "f0c1fbe5e818880cf550834cb84523aa009a0f3484a29a58fb5baa700d7772f2",
+        "start": 1234800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-06.mp3",
+        "bytes": 206305,
+        "hash": "5ddc531898e7d47edd704a5e0c1d48750edb29288f0fd5869292bd67978f0941",
+        "start": 1587600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-07.mp3",
+        "bytes": 206305,
+        "hash": "f21800aec174fe2e51d0cb237aa362011e55346dc5bf114a53a482ffc1d00091",
+        "start": 1940400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-08.mp3",
+        "bytes": 206305,
+        "hash": "0d440b9fe8ec5aaf3a61555810e39c3d310c25b2742c1ec176003f801cd4b111",
+        "start": 2293200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-09.mp3",
+        "bytes": 206305,
+        "hash": "7c8a495602bb13fcc2e7cb5686e7c85e476cb09a37e04abd404cf3a9ec2b3fe2",
+        "start": 2646000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-10.mp3",
+        "bytes": 206305,
+        "hash": "e6f1e52ddc85ad510559c945c08798144f1c4e8444a0d17399a958ba160dd94a",
+        "start": 2998800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-11.mp3",
+        "bytes": 206305,
+        "hash": "90a3bb9c5ccd67d3241fc9404745d048a6c9bbd66aed8ce9f3eb46bf3f7a8f2c",
+        "start": 3351600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-12.mp3",
+        "bytes": 206305,
+        "hash": "bd1590e1fabc9cb461517209f80cbc4335c92daf7a1a5b7c646d5d19fe38da33",
+        "start": 3704400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-13.mp3",
+        "bytes": 206305,
+        "hash": "b83559aa89ff65d02d27e65b53d83c560a551719ec9ccc53b8a2ca286c1ba5ab",
+        "start": 4057200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-14.mp3",
+        "bytes": 206305,
+        "hash": "fdb6b620f406496db330438f283e2017f4056668f939a30788d742712dffb108",
+        "start": 4410000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-15.mp3",
+        "bytes": 206305,
+        "hash": "f2265fdb2c154b0545dd912230cd214326b28f9b77fa88abefd12a3acb9a865b",
+        "start": 4762800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-16.mp3",
+        "bytes": 206305,
+        "hash": "b374fbcf5cc73f3bf398a8a94d9b363667987c29d1c122b750a011fbac93d060",
+        "start": 5115600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-17.mp3",
+        "bytes": 206305,
+        "hash": "790d8e0823d90c128f5301a39fe03b53f1a2f47ef1a7aa29b0673499c19db082",
+        "start": 5468400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-18.mp3",
+        "bytes": 206305,
+        "hash": "ee21557c53c6265e4cc11b60fcb768050cef1cf1845cef5f7ec241e7260354f1",
+        "start": 5821200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-19.mp3",
+        "bytes": 206305,
+        "hash": "7dcb2f2fca95f9d6f9a05e7c6eb71fee6950b463f91ebd9730e4c7f5919d2648",
+        "start": 6174000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-20.mp3",
+        "bytes": 206305,
+        "hash": "f0a18b1bd56e41177aa55b66ae7f11fc69a9d7af72907ac4b965f7a083281698",
+        "start": 6526800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-21.mp3",
+        "bytes": 206305,
+        "hash": "86fb87a5e0ab634b43c79ae835a4d6e2ee82935d88684135dc04eeeac00f24b6",
+        "start": 6879600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/grimfight-22.mp3",
+        "bytes": 144239,
+        "hash": "dcdf2451d3178f6a00ea076e5d076f1fff22072e0345532f15c1571a32226e58",
+        "start": 7232400,
+        "frames": 238811,
+        "pad": 11520
+      }
+    ],
+    "master": "126412649dc3e625c3c778eee993cd03cc82ccbaef666ac2627020e7a601b17f"
+  },
+  "gathering": {
+    "rate": 44100,
+    "frames": 5402772,
+    "loop": 0,
+    "chunks": [
+      {
+        "file": "music/gathering-00.mp3",
+        "bytes": 110384,
+        "hash": "89f9f0f4ab8df752eb677142d4068f10ebe237515dd4affaa258d7932b01ec83",
+        "start": 0,
+        "frames": 176400,
+        "pad": 11520
+      },
+      {
+        "file": "music/gathering-01.mp3",
+        "bytes": 206305,
+        "hash": "cb73beb7a6dda96309c0646b322cd3ee90ef11ee39e93558de0923ef4f758ea8",
+        "start": 176400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/gathering-02.mp3",
+        "bytes": 206305,
+        "hash": "d59809406814211f03fb3c5856a496f0cf0558ff9552297b35381885f78afc39",
+        "start": 529200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/gathering-03.mp3",
+        "bytes": 206305,
+        "hash": "16be91b7c939ed320fc0b33d170d36327ac6f11a5dd8b6bc060f0eb2142d6797",
+        "start": 882000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/gathering-04.mp3",
+        "bytes": 206305,
+        "hash": "5c96dd0d11816cb33cc37b76ca8ed464dba2f0523aadbee8c4b2f169aa2affaa",
+        "start": 1234800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/gathering-05.mp3",
+        "bytes": 206305,
+        "hash": "ad0c81ca004333eee11e9d33aa761dfbf216c4586c004330f2beb24754a57fa3",
+        "start": 1587600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/gathering-06.mp3",
+        "bytes": 206305,
+        "hash": "fd7eff6f6f4b1900763908c2664fa71e0657e2392457c016af888b78f2299c94",
+        "start": 1940400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/gathering-07.mp3",
+        "bytes": 206305,
+        "hash": "0b83781314486fbb98c762d8a1be3658ed1ce44bf45227b89d7a27bef1a5b65b",
+        "start": 2293200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/gathering-08.mp3",
+        "bytes": 206305,
+        "hash": "0540356483a0ccbcd9725b8b14e5ebdc9bdb98bbb2f10568f1b0de987da0b95f",
+        "start": 2646000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/gathering-09.mp3",
+        "bytes": 206305,
+        "hash": "d7f6f981ca3c956220ebdd0bfe8a35cdabbf97f1a1d8ee18905de0393cbff1ff",
+        "start": 2998800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/gathering-10.mp3",
+        "bytes": 206305,
+        "hash": "4e3c0f0571f28b13b9d8d8d1816f471b7963934a51231a87ea98cb097b92ef52",
+        "start": 3351600,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/gathering-11.mp3",
+        "bytes": 206305,
+        "hash": "3c1023d7afb3d4d07e099a0e794dd7429947307a2ccf491748944fd062833f2d",
+        "start": 3704400,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/gathering-12.mp3",
+        "bytes": 206305,
+        "hash": "6646217ab35edd13ab45736be5a9c8c1ab15e2a4bcce305dbc67fb192a87b9fe",
+        "start": 4057200,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/gathering-13.mp3",
+        "bytes": 206305,
+        "hash": "165455aaabf267ad812a5657617b594c7d753c3f68091bc4eceed77344ae4da2",
+        "start": 4410000,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/gathering-14.mp3",
+        "bytes": 206305,
+        "hash": "31d6ba31d3f44be4de50fd893dddaf073c94facc7bac9fb96d72ba1a9eddc869",
+        "start": 4762800,
+        "frames": 352800,
+        "pad": 11520
+      },
+      {
+        "file": "music/gathering-15.mp3",
+        "bytes": 170570,
+        "hash": "c64a7880a47077a248a94b8130c959be2652a09b6ab261533679af085dd980f9",
+        "start": 5115600,
+        "frames": 287172,
+        "pad": 11520
+      }
+    ],
+    "master": "5cceb6dbd90ca7bbd9a44be70f24211f64b5f70e1a6b59c3d29bda5dd382e4b6"
+  }
+}

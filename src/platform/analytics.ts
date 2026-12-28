@@ -3,6 +3,7 @@ import type { AdventureView, Launch } from "../game/systems/Adventure/AdventureT
 import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../game/systems/Performance/SoakRunner"
 import { Lifetime, type LifetimeEmitter } from "../game/tools/Lifetime"
 import { desktop } from "./desktop"
+import type { MusicMetric } from "../game/systems/Audio/MusicDirector"
 import { navigationFields, type NavigationMetric } from "../game/systems/Audio/NavigationAudio"
 import { tradeMetrics } from "../game/systems/Audio/CommerceAudio"
 import { skillMetrics } from "../game/systems/Audio/IceLightningSounds"
@@ -57,7 +58,25 @@ class GameAnalytics {
     private readonly send = loadTracker()
     private screen?: Screen
     private nav: Record<string, number> = {}
+    private music: Record<string, number> = {}
     private active?: () => boolean
+    recordMusic = (key:MusicMetric, value = 0) => {
+        if (!["attempt","start","load","cache","decode","interrupt","bytes"].includes(key) ||
+            document.hidden || navigator.doNotTrack === "1" || !navigator.onLine || (this.active && !this.active()) ||
+            !Number.isSafeInteger(value) || value < 0) return
+        const add = (field:string, n:number) => {
+            const sum = (this.music[field] ?? 0) + n
+            if (sum > 2147483647) this.music.musicOverflow = Math.min(65535,(this.music.musicOverflow ?? 0)+1)
+            else this.music[field] = sum
+        }
+        add(`music_${key}`,key === "bytes" ? value : 1)
+        if (key === "start") add("musicMs",value)
+    }
+    private takeMusic() {
+        const data = this.music
+        this.music = {}
+        return data
+    }
     observeMenu() {
         window.addEventListener("pagehide", this.menuSummary)
         return () => {
@@ -66,8 +85,8 @@ class GameAnalytics {
         }
     }
     private menuSummary = () => {
-        if (this.active || !Object.keys(this.nav).length) return
-        const data = this.nav
+        if (this.active || !(Object.keys(this.nav).length || Object.keys(this.music).length)) return
+        const data = { ...this.nav, ...this.takeMusic() }
         this.nav = {}
         if (navigator.onLine && navigator.doNotTrack !== "1")
             this.report("menu", { name: "play_summary", data: { mode: "menu", samples: 0, averageFps: "unknown", ...data } })
@@ -152,7 +171,8 @@ class GameAnalytics {
         }
 
         const flush = () => {
-            if (samples || wins || losses || Object.keys(audio).length || Object.keys(this.nav).length) {
+            const music = this.takeMusic()
+            if (samples || wins || losses || Object.keys(audio).length || Object.keys(this.nav).length || Object.keys(music).length) {
                 const mean = fps / samples
                 const averageFps = !samples ? "unknown" : mean < 30 ? "<30" : mean < 50 ? "30-49" : mean < 60 ? "50-59" : "60+"
                 const impacts:Record<string,string|number>={}
@@ -171,7 +191,7 @@ class GameAnalytics {
                     audio_impact_played:0,audio_impact_grouped:0,audio_impact_dropped:0,
                     audio_impact_samples:impactSamples,audio_impact_fps:!impactSamples?"unknown":fightingMean<30?"<30":fightingMean<50?"30-49":fightingMean<60?"50-59":"60+"
                 })
-                if(navigator.doNotTrack!=="1" && navigator.onLine) this.report(mode, { name: "play_summary", data: { mode, party, wins, losses, averageFps, samples,...impacts,...audio,...this.nav } })
+                if(navigator.doNotTrack!=="1" && navigator.onLine) this.report(mode, { name: "play_summary", data: { mode, party, wins, losses, averageFps, samples,...impacts,...audio,...this.nav,...music } })
                 this.nav = {}
                 audio={}
                 wins = losses = samples = fps = 0

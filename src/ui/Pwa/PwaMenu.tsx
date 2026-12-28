@@ -1,6 +1,7 @@
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress } from "@mui/material"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { navigateSound } from "../../game/systems/Audio/NavigationAudio"
+import { MusicPackage } from "./MusicPackage"
 import { appleMobile, installGame, pauseDownload, readPwa, retry, subscribePwa } from "../../pwa/PwaRegistration"
 
 const labels = {
@@ -68,6 +69,7 @@ export function PwaMenu() {
                     )}
                 </div>
             )}
+            <MusicPackage />
             <small className="rotate-tip">Gire o aparelho para ampliar a área de jogo.</small>
         </>
     )

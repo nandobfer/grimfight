@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react"
 import { IRefPhaserGame, PhaserGame } from "./PhaserGame"
 import { Ui } from "./ui/Ui"
 import { enableAudio } from "./game/main"
+import { audioSession } from "./game/systems/Audio/AudioSession"
 import { navigation, navigateSound } from "./game/systems/Audio/NavigationAudio"
 import { analytics } from "./platform/analytics"
+import { observeMusicPackage } from "./pwa/PwaRegistration"
 import { EventBus } from "./game/tools/EventBus"
 import { MainMenu } from "./ui/MainMenu/MainMenu"
 import type { Launch } from './game/systems/Adventure/AdventureTypes'
@@ -26,11 +28,20 @@ function App() {
 function GameApp() {
     useEffect(() => {
         navigation.metric = analytics?.navigation
+        const stopMusic = audioSession.mount()
         const stop = navigation.mount()
         const stopMenu = analytics?.observeMenu()
+        audioSession.report = analytics?.recordMusic
+        const offPackage = analytics && observeMusicPackage(({state,bytes}) => {
+            if (bytes) analytics?.recordMusic("bytes", bytes)
+            if (state === "quota" || state === "failed") analytics?.recordMusic("cache")
+        })
         return () => {
+            offPackage?.()
             stopMenu?.()
             stop()
+            stopMusic()
+            audioSession.report = undefined
             navigation.metric = undefined
         }
     }, [])

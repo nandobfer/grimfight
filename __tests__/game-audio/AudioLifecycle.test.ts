@@ -217,6 +217,15 @@ it("conta uma assinatura por corrente e distingue repetição bloqueada",async()
     expect(director.mixer?.voices.size).toBe(3)
 })
 
+it("silenciar só música mantém combate e o canal de avisos ativos", async () => {
+    const {director, actor, sources} = fixture()
+    audioSettings.update({music:0},false)
+    await settle()
+    director.play("heal",actor,actor)
+    expect(sources.length).toBe(1)
+    expect(director.mixer?.musicInput.gain.value).toBe(0)
+})
+
 it("reserva a ameaça ao herói mesmo com o canal de combate saturado",async()=>{
     const {director,actor,scene}=fixture()
     Object.assign(actor,{visible:true,health:100})

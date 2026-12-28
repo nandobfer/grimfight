@@ -53,6 +53,7 @@ it.each([["piloto-01", 15], ["comercio-18", 29], ["combate-universal-01", 76], [
             unique.add(hash)
         }
     }
+    expect(audioPaths.every(path => !path.startsWith("music/"))).toBe(true)
     expect(unique.size).toBe(count*3)
     expect([...inventory].filter((p) => p.startsWith("assets/audio/"))).toHaveLength(audioPaths.length)
 })
