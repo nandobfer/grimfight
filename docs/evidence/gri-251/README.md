@@ -80,3 +80,7 @@ O contexto compartilhado continua no fluxo de entrada de `src/game/main.ts`: des
 ## Acompanhamento
 
 Em `play_summary`, compare janelas equivalentes antes e depois do deploy por modo, grupo e faixa `audio_artifact_fps`. Informe o número de janelas, amostras e ativações. Use a soma de `played` e `grouped` dividida pela soma de `eligible` em cada recorte com dados. Só uma voz iniciada representa o grupo. Verifique `dropped`, `suppressed`, `duplicate`, `residual` e `audioOverflow` separadamente. Não extrapole janelas saturadas. A coleta herda os filtros de produção, privacidade e retenção existentes.
+
+## Integração com a `main` antes do PR
+
+O merge de `1fa756e5` (S07 e S09) preservou os catálogos, as métricas e os eventos dos dois lados. A sala passou a exigir `actions-9`, pois a `main` já usava `actions-8` sem o índice de som dos equipamentos. Depois da resolução, só os seis testes da S12 rodaram no servidor. Os testes das outras entregas, o TypeScript e o build ficam para o GitHub Actions.

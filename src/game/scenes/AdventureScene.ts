@@ -1,6 +1,7 @@
 import Phaser from "phaser"
 import { navigateSound } from "../systems/Audio/NavigationAudio"
 import { Game } from "./Game"
+import { restoringFlows } from "../systems/Audio/PoisonAbilityAudio"
 import { AudioDirector } from "../systems/Audio/AudioDirector"
 import { AdventureAudioGroups } from "../systems/Audio/BestiaryMetrics"
 import { DungeonAudio } from "../systems/Audio/DungeonAudio"
@@ -195,6 +196,7 @@ export class AdventureScene extends Game {
         this.connectGraphicsQuality()
         this.perRoundFx = this.add.group()
         this.projectiles = this.add.group()
+        this.restoringAdventureParty = !!saved
         this.playerTeam = new PlayerTeam(this, true)
         this.enemyTeam = new EnemyTeam(this, true)
         this.configurePhysics()
@@ -347,7 +349,8 @@ export class AdventureScene extends Game {
         this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.syncIndicators)
         this.state = session && !session.host ? "idle" : "fighting"
         this.events.emit("gamestate", this.state)
-        restoreActions?.()
+        const resumeFlows=restoreActions && restoringFlows(this,restoreActions)
+        this.restoringAdventureParty = false
         this.sample()
         this.syncIndicators()
         this.events.on("preupdate", this.sample)
@@ -365,6 +368,7 @@ export class AdventureScene extends Game {
             group:(actor,victim,step)=>soundGroups.resolve(actor,victim,step),
             sees:p=>this.sight.sees(this.focus,p) || this.living.some(a=>a.active && this.sight.sees(a,p)),
         })
+        resumeFlows?.(this.audioDirector)
         this.audioDirector?.ice.sync()
         this.audioDirector?.warmWarnings(this.expedition.plan.attacks)
         if(this.audioDirector && this.settings.theme==="dark-dungeon")

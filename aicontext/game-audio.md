@@ -10,6 +10,10 @@ Na derrota cooperativa ao vivo, o quadro final leva a mesma ação de equipament
 
 `audio_artifact_*` em `play_summary` mede resultados técnicos por janela ativa. Calcule `(played + grouped) / eligible` apenas com denominador positivo. `duplicate`, `suppressed` e `residual` são diagnósticos separados. Compare por deploy, modo, grupo, faixa de FPS e amostra; consulte o [roteiro da S12](../docs/evidence/gri-251/README.md) para a avaliação perceptiva.
 
+`HeroAbilityAudioCatalog` descreve a S09. `signature` delimita a execução para telemetria; os outros sons são fases, efeitos passivos ou contatos. `HeroAbilityAudio.healingPlot` identifica a cura exata por objeto e `confirmHealing` a confirma após ganho real de vida. `collective` escolhe um beneficiário audível por execução e comunica o grupo para que cada convidado priorize seu próprio herói. Os pulsos de `Hot` usam a fonte registrada pelo efeito. `during` especializa o contato sem suprimir a resposta de defesa universal.
+
+`AudioDirector` usa o ciclo da zona de Edno para manter a camada da barreira, independentemente da vida do dono e do escudo pessoal. Correntes, deslocamento de Dracula e anúncios de aura usam cancelamento por ocorrência. Os quadros integrais da Aventura transportam apenas as barreiras vigentes para retomada após revelação. Nenhum estado sonoro entra no save. [Cobertura e aceite S09](../docs/evidence/gri-248/README.md).
+
 ## Gelo e eletricidade · S05
 
 `IceLightningSounds` define o catálogo, a origem de cada fase e as assinaturas contadas. `IceLightningExamples` agrupa a escuta isolada de Debug → Sons. `sustain` registra uma ocorrência por efeito em `IceLightningAudio` e devolve sua função de encerramento. O registro por cena aceita estados restaurados antes do diretor; `AdventureScene` sincroniza após `restoreActions` e a criação do diretor. O jogo usa os estados de combate existentes, sem gravar vozes no save. A réplica reconcilia as persistências observadas e o diretor acompanha posição e progresso no `postupdate`.
@@ -19,6 +23,16 @@ O dono da permanência é a prisão de `Freeze`, a tempestade de `Blizzard`, a c
 `BestiaryAudio` associa as espécies originais aos sons de movimento, execução, habilidade e morte. `BestiaryMovement` mede deslocamento em `Monster.update` com o relógio de combate; reposicionamentos invalidam a referência. `CombatAudio.confirm` resolve uma resposta por contato, com defesa antes da habilidade e do material. O projétil mantém a identidade do disparo. `resumeFlight` conserva a posição salva e suprime o som da partida.
 
 `AudioDirector` acompanha vozes vinculadas ao ator e ao identificador de ocorrência. O cancelamento invalida também a decodificação pendente. A Aventura encaminha `stopCue` somente para ocorrências anunciadas, sem nova exposição de posição ou conteúdo de áudio. O convidado resolve índices após a revelação do mundo e descarta pendências na ressincronização. `BestiaryMetrics` mede inícios de voz, simultaneidade e cobertura local, consolidada no `play_summary`. [Evidência, limitações e escuta](../docs/evidence/gri-243/README.md).
+
+## Veneno, alquimia e criaturas
+
+`PoisonAudioCatalog` associa fases a heróis e identifica a assinatura de conjuração (`cast`). Lizwan e Nala especializam o contato confirmado via `during`; defesas prevalecem. A bolha usa a ruptura física, o frasco usa as transições do arremesso e a eclosão usa a ninhada consumida. Pulsos, gotas e segmentos ficam sem assinatura própria. `occurrenceId` relaciona contatos irmãos durante o voo, inclusive quando a defesa muda o timbre.
+
+`PoisonAbilityAudio` pertence ao diretor da cena. `follow` liga cada membro lógico à camada móvel de combate, com ganho limitado e retirada no cleanup. Nuvens compartilham o emissor; voos e ninhadas compartilham a execução. A morte de Saulo preserva o rastro; a de Antonio suspende a marcha. `restoringFlows` recolhe efeitos ativos na hidratação da Aventura e os entrega ao diretor quando disponível. O save continua sem estado sonoro. O cooperativo usa apenas a representação principal autorizada após revelação, conforme [contrato](../docs/adventure-multiplayer.md).
+
+`play_summary` agrega `audio_poison_*`. Conjuração elegível e início no mixer medem cobertura; agrupamentos e perdas de capacidade medem concentração. Veja a [interpretação](../docs/evidence/gri-246/README.md).
+
+## Sessão e navegação
 
 `NavigationAudio` é o único dono do `AudioContext` e do mixer, na navegação e na música. `AudioSession` acompanha o mixer ativo (`onMixer`) e conduz o `MusicDirector` sobre ele. Após hidratação, `Game` e `AdventureScene` vinculam o mixer ao destino do gerenciador via `AudioDirector`; a trilha de menu encerra na entrada do jogo e recomeça sobre o mixer do menu no retorno.
 
@@ -70,7 +84,7 @@ Uma recusa assíncrona que devolve o jogador ao menu usa o contexto ativo. `Phas
 | `gold`, `chest` | Crédito ou abertura da bolsa na Torre; na Aventura, recibo de divisão positiva, ouro acumulado para a próxima divisão ou abertura aceita, somente em revisão nova e incremental. |
 | `heal`, `death` | Recuperação positiva de vida e morte de unidade ativa em combate. |
 
-O catálogo define o canal de interface para ouro e baú, sem posição; os demais usam combate. A Torre usa o centro da câmera. A Aventura usa o herói ou o aliado acompanhado e atenua detalhes distantes. O anfitrião publica os acontecimentos visíveis mesmo com áudio local desativado. O protocolo `actions-5` indica o próximo quadro de mundo, a vítima visível e a ocorrência coletiva quando aplicável. Invocações usam o índice do mestre e o identificador `summon:` validado contra a apresentação da réplica. O convidado verifica sequência, visibilidade, posição e vínculo com o mestre. A fila expira e é descartada na ressincronização. Predição e reposição integral não geram som.
+O catálogo define o canal de interface para ouro e baú, sem posição; os demais usam combate. A Torre usa o centro da câmera. A Aventura usa o herói ou o aliado acompanhado e atenua detalhes distantes. O anfitrião publica os acontecimentos visíveis mesmo com áudio local desativado. O protocolo `actions-7` indica o próximo quadro de mundo, a vítima visível e a ocorrência coletiva quando aplicável. Invocações usam o índice do mestre e o identificador `summon:` validado contra a apresentação da réplica. O convidado verifica sequência, visibilidade, posição e vínculo com o mestre. A fila expira e é descartada na ressincronização. Predição e reposição integral não geram som.
 
 ## Combate universal
 

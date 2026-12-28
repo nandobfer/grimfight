@@ -1,3 +1,4 @@
+import { collective, healingPlot } from "../../systems/Audio/HeroAbilityAudio"
 import { AlternatingAttackCharacter } from "../character/AlternatingAttackCharacter"
 import { HolyHeal } from "../../fx/HolyHeal"
 import { MagicShieldFx } from "../../fx/MagicShieldFx"
@@ -84,10 +85,14 @@ Back - Guardian Aura: When an ally is healed, they gain a shield equal to part o
                 case "front":
                     const allies = this.getAlliesInRange(100)
                     allies.push(this)
+                    const protectedAllies:Creature[]=[]
                     allies.forEach((ally) => {
                         new MagicShieldFx(this.scene, ally.x, ally.y, 0.4)
+                        const previous=ally.shield
                         ally.gainShield(this.abilityPower * 0.3, { healer: this, source: this.abilityName })
+                        if(ally.shield>previous)protectedAllies.push(ally)
                     })
+                    collective(this,"wardGift",protectedAllies)
                     break
                 case "middle":
                     shield.applyBurn = true
@@ -97,7 +102,7 @@ Back - Guardian Aura: When an ally is healed, they gain a shield equal to part o
                     const ally = this.team.getLowestHealth()
                     if (ally) {
                         new HolyHeal(this.scene, ally.x, ally.y)
-                        ally.heal(this.abilityPower * 1.75, { healer: this, source: this.abilityName })
+                        ally.heal(this.abilityPower * 1.75, healingPlot(this,this.abilityName,u=>collective(this,"guardianGift",[u])))
                     }
                     break
             }

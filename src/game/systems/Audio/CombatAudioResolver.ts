@@ -1,3 +1,4 @@
+import { heroContacts } from "./HeroAbilityAudioCatalog"
 import { bestiaryContacts } from "./BestiaryAudio"
 import type { Cue } from "./AudioCatalog"
 import type { Contact, Surface, Weapon } from "./CombatAudioCatalog"
@@ -21,5 +22,5 @@ export function contact(w:Weapon,m:Surface,crit:boolean,r:Pick<ResolvedDamage,"t
 }
 export const fatal=(key:Cue)=>key==="death" || key==="crumble" || key==="vanish" || key.startsWith("fall")
 export const impact=(key:Cue)=>bestiaryContacts.has(key)||key.startsWith("hit-")||key.startsWith("critical-")||
-    ["steel","arrowHit","fireHit","absorb","breach","block","shatter","cloud","pierceIce","snowHit","frostContact",
+    ["steel","arrowHit","fireHit","absorb","breach","block","shatter","cloud","snakeBite","bubblePop","catalysis","pierceIce","snowHit","frostContact",
      "orbHit","flameSlashHit","lavaHit","fireRayHit","empowerHit"].includes(key)

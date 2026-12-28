@@ -2,13 +2,21 @@
 
 ## Itens, artefatos e aprimoramentos · S12
 
-`ArtifactAudioCatalog` relaciona os registros às manifestações de combate, escolhas de preparação e silêncios intencionais. A ordem de `gear` define os índices de som no protocolo de Aventura `actions-7`. Ao mudar essa ordem, atualize a compatibilidade da sala. A seleção de variante é local.
+`ArtifactAudioCatalog` relaciona os registros às manifestações de combate, escolhas de preparação e silêncios intencionais. A ordem de `gear` define os índices de som no protocolo de Aventura `actions-9`. Ao mudar essa ordem, atualize a compatibilidade da sala. A seleção de variante é local.
 
 Com as fontes do piloto V1 e cache offline, use `pnpm audio:generate artefatos-12` para comparar as matrizes e os MP3 com os hashes versionados. `pnpm audio:import artefatos-12` produz o pacote para distribuição. Consulte o [mapa, medições e roteiro de escuta](evidence/gri-251/README.md).
+
+**S09 · Proteção, cura e necromancia.** Em Debug → Sons, escolha **Heróis S09** ou pesquise `herois-09`. Os filtros **Curas**, **Proteções**, **Formas**, **Correntes**, **Caçada e drenagem** e **Invocações** isolam as comparações. [Receita, medições, telemetria e roteiro de escuta](evidence/gri-248/README.md).
 
 O pacote `piloto-01` distribui o material do acervo `sfx-piloto` V1. Para ouvir, entre na Torre ou na Aventura e abra **Debug → Sons**. Busque por habilidade, personagem, nome, chave ou pacote. Use A/B/C, **Comparar**, **Repetir** e **Parar**. A comparação reproduz o arquivo integral e respeita o canal e o silêncio geral. A aba mostra as vozes, o estado do contexto e o carregamento por variante. Toque novamente para repetir um download que falhou.
 
 **Áudio** está no menu inicial e nos menus das duas partidas. O [Music Rig](music-rig.md) usa o canal de música e o mesmo mixer dos efeitos. O navegador pode exigir outro toque após uma interrupção.
+
+## S07 · veneno, alquimia e criaturas
+
+Em **Debug → Sons**, busque `veneno-alquimia-07`, o herói ou a habilidade. Compare as três variantes e repita uma variante individual para ouvir as emendas de rastro, gás ácido, serpentes, Nova e enxame. Todas usam o canal de combate. [Roteiro de escuta e evidências](evidence/gri-246/README.md).
+
+Com as fontes abaixo e o ambiente offline, rode `pnpm audio:generate veneno-alquimia-07`. Aponte `SFX_POISON` para a pasta impressa antes de `pnpm audio:import veneno-alquimia-07`. O importador confere pares, licenças, sementes, hashes, nível e emendas antes de copiar os arquivos. [Receita e créditos](../assets-src/audio/packages/veneno-alquimia-07/).
 
 ## Reprodução offline
 

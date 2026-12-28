@@ -1,3 +1,4 @@
+import { during, occurrenceId } from "../../systems/Audio/CombatAudio"
 import { Game } from "../../scenes/Game"
 import { combatDelta } from "../../systems/CombatClock"
 import { SilviaChainsFx } from "../../fx/SilviaChainsFx"
@@ -253,6 +254,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
             this.createChainState(1, target),
         ]
         const fx = new SilviaChainsFx(this.scene, this.depth + 13, chains, this.getTargetAnchor(target))
+        if(!state)this.scene.audioDirector?.emit("chainsOut",this,this,false,target,occurrenceId(chains))
         if(state?.destination){
             for(const c of chains)this.destroyRoundFx(c.hitbox)
             fx.pull(this.getHandAnchor(-1),this.getHandAnchor(1),this.getTargetAnchor(target),state.progress)
@@ -276,7 +278,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
             resolved = true
             fx.pull(this.getHandAnchor(-1), this.getHandAnchor(1), this.getTargetAnchor(target), 0)
             const { value, crit } = this.calculateDamage(calculateSilviaChainDamage(this.abilityPower, multiplier))
-            target.takeDamage(value, this, "dark", crit, true, this.abilityName)
+            during(this,{victim:target,specific:"chainsLock"},()=>target.takeDamage(value, this, "dark", crit, true, this.abilityName))
             this.onHit(target)
             if (!target.frozen && target.active && this.active && this.scene.state === "fighting") {
                 transferred = true
@@ -308,6 +310,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
         const cleanup = () => {
             if (cleaned) return
             cleaned = true
+            if(!state)this.scene.audioDirector?.cancelCue?.(occurrenceId(chains))
             this.scene.events.off("update", updateChains)
             this.actions.delete(read)
             this.scene.events.off("gamestate", stopChains)
@@ -376,7 +379,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
     private pullTargetToFront(target: Creature, fx: SilviaChainsFx,state?:ReturnType<Silvia['chains']>[number]): void {
         const destination = state?.destination??getSilviaPullDestination({ x: this.x, y: this.y }, { x: target.x, y: target.y }, this.facing)
         if(this.control?.canPull?.(target,destination)===false){fx.destroy();return}
-        if(!state) this.scene.audioDirector?.emit("pull",target,this,false,target)
+        if(!state) this.scene.audioDirector?.emit("chainsIn",target,this,false,target,occurrenceId(fx))
         let cleaned = false
         let tween: Phaser.Tweens.Tween | undefined
         const previousMoveLocked = target.moveLocked
@@ -391,6 +394,7 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
         const cleanup = (complete = false) => {
             if (cleaned) return
             cleaned = true
+            if(!state)this.scene.audioDirector?.cancelCue?.(occurrenceId(fx))
             this.scene.events.off("gamestate", stopPull)
             this.actions.delete(read)
             target.off("destroy", stopPull)
@@ -409,7 +413,11 @@ Ao conjurar [primary.main:${sheet.abilityName}], Silvia protege o aliado mais fe
                 target.moveLocked = previousMoveLocked
                 target.body?.reset(target.x, target.y)
                 if (!target.frozen) target.emit("move", target, target.x, target.y)
-                if (complete) this.taunt(target)
+                if (complete) {
+                    this.taunt(target)
+                    if(this.active && this.canBeTargeted && target.active && target.target===this)
+                        this.scene.audioDirector?.emit("chainsTaunt",target,this,false,target)
+                }
             }
         }
         const stopPull = () => cleanup(false)

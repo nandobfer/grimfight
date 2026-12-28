@@ -74,6 +74,7 @@ type Frame = {
     actors: Actor[]
     doors: number[]
     shots: Shot[]
+    barriers?:ReturnType<AdventureCombatEvents["captureBarriers"]>
     ice?: import("../../Audio/IceLightningAudio").IceFrame[]
     lines?:Line[]
     halt: boolean
@@ -413,6 +414,7 @@ export class AdventureReplication {
             if(u.control?.warning||u.webbed||u.rooted)risks.push([i,u.webbed,u.rooted,u.control?.warning])
         }
         const frame: Frame = {
+            barriers:full && !this.ended ? this.combat.captureBarriers() : undefined,
             fire:this.fire.capture(full?"sync":"update"),
             bases: full ? this.actors.slice(this.party.length,this.base).map(u => [u.baseMaxHealth,u.baseAttackDamage,u.baseAbilityPower]) : undefined,
             groups: full ? this.economy.expedition?.groups() : undefined,
@@ -459,6 +461,7 @@ export class AdventureReplication {
             }
         }
         // A state packet can overtake control. Never rewind movement to apply a transition.
+        if(f.full && f.seq>this.audioFrame) this.combat.resetLayers()
         if (this.frames.accept(f.seq)) {
             this.applyWorld(f)
             if(!f.end && !f.halt)this.fire.receive(f.fire)
@@ -469,7 +472,8 @@ export class AdventureReplication {
             if (f.end && f.liveEnd===true && !f.halt && this.ready && !this.ended &&
                 this.audioFrame===f.seq && f.finalImpact && this.party.every(p=>this.observed.has(p.unit) && !p.unit.active))
                 this.combat.finishAudio(f.seq,this.observed,f.finalImpact)
-            else this.combat.resetAudio(f.seq, f.end)
+            else this.combat.resetAudio(f.seq, f.end, false)
+            if(f.barriers && !f.end && !f.halt)this.combat.restoreBarriers(f.barriers)
             this.special.resetSummonAudio()
             this.ready = true
             this.session.suspended = f.halt

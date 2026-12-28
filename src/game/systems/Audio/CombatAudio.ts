@@ -1,5 +1,6 @@
 import { confirmRecovery } from "./ArtifactAudio"
 import { isGear } from "./ArtifactAudioCatalog"
+import { heroHeal } from "./HeroAbilityAudio"
 import { reaction, signature } from "./BestiaryAudio"
 import type { Creature } from "../../creature/Creature"
 import type { ResolvedDamage } from "../../creature/components/CreatureDamage"
@@ -9,7 +10,7 @@ import { contact, release } from "./CombatAudioResolver"
 import type { Weapon } from "./CombatAudioCatalog"
 import { hit, type Strike } from "../MonsterAttacks/StrikeGeometry"
 
-type Manifestation={weapon?:Weapon; specific?:Cue; victim?:Creature; silent?:boolean; consumed?:boolean; occurrence?:object; defensesOnly?:boolean}
+type Manifestation={weapon?:Weapon; specific?:Cue; victim?:Creature; silent?:boolean; consumed?:boolean; occurrence?:object; defensesOnly?:boolean; point?:{x:number;y:number}}
 const occurrences=new WeakMap<object,number>()
 let serial=0
 export function occurrenceId(event:object){
@@ -35,6 +36,11 @@ export function pulse<T extends object>(plot:T):T{
 }
 export function confirmHealing(unit: Creature, plot?:{source:string;healer:Creature}){
     if(plot && confirmRecovery(unit,plot)) return
+    if(heroHeal(unit,plot))return
+    if(plot && periodicHealing.has(plot) && plot.healer.name==="helyna"){
+        const key=plot.source==="Rejuvenation"?"sprout":plot.source==="Regeneração Frenética"?"bearPulse":undefined
+        if(key)return unit.scene.audioDirector?.emit(key,unit,plot.healer,false,unit)
+    }
     const link=returns.get(unit)
     if(!plot && link) {
         if(link.valid) unit.scene.audioDirector?.emit("soulReturn",unit,link.caster,false,unit,link.id)
@@ -97,7 +103,7 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     const specific=(direct?ctx.specific:undefined) ?? (hitFxType==="fire"?"fireHit":undefined)
     const cue=contact(w,profile(victim).surface,crit,r,specific ?? reaction(victim.name,crit))
     const id=ctx?.occurrence?occurrenceId(ctx.occurrence):undefined
-    victim.scene.audioDirector?.emit(cue,victim,actor,false,victim,id)
+    victim.scene.audioDirector?.emit(cue,direct && ctx.point || victim,actor,false,victim,id)
     if(cue==="breach" && direct && specific && isGear(specific))
         victim.scene.audioDirector?.emit(specific,victim,actor,false,victim,id)
 }

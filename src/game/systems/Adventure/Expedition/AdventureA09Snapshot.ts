@@ -15,5 +15,11 @@ export function restoreRanged(u: Creature, a: Actions, units: Map<string, Creatu
     if (a.kind === "rokmora" && u instanceof Rokmora) u.resumeStars(a.state, units)
     if (a.kind === "robilton" && u instanceof Robilton) u.resumeGravity(a.state, units)
     if (a.kind === "maricuri" && u instanceof Maricuri) u.resumeAlchemy(a.state)
-    if (a.kind === "nala" && u instanceof Nala) for (const s of a.state) u.launchSerpent(s)
+    if (a.kind === "nala" && u instanceof Nala) {
+        const salvos=new Map<number,object>()
+        for(const s of a.state){
+            if(!salvos.has(s.elapsed)) salvos.set(s.elapsed,{})
+            u.launchSerpent(s,salvos.get(s.elapsed))
+        }
+    }
 }

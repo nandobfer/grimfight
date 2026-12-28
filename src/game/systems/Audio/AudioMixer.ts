@@ -1,6 +1,7 @@
 import { versionRuntimeAsset } from "../../creature/visual/runtimeAssetUrl"
 import { sounds, type Channel, type Cue, type Point } from "./AudioCatalog"
 import type { Settings } from "./AudioSettings"
+import { isPoison } from "./PoisonAudioCatalog"
 import { navigationSounds } from "./NavigationSounds"
 
 export const budget = { total: 16, combat: 12, interface: 4, ambient: 3, music: 2, bytes: 24 * 1024 * 1024, late: 100, merchantLate: 200, radius: 96 }
@@ -9,6 +10,7 @@ export type Metric = DungeonMetric | "attempt" | "activated" | "played" | "volum
     | `artifact_${"played"|"grouped"|"dropped"|"suppressed"|"duplicate"|"residual"|"evicted"}`
     | "result_confirmed" | "result_duplicate" | "result_conflict" | "result_played" | "result_dropped" | "level_grouped"
     | "result_restored" | "result_repeat_suppressed"
+    | `poison_${"eligible"|"played"|"grouped"|"dropped"}`
 export class BufferCache {
     private pending = new Map<string, Promise<AudioBuffer | undefined>>()
     private buffers = new Map<string, AudioBuffer>()
@@ -79,6 +81,7 @@ export interface Voice {
     loopId?: string
     position?: {pan:number;volume:number}
     layer?: {point?:Point;level:number}
+    fade?:()=>void
     move?: (pan:number,volume:number)=>void
     result?: boolean
     onRelease?: (evicted?: boolean) => void
@@ -136,6 +139,17 @@ export class AudioMixer {
             else gain.setTargetAtTime((this.settings[name] / 100) * (lower ? 0.45 : 1), this.ctx.currentTime, lower ? 0.015 : 0.12)
         }
     }
+    /** Whether a layer can start without evicting any existing voice. */
+    hasFreeSlot(key:Cue) {
+        if(this.voices.size>=budget.total)return false
+        const {channel,limit}=sounds[key]
+        let familyCount=0, channelCount=0
+        for(const voice of this.voices){
+            if(voice.key===key && ++familyCount>=limit)return false
+            if(voice.channel===channel && ++channelCount>=budget[channel])return false
+        }
+        return true
+    }
     start(
         voice: Voice,
         buffer: AudioBuffer,
@@ -161,9 +175,11 @@ export class AudioMixer {
             const victim = full.reduce((a, b) => a.priority>b.priority ||
                 (a.priority===b.priority && !a.key.endsWith("-warning")) ? a : b)
             if (victim.priority < voice.priority) return false
+            if (loop && isPoison(voice.key) && victim.priority===voice.priority) return false
             if (loop && voice.channel==="combat" && victim.priority === voice.priority && victim.key===voice.key) return false
             if(victim.key.endsWith("-warning") && victim.priority===voice.priority && !voice.result) return false
             if (!victim.preview) this.metric("dropped")
+            if (!victim.preview && isPoison(victim.key)) this.metric("poison_dropped")
             victim.stop(true)
         }
         const source = this.ctx.createBufferSource()
@@ -171,19 +187,23 @@ export class AudioMixer {
         const gain = this.ctx.createGain()
         source.buffer = buffer
         source.loop = loop
-        const margin=loop && sounds[voice.key].loopMargin
+        const margin=loop && (sounds[voice.key].loopMargin ?? (isPoison(voice.key) ? .1 : undefined))
         if(margin){
             source.loopStart=margin
             source.loopEnd=sounds[voice.key].duration-margin
         }
         panner.pan.value = pan
-        const fadeIn=margin && voice.channel==="ambient"
+        const fadeIn=margin && (voice.channel==="ambient" || voice.key==="aegisHum" || isPoison(voice.key))
         gain.gain.value = fadeIn?0:volume
         voice.move=(position,level)=>{
             panner.pan.setTargetAtTime(position,this.ctx.currentTime,.045)
             gain.gain.setTargetAtTime(level,this.ctx.currentTime,.095)
         }
         if(fadeIn) voice.move(pan,volume)
+        if(margin) voice.fade=()=>{
+            gain.gain.setTargetAtTime(0,this.ctx.currentTime,.022)
+            source.stop(this.ctx.currentTime+.12)
+        }
         source.connect(panner)
         panner.connect(gain)
         gain.connect(this.channels[voice.channel])

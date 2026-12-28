@@ -16,6 +16,7 @@ export class Holybolt extends Projectile {
             autoPlayVisual: true, flipX: false, animation: { yoyo: true },
         })
         configureHolybolt(this)
+        if(owner.name==="melo")this.heroShot={launch:"holyFlight",contact:"holyTouch"}
         this.addLightEffect({
             color: 0xfff176,
             radius: 90,
@@ -35,9 +36,9 @@ export class Holybolt extends Projectile {
         return this
     }
 
-    override fireAtAngle(angle: number, startX?: number, startY?: number): this {
+    override fireAtAngle(angle: number, startX?: number, startY?: number, victim?:Creature): this {
         this.intendedTarget = undefined
-        return super.fireAtAngle(angle, startX, startY)
+        return super.fireAtAngle(angle, startX, startY, victim)
     }
 
     protected override canHit(enemy: Creature): boolean {

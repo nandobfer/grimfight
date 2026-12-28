@@ -1,3 +1,4 @@
+import { healingPlot } from "../../systems/Audio/HeroAbilityAudio"
 import { Game } from "../../scenes/Game"
 import { Character } from "../character/Character"
 import { Creature } from "../Creature"
@@ -61,7 +62,8 @@ export class Frank extends Character {
     drainLife(target: Creature) {
         const damage = this.calculateDamage(this.abilityPower * 0.4)
         target.takeDamage(damage.value, this, "poison", damage.crit, true, this.abilityName)
-        this.heal(damage.value, { healer: this, source: this.abilityName })
+        this.scene.audioDirector?.emit("lifeDraw",target,this,false,target)
+        this.heal(damage.value, healingPlot(this,this.abilityName,()=>this.scene.audioDirector?.emit("lifeBack",this,this)))
     }
 
     override refreshStats(): void {

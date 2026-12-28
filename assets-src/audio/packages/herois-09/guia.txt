@@ -1,0 +1,7 @@
+Grim Fight · Heróis 09 — composição e síntese: Astra
+Instrumentos e exportação: Audio Rig S04. Amostras verificadas no acervo V1.
+Licença das gravações: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Kenney — RPG Sounds https://opengameart.org/content/50-rpg-sound-effects
+Versilian Studios — VSCO 2 Community Edition https://github.com/sgossner/VSCO-2-CE
+Arquivos e SHA-256 em conferencia.json; hashes de saída em sources.json.
+Debug → Sons → herois-09. Para a barreira, ouvir Repetir em A/B/C individualmente.
