@@ -1,5 +1,6 @@
 import { versionRuntimeAsset } from "../../creature/visual/runtimeAssetUrl"
 import type { Block } from "./MusicCatalog"
+import { adventureCatalog } from "./AdventureMusicCatalog"
 
 export class MusicLoader {
     private readonly entries = new Map<string, { buffer:AudioBuffer; offset:number }>()
@@ -35,7 +36,9 @@ export class MusicLoader {
         this.warm = undefined
     }
     private async read(block: Block, signal: AbortSignal) {
-        const response = await fetch(versionRuntimeAsset(`assets/${block.file}`), { signal })
+        const local = adventureCatalog.file(block.file)
+        if (local && !globalThis.crypto?.subtle) throw Error("cache")
+        const response = local ? new Response(local) : await fetch(versionRuntimeAsset(`assets/${block.file}`), { signal })
         if (!response.ok) throw Error("load")
         const bytes = await response.arrayBuffer()
         if (bytes.byteLength !== block.bytes) throw Error("cache")

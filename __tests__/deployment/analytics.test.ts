@@ -1,6 +1,11 @@
 import { EventEmitter } from "node:events"
 import { afterEach, expect, it, vi } from "vitest"
 import { startAnalytics } from "../../src/platform/analytics"
+import { AdventureMusic } from "../../src/game/systems/Audio/AdventureMusic"
+import { MusicDirector } from "../../src/game/systems/Audio/MusicDirector"
+import { AudioMixer } from "../../src/game/systems/Audio/AudioMixer"
+import type { Creature } from "../../src/game/creature/Creature"
+import { fixture,settle } from "../game-audio/musicFixture"
 import type { Launch } from "../../src/game/systems/Adventure/AdventureTypes"
 
 afterEach(() => {
@@ -24,6 +29,84 @@ function browser() {
     }
     return { script, appendChild, track, bus, scene }
 }
+
+it("agrega a música da aventura por janela, descarta campos livres e limita excedentes",()=>{
+    const {script,track,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"adventure"} as Launch,bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    const encounter={}
+    const send=(key:string,n=1)=>scene.events.emit("music-adventure",key,n,encounter)
+    send("eligible")
+    send("king")
+    send("matched")
+    send("active_ms",2147483649)
+    scene.arenaDebug.active=true
+    send("interruptions")
+    scene.arenaDebug.active=false
+    vi.advanceTimersByTime(60000)
+    expect(track.mock.calls.at(-1)?.[0]).toMatchObject({data:{samples:12,music_adv_eligible:1,
+        music_adv_matched:1,music_adv_active_ms:2147483647,music_adv_overflow:2}})
+    expect(JSON.stringify(track.mock.calls)).not.toMatch(/king|interruptions/)
+    send("changes")
+    stop()
+    expect(track.mock.calls.at(-1)?.[0]).toMatchObject({data:{samples:0,music_adv_changes:1}})
+    expect(scene.events.listenerCount("music-adventure")).toBe(0)
+})
+
+it.each([true,false])("vincula cobertura ao mesmo encontro aceito antes da decodificação: início online %s",async online=>{
+    const {script,track,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"adventure"} as Launch,bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    const {ctx}=fixture()
+    const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
+    const a=new AdventureMusic("dark-dungeon",{} as Creature,(...args)=>scene.events.emit("music-adventure",...args))
+    const battle={phase:"battle",rage:false,revision:1,near:false,shop:false} as const
+    const tick=()=>a.tick(d,100,100,battle,()=>"skeleton_king")
+    vi.stubGlobal("navigator",{onLine:online})
+    tick()
+    expect(d.sounding("king")).toBe(false)
+    if(online){
+        vi.advanceTimersByTime(60000)
+        expect(track.mock.calls.at(-1)?.[0]).toMatchObject({data:{music_adv_eligible:1}})
+        scene.events.emit("music-adventure","active_ms",123)
+        const sent=track.mock.calls.length
+        vi.stubGlobal("navigator",{onLine:false})
+        window.dispatchEvent(new Event("pagehide"))
+        expect(track).toHaveBeenCalledTimes(sent)
+    }
+    vi.stubGlobal("navigator",{onLine:true})
+    window.dispatchEvent(new Event("pageshow"))
+    await settle()
+    expect(d.sounding("king")).toBe(true)
+    tick()
+    tick()
+    a.close()
+    stop()
+    const totals=(field:string)=>track.mock.calls.reduce((sum,[p])=>sum+((p as {data?:Record<string,number>}).data?.[field]??0),0)
+    expect(totals("music_adv_eligible")).toBe(Number(online))
+    expect(totals("music_adv_matched")).toBe(Number(online))
+    expect(totals("music_adv_stable_count")).toBe(1)
+})
+
+it("rejeita cobertura quando a própria janela de elegibilidade foi descartada no pagehide",()=>{
+    const {script,track,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"adventure"} as Launch,bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    const encounter={}
+    scene.events.emit("music-adventure","eligible",1,encounter)
+    vi.stubGlobal("navigator",{onLine:false})
+    window.dispatchEvent(new Event("pagehide"))
+    vi.stubGlobal("navigator",{onLine:true})
+    window.dispatchEvent(new Event("pageshow"))
+    scene.events.emit("music-adventure","matched",1,encounter)
+    scene.events.emit("music-adventure","changes",1)
+    stop()
+    expect(track.mock.calls.at(-1)?.[0]).toMatchObject({data:{music_adv_changes:1}})
+    expect(JSON.stringify(track.mock.calls)).not.toMatch(/music_adv_(eligible|matched)/)
+})
 
 it("consolida execuções da S09 uma vez, com limite comum e exclusão de debug e offline",()=>{
     const {track,script,bus,scene}=browser()

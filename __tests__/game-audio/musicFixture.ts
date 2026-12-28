@@ -1,5 +1,6 @@
 import { vi } from "vitest"
 import { readFileSync } from "node:fs"
+import { createHash } from "node:crypto"
 import { music, tracks } from "../../src/game/systems/Audio/MusicCatalog"
 
 export const settle = async () => {
@@ -18,7 +19,7 @@ export function fixture() {
     vi.stubGlobal("fetch",fetch)
     const context = Object.assign(new EventTarget(),{
         currentTime:0,state:"running",destination:node(),close:vi.fn(async()=>{}),resume:vi.fn(async()=>{}),
-        createGain:()=>({...node(),gain:gain()}),
+        createGain:vi.fn(()=>({...node(),gain:gain()})),
         createDynamicsCompressor:()=>({...node(),knee:gain(),ratio:gain(),threshold:gain(),release:gain(),attack:gain()}),
         createBufferSource:()=>{
             const source = {...node(),start:vi.fn(),stop:vi.fn()}
@@ -26,7 +27,8 @@ export function fixture() {
             return source
         },
         decodeAudioData:vi.fn(async(bytes:ArrayBuffer)=>{
-            const block=blocks.find(b=>b.bytes===bytes.byteLength)!
+            const hash=createHash("sha256").update(new Uint8Array(bytes)).digest("hex")
+            const block=blocks.find(b=>b.hash===hash)!
             return {duration:(block.frames+2*block.pad)/44100}
         })
     })

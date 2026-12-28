@@ -1,5 +1,7 @@
 # Aplicativo desktop
 
+Na Aventura, No Way Back e King of the Dead usam o inventário comum de músicas. Os blocos privados da Dark Dungeon ficam fora do instalador e das atualizações.
+
 O pacote inclui os MP3 do grupo `music` desde a primeira abertura. O protocolo local resolve cada trecho versionado, sem worker. O atualizador aplica os mesmos hashes, reaproveitamento e retorno de versão do restante do inventário.
 
 Grim Fight para Windows e Linux (x64), feito com Electron. O aplicativo abre o mesmo `dist/` do site, a partir de arquivos locais. Torre Infinita e Aventura solo funcionam sem internet desde a primeira abertura. Contratos internos: [aicontext/desktop-app.md](../aicontext/desktop-app.md).
