@@ -1,0 +1,290 @@
+{
+  "cavern-a": {
+    "wav": "44f0802a14ce54f0476dbf92c0a6d96967ed4f31e673ba14420e75f2958afb0b",
+    "mp3": "47adcb7cb896be9c1b23a75585961b3e027664595c599d2adb6cba00da8234d5"
+  },
+  "cavern-b": {
+    "wav": "df7ffbd8a8724c5b2d5fabbab0a702f9a63936672fc4d5f758c4ec24ff745876",
+    "mp3": "4d767be6f3d7628fc4690ddd7912f020dfa907674e7c61f860a2aa463789b535"
+  },
+  "cavern-c": {
+    "wav": "6654dbac80840c03a9c0ff6e29a1b823cc024bbaa02dd1c33db00fef2855d791",
+    "mp3": "21cbe3a4f70139fe043da0139dd6787f7918046cad68bc2416ca44a81474cb9c"
+  },
+  "tension-a": {
+    "wav": "1bc514f1a4c6b012e23739f8eb35a06376b96f4157cf63343dbef7212e91417f",
+    "mp3": "07aa0f29c0b9a43eb72cff20e1b876066afa49008f5fa982f669f762c9ac17e9"
+  },
+  "tension-b": {
+    "wav": "8c60107b22ed96c61960dca3bf8cc451bb5e9d1eac4fa42f45b8706a1fe85d6d",
+    "mp3": "4b8861618c5838a0acbf009976d85c6835a1a66c15c626f8f3629ef456c5722f"
+  },
+  "tension-c": {
+    "wav": "70c35a7c192b2bf798bb0d1e0156823b8277b3ee98f909dad7c248d243667486",
+    "mp3": "0af7c8d7e1f6b960d70f4c9c8bf8afecccfb3ddac9850fc487893451dfa72332"
+  },
+  "embers-a": {
+    "wav": "ba0eb47e3a0c8723164b5bf6ad561f952a02ca629dcefc0b781bc00090af1c3f",
+    "mp3": "4379da6848184d82f2af67848e0dc20a77e2dcc6679aa36f5ca22dee3200626a"
+  },
+  "embers-b": {
+    "wav": "655e4a0f5ac470520b501265aaa80d92e9d79b06a2c169f4892550405054cbca",
+    "mp3": "1069e25bb430124dae0942397bc8d3c575fa0260d468c132acb7c99dd9d7e50a"
+  },
+  "embers-c": {
+    "wav": "5cef46d9599a50b31a38f9b97645edaaeeef3a36a1317aac1f447366424abbe8",
+    "mp3": "57a055763e7cda2d54071bdb4407df9e268f6b783477483aca9c599fe825edfa"
+  },
+  "drip-a": {
+    "wav": "54b4207487ab84742da9229fcc33e4e0d205899b480bfb4cae983a6789f3ba5e",
+    "mp3": "d584a143f06b6b7f8a3f110f457c7a999704fde6da0c60948c1909af1fbee4fc"
+  },
+  "drip-b": {
+    "wav": "f769e9d190347b4784a7285dea51252018979cc183a180712f86ac8e3581e6a7",
+    "mp3": "f4eca6f7e3aa089ebddd737437dae2a714edce12d597d4d6de06ef32b53bb230"
+  },
+  "drip-c": {
+    "wav": "947ed8afa9d250bf747b58b076ab37dbf88f0ed246d44de9de9824c31fbf1012",
+    "mp3": "ae9187df3fef2de2a667eea931d25282bf58aaff5f621f577a93fcc56aea99ec"
+  },
+  "chains-a": {
+    "wav": "a7ea33b68244c458d4d50ec4360d5cb4d38d7b806c6a142a97334173d50ba2e3",
+    "mp3": "01db0d917cbf527470ea09f0903e773fbdd6b2e8ce46f911168888577b3cdbd2"
+  },
+  "chains-b": {
+    "wav": "fe2a7fefba4c844318a9f379ae7c359290acee85a1fc9fe7d4c08d8b73dc37e4",
+    "mp3": "a2882136068ea93501451bf6d8feaed9626958d8e4785c6c9f2755db72931fae"
+  },
+  "chains-c": {
+    "wav": "4524e131c0e6a086ac4db5918cbe7b7ef51dd99ec62fce7f743fffc450a9ae65",
+    "mp3": "728d41adc894b595760b1d0b6594b2318a7f6d7559eb4e7929c7e43dfcbf9bfa"
+  },
+  "stoneStep-a": {
+    "wav": "fcf201f35146cd68ad48ba4e01189f126a9770dc34780d01491a8011f9071e14",
+    "mp3": "3416189bd17a31e9dc8d7d7fbfba1ca7a0f430b18757524b234803d669e150fb"
+  },
+  "stoneStep-b": {
+    "wav": "8ccd837a1f8d304f6ec416bc650246fe43c78334f5010b97d67465b3fe157241",
+    "mp3": "9cda260fabc26aa7105995799be13106d8db38769598067ac648bf542979e6d9"
+  },
+  "stoneStep-c": {
+    "wav": "e5b14f5ee5c6b5ce3dcf4b03a65e7eef4ea17b3dbdca2a8f37c569fe8dc14a8b",
+    "mp3": "d4f27a4bb367f6ae4a0bcf87f7548b384f9ea41a3c604539c3f512f5eb515669"
+  },
+  "presence-a": {
+    "wav": "3181d6a6c0c16dd255af0acdee5fbd9fbfd4a360bdea65dddb0fabbf4b239e68",
+    "mp3": "07d5d1169f36b21e488e3fd31ae13275f725dfd3ea9735d4989b837d2f42874f"
+  },
+  "presence-b": {
+    "wav": "ba7088ce9131b59938eb7d5b45b16742716add671649f7c5940f664b0107f812",
+    "mp3": "c7c737eccae3426d211f8d0be0fefa55fb81fc0d566e77739459ea67646c773a"
+  },
+  "presence-c": {
+    "wav": "cfff1fb2b06fead198ca402c27f063d7d414d3c1d89d938a6920fd8975d92133",
+    "mp3": "120ac2ccb16ad8f6585e201495a5547c46603d0cda626c49fd5511832e458ec5"
+  },
+  "kingRage-a": {
+    "wav": "4b9977c56652438627572bc3d5fdbb667d1c3189896ef8c8ab51dcfedf8baaea",
+    "mp3": "d0d80f6e5bb8495bb8d66d9dae95c3102d15ebc9bbb2a3bc81b90855ee1d90ae"
+  },
+  "kingRage-b": {
+    "wav": "d1e41c3ea58685329ab5cee9d95afa11a1253c91145a9173fc2bad5b2f88c55a",
+    "mp3": "ded1460f067064814ada714117640b82ca46911e79a0b45674a913c127593d36"
+  },
+  "kingRage-c": {
+    "wav": "7b911d73a2cc79548d3fd11b100a63b0adadf47b63d5efdfd6fa5f26ca16d5dc",
+    "mp3": "366c83939039f6d3bae65cf41908ea05438fcd448c4dff841f6d70aea6027f75"
+  },
+  "royal-strike-warning-a": {
+    "wav": "1fbfdabfc18de8dd347463d841dd8771e5a57384c48134c73316eb42f3ab4d68",
+    "mp3": "47fa09c2e71789e00eecf694c9f804b22fc40e8314aa9350c4787fd4c1cec4f9"
+  },
+  "royal-strike-warning-b": {
+    "wav": "b40f0c524764a0d1191ff85b6f74b5d9eab990f1924bd213a9e2a7ea473188e0",
+    "mp3": "49524ee8461d90116b6ac08645d9abb1c963f5db60bfcce38f3a296c9f0ac557"
+  },
+  "royal-strike-warning-c": {
+    "wav": "d09592b97b8013b0287545ab6fd0e9ee6d19d2184c249b2ff27c29152acd9565",
+    "mp3": "f53e3968a4d4bf902fb0edf18f5e390e9aebe8ee4f776b04b835d6bdd0788dc1"
+  },
+  "royal-strike-build-a": {
+    "wav": "904639197b22bc84862aaf17b6b3fe055083d97e52ff78567517035d00fdbbd5",
+    "mp3": "8a7eb117bcba4382a6472e454bda22914eb7593cf4e3d3ddc432f033550a8604"
+  },
+  "royal-strike-build-b": {
+    "wav": "11c6969522b1c3d0f9c52ce35b7607b19f700465d1a3d5dbde120b6f49f88338",
+    "mp3": "cb43f6b69760ae91fab09d8ecf53e67ad8c0fddb14a54385cddf70a60c87e6ad"
+  },
+  "royal-strike-build-c": {
+    "wav": "317f88ec78ad280472ed75bdf20e63d0c84893e9e882cb8d2eb4807e084c17dd",
+    "mp3": "7a35c8d24c883407e1969788dc862653b176c178e77c779ebad296209d12d9f6"
+  },
+  "royal-strike-burst-a": {
+    "wav": "06089c9f30d444c53e8ea502a72b5031c5e5c89e471754dcb554b2fe55b6d4f8",
+    "mp3": "19a4367a4d52e6695915a3449e0e8978f0a5b74ad6f9874f96e86440699ebbe6"
+  },
+  "royal-strike-burst-b": {
+    "wav": "887b152fff292168a604fa39fb8439e0da6803f9729a06e0cf0d4866b777c379",
+    "mp3": "20e357f37d780d20719d210b95aebba9891d527835ab4eaaf1714b9aefad026e"
+  },
+  "royal-strike-burst-c": {
+    "wav": "7ca2fa781789285fe9e5ce516a68a877d2669696f0f932bdfad865db2ae61d75",
+    "mp3": "d6297c5f50ff7e68155a2f9973dd1163ac3a39f9c5168395848e91e8c8d714e6"
+  },
+  "royal-strike-tail-a": {
+    "wav": "dde9fd878095de4d118e3d351b3bcb3f2faee78d8ce663c9d3c02092c13c8087",
+    "mp3": "e27bc13b6363ce17c93b2c91bdedeb37c816ff61c7a79e88f01e854213d75006"
+  },
+  "royal-strike-tail-b": {
+    "wav": "3949776bc4e8f6ccb9a2ae9ebcb3b416f847c09d789d60d28758fa1e3b655645",
+    "mp3": "2942fc9db8380fa7e88ee6d368b2159c65b37162a8afa53dd38ae9371ba8c69e"
+  },
+  "royal-strike-tail-c": {
+    "wav": "35f001ee7f283f3a4bba97d19af1d7281633985dc34cd2b2112596eb56df423d",
+    "mp3": "ab7695fa0848dcef9b40076954f732bc744ca31f3064cae9fef6b841735e9dd1"
+  },
+  "royal-decree-warning-a": {
+    "wav": "dc6e00cd3bb2b7f3b27f9afecec0cd341f90eb3a1aab1a352755d06fa3d4d892",
+    "mp3": "f19a7db45f51d39771ee484de79cf61775a14e8377e48d6f9177473e7ff04d14"
+  },
+  "royal-decree-warning-b": {
+    "wav": "37d2a19eb4de374bfb781add5ad10aa15d340070ef21b2cc1a5d6dbc7060e1a6",
+    "mp3": "3aefec176909d164af4bd1f7be3ea7ebe058b4e342dc12ee4056d58388450882"
+  },
+  "royal-decree-warning-c": {
+    "wav": "0af3a219435e41ee39718ea1012de264585eba650b637274eb28e7ebcef12195",
+    "mp3": "c014399b386a9bcbbde717c19d59a102a47fbf6a3db925bd7fc3ce454e7dfe2c"
+  },
+  "royal-decree-build-a": {
+    "wav": "8c64a7257f70cd2b53b4a6f3070a645ca9eda7b8afc904586e39a4252c6ff96e",
+    "mp3": "3693c6d18c5216a6bced19f013788f2a4ddef0593a9a235fda4fa58fa6ba4147"
+  },
+  "royal-decree-build-b": {
+    "wav": "244aeb45de5d0a2ef8b4704c7a567464e92ba3e3f9097dd2b12e22e5ea739ebf",
+    "mp3": "1dc46c50f123e6b57a7b5d9a895a37b268abf811b587ac5f310a708dce8b2d6b"
+  },
+  "royal-decree-build-c": {
+    "wav": "36dfed32b0324b8e474c9c942585de3a94f79fe28c87b7bb8f497bce0e0d27dd",
+    "mp3": "ecb5905ed926fd5abbd462a883add9a02adea099ad6863d679db811e7e228d3f"
+  },
+  "royal-decree-burst-a": {
+    "wav": "32700f28bdfc7a63bc0cd107cd7f36933453df3c35e151faa9b75f303db50ce4",
+    "mp3": "c154d45c278a834bf589e4479b6db7c97d064afa59e120f18049f74a829fa2d0"
+  },
+  "royal-decree-burst-b": {
+    "wav": "83d7fcc6b7092e50eb3792a5fd5f5ff69a388e05d37ad479c38428591a51c4ff",
+    "mp3": "d40650f3fded5c6a4ede81eb6adf336bdf1f309bd80da7d0ed39cdd77d664218"
+  },
+  "royal-decree-burst-c": {
+    "wav": "6f81588b8db717c96fceebb4ea879e10374a51a9d3d928d42d4b78c5f3a70a9e",
+    "mp3": "4de45ef9402f617d4874804039efb0dc3e4621fb3c60fc8652727311aa0af47b"
+  },
+  "royal-decree-tail-a": {
+    "wav": "aa59947e1eb2033f84654b063e8e3ce34eae6b35a221aa21de7fb0c59013cad6",
+    "mp3": "80fd39f309ee7eb29f7abdfdd45f042022f728b5e7592049ca4b7eef8679c104"
+  },
+  "royal-decree-tail-b": {
+    "wav": "6a1c0f9f3cb8ad36ca2b3b699904c322fc07a3ba1c341143e488aac4f8ab266a",
+    "mp3": "c3d8accfe9b768f81e2a6fa5702c8e074afcafa20c064d7e676f547c081bdc3a"
+  },
+  "royal-decree-tail-c": {
+    "wav": "7d290eb890bb643c7d8feb30c6a89c89ca51b199a486c9d4916df812d9b92b52",
+    "mp3": "bd9e720336754170d3591a18d7ec6993c7d7cbc8a3da2263052f1c38d8a00e1c"
+  },
+  "unholy-grave-warning-a": {
+    "wav": "f62598149280112e4ffb871d05a60e9bbc82a2ed74d5cc0660be7d5d51171eb9",
+    "mp3": "e89d3e960169acd5fcbfedc4dffee9232c8e3e000738c8fa7e926f5732c76f96"
+  },
+  "unholy-grave-warning-b": {
+    "wav": "5a116893ae0ee3e1bad9708980bad788f1d7912c5436a09d5e2efe9432614b5c",
+    "mp3": "9c8152400326f8d9775f7385cca271300f92cb56535d5b9917a06f243a07be2f"
+  },
+  "unholy-grave-warning-c": {
+    "wav": "5d038aaf7457b71fc26bce006d8f6cf2916de4cfea804313ac66dc1b6bb6f9be",
+    "mp3": "1908f392e25f6796d9d32e497e38b13fe3e6dd215bd75b3ab304fc76baa3086a"
+  },
+  "unholy-grave-build-a": {
+    "wav": "72d6cbccabf626c7a7cee96ca520a70fe6b711698f358a5743d91b9a4918b32d",
+    "mp3": "a72ad93e1e1389c3183681b4b0936388601ea17ebff941250170da2275b0dffe"
+  },
+  "unholy-grave-build-b": {
+    "wav": "c2bfe52ca83eaabcd641a936ab051e59a9d94dfc1db83936fa06e4ea132e8245",
+    "mp3": "769030054c73d891c7bd52f6e084bce1a88d55f5dcd28106ff4e01d9a52654c9"
+  },
+  "unholy-grave-build-c": {
+    "wav": "22d4a4f3631e0e400aed43c6758c1424abc4b7b8c014d6a44da0a54b14340642",
+    "mp3": "6ecd8e111e4cfb8687446411b0b5cf669eac9d7504b2543472e5aa0f2160cccc"
+  },
+  "unholy-grave-burst-a": {
+    "wav": "280b6da224f7dc754881f87da709319088d7d8b5d13afa43936f1ebcfcf3c646",
+    "mp3": "20b2178f91efda4d7eb7b5a78d1c7d1b20aaa640989328d75316bf01dca0d8e5"
+  },
+  "unholy-grave-burst-b": {
+    "wav": "d0561443865847af60e17145197c01de959e997ec8be9722965ed8498fe069d8",
+    "mp3": "d53cc1a68a7ae40cc8e2c6218971ee62cbe91a31e2d17827b3737241b1dcf332"
+  },
+  "unholy-grave-burst-c": {
+    "wav": "02d4aa9650c5b72c7dfafd2d9e9477edfbf26b30f22e303847cfcc8c4efa8fbe",
+    "mp3": "8813c692ce29fbea9f97ab561cc294aafe4842cc0eb90dd33aade2e723bde9f4"
+  },
+  "unholy-grave-tail-a": {
+    "wav": "3a88db9d98013668292c56dceda2340b09949d3a448e7be3c7d6bcfb21b56f02",
+    "mp3": "7d408c7d4e6deb35f7143467c53ddcdcf578218efa00ccddd849b96cd5d2f832"
+  },
+  "unholy-grave-tail-b": {
+    "wav": "aac1dbdbd34dd9ac7cc05f003fd108667254f479adb5fa8a1d4fde95bbc0c68b",
+    "mp3": "258e33f4e49d24c205d87ee390632e9e642bb908a45e5897335d9cb1293a811f"
+  },
+  "unholy-grave-tail-c": {
+    "wav": "a3ca25d819580ccc18563beb0725bdf75f5a24b7fdcfe3e2db2389a4bcb1d73b",
+    "mp3": "b58f5a93a231deea55bd5afddd79abf6032e4462b7cd7a6717820546cd6eefa6"
+  },
+  "royal-execution-warning-a": {
+    "wav": "e6320cfc4e0ed1c6ada5838c878a2389aebe6c2018503605b67654a2ee4618dc",
+    "mp3": "9908f3eea651946ba4f134657135097c88563bd5507bb553ad77f34e104fffc7"
+  },
+  "royal-execution-warning-b": {
+    "wav": "f03650f52ad0858c9e536eedfa27442d04d0b6a90db846ed475369ffff7c5114",
+    "mp3": "89ce8a78c277110969a5e828aa4d68d9adf0c9b2937e29a7430b9b69fb853765"
+  },
+  "royal-execution-warning-c": {
+    "wav": "5c59ce96a5adeafc57abddd9edf06db0db08cdab5f61e9136f55837f4510aae6",
+    "mp3": "142fa530b0c7d0ce1288700756ecbec7eeb6b1274b2a6cd4ed7fdfa0c5c3548c"
+  },
+  "royal-execution-build-a": {
+    "wav": "283e98cba991e66c04411d9b7bf0a97dbaca7862a2e5769a231ea34179130825",
+    "mp3": "da33442535d74db4c05dc26529c0eae52e9b5771e68ab2effdf2d071250d2c3f"
+  },
+  "royal-execution-build-b": {
+    "wav": "85f7e05a5e26478e7e12e08224aeeebe97b0eb9a2c6c402b739ba2ce40e979d6",
+    "mp3": "c9c467819b903c01c29af28ec72671e09bc9be14b853e587279002adea9c24ee"
+  },
+  "royal-execution-build-c": {
+    "wav": "2dd3725820ff3d0c0e672c75ae94acf0bd2e29d7ef3ee344facee4a1ec27d20b",
+    "mp3": "999ba4ed6a27ef5eff7f45f4a4bdc1234872bcad3638df310bd85c18b290ae15"
+  },
+  "royal-execution-burst-a": {
+    "wav": "a58496987e0392966ba396444b6d061af0bc36a174418ba82ef76fdddf6df493",
+    "mp3": "0342f83d2a5dae15eee41c9915cfaeeaeaea950574ce42e632604e7b819fec22"
+  },
+  "royal-execution-burst-b": {
+    "wav": "134c44bd9ff4c9b679933e7e3a9bb85cc1939233162263059dc7df5bd92da1c7",
+    "mp3": "ad04777356f3f7d010e1c0eb59c3a427a813d23f7ca63b9be6f7afb1137f39b8"
+  },
+  "royal-execution-burst-c": {
+    "wav": "08debc99de73f053883aedd214b6deea863d94e80c66295d2b92e423519e8021",
+    "mp3": "7cd076b7c6bf4d7d7d2ee2551753375ec870ae3d2b12e93307dc3afea8d0c4f6"
+  },
+  "royal-execution-tail-a": {
+    "wav": "61a07e81b6d633cd7f728f2bd6f3f437e732299dcdbfccc70e9809cc6594c183",
+    "mp3": "ec97b5cdc23768b0f0681eef64ac798f327b92c7ff1438de9527e8bfb86308ca"
+  },
+  "royal-execution-tail-b": {
+    "wav": "2776b5247e5f5a17f7ae1e7fb0aae047283a7af18697ee652bcf10df88f738b2",
+    "mp3": "8f1c6732e5ee1f677d297de8a55e7712f7db74c4fefb1204d4fd3e060a3f3a12"
+  },
+  "royal-execution-tail-c": {
+    "wav": "85d3d3e9c388871598dd195603d84baa42f1c0394978457d2c16e47aed93a569",
+    "mp3": "8468558f3d66020a41f7021873f1762520cb071b8d3ab895ff831847b86ff175"
+  }
+}

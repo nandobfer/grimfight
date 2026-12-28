@@ -1,10 +1,12 @@
 import { versionRuntimeAsset } from "../../creature/visual/runtimeAssetUrl"
-import { sounds, type Channel, type Cue } from "./AudioCatalog"
+import { sounds, type Channel, type Cue, type Point } from "./AudioCatalog"
 import type { Settings } from "./AudioSettings"
+import { dungeonPack } from "./DungeonAudioCatalog"
 import { navigationSounds } from "./NavigationSounds"
 
 export const budget = { total: 16, combat: 12, interface: 4, ambient: 3, music: 2, bytes: 24 * 1024 * 1024, late: 100, merchantLate: 200, radius: 96 }
-export type Metric = "attempt" | "activated" | "played" | "volume" | "load" | "decode" | "requests" | "dropped" | "impact_played" | "impact_grouped" | "impact_dropped"
+export type DungeonMetric = `dungeon_${"entries"|"active"|"announced"|"timely"|"exits"|"residual"}`
+export type Metric = DungeonMetric | "attempt" | "activated" | "played" | "volume" | "load" | "decode" | "requests" | "dropped" | "impact_played" | "impact_grouped" | "impact_dropped"
 export class BufferCache {
     private pending = new Map<string, Promise<AudioBuffer | undefined>>()
     private buffers = new Map<string, AudioBuffer>()
@@ -72,6 +74,8 @@ export class BufferCache {
 }
 
 export interface Voice {
+    layer?: {point?:Point;level:number}
+    move?: (pan:number,volume:number)=>void
     result?: boolean
     onRelease?: () => void
     key: Cue
@@ -150,8 +154,10 @@ export class AudioMixer {
                     ? active
                     : []
         if (full.length) {
-            const victim = full.reduce((a, b) => (a.priority >= b.priority ? a : b))
+            const victim = full.reduce((a, b) => a.priority>b.priority ||
+                (a.priority===b.priority && !a.key.endsWith("-warning")) ? a : b)
             if (victim.priority < voice.priority) return false
+            if(victim.key.endsWith("-warning") && victim.priority===voice.priority && !voice.result) return false
             if (!victim.preview) this.metric("dropped")
             victim.stop()
         }
@@ -160,14 +166,25 @@ export class AudioMixer {
         const gain = this.ctx.createGain()
         source.buffer = buffer
         source.loop = loop
+        const dungeonLoop=loop && sounds[voice.key].pack===dungeonPack
+        if(dungeonLoop){
+            source.loopStart=.1
+            source.loopEnd=sounds[voice.key].duration-.1
+        }
         panner.pan.value = pan
-        gain.gain.value = volume
+        gain.gain.value = dungeonLoop?0:volume
+        voice.move=(position,level)=>{
+            panner.pan.setTargetAtTime(position,this.ctx.currentTime,.045)
+            gain.gain.setTargetAtTime(level,this.ctx.currentTime,.095)
+        }
+        if(dungeonLoop) voice.move(pan,volume)
         source.connect(panner)
         panner.connect(gain)
         gain.connect(this.channels[voice.channel])
         const release = () => {
             if (!this.voices.delete(voice)) return
             voice.onRelease?.()
+            voice.move=undefined
             source.onended = null
             source.disconnect()
             panner.disconnect()

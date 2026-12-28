@@ -338,7 +338,7 @@ export class AdventureBoss extends AdventureCombat {
                 else if (shape==='cone'||(attack.shape==='strip'&&attack.layout)) warning.angle += Math.PI/4
             }
         } else clipIce(rotation.strike, this.walls)
-        announce(u,rotation.strike,valid)
+        announce(u,rotation.strike,valid,royalStrikes.some(a=>a===attack))
         if (attack.preparation) rotation.preparation = new StrikePreparation(u,rotation.strike)
         u.facing=facingFromAngle(rotation.strike.angle)
         this.animate(animation, duration)

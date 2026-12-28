@@ -29,7 +29,6 @@ export function DebugSounds() {
         if (!audio) return
         audio.setAudition(true)
         audioSession.music?.stop()
-        audio.mixer?.stop()
         const timer = setInterval(() => refresh((v) => v + 1), 250)
         return () => {
             clearInterval(timer)
@@ -70,7 +69,7 @@ export function DebugSounds() {
                     <Stack key={k} borderTop={1} borderColor="divider" pt={1}>
                         <Typography variant="body2">{s.title}</Typography>
                         <Typography variant="caption">
-                            {s.pack} · {s.duration}s · {s.channel} · P{s.priority}
+                            {s.pack} · {s.duration}s · {s.channel} · P{s.priority}{s.mode==="persistent"?" · Loop":""}
                         </Typography>
                         <Stack direction="row">
                             {s.files.map((file, i) => (

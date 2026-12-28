@@ -43,6 +43,7 @@ export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(function PhaserGame
         return () =>
         {
             cancelled = true
+            EventBus.emit("game-audio-exit")
             stopAnalytics?.()
             if (game.current)
             {

@@ -24,6 +24,11 @@ if expected != {file.stem for file in files} or not expected.issubset(refs["mp3"
 for file in files:
     ref = refs["mp3"][file.stem]
     x, rate = sf.read(file)
+    if "loopStart" in ref:
+        a,b = (round(rate*ref[k]) for k in ("loopStart","loopEnd"))
+        seam = abs(x[a]-x[b-1]).max()
+        if abs(seam-ref["seam"])>.000001 or seam>np.percentile(abs(np.diff(x[a:b],axis=0)),99.99):
+            raise ValueError(("loop seam", file, seam))
     master = file.with_suffix(".wav")
     y, hz = sf.read(master)
     if hz != rate or sf.info(master).subtype != "PCM_24" or y.shape != x.shape or abs(y[[0,-1]]).max() >= .0001:
