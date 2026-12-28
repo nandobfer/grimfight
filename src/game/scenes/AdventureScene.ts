@@ -357,6 +357,7 @@ export class AdventureScene extends Game {
             if(this.audioDirector)this.audioDirector.restore(restoreActions)
             else restoreActions()
         }
+        this.audioDirector?.ice.sync()
         this.sample()
         this.syncIndicators()
         this.events.on("preupdate", this.sample)

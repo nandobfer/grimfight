@@ -25,7 +25,7 @@ Cada linha corresponde a uma execução individual de `pnpm exec vitest run <arq
 | `__tests__/game-audio/AudioRig.test.ts` | 8 | Hashes, duração, emendas, variantes e inventário offline |
 | `__tests__/deployment/analytics.test.ts` | 13 | Agregação, exclusões, limites e fechamento |
 
-Na réplica simulada, `frostCut` viajou do ator 0 à vítima 1 e recebeu prioridade 1 no receptor quando a vítima era local. O teste do mixer ocupou todas as vozes de combate antes do contato local `cleaveCut`; a voz prioritária entrou. A simulação não utiliza sessões WebRTC reais nem gera tráfego de telemetria.
+Na réplica simulada, `rukiaCut` viajou do ator 0 à vítima 1 e recebeu prioridade 1 no receptor quando a vítima era local. O teste do mixer ocupou todas as vozes de combate antes do contato local `cleaveCut`; a voz prioritária entrou. A simulação não utiliza sessões WebRTC reais nem gera tráfego de telemetria.
 
 Suíte completa, TypeScript do jogo, build, `pnpm audio:check` e `pnpm check:assets` ficaram fora da execução local por regra da mesa. No fluxo `ci-cd.yml` consultado, o PR roda os testes em quatro partes e Chromium; a imagem é construída na `main` fora do PR. Não encontrei etapas explícitas para o TypeScript do jogo ou as duas checagens gerais de assets. Sem push ou execução remota nesta etapa.
 

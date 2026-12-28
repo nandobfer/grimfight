@@ -142,13 +142,16 @@ def render(key,duration,seed):
         x*=(np.clip((t-.004)/.002,0,1)*np.minimum(1,(duration-t)/.052)**2)[:,None]
     return .56*x/abs(x).max()
 
+recipe={"rukiaCut":"frostCut"}
 for key,duration in spec.items():
     for v in "abc":
         stem=key+"-"+v
-        seed=int(sha(stem.encode())[:12],16)
+        # rukiaCut was renamed to avoid Arthas' frostCut; the take keeps its original recipe.
+        source=recipe.get(key,key)
+        seed=int(sha((source+"-"+v).encode())[:12],16)
         wav,mp3=[out/(stem+"."+ext) for ext in ("wav","mp3")]
         if action=="generate":
-            sf.write(wav,render(key,duration,seed),R,subtype="PCM_24")
+            sf.write(wav,render(source,duration,seed),R,subtype="PCM_24")
             subprocess.run([get_ffmpeg_exe(),"-loglevel","error","-i",str(wav),"-b:a","160k",str(mp3)],check=True)
         x,hz=sf.read(mp3)
         active=np.flatnonzero(abs(x).max(axis=1)>.001)

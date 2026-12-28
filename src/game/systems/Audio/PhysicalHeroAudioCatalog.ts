@@ -22,7 +22,7 @@ const chart = {
     frostChain:["rukia","signature","Lâminas gêmeas",.43],
     frostRush:["rukia","motion","Investida",.46],
     frostReturn:["rukia","motion","Retorno",.5],
-    frostCut:["rukia","contact","Corte gelado",.28],
+    rukiaCut:["rukia","contact","Corte gelado",.28],
     cleaveCast:["clover","signature","Espadão",.59],
     cleaveWave:["clover","motion","Onda",1.1],
     cleaveCut:["clover","contact","Perfuração",.36],
@@ -67,6 +67,7 @@ export const physicalSounds = Object.fromEntries(physicalKeys.map(key=>{
     const loop=phase==="motion" || phase==="sustain" || phase==="prepare"
     return [key,{
         pack:physicalPack,title:`${hero} · ${techniques[hero][0]} · ${name}`,duration,
+        ...(loop && {loopMargin:.1}),
         spatial:true,channel:"combat",impact:0,priority:loop?4:phase==="signature"?2:3,limit:loop?2:3,
         groupMs:phase==="contact"?75:45,gain:loop?.29:.72,mode:loop?"persistent":"instant",
         files:["a","b","c"].map(v=>`audio/${physicalPack}/${key}-${v}.mp3`),

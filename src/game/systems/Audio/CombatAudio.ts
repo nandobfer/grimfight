@@ -38,7 +38,8 @@ export function confirmHealing(unit: Creature, plot?:{source:string;healer:Creat
         if(link.valid) unit.scene.audioDirector?.emit("soulReturn",unit,link.caster,false,unit,link.id)
         return
     }
-    unit.scene.audioDirector?.emit(healing(plot),unit,plot?.healer??unit,false,unit)
+    const cue=healing(plot)
+    unit.scene.audioDirector?.emit(cue==="drain" && unit.name==="arthas"?"frostDrain":cue,unit,plot?.healer??unit,false,unit)
 }
 export function healing(plot?:{source:string}){
     return plot && periodicHealing.has(plot)?"pulse":plot?.source==="Lifesteal"?"drain":"heal"
@@ -88,7 +89,7 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     const direct=ctx && (!ctx.victim || victim===ctx.victim) && !ctx.consumed
     if(direct && ctx.orphan){
         ctx.consumed=true
-        actor.scene?.audioDirector?.skillMetric("orphan")
+        actor.scene?.audioDirector?.physicalMetric("orphan")
         return
     }
     if(direct && ctx.silent) return
@@ -97,7 +98,7 @@ export function confirm(actor:Creature,victim:Creature,r:ResolvedDamage,crit:boo
     if(!basic && !defense && !direct && hitFxType!=="fire") return
     if(direct && ctx.victim) ctx.consumed=true
     const w=(direct && ctx.weapon) || profile(actor).weapon || "spirit"
-    const specific=hitFxType==="fire"?"fireHit":direct?ctx.specific:undefined
+    const specific=(direct?ctx.specific:undefined) ?? (hitFxType==="fire"?"fireHit":undefined)
     const cue=contact(w,profile(victim).surface,crit,r,specific ?? reaction(victim.name,crit))
     victim.scene.audioDirector?.emit(cue,victim,actor,false,victim,ctx?.occurrence?occurrenceId(ctx.occurrence):undefined)
 }

@@ -60,7 +60,7 @@ export class PhysicalHeroAudio {
                 loop,priority:4,layer:{point,level:1},
                 valid:()=>this.tracks.get(id)===t && performance.now()<t.expires && this.visible(t),
                 started:()=>{
-                    if(!t.sounded && technique(t.key)?.phase==="motion")this.audio.skillMetric("motion")
+                    if(!t.sounded && technique(t.key)?.phase==="motion")this.audio.physicalMetric("motion")
                     t.sounded=true
                 },
             })

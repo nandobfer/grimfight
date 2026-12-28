@@ -92,10 +92,10 @@ it("transporta a vítima do anfitrião mudo, espera visibilidade e rejeita repet
     const host=new AdventureCombatEvents(game,{host:true,send} as unknown as AdventureSession,actors,new Map(),vi.fn(),()=>2)
     const play=vi.spyOn(director,"play")
     director.setAudition(true)
-    director.emit("frostCut",actor,other,false,actor)
+    director.emit("rukiaCut",actor,other,false,actor)
     director.setAudition(false)
     const event=send.mock.calls[0][1]
-    expect(event).toMatchObject({index:0,victim:1,event:"frostCut"})
+    expect(event).toMatchObject({index:0,victim:1,event:"rukiaCut"})
     play.mockClear()
     replica.receive(event)
     replica.receive(event)

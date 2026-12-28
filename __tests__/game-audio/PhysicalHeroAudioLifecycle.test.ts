@@ -17,7 +17,7 @@ it("segue o projétil e respeita pausa, visibilidade, volume e fim da rodada",as
     const {actor,director,events,sources,scene}=fixture()
     actor.visible=true
     const point={x:30,y:10,visible:true,active:true}
-    const metric=vi.spyOn(director,"skillMetric")
+    const metric=vi.spyOn(director,"physicalMetric")
     director.restore(()=>{
         director.emit("silverShot",actor,actor,false,actor)
         director.physical.follow("silverFlight",actor,point)
@@ -86,7 +86,7 @@ it("preserva dois orbes sob concorrência e admite o terceiro quando abre vaga",
 })
 it("descarta contato confirmado sem contar órfão ao encerrar a rodada",async()=>{
     const {director,actor,events,sources}=fixture()
-    const metric=vi.spyOn(director,"skillMetric")
+    const metric=vi.spyOn(director,"physicalMetric")
     director.play("cleaveCut",actor,actor,false,{victim:actor,occurrence:1})
     events.emit("gamestate","idle")
     await settle()
@@ -95,7 +95,7 @@ it("descarta contato confirmado sem contar órfão ao encerrar a rodada",async()
 })
 it("conta a assinatura agrupada e a falha sem repetir a última variante",async()=>{
     const {director,actor,fetch}=fixture()
-    const metric=vi.spyOn(director,"skillMetric")
+    const metric=vi.spyOn(director,"physicalMetric")
     await settle()
     fetch.mockRejectedValueOnce(Error())
     director.emit("shadowOut",actor,actor)
@@ -112,7 +112,7 @@ it("mantém a vítima local em prioridade 1 sob saturação",async()=>{
     const {director,actor}=fixture()
     const mixer=director.mixer!
     for(let i=0;i<budget.combat;i++){
-        director.play((["shadowCut","kiHit","silverHit","frostCut"] as const)[i%4],{x:100*i,y:0})
+        director.play((["shadowCut","kiHit","silverHit","rukiaCut"] as const)[i%4],{x:100*i,y:0})
         await settle()
     }
     expect(mixer.voices.size).toBe(budget.combat)

@@ -383,7 +383,7 @@
       "loopEnd": 0.4,
       "seam": 0.058282
     },
-    "frostCut-a": {
+    "rukiaCut-a": {
       "seed": 123525291192172,
       "duration": 0.28,
       "hz": 44100,
@@ -395,7 +395,7 @@
       "onset": 0.0,
       "tail": 0.00619
     },
-    "frostCut-b": {
+    "rukiaCut-b": {
       "seed": 146851275652897,
       "duration": 0.28,
       "hz": 44100,
@@ -407,7 +407,7 @@
       "onset": 0.0,
       "tail": 0.00605
     },
-    "frostCut-c": {
+    "rukiaCut-c": {
       "seed": 158332433014916,
       "duration": 0.28,
       "hz": 44100,

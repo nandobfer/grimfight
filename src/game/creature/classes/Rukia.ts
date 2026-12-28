@@ -45,7 +45,7 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
 
     arrive(target:Creature,motion?:MotionSound){
         const physical=this.calculateDamage(this.attackDamage), cold=this.calculateDamage(this.abilityPower*0.1)
-        during(this,{victim:target,specific:"frostCut",motion},()=>{
+        during(this,{victim:target,specific:"rukiaCut",motion},()=>{
         target.takeDamage(physical.value,this,'normal',physical.crit,true,this.abilityName)
         if(!this.active||this.frozen)return
         if(target.active)target.takeDamage(cold.value,this,'cold',cold.crit,true,this.abilityName)
@@ -148,7 +148,7 @@ Quickly dashes attacking a random enemy [warning.main:${Rukia.abilityAttacksCoun
                         if (!running()) return
                         const physicalDamage = this.calculateDamage(this.attackDamage)
                         const coldDamage = this.calculateDamage(this.abilityPower * 0.1)
-                        during(this,{victim:target,specific:"frostCut",motion},()=>{
+                        during(this,{victim:target,specific:"rukiaCut",motion},()=>{
                         motion?.()
                         target.takeDamage(physicalDamage.value, this, "normal", physicalDamage.crit, true, this.abilityName)
                         if (!running()) return

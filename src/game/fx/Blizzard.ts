@@ -6,6 +6,7 @@ import { applyCombatBounds } from "./CombatGeometry"
 import { stormBounds } from "./IceCombatGeometry"
 import { iceVisuals } from "./visual/EffectVisualRegistry"
 import { combatDelta } from "../systems/CombatClock"
+import { sustain } from "../systems/Audio/IceLightningAudio"
 
 /** Interval between the cold damage ticks applied to each enemy caught by the storm. */
 export const BLIZZARD_DOT_TICK_RATE_MS = 490
@@ -33,6 +34,7 @@ export class Blizzard extends FxSprite {
         this.tickDamage = tickDamage
         this.damageDuration = damageDuration
         this.freezeDuration = freezeDuration
+        this.once("destroy",sustain(caster,"blizzardWind",this,()=>this.elapsed/this.damageDuration))
         if(caster.control){
             const storms=Blizzard.storms.get(caster)??new Set<Blizzard>()
             storms.add(this)
@@ -65,6 +67,7 @@ export class Blizzard extends FxSprite {
 
         this.elapsed += combatDelta(this.scene, delta)
         if (this.elapsed >= this.damageDuration) {
+            this.scene.audioDirector?.emit("thawWind",this,this.caster)
             this.cleanup()
         }
     }

@@ -1,4 +1,5 @@
 import Phaser from "phaser"
+import { AdventureFireAudio } from "./AdventureFireAudio"
 import type { Strike } from '../Expedition/AdventureStrike'
 import type { ExpeditionRuntime } from '../Expedition/ExpeditionRuntime'
 import {AdventureA10Events} from './AdventureA10Events'
@@ -61,6 +62,7 @@ type Actor = [
     number?,
 ]
 type Frame = {
+    fire?:unknown
     risks?: [number,Creature['webbed'],boolean,Strike?][]
     bases?: [number,number,number][]
     groups?: ReturnType<ExpeditionRuntime['groups']>
@@ -73,6 +75,7 @@ type Frame = {
     doors: number[]
     shots: Shot[]
     techniques?:ReturnType<AdventureCombatEvents["bindings"]>
+    ice?: import("../../Audio/IceLightningAudio").IceFrame[]
     lines?:Line[]
     halt: boolean
     end: boolean
@@ -82,6 +85,7 @@ type Frame = {
 const frequency = { command: 30, state: stateFrequency }
 
 export class AdventureReplication {
+    private fire:AdventureFireAudio
     readonly special:AdventureA10Events
     private actors: Creature[]
     private base: number
@@ -92,6 +96,7 @@ export class AdventureReplication {
     private observed = new Set<Creature>()
     private tick = 0
     private audioFrame = 0
+    private iceFrame: Frame["ice"]
     private frames = new Sequence()
     private transitions = new Sequence()
     private prediction = new AdventurePrediction()
@@ -118,6 +123,7 @@ export class AdventureReplication {
     ) {
         this.actors = [...party.map((p) => p.unit), ...game.enemyTeam.getChildren()]
         this.special=new AdventureA10Events(game,this.actors)
+        this.fire=new AdventureFireAudio(game,session,this.actors)
         this.base = this.actors.length
         this.spawnSignature=JSON.stringify(this.actors.map(a=>[a.name,a.x,a.y]))
         if (economy.formation)
@@ -169,6 +175,9 @@ export class AdventureReplication {
                 this.economy.disconnect(this.local)
                 this.ready = false
                 this.combat.resetAudio()
+                this.fire.reset()
+                this.iceFrame=undefined
+                if(!this.session.host) this.game.audioDirector?.ice?.clear()
                 this.game.dungeonAudio?.resetSteps()
                 this.special.resetSummonAudio()
                 this.local.unit.stopMoving()
@@ -332,6 +341,7 @@ export class AdventureReplication {
             return
         }
         if (kind === "combat" && this.ready && !fast) this.combat.receive(data)
+        if (kind === "fire" && id==="host" && this.ready && !fast && !s.suspended && !this.ended)this.fire.receive(data)
         if (kind === "frame") this.apply(data as Frame, fast)
     }
     private memory(full: boolean, to?: string) {
@@ -396,6 +406,7 @@ export class AdventureReplication {
             if(u.control?.warning||u.webbed||u.rooted)risks.push([i,u.webbed,u.rooted,u.control?.warning])
         }
         const frame: Frame = {
+            fire:this.fire.capture(full?"sync":"update"),
             bases: full ? this.actors.slice(this.party.length,this.base).map(u => [u.baseMaxHealth,u.baseAttackDamage,u.baseAbilityPower]) : undefined,
             groups: full ? this.economy.expedition?.groups() : undefined,
             risks,
@@ -411,6 +422,7 @@ export class AdventureReplication {
             actors,
             shots,
             techniques:this.combat.bindings(),
+            ice: this.game.audioDirector?.ice?.capture(this.actors),
             lines:linesOf(this.game),
             doors: this.sight.geo.doors.map((d) => d.elapsed),
             end: this.ended,
@@ -442,6 +454,7 @@ export class AdventureReplication {
         // A state packet can overtake control. Never rewind movement to apply a transition.
         if (this.frames.accept(f.seq)) {
             this.applyWorld(f)
+            if(!f.end && !f.halt)this.fire.receive(f.fire)
             this.audioFrame = f.seq
             this.combat.noteAudioFrame(f.seq)
         }
@@ -450,6 +463,7 @@ export class AdventureReplication {
             this.special.resetSummonAudio()
             this.ready = true
             this.session.suspended = f.halt
+            if(f.end || f.halt)this.fire.reset()
             if (f.end) this.defeat(f.liveEnd === true)
             else if (f.halt) this.pause()
             else this.resume()
@@ -559,6 +573,7 @@ export class AdventureReplication {
             } else this.targets.set(u, { x, y })
         }
         this.combat.apply(f.shots,f.lines)
+        this.iceFrame=f.ice??[]
         if(f.special)this.special.apply(f.special)
         if(!f.full)this.combat.reconcile(f.techniques,this.special,this.observed)
     }
@@ -592,7 +607,14 @@ export class AdventureReplication {
                 }
     }
     after(delta: number) {
-        if (!this.session.host && this.ready && !this.ended) this.combat.revealAudio(this.audioFrame, this.observed)
+        if (!this.session.host && this.ready && !this.ended) {
+            this.combat.revealAudio(this.audioFrame, this.observed)
+            if(this.iceFrame!==undefined){
+                this.game.audioDirector?.ice?.apply(this.iceFrame,this.actors,this.observed)
+                this.iceFrame=undefined
+            }
+        }
+        if (!this.session.host && this.ready && !this.ended && !this.session.suspended)this.fire.reveal(this.observed)
         for (const [p, label] of this.labels) label.setVisible(p.unit.active).setPosition(p.unit.x, p.unit.y - 48)
         if (!this.session.host || !this.ready || this.ended) return
         this.sight.geo.doors.forEach((d, i) => {
@@ -629,6 +651,7 @@ export class AdventureReplication {
     }
     dispose() {
         this.combat.dispose()
+        this.fire.dispose()
         this.special.dispose()
         for (const label of this.labels.values()) label.destroy()
         this.session.changed = () => {}

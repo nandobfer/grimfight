@@ -1,8 +1,11 @@
 import { physicalCoverage } from "../../game/systems/Audio/PhysicalHeroAudioCatalog"
+import { fireHeroes, fireKeys, fireSounds } from "../../game/systems/Audio/FireAudioCatalog"
+import { characterDisplayName } from "../../game/creature/CharacterDisplayName"
 import { bestiary } from "../../game/systems/Audio/BestiaryAudio"
 import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
+import { examples } from "../../game/systems/Audio/IceLightningExamples"
 import { sounds, cues } from "../../game/systems/Audio/AudioCatalog"
 import { DebugMusicPlayer } from "./DebugMusicPlayer"
 import { audioSession } from "../../game/systems/Audio/AudioSession"
@@ -12,6 +15,11 @@ import { surfaces, weapons, type Surface } from "../../game/systems/Audio/Combat
 
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 const searchText = new Map(cues.map(k=>[k,fold([k,sounds[k].title,sounds[k].pack,...sounds[k].files].join(" "))]))
+for(const [owner,[title,...basic]] of Object.entries(fireHeroes)){
+    const aliases=fold(`${title} ${characterDisplayName(owner)}`)
+    for(const key of [...basic,...fireKeys.filter(k=>fireSounds[k].owner===owner)])
+        searchText.set(key,`${searchText.get(key)} ${aliases}`)
+}
 for(const [name,{weapon,death}] of profiles){
     searchText.set(death,`${searchText.get(death)} ${name}`)
     if(!weapon) continue
@@ -29,11 +37,13 @@ const comparisons = {
     "Arco e besta":["arrow","release-crossbow","silverShot"],
     "Fúria":["release-axe","rageStart","rageHeart"],
     "Teletransporte":["shadowOut","shadowIn","shadowCut"],
-    "Investidas":["frostRush","frostCut","frostReturn"],
+    "Investidas":["frostRush","rukiaCut","frostReturn"],
     "Onda e tornado":["cleaveWave","tempestWind"],
     "Posturas":["kiGuard","kiDash","kiMist"],
 } as const
 for(const [group,keys] of Object.entries(comparisons))for(const key of keys)searchText.set(key,`${searchText.get(key)} ${fold(group)}`)
+for(const [label,keys] of Object.entries(examples))
+    for(const k of keys) searchText.set(k,`${searchText.get(k)} ${fold(label)}`)
 for (const [name, s] of bestiary) {
     for (const key of [s.step,s.death,s.attack,...s.effects]) {
         if (key) searchText.set(key, `${searchText.get(key)} ${name} ${name.replace(/_/g," ")} ${fold(s.label)}`)
@@ -85,6 +95,9 @@ export function DebugSounds() {
                 />
                 <Button onClick={() => audio?.stopPreview()}>Parar</Button>
             </Stack>
+            {Object.entries(examples).filter(([name,keys])=>fold(`${name} gelo-eletricidade-05`).includes(fold(query)) ||
+                keys.some(key=>fold(sounds[key].title).includes(fold(query)))).map(([label,keys])=>
+                <Button key={label} disabled={!mixer} onClick={()=>void audio?.example(keys,repeat)}>Ouvir fases · {label}</Button>)}
             {!matches.length && "Nenhum som encontrado"}
             {matches.map((k) => {
                 const s = sounds[k]

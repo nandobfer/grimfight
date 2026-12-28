@@ -6,6 +6,10 @@ import { fireVisuals } from "../../fx/visual/EffectVisualRegistry"
 import { Projectile } from "./Projectile"
 
 export class Fireball extends Projectile {
+    asOrb() {
+        this.contactCue = "orbHit"
+        return this
+    }
     protected override launchCue = "fireball" as const
     infernalVolley = false
     protected override get specialLaunch() {

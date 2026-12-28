@@ -101,7 +101,7 @@ it.each([false,true])("atravessa o instante do golpe de Rukia (congelamento: %s)
     }else{
         expect(enemy.health).toBeLessThan(before)
         expect(fx).toHaveBeenCalledWith("cold",enemy.x,enemy.y,enemy)
-        expect(cues).toEqual(["frostChain","frostCut"])
+        expect(cues).toEqual(["frostChain","rukiaCut"])
         expect(xs[1]).toBe(enemy.x)
     }
 })
@@ -110,7 +110,7 @@ it("separa cancelamento durante a decodificação de um contato tardio da invest
     const {director}=fixture()
     scene.audioDirector=director
     hero.visible=enemy.visible=true
-    const metric=vi.spyOn(director,"skillMetric")
+    const metric=vi.spyOn(director,"physicalMetric")
     const follow=vi.spyOn(director.physical,"follow")
     const emit=vi.spyOn(director,"emit")
     start()
@@ -124,13 +124,13 @@ it("separa cancelamento durante a decodificação de um contato tardio da invest
     start()
     ;(hero as Rukia).arrive(enemy,old.value)
     expect(metric.mock.calls.filter(([key])=>key==="orphan")).toHaveLength(1)
-    expect(emit.mock.calls.some(([key])=>key==="frostCut")).toBe(false)
+    expect(emit.mock.calls.some(([key])=>key==="rukiaCut")).toBe(false)
 })
 it("pausa após dano confirmado de Clover descarta o áudio sem órfão",async()=>{
     const {scene,hero,enemy}=arena("clover")
     const {director,events}=fixture()
     scene.audioDirector=director
-    const metric=vi.spyOn(director,"skillMetric")
+    const metric=vi.spyOn(director,"physicalMetric")
     const play=vi.spyOn(director,"play")
     const before=enemy.health
     enemy.setPosition(hero.x,hero.y)
