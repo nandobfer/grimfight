@@ -6,6 +6,8 @@ O pacote `piloto-01` distribui o material do acervo `sfx-piloto` V1. Para ouvir,
 
 ## Reprodução offline
 
+Para o [Bestiário 04](evidence/gri-243/README.md), `pnpm audio:generate bestiario-04` recria as matrizes e confere os hashes. `pnpm audio:import bestiario-04` produz, mede e copia os MP3 e manifestos da edição local. Use as variáveis abaixo e o `uv` em cache. No debug, procure `bestiario-04`, a espécie (`skeleton_archer`), a habilidade (`Piercing Shot`) ou o material (`fluido`).
+
 `pnpm audio:check` compara cada pacote com `assets-src/audio/packages/<pacote>/sources.json` e `conferencia.json`. Para isolar a V1, use `pnpm audio:check piloto-01`. Só precisa de Node com suporte nativo a TypeScript. `pnpm check:assets` verifica o inventário geral. O catálogo alimenta também `runtimePaths`, com URLs versionadas no `offline.json` usado pela PWA e pelo desktop.
 
 Para [Comércio 18](evidence/gri-238/README.md), use os mesmos bancos e variáveis abaixo. `pnpm audio:generate comercio-18` recria as matrizes em pasta temporária e verifica os hashes existentes. `pnpm audio:import comercio-18` gera, mede e atualiza os manifestos e MP3 do pacote. Sem argumento, geração e importação continuam selecionando o piloto.

@@ -92,6 +92,28 @@ it("mantém a rodada aceita entre janelas e conta a cobertura uma única vez",()
     expect(summary().music_tower_played).toBeUndefined()
 })
 
+it("agrega bestiário por janela, com pico, FPS, lotes, privacidade e encerramento",()=>{
+    const {track,script,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"continue"},bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    const metric=(key:string,count=1)=>scene.events.emit("audio-metric","best_"+key,count)
+    metric("requests",70000);metric("dropped",69999);metric("played")
+    metric("peak",3);metric("peak",1);metric("secret")
+    scene.arenaDebug.active=true
+    metric("signed")
+    scene.arenaDebug.active=false
+    vi.advanceTimersByTime(60000)
+    expect(track.mock.calls[2][0]).toMatchObject({name:"play_summary",data:{
+        audio_best_requests:65535,audio_best_dropped:65535,audio_best_played:1,audio_best_signed:0,
+        audio_best_samples:1,audio_best_fps:"30-49",audio_best_peak:3,audioOverflow:8929,
+    }})
+    metric("signed");metric("eligible")
+    stop()
+    expect(track.mock.calls[3][0]).toMatchObject({data:{audio_best_signed:1,audio_best_eligible:1,audio_best_samples:0}})
+    expect(JSON.stringify(track.mock.calls)).not.toContain("secret")
+})
+
 it("inclui música do menu uma vez e ignora debug e DNT", () => {
     const { script, track, bus, scene } = browser()
     const a = startAnalytics(true)!

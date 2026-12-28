@@ -7,6 +7,7 @@ import { Projectile } from "./Projectile"
 
 export class IceShard extends Projectile {
     protected override contactCue = "shatter" as const
+    protected override launchCue = "iceCast" as const
     lance=false
     consumed=false
     /** Ice shatters on the arena walls instead of lodging in them. */

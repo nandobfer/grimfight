@@ -39,6 +39,7 @@ export class Demonic extends Monster {
                 const target = RNG.pick(enemies)
                 if (!target || !this?.active) return
                 const fireball = new Fireball(this.scene, this.x, this.y, this)
+                fireball.infernalVolley = true
                 fireball.onHit = (target) => {
                     const { value, crit } = this.calculateDamage(this.abilityPower * 0.5)
                     target.takeDamage(value, this, "fire", crit)
