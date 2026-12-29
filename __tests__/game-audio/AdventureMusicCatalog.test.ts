@@ -1,4 +1,5 @@
-import {it,expect} from "vitest"
+import {it,expect,vi,afterEach} from "vitest"
+afterEach(()=>vi.unstubAllGlobals())
 import {AdventureMusicCatalog} from "../../src/game/systems/Audio/AdventureMusicCatalog"
 import {bossMusic,music,tracks} from "../../src/game/systems/Audio/MusicCatalog"
 import {existsSync} from "node:fs"
@@ -9,17 +10,24 @@ it("compartilha só o tema por espécie, com fallback local",()=>{
     expect(c.boss("skeleton_king")).toBe("king")
     expect(c.boss("slime")).toBe("flight")
 })
-it("mantém V3 em escuta local e exige o conjunto inteiro",()=>{
+it("mantém V3 em escuta local e exige o conjunto inteiro",async()=>{
     const c=new AdventureMusicCatalog()
     expect(music.steps.source.sha256).toBe("7c1f7b2d3f0216011a4a9419a9a1c1ea19f836ce3b72b6653093c9cd3b64e13c")
     expect(tracks).not.toContain("steps")
+    vi.stubGlobal("crypto",{subtle:{digest:async (_:string,bytes:ArrayBuffer)=>bytes}})
     const files=music.steps.chunks.map(b=>{
         expect(existsSync(`public/assets/${b.file}`)).toBe(false)
-        return {name:b.file.split("/").pop(),size:b.bytes} as File
+        return {name:b.file.split("/").pop(),size:b.bytes,arrayBuffer:async()=>Uint8Array.from(Buffer.from(b.hash,"hex")).buffer} as File
     })
-    expect(c.attach(files.slice(1))).toBe(false)
+    expect(await c.attach(files.slice(1))).toBe(false)
     expect(c.explore("dark-dungeon")).toBeUndefined()
-    expect(c.attach(files)).toBe(true)
+    expect(await c.attach(files)).toBe(true)
+    const extra=music.lord.chunks.map(b=>({name:b.file.slice(6),size:b.bytes,
+        arrayBuffer:async()=>Uint8Array.from(Buffer.from(b.hash,"hex")).buffer} as File))
+    expect(await c.attach(extra)).toBe(true)
+    expect(c.boss("archdemon")).toBe("lord")
+    extra[0].arrayBuffer=extra[1].arrayBuffer
+    expect(await c.attach(extra)).toBe(false)
     expect(c.explore("dark-dungeon")).toBe("steps")
     expect(c.explore("necropolis")).toBeUndefined()
     c.clear()

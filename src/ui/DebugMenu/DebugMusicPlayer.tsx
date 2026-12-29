@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Button, Checkbox, FormControlLabel, Stack, Typography } from "@mui/material"
 import { audioSession } from "../../game/systems/Audio/AudioSession"
-import { tracks, music } from "../../game/systems/Audio/MusicCatalog"
+import { tracks, music, localTracks } from "../../game/systems/Audio/MusicCatalog"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
 import { adventureCatalog } from "../../game/systems/Audio/AdventureMusicCatalog"
 
@@ -9,7 +9,8 @@ export function DebugMusicPlayer() {
     const player = audioSession.music
     const [repeat, setRepeat] = useState(true)
     const [error,setError] = useState(false)
-    const [attached,setAttached] = useState(()=>!!adventureCatalog.explore("dark-dungeon"))
+    const available=()=>localTracks.filter(key=>adventureCatalog.available(key))
+    const [attached,setAttached] = useState(available)
     useEffect(() => () => {
         if (AudioDirector.current?.debug) player?.stop()
     }, [player])
@@ -18,16 +19,17 @@ export function DebugMusicPlayer() {
     const paused = info?.state === "Pausada"
     return <Stack gap={1}>
         <Typography>Músicas</Typography>
-        {!music.steps.distributable && <Button component="label">
-            {error ? "Confira os blocos e use HTTPS" : "Escuta privada · importar blocos de Passos na Escuridão"}
-            <input hidden multiple type="file" accept=".mp3" onChange={event=>{
-                const ok=!!globalThis.crypto?.subtle && adventureCatalog.attach(Array.from(event.target.files ?? []))
-                setError(!ok)
-                if(ok) setAttached(true)
+        {!!localTracks.length && <Button component="label">
+            {error ? "Confira os blocos e use HTTPS" : "Escuta privada · selecionar blocos de uma ou mais faixas"}
+            <input hidden multiple type="file" accept=".mp3" onChange={async event=>{
+                const files=Array.from(event.target.files ?? [])
                 event.target.value=""
+                const ok=!!globalThis.crypto?.subtle && await adventureCatalog.attach(files)
+                setError(!ok)
+                if(ok) setAttached(available())
             }}/>
         </Button>}
-        {(attached && !music.steps.distributable ? [...tracks,"steps" as const] : tracks).map(key => <Button key={key} disabled={!player} onClick={() => {
+        {[...tracks,...attached].map(key => <Button key={key} disabled={!player} onClick={() => {
             AudioDirector.current?.stopPreview()
             player?.stop()
             player?.select(key, repeat)

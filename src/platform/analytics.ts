@@ -472,6 +472,39 @@ class GameAnalytics {
             sceneLifetime?.dispose()
             sceneLifetime = new Lifetime().bindTo(current.events, ["shutdown", "destroy"])
             sceneLifetime.on(current.events,"audio-metric",audioMetric)
+            const contexts=new WeakMap<object,{window:typeof musicWindow;category:string;matched:boolean;failed:boolean}>()
+            sceneLifetime.on(current.events,"music-s26",(category:string,event:string,entry:object,ms:number)=>{
+                if((category!=="area" && category!=="boss") || !entry || typeof entry!=="object" ||
+                    !Number.isSafeInteger(ms) || ms<0 || !navigator.onLine || navigator.doNotTrack==="1" ||
+                    document.hidden || paused || current.game.isPaused || !current.sys.isActive() || current.audioDirector?.debug ||
+                    current.arenaDebug?.active || current.isDebugSessionActive())return
+                const add=(suffix:string,n=1)=>{
+                    const field=`music_s26_${suffix}`
+                    const accepted=Math.min(n,2147483647-(audio[field]??0))
+                    audio[field]=(audio[field]??0)+accepted
+                    if(accepted<n)audio.music_s26_overflow=Math.min(2147483647,(audio.music_s26_overflow??0)+n-accepted)
+                    return accepted
+                }
+                const known=contexts.get(entry)
+                if(event==="eligible"){
+                    if(!known && add("eligible")){
+                        contexts.set(entry,{window:musicWindow,category,matched:false,failed:false})
+                        add(`${category}_eligible`)
+                    }
+                    return
+                }
+                if(!known || known.category!==category || known.window.discarded)return
+                if(event==="matched" && !known.matched){
+                    known.matched=true
+                    add("matched")
+                    add(`${category}_matched`)
+                    add("transitions")
+                    add("transition_ms",ms)
+                } else if(event==="selection_failed" && !known.matched && !known.failed){
+                    known.failed=true
+                    add("selection_failed")
+                } else if(event==="interruptions" && known.matched)add("interruptions")
+            })
             if(mode==="adventure") sceneLifetime.on(current.events,"music-adventure",(field:typeof adventureFields[number],n=1,encounter?:object)=>{
                 if(!adventureFields.includes(field) || !Number.isSafeInteger(n) || n<0 ||
                     !navigator.onLine || document.hidden || navigator.doNotTrack==="1" || current.game.isPaused ||

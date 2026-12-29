@@ -1,5 +1,7 @@
 # Grim Fight
 
+As seis músicas do Trono Infernal, Templo Celestial e Covil do Dragão estão em [escuta privada](docs/evidence/gri-261/README.md). Em HTTPS ou localhost, selecione os blocos locais em **Debug → Sons** e feche o painel para ouvir durante a partida.
+
 Na Aventura, compare os sons de exploração em **Debug → Sons**, buscando `exploracao-17`. [Roteiro: do primeiro passo à descida de andar](docs/evidence/gri-258/README.md).
 
 Em **Debug → Sons**, busque `covil-16`. Compare a inspiração do Sopro do Ancião com o arrasto da Varredura Caudal em **Ouvir fases**. [Roteiro na Torre e na Aventura](docs/evidence/gri-257/README.md).

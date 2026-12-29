@@ -2,6 +2,7 @@ import type { AudioMixer } from "./AudioMixer"
 import { music, type Track } from "./MusicCatalog"
 import { MusicPlayer } from "./MusicPlayer"
 import { MusicLoader } from "./MusicLoader"
+import { ThemeTransition, type ThemeReport } from "./ThemeTransition"
 
 export type MusicMetric = "attempt" | "start" | "interrupt" | "cache" | "decode" | "load" | "bytes"
 type Intent = {
@@ -18,6 +19,8 @@ interface MusicOwner {
     availability(enabled:boolean):void
 }
 export class MusicDirector {
+    reportTheme?:ThemeReport
+    private transition?:ThemeTransition
     private intent?:Intent
     private owner?: MusicOwner
     attach(owner:MusicOwner) {
@@ -99,6 +102,7 @@ export class MusicDirector {
             if (this.pending?.key === key) this.pending.repeat = repeat
             return
         }
+        this.transition=intent?ThemeTransition.create(key,this.reportTheme):undefined
         this.intent=intent
         this.retryDelay=1000
         this.target = key
@@ -113,9 +117,11 @@ export class MusicDirector {
         this.pending = undefined
         const key = this.target
         if (!key || this.asleep || this.paused || this.gamePaused) return
+        this.transition?.resume()
         if (this.outgoing?.key===key) this.clearOutgoing()
         if (this.current?.key === key) {
             this.current.repeat = this.loop
+            this.transition?.start()
             this.intent?.started?.(this.current.position(),0)
             return
         }
@@ -129,29 +135,34 @@ export class MusicDirector {
             this.pending = undefined
             const elapsed = Math.round(performance.now() - since)
             this.notify("start", elapsed)
+            this.transition?.start()
             intent?.started?.(scheduled,elapsed)
             if (this.anticipate && !intent && (key==="grimfight" || key==="gathering")) this.loader.anticipate(music[key === "grimfight" ? "gathering" : "grimfight"].chunks[0])
         }, error => {
+            if (this.current!==player && this.pending!==player) return
+            // Returning to the playing track can reuse the source with a new intent.
+            const active=this.intent
             if (this.current === player && this.target === key) {
                 this.saved = player.position()
-                intent?.interrupted?.(this.saved)
+                active?.interrupted?.(this.saved)
             }
             player.dispose()
             if (this.current === player) this.current = undefined
             if (this.pending === player) this.pending = undefined
-            if (this.target !== key) return
+            if (this.target !== key || this.intent!==active) return
+            this.transition?.failure()
             this.error = true
-            if (intent?.ended) {
+            if (active?.ended) {
                 this.stop()
-                intent.ended()
-            } else if (intent?.failed) {
+                active.ended()
+            } else if (active?.failed) {
                 // The owner reports the failure; recovery waits for an explicit or online retry.
                 this.retire(.45)
-                intent.failed()
-            } else if (intent && this.intent===intent) {
+                active.failed()
+            } else if (active) {
                 this.retire(.25)
                 this.recovery=setTimeout(()=>{
-                    if (this.intent===intent && this.enabled && !this.paused) this.retry()
+                    if (this.intent===active && this.enabled && !this.paused) this.retry()
                 },this.retryDelay)
                 this.retryDelay=Math.min(this.retryDelay*2,30000)
             }
@@ -168,7 +179,10 @@ export class MusicDirector {
             intent?.ended?.()
         }, this.loop, () => {
             this.notify("interrupt")
-            if (this.current===player && this.target===key) intent?.failed?.()
+            if (this.current===player && this.target===key){
+                this.transition?.failure()
+                intent?.failed?.()
+            }
         }, this.loader,intent?.short,intent?.overlap)
         player.intensity(this.level)
         this.pending = player
@@ -200,6 +214,7 @@ export class MusicDirector {
         this.owner?.availability(this.enabled)
     }
     private release() {
+        this.transition?.suspend()
         clearTimeout(this.recovery)
         this.loader.dispose()
         this.clearOutgoing()
@@ -208,6 +223,7 @@ export class MusicDirector {
         this.current = this.pending = undefined
     }
     stop(fade = false, seconds=.45) {
+        this.transition=undefined
         clearTimeout(this.recovery)
         this.intent=undefined
         this.level=1

@@ -1,7 +1,8 @@
 import type { Game } from "../../scenes/Game"
 import type { AudioDirector } from "./AudioDirector"
 import type { MusicDirector } from "./MusicDirector"
-import type { Track } from "./MusicCatalog"
+import { thematicAreas, type Track } from "./MusicCatalog"
+import { adventureCatalog } from "./AdventureMusicCatalog"
 import { TowerMusicState } from "./TowerMusicState"
 import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../Performance/SoakRunner"
 
@@ -11,14 +12,14 @@ export class TowerMusic {
     private deadline=0
     private state:TowerMusicState
     private phase:"prepare"|"fight"|"ending"|"result"="prepare"
-    private key:Track="before"
+    private key?:Track
     private round=-1
     private eligible=false
     private counted=false
     private closed=false
     private generation=0
     private boss?:string
-    constructor(private game:Game,private audio:AudioDirector,private player:MusicDirector) {
+    constructor(private game:Game,private audio:AudioDirector,private player:MusicDirector,private s22=true) {
         player.attach(this)
         this.state=new TowerMusicState(game.runProgression.runId)
         const life=audio.life
@@ -64,7 +65,7 @@ export class TowerMusic {
         this.game.events.emit("tower-music",key,value,this.round)
     }
     private checkpoint() {
-        if (this.closed || this.audio.debug || this.game.arenaDebug?.active || this.game.isDebugSessionActive()) return
+        if (!this.key || this.closed || this.audio.debug || this.game.arenaDebug?.active || this.game.isDebugSessionActive()) return
         const position=this.player.cursor(this.key)
         if (position!==undefined) this.state.remember(this.key,position)
         this.state.save()
@@ -72,19 +73,40 @@ export class TowerMusic {
     private species() {
         return this.game.enemyTeam.getChildren().find(unit=>unit.boss)?.name
     }
+    private preparation() {
+        const theme=thematicAreas.get(this.game.appearance?.theme)
+        if(theme && adventureCatalog.available(theme)) return theme
+        return this.s22?"before":undefined
+    }
+    refreshTheme(){
+        if(!this.closed && this.phase==="prepare" && this.key!==this.preparation()) this.prepare()
+    }
+    private combat(boss?:string){
+        const key=this.state.combat(boss)
+        if(boss && adventureCatalog.available(key)) return key
+        if(this.s22) return boss?"lastStand":key
+    }
     private warm() {
         if (this.phase==="prepare") {
-            const next=this.state.combat(this.species())
-            this.player.preload(next,this.state.cursor(next))
+            const next=this.combat(this.species())
+            this.player.preload(next,next?this.state.cursor(next):0)
         }
-        if (this.phase==="prepare" || this.phase==="fight") this.player.prepareResults()
-        if (this.phase==="result") this.player.preload("before",this.state.cursor("before"))
+        if (this.s22 && (this.phase==="prepare" || this.phase==="fight")) this.player.prepareResults()
+        if (this.phase==="result" || (this.phase==="fight" && !this.s22)) {
+            const next=this.preparation()
+            this.player.preload(next,next?this.state.cursor(next):0)
+        }
     }
-    private play(key:Track, short=false) {
+    private play(key:Track|undefined, short=false) {
         this.checkpoint()
         this.key=key
         const generation=++this.generation
         if (this.closed || this.audio.debug) return
+        if(!key){
+            this.player.stop(true)
+            this.warm()
+            return
+        }
         const position=this.state.cursor(key)
         const result=this.phase==="result"
         this.player.select(key,!result,{
@@ -111,7 +133,7 @@ export class TowerMusic {
     }
     private prepare() {
         this.phase="prepare"
-        this.play("before")
+        this.play(this.preparation())
     }
     private fight() {
         const round=this.game.roundFlow.startedRounds
@@ -122,24 +144,25 @@ export class TowerMusic {
         this.phase="fight"
         this.boss=this.species()
         this.counted=false
-        this.eligible=this.player.enabled && !this.audio.debug
+        const track=this.combat(this.boss)
+        this.eligible=!!track && this.player.enabled && !this.audio.debug
         if (this.eligible) this.metric("eligible")
-        this.play(this.state.combat(this.boss))
+        this.play(track)
     }
     overtime() {
-        if (!this.closed && this.phase==="fight" && !this.boss && this.key!=="lastStand") this.play("lastStand")
+        if (this.s22 && !this.closed && this.phase==="fight" && !this.boss && this.key!=="lastStand") this.play("lastStand")
     }
     private resolve(outcome:SoakOutcome) {
         if (this.closed || this.phase!=="ending") return
         const key=outcome==="victory"?"ascent":"breath"
         // Only a decoded entry can claim the result synchronously. Never defer a reward.
-        if (performance.now()<=this.deadline && !this.audio.debug && this.player.ready(key)) {
+        if (this.s22 && performance.now()<=this.deadline && !this.audio.debug && this.player.ready(key)) {
             const started=this.audio.claimResult(outcome,()=>{
                 this.phase="result"
                 this.play(key,outcome==="victory" || this.game.playerLives>1)
                 return this.player.playing(key)
             })
-            if (started || this.player.snapshot.key==="before") return
+            if (started || this.player.snapshot.key===this.preparation()) return
         }
         this.prepare()
     }
@@ -152,7 +175,7 @@ export class TowerMusic {
             this.player.stop()
         } else {
             this.player.stop()
-            if (this.phase==="fight") this.play(this.key)
+            if (this.phase==="fight") this.play(this.boss?this.combat(this.boss):this.key)
             else if (this.phase!=="ending") this.prepare()
         }
     }

@@ -1,5 +1,9 @@
 # Áudio
 
+## Temas musicais compartilhados
+
+`MusicCatalog.thematicAreas` resolve a arena carregada; `bossThemes` resolve a espécie confirmada, inclusive em rotações mistas. `AdventureMusicCatalog` verifica disponibilidade por obra nas duas modalidades. Os arquivos privados ficam em memória até o retorno ao menu. A Torre pode ter música temática sem a S22; nesse caso evita antecipar resultados e preserva a arbitragem dos efeitos de resolução. `ThemeTransition` correlaciona apenas execuções públicas de jogo no resumo da cena. `BossStrikeAudio` protege a música pela janela audível de cada preparação sem consumir RNG ou alterar o relógio de combate.
+
 ## Exploração na Aventura
 
 `DungeonAudio` mantém o emissor por distância. `DungeonAudioSources.bridge` consulta a planta antes do perfil regional; sem perfil usa pedra. `DungeonDoor.activate` apresenta a primeira abertura ao vivo com visão pelos limites da porta. A restauração de geometria é silenciosa. `ExplorationAudio` acompanha apresentações, atrasos no relógio de combate e descarte por geração. O diretor revalida a visibilidade e a variante ao iniciar a voz. Ouro e baú preservam o canal da V1 e ganham posição na Aventura.

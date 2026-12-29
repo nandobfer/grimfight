@@ -184,6 +184,7 @@ export class Game extends Scene {
         })
         if(this.appearance.theme!==appearance.theme) this.dungeonAudio?.close()
         this.arenaDebug.appearance = { ...appearance }
+        this.audioDirector?.tower?.refreshTheme()
         if(this.preparation)this.preparation.resize()
         else this.reframe()
     }
@@ -498,8 +499,8 @@ export class Game extends Scene {
             this.dungeonAudio?.close()
         })
         this.installSceneBindings()
-        if (towerAvailable && this.audioDirector?.mixer && audioSession.music)
-            this.audioDirector.tower=new TowerMusic(this,this.audioDirector,audioSession.music)
+        if (this.audioDirector?.mixer && audioSession.music)
+            this.audioDirector.tower=new TowerMusic(this,this.audioDirector,audioSession.music,towerAvailable)
         this.rodolfoDemo?.play()
     }
 

@@ -1,13 +1,15 @@
 import blocks from "./MusicBlocks.json" with { type: "json" }
 import adventure from "./AdventureBlocks.json" with { type: "json" }
 import takes from "./TowerBlocks.json" with { type: "json" }
+import themes from "./S26Blocks.json" with { type: "json" }
 
 export const towerTitles = {
     before: "Before the Battle", tower: "The Endless Tower", ascent: "Ascension",
     breath: "The Last Breath", steel: "Aço e Sangue", lastStand: "Até o Último Homem",
 }
 export type TowerTrack = keyof typeof towerTitles
-export type Track = keyof typeof blocks | keyof typeof adventure | TowerTrack
+export type ThemeTrack = keyof typeof themes
+export type Track = keyof typeof blocks | keyof typeof adventure | TowerTrack | ThemeTrack
 export type Block = typeof blocks.grimfight.chunks[number]
 declare const __PRIVATE_TOWER__: boolean
 // D9: change only after the owner clears both the music and its terms.
@@ -41,12 +43,36 @@ function towerScore(key:TowerTrack) {
         fade:key==="ascent" || key==="breath" ? .14 : .65, markers:[0]}
 }
 const tower=Object.fromEntries(keys.map(key=>[key,towerScore(key)])) as Record<TowerTrack,ReturnType<typeof towerScore>>
-export const music={...menu,...adventureScores,...tower}
+// A separate clearance for each master. Never inherit S21's licence by default.
+const cleared:Partial<Record<ThemeTrack,{terms:string;license:string}>>={}
+function score<K extends ThemeTrack>(key:K,screen:"boss"|"exploration",title:string,recipe?:string) {
+    const permission=cleared[key]
+    return {...common,...themes[key],pack:"s26",screen,title,fade:screen==="boss"?.8:1.8,
+        author:recipe?"Astra":"Sete Mundos V3 · Dndicas",
+        recipe:recipe?`assets-src/audio/music/${recipe}.py`:"scripts/music-rig/s26.py",
+        distributable:!!permission,terms:permission?.terms??"private",license:permission?.license??"pending"}
+}
+const s26={
+    throne:score("throne","exploration","Throne of Damnation","throne-of-damnation"),
+    lord:score("lord","boss","Lord of Hell","lord-of-hell"),
+    angel:score("angel","boss","The Fallen Angel","the-fallen-angel"),
+    mages:score("mages","exploration",themes.mages.source.titulo),
+    depths:score("depths","exploration",themes.depths.source.titulo),
+    wrath:score("wrath","boss",themes.wrath.source.titulo),
+}
+export const music={...menu,...adventureScores,...tower,...s26}
+export const thematicAreas:ReadonlyMap<string,ThemeTrack>=new Map([
+    ["infernal-throne","throne"],["celestial-temple","mages"],["dragons-lair","depths"],
+])
+const auditions:Track[]=["steps",...Object.keys(s26) as ThemeTrack[]]
+export const localTracks=auditions.filter(k=>!music[k].distributable)
 export const tracks = (Object.keys(music) as Track[]).filter(key=>music[key].distributable || (towerAvailable && music[key].screen==="tower"))
 export const musicPaths = tracks.filter(k=>music[k].distributable).flatMap(key => music[key].chunks.map(b => b.file))
 
 // Species themes are shared by the modes; each mode supplies its own fallback.
-export const bossThemes: ReadonlyMap<string,Track> = new Map([["skeleton_king","king"]])
+export const bossThemes: ReadonlyMap<string,Track> = new Map([
+    ["skeleton_king","king"],["archdemon","lord"],["seraph","angel"],["elder_dragon","wrath"],
+])
 export function bossMusic(species:string, themes=bossThemes, fallback:Track="lastStand"):Track {
     return themes.get(species) ?? fallback
 }

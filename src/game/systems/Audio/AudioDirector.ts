@@ -355,6 +355,12 @@ export class AudioDirector {
             life.add(() => navigation.detach(this))
             const mixer = (this.mixer = navigation.attach(this, ctx, manager.destination, this.metric))
             life.add(() => mixer.dispose())
+            const music=audioSession.music
+            if(music){
+                const report:NonNullable<typeof music.reportTheme>=(...args)=>scene.events.emit("music-s26",...args)
+                music.reportTheme=report
+                life.add(()=>{if(music.reportTheme===report)music.reportTheme=undefined})
+            }
             const observe=(file:string)=>{
                 if(this.debug)return
                 const region=regionFor(scene.appearance?.theme)

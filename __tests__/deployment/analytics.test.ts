@@ -33,6 +33,28 @@ function browser() {
     return { script, appendChild, track, bus, scene }
 }
 
+it("S26 mantém a associação local entre janelas e descarta duplicatas e dados livres",()=>{
+    const {script,track,bus,scene}=browser()
+    const stop=startAnalytics(true)!.observe({kind:"adventure"} as Launch,bus)
+    script.onload!()
+    bus.emit("game-ready",scene)
+    const entry={name:"private-track"}
+    const send=(event:string,ms=0)=>scene.events.emit("music-s26","boss",event,entry,ms)
+    send("eligible")
+    send("eligible")
+    send("selection_failed")
+    vi.advanceTimersByTime(60000)
+    expect(track.mock.calls.at(-1)?.[0]).toMatchObject({data:{music_s26_eligible:1,music_s26_selection_failed:1}})
+    send("matched",234)
+    send("matched",321)
+    send("interruptions")
+    send("private-track")
+    stop()
+    expect(track.mock.calls.at(-1)?.[0]).toMatchObject({data:{music_s26_matched:1,music_s26_boss_matched:1,
+        music_s26_transition_ms:234,music_s26_transitions:1,music_s26_interruptions:1}})
+    expect(JSON.stringify(track.mock.calls)).not.toContain("private-track")
+})
+
 it("agrega a música da aventura por janela, descarta campos livres e limita excedentes",()=>{
     const {script,track,bus,scene}=browser()
     const stop=startAnalytics(true)!.observe({kind:"adventure"} as Launch,bus)
