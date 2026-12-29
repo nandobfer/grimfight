@@ -1,5 +1,7 @@
 # Grim Fight
 
+Na Aventura, compare os sons de exploração em **Debug → Sons**, buscando `exploracao-17`. [Roteiro: do primeiro passo à descida de andar](docs/evidence/gri-258/README.md).
+
 Em **Debug → Sons**, busque `covil-16`. Compare a inspiração do Sopro do Ancião com o arrasto da Varredura Caudal em **Ouvir fases**. [Roteiro na Torre e na Aventura](docs/evidence/gri-257/README.md).
 
 Em **Debug → Sons**, pesquise `sinergias-11`, o trait ou um personagem. Compare as mudanças de formação no canal Interface e as manifestações no canal Combate. [Roteiro de escuta da S11](docs/evidence/gri-250/README.md).

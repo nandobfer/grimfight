@@ -1,5 +1,11 @@
 # Aventura cooperativa · GRI-179
 
+### Exploração · S17
+
+Use a mesma versão nas duas pontas. `economy-9` transporta `exploration` no recibo incremental com os identificadores do baú, quedas, coleta ou serial do recrutado. No consumo de poção, só o autor recebe a cópia e a sequência do pedido; os demais recebem apenas o paciente. O anfitrião distribui o resultado mesmo com o som desligado. A réplica cruza andar, revisão e mudança de estado; a visibilidade e a mixagem são locais. A reposição integral cancela apresentações pendentes.
+
+Em `actions-12`, `door` inclui o andar. O primeiro entre ação e quadro incremental inicia a abertura. Em `expedition-12`, `transition: descend` anuncia a passagem de `won` para `loading` após o checkpoint. Só a chegada ao andar seguinte na nova tentativa consome essa confirmação. Nenhuma chave sonora entra no save.
+
 ### Covil do Dragão
 
 `AdventureCombatEvents` valida ator, vítima, andar, vínculo de invocação e atualidade nas ações regionais. O chefe usa o portador, a sequência e o golpe do plano em `ExpeditionView`. As habilidades comuns usam `commonSequence` no aviso e o próprio `common-impact` do FX com `sentAt` do anfitrião. O receptor verifica espécie, desenho do golpe, geometria e idade. Uma confirmação antecipada aguarda a atualização da visão local dentro da janela de validade. O quadro completo invalida confirmações anteriores e permite retomar apenas a parte contínua vigente da preparação. Nenhum arquivo de áudio trafega entre jogadores.
@@ -20,7 +26,7 @@ O evento `action` leva `occurrence` para a assinatura da habilidade e `step` par
 
 Se o estado correspondente se perder, o primeiro quadro posterior aceito delimita o prazo do evento confiável. A revelação ainda exige visibilidade do ator, do ponto e da vítima indicada. O último contato de uma salva permanece agrupado durante a janela de entrega após a revelação final. `endPrime` encerra pelo canal confiável o armamento de um frasco de Maricuri pelo dono e pela ocorrência, inclusive quando a voz ainda aguarda o quadro ou a decodificação. O anfitrião envia o encerramento somente pelas conexões que receberam o início. Um armamento oculto não gera aviso de fim e uma reconexão não herda avisos da conexão anterior.
 
-Em `expedition-11`, o retrato confiável do anfitrião marca a entrada em batalha, a vitória e a reposição integral (`transition`: `battle`, `won`, `restore`). O quadro integral de encerramento ao vivo traz `liveEnd: true`; a reposição de uma partida encerrada omite a marca. O cliente reproduz localmente apenas a transição nova. A evolução usa a formação já aceita pela economia, cujo retrato inclui `floor` para descartar entregas de outro andar. Mantenha todos os participantes na mesma versão.
+Desde `expedition-11`, o retrato confiável do anfitrião marca a entrada em batalha, a vitória e a reposição integral (`transition`: `battle`, `won`, `restore`). O quadro integral de encerramento ao vivo traz `liveEnd: true`; a reposição de uma partida encerrada omite a marca. O cliente reproduz localmente apenas a transição nova. A evolução usa a formação já aceita pela economia, cujo retrato inclui `floor` para descartar entregas de outro andar. Mantenha todos os participantes na mesma versão.
 
 O `economy-state` incremental pode trazer `trade` privado para o autor da operação, ligado à sequência do pedido. Recusas também consomem sequência. A soltura pública informa `placed`, a referência ao objeto criado no chão. Cada cliente verifica a visão local para reproduzir o contato. Os campos são opcionais: um anfitrião antigo deixa essas confirmações silenciosas. Sincronização integral descarta pendências.
 

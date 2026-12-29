@@ -565,12 +565,15 @@ export class AdventureCombatEvents {
     }
     private attack = (u: Creature) => this.send({ action: "attack", index: this.actors.indexOf(u), frame: u.frame.name })
     door(index: number) {
-        this.send({ action: "door", index })
+        this.send({ action: "door", index, floor:this.game.floor })
     }
     receive(data: unknown) {
         let e = data as CombatEvent
         if (!e || !Number.isSafeInteger(e.index) || !this.seen.accept(e.seq)) return
-        if (e.action === "door") return this.openDoor(e.index)
+        if (e.action === "door") {
+            if(e.floor===this.game.floor)this.openDoor(e.index)
+            return
+        }
         const u = this.actors[e.index]
         if(e.action==="endPrime"){
             if(u?.name!=="maricuri" || !Number.isSafeInteger(e.occurrence) || e.occurrence!<=0) return

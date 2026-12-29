@@ -76,7 +76,11 @@ export class DungeonAudio {
         const profile=dungeonProfile(theme)
         const floor=game.floor
         if(this.profile!==profile || this.floor!==floor)this.close()
-        if(!profile)return
+        if(!profile){
+            this.floor=floor
+            this.playStep("stoneStep")
+            return
+        }
         this.profile=profile
         this.floor=floor
         this.region=regionFor(theme)
@@ -94,14 +98,8 @@ export class DungeonAudio {
             else for(const u of game.playerTeam.getChildren(true))
                 this.walk(u,u.x,u.y,!u.moving || !!u.control?.motion?.step)
         }
-        const step=this.step
-        this.step=undefined
+        this.playStep(profile.step)
         const generation=this.generation
-        if(step && step.actor.active && step.actor.visible && audio.canHear(step.actor,step.point))
-            audio.play(profile.step,step.point,step.actor,false,{
-                valid:()=>generation===this.generation && step.actor.active && this.positions.get(step.actor)===step.track,
-                priority:step.actor===audio.hero?3:4,
-            })
         const now=game.combatClock.nowMs
         if(now<this.next) return
         const valid=()=>generation===this.generation
@@ -158,7 +156,18 @@ export class DungeonAudio {
         const point=points?.find(p=>Math.hypot(center.x-p.x,center.y-p.y)<420 && this.sees(p))??fire
         if(!sources || point) audio.play(key,point,undefined,false,{valid})
     }
+    private playStep(key:keyof typeof sounds){
+        const {step,audio,generation}=this
+        this.step=undefined
+        if(step && step.actor.active && step.actor.visible && audio.canHear(step.actor,step.point))
+            audio.play(this.sources?.bridge?.(step.point)?"bridgeStep":key,step.point,step.actor,false,{
+                valid:()=>generation===this.generation && step.actor.active && step.actor.visible && step.actor.health>0 &&
+                    !step.actor.rooted && !step.actor.frozen && this.positions.get(step.actor)===step.track,
+                priority:step.actor===audio.hero?3:4,
+            })
+    }
     close(){
+        if(!this.profile && this.floor!==undefined)this.resetSteps()
         if(!this.entered || !this.profile) return
         this.generation++
         this.resetSteps()

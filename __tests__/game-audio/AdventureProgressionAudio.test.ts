@@ -113,7 +113,7 @@ it("reproduz no convidado as transições e o crédito publicados pelo anfitriã
         const economy = Object.assign(Object.create(AdventureEconomyReplication.prototype),{
             config, world, session, party:[participant], sent:new Map(), gear:{temporary:()=>[]},
             formation:{npc:new Map(),snapshot:()=>({...progress,total:progress.level*100,members:[]})},
-            authority:{revision:1,panels:new Map(),sequences:new Map(),prize:vi.fn(),
+            authority:{revision:1,panels:new Map(),sequences:new Map(),prize:vi.fn(),takeFalls:()=>[],
                 players:new Map([["guest",{playerId:"guest",gold:0,equipped:[]}]])},
         })
         const flow = new AdventureExpedition()

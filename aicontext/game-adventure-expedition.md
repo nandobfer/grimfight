@@ -1,5 +1,7 @@
 # Expedições
 
+`ExpeditionRuntime.destination` só autoriza o som da escada após voto confirmado, vitória e checkpoint salvo. A réplica acompanha `transition: descend`. `AdventureScene.reload` associa a chegada ao andar de destino e à nova tentativa; o diretor do novo andar consome a marca após o carregamento. Restauração, reconexão e salto de debug não concedem essa marca.
+
 O áudio de progressão acompanha a entrada confirmada na sala e a vitória resolvida pelo grupo do chefe. A réplica consome as marcas de transição do [protocolo](../docs/adventure-multiplayer.md); retomada, voto, abertura do HUD e descida não repetem o resultado. A derrota ao vivo promove a morte recente de um humano do grupo antes da pausa, com `gameOver` na ausência de voz elegível. Ver [áudio](game-audio.md).
 
 O Covil acrescenta os IDs `dragon-bite`, `elder-breath`, `tail-sweep` e `ember-rain` exclusivamente ao seu sorteio. `bossPlan` preserva os catálogos anteriores e `floorBossPlan` recupera a composição materializada. A seed de uma expedição pode produzir um chefe diferente do Dragão Ancião.

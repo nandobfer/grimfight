@@ -17,6 +17,7 @@ export function isTrade(op: string): op is Trade {
     return ["buy", "sell", "equip", "remove", "combine", "move", "drop"].includes(op)
 }
 export type Receipt = {
+    exploration?: {chest?:string; drops?:string[]; taken?:string; patient?:string; potion?:string; recruit?:number; actor?:string; seq?:number}
     destiny?: {drop:string; tier:NonNullable<ReturnType<typeof resolveSoritaDrop>>}
     openedChest?: true; share?: number; pooled?: boolean; purchase?: { seq: number; id: string; target?: string }
     trade?: { seq: number; outcome: Trade | "refused" | "cancelled"; key?: string }
@@ -104,11 +105,16 @@ export class AdventureEconomy {
         const keys = this.loot.catalog.completed().filter((k) => k !== "thiefsgloves")
         wallet.equipped = keys.slice(0, 3).map((key) => ({ id: this.next(), key }))
     }
+    private falls:string[]=[]
+    takeFalls(){
+        return this.falls.splice(0)
+    }
     prize(position: Point) {
         if (this.rewarded.has("king")) return
         this.rewarded.add("king")
         for (const wallet of this.players.values()) wallet.gold += economy.complete.price
         this.put({ kind: "item", item: { id: this.next(), key: this.loot.king() } }, position)
+        this.falls.push(this.market.ground[this.market.ground.length-1].id)
     }
     // Gloves derive their draw from the equipment serial. Potions must never advance it.
     private nextPotion() {
@@ -170,6 +176,7 @@ export class AdventureEconomy {
         if (this.rewarded.has(id)) return false
         this.rewarded.add(id)
         const { gold, keys, potion } = this.loot.roll(source, id)
+        const start=this.market.ground.length
         const place = () => access.place(access.position, this.market.ground) ?? access.position
         const bonus = source === 'chest' ? chestBonus(this.loot.config.size, this.players.size) : 0
         if(gold) this.put({ kind: "gold", amount: gold + bonus, source }, place())
@@ -181,6 +188,7 @@ export class AdventureEconomy {
                 id = this.nextPotion()
             this.market.ground.push({ id: "drop:" + id, kind: "item", item: { id, key: Potion.key }, x, y })
         }
+        for(const drop of this.market.ground.slice(start))this.falls.push(drop.id)
         this.revision++
         return true
     }
