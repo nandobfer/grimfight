@@ -1,5 +1,7 @@
 # Auditoria de propriedade intelectual e licenças (GRI-218 · Steam S01)
 
+**Pendência GRI-260:** as cinco [gravações S25 de Sete Mundos V3](../evidence/gri-260/README.md) estão restritas à avaliação local. Falta autorização individual da matriz, adaptação em blocos, atribuição, licença, redistribuição e uso comercial na Steam, além do parecer artístico em jogo. Nenhum bloco integra o pacote, os créditos ou a licença pública.
+
 **Pendência GRI-252:** as quatro composições da Torre e as duas candidatas de Sete Mundos V3 permanecem em escuta privada. Antes de incluir gravações, confirmar atribuição, adaptação das matrizes, redistribuição, termos comerciais para Steam e aprovação artística. [Fontes e medições](../evidence/gri-252/README.md).
 
 Relatório preparado para a venda do Grim Fight na Steam. Ele registra a origem de cada nome de personagem, item e habilidade, a origem e a licença de tudo o que o jogo distribui e o texto da declaração de conteúdo gerado por IA.

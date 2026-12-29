@@ -1,24 +1,29 @@
 import { versionRuntimeAsset } from "../../creature/visual/runtimeAssetUrl"
 import type { Block } from "./MusicCatalog"
-import { adventureCatalog } from "./AdventureMusicCatalog"
+import { adventureCatalog, verifyMusicBlock } from "./AdventureMusicCatalog"
 
 export class MusicLoader {
     private readonly entries = new Map<string, { buffer:AudioBuffer; offset:number }>()
-    private preparing = new Map<string,AbortController>()
+    private preparing = new Map<string,{job:AbortController;done:Promise<void>}>()
     prepare(block:Block) {
         if (this.entries.has(block.file) || this.preparing.has(block.file)) return
         const job = new AbortController()
-        this.preparing.set(block.file,job)
-        void this.load(block,job.signal).then(entry=>{
+        const done=this.load(block,job.signal).then(entry=>{
             if (!job.signal.aborted) this.entries.set(block.file,entry)
         }).catch(()=>{}).finally(()=>{
-            if (this.preparing.get(block.file)===job) this.preparing.delete(block.file)
+            if (this.preparing.get(block.file)?.job===job) this.preparing.delete(block.file)
         })
+        this.preparing.set(block.file,{job,done})
+    }
+    discard(block:Block) {
+        this.preparing.get(block.file)?.job.abort()
+        this.preparing.delete(block.file)
+        this.entries.delete(block.file)
     }
     ready(block:Block) { return this.entries.get(block.file) }
     dispose() {
         this.clear()
-        for (const job of this.preparing.values()) job.abort()
+        for (const {job} of this.preparing.values()) job.abort()
         this.preparing.clear()
         this.entries.clear()
     }
@@ -42,13 +47,17 @@ export class MusicLoader {
         if (!response.ok) throw Error("load")
         const bytes = await response.arrayBuffer()
         if (bytes.byteLength !== block.bytes) throw Error("cache")
-        if (globalThis.crypto?.subtle) {
-            const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))
-            if (Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("") !== block.hash) throw Error("cache")
-        }
+        if (globalThis.crypto?.subtle && !await verifyMusicBlock(bytes,block.hash)) throw Error("cache")
         return bytes
     }
     async load(block: Block, signal: AbortSignal) {
+        const pending=this.preparing.get(block.file)
+        if(pending){
+            await pending.done
+            signal.throwIfAborted()
+            const prepared=this.ready(block)
+            if(prepared) return prepared
+        }
         const warm = this.warm?.file === block.file ? this.warm : undefined
         let bytes: ArrayBuffer | undefined
         if (warm) {

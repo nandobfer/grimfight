@@ -1,6 +1,12 @@
 import { expect, it, vi, afterEach } from "vitest"
 import { runtimePaths } from "../../vite/pwaInventory.mjs"
-import { music,themeTracks } from "../../src/game/systems/Audio/MusicCatalog"
+import { music,s25,themeTracks } from "../../src/game/systems/Audio/MusicCatalog"
+
+it("exclui os blocos privados S25 do inventário versionado",()=>{
+    const paths=runtimePaths("s25")
+    for(const key of s25) for(const b of music[key].chunks)
+        expect(paths.has(`assets/${b.file}?v=s25`)).toBe(false)
+})
 
 it("exclui todos os blocos privados da S24 do inventário compartilhado",()=>{
     const paths=runtimePaths("s24")

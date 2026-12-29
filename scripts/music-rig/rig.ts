@@ -7,6 +7,7 @@ const mode = process.argv[2]
 const source = process.env.MUSIC_SOURCE
 const adventure = process.argv[3] === "s23"
 const tower = process.argv[3] === "s22"
+const s25 = process.argv[3] === "s25"
 const thematic = process.argv[3] === "s24"
 if (mode === "generate") {
     if (!source) throw Error("Set MUSIC_SOURCE to the private master directory")
@@ -19,6 +20,11 @@ if (mode === "generate") {
         "--with", "soundfile==0.14.0", "--with", "imageio-ffmpeg==0.8.2", "python", "-B",
         ...args], { stdio: "inherit", env: {...process.env, OPENBLAS_NUM_THREADS:"1", OMP_NUM_THREADS:"1",
             PYTHONPATH:resolve("scripts/music-rig"), MUSIC_SOURCE:resolve(source), SFX_VSCO:resolve(archive)} })
+    if (s25) {
+        mkdirSync(source,{mode:0o700})
+        render("scripts/music-rig/s25.py")
+        process.exit(0)
+    }
     if (thematic) {
         const score=process.env.MUSIC_SCORE ?? "assets-src/audio/music/wrath-of-the-ancients.py"
         if (!existsSync(score) || !process.env.MUSIC_V3) throw Error("Provide MUSIC_SCORE and MUSIC_V3")
@@ -58,7 +64,12 @@ const {music,tracks} = await import("../../src/game/systems/Audio/MusicCatalog.t
 if (mode==="import" && tower && !music.before.distributable) throw Error("S22 pending D9 clearance")
 for (const id of tracks) {
     const track = music[id]
-    if (mode!=="check" && track.pack!==(thematic?"s24":tower?"s22":adventure?"s23":"s21")) continue
+    if (mode!=="check" && track.pack!==(thematic?"s24":s25?"s25":tower?"s22":adventure?"s23":"s21")) continue
+    if (mode==="import" && s25 && "source" in track) {
+        const dir=process.env.MUSIC_V3
+        if (!dir || createHash("sha256").update(readFileSync(resolve(dir,"masters",track.source.arquivo.replace(/\.mp3$/, ".wav")))).digest("hex")!==track.master)
+            throw Error(`Different master: ${id}`)
+    }
     verified++
     const attribution=track.terms==="CC-BY-4.0" ? "CC BY 4.0" : track.terms
     if (!track.distributable || !existsSync(track.recipe) || !attribution || attribution==="private" ||
@@ -79,6 +90,7 @@ for (const id of tracks) {
     if (at !== track.frames || !track.chunks.some(b => b.start === track.loop)) throw Error(id)
 }
 if (mode === "import") {
+    if (s25 && !verified) throw Error("S25 pending distribution clearance")
     mkdirSync("public/assets/music", {recursive:true})
     for (const file of files) copyFileSync(resolve(root, file), resolve("public/assets", file))
 }

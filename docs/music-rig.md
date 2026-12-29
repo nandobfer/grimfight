@@ -1,4 +1,4 @@
-# Music Rig · S21 a S24
+# Music Rig · S21 a S25
 
 ## Mata e gelo · S24
 
@@ -13,6 +13,22 @@ acompanha modo, arena, personagens e lobby. Ao iniciar a partida a trilha sai
 em fade. Em **Áudio**, Música controla somente a trilha. Em **Debug → Sons**,
 selecione o título para ouvir desde o início, marque Loop para testar a emenda,
 pause, continue ou pare. Tocar um efeito encerra a prévia musical e vice-versa.
+
+## S25 · Necrópole e Vazio Abissal
+
+Em preparação na Torre ou exploração na Aventura, `necropolis` alterna O Sepulcro dos Reis e A Catedral dos Condenados; `abyssal-void` toca O Cântico dos Afogados. Durante a luta, `lich` recebe O Senhor da Noite e `devourer`, Aquilo que Desperta. Os demais confrontos seguem S22/S23. Sem o tema especial, a Torre usa a gravação padrão disponível e a Aventura mantém o ambiente ou No Way Back em combate. A Torre instala o controlador mesmo sem S22. Os temas regionais disponíveis funcionam individualmente.
+
+A alternância depende do início de reprodução. Comprar, negociar, pausar, voltar do debug, suspeitar, votar e reconciliar a mesma batalha preservam o período. O combate libera a próxima escolha, com retorno após recuperação. A votação mantém o chefe oculto. [Produção e autorização](../assets-src/audio/music/s25/README.md) · [Roteiro](evidence/gri-260/README.md).
+
+Na Aventura, a aproximação do portão descoberto ou o início da votação prepara o primeiro bloco do chefe regional disponível. A preparação depende apenas da região, inclusive nos encontros com monstros promovidos. Sair da aproximação ou cancelar a votação libera o bloco. A batalha confirmada aproveita a leitura em andamento ou o bloco decodificado se a espécie corresponder. Sem S22, a Torre toca as faixas S25 disponíveis e as regionais e de chefe já liberadas, como King of the Dead.
+
+### `audio / musica-necropole-abismo`
+
+`play_summary` acumula `music_s25_eligible`, `matched`, `selection_failure`, `interruptions`, `transition_ms`, `transitions` e `overflow` (todos com prefixo `music_s25_`). Os mesmos contadores, exceto descarte, recebem ainda `necropolis_region_`, `necropolis_boss_`, `abyss_region_` ou `abyss_boss_` após o prefixo. `mode` separa preparação de exploração. Não some os subtotais com o total.
+
+A expectativa vem da região e da vez na alternância ou da espécie confirmada, independentemente da seleção. Uma entrada fica pendente até o primeiro início técnico correspondente ou a saída. Denominador, resultado e interrupções anteriores ao início são registrados juntos, inclusive quando atravessam janelas de 12 amostras de cinco segundos ativos. Cancelar a entrada descarta também as interrupções pendentes. O encerramento envia o saldo. Entradas privadas e períodos voluntariamente suspensos antes da confirmação ficam fora. Valem as proteções de origem, prévia, debug, desktop, DNT e conexão do coletor. Nenhum identificador de sessão, posição, título ou arquivo é enviado.
+
+Some os campos por período e modalidade antes de dividir `matched`, `selection_failure` ou `interruptions` por `eligible`, e `transition_ms` por `transitions`. Exclua denominadores nulos, separe janelas com `overflow` e compare FPS, amostra e retenção entre versões. O sinal cobre inícios técnicos observáveis; escuta e preferência musical dependem do parecer do dono.
 
 ## S22 · Torre Infinita
 

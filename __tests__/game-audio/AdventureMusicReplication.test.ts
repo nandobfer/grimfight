@@ -20,12 +20,14 @@ import "../../src/game/scenes/Game"
 import { planFloorEncounter } from "../../src/game/tools/Encounter"
 import { classic } from "../../src/game/systems/Arena/ArenaPresets"
 import { AdventureReplication } from "../../src/game/systems/Adventure/Multiplayer/AdventureReplication"
+import { ExpeditionRuntime } from "../../src/game/systems/Adventure/Expedition/ExpeditionRuntime"
+import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition/AdventureExpedition"
 import { Sequence } from "../../src/game/systems/Adventure/Multiplayer/AdventurePrediction"
 import { CreatureCombat } from "../../src/game/creature/components/CreatureCombat"
 import { AudioMixer } from "../../src/game/systems/Audio/AudioMixer"
 import { MusicDirector } from "../../src/game/systems/Audio/MusicDirector"
 import { timing } from "../../src/game/systems/Audio/AdventureMusicState"
-import { fixture,settle,thematicFixture } from "./musicFixture"
+import { fixture,regionalFixture,settle,thematicFixture } from "./musicFixture"
 import { ExpeditionRuntime } from "../../src/game/systems/Adventure/Expedition/ExpeditionRuntime"
 import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition/AdventureExpedition"
 import { bossPlan } from "../../src/game/systems/Adventure/Expedition/AdventureBossPlan"
@@ -33,6 +35,8 @@ import { adventureCatalog } from "../../src/game/systems/Audio/AdventureMusicCat
 vi.mock("../../src/game/ui/DamageNumbers",()=>({showDamageText:vi.fn(),clearDamagePool:vi.fn()}))
 
 afterEach(()=>{
+    adventureCatalog.clear()
+    vi.restoreAllMocks()
     AudioDirector.current?.dispose()
     adventureCatalog.clear()
     vi.restoreAllMocks()
@@ -40,6 +44,52 @@ afterEach(()=>{
 })
 
 const explore={phase:"explore",revision:1,shop:false,near:false,rage:false} as const
+it.each([["necropolis","nightLord"],["abyssal-void","awakening"]] as const)(
+    "%s: convidado distante prepara e descarta a entrada pelo voto recebido",async(theme,key)=>{
+        const {ctx}=regionalFixture()
+        const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
+        const a=new AdventureMusic(theme,{} as Creature,vi.fn())
+        const species=vi.fn(()=>"slime")
+        const flow=new AdventureExpedition()
+        const guest=Object.assign(Object.create(ExpeditionRuntime.prototype),{
+            game:{},config:{floor:1},flow,economy:{},plan:{monster:"slime"},sound:{cancel:vi.fn()}
+        }) as ExpeditionRuntime
+        const receive=async(revision:number,ready?:string[])=>{
+            guest.apply({floor:1,phase:"explore",revision,ready})
+            a.tick(d,revision,revision,{...explore,revision,phase:guest.phase,voting:guest.voting},species)
+            await settle()
+        }
+        await receive(1)
+        expect(d.ready(key)).toBe(false)
+        await receive(2,[])
+        expect(flow.vote).toBeUndefined()
+        expect(d.ready(key)).toBe(true)
+        await receive(3,["host"])
+        expect(d.ready(key)).toBe(true)
+        await receive(4)
+        expect(d.ready(key)).toBe(false)
+        expect(species).not.toHaveBeenCalled()
+        a.close()
+    })
+it("retoma o mesmo Lich após sincronização sem contar outro encontro",async()=>{
+    const {ctx,context}=regionalFixture()
+    const director=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
+    const report=vi.fn()
+    const music=new AdventureMusic("necropolis",{} as Creature,report)
+    const frame={...explore,phase:"battle"} as const
+    const sync=()=>music.tick(director,1,1,frame,()=>"lich")
+    sync()
+    await settle()
+    context.currentTime=2
+    sync()
+    music.reset()
+    sync()
+    await settle()
+    sync()
+    expect(director.cursor("nightLord")).toBe(2)
+    expect(report.mock.calls.filter(([key])=>key==="matched")).toHaveLength(1)
+    music.close()
+})
 for(const [theme,seed,base,track] of [
     ["forgotten-forest",10,"grove","wrath"],
     ["frozen-cathedral",13,"snow","frostMarch"],

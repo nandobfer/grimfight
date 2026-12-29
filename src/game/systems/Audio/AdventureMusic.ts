@@ -7,6 +7,8 @@ import { bossThemes, music, type Track } from "./MusicCatalog"
 import { impact } from "./CombatAudioResolver"
 import { nativeSpecies } from "./InfernoNecropolisAudio"
 import type { Cue } from "./AudioCatalog"
+import { ThematicMusicState } from "./ThematicMusicState"
+import { ThematicMusicMetrics, type ThematicReport } from "./ThematicMusicMetrics"
 import { ThemeMusicEntry, type ThemeReport } from "./ThemeMusicEntry"
 
 export const adventureFields=["eligible","matched","changes","active_ms","interruptions","stable_ms","stable_count"] as const
@@ -34,9 +36,15 @@ export class AdventureMusic {
     private activity=-1
     private manual=false
     private warm?:Track
+    private gateEntry?:Track
+    private gate:"away"|"near"|"vote"|"cancelled"="away"
     private director?:MusicDirector
+    private region=new ThematicMusicState()
+    private metrics:ThematicMusicMetrics
     constructor(private theme:DungeonTheme,private hero:Creature,private report:(key:Metric,n?:number,encounter?:object)=>void,
-        private themeReport?:ThemeReport){}
+        private themeReport?:ThemeReport,thematic?:ThematicReport){
+        this.metrics=new ThematicMusicMetrics(thematic)
+    }
 
     action(at:number,key:Cue,actor:Creature,victim:Creature,occurrence?:number) {
         if(!(impact(key)||key==="slash"||key==="arrow"||key.startsWith("release-")||nativeSpecies(actor.name)?.attack===key)) return
@@ -60,10 +68,13 @@ export class AdventureMusic {
         this.pendingTime=0
     }
     pause(){
+        this.releaseEntry()
+        this.metrics.suspend()
         this.flush()
         this.previous=undefined
     }
     reset(){
+        this.gate="away"
         this.remember()
         if(!this.manual) this.director?.stop()
         this.state.reset()
@@ -85,6 +96,8 @@ export class AdventureMusic {
         this.manual=active
     }
     close(){
+        this.metrics.exit()
+        if(this.director) this.region=new ThematicMusicState()
         this.reset()
         this.bossCounted=this.bossMatched=false
         this.last=undefined
@@ -104,10 +117,14 @@ export class AdventureMusic {
         }
         const {mode,level}=this.state.tick(now,f)
         if(mode==="stop") return this.close()
-        const exploration=adventureCatalog.explore(this.theme)
         const meeting=mode==="boss"?"boss":mode==="intense"||mode==="combat"||mode==="recovery"?"combat":undefined
+        if(meeting && !this.meeting) this.region.leave()
+        const exploration=adventureCatalog.explore(this.theme,this.region.preferred)
         const boss=meeting==="boss"?species():undefined
         const key=boss!==undefined?adventureCatalog.boss(boss):meeting?"flight":exploration
+        if(meeting==="boss") this.metrics.boss(boss,d.enabled)
+        else if(meeting) this.metrics.exit()
+        else this.metrics.region(this.theme,this.region.preferred,d.enabled)
         if(d.enabled && this.previous!==undefined){
             const dt=Math.max(0,Math.round(real)-this.previous)
             this.active+=dt
@@ -126,7 +143,7 @@ export class AdventureMusic {
             this.eligible=true
             if(meeting==="boss") this.bossCounted=true
         }
-        const expected=boss!==undefined?bossThemes.get(boss):meeting?undefined:explorationThemes[this.theme]
+        const expected=boss!==undefined?bossThemes.get(boss):meeting?undefined:explorationThemes[this.theme]?.[0]
         if(this.desired!==key || this.expected!==expected){
             if(this.expected!==expected) this.entry=undefined
             this.expected=expected
@@ -140,13 +157,22 @@ export class AdventureMusic {
             this.since=this.active
             if(key){
                 const position=this.cursors.get(key) ?? (mode==="intense"?music.flight.markers[1]/music.flight.rate:0)
-                const thematic=music[key].pack==="s24"
-                d.select(key,true,{position,failed:()=>this.report("interruptions"),recover:thematic,
-                    entry:this.entry})
+                const pack=music[key].pack
+                d.select(key,true,{position,recover:pack==="s24" || pack==="s25",entry:this.entry,
+                    started:()=>{
+                        if(this.desired!==key) return
+                        this.region.played(key)
+                        this.metrics.start(key)
+                    },
+                    interrupted:position=>this.cursors.set(key,position),
+                    gap:()=>this.metrics.gap(key),
+                    failed:()=>this.report("interruptions"),
+                })
             } else d.stop(true,mode==="victory"?2.5:1.5)
         }
         d.intensity(level)
         if(key && d.sounding(key)){
+            this.metrics.start(key)
             if(!this.stable){
                 if(this.last && this.last!==key) this.report("changes")
                 this.last=key
@@ -165,5 +191,27 @@ export class AdventureMusic {
             this.warm=next
             d.preload(next,next?this.cursors.get(next):0)
         }
+        this.prepareGate(d,f,key)
+    }
+    private releaseEntry(){
+        if(this.gateEntry) this.director?.discardEntry(this.gateEntry)
+        this.gateEntry=undefined
+    }
+    private prepareGate(d:MusicDirector,f:Frame,key?:Track){
+        // Same request for every encounter in this region, including promoted monsters.
+        if(f.phase!=="explore") this.gate="away"
+        else if(f.voting) this.gate="vote"
+        else if(!f.near) this.gate="away"
+        else if(this.gate==="vote") this.gate="cancelled"
+        else if(this.gate!=="cancelled") this.gate="near"
+
+        if(this.gateEntry && d.enabled && f.phase==="battle" && key===this.gateEntry) return
+        const candidate=this.theme==="necropolis"?"nightLord":this.theme==="abyssal-void"?"awakening":undefined
+        const wanted=d.enabled && (this.gate==="near" || this.gate==="vote") &&
+            candidate && adventureCatalog.available(candidate) ? candidate : undefined
+        if(wanted===this.gateEntry) return
+        this.releaseEntry()
+        this.gateEntry=wanted
+        if(wanted) d.prepareEntry(wanted)
     }
 }

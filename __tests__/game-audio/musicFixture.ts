@@ -1,11 +1,23 @@
 import { vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { createHash } from "node:crypto"
-import { music, tracks, themeTracks } from "../../src/game/systems/Audio/MusicCatalog"
+import { music, tracks, themeTracks, s25 } from "../../src/game/systems/Audio/MusicCatalog"
 import { adventureCatalog } from "../../src/game/systems/Audio/AdventureMusicCatalog"
 import { AudioMixer } from "../../src/game/systems/Audio/AudioMixer"
 import { MusicDirector } from "../../src/game/systems/Audio/MusicDirector"
 import { MusicLoader } from "../../src/game/systems/Audio/MusicLoader"
+
+export function regionalFixture(){
+    const f=fixture()
+    const files=s25.flatMap(k=>music[k].chunks.map(b=>({name:b.file.slice(6),size:b.bytes} as File)))
+    if(!adventureCatalog.attach(files)) throw Error("Incomplete take")
+    const load=MusicLoader.prototype.load
+    vi.spyOn(MusicLoader.prototype,"load").mockImplementation(async function(this:MusicLoader,b,signal){
+        if(!adventureCatalog.file(b.file)) return load.call(this,b,signal)
+        return {buffer:{duration:b.frames/44100} as AudioBuffer,offset:b.pad/44100}
+    })
+    return f
+}
 
 export const settle = async () => {
     for (let i=0;i<25;i++) await Promise.resolve()

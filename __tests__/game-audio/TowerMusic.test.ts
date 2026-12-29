@@ -8,13 +8,14 @@ import {music,towerTitles,type TowerTrack} from "../../src/game/systems/Audio/Mu
 import {Lifetime} from "../../src/game/tools/Lifetime"
 import type {Game} from "../../src/game/scenes/Game"
 import type {AudioDirector} from "../../src/game/systems/Audio/AudioDirector"
-import {fixture,settle} from "./musicFixture"
+import {fixture,regionalFixture,settle} from "./musicFixture"
+import {adventureCatalog} from "../../src/game/systems/Audio/AdventureMusicCatalog"
 
-afterEach(()=>{vi.restoreAllMocks();vi.useRealTimers();vi.unstubAllGlobals()})
-function setup(){
+afterEach(()=>{adventureCatalog.clear();vi.restoreAllMocks();vi.useRealTimers();vi.unstubAllGlobals()})
+function setup(regional=false){
     vi.useFakeTimers()
     vi.stubGlobal("window",new EventTarget())
-    const {ctx,context,sources,fetch}=fixture()
+    const {ctx,context,sources,fetch}=regional?regionalFixture():fixture()
     const blocks=(Object.keys(towerTitles) as TowerTrack[]).flatMap(k=>music[k].chunks)
     const durations=new WeakMap<ArrayBuffer,number>()
     fetch.mockImplementation(async url=>{
@@ -27,12 +28,12 @@ function setup(){
     const player=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
     const events=new EventEmitter()
     const flow={startedRounds:0,isEnding:false}
-    const game={events,runProgression:{runId:"first"},roundFlow:flow,playerLives:2,
+    const game={events,appearance:{theme:regional?"necropolis":"dark-dungeon"},runProgression:{runId:"first"},roundFlow:flow,playerLives:2,
         isDebugSessionActive:()=>false,enemyTeam:{getChildren:():{name:string;boss:boolean}[]=>[]}}
     const audio={life:new Lifetime(),debug:false,claimResult:vi.fn((_:string,start:()=>boolean)=>start())}
     const counts=vi.fn()
     events.on("tower-music",counts)
-    const tower=new TowerMusic(game as unknown as Game,audio as unknown as AudioDirector,player,true)
+    const tower=new TowerMusic(game as unknown as Game,audio as unknown as AudioDirector,player,!regional)
     function fight(){
         flow.isEnding=false
         flow.startedRounds++
@@ -46,6 +47,112 @@ function setup(){
     }
     return {game,audio,player,tower,ctx,context,sources,fetch,counts,fight,end}
 }
+
+it("mantém a expectativa na pausa e libera a escolha para a próxima preparação",async()=>{
+    const {game,player,tower,fight,end}=setup(true)
+    const report=vi.fn()
+    game.events.on("music-s25",report)
+    const previous=[music.sepulchre.distributable,music.condemned.distributable]
+    try {
+        game.appearance.theme="dark-dungeon"
+        tower.arenaChanged()
+        music.sepulchre.distributable=music.condemned.distributable=true
+        const selector=vi.spyOn(adventureCatalog,"explore").mockReturnValue("condemned")
+        game.appearance.theme="necropolis"
+        tower.arenaChanged()
+        await settle()
+        expect(player.sounding("condemned")).toBe(true)
+        player.gamePause(true)
+        player.gamePause(false)
+        await settle()
+        expect(player.sounding("condemned")).toBe(true)
+        fight()
+        expect(report.mock.calls.map(([event])=>event)).toEqual(["enter","cancel","enter","exit"])
+        selector.mockRestore()
+        end("victory")
+        await settle()
+        expect(player.sounding("sepulchre")).toBe(true)
+        expect(report.mock.calls.at(-1)).toEqual(["start","necropolis_region"])
+        tower.close()
+    } finally {
+        [music.sepulchre.distributable,music.condemned.distributable]=previous
+    }
+})
+
+it("mede a região real se a preparação escolher a faixa errada ou a convencional",async()=>{
+    const {game,player,tower}=setup(true)
+    const report=vi.fn()
+    game.events.on("music-s25",report)
+    const previous=music.drowned.distributable
+    try {
+        music.drowned.distributable=true
+        const select=vi.spyOn(adventureCatalog,"explore").mockReturnValue("condemned")
+        game.appearance.theme="abyssal-void"
+        tower.arenaChanged()
+        await settle()
+        expect(player.sounding("condemned")).toBe(true)
+        select.mockReturnValue(undefined)
+        game.appearance.theme="dark-dungeon"
+        tower.arenaChanged()
+        game.appearance.theme="abyssal-void"
+        tower.arenaChanged()
+        expect(player.snapshot.key).toBeUndefined()
+        tower.close()
+        expect(report.mock.calls).toEqual([
+            ["enter","abyss_region"],["exit","abyss_region"],
+            ["enter","abyss_region"],["exit","abyss_region"]
+        ])
+    } finally {music.drowned.distributable=previous}
+})
+
+it("sem S22, o Rei Esqueleto mantém King of the Dead, já distribuída",async()=>{
+    const {game,player,tower,fight}=setup(true)
+    adventureCatalog.clear()
+    game.appearance.theme="dark-dungeon"
+    game.enemyTeam.getChildren=()=>[{name:"skeleton_king",boss:true}]
+    tower.arenaChanged()
+    await settle()
+    fight()
+    await settle()
+    expect(player.snapshot.key).toBe("king")
+    tower.close()
+})
+
+it("sem S22, alterna preparações, preserva cursor e escolhe apenas a espécie promovida",async()=>{
+    const {tower,game,player,context,fight,end,audio,fetch}=setup(true)
+    await settle()
+    expect(player.sounding("sepulchre")).toBe(true)
+    context.currentTime=2
+    tower.audition(true)
+    tower.audition(false)
+    await settle()
+    expect(player.cursor("sepulchre")).toBe(2)
+    game.enemyTeam.getChildren=()=>[{name:"skeleton_necromancer",boss:true}]
+    fight()
+    expect(player.snapshot.key).toBeUndefined()
+    end("victory")
+    await settle()
+    expect(player.sounding("condemned")).toBe(true)
+    game.enemyTeam.getChildren=()=>[{name:"lich",boss:true}]
+    fight()
+    tower.overtime()
+    await settle()
+    expect(player.sounding("nightLord")).toBe(true)
+    end("defeat")
+    await settle()
+    expect(player.cursor("sepulchre")).toBe(2)
+    game.appearance.theme="abyssal-void"
+    tower.arenaChanged()
+    await settle()
+    expect(player.sounding("drowned")).toBe(true)
+    game.enemyTeam.getChildren=()=>[{name:"devourer",boss:true}]
+    fight()
+    await settle()
+    expect(player.sounding("awakening")).toBe(true)
+    expect(audio.claimResult).not.toHaveBeenCalled()
+    expect(fetch).not.toHaveBeenCalled()
+    tower.close()
+})
 
 it("detecta perda do cursor pelo bloco e offset agendados",async()=>{
     const {tower,player,context,counts,sources}=setup()

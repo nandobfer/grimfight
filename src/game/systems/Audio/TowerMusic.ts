@@ -4,6 +4,7 @@ import type { MusicDirector } from "./MusicDirector"
 import { bossThemes, music, towerAvailable, type Track } from "./MusicCatalog"
 import { adventureCatalog, exploration } from "./AdventureMusicCatalog"
 import { ThemeMusicEntry } from "./ThemeMusicEntry"
+import { ThematicMusicMetrics } from "./ThematicMusicMetrics"
 import { TowerMusicState } from "./TowerMusicState"
 import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../Performance/SoakRunner"
 
@@ -20,6 +21,7 @@ export class TowerMusic {
     private closed=false
     private generation=0
     private boss?:string
+    private metrics=new ThematicMusicMetrics((...args)=>this.game.events.emit("music-s25",...args))
     private entry?:ThemeMusicEntry
     private readonly testArena:boolean
     constructor(private game:Game,private audio:AudioDirector,private player:MusicDirector,private s22=towerAvailable) {
@@ -35,6 +37,7 @@ export class TowerMusic {
             else if (this.phase==="fight") {
                 this.checkpoint()
                 this.phase="ending"
+                this.metrics.exit()
                 this.deadline=performance.now()+resultWindowMs
                 this.generation++
                 if (!audio.debug) player.stop(true)
@@ -58,10 +61,12 @@ export class TowerMusic {
     availability(enabled:boolean) {
         if (this.closed || this.audio.debug) return
         if (!enabled) {
+            this.metrics.suspend()
             this.checkpoint()
             if (this.phase==="result") this.prepare()
             if (this.phase==="ending") this.deadline=-1
         } else {
+            this.observe(true)
             this.player.retry()
             this.warm()
         }
@@ -81,29 +86,32 @@ export class TowerMusic {
     }
     private preparation():Track {
         const theme=this.game.appearance?.theme
-        return theme && theme!=="dark-dungeon" ? adventureCatalog.explore(theme) ?? "before" : "before"
+        return theme && theme!=="dark-dungeon"
+            ? adventureCatalog.explore(theme,this.state.region.preferred) ?? "before" : "before"
     }
     private available(key:Track){
-        return music[key].pack==="s22" ? this.s22 : adventureCatalog.available(key)
+        if(music[key].pack==="s22") return this.s22
+        return adventureCatalog.available(key)
     }
     arenaChanged(){
-        if(this.closed || this.audio.debug) return
+        if(this.closed) return
+        this.state.region.leave()
+        if(this.audio.debug) return
         this.checkpoint()
         this.generation++
         this.player.stop()
         if(this.phase==="prepare" || this.phase==="result") this.prepare()
         else if(this.phase==="fight") this.play(this.key)
     }
+    private observe(enabled:boolean){
+        if(this.phase==="prepare") this.metrics.region(this.game.appearance?.theme,this.state.region.preferred,enabled)
+        else if(this.phase==="fight") this.metrics.boss(this.boss,enabled)
+        else this.metrics.exit()
+    }
     private warm() {
-        if (this.phase==="prepare") {
-            const next=this.state.combat(this.species())
-            this.player.preload(this.available(next)?next:undefined,this.state.cursor(next))
-        }
+        const next=this.phase==="prepare"?this.state.combat(this.species()):this.preparation()
+        this.player.preload(this.available(next)?next:undefined,this.state.cursor(next))
         if (this.s22 && (this.phase==="prepare" || this.phase==="fight")) this.player.prepareResults()
-        if (this.phase==="result") {
-            const next=this.preparation()
-            this.player.preload(next,this.state.cursor(next))
-        }
     }
     private play(key:Track, short=false) {
         this.checkpoint()
@@ -112,9 +120,10 @@ export class TowerMusic {
         const generation=++this.generation
         if (this.closed || this.audio.debug) return
         const theme=this.game.appearance?.theme
-        const expected=this.phase==="prepare" && theme ? exploration[theme] :
+        const expected=this.phase==="prepare" && theme ? exploration[theme]?.[0] :
             this.phase==="fight" && this.boss ? bossThemes.get(this.boss) : undefined
         this.entry??=ThemeMusicEntry.selection(expected,key,this.player.enabled,(...args)=>this.game.events.emit("music-s24",...args))
+        this.observe(this.player.enabled)
         if(!this.available(key)){
             this.player.stop(true)
             this.warm()
@@ -124,6 +133,7 @@ export class TowerMusic {
         const result=this.phase==="result"
         this.player.select(key,!result,{
             position,short,
+            gap:()=>this.metrics.gap(key),
             entry:this.entry,
             interrupted:heard=>{
                 if (generation===this.generation) this.state.remember(key,heard)
@@ -131,8 +141,13 @@ export class TowerMusic {
             overlap:()=>{ if (generation===this.generation) this.metric("overlap") },
             started:(actual,ms)=>{
                 if (generation!==this.generation) return
+                this.metrics.start(key)
                 this.metric("transition",ms)
                 if (this.state.cursor(key)>0 && actual===0) this.metric("intro_restart")
+                if(this.phase==="prepare" && music[key].pack==="s25"){
+                    this.state.region.played(key)
+                    this.checkpoint()
+                }
                 if (this.phase==="fight" && !this.counted) {
                     this.counted=true
                     if (!this.boss) this.state.played(key)
@@ -159,6 +174,7 @@ export class TowerMusic {
         this.entry=undefined
         this.phase="fight"
         this.boss=this.species()
+        this.state.region.leave()
         this.counted=false
         this.eligible=this.player.enabled && !this.audio.debug && this.available(this.state.combat(this.boss))
         if (this.eligible) this.metric("eligible")
@@ -184,6 +200,7 @@ export class TowerMusic {
     audition(active:boolean) {
         if (this.closed) return
         if (active) {
+            this.metrics.suspend()
             this.checkpoint()
             this.entry?.pause()
             this.generation++
@@ -199,6 +216,7 @@ export class TowerMusic {
         if (this.closed) return
         this.checkpoint()
         this.closed=true
+        this.metrics.exit()
         this.generation++
         this.player.detach(this)
     }
