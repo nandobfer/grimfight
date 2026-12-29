@@ -189,6 +189,60 @@ it.each(["elder-breath","tail-sweep"] as const)("%s: decodifica no preparo frio 
     sound.restore()
 })
 
+it.each([80,130])("Varredura: decodificação %i ms após o FX só serve à próxima ocorrência",async delay=>{
+    const {director,actor,scene,context}=fixture()
+    Object.assign(actor,{scene,visible:true,health:1})
+    Object.assign(scene,{audioDirector:director,appearance:{theme:"dragons-lair"}})
+    const clock=scene.combatClock
+    vi.spyOn(performance,"now").mockImplementation(()=>clock.nowMs)
+    const mixer=director.mixer!,sound=new BossStrikeAudio()
+    const start=vi.spyOn(mixer,"start")
+    const impacts=()=>start.mock.calls.map(([voice])=>voice).filter(v=>v.key==="tail-sweep-burst" || v.key==="tail-sweep-tail")
+    let release!:()=>void
+    const gate=new Promise<void>(resolve=>{release=resolve})
+    context.decodeAudioData.mockImplementation(async()=>{await gate;return {length:100,numberOfChannels:2}})
+    const id="tail-sweep",attack=bossCatalog.find(e=>e.id===id)!.attack
+    const s={...attack,kind:0,origin:{x:5,y:3},points:[{x:10,y:3}],angle:0,length:80,remaining:attack.duration}
+    director.warmWarnings([id])
+    sound.update(actor,id,s,1)
+    await settle()
+    clock.nowMs=s.duration
+    sound.resolve(actor,id,s,1)
+    clock.nowMs+=delay
+    release()
+    await settle()
+    expect(impacts()).toEqual([])
+    sound.update(actor,id,s,2)
+    await settle()
+    clock.nowMs+=s.duration
+    sound.resolve(actor,id,s,2)
+    expect(impacts()[0]?.file).toBe(sounds["tail-sweep-burst"].files[0])
+    sound.restore()
+})
+
+it("aquece impactos do encontro e usa a alternativa pronta sem repetir a última voz",async()=>{
+    const {director,actor,scene}=fixture()
+    Object.assign(actor,{scene,visible:true,health:1})
+    Object.assign(scene,{audioDirector:director})
+    const mixer=director.mixer!,sound=new BossStrikeAudio()
+    const key="tail-sweep-burst",files=sounds[key].files
+    director.warmWarnings(["tail-sweep"])
+    await settle()
+    expect(files.every(file=>mixer.cache.ready(file))).toBe(true)
+    expect(mixer.cache.ready(sounds["elder-breath-burst"].files[0])).toBeUndefined()
+    const ready=mixer.cache.ready.bind(mixer.cache)
+    vi.spyOn(mixer.cache,"ready").mockImplementation(file=>file===files[0] ? undefined : ready(file))
+    const start=vi.spyOn(mixer,"start")
+    sound.playImpact(actor,"tail-sweep",actor)
+    expect(start.mock.calls.find(([voice])=>voice.key===key)?.[0].file).toBe(files[1])
+    start.mockClear()
+    vi.mocked(mixer.cache.ready).mockImplementation(file=>file===files[1]?ready(file):undefined)
+    sound.playImpact(actor,"tail-sweep",actor)
+    await settle()
+    expect(start.mock.calls.some(([voice])=>voice.key===key)).toBe(false)
+    sound.restore()
+})
+
 function expedition(seed:number,host:boolean){
     const arena=createTowerAbilityArena()
     const {scene,clock}=arena

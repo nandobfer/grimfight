@@ -208,7 +208,7 @@ export class BossStrikeAudio {
                 this.burst=this.tail=undefined
             })
         }
-        this.burst=audio.play(`${id}-burst`,point,actor,false,{victim,valid,started:()=>{
+        this.burst=audio.play(`${id}-burst`,point,actor,false,{victim,valid,readyOnly:lairAttack(id),started:()=>{
             this.tail=audio.play(`${id}-tail`,point,actor,false,{valid,priority:3})
         }})
     }

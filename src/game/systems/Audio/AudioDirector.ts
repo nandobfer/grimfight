@@ -39,7 +39,7 @@ import { BOSS_SPECIES } from "../MonsterAttacks/MonsterAttackPatterns"
 import { nativeStrike, templeStrike, templePack, strikeNames } from "./TempleAbyssAudioCatalog"
 import { royalNames } from "./DungeonAudioCatalog"
 import { announcedAttack } from "./InfernoNecropolisAudio"
-import { lairPack } from "./DragonsLairCatalog"
+import { lairAttack, lairPack } from "./DragonsLairCatalog"
 import { underworldPack, underworldStrikeIds, infernal } from "./InfernoNecropolisCatalog"
 import { regionFor, type RegionalMetric, type WarningSample } from "./InfernoNecropolisMetrics"
 import { PoisonAbilityAudio } from "./PoisonAbilityAudio"
@@ -47,6 +47,7 @@ import { isPoison, poisonSounds, type PoisonCue } from "./PoisonAudioCatalog"
 
 type Listener = { focus: () => Point; sees: (p: Point) => boolean; hero: Creature; isPartyHero?:(actor:Creature)=>boolean; group?:(actor?:Creature,victim?:Creature,step?:boolean)=>object|undefined }
 type Playback = {
+    readyOnly?: boolean
     finalImpact?: boolean
     resolution?:Resolution
     stale?:boolean
@@ -486,8 +487,10 @@ export class AudioDirector {
         this.warnings=attacks
         const mixer=this.mixer
         if(!mixer || this.silent() || !audioSettings.read().combat) return
-        for(const id of attacks) if(announcedAttack(id) || isStrike13(id) || templeStrike(id))
+        for(const id of attacks) if(announcedAttack(id) || isStrike13(id) || templeStrike(id)){
             for(const file of sounds[`${id}-warning`].files) void mixer.cache.get(file)
+            if(lairAttack(id))for(const file of sounds[`${id}-burst`].files) void mixer.cache.get(file)
+        }
     }
     private warmPoison(){
         const mixer=this.mixer
@@ -1178,6 +1181,17 @@ export class AudioDirector {
             const wave = key==="novaWave" ? this.variants.candidates(key) : undefined
             const alternative=spell?this.variants.candidates(key).find(file=>mixer.cache.available(file)):undefined
             const candidates=rotate?this.variants.candidates(key):undefined
+            if(options.readyOnly){
+                // The strike has resolved. A pending decode can only serve a future strike.
+                for(const file of candidates??def.files){
+                    const buffer=mixer.cache.ready(file)
+                    if(!buffer)continue
+                    voice.file=file
+                    return start(buffer)
+                }
+                this.warmImpact(key)
+                return failed()
+            }
             const ordered=def.pack===forestPack || def.pack===lairPack
             let file = wave
                 ? wave.find(f=>mixer.cache.ready(f)) ?? def.files.find(f=>mixer.cache.ready(f)) ?? wave[0]
