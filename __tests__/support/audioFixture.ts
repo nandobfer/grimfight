@@ -5,7 +5,7 @@ import type { Game } from "../../src/game/scenes/Game"
 import type { Creature } from "../../src/game/creature/Creature"
 
 export const settle = () => new Promise<void>((done) => setImmediate(done))
-export function fixture() {
+export function fixture(sees: (p: {x:number;y:number}, surface?:boolean)=>boolean = p=>p.x>=0) {
     vi.stubGlobal("window", new EventTarget())
     vi.stubGlobal("document", Object.assign(new EventTarget(), { hasFocus: () => true }))
     const fetch = vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }))
@@ -51,6 +51,6 @@ export function fixture() {
         cameras: { main: { midPoint: actor, worldView: { width: 800 } } },
         sound: { context, destination: node() },
     }
-    const director = new AudioDirector(scene as unknown as Game, { hero: actor, focus: () => actor, sees: (p) => p.x >= 0 })
+    const director = new AudioDirector(scene as unknown as Game, { hero: actor, focus: () => actor, sees })
     return { director, context, sources, events, scene, actor, fetch }
 }

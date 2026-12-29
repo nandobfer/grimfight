@@ -1,3 +1,4 @@
+import { during } from "../../systems/Audio/CombatAudio"
 import { Game } from "../../scenes/Game"
 import { ShadowStepSmokeFx } from "../../fx/ShadowStepSmokeFx"
 import { replayTeleportSmoke } from "../../fx/Blood"
@@ -36,12 +37,14 @@ export class Rogue extends Character {
             replayTeleportSmoke(this.scene)
             const smoke = new ShadowStepSmokeFx(this.scene, this)
             const point=this.control?.destination
+            if(target.active)this.scene.audioDirector?.emit("shadowOut",this,this,false,target)
             this.teleportTo(point?.x ?? target.x + directionFactor, point?.y ?? target.y + directionFactor)
+            if(target.active)this.scene.audioDirector?.emit("shadowIn",this,this,false,target)
             // Faces the target from behind right away: the pose shown when the damage lands already looks at it.
             this.updateFacingDirection()
             this.faceCurrentDirection()
             const damage = this.calculateDamage(this.attackDamage * 4)
-            target.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName)
+            during(this,{victim:target,specific:"shadowCut"},()=>target.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName))
             replayTeleportSmoke(this.scene)
             smoke.arrive(this)
         }

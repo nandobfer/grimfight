@@ -59,6 +59,7 @@ function loadTracker() {
 
 import { regionalMetrics, regions, regionFor } from "../game/systems/Audio/InfernoNecropolisMetrics"
 const audioFields = [...synergyMetrics,"attempt","activated","played","volume","load","decode","requests","dropped","impact_played","impact_grouped","impact_dropped",
+    "skill_physical_played","skill_physical_grouped","skill_physical_dropped","skill_physical_motion","skill_physical_orphan",
     ...regionalMetrics,
     ...realmMetrics,
     "poison_eligible","poison_played","poison_grouped","poison_dropped",
@@ -138,6 +139,7 @@ class GameAnalytics {
         let wins = 0, losses = 0, samples = 0, fps = 0
         let impactSamples=0, impactFps=0, recentContact=false
         let skillSamples=0, skillFps=0, recentSkill=false
+        let physicalSamples=0, physicalFps=0, recentPhysical=false
         let dungeonSamples=0,dungeonFps=0,recentWarning=false
         const frostRegions=["ice","wood"] as const
         const stats=()=>({samples:0,fps:0,recent:false})
@@ -164,6 +166,16 @@ class GameAnalytics {
                 if(key==="played") audio.audioFirstMs=Math.round(performance.now()-begin)
             }
             const name=`audio_${key}`
+            if(key.startsWith("skill_physical_")){
+                if(paused || scene.game.isPaused || !scene.sys.isActive() || !Number.isSafeInteger(count) || count<1)return
+                recentPhysical=true
+                const total=key==="skill_physical_motion" || key==="skill_physical_orphan"?name:"audio_skill_physical_eligible"
+                const accepted=Math.min(count,65535-(audio[total]??0))
+                if(accepted<count)audio.audioOverflow=Math.min(65535,(audio.audioOverflow??0)+count-accepted)
+                audio[name]=(audio[name]??0)+accepted
+                if(total!==name)audio[total]=(audio[total]??0)+accepted
+                return
+            }
             if(regions.some(region=>key.startsWith(`${region}_`))){
                 const closing=key.endsWith("_exits") || key.endsWith("_residual") || key.endsWith("_missed")
                 if(!closing && (paused || scene.game.isPaused || !scene.sys.isActive()))return
@@ -335,6 +347,13 @@ class GameAnalytics {
                     impacts.audio_dungeon_samples=dungeonSamples
                     impacts.audio_dungeon_fps=!dungeonSamples?"unknown":avg<30?"<30":avg<50?"30-49":avg<60?"50-59":"60+"
                 }
+                if(Object.keys(audio).some(k=>k.startsWith("audio_skill_physical_"))){
+                    const avg=physicalFps/physicalSamples
+                    Object.assign(impacts,{audio_skill_physical_samples:physicalSamples,
+                        audio_skill_physical_played:0,audio_skill_physical_dropped:0,audio_skill_physical_grouped:0,audio_skill_physical_eligible:0,
+                        audio_skill_physical_motion:0,audio_skill_physical_orphan:0,
+                        audio_skill_physical_fps:!physicalSamples?"unknown":avg<30?"<30":avg<50?"30-49":avg<60?"50-59":"60+"})
+                }
                 const fightingMean=impactFps/impactSamples
                 const skillMean=skillFps/skillSamples
                 if(audio.audio_skill_eligible) Object.assign(impacts,{
@@ -358,6 +377,8 @@ class GameAnalytics {
                 wins = losses = samples = fps = 0
                 impactFps=impactSamples=0
                 skillFps=skillSamples=0
+                physicalFps=physicalSamples=0
+                recentPhysical=false
                 recentSkill=false
                 dungeonFps=dungeonSamples=0
                 poisonFps=poisonSamples=0
@@ -376,6 +397,7 @@ class GameAnalytics {
             const value = scene.game.loop.actualFps
             if (!Number.isFinite(value) || value <= 0) return
             fps += value
+            if(recentPhysical){physicalFps+=value;physicalSamples++;recentPhysical=false}
             const current=realm(scene.appearance?.theme)
             if(current){realms[current].samples++;realms[current].fps+=value}
             const region=regionFor(scene.appearance?.theme)

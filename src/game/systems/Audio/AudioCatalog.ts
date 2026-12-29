@@ -1,3 +1,4 @@
+import { physicalSounds } from "./PhysicalHeroAudioCatalog.ts"
 import { templeSounds } from "./TempleAbyssAudioCatalog.ts"
 import { artifactSounds } from "./ArtifactAudioCatalog.ts"
 import { lairSounds } from "./DragonsLairCatalog.ts"
@@ -69,6 +70,7 @@ export const progressionSounds = {
     gameOver: progression("fim", "Fim da partida", 1.86, 1, .95),
 }
 export const sounds = {
+    ...physicalSounds,
     ...artifactSounds,
     ...traitSounds,
     ...forestSounds,

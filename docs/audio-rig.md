@@ -4,6 +4,25 @@
 
 Após `pnpm audio:generate covil-16`, aponte `SFX_LAIR` para a pasta gerada e rode `pnpm audio:import covil-16`. A importação atualiza também `TailSweepSamples.ts` a partir da variante A da Varredura. Versione o módulo gerado junto com o pacote.
 
+## S08 · Técnicas físicas
+
+Em **Debug → Sons**, busque `tecnicas-fisicas-08`, a habilidade, o personagem ou a arma. Os atalhos filtram os sons para comparar na mesma lista. Use A/B/C para ouvir cada tomada. O [roteiro de escuta](evidence/gri-247/README.md) inclui os testes em grupo e na Aventura.
+
+`PhysicalHeroAudioCatalog` associa os sete heróis às armas da S02 e às fases de cada técnica. `AudioCatalog.audioPaths` inclui o pacote na distribuição offline. A presença do herói antecipa uma variante por efeito. As demais entram sob demanda no cache compartilhado.
+
+Para reproduzir a revisão 01 com o cache offline do `uv` preparado:
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+export SFX_SOURCE="$HOME/grimfight-maddox/sfx-piloto"
+export SFX_VSCO="$HOME/dndicas-maddox/acervo-dnd-105-v2/fontes/vsco.zip"
+pnpm audio:generate tecnicas-fisicas-08
+# Use o caminho externo impresso pelo comando acima.
+SFX_PHYSICAL="$diretorio_gerado" pnpm audio:import tecnicas-fisicas-08
+```
+
+`scripts/audio-rig/rig.ts` fixa as versões e executa a receita com `uv run --offline --no-project`. A medição confere a procedência CC0, as matrizes, o pico interpolado, a duração e as emendas dos MP3 decodificados. A importação copia os arquivos finais e os dois manifestos. Guarde os WAV e bancos fora do repositório.
+
 **S15 · Templo Celestial e Vazio Abissal.** Pesquise `templo-abismo-15`, uma espécie ou um golpe em **Debug → Sons**. Use A/B/C para as variantes, **Repetir** para as camadas e **Ouvir fases** para comparar os quatro arquivos de um golpe. Na partida, o relógio de combate determina o trecho de preparação e a execução confirma o impacto. [Mapa de sons, produção offline e escuta](evidence/gri-256/README.md).
 
 ## Itens, artefatos e aprimoramentos · S12
@@ -27,6 +46,8 @@ Para reproduzir o pacote, siga o [guia da receita](../assets-src/audio/packages/
 Compare janelas de deploy no mesmo modo e com a mesma retenção da fonte. Informe a quantidade de resumos e `audio_synergy_samples` (amostras com atividade). Some `audio_synergy_played` e `audio_synergy_dropped` para conferir `audio_synergy_eligible`. Divida o total iniciado pelo total elegível apenas quando houver denominador. Descartes incluem silêncio e contexto indisponível. `grouped` conta transições adicionais agrupadas, `recompute` conta recomposições sem mudança e `duplicate` conta reinícios da mesma confirmação. Esses sufixos usam o prefixo `audio_synergy_`.
 
 Compare `combat` (inícios), `peak` (máximo simultâneo, inclusive Interface) e a distribuição de `fps` por faixa. Separe `unknown` e janelas com `overflow`. O resumo reúne até doze amostras de cinco segundos ativos e fecha a fração restante ao sair. Aplicam-se os filtros de produção web, privacidade e disponibilidade do rastreador. Não há identificadores de criaturas nem envio por efeito. Solicitações de assets no nginx não demonstram reprodução.
+
+## Audição do piloto
 
 O pacote `piloto-01` distribui o material do acervo `sfx-piloto` V1. Para ouvir, entre na Torre ou na Aventura e abra **Debug → Sons**. Busque por habilidade, personagem, nome, chave ou pacote. Use A/B/C, **Comparar**, **Repetir** e **Parar**. A comparação reproduz o arquivo integral e respeita o canal e o silêncio geral. A aba mostra as vozes, o estado do contexto e o carregamento por variante. Toque novamente para repetir um download que falhou.
 
