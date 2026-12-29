@@ -7,6 +7,8 @@ import { music, type Track } from "./MusicCatalog"
 import { impact } from "./CombatAudioResolver"
 import { nativeSpecies } from "./InfernoNecropolisAudio"
 import type { Cue } from "./AudioCatalog"
+import { ThematicMusicState } from "./ThematicMusicState"
+import { ThematicMusicMetrics, type ThematicReport } from "./ThematicMusicMetrics"
 
 export const adventureFields=["eligible","matched","changes","active_ms","interruptions","stable_ms","stable_count"] as const
 type Metric=typeof adventureFields[number]
@@ -32,7 +34,12 @@ export class AdventureMusic {
     private manual=false
     private warm?:Track
     private director?:MusicDirector
-    constructor(private theme:DungeonTheme,private hero:Creature,private report:(key:Metric,n?:number,encounter?:object)=>void){}
+    private region=new ThematicMusicState()
+    private metrics:ThematicMusicMetrics
+    constructor(private theme:DungeonTheme,private hero:Creature,private report:(key:Metric,n?:number,encounter?:object)=>void,
+        thematic?:ThematicReport){
+        this.metrics=new ThematicMusicMetrics(thematic)
+    }
 
     action(at:number,key:Cue,actor:Creature,victim:Creature,occurrence?:number) {
         if(!(impact(key)||key==="slash"||key==="arrow"||key.startsWith("release-")||nativeSpecies(actor.name)?.attack===key)) return
@@ -56,6 +63,7 @@ export class AdventureMusic {
         this.pendingTime=0
     }
     pause(){
+        this.metrics.suspend()
         this.flush()
         this.previous=undefined
     }
@@ -79,6 +87,8 @@ export class AdventureMusic {
         this.manual=active
     }
     close(){
+        this.metrics.select()
+        if(this.director) this.region=new ThematicMusicState()
         this.reset()
         this.bossCounted=this.bossMatched=false
         this.last=undefined
@@ -98,9 +108,11 @@ export class AdventureMusic {
         }
         const {mode,level}=this.state.tick(now,f)
         if(mode==="stop") return this.close()
-        const exploration=adventureCatalog.explore(this.theme)
         const meeting=mode==="boss"?"boss":mode==="intense"||mode==="combat"||mode==="recovery"?"combat":undefined
+        if(meeting && !this.meeting) this.region.leave()
+        const exploration=adventureCatalog.explore(this.theme,this.region.preferred)
         const key=meeting==="boss"?adventureCatalog.boss(species()):meeting?"flight":exploration
+        this.metrics.select(key,d.enabled)
         if(d.enabled && this.previous!==undefined){
             const dt=Math.max(0,Math.round(real)-this.previous)
             this.active+=dt
@@ -126,11 +138,24 @@ export class AdventureMusic {
             this.since=this.active
             if(key){
                 const position=this.cursors.get(key) ?? (mode==="intense"?music.flight.markers[1]/music.flight.rate:0)
-                d.select(key,true,{position,failed:()=>this.report("interruptions")})
+                d.select(key,true,{position,
+                    started:()=>{
+                        if(this.desired!==key) return
+                        this.region.played(key)
+                        this.metrics.start(key)
+                    },
+                    interrupted:position=>this.cursors.set(key,position),
+                    gap:music[key].pack==="s25"?()=>{
+                        this.report("interruptions")
+                        this.metrics.gap(key)
+                    }:undefined,
+                    failed:music[key].pack==="s25"?undefined:()=>this.report("interruptions"),
+                })
             } else d.stop(true,mode==="victory"?2.5:1.5)
         }
         d.intensity(level)
         if(key && d.sounding(key)){
+            this.metrics.start(key)
             if(!this.stable){
                 if(this.last && this.last!==key) this.report("changes")
                 this.last=key

@@ -185,10 +185,7 @@ def init(seed,dur):
     N=round(dur*R);rng=np.random.default_rng(seed);random.seed(seed)
     if 0<N%1152<48:N-=N%1152
     music=np.zeros((N,2),'f');perc=np.zeros_like(music)
-def measure(fn):
-    log=subprocess.run([ff,'-hide_banner','-nostats','-i',str(fn),'-af','ebur128=peak=true:framelog=verbose','-f','null','-'],capture_output=True,text=True,check=True).stderr
-    v=log.split('Summary:')[-1]
-    return tuple(float(re.search(tag+r':\s+(-?\d+\.?\d*)',v)[1]) for tag in ('I','LRA','Peak'))
+from loudness import measure
 def finish(title,slug,decay,wet,bright):
     import scipy.ndimage as ndi
     print('Mix',slug,round(N/R,1),round(rms(music),3),round(rms(perc),3),flush=True)

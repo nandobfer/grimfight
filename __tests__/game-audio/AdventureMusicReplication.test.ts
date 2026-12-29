@@ -23,15 +23,37 @@ import { CreatureCombat } from "../../src/game/creature/components/CreatureComba
 import { AudioMixer } from "../../src/game/systems/Audio/AudioMixer"
 import { MusicDirector } from "../../src/game/systems/Audio/MusicDirector"
 import { timing } from "../../src/game/systems/Audio/AdventureMusicState"
-import { fixture,settle } from "./musicFixture"
+import { fixture,regionalFixture,settle } from "./musicFixture"
+import { adventureCatalog } from "../../src/game/systems/Audio/AdventureMusicCatalog"
 vi.mock("../../src/game/ui/DamageNumbers",()=>({showDamageText:vi.fn(),clearDamagePool:vi.fn()}))
 
 afterEach(()=>{
+    adventureCatalog.clear()
+    vi.restoreAllMocks()
     AudioDirector.current?.dispose()
     vi.unstubAllGlobals()
 })
 
 const explore={phase:"explore",revision:1,shop:false,near:false,rage:false} as const
+it("retoma o mesmo Lich após sincronização sem contar outro encontro",async()=>{
+    const {ctx,context}=regionalFixture()
+    const director=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
+    const report=vi.fn()
+    const music=new AdventureMusic("necropolis",{} as Creature,report)
+    const frame={...explore,phase:"battle"} as const
+    const sync=()=>music.tick(director,1,1,frame,()=>"lich")
+    sync()
+    await settle()
+    context.currentTime=2
+    sync()
+    music.reset()
+    sync()
+    await settle()
+    sync()
+    expect(director.cursor("nightLord")).toBe(2)
+    expect(report.mock.calls.filter(([key])=>key==="matched")).toHaveLength(1)
+    music.close()
+})
 it("replica dano sombrio periódico de Dranho sem ataque básico, som ou retaliação",async()=>{
     const {ctx}=fixture()
     const director=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))

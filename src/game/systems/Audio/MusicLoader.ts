@@ -1,6 +1,6 @@
 import { versionRuntimeAsset } from "../../creature/visual/runtimeAssetUrl"
 import type { Block } from "./MusicCatalog"
-import { adventureCatalog } from "./AdventureMusicCatalog"
+import { adventureCatalog, verifyMusicBlock } from "./AdventureMusicCatalog"
 
 export class MusicLoader {
     private readonly entries = new Map<string, { buffer:AudioBuffer; offset:number }>()
@@ -42,10 +42,7 @@ export class MusicLoader {
         if (!response.ok) throw Error("load")
         const bytes = await response.arrayBuffer()
         if (bytes.byteLength !== block.bytes) throw Error("cache")
-        if (globalThis.crypto?.subtle) {
-            const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))
-            if (Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("") !== block.hash) throw Error("cache")
-        }
+        if (globalThis.crypto?.subtle && !await verifyMusicBlock(bytes,block.hash)) throw Error("cache")
         return bytes
     }
     async load(block: Block, signal: AbortSignal) {

@@ -12,6 +12,7 @@ type Intent = {
     ended?:()=>void
     short?:boolean
     failed?:()=>void
+    gap?:()=>void
 }
 interface MusicOwner {
     close():void
@@ -141,6 +142,7 @@ export class MusicDirector {
             if (this.pending === player) this.pending = undefined
             if (this.target !== key) return
             this.error = true
+            intent?.gap?.()
             if (intent?.ended) {
                 this.stop()
                 intent.ended()
@@ -168,7 +170,10 @@ export class MusicDirector {
             intent?.ended?.()
         }, this.loop, () => {
             this.notify("interrupt")
-            if (this.current===player && this.target===key) intent?.failed?.()
+            if (this.current===player && this.target===key) {
+                intent?.gap?.()
+                intent?.failed?.()
+            }
         }, this.loader,intent?.short,intent?.overlap)
         player.intensity(this.level)
         this.pending = player

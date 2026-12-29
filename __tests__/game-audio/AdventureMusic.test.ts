@@ -5,11 +5,48 @@ import { MusicDirector } from "../../src/game/systems/Audio/MusicDirector"
 import { AudioMixer } from "../../src/game/systems/Audio/AudioMixer"
 import { adventureCatalog } from "../../src/game/systems/Audio/AdventureMusicCatalog"
 import { timing } from "../../src/game/systems/Audio/AdventureMusicState"
-import { fixture,settle } from "./musicFixture"
+import { fixture,regionalFixture,settle } from "./musicFixture"
 
-afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals()})
+afterEach(()=>{adventureCatalog.clear();vi.restoreAllMocks();vi.unstubAllGlobals()})
 const frame={phase:"explore",revision:0,near:false,shop:false,rage:false} as const
 const hero={team:{}} as Creature, enemy={team:{}} as Creature
+it.each([["necropolis","sepulchre","condemned","lich","nightLord"],["abyssal-void","drowned","drowned","devourer","awakening"]] as const)(
+    "%s: alterna só após recuperação, sem revelar o chefe",(async(theme,first,second,name,boss)=>{
+        const {ctx,context}=regionalFixture()
+        const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
+        const species=vi.fn(()=>name),report=vi.fn()
+        const a=new AdventureMusic(theme,hero,vi.fn(),report)
+        a.tick(d,0,0,frame,species)
+        await settle()
+        expect(d.sounding(first)).toBe(true)
+        context.currentTime=1
+        a.tick(d,1,1,{...frame,shop:true},species)
+        a.tick(d,2,2,{...frame,near:true},species,2)
+        expect(d.cursor(first)).toBe(1)
+        const at=2+timing.confirm
+        a.tick(d,at,at,frame,species,at)
+        await settle()
+        a.tick(d,at+timing.confirm+1,at+timing.confirm+1,frame,species)
+        expect(d.sounding("flight")).toBe(true)
+        const end=at+timing.minimum+timing.grace
+        a.tick(d,end,end,frame,species)
+        await settle()
+        expect(d.sounding(second)).toBe(true)
+        expect(species).not.toHaveBeenCalled()
+        const battle={...frame,phase:"battle"} as const
+        a.tick(d,end+1,end+1,battle,species)
+        await settle()
+        expect(d.sounding(boss)).toBe(true)
+        context.currentTime=3
+        a.tick(d,end+2,end+2,{...battle,rage:true},species)
+        expect(d.cursor(boss)).toBe(2)
+        a.tick(d,end+3,end+3,{...frame,phase:"won",revision:1},species)
+        await settle()
+        expect(d.sounding(first)).toBe(true)
+        expect(d.cursor(first)).toBeGreaterThanOrEqual(1)
+        a.close()
+        expect(report).not.toHaveBeenCalled()
+    }))
 it("explora, antecipa, atravessa a loja, retoma, enfrenta o Rei e volta à exploração",async()=>{
     const {ctx,context,fetch}=fixture()
     // Stand in for the private source with a licensed, decodable track.
