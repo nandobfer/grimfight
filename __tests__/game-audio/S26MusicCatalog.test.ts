@@ -9,7 +9,7 @@ it("confere matrizes, continuidade, procedência e exclusão dos blocos privados
     const files:File[]=[]
     const names=new Set<string>()
     for(const [theme,area,species,boss] of scenarios){
-        expect(exploration[theme]).toBe(area)
+        expect(exploration[theme]).toEqual([area])
         expect(bossMusic(species)).toBe(boss)
         expect(adventureCatalog.boss(species)).toBe("flight")
         expect(adventureCatalog.explore(theme)).toBeUndefined()

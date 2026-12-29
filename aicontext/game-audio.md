@@ -4,6 +4,10 @@
 
 O mapa `exploration` de `AdventureMusicCatalog` resolve a arena carregada; `bossThemes` resolve a espécie confirmada, inclusive em rotações mistas. `AdventureMusicCatalog` verifica disponibilidade por obra nas duas modalidades. Os arquivos privados ficam em memória até o retorno ao menu. A Torre pode ter música temática sem a S22; nesse caso evita antecipar resultados e preserva a arbitragem dos efeitos de resolução. `ThemeMusicEntry` identifica cada entrada temática da S24 e da S26 e correlaciona apenas execuções públicas de jogo no resumo da cena. `BossStrikeAudio` protege a música pela janela audível de cada preparação sem consumir RNG ou alterar o relógio de combate.
 
+## Trilha regional da Torre e da Aventura
+
+`AdventureMusicCatalog` resolve sequências regionais e disponibilidade local nas duas modalidades. `MusicCatalog.bossThemes` associa a espécie real; a Torre consulta o inimigo marcado como chefe, a Aventura só consulta o plano em batalha confirmada. `ThematicMusicState` guarda a última faixa iniciada da Necrópole até o confronto seguinte. Somente o início técnico confirma a escolha. `TowerMusicState` inclui a alternância opcional no save musical da run, preservando cursores por matriz e rotação convencional. A Aventura descarta o estado ao sair do andar. A escuta privada usa `File` em memória, com validação do lote antes de anexar e de cada leitura pelo `MusicLoader`. `AudioSession` libera as referências no menu e no desmonte. O estado musical é local, independente do RNG e do protocolo cooperativo.
+
 ## Exploração na Aventura
 
 `DungeonAudio` mantém o emissor por distância. `DungeonAudioSources.bridge` consulta a planta antes do perfil regional; sem perfil usa pedra. `DungeonDoor.activate` apresenta a primeira abertura ao vivo com visão pelos limites da porta. A restauração de geometria é silenciosa. `ExplorationAudio` acompanha apresentações, atrasos no relógio de combate e descarte por geração. O diretor revalida a visibilidade e a variante ao iniciar a voz. Ouro e baú preservam o canal da V1 e ganham posição na Aventura.

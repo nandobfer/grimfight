@@ -3,6 +3,7 @@ import adventure from "./AdventureBlocks.json" with { type: "json" }
 import takes from "./TowerBlocks.json" with { type: "json" }
 import themes from "./ThemeBlocks.json" with { type: "json" }
 import s26Blocks from "./S26Blocks.json" with { type: "json" }
+import regionalTakes from "./S25Blocks.json" with { type: "json" }
 
 export const towerTitles = {
     before: "Before the Battle", tower: "The Endless Tower", ascent: "Ascension",
@@ -10,7 +11,8 @@ export const towerTitles = {
 }
 export type TowerTrack = keyof typeof towerTitles
 export type ThemeTrack = keyof typeof themes | keyof typeof s26Blocks
-export type Track = keyof typeof blocks | keyof typeof adventure | TowerTrack | ThemeTrack
+type Regional = keyof typeof regionalTakes
+export type Track = keyof typeof blocks | keyof typeof adventure | TowerTrack | ThemeTrack | Regional
 export type Block = typeof blocks.grimfight.chunks[number]
 declare const __PRIVATE_TOWER__: boolean
 // D9: change only after the owner clears both the music and its terms.
@@ -76,18 +78,32 @@ const s26={
     dragon:score("dragon","boss",s26Blocks.dragon.source.titulo),
 }
 export const themeTracks=[...Object.keys(scores),...Object.keys(s26)] as ThemeTrack[]
-export const music={...menu,...adventureScores,...tower,...scores,...s26}
 // The scoring brief remains independent of the runtime lookup and its fallbacks.
 export const expectedBosses:ReadonlyMap<string,ThemeTrack>=new Map([
     ["ancient_ent","wrath"],["glacial_guardian","frostMarch"],
     ["archdemon","lord"],["seraph","angel"],["elder_dragon","dragon"],
 ])
+
+// Only add a title after explicit clearance for this recording and these terms.
+const licensed = new Set<Regional>()
+export const s25 = Object.keys(regionalTakes) as Regional[]
+function regionalScore(key:Regional) {
+    const boss=key==="nightLord" || key==="awakening"
+    const distributable=licensed.has(key)
+    return {...common,...regionalTakes[key],pack:"s25",title:regionalTakes[key].source.titulo,
+        screen:boss?"boss":"region",fade:boss ? .8 : 1.5,author:"Sete Mundos V3 · Dndicas",
+        recipe:"scripts/music-rig/s25.py",distributable,terms:distributable?common.terms:"private",
+        license:distributable?common.license:"pending"}
+}
+const regional=Object.fromEntries(s25.map(key=>[key,regionalScore(key)])) as Record<Regional,ReturnType<typeof regionalScore>>
+export const music={...menu,...adventureScores,...tower,...scores,...s26,...regional}
 export const tracks = (Object.keys(music) as Track[]).filter(key=>music[key].distributable || (towerAvailable && music[key].screen==="tower"))
 export const musicPaths = tracks.filter(k=>music[k].distributable).flatMap(key => music[key].chunks.map(b => b.file))
 
 // Species themes are shared by the modes; each mode supplies its own fallback.
 export const bossThemes: ReadonlyMap<string,Track> = new Map<string,Track>([
     ["skeleton_king","king"],...expectedBosses,
+    ["lich","nightLord"],["devourer","awakening"],
 ])
 export function bossMusic(species:string, themes=bossThemes, fallback:Track="lastStand"):Track {
     return themes.get(species) ?? fallback

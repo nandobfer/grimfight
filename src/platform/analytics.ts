@@ -10,6 +10,7 @@ import { abilityMetrics } from "../game/systems/Audio/HeroAbilityMetrics"
 import { bestMetrics } from "../game/systems/Audio/BestiaryMetrics"
 import type { MusicMetric } from "../game/systems/Audio/MusicDirector"
 import { adventureFields } from "../game/systems/Audio/AdventureMusic"
+import { categories as thematicCategories, type ThematicReport } from "../game/systems/Audio/ThematicMusicMetrics"
 import { themeContexts, type ThemeReport } from "../game/systems/Audio/ThemeMusicEntry"
 import { navigationFields, type NavigationMetric } from "../game/systems/Audio/NavigationAudio"
 import { tradeMetrics } from "../game/systems/Audio/CommerceAudio"
@@ -288,6 +289,30 @@ class GameAnalytics {
         // Local identities span reporting windows. Never serialize them.
         let musicWindow={discarded:false}
         const eligibleMusic=new WeakMap<object,typeof musicWindow>()
+        // Settle numerator and denominator together, even across summary windows.
+        let themeEntry:{category:string;since:number;started:boolean;gaps:number}|undefined
+        const thematicCount=(category:string,field:string,n=1)=>{
+            const limit=field==="transition_ms"?2147483647:65535
+            if(n>limit-(audio[`music_s25_${field}`]??0)){
+                audio.music_s25_overflow=Math.min(65535,(audio.music_s25_overflow??0)+1)
+                return
+            }
+            for(const prefix of ["music_s25_",`music_s25_${category}_`]){
+                const key=prefix+field
+                audio[key]=(audio[key]??0)+n
+            }
+        }
+        const settleTheme=(entry:NonNullable<typeof themeEntry>)=>{
+            thematicCount(entry.category,"eligible")
+            if(entry.gaps) thematicCount(entry.category,"interruptions",entry.gaps)
+        }
+        const finishTheme=()=>{
+            if(themeEntry && !themeEntry.started){
+                settleTheme(themeEntry)
+                thematicCount(themeEntry.category,"selection_failure")
+            }
+            themeEntry=undefined
+        }
         const thematic=new WeakMap<object,{origin:typeof musicWindow; context:string;matched:boolean;failed:boolean}>()
         const flush = (final=false) => {
             const music = this.takeMusic()
@@ -507,6 +532,38 @@ class GameAnalytics {
                     add("selection_failed")
                 } else if(event==="interruptions" && known.matched)add("interruptions")
             })
+            sceneLifetime.add(finishTheme)
+            const regionalReport:ThematicReport=(event,category)=>{
+                if(!thematicCategories.has(category)) return
+                if(!navigator.onLine || navigator.doNotTrack==="1" || document.hidden || paused ||
+                    current.game.isPaused || !current.sys.isActive() || !this.active?.()){
+                    themeEntry=undefined
+                    return
+                }
+                if(event==="enter"){
+                    if(themeEntry?.category===category) return
+                    finishTheme()
+                    themeEntry={category,since:performance.now(),started:false,gaps:0}
+                } else if(themeEntry?.category===category){
+                    if(event==="cancel") themeEntry=undefined
+                    else if(event==="exit") finishTheme()
+                    else if(event==="gap"){
+                        if(themeEntry.started) thematicCount(category,"interruptions")
+                        else themeEntry.gaps++
+                    }
+                    else if(event==="start" && !themeEntry.started){
+                        themeEntry.started=true
+                        settleTheme(themeEntry)
+                        thematicCount(category,"matched")
+                        const ms=Math.max(0,Math.round(performance.now()-themeEntry.since))
+                        if(ms<=2147483647-(audio.music_s25_transition_ms??0) && (audio.music_s25_transitions??0)<65535){
+                            thematicCount(category,"transitions")
+                            thematicCount(category,"transition_ms",ms)
+                        } else audio.music_s25_overflow=Math.min(65535,(audio.music_s25_overflow??0)+1)
+                    }
+                }
+            }
+            sceneLifetime.on(current.events,"music-s25",regionalReport)
             const themeReport:ThemeReport=(context,signal,entry,ms)=>{
                 if(!themeContexts.includes(context) || !entry || typeof entry!=="object" ||
                     !Number.isSafeInteger(ms) || ms<0 || paused || current.game.isPaused || !current.sys.isActive() ||
@@ -599,6 +656,7 @@ class GameAnalytics {
             if(!event.persisted)scene?.audioDirector?.finishWarnings?.()
             scene?.audioDirector?.bestiary?.finish()
             if (!event.persisted) settleRound()
+            if (!event.persisted) finishTheme()
             // The browser may evict a cached page without another lifecycle event.
             flush(true)
         }

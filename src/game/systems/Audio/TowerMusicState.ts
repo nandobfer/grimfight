@@ -1,11 +1,13 @@
 import { gameStorage } from "../../../platform/gameStorage"
 import { music, type Track } from "./MusicCatalog"
 import { adventureCatalog } from "./AdventureMusicCatalog"
+import { ThematicMusicState } from "./ThematicMusicState"
 
 const storageKey = "grimfight:tower-music:v1"
 type Position = { seconds:number; master:string }
 
 export class TowerMusicState {
+    readonly region=new ThematicMusicState()
     private positions:Partial<Record<Track,Position>> = {}
     private next:"tower"|"steel" = "tower"
     constructor(readonly runId:string) {
@@ -13,6 +15,7 @@ export class TowerMusicState {
             const data = JSON.parse(gameStorage().getItem(storageKey) ?? "null")
             if (!runId || data?.runId !== runId) return
             if (data.next==="steel") this.next="steel"
+            this.region.restore(data.region)
             for (const key of Object.keys(music) as Track[]) {
                 const entry = data.positions?.[key]
                 if (entry?.master === music[key].master) this.remember(key,entry.seconds)
@@ -32,7 +35,7 @@ export class TowerMusicState {
     }
     save() {
         try {
-            gameStorage().setItem(storageKey,JSON.stringify({runId:this.runId,next:this.next,positions:this.positions}))
+            gameStorage().setItem(storageKey,JSON.stringify({runId:this.runId,next:this.next,positions:this.positions,region:this.region.snapshot()}))
         } catch { /* Preserve the in-memory cursors on quota errors. */ }
     }
 }

@@ -61,12 +61,12 @@ it("reavalia o Covil quando a validação termina depois de fechar o debug",asyn
     expect(player.sounding("depths")).toBe(true)
     life.dispose()
 })
-it.each([false,true])("respeita a disponibilidade da S22 para o Rei Esqueleto: %s",async s22=>{
+it.each([false,true])("o Rei Esqueleto mantém King of the Dead com S22: %s",async s22=>{
     const {player,fetch,fight,life}=setup("dark-dungeon",s22)
     fight("skeleton_king")
     await settle()
-    expect(player.sounding("king")).toBe(s22)
-    expect(fetch.mock.calls.some(([url])=>url.includes("king-"))).toBe(s22)
+    expect(player.sounding("king")).toBe(true)
+    expect(fetch.mock.calls.some(([url])=>url.includes("king-"))).toBe(true)
     life.dispose()
 })
 it.each([false,true])("conta uma falha por rodada mesmo após fechar o debug, com S22: %s",async s22=>{

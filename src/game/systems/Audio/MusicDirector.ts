@@ -15,6 +15,7 @@ type Intent = {
     ended?:()=>void
     short?:boolean
     failed?:()=>void
+    gap?:()=>void
 }
 interface MusicOwner {
     close():void
@@ -42,6 +43,10 @@ export class MusicDirector {
     prepareResults() {
         if (this.enabled) for (const key of ["ascent","breath"] as const) this.loader.prepare(music[key].chunks[0])
     }
+    prepareEntry(key:Track) {
+        if(this.enabled) this.loader.prepare(music[key].chunks[0])
+    }
+    discardEntry(key:Track) { this.loader.discard(music[key].chunks[0]) }
     ready(key:Track) { return this.enabled && !!this.loader.ready(music[key].chunks[0]) }
     preload(key?:Track,position=0) {
         const block=key && music[key].chunks.find(b=>(b.start+b.frames)/music[key].rate>position)
@@ -151,6 +156,7 @@ export class MusicDirector {
             if (!active || this.target !== key) return
             latest?.entry?.error()
             this.error = true
+            latest?.gap?.()
             if (latest?.ended) {
                 this.stop()
                 latest.ended()
@@ -181,6 +187,7 @@ export class MusicDirector {
             this.notify("interrupt")
             if (this.current===player && this.target===key) {
                 intent?.entry?.error()
+                intent?.gap?.()
                 intent?.failed?.()
             }
         }, this.loader,intent?.short,intent?.overlap)

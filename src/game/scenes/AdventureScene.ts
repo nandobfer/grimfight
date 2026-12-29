@@ -395,7 +395,8 @@ export class AdventureScene extends Game {
         if(this.audioDirector){
             this.audioDirector.adventureMusic=new AdventureMusic(this.settings.theme,this.hero,
                 (field,count,encounter)=>this.events.emit("music-adventure",field,count,encounter),
-                (...args)=>this.events.emit(themeEvent(args[0]),...args))
+                (...args)=>this.events.emit(themeEvent(args[0]),...args),
+                (...args)=>this.events.emit("music-s25",...args))
         }
         if(this.audioDirector)
             this.dungeonAudio=new DungeonAudio(this,this.audioDirector,new DungeonAudioSources(this.layout,tile,this.settings.theme))
@@ -628,7 +629,7 @@ export class AdventureScene extends Game {
         if(!this.isAdventureReplica) for(const u of this.living)
             activity=Math.max(activity,u.adventureCombat?.lastActivity??-1)
         music.tick(audioSession.music,this.combatClock.nowMs,performance.now(),{
-            phase:e.phase,revision:e.musicRevision,rage:e.furious,shop:this.economy.shopping,
+            phase:e.phase,revision:e.musicRevision,rage:e.furious,shop:this.economy.shopping,voting:e.voting,
             near:e.phase==="explore" && discoveredGate(e.gateBounds,tile,this.layout.width,this.sight.explored,this.focus),
         },this.musicSpecies,activity)
     }

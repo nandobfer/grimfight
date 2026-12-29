@@ -1,9 +1,18 @@
 import type { DungeonTheme } from "../Adventure/Dungeon/DungeonThemeRegistry"
-import { bossMusic, bossThemes, music, themeTracks, type Track } from "./MusicCatalog"
+import { bossMusic, bossThemes, music, s25, themeTracks, type Track } from "./MusicCatalog"
 
-export const exploration: Partial<Record<DungeonTheme,Track>> = {"dark-dungeon":"steps","forgotten-forest":"grove","frozen-cathedral":"snow",
-    "infernal-throne":"throne","celestial-temple":"mages","dragons-lair":"depths"}
-export const privateTracks = (["steps",...themeTracks] as Track[]).filter(key=>!music[key].distributable)
+export const exploration: Partial<Record<DungeonTheme,readonly Track[]>> = {
+    "dark-dungeon":["steps"],"forgotten-forest":["grove"],"frozen-cathedral":["snow"],
+    necropolis:["sepulchre","condemned"],"abyssal-void":["drowned"],
+    "infernal-throne":["throne"],"celestial-temple":["mages"],"dragons-lair":["depths"],
+}
+export const privateTracks = (["steps",...themeTracks,...s25] as Track[]).filter(key=>!music[key].distributable)
+
+export async function verifyMusicBlock(bytes:ArrayBuffer,hash:string) {
+    if(!globalThis.crypto?.subtle) return false
+    const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes))
+    return Array.from(digest,byte=>byte.toString(16).padStart(2,"0")).join("")===hash
+}
 
 // A private audition reads local files selected by the owner. No URL or persistent cache.
 export class AdventureMusicCatalog {
@@ -23,8 +32,7 @@ export class AdventureMusicCatalog {
             for(const file of files){
                 const block=blocks.get(file.name)
                 if(!block || file.size!==block.bytes || signal.aborted) return false
-                const hash=await crypto.subtle.digest("SHA-256",await file.arrayBuffer())
-                if(Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,"0")).join("")!==block.hash) return false
+                if(!await verifyMusicBlock(await file.arrayBuffer(),block.hash)) return false
             }
             return !signal.aborted && generation===this.generation && this.attach(files)
         }catch{return false}
@@ -55,16 +63,18 @@ export class AdventureMusicCatalog {
         if (this.privatePaths.has(path) && !file) throw Error("cache")
         return file
     }
-    explore(theme:DungeonTheme) {
-        const track = exploration[theme]
-        return track && this.available(track) ? track : undefined
+    available(key:Track) {
+        return music[key].distributable || this.files.has(music[key].chunks[0].file)
     }
-    available(track:Track) {
-        return music[track].distributable || this.files.has(music[track].chunks[0].file)
+    explore(theme:DungeonTheme,preferred?:Track) {
+        const options=exploration[theme]
+        if(!options) return
+        if(preferred && options.includes(preferred) && this.available(preferred)) return preferred
+        for(const key of options) if(this.available(key)) return key
     }
     boss(species:string,fallback:Track="flight") {
         const key=bossMusic(species,bossThemes,fallback)
-        return this.available(key) ? key : fallback
+        return this.available(key)?key:fallback
     }
 }
 export const adventureCatalog = new AdventureMusicCatalog()

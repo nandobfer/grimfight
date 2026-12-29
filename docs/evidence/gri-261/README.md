@@ -94,3 +94,6 @@ Os cenários de telemetria simularam a liberação apenas durante os testes. D5 
 
 A S24 (Floresta e Catedral) também usa a chave `wrath`, em **Wrath of the Ancients**. A faixa do Dragão passou a `dragon`: os blocos para a escuta são `dragon-*.mp3`, com os mesmos bytes e hashes da tomada r1. Os `wrath-*.mp3` antigos da S26 são recusados pelo seletor. A S26 usa a infraestrutura compartilhada da S24 (`ThemeMusicEntry`, conferência local e troca de arena); `ThemeTransition` foi removido e os eventos `music_s26_*` foram mantidos. O hash de `S26Blocks` acima é o anterior à renomeação.
 
+## Integração com a S25 (main)
+
+A S25 (Necrópole e Abismo) decidiu que a Torre sem S22 toca **King of the Dead**, já distribuída, para o Rei Esqueleto. Essa regra da `main` substitui a restrição que a revisão F2 havia pedido à S26.

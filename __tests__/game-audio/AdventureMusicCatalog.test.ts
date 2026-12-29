@@ -4,6 +4,23 @@ import {AdventureMusicCatalog} from "../../src/game/systems/Audio/AdventureMusic
 import {bossMusic,music,tracks} from "../../src/game/systems/Audio/MusicCatalog"
 import {existsSync} from "node:fs"
 
+it("aceita conjuntos completos por faixa sem substituir Passos ou liberar outros arquivos",()=>{
+    const c=new AdventureMusicCatalog()
+    const files=(k:"steps"|"nightLord"|"sepulchre")=>music[k].chunks.map(b=>({name:b.file.slice(6),size:b.bytes} as File))
+    expect(c.attach(files("steps"))).toBe(true)
+    expect(c.boss("lich")).toBe("flight")
+    expect(c.attach([...files("nightLord"),...files("sepulchre").slice(1)])).toBe(false)
+    expect(c.boss("lich")).toBe("flight")
+    expect(c.attach([...files("nightLord"),...files("sepulchre")])).toBe(true)
+    expect(c.explore("dark-dungeon")).toBe("steps")
+    expect(c.explore("necropolis","condemned")).toBe("sepulchre")
+    expect(c.boss("lich")).toBe("nightLord")
+    expect(c.boss("skeleton_necromancer")).toBe("flight")
+    expect(c.boss("devourer","lastStand")).toBe("lastStand")
+    c.clear()
+    expect(()=>c.file(music.nightLord.chunks[0].file)).toThrow("cache")
+})
+
 it("compartilha só o tema por espécie, com fallback local",()=>{
     const c=new AdventureMusicCatalog()
     expect(c.boss("skeleton_king")).toBe(bossMusic("skeleton_king"))
