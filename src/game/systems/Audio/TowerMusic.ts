@@ -20,6 +20,7 @@ export class TowerMusic {
     private closed=false
     private generation=0
     private boss?:string
+    private bossTransition?:ThemeTransition
     constructor(private game:Game,private audio:AudioDirector,private player:MusicDirector,private s22=true) {
         player.attach(this)
         this.state=new TowerMusicState(game.runProgression.runId)
@@ -111,9 +112,9 @@ export class TowerMusic {
         this.key=key
         const generation=++this.generation
         if (this.closed || this.audio.debug) return
-        const expected=this.phase==="prepare"?expectedAreas.get(this.game.appearance?.theme):
-            this.phase==="fight" && this.boss?expectedBosses.get(this.boss):undefined
-        const transition=ThemeTransition.create(expected,this.player.reportTheme)
+        const transition=this.phase==="prepare"
+            ? ThemeTransition.create(expectedAreas.get(this.game.appearance?.theme),this.player.reportTheme)
+            : this.phase==="fight" ? this.bossTransition : undefined
         if(!key){
             this.player.stop(true,undefined,transition)
             this.warm()
@@ -155,6 +156,7 @@ export class TowerMusic {
         this.round=round
         this.phase="fight"
         this.boss=this.species()
+        this.bossTransition=this.boss ? ThemeTransition.create(expectedBosses.get(this.boss),this.player.reportTheme) : undefined
         this.counted=false
         const track=this.combat(this.boss)
         this.eligible=!!track && this.player.enabled && !this.audio.debug

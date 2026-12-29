@@ -85,3 +85,7 @@ Execuções individuais com `pnpm test`:
 - `__tests__/game-audio/S26MusicTransitions.test.ts` (2/2): pausa, falha, retomada, cancelamento e resposta atrasada.
 
 Os cenários de telemetria simularam a liberação apenas durante os testes. D5 e D6 continuam pendentes.
+
+### Revisão 2 · F5
+
+`pnpm test __tests__/game-audio/S26TowerMusic.test.ts`: antes da correção, fechar o debug duplicava `eligible` e `selection_failed` na mesma luta contra o Dragão Ancião, tanto em silêncio quanto com `lastStand`. Depois, 9/9 passaram. Cada rodada registrou uma entrada e uma falha, com identidade nova ao reencontrar o mesmo chefe na rodada seguinte.

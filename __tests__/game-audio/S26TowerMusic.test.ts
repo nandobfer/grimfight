@@ -65,8 +65,8 @@ it.each([false,true])("respeita a disponibilidade da S22 para o Rei Esqueleto: %
     expect(fetch.mock.calls.some(([url])=>url.includes("king-"))).toBe(s22)
     life.dispose()
 })
-it.each([false,true])("registra falha do tema público em silêncio ou com alternativa S22: %s",async s22=>{
-    const {player,fight,life}=setup("dark-dungeon",s22)
+it.each([false,true])("conta uma falha por rodada mesmo após fechar o debug, com S22: %s",async s22=>{
+    const {player,fight,end,tower,audio,life}=setup("dark-dungeon",s22)
     const report=player.reportTheme=vi.fn()
     const was=music.wrath.distributable
     try{
@@ -76,6 +76,20 @@ it.each([false,true])("registra falha do tema público em silêncio ou com alter
         await settle()
         expect(player.snapshot.key).toBe(s22?"lastStand":undefined)
         expect(report.mock.calls.map(c=>c[1])).toEqual(["eligible","selection_failed"])
+        tower.audition(true)
+        audio.debug=true
+        player.select("gathering")
+        await settle()
+        audio.debug=false
+        tower.audition(false)
+        await settle()
+        expect(player.snapshot.key).toBe(s22?"lastStand":undefined)
+        expect(report.mock.calls.map(c=>c[1])).toEqual(["eligible","selection_failed"])
+        end()
+        fight("elder_dragon")
+        await settle()
+        expect(report.mock.calls.map(c=>c[1])).toEqual(["eligible","selection_failed","eligible","selection_failed"])
+        expect(report.mock.calls[2][2]).not.toBe(report.mock.calls[0][2])
     }finally{life.dispose();music.wrath.distributable=was}
 })
 it.each(scenarios)("retoma %s sem depender da S22",async(theme,area,species,boss)=>{
