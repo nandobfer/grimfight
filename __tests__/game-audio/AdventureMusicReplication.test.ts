@@ -17,6 +17,8 @@ import { AudioDirector } from "../../src/game/systems/Audio/AudioDirector"
 import { AdventureMusic } from "../../src/game/systems/Audio/AdventureMusic"
 
 import "../../src/game/scenes/Game"
+import { planFloorEncounter } from "../../src/game/tools/Encounter"
+import { classic } from "../../src/game/systems/Arena/ArenaPresets"
 import { AdventureReplication } from "../../src/game/systems/Adventure/Multiplayer/AdventureReplication"
 import { Sequence } from "../../src/game/systems/Adventure/Multiplayer/AdventurePrediction"
 import { CreatureCombat } from "../../src/game/creature/components/CreatureCombat"
@@ -32,6 +34,13 @@ afterEach(()=>{
 })
 
 const explore={phase:"explore",revision:1,shop:false,near:false,rage:false} as const
+it("confere os adversários das prévias de áudio na Torre",()=>{
+    for(const [theme,boss] of [["forgotten-forest","ancient_ent"],["frozen-cathedral","glacial_guardian"]] as const){
+        const at=(floor:number)=>planFloorEncounter(floor,theme,1337,classic.capacity.enemies).monsters[0].name
+        expect(at(70)).toBe(boss)
+        expect(at(10)).not.toBe(boss)
+    }
+})
 it("replica dano sombrio periódico de Dranho sem ataque básico, som ou retaliação",async()=>{
     const {ctx}=fixture()
     const director=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
@@ -132,7 +141,7 @@ it("só entrega ações atuais, confirmadas e visíveis ao seletor da réplica",
     const scene={events:new EventEmitter(),game:{events:new EventEmitter()},combatClock:{nowMs:12}} as unknown as Game
     const enemy={visible:true,team:{}} as Creature, hero={visible:true,team:{}} as Creature
     const audio=scene.audioDirector=new AudioDirector(scene)
-    const music=audio.adventureMusic=new AdventureMusic("dark-dungeon",hero,vi.fn())
+    const music=audio.adventureMusic=new AdventureMusic("forgotten-forest",hero,vi.fn())
     const action=vi.spyOn(music,"action")
     const replica=new AdventureCombatEvents(scene,{host:false} as AdventureSession,[enemy,hero],new Map(),vi.fn())
     const event={action:"action",event:"arrowHit",index:0,victim:1,occurrence:2,seq:1,world:3,point:{x:1,y:2}}
@@ -149,5 +158,11 @@ it("só entrega ações atuais, confirmadas e visíveis ao seletor da réplica",
     replica.revealAudio(4,new Set([enemy,hero]))
     replica.receive({...event,seq:6})
     expect(action).toHaveBeenCalledExactlyOnceWith(12,"arrowHit",enemy,hero,2)
+    const species=vi.fn(()=>"ancient_ent")
+    const {ctx}=fixture()
+    const director=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
+    music.tick(director,12,12,explore,species)
+    expect(species).not.toHaveBeenCalled()
+    expect(director.snapshot.key).toBeUndefined()
     replica.dispose()
 })

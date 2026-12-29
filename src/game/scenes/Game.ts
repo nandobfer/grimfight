@@ -79,7 +79,6 @@ import { RodolfoFxScenario, type FatePreview } from '../systems/Debug/RodolfoFxS
 import { isAudibleAugment } from "../systems/Audio/ArtifactAudioCatalog"
 import { AudioDirector } from "../systems/Audio/AudioDirector"
 import { audioSession } from "../systems/Audio/AudioSession"
-import { towerAvailable } from "../systems/Audio/MusicCatalog"
 import { TowerMusic } from "../systems/Audio/TowerMusic"
 import { DungeonAudio } from "../systems/Audio/DungeonAudio"
 export type GameState = "fighting" | "idle"
@@ -184,6 +183,7 @@ export class Game extends Scene {
         })
         if(this.appearance.theme!==appearance.theme) this.dungeonAudio?.close()
         this.arenaDebug.appearance = { ...appearance }
+        if(previous.id!==appearance.theme) this.audioDirector?.tower?.arenaChanged()
         if(this.preparation)this.preparation.resize()
         else this.reframe()
     }
@@ -498,7 +498,7 @@ export class Game extends Scene {
             this.dungeonAudio?.close()
         })
         this.installSceneBindings()
-        if (towerAvailable && this.audioDirector?.mixer && audioSession.music)
+        if (this.audioDirector?.mixer && audioSession.music)
             this.audioDirector.tower=new TowerMusic(this,this.audioDirector,audioSession.music)
         this.rodolfoDemo?.play()
     }
