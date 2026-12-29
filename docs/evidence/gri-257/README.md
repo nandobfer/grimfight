@@ -70,6 +70,8 @@ O buffer estéreo ocupa 197.568 bytes do cache compartilhado. A receita confere 
 
 Rodada 6 (F4): `pnpm audio:import covil-16` passou a executar `sweep.py` automaticamente no diretório `SFX_LAIR` antes de substituir a distribuição. A reimportação offline de `grim-covil-16-ZD6Wkd` conferiu 156/156 arquivos sem alterar MP3 nem manifestos. `TailSweepSamples.ts` registra os hashes da variante A (`696d448db8d66b5233e592e911ed87d8dc4f777e38bae37cff9fc05546f5b9c5`) e do PCM. A verificação do pacote compara a origem com o manifesto validado. `DragonsLairRig.test.ts` rejeitou o módulo anterior e passou após a importação (3/3), comparando diretamente o MP3 público e as amostras incorporadas com os hashes gerados. `DragonsLairBoss.test.ts` passou em 25/25 casos com o hash de PCM da importação.
 
+Rodada 7 (F5): com `SFX_LAIR` apontando para uma cópia de `grim-covil-16-zeavTg` sem permissão de escrita (`chmod -R a-w`), `pnpm audio:import covil-16` falhou em `sweep.py` ao gravar o módulo. A importação agora gera `TailSweepSamples.ts` em um diretório temporário próprio e o remove em `finally`. Repetindo offline com o mesmo acervo, a importação passou em 156/156, com o mesmo hash PCM da rodada 5. `diff -qr` confirmou a origem intacta. Nenhum diretório `grim-sweep-*` ficou no `TMPDIR`, e MP3, manifestos e módulo versionados permaneceram idênticos.
+
 Suíte completa e build reservados ao GitHub Actions. TypeScript do projeto, `pnpm audio:check` e `pnpm check:assets` pendentes: não há etapas explícitas para os três no fluxo de CI consultado.
 
 ## Telemetria `audio / covil`

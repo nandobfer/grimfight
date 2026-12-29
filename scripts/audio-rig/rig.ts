@@ -9,7 +9,7 @@ import { heroPack, heroSounds } from "../../src/game/systems/Audio/HeroAbilityAu
 import { firePack } from "../../src/game/systems/Audio/FireAudioCatalog.ts"
 import { bestiaryPack, bestiarySounds } from "../../src/game/systems/Audio/BestiaryAudioCatalog.ts"
 import { createHash } from "node:crypto"
-import { mkdirSync, readFileSync, readdirSync, copyFileSync, mkdtempSync } from "node:fs"
+import { mkdirSync, readFileSync, readdirSync, copyFileSync, mkdtempSync, rmSync } from "node:fs"
 import { basename, join } from "node:path"
 import { tmpdir } from "node:os"
 import { execFileSync } from "node:child_process"
@@ -141,12 +141,18 @@ function renderCombat(pack: string, source: string, dest: string, run: (file: st
     run(`${source}/forja.py`, output, spec, mode)
     run("scripts/audio-rig/measure.py", output, output, ...(pack===poisonPack?["--strict"]:[]))
     if (mode === "generate") return
-    // Decode the verified input before replacing distributed files.
-    if (pack === lairPack) run(`${source}/sweep.py`, output)
-    mkdirSync(dest, { recursive: true })
-    for (const [, s] of family) for (const file of s.files) copyFileSync(join(output, basename(file)), `public/assets/${file}`)
-    for (const name of ["sources.json", "conferencia.json"]) copyFileSync(join(output, name), join(source, name))
-    if (pack === lairPack) copyFileSync(join(output, "TailSweepSamples.ts"), sweepModule)
+    // SFX_LAIR may be a read-only archive. Decode before replacing distributed files.
+    const staging = pack === lairPack ? mkdtempSync(join(tmpdir(), "grim-sweep-")) : undefined
+    try {
+        const sweep = staging && join(staging, basename(sweepModule))
+        if (sweep) run(`${source}/sweep.py`, output, sweep)
+        mkdirSync(dest, { recursive: true })
+        for (const [, s] of family) for (const file of s.files) copyFileSync(join(output, basename(file)), `public/assets/${file}`)
+        for (const name of ["sources.json", "conferencia.json"]) copyFileSync(join(output, name), join(source, name))
+        if (sweep) copyFileSync(sweep, sweepModule)
+    } finally {
+        if (staging) rmSync(staging, { recursive: true, force: true })
+    }
     const names = family.flatMap(([, s]) => s.files.map((file) => basename(file, ".mp3")))
     verify(pack, source, names, dest, false)
 }
