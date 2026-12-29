@@ -501,10 +501,12 @@ export class AdventureReplication {
                 this.audioFrame===f.seq && f.finalImpact && this.party.every(p=>this.observed.has(p.unit) && !p.unit.active))
                 this.combat.finishAudio(f.seq,this.observed,f.finalImpact)
             else this.combat.resetAudio(f.seq, f.end, false)
-            // A connected pause/resume pair freezes the same encounter. A lost
-            // connection clears ready before any restoration frame arrives.
-            const pauseTransition=this.ready && !f.end && this.session.suspended!==f.halt
-            if(!pauseTransition) this.game.audioDirector?.adventureMusic?.reset()
+            // ExpeditionRuntime already reconciled the boss phase on the reliable channel.
+            // A lost connection clears ready before any restoration frame arrives.
+            const phase=this.economy?.expedition?.phase
+            const continuous=this.ready && !f.end &&
+                (this.session.suspended!==f.halt || phase==="battle" || phase==="won")
+            if(!continuous) this.game.audioDirector?.adventureMusic?.reset()
             if(f.barriers && !f.end && !f.halt)this.combat.restoreBarriers(f.barriers)
             this.special.resetSummonAudio()
             this.ready = true

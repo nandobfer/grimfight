@@ -1,12 +1,13 @@
 import type { DungeonTheme } from "../Adventure/Dungeon/DungeonThemeRegistry"
 import type { Creature } from "../../creature/Creature"
 import { AdventureMusicState, type Frame } from "./AdventureMusicState"
-import { adventureCatalog } from "./AdventureMusicCatalog"
+import { adventureCatalog, exploration as explorationThemes } from "./AdventureMusicCatalog"
 import type { MusicDirector } from "./MusicDirector"
-import { music, type Track } from "./MusicCatalog"
+import { bossThemes, music, type Track } from "./MusicCatalog"
 import { impact } from "./CombatAudioResolver"
 import { nativeSpecies } from "./InfernoNecropolisAudio"
 import type { Cue } from "./AudioCatalog"
+import { ThemeMusicEntry, type ThemeReport } from "./ThemeMusicEntry"
 
 export const adventureFields=["eligible","matched","changes","active_ms","interruptions","stable_ms","stable_count"] as const
 type Metric=typeof adventureFields[number]
@@ -16,6 +17,8 @@ export class AdventureMusic {
     private cursors=new Map<Track,number>()
     private last?:Track
     private desired?:Track
+    private expected?:Track
+    private entry?:ThemeMusicEntry
     private meeting?: "boss"|"combat"
     private readonly bossEncounter={}
     private encounter={}
@@ -32,7 +35,8 @@ export class AdventureMusic {
     private manual=false
     private warm?:Track
     private director?:MusicDirector
-    constructor(private theme:DungeonTheme,private hero:Creature,private report:(key:Metric,n?:number,encounter?:object)=>void){}
+    constructor(private theme:DungeonTheme,private hero:Creature,private report:(key:Metric,n?:number,encounter?:object)=>void,
+        private themeReport?:ThemeReport){}
 
     action(at:number,key:Cue,actor:Creature,victim:Creature,occurrence?:number) {
         if(!(impact(key)||key==="slash"||key==="arrow"||key.startsWith("release-")||nativeSpecies(actor.name)?.attack===key)) return
@@ -66,12 +70,14 @@ export class AdventureMusic {
         this.activity=-1
         this.warm=undefined
         this.pause()
-        this.desired=this.meeting=undefined
+        this.desired=this.expected=this.meeting=undefined
+        this.entry=undefined
         this.stable=false
     }
     audition(active:boolean){
         if(active){
             this.remember()
+            this.entry?.pause()
             this.director?.stop()
             this.desired=this.warm=undefined
             this.pause()
@@ -100,7 +106,8 @@ export class AdventureMusic {
         if(mode==="stop") return this.close()
         const exploration=adventureCatalog.explore(this.theme)
         const meeting=mode==="boss"?"boss":mode==="intense"||mode==="combat"||mode==="recovery"?"combat":undefined
-        const key=meeting==="boss"?adventureCatalog.boss(species()):meeting?"flight":exploration
+        const boss=meeting==="boss"?species():undefined
+        const key=boss!==undefined?adventureCatalog.boss(boss):meeting?"flight":exploration
         if(d.enabled && this.previous!==undefined){
             const dt=Math.max(0,Math.round(real)-this.previous)
             this.active+=dt
@@ -119,14 +126,23 @@ export class AdventureMusic {
             this.eligible=true
             if(meeting==="boss") this.bossCounted=true
         }
-        if(this.desired!==key){
+        const expected=boss!==undefined?bossThemes.get(boss):meeting?undefined:explorationThemes[this.theme]
+        if(this.desired!==key || this.expected!==expected){
+            if(this.expected!==expected) this.entry=undefined
+            this.expected=expected
+            this.entry??=ThemeMusicEntry.selection(expected,key,d.enabled,this.themeReport)
             this.remember()
+            // A delayed exploration download must not prolong a resolved battle.
+            if(key && this.desired && music[this.desired].pack==="s24" && meeting!=="boss" &&
+                music[this.desired].screen==="boss") d.stop(true)
             this.desired=key
             this.stable=false
             this.since=this.active
             if(key){
                 const position=this.cursors.get(key) ?? (mode==="intense"?music.flight.markers[1]/music.flight.rate:0)
-                d.select(key,true,{position,failed:()=>this.report("interruptions")})
+                const thematic=music[key].pack==="s24"
+                d.select(key,true,{position,failed:()=>this.report("interruptions"),recover:thematic,
+                    entry:this.entry})
             } else d.stop(true,mode==="victory"?2.5:1.5)
         }
         d.intensity(level)

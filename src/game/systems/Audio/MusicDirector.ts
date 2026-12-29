@@ -2,9 +2,12 @@ import type { AudioMixer } from "./AudioMixer"
 import { music, type Track } from "./MusicCatalog"
 import { MusicPlayer } from "./MusicPlayer"
 import { MusicLoader } from "./MusicLoader"
+import type { ThemeMusicEntry } from "./ThemeMusicEntry"
 
 export type MusicMetric = "attempt" | "start" | "interrupt" | "cache" | "decode" | "load" | "bytes"
 type Intent = {
+    entry?:ThemeMusicEntry
+    recover?:boolean
     position:number
     started?:(position:number,ms:number)=>void
     interrupted?:(position:number)=>void
@@ -113,9 +116,11 @@ export class MusicDirector {
         this.pending = undefined
         const key = this.target
         if (!key || this.asleep || this.paused || this.gamePaused) return
+        if(this.enabled) this.intent?.entry?.begin()
         if (this.outgoing?.key===key) this.clearOutgoing()
         if (this.current?.key === key) {
             this.current.repeat = this.loop
+            this.intent?.entry?.start(this.current.key)
             this.intent?.started?.(this.current.position(),0)
             return
         }
@@ -129,9 +134,11 @@ export class MusicDirector {
             this.pending = undefined
             const elapsed = Math.round(performance.now() - since)
             this.notify("start", elapsed)
+            intent?.entry?.start(player.key)
             intent?.started?.(scheduled,elapsed)
             if (this.anticipate && !intent && (key==="grimfight" || key==="gathering")) this.loader.anticipate(music[key === "grimfight" ? "gathering" : "grimfight"].chunks[0])
         }, error => {
+            const active = this.current === player || this.pending === player
             if (this.current === player && this.target === key) {
                 this.saved = player.position()
                 intent?.interrupted?.(this.saved)
@@ -139,16 +146,18 @@ export class MusicDirector {
             player.dispose()
             if (this.current === player) this.current = undefined
             if (this.pending === player) this.pending = undefined
-            if (this.target !== key) return
+            if (!active || this.target !== key) return
+            intent?.entry?.error()
             this.error = true
             if (intent?.ended) {
                 this.stop()
                 intent.ended()
-            } else if (intent?.failed) {
+            } else if (intent?.failed && !intent.recover) {
                 // The owner reports the failure; recovery waits for an explicit or online retry.
                 this.retire(.45)
                 intent.failed()
             } else if (intent && this.intent===intent) {
+                intent.failed?.()
                 this.retire(.25)
                 this.recovery=setTimeout(()=>{
                     if (this.intent===intent && this.enabled && !this.paused) this.retry()
@@ -168,7 +177,10 @@ export class MusicDirector {
             intent?.ended?.()
         }, this.loop, () => {
             this.notify("interrupt")
-            if (this.current===player && this.target===key) intent?.failed?.()
+            if (this.current===player && this.target===key) {
+                intent?.entry?.error()
+                intent?.failed?.()
+            }
         }, this.loader,intent?.short,intent?.overlap)
         player.intensity(this.level)
         this.pending = player
@@ -186,6 +198,7 @@ export class MusicDirector {
             if (this.current && this.current.key===this.target) this.saved = this.current.position()
             this.release()
         } else if (!this.error) this.begin()
+        else if(this.intent?.recover && this.enabled) this.retry()
         this.owner?.availability(this.enabled)
     }
     pause(value: boolean, system = false) {
@@ -197,9 +210,11 @@ export class MusicDirector {
             if (system && this.current) this.notify("interrupt")
             this.release()
         } else if (!this.error) this.begin()
+        else if(this.intent?.recover && this.enabled) this.retry()
         this.owner?.availability(this.enabled)
     }
     private release() {
+        this.intent?.entry?.pause()
         clearTimeout(this.recovery)
         this.loader.dispose()
         this.clearOutgoing()

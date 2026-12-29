@@ -393,7 +393,8 @@ export class AdventureScene extends Game {
         this.audioDirector?.warmWarnings([...this.expedition.plan.attacks,...new Set(this.enemyTeam.getChildren().map(u=>u.name))])
         if(this.audioDirector){
             this.audioDirector.adventureMusic=new AdventureMusic(this.settings.theme,this.hero,
-                (field,count,encounter)=>this.events.emit("music-adventure",field,count,encounter))
+                (field,count,encounter)=>this.events.emit("music-adventure",field,count,encounter),
+                (...args)=>this.events.emit("music-s24",...args))
         }
         if(this.audioDirector)
             this.dungeonAudio=new DungeonAudio(this,this.audioDirector,new DungeonAudioSources(this.layout,tile,this.settings.theme))
