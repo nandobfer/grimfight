@@ -1,5 +1,6 @@
 import {it,expect,vi,afterEach} from "vitest"
 import {EventEmitter} from "node:events"
+import {createHash} from "node:crypto"
 const runtime=await vi.hoisted(async()=>{
     const {createPhaserRuntimeStub}=await import("../support/phaserRuntimeStub")
     return Object.assign(globalThis,{Phaser:createPhaserRuntimeStub()}).Phaser
@@ -265,6 +266,11 @@ it.each(["ready","failure","shutdown","timeout","reactivate"] as const)("pré-ca
     const settings=audioSettings.read()
     const reactivate=outcome==="reactivate"
     if(reactivate)audioSettings.update({combat:0},false)
+    const createBuffer=vi.fn((numberOfChannels:number,length:number,sampleRate:number)=>{
+        const channels=Array.from({length:numberOfChannels},()=>new Float32Array(length))
+        return {numberOfChannels,length,sampleRate,getChannelData:(i:number)=>channels[i]}
+    })
+    Object.assign(context,{createBuffer})
     vi.stubGlobal("AudioContext",class {constructor(){return context}})
     const key="tail-sweep-burst",files=sounds[key].files
     const buffers=files.map(()=>new ArrayBuffer(2))
@@ -277,7 +283,7 @@ it.each(["ready","failure","shutdown","timeout","reactivate"] as const)("pré-ca
     context.decodeAudioData.mockImplementation(async(...args:unknown[])=>{
         const index=buffers.indexOf(args[0] as ArrayBuffer)
         if(index>=0){
-            if(index===1)await gate
+            if(reactivate || index===1)await gate
             if(index!==1 || outcome==="failure")throw Error("decode")
         }
         return {length:100,numberOfChannels:2}
@@ -311,22 +317,22 @@ it.each(["ready","failure","shutdown","timeout","reactivate"] as const)("pré-ca
             if(reactivate){
                 audio.warmWarnings(host.run.plan.attacks)
                 expect(mixer.cache.status(files[1])).toBe("carregando")
-                release()
-                await settle()
                 expect(mixer.voices.size).toBe(0)
             }
-            expect(mixer.cache.ready(files[1])).toBeDefined()
             await settle()
-            context.decodeAudioData.mockResolvedValueOnce({length:budget.bytes/4,numberOfChannels:1})
-            await mixer.cache.get("pressure.mp3")
-            expect(mixer.cache.ready("pressure.mp3")).toBeUndefined()
-            expect(mixer.cache.ready(files[1])).toBeDefined()
+            if(!reactivate){
+                context.decodeAudioData.mockResolvedValueOnce({length:budget.bytes/4,numberOfChannels:1})
+                await mixer.cache.get("pressure.mp3")
+                expect(mixer.cache.ready("pressure.mp3")).toBeUndefined()
+                expect(mixer.cache.ready(files[1])).toBeDefined()
+            }
             const {rotation,boss}=host.run.group
             const kind=host.run.plan.attacks.indexOf("tail-sweep")
             const attack=rotation.pattern[kind],origin={x:160,y:160}
             rotation.index=kind+1
             rotation.strike={...attack,kind,origin,angle:0,length:80,points:[origin],remaining:attack.duration}
             const starts:number[]=[],fx:number[]=[]
+            vi.spyOn(performance,"now").mockImplementation(()=>host.clock.nowMs)
             const play=mixer.start.bind(mixer)
             vi.spyOn(mixer,"start").mockImplementation((...args)=>{
                 const ok=play(...args)
@@ -350,7 +356,23 @@ it.each(["ready","failure","shutdown","timeout","reactivate"] as const)("pré-ca
             boss.tick(attack.duration-elapsed,[])
             expect(fx).toEqual([attack.duration])
             expect(starts).toEqual(fx)
+            if(reactivate){
+                expect(mixer.cache.status(files[1])).toBe("carregando")
+                const voice=vi.mocked(mixer.start).mock.calls.find(([v])=>v.key===key)!
+                expect(voice[0].file).toBe(files[0])
+                expect(voice[1]).toBe(createBuffer.mock.results[0].value)
+                const buffer=voice[1]
+                expect(buffer.sampleRate).toBe(44100)
+                const pcm=Buffer.alloc(buffer.length*4)
+                for(const channel of [0,1]){
+                    buffer.getChannelData(channel).forEach((v,i)=>pcm.writeInt16LE(v*32768,i*4+channel*2))
+                }
+                expect(createHash("sha256").update(pcm).digest("hex")).toBe("a72ad9b642c76967a17dcaad6053f0d17d6c85a8d102ef210340a4fa91daa4bc")
+                host.clock.advance(80)
+                release()
+            }
             await settle()
+            if(reactivate)expect(mixer.cache.status(files[1])).toBe("pronto")
             expect(starts).toEqual(fx)
         }finally{host.run.dispose()}
     }finally{
