@@ -17,6 +17,7 @@ import {createTowerAbilityArena} from "../support/towerAbilityArena"
 import {ExpeditionRuntime,type ExpeditionView} from "../../src/game/systems/Adventure/Expedition/ExpeditionRuntime"
 import {sounds} from "../../src/game/systems/Audio/AudioCatalog"
 import {navigation} from "../../src/game/systems/Audio/NavigationAudio"
+import {audioSettings} from "../../src/game/systems/Audio/AudioSettings"
 import {budget} from "../../src/game/systems/Audio/AudioMixer"
 import {Preloader} from "../../src/game/scenes/Preloader"
 import {fixture,settle} from "../support/audioFixture"
@@ -246,9 +247,24 @@ it("aquece impactos do encontro e usa a alternativa pronta sem repetir a última
     sound.restore()
 })
 
-it.each(["ready","failure","shutdown","timeout"] as const)("pré-carga fria até a primeira Varredura da seed 108: %s",async outcome=>{
+it("Dark Dungeon inicia imediatamente sem solicitar a Varredura",()=>{
+    const prepare=vi.spyOn(navigation,"prepareSweep").mockReturnValue(new Promise<void>(()=>{}))
+    const start=vi.fn(),events=new EventEmitter()
+    const loader=Object.assign(new Preloader("Adventure","dark-dungeon"),{events,load:new EventEmitter(),scene:{start}})
+    try{
+        loader.init()
+        loader.create()
+        expect(start).toHaveBeenCalledWith("Adventure")
+        expect(prepare).not.toHaveBeenCalled()
+    }finally{events.emit("shutdown")}
+})
+
+it.each(["ready","failure","shutdown","timeout","reactivate"] as const)("pré-carga fria até a primeira Varredura da seed 108: %s",async outcome=>{
     const {director,scene,context}=fixture()
     director.dispose()
+    const settings=audioSettings.read()
+    const reactivate=outcome==="reactivate"
+    if(reactivate)audioSettings.update({combat:0},false)
     vi.stubGlobal("AudioContext",class {constructor(){return context}})
     const key="tail-sweep-burst",files=sounds[key].files
     const buffers=files.map(()=>new ArrayBuffer(2))
@@ -274,23 +290,31 @@ it.each(["ready","failure","shutdown","timeout"] as const)("pré-carga fria até
         if(outcome==="timeout")vi.useFakeTimers({toFake:["setTimeout","clearTimeout"]})
         loader.init()
         loader.create()
+        if(reactivate)expect(start).toHaveBeenCalledWith("Adventure")
         await settle()
-        expect(start).not.toHaveBeenCalled()
+        if(!reactivate)expect(start).not.toHaveBeenCalled()
         if(outcome==="shutdown")events.emit("shutdown")
         if(outcome==="timeout"){
             vi.runOnlyPendingTimers()
             expect(start).toHaveBeenCalledOnce()
         }
-        release()
+        if(!reactivate)release()
         await settle()
         expect(start).toHaveBeenCalledTimes(outcome==="shutdown"?0:1)
         expect(events.listenerCount("shutdown")).toBe(0)
-        if(outcome!=="ready")return
+        if(outcome!=="ready" && !reactivate)return
         const host=expedition(108,true)
         try{
             const audio=new AudioDirector(scene as unknown as Creature["scene"])
             host.arena.scene.audioDirector=audio
             const mixer=audio.mixer!
+            if(reactivate){
+                audio.warmWarnings(host.run.plan.attacks)
+                expect(mixer.cache.status(files[1])).toBe("carregando")
+                release()
+                await settle()
+                expect(mixer.voices.size).toBe(0)
+            }
             expect(mixer.cache.ready(files[1])).toBeDefined()
             await settle()
             context.decodeAudioData.mockResolvedValueOnce({length:budget.bytes/4,numberOfChannels:1})
@@ -311,8 +335,19 @@ it.each(["ready","failure","shutdown","timeout"] as const)("pré-carga fria até
             })
             visualImpact.mockImplementation(()=>fx.push(host.clock.nowMs))
             host.run.afterReveal()
-            host.clock.advance(attack.duration)
-            boss.tick(attack.duration,[])
+            const elapsed=reactivate?attack.duration/2:0
+            if(reactivate){
+                host.clock.advance(elapsed)
+                boss.tick(elapsed,[])
+                scene.events.emit("pause")
+                expect(starts).toEqual([])
+                audioSettings.update(settings,false)
+                scene.events.emit("resume")
+                host.run.afterReveal()
+                expect(starts).toEqual([])
+            }
+            host.clock.advance(attack.duration-elapsed)
+            boss.tick(attack.duration-elapsed,[])
             expect(fx).toEqual([attack.duration])
             expect(starts).toEqual(fx)
             await settle()
@@ -324,6 +359,7 @@ it.each(["ready","failure","shutdown","timeout"] as const)("pré-carga fria até
         release()
         AudioDirector.current?.dispose()
         navigation.release()
+        if(reactivate)audioSettings.update(settings,false)
     }
 })
 

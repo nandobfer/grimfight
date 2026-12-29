@@ -118,11 +118,11 @@ export class NavigationAudio {
     prepareSweep(){
         const mixer=this.menu
         const prefs=audioSettings.read()
-        if(!this.transferred || !mixer || prefs.muted || !prefs.master || !prefs.combat)return
+        if(!this.transferred || !mixer)return
         // The menu mixer passes to Phaser on launch. Keep one original variant
         // for the first sweep, including when a floor restart replaces the mixer.
         const files=sounds["tail-sweep-burst"].files
-        return new Promise<void>(done=>{
+        const ready=new Promise<void>(done=>{
             let pending:number=files.length
             for(const file of files)void mixer.cache.get(file).then(buffer=>{
                 if(!pending)return
@@ -136,6 +136,8 @@ export class NavigationAudio {
                 done()
             })
         })
+        // Muted launches never wait, but the player may enable combat mid-strike.
+        if(!prefs.muted && prefs.master && prefs.combat)return ready
     }
     /** Phaser suspends its context on destroy. An asynchronous refusal has no new gesture. */
     returnToMenu(key: "uiBack" | "uiReject" | "uiConfirm") {

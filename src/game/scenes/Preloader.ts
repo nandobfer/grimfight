@@ -20,7 +20,8 @@ export class Preloader extends Scene {
 
     init() {
         this.failed = false
-        this.sweep=navigation.prepareSweep()
+        this.sweep=this.destination==="Game" || (this.destination==="Adventure" && this.dungeon==="dragons-lair")
+            ? navigation.prepareSweep() : undefined
         this.load.once('loaderror', this.fail, this)
         this.load.on("progress", (progress: number) => {
             EventBus.emit("load-progress", progress)
