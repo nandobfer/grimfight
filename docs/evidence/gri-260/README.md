@@ -37,6 +37,16 @@ Medições sobre os blocos remontados sem margens. Salto = maior diferença abso
 
 Web Audio e telemetria simulados. O teste de replicação emitiu aviso preexistente de `stopFlightSound` duplicado em `Projectile.ts`. Suíte completa, TypeScript, build, verificações globais do Music Rig, inventário, PWA e desktop ficam para GitHub Actions.
 
+## Revisão adversarial 1
+
+Executados individualmente com Vitest, 33 casos aprovados:
+
+- `__tests__/game-audio/AdventureMusic.test.ts` (8): preparo regional com leitura controlada, cancelamento de voto, início síncrono com bloco pronto para Lich e Devorador, seleção trocada e fallback indevido.
+- `__tests__/game-audio/TowerMusic.test.ts` (17): Rei Esqueleto sem S22 e sem requisição musical, categoria da arena preservada em seleção incorreta ou ausente.
+- `__tests__/deployment/S25MusicAnalytics.test.ts` (8): interrupções anteriores ao início atravessam a janela e são consolidadas com a entrada ou descartadas no cancelamento.
+
+O tempo de entrada em dispositivos reais segue sujeito à leitura e à decodificação se o confronto começar antes do preparo. A1 e A2 seguem pendentes.
+
 ## Escuta pendente
 
 Em HTTPS ou localhost, durante a partida, abrir **Debug → Sons → Escuta privada** e selecionar os 202 MP3 de `~/grimfight-maddox/gri-260-r2/music/` em uma cópia privada local. Para escuta individual, selecionar todos os blocos do prefixo desejado. Testar loop, pausa e retomada; fechar Sons para retornar à partida. Ao voltar ao menu, repetir a seleção.

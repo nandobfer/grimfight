@@ -72,21 +72,37 @@ it("descarta excesso sem vazar dados da entrada",()=>{
 it("só vincula o início da gravação autorizada prevista, uma vez por período",()=>{
     const report=vi.fn()
     const m=new ThematicMusicMetrics(report)
-    m.select("nightLord",true)
+    m.boss("lich",true)
     m.start("nightLord")
     expect(report).not.toHaveBeenCalled()
     const previous=music.nightLord.distributable
     try{
         music.nightLord.distributable=true
-        m.select("nightLord",false)
-        m.select("nightLord",true)
+        m.boss("lich",false)
+        m.boss("lich",true)
         m.start("awakening")
         expect(report.mock.calls).toEqual([["enter","necropolis_boss"]])
         m.start("nightLord")
         m.suspend()
-        m.select("nightLord",true)
+        m.boss("lich",true)
         m.start("nightLord")
-        m.select()
+        m.exit()
         expect(report.mock.calls.map(([event])=>event)).toEqual(["enter","start","exit"])
     } finally { music.nightLord.distributable=previous }
+})
+
+it.each(["cancel","start","exit"])("conserva lacunas pendentes até %s na próxima janela",event=>{
+    const {send,stop,track}=setup("adventure")
+    send("enter")
+    send("gap")
+    vi.advanceTimersByTime(60000)
+    expect(JSON.stringify(track.mock.calls)).not.toContain("music_s25")
+    send("gap")
+    send(event)
+    stop()
+    if(event==="cancel") expect(JSON.stringify(track.mock.calls)).not.toContain("music_s25")
+    else expect(track.mock.calls.at(-1)?.[0]).toMatchObject({data:{
+        music_s25_eligible:1,music_s25_interruptions:2,music_s25_necropolis_region_interruptions:2,
+        [event==="start"?"music_s25_matched":"music_s25_selection_failure"]:1
+    }})
 })

@@ -48,6 +48,46 @@ function setup(regional=false){
     return {game,audio,player,tower,ctx,context,sources,fetch,counts,fight,end}
 }
 
+it("mede a região real se a preparação escolher a faixa errada ou a convencional",async()=>{
+    const {game,player,tower}=setup(true)
+    const report=vi.fn()
+    game.events.on("music-s25",report)
+    const previous=music.drowned.distributable
+    try {
+        music.drowned.distributable=true
+        const select=vi.spyOn(adventureCatalog,"explore").mockReturnValue("condemned")
+        game.appearance.theme="abyssal-void"
+        tower.themeChanged()
+        await settle()
+        expect(player.sounding("condemned")).toBe(true)
+        select.mockReturnValue(undefined)
+        game.appearance.theme="dark-dungeon"
+        tower.themeChanged()
+        game.appearance.theme="abyssal-void"
+        tower.themeChanged()
+        expect(player.snapshot.key).toBeUndefined()
+        tower.close()
+        expect(report.mock.calls).toEqual([
+            ["enter","abyss_region"],["exit","abyss_region"],
+            ["enter","abyss_region"],["exit","abyss_region"]
+        ])
+    } finally {music.drowned.distributable=previous}
+})
+
+it("sem S22, o Rei Esqueleto não antecipa nem toca a gravação da Aventura",async()=>{
+    const {game,player,tower,fight,fetch}=setup(true)
+    adventureCatalog.clear()
+    game.appearance.theme="dark-dungeon"
+    game.enemyTeam.getChildren=()=>[{name:"skeleton_king",boss:true}]
+    tower.themeChanged()
+    await settle()
+    fight()
+    await settle()
+    expect(player.snapshot.key).toBeUndefined()
+    expect(fetch).not.toHaveBeenCalled()
+    tower.close()
+})
+
 it("sem S22, alterna preparações, preserva cursor e escolhe apenas a espécie promovida",async()=>{
     const {tower,game,player,context,fight,end,audio,fetch}=setup(true)
     await settle()

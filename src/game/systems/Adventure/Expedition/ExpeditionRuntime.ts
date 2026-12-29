@@ -214,6 +214,7 @@ export class ExpeditionRuntime {
     }
     get ruler(){return this.king}
     get phase(){return this.flow.phase}
+    get voting(){return !!this.flow.vote}
     get musicRevision(){return this.flow.revision}
     get furious(){return this.economy.authority ? this.boss.enraged : !!this.view?.rage}
     get gateBounds(){return this.gate.bounds}

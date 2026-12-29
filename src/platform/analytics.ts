@@ -289,7 +289,7 @@ class GameAnalytics {
         let musicWindow={discarded:false}
         const eligibleMusic=new WeakMap<object,typeof musicWindow>()
         // Settle numerator and denominator together, even across summary windows.
-        let themeEntry:{category:string;since:number;started:boolean}|undefined
+        let themeEntry:{category:string;since:number;started:boolean;gaps:number}|undefined
         const thematicCount=(category:string,field:string,n=1)=>{
             const limit=field==="transition_ms"?2147483647:65535
             if(n>limit-(audio[`music_s25_${field}`]??0)){
@@ -301,9 +301,13 @@ class GameAnalytics {
                 audio[key]=(audio[key]??0)+n
             }
         }
+        const settleTheme=(entry:NonNullable<typeof themeEntry>)=>{
+            thematicCount(entry.category,"eligible")
+            if(entry.gaps) thematicCount(entry.category,"interruptions",entry.gaps)
+        }
         const finishTheme=()=>{
             if(themeEntry && !themeEntry.started){
-                thematicCount(themeEntry.category,"eligible")
+                settleTheme(themeEntry)
                 thematicCount(themeEntry.category,"selection_failure")
             }
             themeEntry=undefined
@@ -504,14 +508,17 @@ class GameAnalytics {
                 if(event==="enter"){
                     if(themeEntry?.category===category) return
                     finishTheme()
-                    themeEntry={category,since:performance.now(),started:false}
+                    themeEntry={category,since:performance.now(),started:false,gaps:0}
                 } else if(themeEntry?.category===category){
                     if(event==="cancel") themeEntry=undefined
                     else if(event==="exit") finishTheme()
-                    else if(event==="gap") thematicCount(category,"interruptions")
+                    else if(event==="gap"){
+                        if(themeEntry.started) thematicCount(category,"interruptions")
+                        else themeEntry.gaps++
+                    }
                     else if(event==="start" && !themeEntry.started){
                         themeEntry.started=true
-                        thematicCount(category,"eligible")
+                        settleTheme(themeEntry)
                         thematicCount(category,"matched")
                         const ms=Math.max(0,Math.round(performance.now()-themeEntry.since))
                         if(ms<=2147483647-(audio.music_s25_transition_ms??0) && (audio.music_s25_transitions??0)<65535){

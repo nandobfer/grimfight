@@ -627,7 +627,7 @@ export class AdventureScene extends Game {
         if(!this.isAdventureReplica) for(const u of this.living)
             activity=Math.max(activity,u.adventureCombat?.lastActivity??-1)
         music.tick(audioSession.music,this.combatClock.nowMs,performance.now(),{
-            phase:e.phase,revision:e.musicRevision,rage:e.furious,shop:this.economy.shopping,
+            phase:e.phase,revision:e.musicRevision,rage:e.furious,shop:this.economy.shopping,voting:e.voting,
             near:e.phase==="explore" && discoveredGate(e.gateBounds,tile,this.layout.width,this.sight.explored,this.focus),
         },this.musicSpecies,activity)
     }

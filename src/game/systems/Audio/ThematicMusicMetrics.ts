@@ -1,4 +1,5 @@
 import { music, type Track } from "./MusicCatalog"
+import { adventureCatalog } from "./AdventureMusicCatalog"
 
 const contexts:Partial<Record<Track,string>>={
     sepulchre:"necropolis_region",condemned:"necropolis_region",nightLord:"necropolis_boss",
@@ -19,7 +20,19 @@ export class ThematicMusicMetrics {
             this.category=undefined
         }
     }
-    select(key?:Track,enabled=false){
+    exit(){ this.expect(undefined,false) }
+    boss(species:string|undefined,enabled:boolean){
+        this.expect(species==="lich"?"nightLord":species==="devourer"?"awakening":undefined,enabled)
+    }
+    region(theme:string|undefined,preferred:"sepulchre"|"condemned",enabled:boolean){
+        if(theme==="necropolis"){
+            // A wrong start must not redefine the expected slot during this period.
+            const slot=this.category==="necropolis_region"?this.key:
+                adventureCatalog.available(preferred)?preferred:preferred==="sepulchre"?"condemned":"sepulchre"
+            this.expect(slot,enabled)
+        } else this.expect(theme==="abyssal-void"?"drowned":undefined,enabled)
+    }
+    private expect(key:Track|undefined,enabled:boolean){
         if(key && !enabled) this.suspend()
         if(this.key!==key){
             if(this.category) this.emit?.("exit",this.category)

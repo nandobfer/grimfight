@@ -32,7 +32,7 @@ export class TowerMusic {
             else if (this.phase==="fight") {
                 this.checkpoint()
                 this.phase="ending"
-                this.metrics.select()
+                this.metrics.exit()
                 this.deadline=performance.now()+resultWindowMs
                 this.generation++
                 if (!audio.debug) player.stop(true)
@@ -61,7 +61,7 @@ export class TowerMusic {
             if (this.phase==="result") this.prepare()
             if (this.phase==="ending") this.deadline=-1
         } else {
-            if(this.phase==="prepare" || this.phase==="fight") this.metrics.select(this.key,true)
+            this.observe(true)
             this.player.retry()
             this.warm()
         }
@@ -93,7 +93,13 @@ export class TowerMusic {
         } else if(!this.audio.debug) this.warm()
     }
     private available(key:Track) {
+        if(!this.conventional && music[key].pack!=="s25") return false
         return music[key].pack==="s22"?this.conventional:adventureCatalog.available(key)
+    }
+    private observe(enabled:boolean){
+        if(this.phase==="prepare") this.metrics.region(this.game.appearance?.theme,this.state.region.preferred,enabled)
+        else if(this.phase==="fight") this.metrics.boss(this.boss,enabled)
+        else this.metrics.exit()
     }
     private warm() {
         const next=this.phase==="prepare"?this.state.combat(this.species()):this.preparation()
@@ -105,7 +111,7 @@ export class TowerMusic {
         this.key=key
         const generation=++this.generation
         if (this.closed || this.audio.debug) return
-        this.metrics.select(key,this.player.enabled)
+        this.observe(this.player.enabled)
         if(!this.available(key)){
             this.player.stop(true)
             this.warm()
@@ -194,7 +200,7 @@ export class TowerMusic {
         if (this.closed) return
         this.checkpoint()
         this.closed=true
-        this.metrics.select()
+        this.metrics.exit()
         this.generation++
         this.player.detach(this)
     }

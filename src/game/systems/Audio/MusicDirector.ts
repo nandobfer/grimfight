@@ -40,6 +40,10 @@ export class MusicDirector {
     prepareResults() {
         if (this.enabled) for (const key of ["ascent","breath"] as const) this.loader.prepare(music[key].chunks[0])
     }
+    prepareEntry(key:Track) {
+        if(this.enabled) this.loader.prepare(music[key].chunks[0])
+    }
+    discardEntry(key:Track) { this.loader.discard(music[key].chunks[0]) }
     ready(key:Track) { return this.enabled && !!this.loader.ready(music[key].chunks[0]) }
     preload(key?:Track,position=0) {
         const block=key && music[key].chunks.find(b=>(b.start+b.frames)/music[key].rate>position)

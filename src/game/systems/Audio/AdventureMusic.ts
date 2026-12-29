@@ -33,6 +33,8 @@ export class AdventureMusic {
     private activity=-1
     private manual=false
     private warm?:Track
+    private entry?:Track
+    private gate:"away"|"near"|"vote"|"cancelled"="away"
     private director?:MusicDirector
     private region=new ThematicMusicState()
     private metrics:ThematicMusicMetrics
@@ -63,11 +65,13 @@ export class AdventureMusic {
         this.pendingTime=0
     }
     pause(){
+        this.releaseEntry()
         this.metrics.suspend()
         this.flush()
         this.previous=undefined
     }
     reset(){
+        this.gate="away"
         this.remember()
         if(!this.manual) this.director?.stop()
         this.state.reset()
@@ -87,7 +91,7 @@ export class AdventureMusic {
         this.manual=active
     }
     close(){
-        this.metrics.select()
+        this.metrics.exit()
         if(this.director) this.region=new ThematicMusicState()
         this.reset()
         this.bossCounted=this.bossMatched=false
@@ -111,8 +115,11 @@ export class AdventureMusic {
         const meeting=mode==="boss"?"boss":mode==="intense"||mode==="combat"||mode==="recovery"?"combat":undefined
         if(meeting && !this.meeting) this.region.leave()
         const exploration=adventureCatalog.explore(this.theme,this.region.preferred)
-        const key=meeting==="boss"?adventureCatalog.boss(species()):meeting?"flight":exploration
-        this.metrics.select(key,d.enabled)
+        const boss=meeting==="boss"?species():undefined
+        const key=boss!==undefined?adventureCatalog.boss(boss):meeting?"flight":exploration
+        if(meeting==="boss") this.metrics.boss(boss,d.enabled)
+        else if(meeting) this.metrics.exit()
+        else this.metrics.region(this.theme,this.region.preferred,d.enabled)
         if(d.enabled && this.previous!==undefined){
             const dt=Math.max(0,Math.round(real)-this.previous)
             this.active+=dt
@@ -174,5 +181,27 @@ export class AdventureMusic {
             this.warm=next
             d.preload(next,next?this.cursors.get(next):0)
         }
+        this.prepareGate(d,f,key)
+    }
+    private releaseEntry(){
+        if(this.entry) this.director?.discardEntry(this.entry)
+        this.entry=undefined
+    }
+    private prepareGate(d:MusicDirector,f:Frame,key?:Track){
+        // Same request for every encounter in this region, including promoted monsters.
+        if(f.phase!=="explore") this.gate="away"
+        else if(f.voting) this.gate="vote"
+        else if(!f.near) this.gate="away"
+        else if(this.gate==="vote") this.gate="cancelled"
+        else if(this.gate!=="cancelled") this.gate="near"
+
+        if(this.entry && d.enabled && f.phase==="battle" && key===this.entry) return
+        const candidate=this.theme==="necropolis"?"nightLord":this.theme==="abyssal-void"?"awakening":undefined
+        const wanted=d.enabled && (this.gate==="near" || this.gate==="vote") &&
+            candidate && adventureCatalog.available(candidate) ? candidate : undefined
+        if(wanted===this.entry) return
+        this.releaseEntry()
+        this.entry=wanted
+        if(wanted) d.prepareEntry(wanted)
     }
 }

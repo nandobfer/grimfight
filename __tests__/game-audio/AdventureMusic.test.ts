@@ -5,11 +5,77 @@ import { MusicDirector } from "../../src/game/systems/Audio/MusicDirector"
 import { AudioMixer } from "../../src/game/systems/Audio/AudioMixer"
 import { adventureCatalog } from "../../src/game/systems/Audio/AdventureMusicCatalog"
 import { timing } from "../../src/game/systems/Audio/AdventureMusicState"
+import { music } from "../../src/game/systems/Audio/MusicCatalog"
 import { fixture,regionalFixture,settle } from "./musicFixture"
 
 afterEach(()=>{adventureCatalog.clear();vi.restoreAllMocks();vi.unstubAllGlobals()})
 const frame={phase:"explore",revision:0,near:false,shop:false,rage:false} as const
 const hero={team:{}} as Creature, enemy={team:{}} as Creature
+it.each([["necropolis","lich","nightLord"],["abyssal-void","devourer","awakening"]] as const)(
+    "%s: entrada pronta antes da confirmação, cancelável mesmo no portão",async(theme,name,key)=>{
+        const {ctx,context,fetch}=fixture()
+        const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
+        const species=vi.fn(()=>name)
+        const a=new AdventureMusic(theme,hero,vi.fn())
+        vi.spyOn(adventureCatalog,"explore").mockReturnValue("gathering")
+        vi.spyOn(adventureCatalog,"available").mockImplementation(k=>k===key || music[k].distributable)
+        vi.spyOn(adventureCatalog,"file").mockReturnValue(undefined)
+        a.tick(d,0,0,frame,species)
+        await settle()
+        expect(d.sounding("gathering")).toBe(true)
+        const block=music[key].chunks[0]
+        const reads:AbortSignal[]=[]
+        let release!:()=>void
+        fetch.mockImplementation(async(url:string,opts?:RequestInit)=>{
+            if(!url.includes(block.file)) return {ok:true,arrayBuffer:async()=>new ArrayBuffer(0)}
+            reads.push(opts!.signal!)
+            await new Promise<void>(resolve=>{release=resolve})
+            return {ok:true,arrayBuffer:async()=>new ArrayBuffer(block.bytes)}
+        })
+        context.decodeAudioData.mockImplementation(async()=>({duration:(block.frames+2*block.pad)/44100}))
+        const gate={...frame,near:true}
+        a.tick(d,1,1,gate,species)
+        expect(reads).toHaveLength(1)
+        a.tick(d,2,2,{...gate,voting:true},species)
+        a.tick(d,3,3,gate,species)
+        expect(reads[0].aborted).toBe(true)
+        release()
+        await settle()
+        expect(d.ready(key)).toBe(false)
+        a.tick(d,4,4,{...gate,voting:true},species)
+        expect(reads).toHaveLength(2)
+        release()
+        await settle()
+        expect(d.ready(key)).toBe(true)
+        expect(d.sounding("gathering")).toBe(true)
+        expect(species).not.toHaveBeenCalled()
+        fetch.mockClear()
+        fetch.mockImplementation(async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(0)}))
+        a.tick(d,5,5,{...frame,phase:"battle"},species)
+        expect(d.sounding(key)).toBe(true)
+        expect(fetch.mock.calls.some(([url])=>url.includes(block.file))).toBe(false)
+        a.close()
+        expect(d.ready(key)).toBe(false)
+    })
+
+it.each(["awakening","flight"] as const)("mede falha do Lich mesmo quando o seletor devolve %s",async wrong=>{
+    const {ctx}=regionalFixture()
+    const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
+    const report=vi.fn()
+    const a=new AdventureMusic("necropolis",hero,vi.fn(),report)
+    const previous=music.nightLord.distributable
+    try{
+        music.nightLord.distributable=true
+        vi.spyOn(adventureCatalog,"boss").mockReturnValue(wrong)
+        const tick=()=>a.tick(d,1,1,{...frame,phase:"battle"},()=>"lich")
+        tick()
+        await settle()
+        tick()
+        expect(d.sounding(wrong)).toBe(true)
+        a.close()
+        expect(report.mock.calls).toEqual([["enter","necropolis_boss"],["exit","necropolis_boss"]])
+    } finally {music.nightLord.distributable=previous}
+})
 it.each([["necropolis","sepulchre","condemned","lich","nightLord"],["abyssal-void","drowned","drowned","devourer","awakening"]] as const)(
     "%s: alterna só após recuperação, sem revelar o chefe",(async(theme,first,second,name,boss)=>{
         const {ctx,context}=regionalFixture()

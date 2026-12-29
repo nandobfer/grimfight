@@ -3,7 +3,7 @@ import type { Phase } from "../Adventure/Expedition/AdventureExpedition"
 export const timing = { confirm:1200, minimum:8000, grace:5000, burst:2400, group:220, limit:48 }
 const pressure = { enter:5, keep:3, crowded:7 }
 export type Frame = {
-    phase:Phase; revision:number; rage:boolean; near:boolean; shop:boolean
+    phase:Phase; revision:number; rage:boolean; near:boolean; shop:boolean; voting?:boolean
 }
 type Pulse = {at:number; actor:object; member:object; local:boolean; occurrence?:number}
 
