@@ -44,6 +44,10 @@ Calcular cobertura por Σ matched / Σ eligible e latência média por Σ transi
 
 ## Testes no servidor
 
+### Revisão adversarial 2 · F4
+
+`__tests__/game-audio/TowerThemeMusic.test.ts` foi o único arquivo executado nesta rodada. Antes da correção, limpar o snapshot antes do encerramento fez a partida restaurada herdar 2 s de Wrath. Depois, os 7 testes passaram: com ou sem snapshot no encerramento, a prévia retoma o Bosque em 4 s sem escrever no armazenamento. A partida real conserva o Bosque em 1 s e Wrath em 0 s. O controlador criado na arena de teste mantém a restrição de escrita até o descarte.
+
 ### Revisão adversarial 1
 
 Os sete casos novos falharam antes das correções. Ao fechar Sons, a Torre e a Aventura duplicavam a entrada do Ent; a arena de teste retomava o Bosque em 0 s em vez de 3 s. Na réplica, a confirmação integral da expedição e o quadro de mundo recarregavam os blocos duas vezes (8 cargas acumuladas em vez de 4). Agora a prévia suspende a medição da mesma entrada, o cursor de teste fica em memória e a reconciliação conectada preserva a reprodução da batalha e da vitória.

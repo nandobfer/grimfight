@@ -3,6 +3,7 @@ import {EventEmitter} from "node:events"
 import type {Game} from "../../src/game/scenes/Game"
 import type {AudioDirector} from "../../src/game/systems/Audio/AudioDirector"
 import {TowerMusic} from "../../src/game/systems/Audio/TowerMusic"
+import {TowerMusicState} from "../../src/game/systems/Audio/TowerMusicState"
 import {adventureCatalog} from "../../src/game/systems/Audio/AdventureMusicCatalog"
 import {Lifetime} from "../../src/game/tools/Lifetime"
 import {settle,thematicFixture} from "./musicFixture"
@@ -25,7 +26,7 @@ function setup(s22=false,arenaTest=false){
         flow.startedRounds++
         events.emit("gamestate","fighting")
     }
-    return {...f,tower,appearance,fight,events,audio,end:()=>events.emit("gamestate","idle"),close:()=>audio.life.dispose()}
+    return {...f,tower,appearance,fight,events,audio,arenaDebug:game.arenaDebug,end:()=>events.emit("gamestate","idle"),close:()=>audio.life.dispose()}
 }
 it.each([false,true])("Sons preserva a entrada da rodada (já iniciou: %s)",async started=>{
     const f=setup()
@@ -50,9 +51,14 @@ it.each([false,true])("Sons preserva a entrada da rodada (já iniciou: %s)",asyn
     expect(report.mock.calls[2][2]).not.toBe(report.mock.calls[0][2])
     f.close()
 })
-it("retoma a preparação na arena de teste sem gravar a partida",async()=>{
-    const setItem=vi.fn()
-    vi.stubGlobal("localStorage",{getItem:()=>null,setItem})
+it.each([true,false])("isola os cursores da arena de teste ao encerrar (snapshot ativo: %s)",async active=>{
+    let saved:string|null=null
+    const setItem=vi.fn((_:string,value:string)=>{saved=value})
+    vi.stubGlobal("localStorage",{getItem:()=>saved,setItem})
+    const original=new TowerMusicState("s24")
+    original.remember("grove",1)
+    original.save()
+    setItem.mockClear()
     const f=setup(false,true)
     await settle()
     f.context.currentTime=3
@@ -61,8 +67,13 @@ it("retoma a preparação na arena de teste sem gravar a partida",async()=>{
     f.context.currentTime=5
     f.end()
     await settle()
-    expect(f.player.cursor("grove")).toBe(3)
+    expect(f.player.cursor("grove")).toBe(4)
+    // Restaurar a arena limpa o snapshot antes do shutdown da cena de teste.
+    f.arenaDebug.active=active
     f.close()
+    const restored=new TowerMusicState("s24")
+    expect(restored.cursor("wrath")).toBe(0)
+    expect(restored.cursor("grove")).toBe(1)
     expect(setItem).not.toHaveBeenCalled()
 })
 it("retoma a arena e corta as caudas de outra região mesmo sem S22",async()=>{

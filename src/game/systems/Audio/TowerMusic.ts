@@ -21,7 +21,10 @@ export class TowerMusic {
     private generation=0
     private boss?:string
     private entry?:ThemeMusicEntry
+    private readonly testArena:boolean
     constructor(private game:Game,private audio:AudioDirector,private player:MusicDirector,private s22=towerAvailable) {
+        // ArenaDebugSession clears its snapshot before the test scene shuts down.
+        this.testArena=!!game.arenaDebug?.active
         player.attach(this)
         this.state=new TowerMusicState(game.runProgression.runId)
         const life=audio.life
@@ -70,7 +73,7 @@ export class TowerMusic {
         if (this.closed || this.audio.debug) return
         const position=this.player.cursor(this.key)
         if (position!==undefined) this.state.remember(this.key,position)
-        if (this.game.arenaDebug?.active || this.game.isDebugSessionActive()) return
+        if (this.testArena || this.game.arenaDebug?.active || this.game.isDebugSessionActive()) return
         if(this.s22 || position!==undefined) this.state.save()
     }
     private species() {
