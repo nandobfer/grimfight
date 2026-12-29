@@ -6,16 +6,17 @@ import {TowerMusic} from "../../src/game/systems/Audio/TowerMusic"
 import {adventureCatalog} from "../../src/game/systems/Audio/AdventureMusicCatalog"
 import {Lifetime} from "../../src/game/tools/Lifetime"
 import {settle,thematicFixture} from "./musicFixture"
+import {music} from "../../src/game/systems/Audio/MusicCatalog"
 
-afterEach(()=>{adventureCatalog.clear();vi.restoreAllMocks();vi.unstubAllGlobals();vi.useRealTimers()})
-function setup(s22=false){
+afterEach(()=>{music.wrath.distributable=false;adventureCatalog.clear();vi.restoreAllMocks();vi.unstubAllGlobals();vi.useRealTimers()})
+function setup(s22=false,arenaTest=false){
     vi.useFakeTimers()
     vi.stubGlobal("window",new EventTarget())
     const f=thematicFixture()
     const events=new EventEmitter(),flow={startedRounds:0,isEnding:false}
     const units:{name:string;boss:boolean}[]=[]
     const appearance={theme:"forgotten-forest"}
-    const game={appearance,events,runProgression:{runId:"s24"},roundFlow:flow,enemyTeam:{getChildren:()=>units},isDebugSessionActive:()=>false}
+    const game={appearance,events,arenaDebug:{active:arenaTest},runProgression:{runId:"s24"},roundFlow:flow,enemyTeam:{getChildren:()=>units},isDebugSessionActive:()=>false}
     const audio={life:new Lifetime(),debug:false,claimResult:vi.fn()}
     const tower=new TowerMusic(game as unknown as Game,audio as unknown as AudioDirector,f.player,s22)
     function fight(name?:string){
@@ -24,8 +25,46 @@ function setup(s22=false){
         flow.startedRounds++
         events.emit("gamestate","fighting")
     }
-    return {...f,tower,appearance,fight,end:()=>events.emit("gamestate","idle"),close:()=>audio.life.dispose()}
+    return {...f,tower,appearance,fight,events,audio,end:()=>events.emit("gamestate","idle"),close:()=>audio.life.dispose()}
 }
+it.each([false,true])("Sons preserva a entrada da rodada (já iniciou: %s)",async started=>{
+    const f=setup()
+    music.wrath.distributable=true
+    const report=vi.fn()
+    f.events.on("music-s24",report)
+    f.fight("ancient_ent")
+    if(started) await settle()
+    f.tower.audition(true)
+    f.audio.debug=true
+    vi.advanceTimersByTime(5000)
+    f.audio.debug=false
+    f.tower.audition(false)
+    await settle()
+    expect(f.player.sounding("wrath")).toBe(true)
+    expect(report.mock.calls.map(([,signal])=>signal)).toEqual(["eligible","matched"])
+    expect(report.mock.calls[1][2]).toBe(report.mock.calls[0][2])
+    expect(report.mock.calls[1][3]).toBe(0)
+    f.end()
+    f.fight("ancient_ent")
+    await settle()
+    expect(report.mock.calls[2][2]).not.toBe(report.mock.calls[0][2])
+    f.close()
+})
+it("retoma a preparação na arena de teste sem gravar a partida",async()=>{
+    const setItem=vi.fn()
+    vi.stubGlobal("localStorage",{getItem:()=>null,setItem})
+    const f=setup(false,true)
+    await settle()
+    f.context.currentTime=3
+    f.fight("ancient_ent")
+    await settle()
+    f.context.currentTime=5
+    f.end()
+    await settle()
+    expect(f.player.cursor("grove")).toBe(3)
+    f.close()
+    expect(setItem).not.toHaveBeenCalled()
+})
 it("retoma a arena e corta as caudas de outra região mesmo sem S22",async()=>{
     const f=setup()
     await settle()

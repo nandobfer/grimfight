@@ -4,10 +4,31 @@ import {timing} from "../../src/game/systems/Audio/AdventureMusicState"
 import {adventureCatalog} from "../../src/game/systems/Audio/AdventureMusicCatalog"
 import type {Creature} from "../../src/game/creature/Creature"
 import {thematicFixture,settle} from "./musicFixture"
+import {music} from "../../src/game/systems/Audio/MusicCatalog"
 
-afterEach(()=>{adventureCatalog.clear();vi.restoreAllMocks();vi.unstubAllGlobals()})
+afterEach(()=>{music.wrath.distributable=false;adventureCatalog.clear();vi.restoreAllMocks();vi.unstubAllGlobals();vi.useRealTimers()})
 const frame={phase:"explore",near:false,shop:false,rage:false,revision:1} as const
 const hero={team:{}} as Creature,enemy={team:{}} as Creature
+it.each([false,true])("Sons preserva a entrada do Ent (já iniciou: %s)",async started=>{
+    vi.useFakeTimers()
+    const {player}=thematicFixture()
+    music.wrath.distributable=true
+    const report=vi.fn()
+    const a=new AdventureMusic("forgotten-forest",hero,vi.fn(),report)
+    const tick=()=>a.tick(player,1,performance.now(),{...frame,phase:"battle"},()=>"ancient_ent")
+    tick()
+    if(started) await settle()
+    a.audition(true)
+    vi.advanceTimersByTime(5000)
+    a.audition(false)
+    tick()
+    await settle()
+    expect(player.sounding("wrath")).toBe(true)
+    expect(report.mock.calls.map(([,signal])=>signal)).toEqual(["eligible","matched"])
+    expect(report.mock.calls[1][2]).toBe(report.mock.calls[0][2])
+    expect(report.mock.calls[1][3]).toBe(0)
+    a.close()
+})
 for(const [theme,base,boss,track] of [
     ["forgotten-forest","grove","ancient_ent","wrath"],
     ["frozen-cathedral","snow","glacial_guardian","frostMarch"],

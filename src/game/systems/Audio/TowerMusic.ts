@@ -20,6 +20,7 @@ export class TowerMusic {
     private closed=false
     private generation=0
     private boss?:string
+    private entry?:ThemeMusicEntry
     constructor(private game:Game,private audio:AudioDirector,private player:MusicDirector,private s22=towerAvailable) {
         player.attach(this)
         this.state=new TowerMusicState(game.runProgression.runId)
@@ -66,9 +67,10 @@ export class TowerMusic {
         this.game.events.emit("tower-music",key,value,this.round)
     }
     private checkpoint() {
-        if (this.closed || this.audio.debug || this.game.arenaDebug?.active || this.game.isDebugSessionActive()) return
+        if (this.closed || this.audio.debug) return
         const position=this.player.cursor(this.key)
         if (position!==undefined) this.state.remember(this.key,position)
+        if (this.game.arenaDebug?.active || this.game.isDebugSessionActive()) return
         if(this.s22 || position!==undefined) this.state.save()
     }
     private species() {
@@ -102,13 +104,14 @@ export class TowerMusic {
     }
     private play(key:Track, short=false) {
         this.checkpoint()
+        if(this.key!==key || this.audio.debug) this.entry=undefined
         this.key=key
         const generation=++this.generation
         if (this.closed || this.audio.debug) return
         const theme=this.game.appearance?.theme
         const expected=this.phase==="prepare" && theme ? exploration[theme] :
             this.phase==="fight" && this.boss ? bossThemes.get(this.boss) : undefined
-        const entry=ThemeMusicEntry.selection(expected,key,this.player.enabled,(...args)=>this.game.events.emit("music-s24",...args))
+        this.entry??=ThemeMusicEntry.selection(expected,key,this.player.enabled,(...args)=>this.game.events.emit("music-s24",...args))
         if(!this.available(key)){
             this.player.stop(true)
             this.warm()
@@ -118,7 +121,7 @@ export class TowerMusic {
         const result=this.phase==="result"
         this.player.select(key,!result,{
             position,short,
-            entry,
+            entry:this.entry,
             interrupted:heard=>{
                 if (generation===this.generation) this.state.remember(key,heard)
             },
@@ -140,6 +143,7 @@ export class TowerMusic {
         this.warm()
     }
     private prepare() {
+        if(this.phase!=="prepare") this.entry=undefined
         this.phase="prepare"
         this.play(this.preparation())
     }
@@ -149,6 +153,7 @@ export class TowerMusic {
         // A short cue could end while the fight is loading and cancel its successor.
         if (this.phase==="result" && !this.audio.debug) this.player.stop(true)
         this.round=round
+        this.entry=undefined
         this.phase="fight"
         this.boss=this.species()
         this.counted=false
@@ -177,6 +182,7 @@ export class TowerMusic {
         if (this.closed) return
         if (active) {
             this.checkpoint()
+            this.entry?.pause()
             this.generation++
             if (this.phase==="ending") this.deadline=-1
             this.player.stop()

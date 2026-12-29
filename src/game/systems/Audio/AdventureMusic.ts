@@ -18,6 +18,7 @@ export class AdventureMusic {
     private last?:Track
     private desired?:Track
     private expected?:Track
+    private entry?:ThemeMusicEntry
     private meeting?: "boss"|"combat"
     private readonly bossEncounter={}
     private encounter={}
@@ -70,13 +71,15 @@ export class AdventureMusic {
         this.warm=undefined
         this.pause()
         this.desired=this.expected=this.meeting=undefined
+        this.entry=undefined
         this.stable=false
     }
     audition(active:boolean){
         if(active){
             this.remember()
+            this.entry?.pause()
             this.director?.stop()
-            this.desired=this.expected=this.warm=undefined
+            this.desired=this.warm=undefined
             this.pause()
         } else if(this.manual) this.director?.stop()
         this.manual=active
@@ -125,8 +128,9 @@ export class AdventureMusic {
         }
         const expected=boss!==undefined?bossThemes.get(boss):meeting?undefined:explorationThemes[this.theme]
         if(this.desired!==key || this.expected!==expected){
+            if(this.expected!==expected) this.entry=undefined
             this.expected=expected
-            const entry=ThemeMusicEntry.selection(expected,key,d.enabled,this.themeReport)
+            this.entry??=ThemeMusicEntry.selection(expected,key,d.enabled,this.themeReport)
             this.remember()
             // A delayed exploration download must not prolong a resolved battle.
             if(key && this.desired && music[this.desired].pack==="s24" && meeting!=="boss" &&
@@ -138,7 +142,7 @@ export class AdventureMusic {
                 const position=this.cursors.get(key) ?? (mode==="intense"?music.flight.markers[1]/music.flight.rate:0)
                 const thematic=music[key].pack==="s24"
                 d.select(key,true,{position,failed:()=>this.report("interruptions"),recover:thematic,
-                    entry})
+                    entry:this.entry})
             } else d.stop(true,mode==="victory"?2.5:1.5)
         }
         d.intensity(level)

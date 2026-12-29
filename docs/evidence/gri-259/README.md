@@ -44,6 +44,14 @@ Calcular cobertura por Σ matched / Σ eligible e latência média por Σ transi
 
 ## Testes no servidor
 
+### Revisão adversarial 1
+
+Os sete casos novos falharam antes das correções. Ao fechar Sons, a Torre e a Aventura duplicavam a entrada do Ent; a arena de teste retomava o Bosque em 0 s em vez de 3 s. Na réplica, a confirmação integral da expedição e o quadro de mundo recarregavam os blocos duas vezes (8 cargas acumuladas em vez de 4). Agora a prévia suspende a medição da mesma entrada, o cursor de teste fica em memória e a reconciliação conectada preserva a reprodução da batalha e da vitória.
+
+Arquivos executados separadamente nesta rodada: `__tests__/game-audio/TowerThemeMusic.test.ts` (6), `__tests__/game-audio/AdventureThemeMusic.test.ts` (6) e `__tests__/game-audio/AdventureMusicReplication.test.ts` (7). As simulações usam áudio e rede locais de teste; as pendências de escuta e CI continuam abertas.
+
+### Implementação inicial
+
 Vitest individual via `pnpm --config.verify-deps-before-run=false exec ../../node_modules/.bin/vitest run <arquivo>` (dependências do repositório principal). 43 testes passaram. Para o catálogo S24, `MUSIC_PRIVATE_S24=$HOME/grimfight-maddox/gri-259-r2` ativou a conferência dos arquivos reais e a rejeição de corrupção.
 
 | Arquivo | Passaram |
