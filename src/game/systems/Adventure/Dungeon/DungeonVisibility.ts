@@ -69,8 +69,10 @@ export class DungeonVisibility {
             this.changes.push(k)
         }
     }
-    sees(a: Point, b: Point) {
-        return distance(a, b) <= training.sight && clearLine(a, b, this.geo)
+    sees(a: Point, b: Point, surface = false) {
+        // A surface may be the first obstruction, but only at the exact end of the ray.
+        return distance(a, b) <= training.sight &&
+            (surface ? this.geo.nearby(a, b).every(w => entryFraction(a, b, w) >= 1) : clearLine(a, b, this.geo))
     }
     door(a: Point, r: Rect) {
         const at = { x: Math.max(r.x, Math.min(a.x, r.x + r.width)), y: Math.max(r.y, Math.min(a.y, r.y + r.height)) }

@@ -1,3 +1,4 @@
+import { during } from "../systems/Audio/CombatAudio"
 import Phaser from "phaser"
 import { Creature } from "../creature/Creature"
 import { Game } from "../scenes/Game"
@@ -33,6 +34,7 @@ export class IagoWhirlwindFx {
     private light?: Phaser.GameObjects.Light
     private lightTween?: Phaser.Tweens.Tween
     private cleaned = false
+    private stopSound?:import("../systems/Audio/PhysicalHeroAudio").MotionSound
 
     private readonly stop = () => this.cleanup()
 
@@ -88,6 +90,8 @@ export class IagoWhirlwindFx {
             caster.once('destroy',this.stop)
             this.sprite.once('destroy',()=>{group.delete(this);caster.off('destroy',this.stop)})
         }
+        if(!saved && caster.target)this.scene.audioDirector?.emit("tempestCast",caster,caster,false,caster.target)
+        this.stopSound=this.scene.audioDirector?.physical?.follow("tempestWind",caster,this.sprite)
         if(!saved)this.damageEnemies()
     }
 
@@ -121,7 +125,7 @@ export class IagoWhirlwindFx {
 
             this.hit.add(enemy)
             const { value, crit } = this.caster.calculateDamage(this.baseDamage)
-            enemy.takeDamage(value, this.caster, "normal", crit, true, this.source)
+            during(this.caster,{victim:enemy,specific:"tempestCut",occurrence:this,motion:this.stopSound},()=>enemy.takeDamage(value, this.caster, "normal", crit, true, this.source))
         }
     }
 
@@ -129,6 +133,7 @@ export class IagoWhirlwindFx {
         if (this.cleaned) return
 
         this.cleaned = true
+        this.stopSound?.()
         this.scene.events.off("gamestate", this.stop)
         this.scene.events.off("shutdown", this.stop)
         this.scene.events.off("destroy", this.stop)

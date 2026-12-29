@@ -73,6 +73,12 @@ O recibo de consumo enviado ao outro participante continha somente o paciente. R
 
 `ExplorationLifecycle` confirmou o agrupamento de duas pilhas antes da decodificação. As quedas de saque compartilham o prefixo `fall` com mortes e agora ficam fora da classificação de morte. Com sucesso, houve uma reprodução e um agrupamento; com erro de decodificação, dois descartes e nenhuma reprodução. Foram executados apenas os dois arquivos acima nesta rodada (29 testes).
 
+### Integração da `main` antes do PR
+
+Integrada a `main` com a S08 (técnicas físicas, GRI-247). Os conflitos preservam os dois pacotes no catálogo, no rig, no diretor e na telemetria. O diretor agora é criado antes da retomada das ações, como na `main`, e o áudio das portas é ligado logo em seguida. A visibilidade usa a consulta da `main`. O protocolo segue em `economy-9` e `expedition-12`.
+
+Arquivos executados um a um após o merge: os seis testes `Exploration*`, `AdventureProgressionAudio.test.ts` e `AdventurePartyMultiplayer.test.ts`, todos aprovados. O Vite avisa membro duplicado `stopFlightSound` em `Projectile.ts`, já presente na `main` e não alterado aqui.
+
 ## `play_summary` · audio / explorar
 
 Comparar janelas equivalentes por deploy e modo dentro da retenção da fonte. Somar `audio_explore_*` antes de calcular razões: `played/confirmed`, `grouped/confirmed`, `dropped/confirmed`, `ms/timed` com denominadores positivos. `confirmed` soma os três desfechos de solicitações elegíveis; uma abertura pode gerar várias vozes. `duplicate` fica separado. Passos seguem o emissor ambiental. `ms` mede da confirmação local ao início no mixer, incluindo a espera de apresentação; transporte e latência física ficam fora. A descida começa a ser medida na chegada.

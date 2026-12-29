@@ -11,6 +11,7 @@ export class Arrow extends Projectile {
         return this.shot==="piercing" && this.owner.name==="skeleton_archer" ? "piercingShot" as const : undefined
     }
     protected override get individualShot() { return this.shot !== "volley" }
+    protected override get techniqueShot(){return this.shot==="silver"?"silver" as const:undefined}
     shot:'basic'|'piercing'|'silver'|'volley'='basic'
     constructor(scene: Game, x: number, y: number, owner: Creature, variant: ArrowVariant = "basic", private readonly visual = arrowVisual) {
         super(scene, x, y, owner, visual.textureKey, "normal", { autoPlayVisual: true, flipX: false })

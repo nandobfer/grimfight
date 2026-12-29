@@ -1,3 +1,4 @@
+import { physicalSounds } from "./PhysicalHeroAudioCatalog.ts"
 import { templeSounds } from "./TempleAbyssAudioCatalog.ts"
 import { explorationSounds } from "./ExplorationAudioCatalog.ts"
 import { artifactSounds } from "./ArtifactAudioCatalog.ts"
@@ -70,6 +71,7 @@ export const progressionSounds = {
 }
 export const sounds = {
     ...explorationSounds,
+    ...physicalSounds,
     ...artifactSounds,
     ...traitSounds,
     ...forestSounds,

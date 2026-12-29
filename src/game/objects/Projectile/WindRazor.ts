@@ -5,6 +5,7 @@ import { chichiVisuals } from "../../fx/visual/EffectVisualRegistry"
 import { configureWindRazor, windRazorLaunchOffset } from "../../fx/WindRazorCombatGeometry"
 
 export class WindRazor extends Projectile {
+    protected override get techniqueShot(){return this.owner.name==="chichi"?"ki" as const:undefined}
     override destroyOnWallHit = true
     protected override readonly lightUpdateEvent = "postupdate"
 
