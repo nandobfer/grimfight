@@ -8,6 +8,11 @@ export class AdventureMusicCatalog {
     private privatePaths = new Set(localTracks.flatMap(k=>music[k].chunks.map(b=>b.file)))
     private files = new Map<string,File>()
     private epoch=0
+    private listeners=new Set<()=>void>()
+    onAttach(listener:()=>void){
+        this.listeners.add(listener)
+        return ()=>{this.listeners.delete(listener)}
+    }
     async attach(files:File[]) {
         const epoch=++this.epoch
         const byName = new Map(files.map(f=>[f.name,f]))
@@ -29,6 +34,7 @@ export class AdventureMusicCatalog {
         }
         if(next.size!==files.length) return false
         for(const [path,file] of next) this.files.set(path,file)
+        for(const listener of this.listeners)listener()
         return true
     }
     available(key:Track) {

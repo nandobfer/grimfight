@@ -2,6 +2,7 @@ import {afterEach,expect,it,vi} from "vitest"
 import {session} from "./s26Fixture"
 import {settle} from "./musicFixture"
 import {music} from "../../src/game/systems/Audio/MusicCatalog"
+import {ThemeTransition} from "../../src/game/systems/Audio/ThemeTransition"
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();vi.useRealTimers()})
 it("repete automaticamente na Torre e cancela a retentativa ao sair",async()=>{
     vi.useFakeTimers()
@@ -31,7 +32,7 @@ it("recupera uma transição falha, exclui a pausa e ignora a resposta cancelada
     try{
         music.wrath.distributable=true
         fetch.mockResolvedValueOnce({ok:false,arrayBuffer:async()=>new ArrayBuffer(0)})
-        player.select("wrath",true,{position:0})
+        player.select("wrath",true,{position:0,transition:ThemeTransition.create("wrath",report)})
         await settle()
         expect(player.playing("depths")).toBe(false)
         await vi.advanceTimersByTimeAsync(300)

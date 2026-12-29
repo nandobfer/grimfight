@@ -75,3 +75,13 @@ Em HTTPS ou localhost, abra **Debug → Sons → Escuta privada**. Selecione jun
 | `__tests__/desktop/ContentUpdate.test.ts` | 23 |
 
 GitHub Actions pendente: suíte completa, TypeScript, build e verificações globais. O Vite avisou sobre `stopFlightSound` duplicado em `Projectile.ts` da base. [Leitura da telemetria e limites](../../music-rig.md). Não há tráfego de avaliação privada da S26 para medir cobertura pública.
+
+### Revisão 1 · F1–F4
+
+Execuções individuais com `pnpm test`:
+
+- `__tests__/game-audio/S26TowerMusic.test.ts` (9/9): validação local concluída após fechar o debug, Rei Esqueleto com e sem S22 e perda do vínculo do Dragão com silêncio ou alternativa.
+- `__tests__/game-audio/S26AdventureMusic.test.ts` (6/6): vínculo do Dragão ausente com `flight` já tocando gera uma entrada elegível e uma falha. A reconexão ao Serafim retoma a reprodução com uma única entrada e um único acerto.
+- `__tests__/game-audio/S26MusicTransitions.test.ts` (2/2): pausa, falha, retomada, cancelamento e resposta atrasada.
+
+Os cenários de telemetria simularam a liberação apenas durante os testes. D5 e D6 continuam pendentes.

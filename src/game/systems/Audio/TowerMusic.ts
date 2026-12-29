@@ -1,7 +1,8 @@
 import type { Game } from "../../scenes/Game"
 import type { AudioDirector } from "./AudioDirector"
 import type { MusicDirector } from "./MusicDirector"
-import { thematicAreas, type Track } from "./MusicCatalog"
+import { expectedAreas, expectedBosses, music, thematicAreas, type Track } from "./MusicCatalog"
+import { ThemeTransition } from "./ThemeTransition"
 import { adventureCatalog } from "./AdventureMusicCatalog"
 import { TowerMusicState } from "./TowerMusicState"
 import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../Performance/SoakRunner"
@@ -24,6 +25,14 @@ export class TowerMusic {
         this.state=new TowerMusicState(game.runProgression.runId)
         const life=audio.life
         life.add(()=>this.close())
+        life.add(adventureCatalog.onAttach(()=>{
+            if(this.closed || this.audio.debug)return
+            if(this.phase==="prepare")this.refreshTheme()
+            else if(this.phase==="fight" && this.boss){
+                const key=this.combat(this.boss)
+                if(key!==this.key)this.play(key)
+            }
+        }))
         life.on(game.events,"gamestate",(state:string)=>{
             if (this.closed) return
             if (state==="fighting") this.fight()
@@ -83,7 +92,7 @@ export class TowerMusic {
     }
     private combat(boss?:string){
         const key=this.state.combat(boss)
-        if(boss && adventureCatalog.available(key)) return key
+        if(boss && (this.s22 || music[key].pack==="s26") && adventureCatalog.available(key)) return key
         if(this.s22) return boss?"lastStand":key
     }
     private warm() {
@@ -102,15 +111,18 @@ export class TowerMusic {
         this.key=key
         const generation=++this.generation
         if (this.closed || this.audio.debug) return
+        const expected=this.phase==="prepare"?expectedAreas.get(this.game.appearance?.theme):
+            this.phase==="fight" && this.boss?expectedBosses.get(this.boss):undefined
+        const transition=ThemeTransition.create(expected,this.player.reportTheme)
         if(!key){
-            this.player.stop(true)
+            this.player.stop(true,undefined,transition)
             this.warm()
             return
         }
         const position=this.state.cursor(key)
         const result=this.phase==="result"
         this.player.select(key,!result,{
-            position,short,
+            position,short,transition,
             interrupted:heard=>{
                 if (generation===this.generation) this.state.remember(key,heard)
             },

@@ -61,17 +61,22 @@ const s26={
     wrath:score("wrath","boss",themes.wrath.source.titulo),
 }
 export const music={...menu,...adventureScores,...tower,...s26}
-export const thematicAreas:ReadonlyMap<string,ThemeTrack>=new Map([
+// The scoring brief remains independent of the runtime lookup and its fallbacks.
+export const expectedAreas:ReadonlyMap<string,ThemeTrack>=new Map([
     ["infernal-throne","throne"],["celestial-temple","mages"],["dragons-lair","depths"],
 ])
+export const expectedBosses:ReadonlyMap<string,ThemeTrack>=new Map([
+    ["archdemon","lord"],["seraph","angel"],["elder_dragon","wrath"],
+])
+export const thematicAreas:ReadonlyMap<string,ThemeTrack>=new Map(expectedAreas)
 const auditions:Track[]=["steps",...Object.keys(s26) as ThemeTrack[]]
 export const localTracks=auditions.filter(k=>!music[k].distributable)
 export const tracks = (Object.keys(music) as Track[]).filter(key=>music[key].distributable || (towerAvailable && music[key].screen==="tower"))
 export const musicPaths = tracks.filter(k=>music[k].distributable).flatMap(key => music[key].chunks.map(b => b.file))
 
 // Species themes are shared by the modes; each mode supplies its own fallback.
-export const bossThemes: ReadonlyMap<string,Track> = new Map([
-    ["skeleton_king","king"],["archdemon","lord"],["seraph","angel"],["elder_dragon","wrath"],
+export const bossThemes: ReadonlyMap<string,Track> = new Map<string,Track>([
+    ["skeleton_king","king"],...expectedBosses,
 ])
 export function bossMusic(species:string, themes=bossThemes, fallback:Track="lastStand"):Track {
     return themes.get(species) ?? fallback

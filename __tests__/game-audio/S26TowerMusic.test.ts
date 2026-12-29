@@ -3,18 +3,21 @@ import {it,expect,vi,afterEach} from "vitest"
 import {scenarios,session} from "./s26Fixture"
 import {settle} from "./musicFixture"
 import {TowerMusic} from "../../src/game/systems/Audio/TowerMusic"
+import {adventureCatalog} from "../../src/game/systems/Audio/AdventureMusicCatalog"
+import {bossThemes,music} from "../../src/game/systems/Audio/MusicCatalog"
 import {Lifetime} from "../../src/game/tools/Lifetime"
 import type {Game} from "../../src/game/scenes/Game"
 import type {AudioDirector} from "../../src/game/systems/Audio/AudioDirector"
 
-afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals()})
+afterEach(()=>{adventureCatalog.clear();vi.restoreAllMocks();vi.unstubAllGlobals()})
 function setup(theme:string,s22=false){
     vi.stubGlobal("window",new EventTarget())
     const f=session(),events=new EventEmitter(),life=new Lifetime()
     const enemies:{name:string;boss:boolean}[]=[]
     const game={events,appearance:{theme},runProgression:{runId:"test"},roundFlow:{startedRounds:0,isEnding:false},
         enemyTeam:{getChildren:()=>enemies},isDebugSessionActive:()=>false}
-    const tower=new TowerMusic(game as unknown as Game,{life,claimResult:()=>false} as unknown as AudioDirector,f.player,s22)
+    const audio={life,debug:false,claimResult:()=>false}
+    const tower=new TowerMusic(game as unknown as Game,audio as unknown as AudioDirector,f.player,s22)
     function fight(name?:string){
         enemies.length=0
         if(name)enemies.push({name,boss:true})
@@ -27,8 +30,54 @@ function setup(theme:string,s22=false){
         events.emit("round-resolved","victory")
         game.roundFlow.isEnding=false
     }
-    return {...f,game,tower,life,fight,end}
+    return {...f,game,tower,life,fight,end,audio}
 }
+it("reavalia o Covil quando a validação termina depois de fechar o debug",async()=>{
+    const {audio,tower,player,life,game}=setup("dark-dungeon",true)
+    vi.mocked(adventureCatalog.available).mockRestore()
+    game.appearance.theme="dragons-lair"
+    const files=music.depths.chunks.map(b=>({name:b.file.slice(6),size:b.bytes,
+        arrayBuffer:async()=>Uint8Array.from(Buffer.from(b.hash,"hex")).buffer} as File))
+    let release!:()=>void
+    const gate=new Promise<void>(resolve=>{release=resolve})
+    const hash=files[0].arrayBuffer
+    files[0].arrayBuffer=async()=>{await gate;return hash()}
+    tower.audition(true)
+    audio.debug=true
+    const pending=adventureCatalog.attach(files)
+    audio.debug=false
+    tower.audition(false)
+    await settle()
+    expect(player.sounding("before")).toBe(true)
+    vi.stubGlobal("crypto",{subtle:{digest:async (_:string,bytes:ArrayBuffer)=>bytes}})
+    release()
+    expect(await pending).toBe(true)
+    vi.stubGlobal("crypto",undefined)
+    await settle()
+    expect(player.sounding("depths")).toBe(true)
+    life.dispose()
+})
+it.each([false,true])("respeita a disponibilidade da S22 para o Rei Esqueleto: %s",async s22=>{
+    const {player,fetch,fight,life}=setup("dark-dungeon",s22)
+    fight("skeleton_king")
+    await settle()
+    expect(player.sounding("king")).toBe(s22)
+    expect(fetch.mock.calls.some(([url])=>url.includes("king-"))).toBe(s22)
+    life.dispose()
+})
+it.each([false,true])("registra falha do tema público em silêncio ou com alternativa S22: %s",async s22=>{
+    const {player,fight,life}=setup("dark-dungeon",s22)
+    const report=player.reportTheme=vi.fn()
+    const was=music.wrath.distributable
+    try{
+        music.wrath.distributable=true
+        vi.spyOn(bossThemes,"get").mockReturnValue(undefined)
+        fight("elder_dragon")
+        await settle()
+        expect(player.snapshot.key).toBe(s22?"lastStand":undefined)
+        expect(report.mock.calls.map(c=>c[1])).toEqual(["eligible","selection_failed"])
+    }finally{life.dispose();music.wrath.distributable=was}
+})
 it.each(scenarios)("retoma %s sem depender da S22",async(theme,area,species,boss)=>{
     const {player,fetch,context,fight,end,tower,life}=setup(theme)
     await settle()

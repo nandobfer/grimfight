@@ -1,4 +1,4 @@
-import { music, type Track } from "./MusicCatalog"
+import { music, type ThemeTrack, type Track } from "./MusicCatalog"
 
 type Category="area"|"boss"
 type Event="eligible"|"matched"|"selection_failed"|"interruptions"
@@ -11,24 +11,24 @@ export class ThemeTransition {
     private entered=false
     private matched=false
     private failed=false
-    private constructor(private category:Category,private report:ThemeReport){}
-    static create(key:Track,report?:ThemeReport){
-        const track=music[key]
-        if(report && track.pack==="s26" && track.distributable)
-            return new ThemeTransition(track.screen==="boss"?"boss":"area",report)
+    private constructor(readonly expected:ThemeTrack,private category:Category,private report:ThemeReport){}
+    static create(expected:ThemeTrack|undefined,report?:ThemeReport){
+        if(expected && report && music[expected].distributable)
+            return new ThemeTransition(expected,music[expected].screen==="boss"?"boss":"area",report)
     }
-    resume(){
+    resume(selected?:Track){
         if(this.matched || this.since!==undefined)return
         this.since=performance.now()
         if(!this.entered)this.report(this.category,"eligible",this,0)
         this.entered=true
+        if(selected!==this.expected)this.failure()
     }
     suspend(){
         if(this.since!==undefined)this.elapsed+=performance.now()-this.since
         this.since=undefined
     }
-    start(){
-        if(this.matched || !this.entered)return
+    start(selected:Track){
+        if(this.matched || !this.entered || selected!==this.expected)return
         this.suspend()
         this.matched=true
         this.report(this.category,"matched",this,Math.round(this.elapsed))

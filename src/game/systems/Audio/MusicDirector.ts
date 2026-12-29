@@ -2,10 +2,11 @@ import type { AudioMixer } from "./AudioMixer"
 import { music, type Track } from "./MusicCatalog"
 import { MusicPlayer } from "./MusicPlayer"
 import { MusicLoader } from "./MusicLoader"
-import { ThemeTransition, type ThemeReport } from "./ThemeTransition"
+import type { ThemeTransition, ThemeReport } from "./ThemeTransition"
 
 export type MusicMetric = "attempt" | "start" | "interrupt" | "cache" | "decode" | "load" | "bytes"
 type Intent = {
+    transition?:ThemeTransition
     position:number
     started?:(position:number,ms:number)=>void
     interrupted?:(position:number)=>void
@@ -102,7 +103,8 @@ export class MusicDirector {
             if (this.pending?.key === key) this.pending.repeat = repeat
             return
         }
-        this.transition=intent?ThemeTransition.create(key,this.reportTheme):undefined
+        this.transition?.suspend()
+        this.transition=intent?.transition
         this.intent=intent
         this.retryDelay=1000
         this.target = key
@@ -116,12 +118,13 @@ export class MusicDirector {
         this.pending?.dispose()
         this.pending = undefined
         const key = this.target
-        if (!key || this.asleep || this.paused || this.gamePaused) return
-        this.transition?.resume()
+        if (this.asleep || this.paused || this.gamePaused) return
+        this.transition?.resume(key)
+        if(!key)return
         if (this.outgoing?.key===key) this.clearOutgoing()
         if (this.current?.key === key) {
             this.current.repeat = this.loop
-            this.transition?.start()
+            this.transition?.start(key)
             this.intent?.started?.(this.current.position(),0)
             return
         }
@@ -135,7 +138,7 @@ export class MusicDirector {
             this.pending = undefined
             const elapsed = Math.round(performance.now() - since)
             this.notify("start", elapsed)
-            this.transition?.start()
+            this.transition?.start(key)
             intent?.started?.(scheduled,elapsed)
             if (this.anticipate && !intent && (key==="grimfight" || key==="gathering")) this.loader.anticipate(music[key === "grimfight" ? "gathering" : "grimfight"].chunks[0])
         }, error => {
@@ -222,8 +225,9 @@ export class MusicDirector {
         this.current?.dispose()
         this.current = this.pending = undefined
     }
-    stop(fade = false, seconds=.45) {
-        this.transition=undefined
+    stop(fade = false, seconds=.45, missing?:ThemeTransition) {
+        this.transition?.suspend()
+        this.transition=missing
         clearTimeout(this.recovery)
         this.intent=undefined
         this.level=1
@@ -234,6 +238,7 @@ export class MusicDirector {
         this.saved = 0
         if (fade) this.retire(seconds)
         else this.release()
+        if(this.enabled)missing?.resume()
         this.pending?.dispose()
         this.pending = undefined
     }
