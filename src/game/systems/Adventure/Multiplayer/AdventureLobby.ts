@@ -3,7 +3,7 @@ import { valid, type Config } from "../Dungeon/DungeonGenerator"
 
 import { humanLimit } from '../Party/PartyLimits'
 import { desktop } from '../../../../platform/desktop'
-export const version = "adventure-4:dark-2:pilots-4:economy-8:party-7:expedition-12:surfaces-1:lights-1:themes-4:aim-1:actions-12"
+export const version = "adventure-4:dark-2:pilots-4:economy-9:party-7:expedition-12:surfaces-1:lights-1:themes-4:aim-1:actions-12"
 export const reservedMs = 30000
 export const messages = {
     full: `Grupo cheio: os ${humanLimit} lugares estão ocupados.`,

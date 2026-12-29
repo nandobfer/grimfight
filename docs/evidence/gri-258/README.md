@@ -36,7 +36,7 @@ Em **Debug → Sons**, buscar `exploracao-17`, comparar A/B/C e ouvir as sequên
 
 As novas famílias usam Combate espacial, exceto a descida, central em Interface. Ouro e baú mantêm Interface com posição na Aventura. A prioridade local favorece confirmações e preserva os alertas de perigo.
 
-1. Em `/?preview=expedition`, selecionar Maximus, andar 1, tamanho pequeno. Dark Dungeon, seed 42: caminhar, parar contra parede, abrir porta e baú. Ouvir abertura antes do conteúdo e recolher imediatamente um objeto. Alternar clique, E e ação contextual. Uma queda atrasada deve desaparecer após a coleta.
+1. Em `/?preview=expedition`, selecionar Maximus, andar 1, tamanho pequeno. Dark Dungeon, seed 42: caminhar, parar contra parede, abrir porta e baú. Recolher imediatamente um objeto. Alternar clique, E e ação contextual. A carteira deve atualizar imediatamente e a escuta seguir abertura → queda → coleta. Com Interface zerada e Combate ligado, conferir as quedas e o brilho do tesouro.
 2. No mesmo tamanho e andar, Covil do Dragão, seed 186: conferir o tesouro. Seed 42: comparar gelo na Catedral Congelada, vegetação na Floresta Esquecida e cinzas com travessia no Trono Infernal. As plantas desses cenários foram verificadas em teste.
 3. Na partida, tomar uma poção ferido, tratar um aliado, tentar com vida cheia e com alvo caído. Recusar uma oferta, recrutar e substituir. Comparar descarte da mochila, recompensa de Sorita e loot de monstros.
 4. Em cooperativo com dois jogadores da mesma versão, silenciar o anfitrião, disputar um baú, recolher ouro com mochila cheia, sair de vista e reconectar. Conferir uma só abertura, silêncio na reposição e prioridade do herói local.
@@ -50,9 +50,9 @@ Cada arquivo foi executado separadamente por `pnpm exec vitest run <caminho>`. P
 |---|---:|
 | `__tests__/game-audio/ExplorationAudioRig.test.ts` | 3 |
 | `__tests__/game-audio/ExplorationSteps.test.ts` | 5 |
-| `__tests__/game-audio/ExplorationEconomyAudio.test.ts` | 13 |
+| `__tests__/game-audio/ExplorationEconomyAudio.test.ts` | 21 |
 | `__tests__/game-audio/ExplorationReplication.test.ts` | 3 |
-| `__tests__/game-audio/ExplorationLifecycle.test.ts` | 5 |
+| `__tests__/game-audio/ExplorationLifecycle.test.ts` | 6 |
 | `__tests__/deployment/ExplorationAudioAnalytics.test.ts` | 3 |
 | `__tests__/game-audio/AdventureProgressionAudio.test.ts` | 11 |
 | `__tests__/game-adventure/AdventurePartyMultiplayer.test.ts` | 22 |
@@ -60,6 +60,12 @@ Cada arquivo foi executado separadamente por `pnpm exec vitest run <caminho>`. P
 Recibos de ouro: revisão 2 com `share:1` e revisão 3 com `share:0, pooled:true` tocaram uma vez cada. Remetente alheio, revisão repetida, anterior, integral, andar diferente e aumento isolado de saldo ficaram silenciosos. Testes de mixer cobrem rotação após início, perda de visão, saturação, erro de decodificação e retomada em novo evento. O teste de checkpoint substitui a escrita por um espião e simula falha.
 
 Pendentes no GitHub: suíte completa, TypeScript, build, `pnpm audio:check`, `pnpm check:assets` e `pnpm check:assets --dist`. O workflow de CI consultado contém Vitest e build, sem etapas explícitas para TypeScript web e esses checks globais. O teste do catálogo cobre URLs versionadas da PWA e hashes públicos; falta conferir o pacote construído.
+
+### Revisão 1
+
+Executados novamente os dois arquivos de economia e ciclo de vida (27 testes). Com relógio controlado, clique e tecla de interação, a carteira já estava na revisão de coleta antes da reprodução. O mixer iniciou `chest`, `treasureOpen`, `fallGold`, `gold`, inclusive com coleta anterior ao desenho. Com Interface zerada, iniciou `treasureOpen` e `fallGold`. Duas pilhas agrupadas compartilharam a queda antes da coleta.
+
+O recibo de consumo enviado ao outro participante continha somente o paciente. Reaplicar a revisão 2 imediatamente e depois da 3 contou duas duplicatas e manteve uma única voz; sincronização integral, outro andar, outro remetente e atualização sem recibo ficaram fora da contagem. Na cena simulada, o voto passou por checkpoint, `reload`, reinício simulado e `syncIndicators`: silêncio no carregamento, uma voz `descend` após a chegada e nenhuma em restauração ou salto de debug.
 
 ## `play_summary` · audio / explorar
 

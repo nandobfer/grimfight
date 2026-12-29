@@ -2,7 +2,7 @@
 
 ### Exploração · S17
 
-Use a mesma versão nas duas pontas. `economy-8` transporta `exploration` no recibo incremental: ação confirmada (ator e sequência), identificadores do baú, quedas e coleta, cópia de poção e paciente ou serial do recrutado. O anfitrião distribui o resultado mesmo com o som desligado. A réplica cruza andar, revisão e mudança de estado; a visibilidade e a mixagem são locais. A reposição integral cancela apresentações pendentes.
+Use a mesma versão nas duas pontas. `economy-9` transporta `exploration` no recibo incremental com os identificadores do baú, quedas, coleta ou serial do recrutado. No consumo de poção, só o autor recebe a cópia e a sequência do pedido; os demais recebem apenas o paciente. O anfitrião distribui o resultado mesmo com o som desligado. A réplica cruza andar, revisão e mudança de estado; a visibilidade e a mixagem são locais. A reposição integral cancela apresentações pendentes.
 
 Em `actions-12`, `door` inclui o andar. O primeiro entre ação e quadro incremental inicia a abertura. Em `expedition-12`, `transition: descend` anuncia a passagem de `won` para `loading` após o checkpoint. Só a chegada ao andar seguinte na nova tentativa consome essa confirmação. Nenhuma chave sonora entra no save.
 

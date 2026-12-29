@@ -4,6 +4,25 @@ import {fixture,settle} from "../support/audioFixture"
 import {budget} from "../../src/game/systems/Audio/AudioMixer"
 import {sounds} from "../../src/game/systems/Audio/AudioCatalog"
 
+it("a coleta espera a queda representante de duas pilhas agrupadas",async()=>{
+    const {director,scene}=fixture()
+    const audio=director.exploration,point={x:2,y:1}
+    try{
+        await settle()
+        const play=vi.spyOn(director,"play")
+        audio.fall("a","fallGold",point,{})()
+        audio.fall("b","fallGold",point,{})()
+        audio.collect("b","gold",point,2)
+        scene.combatClock.nowMs=80
+        audio.tick(80)
+        expect(play.mock.calls.map(([key])=>key)).toEqual(["fallGold","fallGold"])
+        await settle()
+        audio.tick(150)
+        await settle()
+        expect([...director.mixer!.voices].map(v=>v.key)).toEqual(["fallGold","gold"])
+    }finally{director.dispose();vi.unstubAllGlobals()}
+})
+
 it("após erro de decodificação só o próximo evento toca; descarte cancela a próxima queda",async()=>{
     const {director,context,sources}=fixture()
     try{

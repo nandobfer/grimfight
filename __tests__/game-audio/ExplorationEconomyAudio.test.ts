@@ -18,6 +18,60 @@ const {ExpeditionRuntime}=await import("../../src/game/systems/Adventure/Expedit
 const {AdventureCombatEvents}=await import("../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents")
 const {AdventurePersistence}=await import("../../src/game/systems/Adventure/Expedition/AdventurePersistence")
 const {economy}=await import("../../src/game/systems/Adventure/Economy/AdventureEconomyBalance")
+const {AdventureInteraction}=await import("../../src/game/systems/Adventure/AdventureInteraction")
+const {AdventureScene}=await import("../../src/game/scenes/AdventureScene")
+const {AdventureExpedition}=await import("../../src/game/systems/Adventure/Expedition/AdventureExpedition")
+const {fixture,settle}=await import("../support/audioFixture")
+const {audioSettings}=await import("../../src/game/systems/Audio/AudioSettings")
+
+it.each(["voto","debug","restauração"])("cena após restart: uma descida somente por voto, após carregar (%s)",async mode=>{
+    const config={floor:1,theme:"dark-dungeon",seed:42,size:"small"} as const
+    const session={lobby:{attempt:"old",config:{...config,floor:1}}}
+    const scene=new AdventureScene("maximus",config,session as never)
+    const flow=new AdventureExpedition()
+    flow.resume("won",1)
+    flow.call(["a"],0,"a")
+    const write=vi.spyOn(AdventurePersistence.prototype,"write").mockImplementation(()=>{})
+    const {director,sources}=fixture()
+    const restart=vi.fn(()=>Object.assign(scene,{floor:2,loading:true,audioDirector:director}))
+    const runtime=Object.assign(Object.create(ExpeditionRuntime.prototype),{
+        config,flow,game:{combatClock:{nowMs:0}},composition:()=>"a",
+        party:{humans:[],flushExperience:vi.fn(),snapshot:()=>({members:[]}),experience:{snapshot:vi.fn()}},
+        roster:{snapshot:()=>({})},plan:{monster:"slime"},economy:{authority:{pendingReturns:()=>[]}},
+        sync:vi.fn(),afterReveal:vi.fn(),reload:()=>{
+            session.lobby.attempt="new"
+            session.lobby.config.floor=2
+            Reflect.get(scene,"reload")()
+        },
+    })
+    Object.assign(scene,{
+        scene:{restart},floor:1,floorAttempt:"old",expedition:runtime,cleanup:()=>Object.assign(scene,{arrival:undefined}),
+        hero:{active:false},encounter:{phase:"playing"},formation:{flushExperience:vi.fn(),recruit:{draw:vi.fn()}},
+        reveal:vi.fn(),economy:{world:{draw:vi.fn()}},lighting:{sync:vi.fn()},minimap:{sync:vi.fn()},
+        drawMarkers:vi.fn(),rangeRing:{setVisible:vi.fn()},
+    })
+    try{
+        if(mode==="voto")runtime.vote("a",[flow.revision,"ready"])
+        else if(mode==="debug")runtime.descend(2)
+        else restart()
+        await Promise.resolve()
+        expect(restart).toHaveBeenCalledOnce()
+        const frame=Reflect.get(scene,"syncIndicators")
+        frame()
+        await settle()
+        expect(sources).toHaveLength(0)
+        Object.assign(scene,{loading:false})
+        frame()
+        await settle()
+        frame()
+        await settle()
+        expect(sources).toHaveLength(mode==="voto"?1:0)
+        if(mode==="voto"){
+            expect(sources[0].start).toHaveBeenCalledOnce()
+            expect([...director.mixer!.voices][0].key).toBe("descend")
+        }
+    }finally{director.dispose();write.mockRestore();vi.unstubAllGlobals()}
+})
 
 it.each(["voto","debug","erro"])("grava o checkpoint antes de confirmar a descida: %s",async mode=>{
     const write=vi.spyOn(AdventurePersistence.prototype,"write").mockImplementation(()=>{
@@ -113,7 +167,7 @@ it("a sincronização integral cancela uma queda ainda sem desenho",()=>{
     objects.set("g",drop)
     receive(2,{market:{ground:[drop]},exploration:{drops:["g"]}})
     receive(2,{full:true,market:{ground:[drop]}})
-    objects.get("g")!.onPlacement!()
+    objects.get("g")!.onLoot!(true)
     exploration.tick(500)
     expect(keys()).toEqual([])
 })
@@ -123,7 +177,7 @@ function guest(){
     const exploration=new ExplorationAudio({play,sees:()=>true} as never,()=>0,metric)
     const local={encounter:{playerId:"a",phase:"playing"},controller:{clearInput:vi.fn()},
         unit:{active:true,x:1,y:2,stopMoving:vi.fn(),attributes:{damage:{reset:vi.fn()},power:{reset:vi.fn()}}}}
-    const objects=new Map<string,{open?:boolean;treasure?:boolean;x:number;y:number;onPlacement?:()=>void}>()
+    const objects=new Map<string,{open?:boolean;treasure?:boolean;x:number;y:number;onPlacement?:()=>void;onLoot?:(visible:boolean)=>void}>()
     const replica=Object.assign(Object.create(AdventureEconomyReplication.prototype),{
         local,party:[local],world:{objects,sync:vi.fn()},config:{floor:1},clear:vi.fn(),counter:0,
         game:{audioDirector:{exploration}},formation:{apply:()=>true,ally:()=>local.unit,npc:new Map([[2,local]])},
@@ -148,7 +202,40 @@ it("só o recibo incremental da autoridade confirma ouro, inclusive parcela inte
     receive(6,{wallet:{playerId:"a",gold:4}})
     expect(keys()).toEqual(["gold","gold"])
 })
-it("o tesouro aguarda a voz do baú; coleta imediata cancela a queda, preservando o raro",()=>{
+it("conta reaplicações iguais e superadas sem tocar nem regredir o estado",()=>{
+    const {receive,keys,metric,replica}=guest()
+    receive(1,{full:true})
+    receive(2,{share:1})
+    receive(2,{share:1})
+    receive(3)
+    receive(2,{share:1})
+    receive(2,{share:1,full:true})
+    receive(2,{share:1,floor:2})
+    receive(2,{share:1},"outro")
+    receive(2)
+    expect(metric.mock.calls).toEqual([["explore_duplicate"],["explore_duplicate"]])
+    expect(keys()).toEqual(["gold"])
+    expect(replica.current.revision).toBe(3)
+})
+it("o autor valida a cópia da poção; os demais só recebem o paciente",()=>{
+    const {receive,keys,replica}=guest()
+    const actor={},other={},send=vi.fn()
+    const host=Object.assign(Object.create(AdventureEconomyReplication.prototype),{
+        party:[actor,other],send,authority:{takeFalls:()=>[]},world:{sync:vi.fn()},
+    })
+    const detail={actor:"b",patient:"npc:2",potion:"privada",seq:17}
+    host.broadcast(actor,undefined,{exploration:detail})
+    expect(send.mock.calls[0][3].exploration).toEqual(detail)
+    const shared=send.mock.calls[1][3]
+    expect(shared.exploration).toStrictEqual({patient:"npc:2"})
+    receive(1,{full:true})
+    receive(2,shared)
+    receive(2,shared)
+    replica.game.audioDirector.exploration.director.sees=()=>false
+    receive(3,shared)
+    expect(keys()).toEqual(["drinkPotion"])
+})
+it("o tesouro preserva a queda do item recolhido enquanto o baú decodifica",()=>{
     const {receive,keys,play,exploration,objects,replica}=guest()
     receive(1,{full:true})
     const ground=["bow",ItemRegistry.completed()[0],Potion.key,ItemRegistry.artifacts()[0]].map((key,i)=>({
@@ -159,15 +246,61 @@ it("o tesouro aguarda a voz do baú; coleta imediata cancela a queda, preservand
     receive(2,{market:{ground,opened:["c"]},openedChest:true,exploration:{chest:"c",drops:ground.map(d=>d.id)}})
     expect(replica.current.exploration).toBeUndefined()
     expect(keys()).toEqual([])
-    for(const o of objects.values())o.onPlacement?.()
+    for(const o of objects.values()){o.onPlacement?.();o.onLoot?.(true)}
     exploration.tick(500)
     expect(keys()).toEqual(["chest"])
     objects.delete("d0")
     receive(3,{market:{ground:ground.slice(1),opened:["c"]},exploration:{taken:"d0",actor:"a",seq:3},
         wallet:{playerId:"a",gold:0,inventory:[ground[0].item]}})
     play.mock.calls[0][4].started()
-    for(const time of [55,195,280])exploration.tick(time)
-    expect(keys()).toEqual(["chest","takeCommon","treasureOpen","fallRare","fallRelic","fallFlask"])
+    for(const time of [55,90,135])exploration.tick(time)
+    expect(keys()).toEqual(["chest","treasureOpen","fallRare","fallRelic","fallCommon","fallFlask"])
+    play.mock.calls[4][4].started()
+    exploration.tick(600)
+    expect(keys().slice(-1)).toEqual(["takeCommon"])
+})
+
+it.each(["normal","interface muda","antes do desenho"])("interação rápida com baú e ouro: %s",async mode=>{
+    const {receive,objects,replica}=guest()
+    const {director,scene}=fixture()
+    const volume=audioSettings.read()
+    const settings=vi.spyOn(audioSettings,"read").mockReturnValue({...volume,interface:mode==="interface muda"?0:1,combat:1})
+    replica.game.audioDirector=director
+    const mixer=director.mixer!
+    const start=vi.spyOn(mixer,"start")
+    const hero={x:2,y:2}, drop={...hero,kind:"gold",id:"g",amount:1}
+    let opened=false
+    const chest={...hero,open:false,treasure:true}
+    const target={bounds:{...hero,width:10,height:10},label:"usar",id:1,available:()=>true,activate:()=>{
+        if(!opened){
+            opened=chest.open=true
+            objects.set("c",chest)
+            objects.set("g",drop)
+            receive(2,{market:{ground:[drop],opened:["c"]},openedChest:true,exploration:{chest:"c",drops:["g"]}})
+        }else{
+            objects.delete("g")
+            receive(3,{market:{ground:[],opened:["c"]},share:1,exploration:{taken:"g",actor:"a",seq:3}})
+        }
+    }}
+    const interaction=new AdventureInteraction([target],[])
+    const frame=async(now:number)=>{
+        scene.combatClock.nowMs=now
+        director.exploration.tick(now)
+        await settle()
+    }
+    try{
+        receive(1,{full:true})
+        interaction.resolve(hero,undefined,hero)
+        if(mode!=="antes do desenho")objects.get("g")!.onLoot!(true)
+        interaction.resolve(hero,undefined,"key")
+        expect(replica.current.revision).toBe(3)
+        expect(replica.current.market.ground).toEqual([])
+        objects.get("c")!.onPlacement!()
+        for(const t of [0,55,115,160,500])await frame(t)
+        expect([...mixer.voices].map(v=>v.key)).toEqual(mode==="interface muda"?
+            ["treasureOpen","fallGold"]:["chest","treasureOpen","fallGold","gold"])
+        expect(start).toHaveBeenCalledTimes(mode==="interface muda"?2:4)
+    }finally{settings.mockRestore();director.dispose();vi.unstubAllGlobals()}
 })
 it("uma disputa tem uma abertura; prêmio de chefe só materializa uma vez",()=>{
     const loot=new AdventureLoot({theme:"dark-dungeon",floor:1,size:"small",seed:42},ItemRegistry)

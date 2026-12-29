@@ -51,9 +51,11 @@ export type EconomyView = Snapshot & {
 }
 type Request = { floor: number; seq: number; action: Action }
 
+function goldReceipt(s:Receipt){
+    return (typeof s.share === "number" && s.share > 0) || s.pooled === true
+}
 export function collectedGold(s: Receipt & {full?: boolean; revision: number}, previous?: number) {
-    return !s.full && previous !== undefined && s.revision > previous &&
-        ((typeof s.share === "number" && s.share > 0) || s.pooled === true)
+    return !s.full && previous !== undefined && s.revision > previous && goldReceipt(s)
 }
 
 /** Only a live insertion, after world.sync, can announce a Destiny reward. */
@@ -266,10 +268,7 @@ export class AdventureEconomyReplication {
         const e=s.exploration
         if(!e && s.share===undefined && s.pooled===undefined)return
         if(s.floor!==this.config.floor)return
-        if(s.revision<=old.revision){
-            if(e || s.openedChest || s.share!==undefined)audio.duplicate()
-            return
-        }
+        if(s.revision<=old.revision)return
         const confirmed=performance.now()
         const objects=this.world.objects
         if(e?.actor && (!Number.isSafeInteger(e.seq) || !this.party.some(p=>p.encounter.playerId===e.actor)))return
@@ -277,13 +276,13 @@ export class AdventureEconomyReplication {
         if(local && (e?.seq!==s.seq || s.seq<=old.seq))return
         const priority=local?2:3
         const taken=e?.taken ? old.market.ground.find(d=>d.id===e.taken && !s.market.ground.some(n=>n.id===d.id)):undefined
-        if(collectedGold(s,old.revision))audio.play("gold",taken?.kind==="gold"?{x:taken.x,y:taken.y}:undefined,{priority})
+        if(collectedGold(s,old.revision))audio.collect(taken?.id,"gold",taken?.kind==="gold"?{x:taken.x,y:taken.y}:undefined,priority)
         if(!e)return
         const material=(item:Copy):"Flask"|"Relic"|"Common"|"Rare"=>item.key===AdventureHealthPotion.key?"Flask":
             ItemRegistry.isArtifact(item)?"Relic":ItemRegistry.isComponent(item)?"Common":"Rare"
         if(taken?.kind==="item" && (!local || s.wallet.inventory.some(i=>i.id===taken.item.id && i.key===taken.item.key)))
-            audio.play(`take${material(taken.item)}`,{x:taken.x,y:taken.y},{priority})
-        if(typeof e.patient==="string" && e.potion && (!local || (old.wallet.inventory.some(i=>i.id===e.potion && i.key===AdventureHealthPotion.key)
+            audio.collect(taken.id,`take${material(taken.item)}`,{x:taken.x,y:taken.y},priority)
+        if(typeof e.patient==="string" && (!local || (e.potion && old.wallet.inventory.some(i=>i.id===e.potion && i.key===AdventureHealthPotion.key)
             && !s.wallet.inventory.some(i=>i.id===e.potion)))){
             const u=this.formation?.ally(e.patient)
             if(u?.active)audio.play("drinkPotion",{x:u.x,y:u.y},{priority:u===this.local.unit?2:priority,valid:()=>u.active})
@@ -295,15 +294,13 @@ export class AdventureEconomyReplication {
         }
         const chest=e.chest && s.openedChest && s.market.opened.includes(e.chest) && !old.market.opened.includes(e.chest)
             ? objects.get(e.chest):undefined
-        const contents:Array<()=>void>=[]
-        let opened=!chest
+        let opening=false
+        const ready=()=>!opening
         if(chest?.open)chest.onPlacement=audio.placement(()=>{
             const point={x:chest.x,y:chest.y}
-            audio.play("chest",point,{priority,confirmed,started:()=>{
-                opened=true
-                if(chest.treasure)audio.play("treasureOpen",point,{delay:55,confirmed})
-                for(const start of contents)start()
-            }})
+            opening=true
+            audio.play("chest",point,{priority,confirmed,settled:()=>{opening=false}})
+            if(chest.treasure)audio.play("treasureOpen",point,{delay:55,confirmed,ready})
         })
         if(!Array.isArray(e.drops))return
         for(const d of s.market.ground){
@@ -312,16 +309,19 @@ export class AdventureEconomyReplication {
             if(!object)continue
             const key=d.kind==="gold"?"Gold":material(d.item)
             const rare=key==="Rare" || key==="Relic"
-            const start=()=>audio.play(`fall${key}`,{x:d.x,y:d.y},{
-                confirmed,priority:rare?2:3,delay:(chest?195:0)+(rare?0:key==="Gold"?45:85),
-                valid:()=>objects.get(d.id)===object,
+            object.onLoot=audio.fall(d.id,`fall${key}`,{x:d.x,y:d.y},{
+                confirmed,priority:rare?2:3,delay:(chest?90:0)+(rare?0:key==="Gold"?25:45),ready,
             })
-            object.onPlacement=audio.placement(()=>{if(opened)start();else contents.push(start)})
         }
     }
     private apply(s: Snapshot) {
-        if (!s || s.wallet?.playerId !== this.local.encounter.playerId || s.revision < (this.current?.revision ?? 0)) return
+        if (!s || s.wallet?.playerId !== this.local.encounter.playerId || !Number.isSafeInteger(s.revision)) return
         if (s.floor !== undefined && s.floor !== this.config.floor) return
+        if(this.current && s.revision<=this.current.revision){
+            if(!s.full && s.floor!==undefined && (s.exploration || goldReceipt(s)))
+                this.game.audioDirector?.exploration?.duplicate()
+            if(s.revision<this.current.revision)return
+        }
         // A refused formation is never published: the sheet keeps reading the last one the party accepted.
         // The recruitment panel only exists with that formation's offer; without one the host is asked to close it,
         // and the controls stay held until the host confirms.
@@ -436,9 +436,11 @@ export class AdventureEconomyReplication {
     private broadcast(actor?: Participant, message?: string, receipt?: Receipt) {
         const drops=this.authority!.takeFalls()
         if(drops.length)receipt={...receipt,exploration:{...receipt?.exploration,drops}}
+        const detail=receipt?.exploration
+        const exploration=detail?.potion!==undefined ? {patient:detail.patient,...(drops.length && {drops})} : detail
         this.world.sync(this.authority!.market)
         for (const p of this.party)
-            this.send(p, p === actor ? message : undefined, false, p === actor ? receipt : { exploration:receipt?.exploration, destiny:receipt?.destiny, placed: receipt?.placed, openedChest:receipt?.openedChest, share: receipt?.share, pooled: receipt?.pooled })
+            this.send(p, p === actor ? message : undefined, false, p === actor ? receipt : { exploration, destiny:receipt?.destiny, placed: receipt?.placed, openedChest:receipt?.openedChest, share: receipt?.share, pooled: receipt?.pooled })
     }
     private execute(p: Participant, r: Request) {
         const a = this.authority!,
