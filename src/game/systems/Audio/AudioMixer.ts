@@ -22,6 +22,7 @@ export class BufferCache {
     readonly failures = new Map<string, string>()
     private abort = new AbortController()
     private bytes = 0
+    private reserved?: string
     constructor(
         private ctx: AudioContext,
         private metric: (key: Metric) => void,
@@ -69,14 +70,8 @@ export class BufferCache {
             const b = await this.ctx.decodeAudioData(bytes)
             if (signal.aborted) return
             this.retryAt.delete(file)
-            this.bytes += b.length * b.numberOfChannels * 4
-            this.buffers.set(file, b)
+            this.store(file,b)
             complete?.(Math.round(performance.now()-began))
-            for (const [k, v] of this.buffers) {
-                if (this.bytes <= budget.bytes) break
-                this.bytes -= v.length * v.numberOfChannels * 4
-                this.buffers.delete(k)
-            }
             return b
         } catch {
             if (!signal.aborted) {
@@ -84,6 +79,22 @@ export class BufferCache {
                 this.retryAt.set(file, performance.now() + 3000)
                 this.metric(stage)
             }
+        }
+    }
+    /** One launch buffer survives LRU pressure, charged to the same byte budget. */
+    reserve(file:string,buffer:AudioBuffer){
+        if(this.abort.signal.aborted || buffer.length*buffer.numberOfChannels*4>budget.bytes)return
+        this.reserved=file
+        if(!this.buffers.has(file))this.store(file,buffer)
+    }
+    private store(file:string,buffer:AudioBuffer){
+        this.bytes+=buffer.length*buffer.numberOfChannels*4
+        this.buffers.set(file,buffer)
+        for(const [k,v] of this.buffers){
+            if(this.bytes<=budget.bytes)break
+            if(k===this.reserved)continue
+            this.bytes-=v.length*v.numberOfChannels*4
+            this.buffers.delete(k)
         }
     }
     dispose() {

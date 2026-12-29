@@ -47,7 +47,7 @@ Soma offline de dois segundos, alinhada pelo início, mesma variante em `vaultAi
 | `game-audio/DragonsLairRig.test.ts` | 2 |
 | `game-audio/DragonsLairEnvironment.test.ts` | 2 |
 | `game-audio/DragonsLairBestiary.test.ts` | 5 |
-| `game-audio/DragonsLairBoss.test.ts` | 19 |
+| `game-audio/DragonsLairBoss.test.ts` | 23 |
 | `game-audio/DragonsLairReplication.test.ts` | 8 |
 | `game-audio/DragonsLairLifecycle.test.ts` | 5 |
 | `deployment/DragonsLairAnalytics.test.ts` | 1 |
@@ -57,6 +57,10 @@ Na rotação da Torre, aviso antes do dano e uma ruptura no instante do callback
 Rodada 1: executado apenas `pnpm exec vitest run __tests__/game-audio/DragonsLairBoss.test.ts` (16/16). Com cache frio, Sopro do Ancião e Varredura Caudal carregaram a variante de impacto durante o aviso. A decodificação foi liberada após 130 ms simulados, sem iniciar voz antes da resolução. Nas seeds 108 e 133, o teste passou pelos dois `ExpeditionRuntime`, com transporte simulado, `AdventureBoss.tick` no anfitrião e `apply` no convidado. Cada ruptura coincidiu com o callback de FX de sua sequência, inclusive na rotação mista. O congelamento do Dragonete vivo e visível parou descarga e dissipação na réplica, descartou uma confirmação pendente e preservou a ocorrência seguinte diante de uma interrupção antiga.
 
 Rodada 2 (F2): `pnpm exec vitest run __tests__/game-audio/DragonsLairBoss.test.ts` passou em 19/19 casos. Antes da correção, dois testes falharam: a Varredura tocava 80 ms depois do golpe e o encontro ainda não preparava as variantes de impacto. Agora o encontro aquece A/B/C dos impactos do Covil selecionados. Na resolução, a primeira variante elegível já decodificada toca de imediato. Sem variante pronta, a ocorrência perde a ruptura e a dissipação. Nos testes com decodificação 80 e 130 ms após a resolução, nenhuma voz atrasada começou e a próxima ocorrência usou a variante A. Com A indisponível, B tocou; quando só B estava pronta no golpe seguinte, ela não se repetiu.
+
+Rodada 3 (F2): `pnpm exec vitest run __tests__/game-audio/DragonsLairBoss.test.ts` passou em 23/23 casos. Com áudio de combate habilitado, o `Preloader` inicia A/B/C de `tail-sweep-burst` no mixer já entregue ao Phaser. A Torre pode chegar ao Covil em outra rodada e a Aventura admite rotações mistas, por isso a reserva começa no lançamento dos dois modos. Uma variante permanece no orçamento de 24 MiB durante a partida. Se todas falharem ou a espera extra atingir cinco segundos, a cena inicia mesmo assim; sem buffer no instante da resolução, o impacto continua descartado. O relógio de combate nunca espera pelo áudio.
+
+Na seed 108, com Web Audio simulado, A e C falharam e B ficou pendente. A cena aguardou B, que permaneceu disponível mesmo sob pressão de cache. A primeira Varredura via `AdventureBoss.tick` iniciou uma única ruptura no instante do FX. Também passaram falha das três variantes, encerramento da cena durante a espera e limite de espera seguido de decodificação tardia sem segundo início.
 
 Suíte completa e build reservados ao GitHub Actions. TypeScript do projeto, `pnpm audio:check` e `pnpm check:assets` pendentes: não há etapas explícitas para os três no fluxo de CI consultado.
 

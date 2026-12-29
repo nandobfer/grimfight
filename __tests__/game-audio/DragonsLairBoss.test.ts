@@ -16,6 +16,9 @@ import {createCombatArena} from "../support/combatArena"
 import {createTowerAbilityArena} from "../support/towerAbilityArena"
 import {ExpeditionRuntime,type ExpeditionView} from "../../src/game/systems/Adventure/Expedition/ExpeditionRuntime"
 import {sounds} from "../../src/game/systems/Audio/AudioCatalog"
+import {navigation} from "../../src/game/systems/Audio/NavigationAudio"
+import {budget} from "../../src/game/systems/Audio/AudioMixer"
+import {Preloader} from "../../src/game/scenes/Preloader"
 import {fixture,settle} from "../support/audioFixture"
 import {AudioDirector} from "../../src/game/systems/Audio/AudioDirector"
 import {CombatClock} from "../../src/game/systems/CombatClock"
@@ -241,6 +244,87 @@ it("aquece impactos do encontro e usa a alternativa pronta sem repetir a última
     await settle()
     expect(start.mock.calls.some(([voice])=>voice.key===key)).toBe(false)
     sound.restore()
+})
+
+it.each(["ready","failure","shutdown","timeout"] as const)("pré-carga fria até a primeira Varredura da seed 108: %s",async outcome=>{
+    const {director,scene,context}=fixture()
+    director.dispose()
+    vi.stubGlobal("AudioContext",class {constructor(){return context}})
+    const key="tail-sweep-burst",files=sounds[key].files
+    const buffers=files.map(()=>new ArrayBuffer(2))
+    vi.stubGlobal("fetch",vi.fn(async(url:string)=>{
+        const index=files.findIndex(file=>url.includes(file))
+        return {ok:true,arrayBuffer:async()=>buffers[index]??new ArrayBuffer(1)}
+    }))
+    let release!:()=>void
+    const gate=new Promise<void>(resolve=>{release=resolve})
+    context.decodeAudioData.mockImplementation(async(...args:unknown[])=>{
+        const index=buffers.indexOf(args[0] as ArrayBuffer)
+        if(index>=0){
+            if(index===1)await gate
+            if(index!==1 || outcome==="failure")throw Error("decode")
+        }
+        return {length:100,numberOfChannels:2}
+    })
+    navigation.enable()
+    expect(navigation.launch()).toBe(context)
+    const start=vi.fn(),events=new EventEmitter()
+    const loader=Object.assign(new Preloader("Adventure","dragons-lair"),{events,load:new EventEmitter(),scene:{start}})
+    try{
+        if(outcome==="timeout")vi.useFakeTimers({toFake:["setTimeout","clearTimeout"]})
+        loader.init()
+        loader.create()
+        await settle()
+        expect(start).not.toHaveBeenCalled()
+        if(outcome==="shutdown")events.emit("shutdown")
+        if(outcome==="timeout"){
+            vi.runOnlyPendingTimers()
+            expect(start).toHaveBeenCalledOnce()
+        }
+        release()
+        await settle()
+        expect(start).toHaveBeenCalledTimes(outcome==="shutdown"?0:1)
+        expect(events.listenerCount("shutdown")).toBe(0)
+        if(outcome!=="ready")return
+        const host=expedition(108,true)
+        try{
+            const audio=new AudioDirector(scene as unknown as Creature["scene"])
+            host.arena.scene.audioDirector=audio
+            const mixer=audio.mixer!
+            expect(mixer.cache.ready(files[1])).toBeDefined()
+            await settle()
+            context.decodeAudioData.mockResolvedValueOnce({length:budget.bytes/4,numberOfChannels:1})
+            await mixer.cache.get("pressure.mp3")
+            expect(mixer.cache.ready("pressure.mp3")).toBeUndefined()
+            expect(mixer.cache.ready(files[1])).toBeDefined()
+            const {rotation,boss}=host.run.group
+            const kind=host.run.plan.attacks.indexOf("tail-sweep")
+            const attack=rotation.pattern[kind],origin={x:160,y:160}
+            rotation.index=kind+1
+            rotation.strike={...attack,kind,origin,angle:0,length:80,points:[origin],remaining:attack.duration}
+            const starts:number[]=[],fx:number[]=[]
+            const play=mixer.start.bind(mixer)
+            vi.spyOn(mixer,"start").mockImplementation((...args)=>{
+                const ok=play(...args)
+                if(ok && args[0].key===key)starts.push(host.clock.nowMs)
+                return ok
+            })
+            visualImpact.mockImplementation(()=>fx.push(host.clock.nowMs))
+            host.run.afterReveal()
+            host.clock.advance(attack.duration)
+            boss.tick(attack.duration,[])
+            expect(fx).toEqual([attack.duration])
+            expect(starts).toEqual(fx)
+            await settle()
+            expect(starts).toEqual(fx)
+        }finally{host.run.dispose()}
+    }finally{
+        events.emit("shutdown")
+        if(outcome==="timeout")vi.useRealTimers()
+        release()
+        AudioDirector.current?.dispose()
+        navigation.release()
+    }
 })
 
 function expedition(seed:number,host:boolean){
