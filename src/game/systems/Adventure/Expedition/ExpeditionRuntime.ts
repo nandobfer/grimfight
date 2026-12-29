@@ -4,6 +4,8 @@ import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { MonsterRegistry } from "../../../creature/monsters/MonsterRegistry"
 import { EventBus } from "../../../tools/EventBus"
+import { Lifetime } from "../../../tools/Lifetime"
+import { sounds } from "../../Audio/AudioCatalog"
 import { characterDisplayName } from "../../../creature/CharacterDisplayName"
 import { ItemRegistry } from "../../Items/ItemRegistry"
 import { bodyExtentsOf } from "../../Movement/ArenaBounds"
@@ -25,6 +27,8 @@ import { bossReference, promoteBoss } from './AdventureBossPromotion'
 import { AdventureBossGroup, type BossGroupState } from './AdventureBossGroup'
 import { AdventureWarningRelay } from './AdventureWarningRelay'
 import { TempleAbyssAudio } from "../../Audio/TempleAbyssAudio"
+import { matchesLairStrike } from "../../Audio/DragonsLairAudio"
+import { hit } from "../../MonsterAttacks/StrikeGeometry"
 import { nativeStrike } from "../../Audio/TempleAbyssAudioCatalog"
 import { rage as rageSound } from "../../Audio/InfernoNecropolisAudio"
 import { BossStrikeAudio } from "../../Audio/BossStrikeAudio"
@@ -77,6 +81,24 @@ export class ExpeditionRuntime {
     private readonly commonResolved = new Map<Creature, number>()
     private readonly pendingImpacts = new Map<Creature, { strike: Strike; sequence: number; until: number; phase: string }>()
     private static readonly visibilityGraceMs = 250
+    private readonly breaths=new Set<{life:Lifetime;until:number}>()
+
+    // Observe authority even when the host has muted its own mixer. The reliable
+    // stop follows the impact on the same channel, including very short freezes.
+    private watchBreath(actor:Creature,id:"drake"|"elder-breath",sequence:number){
+        if(!this.session || !this.economy.authority || !actor.visible)return
+        const life=new Lifetime()
+        const duration=Math.max(sounds[`${id}-burst`].duration,sounds[`${id}-tail`].duration)
+        const entry={life,until:performance.now()+duration*1000+150}
+        this.breaths.add(entry)
+        life.add(()=>this.breaths.delete(entry))
+        life.bindTo(actor,["died","destroy"])
+        life.once(actor,"frozen",()=>{
+            life.dispose()
+            if(actor.visible && actor.active && performance.now()<=entry.until)
+                this.session?.send("common-impact",{floor:this.config.floor,actor:actor.id,stopBreath:id,sequence},false)
+        })
+    }
 
     private commonEffect(unit: Creature, sequence: number) {
         let entry = this.commonEffects.get(unit)
@@ -101,12 +123,14 @@ export class ExpeditionRuntime {
                 until: this.game.combatClock.nowMs + ExpeditionRuntime.visibilityGraceMs })
             return
         }
-        this.session?.send('common-impact', { floor: this.config.floor, actor: unit.id, strike })
+        this.session?.send('common-impact', { floor: this.config.floor, actor: unit.id, strike, sentAt:performance.now() })
+        if(unit.name==="drake")this.watchBreath(unit,"drake",sequence)
         if (!unit.active || !unit.visible || !['explore','battle'].includes(this.flow.phase)) return
         this.presentCommonImpact(unit, strike, sequence)
     }
 
     afterReveal() {
+        if(this.breaths?.size)for(const entry of this.breaths)if(performance.now()>entry.until)entry.life.dispose()
         if(this.flow.phase==="battle" || this.flow.phase==="explore"){
             if(this.economy.authority && this.session) this.nativeAudio.publish(this.session,this.config.floor,this.party)
             else this.nativeAudio.reveal(this.session?.clockUncertaintyMs)
@@ -150,7 +174,17 @@ export class ExpeditionRuntime {
     }
 
     applyCommonImpact(data: unknown) {
-        const packet = data as { floor: number; actor: string; strike: Strike; species?:string; sequence:number; sentAt:number; position?:{x:number;y:number}; heroHit?:boolean }
+        const packet = data as { floor: number; actor: string; strike: Strike; species?:string; sequence:number; sentAt:number; position?:{x:number;y:number}; heroHit?:boolean; stopBreath?:string }
+        if(packet?.stopBreath){
+            if(this.economy.authority || packet.floor!==this.config.floor || !Number.isSafeInteger(packet.sequence))return
+            if(packet.stopBreath==="elder-breath"){
+                if(this.resolved===packet.sequence && this.view?.carrier===packet.actor)this.sound.interruptBreath()
+            }else if(packet.stopBreath==="drake"){
+                const unit=this.game.enemyTeam.getChildren().find(u=>u.id===packet.actor)
+                if(unit && this.commonResolved.get(unit)===packet.sequence)this.nativeAudio.interruptBreath(unit,packet.sequence)
+            }
+            return
+        }
         if(packet?.species && nativeStrike(packet.species)){
             if(this.economy.authority || packet.floor!==this.config.floor || !this.session ||
                 !Number.isFinite(packet.sentAt) || !["battle","explore"].includes(this.flow.phase))return
@@ -162,7 +196,16 @@ export class ExpeditionRuntime {
         }
         if (this.economy.authority || packet?.floor !== this.config.floor || !packet.strike?.dragonArt) return
         const actor = this.game.enemyTeam.getChildren().find(u => u.id === packet.actor)
-        if (actor) this.commonImpact(actor, packet.strike)
+        if (actor) {
+            const s=packet.strike, seq=s.commonSequence
+            if(this.session && Number.isFinite(packet.sentAt) && seq && seq>(this.commonResolved.get(actor)??0) &&
+                matchesLairStrike(actor,s) && (this.flow.phase==="battle" || this.flow.phase==="explore")){
+                const hero=this.game.audioDirector?.hero
+                this.nativeAudio.confirm(actor,seq,this.session.hostAge(packet.sentAt,"upper"),
+                    actor.name==="kobold_bomber"?s.points[0]:s.origin,hero && hit(s,hero)?hero:undefined,packet.sentAt)
+            }
+            this.commonImpact(actor,s)
+        }
     }
     private resolved = -1
     private flow = new AdventureExpedition()
@@ -258,6 +301,8 @@ export class ExpeditionRuntime {
             this.sound.resolve(this.group.rotation.carrier,this.plan.attacks[strike.kind],strike,sequence)
             this.effects.resolve(strike,sequence)
             this.sync(undefined,strike)
+            if(this.plan.attacks[strike.kind]==="elder-breath")
+                this.watchBreath(this.group.rotation.carrier,"elder-breath",sequence)
         }
         this.art = game.add.graphics().setDepth(-0.5)
         this.markers = game.add.graphics().setDepth(11600)
@@ -870,6 +915,7 @@ export class ExpeditionRuntime {
         }
     }
     dispose() {
+        for(const entry of this.breaths)entry.life.dispose()
         this.nativeAudio.clear()
         this.sound.suspend()
         this.sound.cancel()

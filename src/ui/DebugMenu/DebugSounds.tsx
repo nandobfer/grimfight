@@ -6,6 +6,7 @@ import { bestiary } from "../../game/systems/Audio/BestiaryAudio"
 import { useEffect, useState } from "react"
 import { Button, Stack, TextField, Typography, Checkbox, FormControlLabel } from "@mui/material"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
+import { lairIds,lairNames,phases16,species16 } from "../../game/systems/Audio/DragonsLairCatalog"
 import { examples as iceExamples } from "../../game/systems/Audio/IceLightningExamples"
 import { artifactExamples } from "../../game/systems/Audio/ArtifactAudioExamples"
 import { phases14, species14, underworldNames, underworldStrikeIds, infernal, underworldPack } from "../../game/systems/Audio/InfernoNecropolisCatalog"
@@ -42,7 +43,12 @@ for(const id of underworldStrikeIds){
     examples[underworldNames[id]]=phases14.map(phase=>`${id}-${phase}` as const)
     for(const key of examples[underworldNames[id]])searchText.set(key,`${searchText.get(key)} ${infernal.has(id)?"archdemon":"lich"}`)
 }
-for(const [name,s] of Object.entries(species14)){
+for(const id of lairIds){
+    const keys=phases16.map(phase=>`${id}-${phase}` as const)
+    examples[lairNames[id]]=keys
+    for(const k of keys)searchText.set(k,`${searchText.get(k)} ${id in species16?id:"elder_dragon"}`)
+}
+for(const [name,s] of Object.entries({...species14,...species16})){
     for(const key of [s.step,s.attack,s.reaction,s.death,...s.effects])
         searchText.set(key,`${searchText.get(key)} ${name} ${fold(s.label)} ${sounds[key].channel}`)
 }

@@ -64,6 +64,7 @@ export class AdventureSpeciesAbility {
         })
     }
     cancel() {
+        this.sound?.interruptBreath()
         if(this.frostOccurrence)this.actor.scene?.audioDirector?.cancelCue?.(this.frostOccurrence)
         this.frostOccurrence=undefined
         this.sound?.cancel()
@@ -102,7 +103,10 @@ export class AdventureSpeciesAbility {
             speciesSound(u,s,targets,"land",occurrenceId(s),this.accepts)
             u.idle()
             if (usesAreaStrike(u.name)) {
-                if (s.dragonArt) u.scene?.events?.emit('common-impact', u, s)
+                if (s.dragonArt) {
+                    this.sound?.resolve(u,u.name,s,this.sequence)
+                    u.scene?.events?.emit('common-impact', u, s)
+                }
                 const victims=nativeStrike(u.name)?new Set<Creature>():undefined
                 if(victims) this.sound?.resolve(u,u.name,s,this.sequence)
                 resolveUnderworld(u,s,targets,t=>this.clearLine(u,t),victims)
@@ -149,7 +153,7 @@ export class AdventureSpeciesAbility {
         const id=occurrenceId(this.warning)
         const native=speciesSound(u,this.warning,targets,"warn",id,this.accepts)
         if(native)this.frostOccurrence=id
-        announce(u,this.warning,targets,native || nativeStrike(u.name))
+        announce(u,this.warning,targets,native || nativeStrike(u.name) || !!this.warning.dragonArt)
         this.startAudio(this.warning,false)
         u.stopMoving()
         u.facing = facingFromAngle(angle)
@@ -158,9 +162,9 @@ export class AdventureSpeciesAbility {
     }
     private startAudio(s:Strike,restoring:boolean){
         const u=this.actor
-        if(!nativeStrike(u.name))return
+        if(!nativeStrike(u.name) && !s.dragonArt)return
         this.restored=restoring
-        markNative(s,++this.sequence)
+        if(!s.dragonArt)markNative(s,++this.sequence)
         this.sound??=new BossStrikeAudio()
         this.sound.update(u,u.name,s,this.sequence,restoring)
     }

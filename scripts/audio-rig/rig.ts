@@ -1,3 +1,4 @@
+import { lairPack } from "../../src/game/systems/Audio/DragonsLairCatalog.ts"
 import { physicalPack } from "../../src/game/systems/Audio/PhysicalHeroAudioCatalog.ts"
 import { templePack } from "../../src/game/systems/Audio/TempleAbyssAudioCatalog.ts"
 import { artifactPack, artifactSounds } from "../../src/game/systems/Audio/ArtifactAudioCatalog.ts"
@@ -9,7 +10,7 @@ import { heroPack, heroSounds } from "../../src/game/systems/Audio/HeroAbilityAu
 import { firePack } from "../../src/game/systems/Audio/FireAudioCatalog.ts"
 import { bestiaryPack, bestiarySounds } from "../../src/game/systems/Audio/BestiaryAudioCatalog.ts"
 import { createHash } from "node:crypto"
-import { mkdirSync, readFileSync, readdirSync, copyFileSync, mkdtempSync } from "node:fs"
+import { mkdirSync, readFileSync, readdirSync, copyFileSync, mkdtempSync, rmSync } from "node:fs"
 import { basename, join } from "node:path"
 import { tmpdir } from "node:os"
 import { execFileSync } from "node:child_process"
@@ -22,6 +23,7 @@ import { dungeonPack } from "../../src/game/systems/Audio/DungeonAudioCatalog.ts
 const mode = process.argv[2]
 const combat = "combate-universal-01"
 const commerce = "comercio-18"
+const sweepModule = "src/game/systems/Audio/TailSweepSamples.ts"
 const packs = new Set(Object.values(sounds).map(s => s.pack))
 const selected = process.argv[3]
 if (new Set(audioPaths).size !== audioPaths.length) throw Error("Duplicate sound path")
@@ -38,6 +40,11 @@ for (const pack of selected ? [selected] : mode === "check" ? packs : ["piloto-0
 function verify(pack: string, manifest: string, names: string[], folder: string, raw: boolean) {
     const hashes = JSON.parse(readFileSync(`${manifest}/sources.json`, "utf8"))
     const refs = JSON.parse(readFileSync(`${manifest}/conferencia.json`, "utf8"))
+    if (pack === lairPack) {
+        const digest = hashes["tail-sweep-burst-a"].mp3
+        if (!readFileSync(sweepModule, "utf8").includes(`export const sweepMp3Sha256 = "${digest}"`))
+            throw Error("Stale TailSweepSamples.ts: run pnpm audio:import covil-16")
+    }
     if (pack === "piloto-01" && names.length !== 45) throw Error("Pilot coverage")
     if (!names.length || Object.keys(hashes).length !== names.length || (pack !== "piloto-01" && Object.keys(refs.mp3).length !== names.length)) throw Error(pack)
     for (const s of Object.values(sounds).filter(s => s.pack === pack)) {
@@ -98,7 +105,7 @@ function render(pack: string, source: string, names: string[], dest: string) {
             { stdio: "inherit", env: { ...process.env, OPENBLAS_NUM_THREADS: "1", OMP_NUM_THREADS: "1" } },
         )
     const strict = pack === "navegacao-01" ? ["--strict"] : []
-    if (pack === forestPack || pack === templePack || pack === combat || pack === dungeonPack || pack === firePack || pack === poisonPack || pack === underworldPack || pack === physicalPack) renderCombat(pack, source, dest, run)
+    if (pack === lairPack || pack === forestPack || pack === templePack || pack === combat || pack === dungeonPack || pack === firePack || pack === poisonPack || pack === underworldPack || pack === physicalPack) renderCombat(pack, source, dest, run)
     else if (pack === artifactPack) renderCatalog(pack, artifactSounds, source, names, dest, run)
     else if (pack === traitPack) renderCatalog(pack, traitSounds, source, names, dest, run)
     else if (pack === icePack) renderCatalog(pack, iceSounds, source, names, dest, run)
@@ -126,7 +133,7 @@ function render(pack: string, source: string, names: string[], dest: string) {
 
 function renderCombat(pack: string, source: string, dest: string, run: (file: string, ...args: string[]) => unknown) {
     if (mode !== "generate" && mode !== "import") throw Error("Invalid mode")
-    const variable = pack === forestPack ? "SFX_FOREST" : pack === templePack ? "SFX_TEMPLE" : pack === underworldPack ? "SFX_UNDERWORLD" : pack === physicalPack ? "SFX_PHYSICAL" : pack === poisonPack ? "SFX_POISON" : pack === firePack ? "SFX_FIRE" : pack === dungeonPack ? "SFX_DUNGEON" : "SFX_COMBAT"
+    const variable = pack === lairPack ? "SFX_LAIR" : pack === forestPack ? "SFX_FOREST" : pack === templePack ? "SFX_TEMPLE" : pack === underworldPack ? "SFX_UNDERWORLD" : pack === physicalPack ? "SFX_PHYSICAL" : pack === poisonPack ? "SFX_POISON" : pack === firePack ? "SFX_FIRE" : pack === dungeonPack ? "SFX_DUNGEON" : "SFX_COMBAT"
     const output = mode === "generate" ? mkdtempSync(join(tmpdir(), `grim-${pack}-`)) : process.env[variable]
     if (!output) throw Error(`Set ${variable} to the generated directory`)
     console.log(output)
@@ -135,9 +142,18 @@ function renderCombat(pack: string, source: string, dest: string, run: (file: st
     run(`${source}/forja.py`, output, spec, mode)
     run("scripts/audio-rig/measure.py", output, output, ...(pack===poisonPack||pack===physicalPack?["--strict"]:[]))
     if (mode === "generate") return
-    mkdirSync(dest, { recursive: true })
-    for (const [, s] of family) for (const file of s.files) copyFileSync(join(output, basename(file)), `public/assets/${file}`)
-    for (const name of ["sources.json", "conferencia.json"]) copyFileSync(join(output, name), join(source, name))
+    // SFX_LAIR may be a read-only archive. Decode before replacing distributed files.
+    const staging = pack === lairPack ? mkdtempSync(join(tmpdir(), "grim-sweep-")) : undefined
+    try {
+        const sweep = staging && join(staging, basename(sweepModule))
+        if (sweep) run(`${source}/sweep.py`, output, sweep)
+        mkdirSync(dest, { recursive: true })
+        for (const [, s] of family) for (const file of s.files) copyFileSync(join(output, basename(file)), `public/assets/${file}`)
+        for (const name of ["sources.json", "conferencia.json"]) copyFileSync(join(output, name), join(source, name))
+        if (sweep) copyFileSync(sweep, sweepModule)
+    } finally {
+        if (staging) rmSync(staging, { recursive: true, force: true })
+    }
     const names = family.flatMap(([, s]) => s.files.map((file) => basename(file, ".mp3")))
     verify(pack, source, names, dest, false)
 }

@@ -126,14 +126,15 @@ export class DungeonAudio {
                 }
             }
         },valid)
-        const fire=sources?sources.nearest(center,this.fire,this.sees):r?this.arenaPoint:region?this.arenaSource(center):undefined
-        const layer=this.pressure>0?profile.battle:fire || !sources?profile.source:undefined
+        const covil=region==="covil"
+        const fire=covil?undefined:sources?sources.nearest(center,this.fire,this.sees):r?this.arenaPoint:region?this.arenaSource(center):undefined
+        const layer=this.pressure>0?profile.battle:fire || !sources || covil?profile.source:undefined
         if(this.layer && (layer!==this.layer || (layer===profile.source && fire!==this.fire))) audio.stopPersistent(this.layer,!!region)
         this.fire=fire
         this.layer=layer
         if(layer===profile.battle) audio.layer(layer,layer,undefined,this.pressure,undefined,valid)
         if(layer===profile.source){
-            const distance=fire?Math.hypot(center.x-fire.x,center.y-fire.y):200
+            const distance=fire?Math.hypot(center.x-fire.x,center.y-fire.y):covil?0:200
             audio.layer(layer,layer,fire,1/(1+(distance/145)**2),undefined,valid)
         }
         if(!this.sparse) this.sparse=now+1800
@@ -148,6 +149,11 @@ export class DungeonAudio {
             }
         }
         const key=profile.details[this.index%2?0:1]
+        if(key==="vaultHoard"){
+            const p=sources?sources.nearest(center,undefined,this.sees):this.arenaSource(center)
+            if(p)audio.play(key,p,undefined,false,{valid:()=>valid() && this.sees(p)})
+            return
+        }
         const points=this.index%2?sources?.drops:sources?.links
         const point=points?.find(p=>Math.hypot(center.x-p.x,center.y-p.y)<420 && this.sees(p))??fire
         if(!sources || point) audio.play(key,point,undefined,false,{valid})

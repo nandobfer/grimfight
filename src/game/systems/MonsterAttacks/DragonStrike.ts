@@ -1,9 +1,10 @@
 import type { Point, Strike } from './StrikeGeometry'
 
-export const lairCommon = (name:string) => name==='kobold_raider'||name==='drake'||name==='kobold_bomber'
+type LairCommon = 'drake' | 'kobold_raider' | 'kobold_bomber'
+export const lairCommon = (name:string):name is LairCommon => name==='kobold_raider'||name==='drake'||name==='kobold_bomber'
 
 /** Copy both endpoints at announcement. */
-export function dragonStrike(species: 'drake' | 'kobold_raider' | 'kobold_bomber', caster: Point, target: Point,
+export function dragonStrike(species: LairCommon, caster: Point, target: Point,
     radius: number, duration: number, name: string): Strike {
     const origin = { x: caster.x, y: caster.y }
     const dx = target.x - origin.x, dy = target.y - origin.y
