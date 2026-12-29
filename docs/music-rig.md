@@ -1,4 +1,12 @@
-# Music Rig · S21, S22, S23 e S25
+# Music Rig · S21 a S25
+
+## Mata e gelo · S24
+
+Na preparação da Torre e na exploração da Aventura, a Floresta usa **O Bosque dos Eternos** e a Catedral usa **Pegadas na Neve**. O Ent Ancestral recebe **Wrath of the Ancients** e o Guardião Glacial, **A Marcha do Rei das Geadas**. A espécie decide a batalha, inclusive quando outro chefe ocupa o andar. A Aventura só consulta a espécie em batalha confirmada.
+
+As quatro gravações aguardam autorização. Use **Debug → Sons** em HTTPS ou localhost. Selecione todos os MP3 de uma ou mais faixas de uma só vez. Cada seleção é validada por nome, tamanho e SHA-256 antes de substituir arquivos da sessão. Uma seleção inválida preserva a anterior. Feche a prévia para ouvir a trilha em contexto. A volta ao menu libera os arquivos.
+
+Sem os blocos, a Torre usa a preparação e o confronto genéricos da S22 quando disponíveis. A Aventura mantém a exploração sem música e usa **No Way Back** para chefes sem gravação disponível. O Rei Esqueleto mantém **King of the Dead**. [Produção](../assets-src/audio/music/s24/README.md) · [Medições, telemetria e roteiro](evidence/gri-259/README.md).
 
 O primeiro gesto habilita o áudio. **Grimfight** apresenta o menu. **The Gathering**
 acompanha modo, arena, personagens e lobby. Ao iniciar a partida a trilha sai
@@ -12,7 +20,7 @@ Em preparação na Torre ou exploração na Aventura, `necropolis` alterna O Sep
 
 A alternância depende do início de reprodução. Comprar, negociar, pausar, voltar do debug, suspeitar, votar e reconciliar a mesma batalha preservam o período. O combate libera a próxima escolha, com retorno após recuperação. A votação mantém o chefe oculto. [Produção e autorização](../assets-src/audio/music/s25/README.md) · [Roteiro](evidence/gri-260/README.md).
 
-Na Aventura, a aproximação do portão descoberto ou o início da votação prepara o primeiro bloco do chefe regional disponível. A preparação depende apenas da região, inclusive nos encontros com monstros promovidos. Sair da aproximação ou cancelar a votação libera o bloco. A batalha confirmada aproveita a leitura em andamento ou o bloco decodificado se a espécie corresponder. Sem S22, somente as faixas S25 disponíveis podem tocar na Torre.
+Na Aventura, a aproximação do portão descoberto ou o início da votação prepara o primeiro bloco do chefe regional disponível. A preparação depende apenas da região, inclusive nos encontros com monstros promovidos. Sair da aproximação ou cancelar a votação libera o bloco. A batalha confirmada aproveita a leitura em andamento ou o bloco decodificado se a espécie corresponder. Sem S22, a Torre toca as faixas S25 disponíveis e as regionais e de chefe já liberadas, como King of the Dead.
 
 ### `audio / musica-necropole-abismo`
 

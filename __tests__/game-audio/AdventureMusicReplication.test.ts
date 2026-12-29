@@ -17,6 +17,8 @@ import { AudioDirector } from "../../src/game/systems/Audio/AudioDirector"
 import { AdventureMusic } from "../../src/game/systems/Audio/AdventureMusic"
 
 import "../../src/game/scenes/Game"
+import { planFloorEncounter } from "../../src/game/tools/Encounter"
+import { classic } from "../../src/game/systems/Arena/ArenaPresets"
 import { AdventureReplication } from "../../src/game/systems/Adventure/Multiplayer/AdventureReplication"
 import { ExpeditionRuntime } from "../../src/game/systems/Adventure/Expedition/ExpeditionRuntime"
 import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition/AdventureExpedition"
@@ -25,7 +27,10 @@ import { CreatureCombat } from "../../src/game/creature/components/CreatureComba
 import { AudioMixer } from "../../src/game/systems/Audio/AudioMixer"
 import { MusicDirector } from "../../src/game/systems/Audio/MusicDirector"
 import { timing } from "../../src/game/systems/Audio/AdventureMusicState"
-import { fixture,regionalFixture,settle } from "./musicFixture"
+import { fixture,regionalFixture,settle,thematicFixture } from "./musicFixture"
+import { ExpeditionRuntime } from "../../src/game/systems/Adventure/Expedition/ExpeditionRuntime"
+import { AdventureExpedition } from "../../src/game/systems/Adventure/Expedition/AdventureExpedition"
+import { bossPlan } from "../../src/game/systems/Adventure/Expedition/AdventureBossPlan"
 import { adventureCatalog } from "../../src/game/systems/Audio/AdventureMusicCatalog"
 vi.mock("../../src/game/ui/DamageNumbers",()=>({showDamageText:vi.fn(),clearDamagePool:vi.fn()}))
 
@@ -33,6 +38,8 @@ afterEach(()=>{
     adventureCatalog.clear()
     vi.restoreAllMocks()
     AudioDirector.current?.dispose()
+    adventureCatalog.clear()
+    vi.restoreAllMocks()
     vi.unstubAllGlobals()
 })
 
@@ -82,6 +89,65 @@ it("retoma o mesmo Lich após sincronização sem contar outro encontro",async()
     expect(director.cursor("nightLord")).toBe(2)
     expect(report.mock.calls.filter(([key])=>key==="matched")).toHaveLength(1)
     music.close()
+})
+for(const [theme,seed,base,track] of [
+    ["forgotten-forest",10,"grove","wrath"],
+    ["frozen-cathedral",13,"snow","frostMarch"],
+] as const){
+    it(`${theme}: confirmação, repetição e reconciliação do anfitrião mantêm a música`,async()=>{
+        const {player,context,load}=thematicFixture()
+        const music=new AdventureMusic(theme,{} as Creature,vi.fn())
+        const game={events:new EventEmitter(),floor:1,enemyTeam:{getChildren:()=>[]},
+            audioDirector:{adventureMusic:music,resetProgression:vi.fn(),suppressedResult:vi.fn()}} as unknown as Game
+        const plan=bossPlan({theme,size:"small",floor:1,seed})
+        const expedition=Object.assign(Object.create(ExpeditionRuntime.prototype),{
+            flow:new AdventureExpedition(),plan,game,config:{floor:1},economy:{authority:false},
+            king:{},room:vi.fn(),sound:{cancel:vi.fn(),restore:vi.fn()},resolved:-1,
+        }) as ExpeditionRuntime
+        const session={host:false,suspended:false} as AdventureSession
+        const net=new AdventureReplication(session,game,[],{geo:{doors:[]}} as ConstructorParameters<typeof AdventureReplication>[3],
+            vi.fn(),vi.fn(),vi.fn(),vi.fn(),vi.fn(),{expedition} as ConstructorParameters<typeof AdventureReplication>[9])
+        Object.assign(net,{ready:true,applyWorld:vi.fn()})
+        const species=vi.fn(()=>expedition.plan.monster)
+        const deliver=async(kind:string,data:object)=>{
+            session.onPacket!("host",{kind,data} as Parameters<NonNullable<AdventureSession["onPacket"]>>[1],false)
+            music.tick(player,context.currentTime*1000,context.currentTime*1000,
+                {...explore,phase:expedition.phase,revision:expedition.musicRevision,rage:expedition.furious},species)
+            await settle()
+        }
+        const battle={floor:1,phase:"battle",transition:"battle",revision:2,sequence:1,max:100}
+        await deliver("expedition",{...battle,phase:"explore",transition:undefined,revision:1})
+        expect(species).not.toHaveBeenCalled()
+        expect(player.sounding(base)).toBe(true)
+        context.currentTime=2
+        await deliver("expedition",battle)
+        expect(player.sounding(track)).toBe(true)
+        const count=load.mock.calls.length
+        context.currentTime=5
+        await deliver("expedition",battle)
+        await deliver("expedition",{...battle,full:true,transition:"restore"})
+        await deliver("frame",{seq:1,full:true,halt:false,end:false,actors:[],shots:[],doors:[]})
+        expect(load).toHaveBeenCalledTimes(count)
+        expect(player.cursor(track)).toBe(3)
+        const won={...battle,phase:"won",transition:"won",revision:3}
+        await deliver("expedition",won)
+        await deliver("expedition",battle)
+        await deliver("expedition",won)
+        await deliver("expedition",{...won,full:true,transition:"restore"})
+        await deliver("frame",{seq:2,full:true,halt:false,end:false,actors:[],shots:[],doors:[]})
+        expect(player.sounding(base)).toBe(true)
+        expect(player.cursor(base)).toBe(2)
+        expect(load).toHaveBeenCalledTimes(count+2)
+        music.close()
+        net.dispose()
+    })
+}
+it("confere os adversários das prévias de áudio na Torre",()=>{
+    for(const [theme,boss] of [["forgotten-forest","ancient_ent"],["frozen-cathedral","glacial_guardian"]] as const){
+        const at=(floor:number)=>planFloorEncounter(floor,theme,1337,classic.capacity.enemies).monsters[0].name
+        expect(at(70)).toBe(boss)
+        expect(at(10)).not.toBe(boss)
+    }
 })
 it("replica dano sombrio periódico de Dranho sem ataque básico, som ou retaliação",async()=>{
     const {ctx}=fixture()
@@ -183,7 +249,7 @@ it("só entrega ações atuais, confirmadas e visíveis ao seletor da réplica",
     const scene={events:new EventEmitter(),game:{events:new EventEmitter()},combatClock:{nowMs:12}} as unknown as Game
     const enemy={visible:true,team:{}} as Creature, hero={visible:true,team:{}} as Creature
     const audio=scene.audioDirector=new AudioDirector(scene)
-    const music=audio.adventureMusic=new AdventureMusic("dark-dungeon",hero,vi.fn())
+    const music=audio.adventureMusic=new AdventureMusic("forgotten-forest",hero,vi.fn())
     const action=vi.spyOn(music,"action")
     const replica=new AdventureCombatEvents(scene,{host:false} as AdventureSession,[enemy,hero],new Map(),vi.fn())
     const event={action:"action",event:"arrowHit",index:0,victim:1,occurrence:2,seq:1,world:3,point:{x:1,y:2}}
@@ -200,5 +266,11 @@ it("só entrega ações atuais, confirmadas e visíveis ao seletor da réplica",
     replica.revealAudio(4,new Set([enemy,hero]))
     replica.receive({...event,seq:6})
     expect(action).toHaveBeenCalledExactlyOnceWith(12,"arrowHit",enemy,hero,2)
+    const species=vi.fn(()=>"ancient_ent")
+    const {ctx}=fixture()
+    const director=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
+    music.tick(director,12,12,explore,species)
+    expect(species).not.toHaveBeenCalled()
+    expect(director.snapshot.key).toBeUndefined()
     replica.dispose()
 })

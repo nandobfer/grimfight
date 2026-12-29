@@ -8,6 +8,7 @@ const source = process.env.MUSIC_SOURCE
 const adventure = process.argv[3] === "s23"
 const tower = process.argv[3] === "s22"
 const s25 = process.argv[3] === "s25"
+const thematic = process.argv[3] === "s24"
 if (mode === "generate") {
     if (!source) throw Error("Set MUSIC_SOURCE to the private master directory")
     const archive = process.env.SFX_VSCO
@@ -22,6 +23,15 @@ if (mode === "generate") {
     if (s25) {
         mkdirSync(source,{mode:0o700})
         render("scripts/music-rig/s25.py")
+        process.exit(0)
+    }
+    if (thematic) {
+        const score=process.env.MUSIC_SCORE ?? "assets-src/audio/music/wrath-of-the-ancients.py"
+        if (!existsSync(score) || !process.env.MUSIC_V3) throw Error("Provide MUSIC_SCORE and MUSIC_V3")
+        mkdirSync(source,{mode:0o700})
+        render("scripts/music-rig/orchestra.py")
+        render(resolve(score))
+        render("scripts/music-rig/s24.py")
         process.exit(0)
     }
     if (adventure) {
@@ -54,18 +64,20 @@ const {music,tracks} = await import("../../src/game/systems/Audio/MusicCatalog.t
 if (mode==="import" && tower && !music.before.distributable) throw Error("S22 pending D9 clearance")
 for (const id of tracks) {
     const track = music[id]
-    if (mode!=="check" && track.pack!==(s25?"s25":tower?"s22":adventure?"s23":"s21")) continue
+    if (mode!=="check" && track.pack!==(thematic?"s24":s25?"s25":tower?"s22":adventure?"s23":"s21")) continue
     if (mode==="import" && s25 && "source" in track) {
         const dir=process.env.MUSIC_V3
         if (!dir || createHash("sha256").update(readFileSync(resolve(dir,"masters",track.source.arquivo.replace(/\.mp3$/, ".wav")))).digest("hex")!==track.master)
             throw Error(`Different master: ${id}`)
     }
     verified++
-    if (!track.distributable || !existsSync(track.recipe) || track.terms !== "CC-BY-4.0" ||
-        !readFileSync(track.license,"utf8").includes("CC BY 4.0") || !track.instruments.includes("CC0") ||
+    const attribution=track.terms==="CC-BY-4.0" ? "CC BY 4.0" : track.terms
+    if (!track.distributable || !existsSync(track.recipe) || !attribution || attribution==="private" ||
+        (track.pack!=="s24" && attribution!=="CC BY 4.0") ||
+        !readFileSync(track.license,"utf8").includes(attribution) || !track.instruments.includes("CC0") ||
         track.markers.some((frame,i)=>frame < 0 || frame >= track.frames || (i>0 && frame <= track.markers[i-1])))
         throw Error(`Invalid production metadata: ${id}`)
-    if ((mode === "generate" || (mode==="import" && adventure)) && createHash("sha256").update(readFileSync(resolve(root,id+".wav"))).digest("hex") !== track.master)
+    if ((mode === "generate" || (mode==="import" && (adventure || thematic))) && createHash("sha256").update(readFileSync(resolve(root,id+".wav"))).digest("hex") !== track.master)
         throw Error(`Different master: ${id}`)
     let at = 0
     for (const block of track.chunks) {

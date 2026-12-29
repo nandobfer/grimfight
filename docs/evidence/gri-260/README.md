@@ -2,6 +2,8 @@
 
 Base `e38205e3` com S22 `50a1d565` e S23 `68572bae`. Sem S24 ou S26 no catálogo dessa base. **Integração pendente:** A1 (direitos para cada uma das cinco matrizes, adaptação, atribuição, distribuição e Steam) e A2 (parecer do dono sobre as cinco faixas em jogo). O acervo marca apenas Aquilo que Desperta como aprovada internamente. Nenhuma faixa ou bloco S25 foi distribuído.
 
+**Integração com a S24 (`main`):** as duas trilhas convivem no mesmo catálogo, seletor privado e telemetria (`music-s24` e `music-s25` separados). A escuta privada usa a conferência compartilhada, que aceita uma ou mais faixas completas. A Torre passou a tocar, mesmo sem S22, as faixas já liberadas do catálogo, como King of the Dead, conforme a S24.
+
 ## Conferência offline
 
 [Receita e caminhos de entrada](../../../assets-src/audio/music/s25/README.md). `uv --offline`, cache `/tmp/opencode/gri257-uv`, versões do Music Rig e conversor de `imageio-ffmpeg`. A primeira tentativa exigia o arquivo de afinação da orquestra. A medição EBU foi isolada para trabalhar com os WAV existentes. Duas gerações em `~/grimfight-maddox/gri-260-r2` e `~/grimfight-maddox/gri-260-r3`, sem alterar o acervo. MP3 originais conferidos por nome, tamanho e hash; duração conferida pela matriz. WAV estéreo a 44,1 kHz, hashes completos em `S25Blocks.json`.
@@ -42,7 +44,7 @@ Web Audio e telemetria simulados. O teste de replicação emitiu aviso preexiste
 Executados individualmente com Vitest, 33 casos aprovados:
 
 - `__tests__/game-audio/AdventureMusic.test.ts` (8): preparo regional com leitura controlada, cancelamento de voto, início síncrono com bloco pronto para Lich e Devorador, seleção trocada e fallback indevido.
-- `__tests__/game-audio/TowerMusic.test.ts` (17): Rei Esqueleto sem S22 e sem requisição musical, categoria da arena preservada em seleção incorreta ou ausente.
+- `__tests__/game-audio/TowerMusic.test.ts` (17): Rei Esqueleto sem S22 mantém King of the Dead (comportamento integrado da S24), categoria da arena preservada em seleção incorreta ou ausente.
 - `__tests__/deployment/S25MusicAnalytics.test.ts` (8): interrupções anteriores ao início atravessam a janela e são consolidadas com a entrada ou descartadas no cancelamento.
 
 O tempo de entrada em dispositivos reais segue sujeito à leitura e à decodificação se o confronto começar antes do preparo. A1 e A2 seguem pendentes.

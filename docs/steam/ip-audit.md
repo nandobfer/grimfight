@@ -173,6 +173,8 @@ Os efeitos sonoros combinam síntese própria e amostras CC0 1.0. As fontes e li
 
 **S23:** No Way Back e King of the Dead usam os mesmos instrumentos, autoria por IA e termos da S21. [Manifesto técnico](../../src/game/systems/Audio/AdventureBlocks.json). Passos na Escuridão (Dndicas V3) está identificada para avaliação privada. Sua gravação permanece fora da distribuição e do crédito CC BY até autorização específica.
 
+**S24 · bloqueada para distribuição.** O Bosque dos Eternos, Pegadas na Neve e A Marcha do Rei das Geadas (Sete Mundos V3) exigem permissões individuais de adaptação, sincronização e redistribuição comercial, com créditos confirmados. Wrath of the Ancients (Astra, composição por IA com VSCO 2 CE) aguarda decisão sobre obra, gravação e termos. A licença dos instrumentos não libera as gravações. Nenhuma das quatro integra os créditos CC BY ou o pacote Steam. [Pendências e procedência](../evidence/gri-259/README.md).
+
 `navegacao-01`: 48 efeitos compostos offline com assistência de Astra, síntese e nove amostras CC0 de Kenney, artisticdude e Versilian Studios. [Origens e licença](../../assets-src/audio/packages/navegacao-01/guia.txt) · [Materiais por variante](../../assets-src/audio/packages/navegacao-01/conferencia.json). O jogo reproduz apenas os MP3 finais.
 
 ### 3.4 Fontes

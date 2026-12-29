@@ -55,11 +55,11 @@ it("mantém a expectativa na pausa e libera a escolha para a próxima preparaç�
     const previous=[music.sepulchre.distributable,music.condemned.distributable]
     try {
         game.appearance.theme="dark-dungeon"
-        tower.themeChanged()
+        tower.arenaChanged()
         music.sepulchre.distributable=music.condemned.distributable=true
         const selector=vi.spyOn(adventureCatalog,"explore").mockReturnValue("condemned")
         game.appearance.theme="necropolis"
-        tower.themeChanged()
+        tower.arenaChanged()
         await settle()
         expect(player.sounding("condemned")).toBe(true)
         player.gamePause(true)
@@ -88,14 +88,14 @@ it("mede a região real se a preparação escolher a faixa errada ou a convencio
         music.drowned.distributable=true
         const select=vi.spyOn(adventureCatalog,"explore").mockReturnValue("condemned")
         game.appearance.theme="abyssal-void"
-        tower.themeChanged()
+        tower.arenaChanged()
         await settle()
         expect(player.sounding("condemned")).toBe(true)
         select.mockReturnValue(undefined)
         game.appearance.theme="dark-dungeon"
-        tower.themeChanged()
+        tower.arenaChanged()
         game.appearance.theme="abyssal-void"
-        tower.themeChanged()
+        tower.arenaChanged()
         expect(player.snapshot.key).toBeUndefined()
         tower.close()
         expect(report.mock.calls).toEqual([
@@ -105,17 +105,16 @@ it("mede a região real se a preparação escolher a faixa errada ou a convencio
     } finally {music.drowned.distributable=previous}
 })
 
-it("sem S22, o Rei Esqueleto não antecipa nem toca a gravação da Aventura",async()=>{
-    const {game,player,tower,fight,fetch}=setup(true)
+it("sem S22, o Rei Esqueleto mantém King of the Dead, já distribuída",async()=>{
+    const {game,player,tower,fight}=setup(true)
     adventureCatalog.clear()
     game.appearance.theme="dark-dungeon"
     game.enemyTeam.getChildren=()=>[{name:"skeleton_king",boss:true}]
-    tower.themeChanged()
+    tower.arenaChanged()
     await settle()
     fight()
     await settle()
-    expect(player.snapshot.key).toBeUndefined()
-    expect(fetch).not.toHaveBeenCalled()
+    expect(player.snapshot.key).toBe("king")
     tower.close()
 })
 
@@ -143,7 +142,7 @@ it("sem S22, alterna preparações, preserva cursor e escolhe apenas a espécie 
     await settle()
     expect(player.cursor("sepulchre")).toBe(2)
     game.appearance.theme="abyssal-void"
-    tower.themeChanged()
+    tower.arenaChanged()
     await settle()
     expect(player.sounding("drowned")).toBe(true)
     game.enemyTeam.getChildren=()=>[{name:"devourer",boss:true}]

@@ -183,7 +183,7 @@ export class Game extends Scene {
         })
         if(this.appearance.theme!==appearance.theme) this.dungeonAudio?.close()
         this.arenaDebug.appearance = { ...appearance }
-        if(previous.id!==appearance.theme) this.audioDirector?.tower?.themeChanged()
+        if(previous.id!==appearance.theme) this.audioDirector?.tower?.arenaChanged()
         if(this.preparation)this.preparation.resize()
         else this.reframe()
     }

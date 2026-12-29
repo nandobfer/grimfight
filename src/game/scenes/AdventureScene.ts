@@ -394,6 +394,7 @@ export class AdventureScene extends Game {
         if(this.audioDirector){
             this.audioDirector.adventureMusic=new AdventureMusic(this.settings.theme,this.hero,
                 (field,count,encounter)=>this.events.emit("music-adventure",field,count,encounter),
+                (...args)=>this.events.emit("music-s24",...args),
                 (...args)=>this.events.emit("music-s25",...args))
         }
         if(this.audioDirector)

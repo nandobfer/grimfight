@@ -1,12 +1,11 @@
 import type { DungeonTheme } from "../Adventure/Dungeon/DungeonThemeRegistry"
-import { bossMusic, bossThemes, music, s25, type Track } from "./MusicCatalog"
+import { bossMusic, bossThemes, music, s25, themeTracks, type Track } from "./MusicCatalog"
 
-const exploration: Partial<Record<DungeonTheme,readonly Track[]>> = {
-    "dark-dungeon":["steps"],necropolis:["sepulchre","condemned"],"abyssal-void":["drowned"]
+export const exploration: Partial<Record<DungeonTheme,readonly Track[]>> = {
+    "dark-dungeon":["steps"],"forgotten-forest":["grove"],"frozen-cathedral":["snow"],
+    necropolis:["sepulchre","condemned"],"abyssal-void":["drowned"],
 }
-export const privateTracks = (["steps",...s25] as Track[]).filter(k=>!music[k].distributable)
-const privateBlocks=privateTracks.flatMap(key=>music[key].chunks)
-const byFilename=new Map(privateBlocks.map(b=>[b.file.slice(6),b]))
+export const privateTracks = (["steps",...themeTracks,...s25] as Track[]).filter(key=>!music[key].distributable)
 
 export async function verifyMusicBlock(bytes:ArrayBuffer,hash:string) {
     if(!globalThis.crypto?.subtle) return false
@@ -16,35 +15,42 @@ export async function verifyMusicBlock(bytes:ArrayBuffer,hash:string) {
 
 // A private audition reads local files selected by the owner. No URL or persistent cache.
 export class AdventureMusicCatalog {
-    private privatePaths = new Set(privateBlocks.map(b=>b.file))
+    private privatePaths = new Set(privateTracks.flatMap(k=>music[k].chunks.map(b=>b.file)))
     private files = new Map<string,File>()
-    async audition(files:File[],signal:AbortSignal) {
+    private generation=0
+    async verify(files:File[],signal:AbortSignal){
+        const generation=this.generation
+        if(globalThis.isSecureContext===false || !globalThis.crypto?.subtle || !files.length) return false
+        const blocks=new Map(privateTracks.flatMap(key=>music[key].chunks.map(b=>[b.file.split("/").pop()!,b] as const)))
         try {
             for(const file of files){
-                const b=byFilename.get(file.name)
-                if(signal.aborted || !b || file.size!==b.bytes || !await verifyMusicBlock(await file.arrayBuffer(),b.hash)) return false
+                const block=blocks.get(file.name)
+                if(!block || file.size!==block.bytes || signal.aborted) return false
+                if(!await verifyMusicBlock(await file.arrayBuffer(),block.hash)) return false
             }
-            return !signal.aborted && this.attach(files)
-        } catch { return false }
+            return !signal.aborted && generation===this.generation && this.attach(files)
+        }catch{return false}
     }
     attach(files:File[]) {
         const byName = new Map(files.map(f=>[f.name,f]))
-        if (!files.length || byName.size!==files.length) return false
-        const next = new Map<string,File>()
-        for (const key of privateTracks) {
-            const blocks=music[key].chunks
-            if (!blocks.some(b=>byName.has(b.file.slice(6)))) continue
-            for (const block of blocks) {
-                const file = byName.get(block.file.slice(6))
+        if(!files.length || byName.size!==files.length) return false
+        const next = new Map(this.files)
+        for(const key of privateTracks){
+            const chunks=music[key].chunks
+            if(!chunks.some(b=>byName.has(b.file.split("/").pop()!))) continue
+            for (const block of chunks) {
+                const name=block.file.split("/").pop()!
+                const file = byName.get(name)
                 if (!file || file.size !== block.bytes) return false
                 next.set(block.file,file)
+                byName.delete(name)
             }
         }
-        if(next.size!==files.length) return false
-        for(const [path,file] of next) this.files.set(path,file)
+        if(byName.size) return false
+        this.files = next
         return true
     }
-    clear() { this.files.clear() }
+    clear() { this.generation++; this.files.clear() }
     file(path:string) {
         const file=this.files.get(path)
         if (this.privatePaths.has(path) && !file) throw Error("cache")

@@ -1,5 +1,7 @@
 # Grim Fight
 
+Para avaliar a música da Floresta Esquecida e da Catedral Congelada, abra **Debug → Sons** por HTTPS ou localhost e selecione os blocos privados das faixas. [Roteiro da Torre e da Aventura](docs/evidence/gri-259/README.md).
+
 Para ouvir a trilha da Necrópole e do Vazio Abissal, abra **Debug → Sons → Escuta privada** por HTTPS ou localhost e selecione os blocos locais. [Faixas, chefes e seeds da S25](docs/evidence/gri-260/README.md).
 
 Na Aventura, compare os sons de exploração em **Debug → Sons**, buscando `exploracao-17`. [Roteiro: do primeiro passo à descida de andar](docs/evidence/gri-258/README.md).

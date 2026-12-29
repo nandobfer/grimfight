@@ -1,8 +1,9 @@
 import type { Game } from "../../scenes/Game"
 import type { AudioDirector } from "./AudioDirector"
 import type { MusicDirector } from "./MusicDirector"
-import { music, towerAvailable, type Track } from "./MusicCatalog"
-import { adventureCatalog } from "./AdventureMusicCatalog"
+import { bossThemes, music, towerAvailable, type Track } from "./MusicCatalog"
+import { adventureCatalog, exploration } from "./AdventureMusicCatalog"
+import { ThemeMusicEntry } from "./ThemeMusicEntry"
 import { ThematicMusicMetrics } from "./ThematicMusicMetrics"
 import { TowerMusicState } from "./TowerMusicState"
 import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../Performance/SoakRunner"
@@ -21,7 +22,11 @@ export class TowerMusic {
     private generation=0
     private boss?:string
     private metrics=new ThematicMusicMetrics((...args)=>this.game.events.emit("music-s25",...args))
-    constructor(private game:Game,private audio:AudioDirector,private player:MusicDirector,private conventional=towerAvailable) {
+    private entry?:ThemeMusicEntry
+    private readonly testArena:boolean
+    constructor(private game:Game,private audio:AudioDirector,private player:MusicDirector,private s22=towerAvailable) {
+        // ArenaDebugSession clears its snapshot before the test scene shuts down.
+        this.testArena=!!game.arenaDebug?.active
         player.attach(this)
         this.state=new TowerMusicState(game.runProgression.runId)
         const life=audio.life
@@ -70,31 +75,33 @@ export class TowerMusic {
         this.game.events.emit("tower-music",key,value,this.round)
     }
     private checkpoint() {
-        if (this.closed || this.audio.debug || this.game.arenaDebug?.active || this.game.isDebugSessionActive()) return
+        if (this.closed || this.audio.debug) return
         const position=this.player.cursor(this.key)
         if (position!==undefined) this.state.remember(this.key,position)
-        this.state.save()
+        if (this.testArena || this.game.arenaDebug?.active || this.game.isDebugSessionActive()) return
+        if(this.s22 || position!==undefined) this.state.save()
     }
     private species() {
         return this.game.enemyTeam.getChildren().find(unit=>unit.boss)?.name
     }
     private preparation():Track {
         const theme=this.game.appearance?.theme
-        return theme==="necropolis" || theme==="abyssal-void"
+        return theme && theme!=="dark-dungeon"
             ? adventureCatalog.explore(theme,this.state.region.preferred) ?? "before" : "before"
     }
-    themeChanged() {
+    private available(key:Track){
+        if(music[key].pack==="s22") return this.s22
+        return adventureCatalog.available(key)
+    }
+    arenaChanged(){
         if(this.closed) return
         this.state.region.leave()
-        if(this.phase==="prepare"){
-            this.checkpoint()
-            if(!this.audio.debug) this.player.stop()
-            this.prepare()
-        } else if(!this.audio.debug) this.warm()
-    }
-    private available(key:Track) {
-        if(!this.conventional && music[key].pack!=="s25") return false
-        return music[key].pack==="s22"?this.conventional:adventureCatalog.available(key)
+        if(this.audio.debug) return
+        this.checkpoint()
+        this.generation++
+        this.player.stop()
+        if(this.phase==="prepare" || this.phase==="result") this.prepare()
+        else if(this.phase==="fight") this.play(this.key)
     }
     private observe(enabled:boolean){
         if(this.phase==="prepare") this.metrics.region(this.game.appearance?.theme,this.state.region.preferred,enabled)
@@ -104,13 +111,18 @@ export class TowerMusic {
     private warm() {
         const next=this.phase==="prepare"?this.state.combat(this.species()):this.preparation()
         this.player.preload(this.available(next)?next:undefined,this.state.cursor(next))
-        if (this.conventional && (this.phase==="prepare" || this.phase==="fight")) this.player.prepareResults()
+        if (this.s22 && (this.phase==="prepare" || this.phase==="fight")) this.player.prepareResults()
     }
     private play(key:Track, short=false) {
         this.checkpoint()
+        if(this.key!==key || this.audio.debug) this.entry=undefined
         this.key=key
         const generation=++this.generation
         if (this.closed || this.audio.debug) return
+        const theme=this.game.appearance?.theme
+        const expected=this.phase==="prepare" && theme ? exploration[theme]?.[0] :
+            this.phase==="fight" && this.boss ? bossThemes.get(this.boss) : undefined
+        this.entry??=ThemeMusicEntry.selection(expected,key,this.player.enabled,(...args)=>this.game.events.emit("music-s24",...args))
         this.observe(this.player.enabled)
         if(!this.available(key)){
             this.player.stop(true)
@@ -122,6 +134,7 @@ export class TowerMusic {
         this.player.select(key,!result,{
             position,short,
             gap:()=>this.metrics.gap(key),
+            entry:this.entry,
             interrupted:heard=>{
                 if (generation===this.generation) this.state.remember(key,heard)
             },
@@ -148,6 +161,7 @@ export class TowerMusic {
         this.warm()
     }
     private prepare() {
+        if(this.phase!=="prepare") this.entry=undefined
         this.phase="prepare"
         this.play(this.preparation())
     }
@@ -157,6 +171,7 @@ export class TowerMusic {
         // A short cue could end while the fight is loading and cancel its successor.
         if (this.phase==="result" && !this.audio.debug) this.player.stop(true)
         this.round=round
+        this.entry=undefined
         this.phase="fight"
         this.boss=this.species()
         this.state.region.leave()
@@ -172,7 +187,7 @@ export class TowerMusic {
         if (this.closed || this.phase!=="ending") return
         const key=outcome==="victory"?"ascent":"breath"
         // Only a decoded entry can claim the result synchronously. Never defer a reward.
-        if (this.conventional && performance.now()<=this.deadline && !this.audio.debug && this.player.ready(key)) {
+        if (this.s22 && performance.now()<=this.deadline && !this.audio.debug && this.player.ready(key)) {
             const started=this.audio.claimResult(outcome,()=>{
                 this.phase="result"
                 this.play(key,outcome==="victory" || this.game.playerLives>1)
@@ -187,6 +202,7 @@ export class TowerMusic {
         if (active) {
             this.metrics.suspend()
             this.checkpoint()
+            this.entry?.pause()
             this.generation++
             if (this.phase==="ending") this.deadline=-1
             this.player.stop()

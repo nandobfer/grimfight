@@ -44,7 +44,7 @@ it.runIf(process.env.MUSIC_PRIVATE_S25)("valida os arquivos reais como o seletor
     const catalog=new AdventureMusicCatalog()
     const files=s25.flatMap(key=>music[key].chunks.map(b=>new File(
         [readFileSync(join(process.env.MUSIC_PRIVATE_S25!,b.file))],b.file.slice(6))))
-    expect(await catalog.audition(files,new AbortController().signal)).toBe(true)
+    expect(await catalog.verify(files,new AbortController().signal)).toBe(true)
     expect(s25.every(k=>catalog.available(k))).toBe(true)
     catalog.clear()
     expect(s25.some(k=>catalog.available(k))).toBe(false)

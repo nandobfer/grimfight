@@ -841,7 +841,9 @@ export class ExpeditionRuntime {
             this.replicaDue=clock.nowMs+v.strike.remaining-this.session.hostAge(v.sentAt)*clock.speed
         }
         if(v.full){
-            this.game.audioDirector?.adventureMusic?.reset()
+            const sameEncounter=(v.phase==="battle" || v.phase==="won") &&
+                v.phase===this.flow.phase && v.revision===this.flow.revision
+            if(!sameEncounter) this.game.audioDirector?.adventureMusic?.reset()
             this.sound.restore()
             this.restored=sequence
             this.heardRage=v.rage

@@ -15,7 +15,7 @@ it("retomar Catedral na vez de Sepulcro não transforma a seleção errada em ac
     const {ctx}=regionalFixture()
     const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
     const report=vi.fn()
-    const a=new AdventureMusic("necropolis",hero,vi.fn(),report)
+    const a=new AdventureMusic("necropolis",hero,vi.fn(),undefined,report)
     const previous=[music.sepulchre.distributable,music.condemned.distributable]
     try{
         music.sepulchre.distributable=music.condemned.distributable=true
@@ -88,7 +88,7 @@ it.each(["awakening","flight"] as const)("mede falha do Lich mesmo quando o sele
     const {ctx}=regionalFixture()
     const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
     const report=vi.fn()
-    const a=new AdventureMusic("necropolis",hero,vi.fn(),report)
+    const a=new AdventureMusic("necropolis",hero,vi.fn(),undefined,report)
     const previous=music.nightLord.distributable
     try{
         music.nightLord.distributable=true
@@ -107,7 +107,7 @@ it.each([["necropolis","sepulchre","condemned","lich","nightLord"],["abyssal-voi
         const {ctx,context}=regionalFixture()
         const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
         const species=vi.fn(()=>name),report=vi.fn()
-        const a=new AdventureMusic(theme,hero,vi.fn(),report)
+        const a=new AdventureMusic(theme,hero,vi.fn(),undefined,report)
         a.tick(d,0,0,frame,species)
         await settle()
         expect(d.sounding(first)).toBe(true)

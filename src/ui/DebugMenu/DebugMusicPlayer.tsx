@@ -3,18 +3,19 @@ import { Button, Checkbox, FormControlLabel, Stack, Typography } from "@mui/mate
 import { audioSession } from "../../game/systems/Audio/AudioSession"
 import { tracks, music } from "../../game/systems/Audio/MusicCatalog"
 import { AudioDirector } from "../../game/systems/Audio/AudioDirector"
-import { adventureCatalog, privateTracks } from "../../game/systems/Audio/AdventureMusicCatalog"
+import { adventureCatalog,privateTracks } from "../../game/systems/Audio/AdventureMusicCatalog"
+
+const attachedTracks=()=>privateTracks.filter(key=>adventureCatalog.available(key))
 
 export function DebugMusicPlayer() {
     const player = audioSession.music
     const [repeat, setRepeat] = useState(true)
     const [error,setError] = useState(false)
-    const checking=useRef<AbortController | undefined>(undefined)
+    const [attached,setAttached] = useState(attachedTracks)
+    const loading=useRef<AbortController|undefined>(undefined)
     const [busy,setBusy]=useState(false)
-    const available = () => privateTracks.filter(key=>adventureCatalog.available(key))
-    const [attached,setAttached] = useState(available)
     useEffect(() => () => {
-        checking.current?.abort()
+        loading.current?.abort()
         if (AudioDirector.current?.debug) player?.stop()
     }, [player])
     const info = player?.snapshot
@@ -23,18 +24,17 @@ export function DebugMusicPlayer() {
     return <Stack gap={1}>
         <Typography>Músicas</Typography>
         {!!privateTracks.length && <Button component="label" disabled={busy}>
-            {busy ? "Conferindo blocos…" : error ? "Confira os blocos e use HTTPS ou localhost" : "Escuta privada · selecionar todos os blocos de uma ou mais músicas"}
+            {busy ? "Conferindo blocos…" : error ? "Confira os blocos e use HTTPS ou localhost" : "Escuta privada · selecionar faixas completas (MP3 em blocos)"}
             <input hidden multiple type="file" accept=".mp3" onChange={async event=>{
                 const files=Array.from(event.target.files ?? [])
                 event.target.value=""
-                checking.current?.abort()
-                const check=checking.current=new AbortController()
+                const job=loading.current=new AbortController()
                 setBusy(true)
-                const ok=await adventureCatalog.audition(files,check.signal)
-                if(check.signal.aborted) return
+                const ok=await adventureCatalog.verify(files,job.signal)
+                if(job.signal.aborted) return
                 setBusy(false)
                 setError(!ok)
-                if(ok) setAttached(available())
+                if(ok) setAttached(attachedTracks())
             }}/>
         </Button>}
         {[...tracks,...attached].map(key => <Button key={key} disabled={!player} onClick={() => {

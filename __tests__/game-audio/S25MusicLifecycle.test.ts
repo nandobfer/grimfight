@@ -18,7 +18,7 @@ it("rejeita bloco local adulterado mesmo com tamanho correto sem acessar rede",a
     const {ctx,fetch,context}=fixture()
     vi.stubGlobal("crypto",{subtle:{digest:async()=>new ArrayBuffer(32)}})
     const files=music.drowned.chunks.map(b=>new File([new Uint8Array(b.bytes)],b.file.slice(6)))
-    expect(await adventureCatalog.audition(files,new AbortController().signal)).toBe(false)
+    expect(await adventureCatalog.verify(files,new AbortController().signal)).toBe(false)
     expect(adventureCatalog.available("drowned")).toBe(false)
     expect(adventureCatalog.attach(files)).toBe(true)
     await expect(new MusicLoader(ctx).load(music.drowned.chunks[0],new AbortController().signal)).rejects.toThrow("cache")
