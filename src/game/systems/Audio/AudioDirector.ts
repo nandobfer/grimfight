@@ -476,6 +476,12 @@ export class AudioDirector {
         return s.muted || !s.master || (this.blurred && s.muteBlur)
     }
     private warnings:readonly string[]=[]
+    warmImpact(key:Cue){
+        if(!this.mixer || !this.audible("combat"))return
+        const cache=this.mixer.cache
+        const file=this.variants.candidates(key).find(f=>cache.available(f))
+        if(file)void cache.get(file)
+    }
     warmWarnings(attacks:readonly string[]){
         this.warnings=attacks
         const mixer=this.mixer

@@ -47,12 +47,14 @@ Soma offline de dois segundos, alinhada pelo início, mesma variante em `vaultAi
 | `game-audio/DragonsLairRig.test.ts` | 2 |
 | `game-audio/DragonsLairEnvironment.test.ts` | 2 |
 | `game-audio/DragonsLairBestiary.test.ts` | 5 |
-| `game-audio/DragonsLairBoss.test.ts` | 11 |
+| `game-audio/DragonsLairBoss.test.ts` | 16 |
 | `game-audio/DragonsLairReplication.test.ts` | 8 |
 | `game-audio/DragonsLairLifecycle.test.ts` | 5 |
 | `deployment/DragonsLairAnalytics.test.ts` | 1 |
 
 Na rotação da Torre, aviso antes do dano e uma ruptura no instante do callback visual por golpe. Sopro com dois alvos e varredura com esquiva total. Interrupção durante preparo e descarga, inclusive carregamento pendente. Sob saturação, aviso, contato e morte local mantiveram prioridade 1. Na réplica, `summon:2` vinculado ao ator 0 atingiu a vítima 1 (Dragonete): `drakeHit` aceito, vínculo incorreto, ocultação e outro andar recusados. Retorno de visibilidade retomou a camada contínua sem repetir o aviso. Confirmações duplicadas, antigas e anteriores à sincronização foram descartadas.
+
+Rodada 1: executado apenas `pnpm exec vitest run __tests__/game-audio/DragonsLairBoss.test.ts` (16/16). Com cache frio, Sopro do Ancião e Varredura Caudal carregaram a variante de impacto durante o aviso. A decodificação foi liberada após 130 ms simulados, sem iniciar voz antes da resolução. Nas seeds 108 e 133, o teste passou pelos dois `ExpeditionRuntime`, com transporte simulado, `AdventureBoss.tick` no anfitrião e `apply` no convidado. Cada ruptura coincidiu com o callback de FX de sua sequência, inclusive na rotação mista. O congelamento do Dragonete vivo e visível parou descarga e dissipação na réplica, descartou uma confirmação pendente e preservou a ocorrência seguinte diante de uma interrupção antiga.
 
 Suíte completa e build reservados ao GitHub Actions. TypeScript do projeto, `pnpm audio:check` e `pnpm check:assets` pendentes: não há etapas explícitas para os três no fluxo de CI consultado.
 

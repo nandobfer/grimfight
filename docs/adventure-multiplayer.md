@@ -4,6 +4,8 @@
 
 `AdventureCombatEvents` valida ator, vítima, andar, vínculo de invocação e atualidade nas ações regionais. O chefe usa o portador, a sequência e o golpe do plano em `ExpeditionView`. As habilidades comuns usam `commonSequence` no aviso e o próprio `common-impact` do FX com `sentAt` do anfitrião. O receptor verifica espécie, desenho do golpe, geometria e idade. Uma confirmação antecipada aguarda a atualização da visão local dentro da janela de validade. O quadro completo invalida confirmações anteriores e permite retomar apenas a parte contínua vigente da preparação. Nenhum arquivo de áudio trafega entre jogadores.
 
+Durante a descarga do Dragonete ou do Sopro do Ancião, o anfitrião observa `frozen` mesmo com o áudio local silenciado. O canal confiável `common-impact` leva `stopBreath`, andar, ator e sequência. O convidado interrompe somente a ocorrência correspondente, inclusive se ainda aguarda visibilidade ou decodificação. O bloqueio de movimento por si só preserva a descarga.
+
 ### Efeitos do Trono Infernal e da Necrópole
 
 Cada participante calcula o ambiente com a planta, a visão local e as posições aceitas. A sequência de `ExpeditionView` orienta os avisos, a resolução e a fúria. O canal de combate recusa fases de chefe e ambientes enviados como ações avulsas.

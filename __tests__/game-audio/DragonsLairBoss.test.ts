@@ -10,9 +10,12 @@ vi.mock("phaser",()=>new Proxy({__esModule:true},{
 const visualImpact=vi.hoisted(()=>vi.fn())
 vi.mock("../../src/game/systems/MonsterAttacks/StrikeEffects",()=>({
     drawStrike:vi.fn(),
-    BossStrikeEffects:class {tick(){} clear(){} destroy(){} resolve=visualImpact},
+    BossStrikeEffects:class {tick(){} clear(){} destroy(){} finish(){} resolve=visualImpact},
 }))
 import {createCombatArena} from "../support/combatArena"
+import {createTowerAbilityArena} from "../support/towerAbilityArena"
+import {ExpeditionRuntime,type ExpeditionView} from "../../src/game/systems/Adventure/Expedition/ExpeditionRuntime"
+import {sounds} from "../../src/game/systems/Audio/AudioCatalog"
 import {fixture,settle} from "../support/audioFixture"
 import {AudioDirector} from "../../src/game/systems/Audio/AudioDirector"
 import {CombatClock} from "../../src/game/systems/CombatClock"
@@ -154,6 +157,161 @@ it("confere referências de escuta e fúria da espécie",()=>{
     expect(plan(108).attacks).toEqual(expect.arrayContaining(["dragon-bite","tail-sweep","elder-breath"]))
     expect(plan(133).attacks).toEqual(expect.arrayContaining(["ember-rain","void-waves","death-touch"]))
     expect(rage("elder_dragon")).toBe("elderRage")
+})
+
+it.each(["elder-breath","tail-sweep"] as const)("%s: decodifica no preparo frio e inicia no quadro da resolução",async id=>{
+    const {director,actor,scene,context}=fixture()
+    Object.assign(actor,{scene,visible:true,health:1})
+    Object.assign(scene,{audioDirector:director,appearance:{theme:"dragons-lair"}})
+    const clock=scene.combatClock
+    vi.spyOn(performance,"now").mockImplementation(()=>clock.nowMs)
+    const key=`${id}-burst` as const
+    const mixer=director.mixer!,file=sounds[key].files[0]
+    const playing=()=>[...mixer.voices].filter(v=>v.key===key)
+    let release!:()=>void
+    const gate=new Promise<void>(resolve=>{release=resolve})
+    context.decodeAudioData.mockImplementation(async()=>{await gate;return {length:100,numberOfChannels:2}})
+    const sound=new BossStrikeAudio()
+    const attack=bossCatalog.find(e=>e.id===id)!.attack
+    const s={...attack,kind:0,origin:{x:5,y:3},points:[{x:10,y:3}],angle:0,length:80,remaining:attack.duration}
+    expect(mixer.cache.ready(file)).toBeUndefined()
+    sound.update(actor,id,s,1)
+    await settle()
+    expect(mixer.cache.status(file)).toBe("carregando")
+    clock.nowMs=130
+    release()
+    await settle()
+    expect(mixer.cache.ready(file)).toBeDefined()
+    expect(playing()).toHaveLength(0)
+    clock.nowMs=s.duration
+    sound.resolve(actor,id,s,1)
+    expect(playing().map(v=>v.file)).toEqual([file])
+    sound.restore()
+})
+
+function expedition(seed:number,host:boolean){
+    const arena=createTowerAbilityArena()
+    const {scene,clock}=arena
+    const hero=arena.spawn("drake","player",165,160)
+    hero.visible=true
+    const config={size:"small",floor:1,seed,theme:"dragons-lair"} as const
+    Object.defineProperty(scene,"appearance",{value:config})
+    Object.defineProperty(scene,"isAdventureReplica",{value:!host})
+    Object.assign(scene,{events:new EventEmitter(),floor:1})
+    const send=vi.fn()
+    const play=vi.fn((_key:string,_point,_actor,_volley,opts)=>{
+        opts.started?.()
+        return {stop:vi.fn(),at:clock.nowMs}
+    })
+    const person={unit:hero,pilot:"maximus",encounter:{playerId:"guest"}}
+    type Args=ConstructorParameters<typeof ExpeditionRuntime>
+    const nav={geo:{doors:[],nearby:()=>[],interaction:{elements:[]},map:{room:()=>({x:5,y:5})}}} as unknown as Args[2]
+    const plan=bossPlan(config)
+    const run=new ExpeditionRuntime(scene,config,nav,{people:[person],humans:[person],warn:vi.fn()} as unknown as Args[3],
+        {authority:host,local:person} as unknown as Args[4],
+        {send,hostAge:()=>0,id:host?"host":"guest"} as unknown as Args[5],{} as Args[6],vi.fn(),plan)
+    Object.assign(scene,{audioDirector:{hero,play,emit:vi.fn(),audible:()=>true,sees:()=>true,canHear:()=>true,dungeonMetric:vi.fn()}})
+    run.ruler.setActive(true).setVisible(true)
+    run.ruler.health=run.ruler.maxHealth
+    run.apply({phase:"battle",revision:1,carrier:"king",floor:1,sequence:0,max:run.ruler.maxHealth})
+    return {run,clock,play,send,arena}
+}
+
+it.each([108,133])("Aventura %i: tick do chefe e confirmação no convidado coincidem com o FX",seed=>{
+    const host=expedition(seed,true),guest=expedition(seed,false)
+    const {rotation,boss}=host.run.group
+    const wire=()=>structuredClone(host.send.mock.calls.at(-1)![1]) as ExpeditionView
+    try{
+        for(const [kind,id] of host.run.plan.attacks.entries()){
+            const attack=rotation.pattern[kind]
+            const origin={x:160,y:160}
+            rotation.index=kind+1
+            rotation.strike={...attack,kind,origin,angle:0,length:80,points:[origin],remaining:attack.duration}
+            host.run.sync()
+            guest.run.apply(wire())
+            for(const side of [host,guest]){
+                side.play.mockClear()
+                side.run.afterReveal()
+                side.clock.advance(attack.duration*.75)
+                side.run.afterReveal()
+                expect(side.play.mock.calls.map(c=>c[0])).toEqual([`${id}-warning`,`${id}-build`])
+                side.clock.advance(attack.duration*.25)
+            }
+            visualImpact.mockClear()
+            const fxTimes:number[]=[]
+            visualImpact.mockImplementation(()=>fxTimes.push((fxTimes.length?guest:host).clock.nowMs))
+            boss.tick(attack.duration,[])
+            const impact=wire()
+            expect(impact.impact?.kind).toBe(kind)
+            guest.run.apply(impact)
+            guest.run.apply(impact)
+            expect(visualImpact).toHaveBeenCalledTimes(2)
+            for(const [index,side] of [host,guest].entries()){
+                const burst=side.play.mock.calls.findIndex(c=>c[0]===`${id}-burst`)
+                expect(burst).toBeGreaterThanOrEqual(0)
+                expect(side.play.mock.calls.filter(c=>c[0]===`${id}-burst`)).toHaveLength(1)
+                expect(side.play.mock.results[burst].value.at).toBe(fxTimes[index])
+                expect(side.play.mock.results[0].value.at).toBeLessThan(fxTimes[index])
+                expect(side.play.mock.invocationCallOrder[burst]).toBeLessThan(visualImpact.mock.invocationCallOrder[index])
+                expect(visualImpact.mock.calls[index][1]).toBe(rotation.index)
+            }
+            if(id==="elder-breath"){
+                host.run.ruler.emit("frozen")
+                expect(host.send.mock.calls.at(-1)?.[0]).toBe("common-impact")
+                guest.run.applyCommonImpact(wire())
+                expect(guest.play.mock.calls.find(c=>c[0]==="elder-breath-burst")![4].valid()).toBe(false)
+            }
+            guest.run.apply({...impact,full:true})
+            expect(guest.play.mock.calls.filter(c=>c[0]===`${id}-burst`)).toHaveLength(1)
+        }
+    }finally{host.run.dispose();guest.run.dispose()}
+})
+
+it("o congelamento transmitido interrompe só a descarga correspondente do Dragonete visível",()=>{
+    const host=expedition(108,true),guest=expedition(108,false)
+    const spawn=(side:typeof host)=>{
+        const u=side.arena.spawn("drake","enemy",150,160)
+        u.id="drake:1"
+        u.visible=true
+        return u
+    }
+    const actor=spawn(host),replica=spawn(guest)
+    const relay=()=>{
+        const [kind,data]=host.send.mock.calls.at(-1)!
+        expect(kind).toBe("common-impact")
+        guest.run.applyCommonImpact(structuredClone(data))
+        return data
+    }
+    try{
+        const strike={kind:0,dragonArt:"breath",shape:"strip",name:actor.abilityName,origin:{x:150,y:160},
+            points:[{x:165,y:160}],length:15,radius:10,angle:0,remaining:0,duration:500,commonSequence:1}
+        host.arena.scene.events.emit("common-impact",actor,strike)
+        relay()
+        guest.run.afterReveal()
+        const burst=guest.play.mock.calls.findIndex(c=>c[0]==="drake-burst")
+        const tail=guest.play.mock.calls.findIndex(c=>c[0]==="drake-tail")
+        const valid=guest.play.mock.calls[burst][4].valid
+        actor.rooted=true
+        expect(valid()).toBe(true)
+        actor.emit("frozen")
+        const stop=relay()
+        expect(replica.active && replica.visible && replica.health>0).toBe(true)
+        expect(valid()).toBe(false)
+        for(const i of [burst,tail])expect(guest.play.mock.results[i].value.stop).toHaveBeenCalledOnce()
+        host.arena.scene.events.emit("common-impact",actor,{...strike,commonSequence:2})
+        relay()
+        guest.run.afterReveal()
+        guest.run.applyCommonImpact(stop)
+        const bursts=guest.play.mock.calls.filter(c=>c[0]==="drake-burst")
+        expect(bursts).toHaveLength(2)
+        expect(bursts[1][4].valid()).toBe(true)
+        host.arena.scene.events.emit("common-impact",actor,{...strike,commonSequence:3})
+        relay()
+        actor.emit("frozen")
+        relay()
+        guest.run.afterReveal()
+        expect(guest.play.mock.calls.filter(c=>c[0]==="drake-burst")).toHaveLength(2)
+    }finally{host.run.dispose();guest.run.dispose()}
 })
 
 it.each(["died","destroy","frozen","gamestate","cancel"])("sopro: %s interrompe o preparo e a descarga, inclusive o decode tardio",async event=>{

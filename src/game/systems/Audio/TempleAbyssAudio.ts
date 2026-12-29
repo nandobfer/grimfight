@@ -104,6 +104,15 @@ export class TempleAbyssAudio {
         if(prior && prior.sequence>=seq) return
         this.pending.set(u,{floor:u.scene.floor,sequence:seq,sentAt:performance.now()-age,position,victim})
     }
+    interruptBreath(u:Creature,sequence:number){
+        if(u.name!=="drake")return
+        if(this.pending.get(u)?.sequence===sequence)this.pending.delete(u)
+        const cast=this.casts.get(u)
+        if(cast?.sequence===sequence){
+            cast.sound.suspend()
+            this.casts.set(u,{sound:cast.sound,sequence,due:cast.due,floor:cast.floor,confirmed:true})
+        }
+    }
     reveal(uncertainty=0){
         const now=performance.now()
         for(const [u,event] of this.pending){

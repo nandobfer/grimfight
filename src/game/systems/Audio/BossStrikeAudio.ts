@@ -22,6 +22,7 @@ export class BossStrikeAudio {
     private epoch=-1
     private token=0
     private buildToken=0
+    private warmedToken=-1
     private announced=false
     private caster?:Creature
     private attack?:AnnouncedAttack|Strike13|TempleStrike
@@ -123,6 +124,10 @@ export class BossStrikeAudio {
         }
         const token=this.token
         const valid=()=>this.token===token && !!this.audible(actor,s) && left()>0
+        if(lairAttack(id) && this.warmedToken!==token){
+            this.warmedToken=token
+            audio.warmImpact?.(`${id}-burst`)
+        }
         if(!this.announced){
             this.announced=true
             const victim=this.victim(actor,s)
