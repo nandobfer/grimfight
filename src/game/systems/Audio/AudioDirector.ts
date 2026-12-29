@@ -68,7 +68,7 @@ type Playback = {
     trade?:(status:"muted"|"dropped",key:Cue)=>void
 }
 type Batch = {
-    groupedFalls?: Array<()=>void>
+    groupedFalls?: Array<{grouped:()=>void; rejected?:()=>void}>
     artifactVoice?: Voice
     poisonGroup?:boolean; poisonFollowers?:number; replicaEnd?:number
     at: number; point: Point; priority: number; volley: boolean; started: boolean; followers: number
@@ -900,7 +900,7 @@ export class AudioDirector {
             } else if(id===undefined || priority!==1 || last.priority===1){
                 // A coleta de uma queda agrupada também aguarda a voz representante.
                 if(options.grouped && def.pack===explorationPack && key.startsWith("fall") && !last.started)
-                    (last.groupedFalls??=[]).push(options.grouped)
+                    (last.groupedFalls??=[]).push({grouped:options.grouped,rejected:options.rejected})
                 else options.grouped?.()
                 settleSkill()
                 if(scope!==undefined) last.join?.(scope,actor,options.summon,point,victim,encounter)
@@ -1049,7 +1049,7 @@ export class AudioDirector {
         }
         const failed = (capacity=false) => {
             options.rejected?.()
-            batch.groupedFalls?.splice(0).forEach(done=>done())
+            batch.groupedFalls?.splice(0).forEach(fall=>fall.rejected?.())
             options.unavailable?.()
             if(artifact) this.metric("artifact_dropped",1+batch.followers)
             if(capacity && poison) this.metric("poison_dropped")
@@ -1162,7 +1162,7 @@ export class AudioDirector {
                 options.started?.()
                 observeStart?.(voice.key)
                 batch.started=true
-                batch.groupedFalls?.splice(0).forEach(done=>done())
+                batch.groupedFalls?.splice(0).forEach(fall=>fall.grouped())
                 if(batch.poisonFollowers) this.metric("poison_grouped",batch.poisonFollowers)
                 if(batch.abilities){
                     this.metric("ability_signed")

@@ -4,6 +4,24 @@ import {fixture,settle} from "../support/audioFixture"
 import {budget} from "../../src/game/systems/Audio/AudioMixer"
 import {sounds} from "../../src/game/systems/Audio/AudioCatalog"
 
+it.each([true,false])("duas quedas próximas compartilham o desfecho da decodificação: sucesso=%s",async success=>{
+    const {director,context,events,sources}=fixture()
+    const metric=vi.fn()
+    events.on("audio-metric",metric)
+    try{
+        await settle()
+        context.decodeAudioData.mockClear()
+        if(!success)context.decodeAudioData.mockRejectedValueOnce(Error("decode"))
+        for(const id of ["a","b"])director.exploration.fall(id,"fallGold",{x:2,y:1},{})()
+        expect(director.grouped).toBe(1)
+        await settle()
+        expect(context.decodeAudioData).toHaveBeenCalled()
+        expect(sources).toHaveLength(success?1:0)
+        const results=metric.mock.calls.map(([key])=>key).filter(key=>key.startsWith("explore_"))
+        expect(results).toEqual(success?["explore_played","explore_grouped"]:["explore_dropped","explore_dropped"])
+    }finally{director.dispose();vi.unstubAllGlobals()}
+})
+
 it("a coleta espera a queda representante de duas pilhas agrupadas",async()=>{
     const {director,scene}=fixture()
     const audio=director.exploration,point={x:2,y:1}

@@ -19,58 +19,114 @@ const {AdventureCombatEvents}=await import("../../src/game/systems/Adventure/Mul
 const {AdventurePersistence}=await import("../../src/game/systems/Adventure/Expedition/AdventurePersistence")
 const {economy}=await import("../../src/game/systems/Adventure/Economy/AdventureEconomyBalance")
 const {AdventureInteraction}=await import("../../src/game/systems/Adventure/AdventureInteraction")
-const {AdventureScene}=await import("../../src/game/scenes/AdventureScene")
 const {AdventureExpedition}=await import("../../src/game/systems/Adventure/Expedition/AdventureExpedition")
 const {fixture,settle}=await import("../support/audioFixture")
 const {audioSettings}=await import("../../src/game/systems/Audio/AudioSettings")
 
+// Carregar a cena com dependências gráficas simuladas, mantendo create, cleanup,
+// reload, os callbacks de rede e o diretor de áudio reais.
+class View {
+    dispose(){}
+    clear(){}
+    sync(){}
+}
+for(const path of ["Dungeon/DungeonRig","Dungeon/DungeonLighting","Dungeon/DungeonFog","Dungeon/DungeonMinimap","AdventureInput"]){
+    vi.doMock(`../../src/game/systems/Adventure/${path}`,()=>({[path.split("/").at(-1)!]:View}))
+}
+vi.doMock("../../src/game/ui/Adventure/AdventureInventoryHud",()=>({AdventureInventoryHud:View}))
+vi.doMock("../../src/game/ui/Adventure/AdventureHud",()=>({AdventureHud:View}))
+vi.doMock("../../src/game/systems/Audio/DungeonAudio",()=>({DungeonAudio:class {close(){} tick(){}}}))
+vi.doMock("../../src/game/creature/character/PlayerTeam",()=>({PlayerTeam:class {activeTraits=[];getChildren(){return []}}}))
+vi.doMock("../../src/game/creature/monsters/EnemyTeam",()=>({EnemyTeam:class {getChildren(){return []}}}))
+vi.doMock("../../src/game/systems/Adventure/Dungeon/DungeonEncounters",()=>({encounters:()=>[]}))
+vi.doMock("../../src/game/systems/Adventure/Multiplayer/AdventureEconomyReplication",()=>({
+    AdventureEconomyReplication:class extends View {world={draw:vi.fn(),objects:new Map()}},
+}))
+vi.doMock("../../src/game/systems/Adventure/Party/AdventureParty",()=>({
+    AdventureParty:class extends View {recruit={draw:vi.fn()};flushExperience(){}},
+}))
+vi.doMock("../../src/game/systems/Adventure/Multiplayer/AdventureReplication",()=>({
+    AdventureReplication:class extends View {
+        constructor(_session:unknown,_game:unknown,_party:unknown,_sight:unknown,_release:unknown,readonly ready:()=>void){super()}
+        start(){}
+        after(){}
+    },
+}))
+vi.doMock("../../src/game/systems/Adventure/Expedition/ExpeditionRuntime",()=>({
+    ExpeditionRuntime:class {
+        constructor(game:unknown,config:unknown,_nav:unknown,_party:unknown,_economy:unknown,_session:unknown,_roster:unknown,reload:unknown){
+            return Object.assign(Object.create(ExpeditionRuntime.prototype),{
+                config,flow:new AdventureExpedition(),game,composition:()=>"a",reload,
+                party:{humans:[],flushExperience:vi.fn(),snapshot:()=>({members:[]}),experience:{snapshot:vi.fn()}},
+                roster:{snapshot:()=>({})},plan:{monster:"slime",attacks:[]},economy:{authority:{pendingReturns:()=>[]}},
+                sync:vi.fn(),afterReveal:vi.fn(),dispose:vi.fn(),
+            })
+        }
+    },
+}))
+const {AdventureScene}=await import("../../src/game/scenes/AdventureScene")
 it.each(["voto","debug","restauração"])("cena após restart: uma descida somente por voto, após carregar (%s)",async mode=>{
     const config={floor:1,theme:"dark-dungeon",seed:42,size:"small"} as const
-    const session={lobby:{attempt:"old",config:{...config,floor:1}}}
+    const lobby={attempt:"old",config,actors:[],boss:{monster:"slime"}}
+    const session={host:false,lobby,restart:()=>{lobby.attempt="new"}}
     const scene=new AdventureScene("maximus",config,session as never)
-    const flow=new AdventureExpedition()
-    flow.resume("won",1)
-    flow.call(["a"],0,"a")
     const write=vi.spyOn(AdventurePersistence.prototype,"write").mockImplementation(()=>{})
-    const {director,sources}=fixture()
-    const restart=vi.fn(()=>Object.assign(scene,{floor:2,loading:true,audioDirector:director}))
-    const runtime=Object.assign(Object.create(ExpeditionRuntime.prototype),{
-        config,flow,game:{combatClock:{nowMs:0}},composition:()=>"a",
-        party:{humans:[],flushExperience:vi.fn(),snapshot:()=>({members:[]}),experience:{snapshot:vi.fn()}},
-        roster:{snapshot:()=>({})},plan:{monster:"slime"},economy:{authority:{pendingReturns:()=>[]}},
-        sync:vi.fn(),afterReveal:vi.fn(),reload:()=>{
-            session.lobby.attempt="new"
-            session.lobby.config.floor=2
-            Reflect.get(scene,"reload")()
-        },
+    const {director,sources,scene:audio}=fixture()
+    director.dispose()
+    const post=runtime.Scenes.Events.POST_UPDATE
+    const restart=vi.fn(()=>{
+        audio.events.emit("shutdown")
+        expect(audio.events.listenerCount(post)).toBe(0)
+        scene.create()
     })
+    const graphics=()=>({setDepth(){return this},setVisible:vi.fn(),destroy:vi.fn()})
     Object.assign(scene,{
-        scene:{restart},floor:1,floorAttempt:"old",expedition:runtime,cleanup:()=>Object.assign(scene,{arrival:undefined}),
-        hero:{active:false},encounter:{phase:"playing"},formation:{flushExperience:vi.fn(),recruit:{draw:vi.fn()}},
-        reveal:vi.fn(),economy:{world:{draw:vi.fn()}},lighting:{sync:vi.fn()},minimap:{sync:vi.fn()},
-        drawMarkers:vi.fn(),rangeRing:{setVisible:vi.fn()},
+        scene:{restart,pause:vi.fn(),resume:vi.fn()},events:audio.events,game:audio.game,sound:audio.sound,cameras:audio.cameras,
+        lights:{setAmbientColor:vi.fn()},add:{graphics,group:vi.fn()},hero:{active:false},
+        installPhysicsTiming:vi.fn(),installPhysicsProgress:vi.fn(),installPhysicsRate:vi.fn(),installTweenClockResync:vi.fn(),
+        createLight:vi.fn(),createGraphicsQuality:vi.fn(),buildCover:vi.fn(),connectGraphicsQuality:vi.fn(),configurePhysics:vi.fn(),
+        sample:vi.fn(),publish:vi.fn(),reveal:vi.fn(),drawMarkers:vi.fn(),updateMusic:vi.fn(),
     })
+    const ready=()=>Reflect.get(scene,"replication").ready()
+    const frame=()=>audio.events.emit(post)
     try{
-        if(mode==="voto")runtime.vote("a",[flow.revision,"ready"])
-        else if(mode==="debug")runtime.descend(2)
-        else restart()
-        await Promise.resolve()
-        expect(restart).toHaveBeenCalledOnce()
-        const frame=Reflect.get(scene,"syncIndicators")
+        scene.create()
+        ready()
         frame()
         await settle()
         expect(sources).toHaveLength(0)
-        Object.assign(scene,{loading:false})
+        const previous=scene.audioDirector
+        expect(previous?.mixer).toBeDefined()
+        const expedition=Reflect.get(scene,"expedition")
+        expedition.flow.resume("won",1)
+        expedition.flow.call(["a"],0,"a")
+        if(mode==="voto")expedition.vote("a",[expedition.flow.revision,"ready"])
+        else if(mode==="debug")expedition.descend(2)
+        else Reflect.get(scene,"reload")()
+        await settle()
+        expect(restart).toHaveBeenCalledOnce()
+        expect(scene.floor).toBe(mode==="restauração"?1:2)
+        expect(scene.audioDirector).not.toBe(previous)
+        expect(scene.audioDirector?.mixer).toBeDefined()
+        const play=vi.spyOn(scene.audioDirector!.exploration,"play")
+        if(mode==="voto")expect(Reflect.get(scene,"arrival")).toEqual({floor:2,attempt:"new"})
+        expect(audio.events.listenerCount(post)).toBeGreaterThan(0)
         frame()
+        await settle()
+        expect(sources).toHaveLength(0)
+        expect(play).not.toHaveBeenCalled()
+        ready()
+        frame()
+        expect(play).toHaveBeenCalledTimes(mode==="voto"?1:0)
         await settle()
         frame()
         await settle()
         expect(sources).toHaveLength(mode==="voto"?1:0)
         if(mode==="voto"){
             expect(sources[0].start).toHaveBeenCalledOnce()
-            expect([...director.mixer!.voices][0].key).toBe("descend")
+            expect([...scene.audioDirector!.mixer!.voices][0].key).toBe("descend")
         }
-    }finally{director.dispose();write.mockRestore();vi.unstubAllGlobals()}
+    }finally{audio.events.emit("shutdown");write.mockRestore();vi.unstubAllGlobals()}
 })
 
 it.each(["voto","debug","erro"])("grava o checkpoint antes de confirmar a descida: %s",async mode=>{

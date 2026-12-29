@@ -52,7 +52,7 @@ Cada arquivo foi executado separadamente por `pnpm exec vitest run <caminho>`. P
 | `__tests__/game-audio/ExplorationSteps.test.ts` | 5 |
 | `__tests__/game-audio/ExplorationEconomyAudio.test.ts` | 21 |
 | `__tests__/game-audio/ExplorationReplication.test.ts` | 3 |
-| `__tests__/game-audio/ExplorationLifecycle.test.ts` | 6 |
+| `__tests__/game-audio/ExplorationLifecycle.test.ts` | 8 |
 | `__tests__/deployment/ExplorationAudioAnalytics.test.ts` | 3 |
 | `__tests__/game-audio/AdventureProgressionAudio.test.ts` | 11 |
 | `__tests__/game-adventure/AdventurePartyMultiplayer.test.ts` | 22 |
@@ -66,6 +66,12 @@ Pendentes no GitHub: suíte completa, TypeScript, build, `pnpm audio:check`, `pn
 Executados novamente os dois arquivos de economia e ciclo de vida (27 testes). Com relógio controlado, clique e tecla de interação, a carteira já estava na revisão de coleta antes da reprodução. O mixer iniciou `chest`, `treasureOpen`, `fallGold`, `gold`, inclusive com coleta anterior ao desenho. Com Interface zerada, iniciou `treasureOpen` e `fallGold`. Duas pilhas agrupadas compartilharam a queda antes da coleta.
 
 O recibo de consumo enviado ao outro participante continha somente o paciente. Reaplicar a revisão 2 imediatamente e depois da 3 contou duas duplicatas e manteve uma única voz; sincronização integral, outro andar, outro remetente e atualização sem recibo ficaram fora da contagem. Na cena simulada, o voto passou por checkpoint, `reload`, reinício simulado e `syncIndicators`: silêncio no carregamento, uma voz `descend` após a chegada e nenhuma em restauração ou salto de debug.
+
+### Revisão 2
+
+`ExplorationEconomyAudio` executa `AdventureScene.create()` antes e depois da transição. O reinício simula `shutdown` e usa a limpeza da cena. A réplica simulada entrega a conclusão do carregamento pelo callback registrado. Os eventos `POST_UPDATE` confirmaram silêncio durante a carga, um único início de `descend` após voto e nenhum na restauração ou no salto de debug. Phaser, rede, montagem do mundo e saída Web Audio são simulados.
+
+`ExplorationLifecycle` confirmou o agrupamento de duas pilhas antes da decodificação. As quedas de saque compartilham o prefixo `fall` com mortes e agora ficam fora da classificação de morte. Com sucesso, houve uma reprodução e um agrupamento; com erro de decodificação, dois descartes e nenhuma reprodução. Foram executados apenas os dois arquivos acima nesta rodada (29 testes).
 
 ## `play_summary` · audio / explorar
 
