@@ -23,6 +23,9 @@ const {AdventureExpedition}=await import("../../src/game/systems/Adventure/Exped
 const {fixture,settle}=await import("../support/audioFixture")
 const {audioSettings}=await import("../../src/game/systems/Audio/AudioSettings")
 
+// O Node do CI não tem `localStorage` global, e a persistência o resolve ao ser criada.
+const stubStorage=()=>vi.stubGlobal("localStorage",{getItem:()=>null,setItem:vi.fn(),removeItem:vi.fn()})
+
 // Carregar a cena com dependências gráficas simuladas, mantendo create, cleanup,
 // reload, os callbacks de rede e o diretor de áudio reais.
 class View {
@@ -69,6 +72,7 @@ it.each(["voto","debug","restauração"])("cena após restart: uma descida somen
     const config={floor:1,theme:"dark-dungeon",seed:42,size:"small"} as const
     const lobby={attempt:"old",config,actors:[],boss:{monster:"slime"}}
     const session={host:false,lobby,restart:()=>{lobby.attempt="new"}}
+    stubStorage()
     const scene=new AdventureScene("maximus",config,session as never)
     const write=vi.spyOn(AdventurePersistence.prototype,"write").mockImplementation(()=>{})
     const {director,sources,scene:audio}=fixture()
@@ -130,6 +134,7 @@ it.each(["voto","debug","restauração"])("cena após restart: uma descida somen
 })
 
 it.each(["voto","debug","erro"])("grava o checkpoint antes de confirmar a descida: %s",async mode=>{
+    stubStorage()
     const write=vi.spyOn(AdventurePersistence.prototype,"write").mockImplementation(()=>{
         if(mode==="erro")throw Error("storage")
     })
@@ -145,7 +150,7 @@ it.each(["voto","debug","erro"])("grava o checkpoint antes de confirmar a descid
         expect(runtime.destination).toBe(mode==="voto"?2:undefined)
         await Promise.resolve()
         expect(runtime.reload).toHaveBeenCalledTimes(mode==="erro"?0:1)
-    }finally{write.mockRestore()}
+    }finally{write.mockRestore();vi.unstubAllGlobals()}
 })
 
 it("mochila cheia recusa o componente e permite coletar o ouro",()=>{
