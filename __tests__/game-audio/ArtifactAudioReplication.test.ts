@@ -62,7 +62,7 @@ it.each(["antes","depois","oculto","restauração","vencido","descarte","expirou
             v.stop=()=>voices.delete(v)
             return true
         })
-        director.mixer={voices,start,stop:AudioMixer.prototype.stop,ctx:{state:"running"},
+        director.mixer={voices,start,stop:AudioMixer.prototype.stop,warnings:new Set(),ctx:{state:"running"},
             cache:{ready:()=>undefined,get:()=>pending}}
         const peer=Object.assign(Object.create(AdventureReplication.prototype),{
             game:guest,session,combat:replica,ready:true,party:[{unit:hero}],sight:{geo:{doors:[]}},

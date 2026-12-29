@@ -3,7 +3,7 @@ import type { Creature } from "../../creature/Creature"
 import { AdventureMusicState, type Frame } from "./AdventureMusicState"
 import { adventureCatalog, exploration as explorationThemes } from "./AdventureMusicCatalog"
 import type { MusicDirector } from "./MusicDirector"
-import { bossThemes, music, type Track } from "./MusicCatalog"
+import { expectedBosses, music, type Track } from "./MusicCatalog"
 import { impact } from "./CombatAudioResolver"
 import { nativeSpecies } from "./InfernoNecropolisAudio"
 import type { Cue } from "./AudioCatalog"
@@ -13,6 +13,7 @@ import { ThemeMusicEntry, type ThemeReport } from "./ThemeMusicEntry"
 
 export const adventureFields=["eligible","matched","changes","active_ms","interruptions","stable_ms","stable_count"] as const
 type Metric=typeof adventureFields[number]
+const thematicPack=(key:Track)=>music[key].pack==="s24" || music[key].pack==="s26"
 
 export class AdventureMusic {
     private state=new AdventureMusicState()
@@ -23,6 +24,7 @@ export class AdventureMusic {
     private entry?:ThemeMusicEntry
     private meeting?: "boss"|"combat"
     private readonly bossEncounter={}
+    private bossEntry?:{expected:Track,entry?:ThemeMusicEntry}
     private encounter={}
     private matched=false
     private eligible=false
@@ -82,6 +84,7 @@ export class AdventureMusic {
         this.warm=undefined
         this.pause()
         this.desired=this.expected=this.meeting=undefined
+        this.entry?.pause()
         this.entry=undefined
         this.stable=false
     }
@@ -100,6 +103,7 @@ export class AdventureMusic {
         if(this.director) this.region=new ThematicMusicState()
         this.reset()
         this.bossCounted=this.bossMatched=false
+        this.bossEntry=undefined
         this.last=undefined
         this.cursors.clear()
         this.director=undefined
@@ -143,14 +147,17 @@ export class AdventureMusic {
             this.eligible=true
             if(meeting==="boss") this.bossCounted=true
         }
-        const expected=boss!==undefined?bossThemes.get(boss):meeting?undefined:explorationThemes[this.theme]?.[0]
+        const expected=boss!==undefined?expectedBosses.get(boss):meeting?undefined:explorationThemes[this.theme]?.[0]
         if(this.desired!==key || this.expected!==expected){
             if(this.expected!==expected) this.entry=undefined
             this.expected=expected
+            // A reconnect resets playback, but only close() ends this floor's encounter.
+            if(boss!==undefined && this.bossEntry?.expected===expected) this.entry??=this.bossEntry?.entry
             this.entry??=ThemeMusicEntry.selection(expected,key,d.enabled,this.themeReport)
+            if(boss!==undefined && expected) this.bossEntry={expected,entry:this.entry}
             this.remember()
             // A delayed exploration download must not prolong a resolved battle.
-            if(key && this.desired && music[this.desired].pack==="s24" && meeting!=="boss" &&
+            if(key && this.desired && thematicPack(this.desired) && meeting!=="boss" &&
                 music[this.desired].screen==="boss") d.stop(true)
             this.desired=key
             this.stable=false
@@ -158,7 +165,7 @@ export class AdventureMusic {
             if(key){
                 const position=this.cursors.get(key) ?? (mode==="intense"?music.flight.markers[1]/music.flight.rate:0)
                 const pack=music[key].pack
-                d.select(key,true,{position,recover:pack==="s24" || pack==="s25",entry:this.entry,
+                d.select(key,true,{position,recover:thematicPack(key) || pack==="s25",entry:this.entry,
                     started:()=>{
                         if(this.desired!==key) return
                         this.region.played(key)

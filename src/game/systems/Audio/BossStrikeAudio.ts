@@ -8,7 +8,7 @@ import { infernal } from "./InfernoNecropolisCatalog"
 import { lairAttack } from "./DragonsLairCatalog"
 import { bindBreath } from "./DragonsLairAudio"
 import { isStrike13, type Strike13 } from "./FrostForestAudioCatalog"
-import type { Voice } from "./AudioMixer"
+import type { AudioMixer, Voice } from "./AudioMixer"
 import { templeStrike, realm, type TempleStrike, type Realm } from "./TempleAbyssAudioCatalog"
 
 // One presenter per rotation (including a lineage), or per Tower caster.
@@ -51,7 +51,10 @@ export class BossStrikeAudio {
         if((id==="royal-execution" || id==="hell-charge") && s.points[0] && audio.sees(s.points[0]))return s.points[0]
         return s.lanes && victim && audio.sees(victim)?{x:victim.x,y:victim.y}:s.origin
     }
+    private protectedMixer?:AudioMixer
     private stop(){
+        this.protectedMixer?.protectMusic?.(this,false)
+        this.protectedMixer=undefined
         this.interruptBreath()
         this.sample?.finish()
         this.sample=undefined
@@ -121,6 +124,10 @@ export class BossStrikeAudio {
             this.announced=true
             this.stop()
             return
+        }
+        if(actor.name==="archdemon" || actor.name==="seraph" || actor.name==="elder_dragon"){
+            this.protectedMixer=audio.mixer
+            this.protectedMixer?.protectMusic?.(this,true)
         }
         const token=this.token
         const valid=()=>this.token===token && !!this.audible(actor,s) && left()>0

@@ -44,6 +44,20 @@ afterEach(()=>{
 })
 
 const explore={phase:"explore",revision:1,shop:false,near:false,rage:false} as const
+it("repetir a antessala não revela o Dragão e repetir a batalha não reinicia a alternativa",async()=>{
+    const {ctx,fetch}=fixture()
+    const director=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
+    const score=new AdventureMusic("dragons-lair",{} as Creature,vi.fn())
+    const species=vi.fn(()=>"elder_dragon")
+    for(const t of [1,2])score.tick(director,t,t,{...explore,near:true},species)
+    expect(species).not.toHaveBeenCalled()
+    for(const t of [3,4])score.tick(director,t,t,{...explore,phase:"battle"},species)
+    await settle()
+    expect(fetch.mock.calls.some(([url])=>url.includes("dragon"))).toBe(false)
+    expect(fetch.mock.calls.filter(([url])=>url.includes("flight-00"))).toHaveLength(1)
+    score.close()
+})
+
 it.each([["necropolis","nightLord"],["abyssal-void","awakening"]] as const)(
     "%s: convidado distante prepara e descarta a entrada pelo voto recebido",async(theme,key)=>{
         const {ctx}=regionalFixture()

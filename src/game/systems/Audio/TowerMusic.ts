@@ -1,9 +1,9 @@
 import type { Game } from "../../scenes/Game"
 import type { AudioDirector } from "./AudioDirector"
 import type { MusicDirector } from "./MusicDirector"
-import { bossThemes, music, towerAvailable, type Track } from "./MusicCatalog"
+import { expectedBosses, music, towerAvailable, type Track } from "./MusicCatalog"
 import { adventureCatalog, exploration } from "./AdventureMusicCatalog"
-import { ThemeMusicEntry } from "./ThemeMusicEntry"
+import { ThemeMusicEntry, themeEvent } from "./ThemeMusicEntry"
 import { ThematicMusicMetrics } from "./ThematicMusicMetrics"
 import { TowerMusicState } from "./TowerMusicState"
 import { ROUND_RESOLVED_EVENT, type SoakOutcome } from "../Performance/SoakRunner"
@@ -31,6 +31,15 @@ export class TowerMusic {
         this.state=new TowerMusicState(game.runProgression.runId)
         const life=audio.life
         life.add(()=>this.close())
+        life.add(adventureCatalog.onAttach(()=>{
+            if(this.closed || this.audio.debug)return
+            if(this.phase==="prepare"){
+                if(this.key!==this.preparation()) this.prepare()
+            } else if(this.phase==="fight" && this.boss){
+                const key=this.state.combat(this.boss)
+                if(key!==this.key)this.play(key)
+            }
+        }))
         life.on(game.events,"gamestate",(state:string)=>{
             if (this.closed) return
             if (state==="fighting") this.fight()
@@ -115,14 +124,15 @@ export class TowerMusic {
     }
     private play(key:Track, short=false) {
         this.checkpoint()
-        if(this.key!==key || this.audio.debug) this.entry=undefined
+        // A fight keeps one entry, even if a late import changes the track.
+        if(this.audio.debug || (this.phase!=="fight" && this.key!==key)) this.entry=undefined
         this.key=key
         const generation=++this.generation
         if (this.closed || this.audio.debug) return
         const theme=this.game.appearance?.theme
         const expected=this.phase==="prepare" && theme ? exploration[theme]?.[0] :
-            this.phase==="fight" && this.boss ? bossThemes.get(this.boss) : undefined
-        this.entry??=ThemeMusicEntry.selection(expected,key,this.player.enabled,(...args)=>this.game.events.emit("music-s24",...args))
+            this.phase==="fight" && this.boss ? expectedBosses.get(this.boss) : undefined
+        this.entry??=ThemeMusicEntry.selection(expected,key,this.player.enabled,(...args)=>this.game.events.emit(themeEvent(args[0]),...args))
         this.observe(this.player.enabled)
         if(!this.available(key)){
             this.player.stop(true)

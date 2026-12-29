@@ -169,11 +169,18 @@ export class AudioMixer {
         this.master.gain.value = settings.muted ? 0 : settings.master * 0.004
         this.balance()
     }
+    private warnings=new Set<object>()
+    protectMusic(source:object,active:boolean){
+        if(this.warnings.has(source)===active)return
+        if(active)this.warnings.add(source)
+        else this.warnings.delete(source)
+        if(this.settings)this.balance()
+    }
     private balance() {
         let duck = false
         for (const v of this.voices) if (v.priority <= 2 && !v.preview) duck = true
         for (const name of Object.keys(this.channels) as Channel[]) {
-            const lower = duck && name !== "combat"
+            const lower = (duck && name !== "combat") || (name==="music" && this.warnings.size>0)
             const gain = this.channels[name].gain
             gain.cancelScheduledValues(this.ctx.currentTime)
             if (!this.settings[name]) gain.value = 0
@@ -293,6 +300,10 @@ export class AudioMixer {
         return true
     }
     stop(preview?: boolean, preserve?: Voice, keepNavigation = false, tails?:ReadonlyMap<Voice,number>, impact?: Voice) {
+        if(preview!==true && this.warnings.size){
+            this.warnings.clear()
+            if(this.settings)this.balance()
+        }
         for (const v of this.voices) {
             if(tails?.has(v)) continue
             if (keepNavigation && !v.preview && v.key in navigationSounds) continue

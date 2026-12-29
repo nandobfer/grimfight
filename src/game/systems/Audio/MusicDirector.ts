@@ -144,29 +144,31 @@ export class MusicDirector {
             if (this.anticipate && !intent && (key==="grimfight" || key==="gathering")) this.loader.anticipate(music[key === "grimfight" ? "gathering" : "grimfight"].chunks[0])
         }, error => {
             const active = this.current === player || this.pending === player
+            // Returning to the playing track can reuse the source with a new intent.
+            const latest = this.intent
             if (this.current === player && this.target === key) {
                 this.saved = player.position()
-                intent?.interrupted?.(this.saved)
+                latest?.interrupted?.(this.saved)
             }
             player.dispose()
             if (this.current === player) this.current = undefined
             if (this.pending === player) this.pending = undefined
             if (!active || this.target !== key) return
-            intent?.entry?.error()
+            latest?.entry?.error()
             this.error = true
-            intent?.gap?.()
-            if (intent?.ended) {
+            latest?.gap?.()
+            if (latest?.ended) {
                 this.stop()
-                intent.ended()
-            } else if (intent?.failed && !intent.recover) {
+                latest.ended()
+            } else if (latest?.failed && !latest.recover) {
                 // The owner reports the failure; recovery waits for an explicit or online retry.
                 this.retire(.45)
-                intent.failed()
-            } else if (intent && this.intent===intent) {
-                intent.failed?.()
+                latest.failed()
+            } else if (latest && this.intent===latest) {
+                latest.failed?.()
                 this.retire(.25)
                 this.recovery=setTimeout(()=>{
-                    if (this.intent===intent && this.enabled && !this.paused) this.retry()
+                    if (this.intent===latest && this.enabled && !this.paused) this.retry()
                 },this.retryDelay)
                 this.retryDelay=Math.min(this.retryDelay*2,30000)
             }

@@ -4,6 +4,7 @@ import { bossMusic, bossThemes, music, s25, themeTracks, type Track } from "./Mu
 export const exploration: Partial<Record<DungeonTheme,readonly Track[]>> = {
     "dark-dungeon":["steps"],"forgotten-forest":["grove"],"frozen-cathedral":["snow"],
     necropolis:["sepulchre","condemned"],"abyssal-void":["drowned"],
+    "infernal-throne":["throne"],"celestial-temple":["mages"],"dragons-lair":["depths"],
 }
 export const privateTracks = (["steps",...themeTracks,...s25] as Track[]).filter(key=>!music[key].distributable)
 
@@ -18,6 +19,11 @@ export class AdventureMusicCatalog {
     private privatePaths = new Set(privateTracks.flatMap(k=>music[k].chunks.map(b=>b.file)))
     private files = new Map<string,File>()
     private generation=0
+    private listeners=new Set<()=>void>()
+    onAttach(listener:()=>void){
+        this.listeners.add(listener)
+        return ()=>{this.listeners.delete(listener)}
+    }
     async verify(files:File[],signal:AbortSignal){
         const generation=this.generation
         if(globalThis.isSecureContext===false || !globalThis.crypto?.subtle || !files.length) return false
@@ -48,6 +54,7 @@ export class AdventureMusicCatalog {
         }
         if(byName.size) return false
         this.files = next
+        for(const listener of this.listeners)listener()
         return true
     }
     clear() { this.generation++; this.files.clear() }

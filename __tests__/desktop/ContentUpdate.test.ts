@@ -9,6 +9,7 @@ import type { Release } from "../../desktop/src/release"
 import { REQUIRED_SHELL, type ContentUpdate } from "../../src/platform/desktop"
 import { pack, release, type Files } from "./release"
 import { music } from "../../src/game/systems/Audio/MusicCatalog"
+import themes from "../../src/game/systems/Audio/S26Blocks.json"
 
 const site = "https://site.test"
 const old: Files = { "index.html": "page A", "assets/app.js": "code A", "assets/hero.png": "hero" }
@@ -72,6 +73,8 @@ describe("desktop content update", () => {
         const store = launch()
         expect(served(store,`/${file}?v=a1`)).toBe("audio")
         expect(store.find(`/assets/${music.steps.chunks[0].file}?v=a1`)).toBeUndefined()
+        for(const track of Object.values(themes))
+            expect(store.find(`/assets/${track.chunks[0].file}?v=a1`)).toBeUndefined()
         const files = {...next,[file]:"audio"}
         const server = new Site(release("a2",files),files)
         await updater(store, server).check()

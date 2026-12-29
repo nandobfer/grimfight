@@ -1,5 +1,7 @@
 # Grim Fight
 
+As seis músicas do Trono Infernal, Templo Celestial e Covil do Dragão estão em [escuta privada](docs/evidence/gri-261/README.md). Em HTTPS ou localhost, selecione os blocos locais em **Debug → Sons** e feche o painel para ouvir durante a partida.
+
 Para avaliar a música da Floresta Esquecida e da Catedral Congelada, abra **Debug → Sons** por HTTPS ou localhost e selecione os blocos privados das faixas. [Roteiro da Torre e da Aventura](docs/evidence/gri-259/README.md).
 
 Para ouvir a trilha da Necrópole e do Vazio Abissal, abra **Debug → Sons → Escuta privada** por HTTPS ou localhost e selecione os blocos locais. [Faixas, chefes e seeds da S25](docs/evidence/gri-260/README.md).

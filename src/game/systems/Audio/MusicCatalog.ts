@@ -2,6 +2,7 @@ import blocks from "./MusicBlocks.json" with { type: "json" }
 import adventure from "./AdventureBlocks.json" with { type: "json" }
 import takes from "./TowerBlocks.json" with { type: "json" }
 import themes from "./ThemeBlocks.json" with { type: "json" }
+import s26Blocks from "./S26Blocks.json" with { type: "json" }
 import regionalTakes from "./S25Blocks.json" with { type: "json" }
 
 export const towerTitles = {
@@ -9,7 +10,7 @@ export const towerTitles = {
     breath: "The Last Breath", steel: "Aço e Sangue", lastStand: "Até o Último Homem",
 }
 export type TowerTrack = keyof typeof towerTitles
-export type ThemeTrack = keyof typeof themes
+export type ThemeTrack = keyof typeof themes | keyof typeof s26Blocks
 type Regional = keyof typeof regionalTakes
 export type Track = keyof typeof blocks | keyof typeof adventure | TowerTrack | ThemeTrack | Regional
 export type Block = typeof blocks.grimfight.chunks[number]
@@ -47,7 +48,7 @@ function towerScore(key:TowerTrack) {
 const tower=Object.fromEntries(keys.map(key=>[key,towerScore(key)])) as Record<TowerTrack,ReturnType<typeof towerScore>>
 // Add an individual clearance only after documenting the recording's terms and credit.
 const clearances:Partial<Record<ThemeTrack,{license:string;terms:string}>>={}
-function candidate<K extends ThemeTrack>(key:K,title:string,screen:"exploration"|"boss") {
+function candidate<K extends keyof typeof themes>(key:K,title:string,screen:"exploration"|"boss") {
     const clearance=clearances[key]
     return {...common,...themes[key],pack:"s24",screen,title,fade:screen==="boss" ? .75 : 1.6,
         revision:key==="wrath" ? 2 : 1,
@@ -61,7 +62,28 @@ const scores = {
     frostMarch:candidate("frostMarch",themes.frostMarch.source.titulo,"boss"),
     wrath:candidate("wrath","Wrath of the Ancients","boss"),
 }
-export const themeTracks=Object.keys(scores) as ThemeTrack[]
+function score<K extends keyof typeof s26Blocks>(key:K,screen:"boss"|"exploration",title:string,recipe?:string) {
+    const permission=clearances[key]
+    return {...common,...s26Blocks[key],pack:"s26",screen,title,fade:screen==="boss"?.8:1.8,
+        author:recipe?"Astra":"Sete Mundos V3 · Dndicas",
+        recipe:recipe?`assets-src/audio/music/${recipe}.py`:"scripts/music-rig/s26.py",
+        distributable:!!permission,terms:permission?.terms??"private",license:permission?.license??"pending"}
+}
+const s26={
+    throne:score("throne","exploration","Throne of Damnation","throne-of-damnation"),
+    lord:score("lord","boss","Lord of Hell","lord-of-hell"),
+    angel:score("angel","boss","The Fallen Angel","the-fallen-angel"),
+    mages:score("mages","exploration",s26Blocks.mages.source.titulo),
+    depths:score("depths","exploration",s26Blocks.depths.source.titulo),
+    dragon:score("dragon","boss",s26Blocks.dragon.source.titulo),
+}
+export const themeTracks=[...Object.keys(scores),...Object.keys(s26)] as ThemeTrack[]
+// The scoring brief remains independent of the runtime lookup and its fallbacks.
+export const expectedBosses:ReadonlyMap<string,ThemeTrack>=new Map([
+    ["ancient_ent","wrath"],["glacial_guardian","frostMarch"],
+    ["archdemon","lord"],["seraph","angel"],["elder_dragon","dragon"],
+])
+
 // Only add a title after explicit clearance for this recording and these terms.
 const licensed = new Set<Regional>()
 export const s25 = Object.keys(regionalTakes) as Regional[]
@@ -74,13 +96,13 @@ function regionalScore(key:Regional) {
         license:distributable?common.license:"pending"}
 }
 const regional=Object.fromEntries(s25.map(key=>[key,regionalScore(key)])) as Record<Regional,ReturnType<typeof regionalScore>>
-export const music={...menu,...adventureScores,...tower,...scores,...regional}
+export const music={...menu,...adventureScores,...tower,...scores,...s26,...regional}
 export const tracks = (Object.keys(music) as Track[]).filter(key=>music[key].distributable || (towerAvailable && music[key].screen==="tower"))
 export const musicPaths = tracks.filter(k=>music[k].distributable).flatMap(key => music[key].chunks.map(b => b.file))
 
 // Species themes are shared by the modes; each mode supplies its own fallback.
 export const bossThemes: ReadonlyMap<string,Track> = new Map<string,Track>([
-    ["skeleton_king","king"],["ancient_ent","wrath"],["glacial_guardian","frostMarch"],
+    ["skeleton_king","king"],...expectedBosses,
     ["lich","nightLord"],["devourer","awakening"],
 ])
 export function bossMusic(species:string, themes=bossThemes, fallback:Track="lastStand"):Track {

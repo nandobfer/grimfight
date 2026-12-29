@@ -37,7 +37,7 @@ function setup(){
         return true
     })
     const cache={ready:vi.fn(()=>({})),get:vi.fn(async()=>({}))}
-    Object.assign(d,{mixer:{ctx:{state:"running"},voices,start,cache,stop:AudioMixer.prototype.stop}})
+    Object.assign(d,{mixer:{ctx:{state:"running"},voices,start,cache,stop:AudioMixer.prototype.stop,warnings:new Set()}})
     const idle=()=>{scene.state="idle";events.emit("gamestate","idle")}
     return {actor,victim,scene,d,events,start,cache,voices,idle}
 }

@@ -1,5 +1,7 @@
 # Auditoria de propriedade intelectual e licenças (GRI-218 · Steam S01)
 
+**GRI-261 · pendente por obra e gravação.** Três partituras Astra com VSCO 2 CE (CC0) e síntese própria, três matrizes de Sete Mundos V3. A licença dos instrumentos não define os direitos das faixas. Confirmar autoria, atribuição, adaptação, redistribuição e uso comercial na Steam das seis tomadas antes de incluir nos créditos e pacotes. [Procedência e revisão](../evidence/gri-261/README.md).
+
 **Pendência GRI-260:** as cinco [gravações S25 de Sete Mundos V3](../evidence/gri-260/README.md) estão restritas à avaliação local. Falta autorização individual da matriz, adaptação em blocos, atribuição, licença, redistribuição e uso comercial na Steam, além do parecer artístico em jogo. Nenhum bloco integra o pacote, os créditos ou a licença pública.
 
 **Pendência GRI-252:** as quatro composições da Torre e as duas candidatas de Sete Mundos V3 permanecem em escuta privada. Antes de incluir gravações, confirmar atribuição, adaptação das matrizes, redistribuição, termos comerciais para Steam e aprovação artística. [Fontes e medições](../evidence/gri-252/README.md).

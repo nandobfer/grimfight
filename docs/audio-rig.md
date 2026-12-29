@@ -1,5 +1,7 @@
 # Audio Rig · efeitos do Grim Fight
 
+**S26 · música e avisos.** `BossStrikeAudio` mantém a música atenuada durante o preparo audível do Arquidemônio, Serafim e Dragão Ancião, inclusive nos intervalos entre o aviso e a camada contínua. A prioridade das vozes e os preparos ativos usam uma única redução em `AudioMixer`. Cada aviso libera sua participação ao sair de vista, ser interrompido ou resolver. [Roteiro do Sopro](evidence/gri-261/README.md).
+
 **S17 · Exploração da Aventura.** Em Debug → Sons, procure `exploracao-17` para ouvir as variantes A/B/C. As sequências **Exploração · Sala comum**, **Exploração · Tesouro** e **Exploração · Expedição** incluem as referências do piloto. [Produção offline, leitura de `audio / explorar` e roteiro em jogo](evidence/gri-258/README.md).
 
 **S16 · Covil do Dragão.** Em **Debug → Sons**, filtre por `covil-16`, espécie ou habilidade. Compare A/B/C, repita as camadas da câmara e use **Ouvir fases** nos sete golpes. A partida ajusta a preparação pelo relógio de combate e confirma o impacto na execução da área. [Mapa de eventos, autoria, medições e escuta](evidence/gri-257/README.md).

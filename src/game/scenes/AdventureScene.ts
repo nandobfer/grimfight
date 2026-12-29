@@ -5,6 +5,7 @@ import { restoringFlows } from "../systems/Audio/PoisonAbilityAudio"
 import { AudioDirector } from "../systems/Audio/AudioDirector"
 import { FeralTrait } from "../systems/Traits/FeralTrait"
 import { audioSession } from "../systems/Audio/AudioSession"
+import { themeEvent } from "../systems/Audio/ThemeMusicEntry"
 import { AdventureMusic } from "../systems/Audio/AdventureMusic"
 import { discoveredGate } from "../systems/Audio/AdventureMusicState"
 import { AdventureAudioGroups } from "../systems/Audio/BestiaryMetrics"
@@ -394,7 +395,7 @@ export class AdventureScene extends Game {
         if(this.audioDirector){
             this.audioDirector.adventureMusic=new AdventureMusic(this.settings.theme,this.hero,
                 (field,count,encounter)=>this.events.emit("music-adventure",field,count,encounter),
-                (...args)=>this.events.emit("music-s24",...args),
+                (...args)=>this.events.emit(themeEvent(args[0]),...args),
                 (...args)=>this.events.emit("music-s25",...args))
         }
         if(this.audioDirector)

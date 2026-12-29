@@ -1,4 +1,4 @@
-# Music Rig · S21 a S25
+# Music Rig · S21 a S26
 
 ## Mata e gelo · S24
 
@@ -7,6 +7,16 @@ Na preparação da Torre e na exploração da Aventura, a Floresta usa **O Bosqu
 As quatro gravações aguardam autorização. Use **Debug → Sons** em HTTPS ou localhost. Selecione todos os MP3 de uma ou mais faixas de uma só vez. Cada seleção é validada por nome, tamanho e SHA-256 antes de substituir arquivos da sessão. Uma seleção inválida preserva a anterior. Feche a prévia para ouvir a trilha em contexto. A volta ao menu libera os arquivos.
 
 Sem os blocos, a Torre usa a preparação e o confronto genéricos da S22 quando disponíveis. A Aventura mantém a exploração sem música e usa **No Way Back** para chefes sem gravação disponível. O Rei Esqueleto mantém **King of the Dead**. [Produção](../assets-src/audio/music/s24/README.md) · [Medições, telemetria e roteiro](evidence/gri-259/README.md).
+
+## S26 · Trono, Templo e Covil
+
+[Produção offline](../assets-src/audio/music/s26/README.md) · [Repertório, medições e cenários](evidence/gri-261/README.md)
+
+`pnpm music:generate s26` gera uma tomada privada nova. `pnpm music:import s26` verifica apenas obras liberadas em `MusicCatalog`, seguindo a política de licença do importador. Se nenhuma estiver liberada, copia zero blocos. Cada nova licença deve ser conferida no catálogo, no importador e na auditoria Steam. `musicPaths` alimenta o pacote opcional; o desktop recebe os arquivos públicos da versão.
+
+Na preparação e exploração vale o tema efetivo. O chefe usa a espécie, independentemente da arena. Sem a gravação específica, a Torre usa as alternativas disponíveis da S22 e a Aventura mantém No Way Back para o confronto. O silêncio musical preserva os outros canais. O debug verifica nome, tamanho e SHA-256 antes de anexar o conjunto; importar outra faixa preserva as anteriores. A leitura local dispensa rede e armazenamento persistente.
+
+`audio / musica-trono-templo-covil`: no `play_summary`, agrupe por versão e modalidade. Com prefixo `music_s26_`, divida a soma de `matched` ou `selection_failed` pela de `eligible`, e `transition_ms` por `transitions` para a latência média ativa. `area_` e `boss_` distinguem elegibilidade e acerto. Uma falha recuperada pode gerar acerto posterior. Compare `interruptions`, `overflow`, quantidade de resumos, `averageFps` e `samples`. A associação permanece local entre janelas de até 12 amostras de cinco segundos ativos, com saldo ao sair. Sem gravações privadas, debug, envio de identificadores, áudio ou eventos por bloco. Desktop, offline, DNT, bloqueadores e saídas abruptas limitam a cobertura. A S26 privada não produz amostra pública.
 
 O primeiro gesto habilita o áudio. **Grimfight** apresenta o menu. **The Gathering**
 acompanha modo, arena, personagens e lobby. Ao iniciar a partida a trilha sai

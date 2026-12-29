@@ -32,7 +32,7 @@ const take=process.env.MUSIC_PRIVATE_S24
 it.runIf(take)("valida os WAV e todos os blocos locais, preservando anexos após corrupção",async()=>{
     vi.stubGlobal("crypto",webcrypto)
     const signal=new AbortController().signal
-    for(const key of themeTracks){
+    for(const key of themeTracks.filter(k=>music[k].pack==="s24")){
         const track=music[key]
         expect(createHash("sha256").update(readFileSync(join(take!,key+".wav"))).digest("hex")).toBe(track.master)
         const files=track.chunks.map(b=>new File([Uint8Array.from(readFileSync(join(take!,b.file)))],b.file.split("/").pop()!))
