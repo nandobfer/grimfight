@@ -22,6 +22,7 @@ import { dungeonPack } from "../../src/game/systems/Audio/DungeonAudioCatalog.ts
 const mode = process.argv[2]
 const combat = "combate-universal-01"
 const commerce = "comercio-18"
+const sweepModule = "src/game/systems/Audio/TailSweepSamples.ts"
 const packs = new Set(Object.values(sounds).map(s => s.pack))
 const selected = process.argv[3]
 if (new Set(audioPaths).size !== audioPaths.length) throw Error("Duplicate sound path")
@@ -38,6 +39,11 @@ for (const pack of selected ? [selected] : mode === "check" ? packs : ["piloto-0
 function verify(pack: string, manifest: string, names: string[], folder: string, raw: boolean) {
     const hashes = JSON.parse(readFileSync(`${manifest}/sources.json`, "utf8"))
     const refs = JSON.parse(readFileSync(`${manifest}/conferencia.json`, "utf8"))
+    if (pack === lairPack) {
+        const digest = hashes["tail-sweep-burst-a"].mp3
+        if (!readFileSync(sweepModule, "utf8").includes(`export const sweepMp3Sha256 = "${digest}"`))
+            throw Error("Stale TailSweepSamples.ts: run pnpm audio:import covil-16")
+    }
     if (pack === "piloto-01" && names.length !== 45) throw Error("Pilot coverage")
     if (!names.length || Object.keys(hashes).length !== names.length || (pack !== "piloto-01" && Object.keys(refs.mp3).length !== names.length)) throw Error(pack)
     for (const s of Object.values(sounds).filter(s => s.pack === pack)) {
@@ -135,9 +141,12 @@ function renderCombat(pack: string, source: string, dest: string, run: (file: st
     run(`${source}/forja.py`, output, spec, mode)
     run("scripts/audio-rig/measure.py", output, output, ...(pack===poisonPack?["--strict"]:[]))
     if (mode === "generate") return
+    // Decode the verified input before replacing distributed files.
+    if (pack === lairPack) run(`${source}/sweep.py`, output)
     mkdirSync(dest, { recursive: true })
     for (const [, s] of family) for (const file of s.files) copyFileSync(join(output, basename(file)), `public/assets/${file}`)
     for (const name of ["sources.json", "conferencia.json"]) copyFileSync(join(output, name), join(source, name))
+    if (pack === lairPack) copyFileSync(join(output, "TailSweepSamples.ts"), sweepModule)
     const names = family.flatMap(([, s]) => s.files.map((file) => basename(file, ".mp3")))
     verify(pack, source, names, dest, false)
 }

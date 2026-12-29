@@ -44,7 +44,7 @@ Soma offline de dois segundos, alinhada pelo início, mesma variante em `vaultAi
 
 | Arquivo em `__tests__/` | Passaram |
 |---|---:|
-| `game-audio/DragonsLairRig.test.ts` | 2 |
+| `game-audio/DragonsLairRig.test.ts` | 3 |
 | `game-audio/DragonsLairEnvironment.test.ts` | 2 |
 | `game-audio/DragonsLairBestiary.test.ts` | 5 |
 | `game-audio/DragonsLairBoss.test.ts` | 25 |
@@ -66,11 +66,9 @@ Rodada 4 (F2 e F3): os dois testes novos reproduziram as falhas antes da correç
 
 Rodada 5 (F2): a rodada 4 liberava a decodificação antes do golpe. Mantendo-a pendente até 80 ms após o FX, o teste da seed 108 falhou com zero inícios. Agora, ao lançar a Torre ou o Covil com o áudio silenciado, o mixer reserva a variante A a partir das amostras incorporadas, sem aguardar rede ou `decodeAudioData`. O canal foi reativado na pausa a meio preparo. Houve um único início aos 1.250 ms, junto ao FX, e nenhum novo início ao liberar a decodificação aos 1.330 ms. `pnpm exec vitest run __tests__/game-audio/DragonsLairBoss.test.ts`: 25/25.
 
-`TailSweepSamples.ts` acrescenta 131.900 bytes de fonte antes da compressão. O buffer estéreo ocupa 197.568 bytes do cache compartilhado. A receita confere `tail-sweep-burst-a.mp3` contra `sources.json` e extrai PCM de 16 bits a 44.100 Hz, mantendo o MP3 intacto. Duas extrações offline e a reconstrução dos dois canais entregues ao mixer no teste deram o mesmo SHA-256: `a72ad9b642c76967a17dcaad6053f0d17d6c85a8d102ef210340a4fa91daa4bc`.
+O buffer estéreo ocupa 197.568 bytes do cache compartilhado. A receita confere `tail-sweep-burst-a.mp3` contra `sources.json` e extrai PCM de 16 bits a 44.100 Hz, mantendo o MP3 intacto. Duas extrações offline e a reconstrução dos dois canais entregues ao mixer no teste deram o mesmo SHA-256: `a72ad9b642c76967a17dcaad6053f0d17d6c85a8d102ef210340a4fa91daa4bc`.
 
-```sh
-PATH=$HOME/.local/bin:$PATH UV_CACHE_DIR=/tmp/opencode/gri257-uv uv run --offline --no-project --with numpy==2.5.5 --with scipy==1.18.1 --with soundfile==0.14.0 --with imageio-ffmpeg==0.8.2 python assets-src/audio/packages/covil-16/sweep.py
-```
+Rodada 6 (F4): `pnpm audio:import covil-16` passou a executar `sweep.py` automaticamente no diretório `SFX_LAIR` antes de substituir a distribuição. A reimportação offline de `grim-covil-16-ZD6Wkd` conferiu 156/156 arquivos sem alterar MP3 nem manifestos. `TailSweepSamples.ts` registra os hashes da variante A (`696d448db8d66b5233e592e911ed87d8dc4f777e38bae37cff9fc05546f5b9c5`) e do PCM. A verificação do pacote compara a origem com o manifesto validado. `DragonsLairRig.test.ts` rejeitou o módulo anterior e passou após a importação (3/3), comparando diretamente o MP3 público e as amostras incorporadas com os hashes gerados. `DragonsLairBoss.test.ts` passou em 25/25 casos com o hash de PCM da importação.
 
 Suíte completa e build reservados ao GitHub Actions. TypeScript do projeto, `pnpm audio:check` e `pnpm check:assets` pendentes: não há etapas explícitas para os três no fluxo de CI consultado.
 

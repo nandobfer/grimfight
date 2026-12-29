@@ -1,6 +1,7 @@
 import {it,expect,vi,afterEach} from "vitest"
 import {EventEmitter} from "node:events"
 import {createHash} from "node:crypto"
+import {sweepPcmSha256} from "../../src/game/systems/Audio/TailSweepSamples"
 const runtime=await vi.hoisted(async()=>{
     const {createPhaserRuntimeStub}=await import("../support/phaserRuntimeStub")
     return Object.assign(globalThis,{Phaser:createPhaserRuntimeStub()}).Phaser
@@ -367,7 +368,7 @@ it.each(["ready","failure","shutdown","timeout","reactivate"] as const)("pré-ca
                 for(const channel of [0,1]){
                     buffer.getChannelData(channel).forEach((v,i)=>pcm.writeInt16LE(v*32768,i*4+channel*2))
                 }
-                expect(createHash("sha256").update(pcm).digest("hex")).toBe("a72ad9b642c76967a17dcaad6053f0d17d6c85a8d102ef210340a4fa91daa4bc")
+                expect(createHash("sha256").update(pcm).digest("hex")).toBe(sweepPcmSha256)
                 host.clock.advance(80)
                 release()
             }

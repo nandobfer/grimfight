@@ -2,6 +2,8 @@
 
 **S16 · Covil do Dragão.** Em **Debug → Sons**, filtre por `covil-16`, espécie ou habilidade. Compare A/B/C, repita as camadas da câmara e use **Ouvir fases** nos sete golpes. A partida ajusta a preparação pelo relógio de combate e confirma o impacto na execução da área. [Mapa de eventos, autoria, medições e escuta](evidence/gri-257/README.md).
 
+Após `pnpm audio:generate covil-16`, aponte `SFX_LAIR` para a pasta gerada e rode `pnpm audio:import covil-16`. A importação atualiza também `TailSweepSamples.ts` a partir da variante A da Varredura. Versione o módulo gerado junto com o pacote.
+
 **S15 · Templo Celestial e Vazio Abissal.** Pesquise `templo-abismo-15`, uma espécie ou um golpe em **Debug → Sons**. Use A/B/C para as variantes, **Repetir** para as camadas e **Ouvir fases** para comparar os quatro arquivos de um golpe. Na partida, o relógio de combate determina o trecho de preparação e a execução confirma o impacto. [Mapa de sons, produção offline e escuta](evidence/gri-256/README.md).
 
 ## Itens, artefatos e aprimoramentos · S12

@@ -3,6 +3,15 @@ import {createHash} from "node:crypto"
 import {readFileSync,readdirSync} from "node:fs"
 import {audioPaths,sounds} from "../../src/game/systems/Audio/AudioCatalog"
 import {lairSounds,lairPack} from "../../src/game/systems/Audio/DragonsLairCatalog"
+import {sweepMp3Sha256,sweepPcmSha256,sweepStereo16} from "../../src/game/systems/Audio/TailSweepSamples"
+
+it("vincula a reserva da Varredura à variante A distribuída",()=>{
+    const mp3=readFileSync(`public/assets/${sounds["tail-sweep-burst"].files[0]}`)
+    expect(sweepMp3Sha256).toBe(createHash("sha256").update(mp3).digest("hex"))
+    const pcm=Buffer.from(sweepStereo16,"base64")
+    expect(pcm.length).toBe(Math.round(sounds["tail-sweep-burst"].duration*44100)*4)
+    expect(sweepPcmSha256).toBe(createHash("sha256").update(pcm).digest("hex"))
+})
 
 it.each([lairPack,"piloto-01"])("distribuição e hashes: %s",pack=>{
     const dir=`assets-src/audio/packages/${pack}`
