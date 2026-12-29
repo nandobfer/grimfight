@@ -2,6 +2,10 @@
 
 **S17 · Exploração da Aventura.** Em Debug → Sons, procure `exploracao-17` para ouvir as variantes A/B/C. As sequências **Exploração · Sala comum**, **Exploração · Tesouro** e **Exploração · Expedição** incluem as referências do piloto. [Produção offline, leitura de `audio / explorar` e roteiro em jogo](evidence/gri-258/README.md).
 
+**S16 · Covil do Dragão.** Em **Debug → Sons**, filtre por `covil-16`, espécie ou habilidade. Compare A/B/C, repita as camadas da câmara e use **Ouvir fases** nos sete golpes. A partida ajusta a preparação pelo relógio de combate e confirma o impacto na execução da área. [Mapa de eventos, autoria, medições e escuta](evidence/gri-257/README.md).
+
+Após `pnpm audio:generate covil-16`, aponte `SFX_LAIR` para a pasta gerada e rode `pnpm audio:import covil-16`. A importação atualiza também `TailSweepSamples.ts` a partir da variante A da Varredura. Versione o módulo gerado junto com o pacote.
+
 ## S08 · Técnicas físicas
 
 Em **Debug → Sons**, busque `tecnicas-fisicas-08`, a habilidade, o personagem ou a arma. Os atalhos filtram os sons para comparar na mesma lista. Use A/B/C para ouvir cada tomada. O [roteiro de escuta](evidence/gri-247/README.md) inclui os testes em grupo e na Aventura.

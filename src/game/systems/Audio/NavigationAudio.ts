@@ -1,7 +1,8 @@
-import { Variations } from "./AudioCatalog"
+import { sounds, Variations } from "./AudioCatalog"
 import { AudioMixer, budget, type Metric } from "./AudioMixer"
 import { audioSettings } from "./AudioSettings"
 import { navigationSounds, type NavigationCue } from "./NavigationSounds"
+import { sweepStereo16 } from "./TailSweepSamples"
 
 export const navigationFields = ["accepted","responded","duplicates","unlock_attempt","unlock_failed","dropped","muted"] as const
 export type NavigationMetric = typeof navigationFields[number]
@@ -11,6 +12,7 @@ export class NavigationAudio {
     private menu?: AudioMixer
     private context?: AudioContext
     private transferred = false
+    private sweep?: {file:string;buffer:AudioBuffer}
     private scene?: { mixer?: AudioMixer; debug: boolean }
     private variants = new Variations()
     private recent = new Map<NavigationCue, number>()
@@ -114,6 +116,51 @@ export class NavigationAudio {
         this.transferred = true
         return this.context
     }
+    private reserveMutedSweep(mixer:AudioMixer,file:string){
+        if(mixer.cache.ready(file))return
+        try{
+            // Interleaved signed PCM from the original A. No decoder or voice
+            // is needed while muted, even if combat resumes just before impact.
+            const bytes=atob(sweepStereo16)
+            const buffer=mixer.ctx.createBuffer(2,bytes.length/4,44100)
+            for(let channel=0;channel<2;channel++){
+                const samples=buffer.getChannelData(channel)
+                for(let i=0,j=channel*2;i<samples.length;i++,j+=4){
+                    const raw=bytes.charCodeAt(j) | (bytes.charCodeAt(j+1)<<8)
+                    samples[i]=(raw>=32768?raw-65536:raw)/32768
+                }
+            }
+            mixer.cache.reserve(file,buffer)
+        }catch{
+            // If the device cannot allocate a buffer, retain the regular MP3 requests.
+        }
+    }
+    prepareSweep(){
+        const mixer=this.menu
+        const prefs=audioSettings.read()
+        if(!this.transferred || !mixer)return
+        // The menu mixer passes to Phaser on launch. Keep one original variant
+        // for the first sweep, including when a floor restart replaces the mixer.
+        const files=sounds["tail-sweep-burst"].files
+        const silent=prefs.muted || !prefs.master || !prefs.combat
+        if(silent)this.reserveMutedSweep(mixer,files[0])
+        const ready=new Promise<void>(done=>{
+            let pending:number=files.length
+            for(const file of files)void mixer.cache.get(file).then(buffer=>{
+                if(!pending)return
+                if(!buffer && --pending)return
+                pending=0
+                if(buffer && this.context===mixer.ctx && this.transferred){
+                    this.sweep={file,buffer}
+                    const current=this.menu??this.scene?.mixer
+                    current?.cache.reserve(file,buffer)
+                }
+                done()
+            })
+        })
+        // Muted launches never wait, but the player may enable combat mid-strike.
+        if(!silent)return ready
+    }
     /** Phaser suspends its context on destroy. An asynchronous refusal has no new gesture. */
     returnToMenu(key: "uiBack" | "uiReject" | "uiConfirm") {
         if (this.exit) return
@@ -155,6 +202,7 @@ export class NavigationAudio {
             return mixer
         }
         const mixer = new AudioMixer(ctx, destination, metric)
+        if(this.sweep && this.context===ctx)mixer.cache.reserve(this.sweep.file,this.sweep.buffer)
         this.onMixer?.(mixer)
         return mixer
     }
@@ -170,6 +218,7 @@ export class NavigationAudio {
         this.onMixer?.(undefined)
         this.menu?.dispose()
         this.context = this.menu = undefined
+        this.sweep=undefined
         this.resuming = undefined
         this.transferred = false
         this.invalidate()

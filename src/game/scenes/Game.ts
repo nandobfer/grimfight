@@ -1600,7 +1600,7 @@ export class Game extends Scene {
     }
 
     update(_time: number, delta: number): void {
-        if(this.dungeonAudio && (this.appearance.theme==="infernal-throne" || this.appearance.theme==="necropolis")){
+        if(this.dungeonAudio && (this.appearance.theme==="infernal-throne" || this.appearance.theme==="necropolis" || this.appearance.theme==="dragons-lair")){
             if(this.state==="fighting"){
                 for(const u of this.playerTeam.getChildren())
                     this.dungeonAudio.walk(u,u.x,u.y,!u.moving || !(u.body?.velocity.x || u.body?.velocity.y))

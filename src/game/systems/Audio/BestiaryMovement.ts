@@ -1,4 +1,5 @@
 import { thematic } from "./TempleAbyssAudioCatalog"
+import { species16 } from "./DragonsLairCatalog"
 import type { Creature } from "../../creature/Creature"
 import { signature } from "./BestiaryAudio"
 
@@ -17,7 +18,8 @@ export class BestiaryMovement {
         const scene = u.scene
         const velocity = u.body?.velocity
         if (!scene?.audioDirector || scene.isAdventureReplica || scene.state !== "fighting" ||
-            !u.active || u.frozen || u.rooted || u.moveLocked || (!u.moving && !(u.control && thematic(u.name))) || !velocity ||
+            !u.active || u.frozen || u.rooted || u.moveLocked ||
+            (!u.moving && !(u.control && (thematic(u.name) || Object.prototype.hasOwnProperty.call(species16,u.name)))) || !velocity ||
             (!velocity.x && !velocity.y) || u.control?.motion?.step) return this.reset()
         const key = signature(u.name)?.step
         if (!key) return

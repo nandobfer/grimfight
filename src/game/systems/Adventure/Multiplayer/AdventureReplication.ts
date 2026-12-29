@@ -1,6 +1,7 @@
 import Phaser from "phaser"
 import { wireWarning } from "../../Audio/TempleAbyssAudio"
 import { nativeStrike } from "../../Audio/TempleAbyssAudioCatalog"
+import { lairCommon } from "../../MonsterAttacks/DragonStrike"
 import { AdventureFireAudio } from "./AdventureFireAudio"
 import { AdventureFrostForestAudio } from "./AdventureFrostForestAudio"
 import type { Strike } from '../Expedition/AdventureStrike'
@@ -517,7 +518,7 @@ export class AdventureReplication {
     private applyWorld(f: Frame) {
         if(f.full) this.game.dungeonAudio?.resetSteps()
         const native=this.economy.expedition?.nativeAudio
-        if(f.full || f.end || f.halt) native?.clear()
+        if(f.full || f.end || f.halt) native?.clear(f.sentAt)
         const geo = this.sight.geo
         geo.applyDoors(f.doors, this.release,this.ready && !f.full && !f.halt && !f.end)
         this.observed.clear()
@@ -583,7 +584,7 @@ export class AdventureReplication {
             this.observed.add(u)
             const risk=f.risks?.find(r=>r[0]===i)
             if(u.control)u.control.warning=risk?.[3]
-            if(native && nativeStrike(u.name) && !f.end && !f.halt && f.floor===this.game.floor && Number.isFinite(f.sentAt))
+            if(native && (nativeStrike(u.name) || lairCommon(u.name)) && !f.end && !f.halt && f.floor===this.game.floor && Number.isFinite(f.sentAt))
                 native.observe(u,risk?.[3],f.full,this.session.hostAge(f.sentAt))
             u.webbed=!!risk?.[1]
             u.rooted=!!risk?.[2]

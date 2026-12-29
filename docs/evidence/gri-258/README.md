@@ -24,7 +24,7 @@ Em **Debug → Sons**, buscar `exploracao-17`, comparar A/B/C e ouvir as sequên
 
 | Evento | Família e critério |
 |---|---|
-| Caminhada | `bridgeStep` oco sobre travessias. Fora delas, `stoneStep` na masmorra e no Covil, `ashStep`, `cryptStep`, `ice-step`, `wood-step`, `temple-walk` e `abyss-walk` nos respectivos temas. S13 e S15 já oferecem materiais próprios. |
+| Caminhada | `bridgeStep` oco sobre travessias. Fora delas, `stoneStep` na masmorra, `vaultStep` no Covil (S16), `ashStep`, `cryptStep`, `ice-step`, `wood-step`, `temple-walk` e `abyss-walk` nos respectivos temas. S13 e S15 já oferecem materiais próprios. |
 | Porta e portão | `doorOpen` e `gateOpen` na abertura visível. Comparar trinco e mecanismo pesado. |
 | Baú e tesouro | `chest` V1 inicia a sequência. `treasureOpen` acrescenta brilho ao tesouro. |
 | Moedas | `fallGold` para dispersão e `gold` V1 para coleta. |

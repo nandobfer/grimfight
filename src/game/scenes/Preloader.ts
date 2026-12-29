@@ -11,6 +11,7 @@ import { ItemRegistry } from "../systems/Items/ItemRegistry"
 import { itemPath } from "../systems/Items/ItemIconLayout"
 import { MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import { EffectVisualRegistry } from "../fx/visual/EffectVisualRegistry"
+import { navigation } from "../systems/Audio/NavigationAudio"
 
 export class Preloader extends Scene {
     constructor(private readonly destination = 'Game', private readonly dungeon='dark-dungeon') {
@@ -19,6 +20,8 @@ export class Preloader extends Scene {
 
     init() {
         this.failed = false
+        this.sweep=this.destination==="Game" || (this.destination==="Adventure" && this.dungeon==="dragons-lair")
+            ? navigation.prepareSweep() : undefined
         this.load.once('loaderror', this.fail, this)
         this.load.on("progress", (progress: number) => {
             EventBus.emit("load-progress", progress)
@@ -55,11 +58,30 @@ export class Preloader extends Scene {
     }
 
     private failed = false
+    private sweep?:Promise<void>
     private fail() { this.failed = true }
     create() {
         this.load.off('loaderror', this.fail, this)
         if (this.failed) return void EventBus.emit('load-failed')
-        this.scene.start(this.destination)
+        if(!this.sweep)return void this.scene.start(this.destination)
+        // Only wait at launch, never during combat. A stalled device or network
+        // must not hold the player on the loading screen indefinitely.
+        let active=true
+        const cancel=()=>{
+            active=false
+            clearTimeout(timer)
+            this.events.off("shutdown",cancel)
+            this.events.off("destroy",cancel)
+        }
+        const start=()=>{
+            if(!active)return
+            cancel()
+            this.scene.start(this.destination)
+        }
+        const timer=setTimeout(start,5000)
+        this.events.once("shutdown",cancel)
+        this.events.once("destroy",cancel)
+        void this.sweep.then(start,start)
     }
 
     loadExtraSprites() {

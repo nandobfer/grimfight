@@ -1,0 +1,16 @@
+Grim Fight · Covil do Dragão · GRI-257 · revisão 01
+Composição e receita: Astra. Motor de renderização da S14. Síntese de garganta,
+ar, modos de vibração, percussão, grãos e reflexões estéreo da câmara.
+
+Gravações CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+Kenney · RPG Sounds · https://opengameart.org/content/50-rpg-sound-effects
+Versilian Studios · VSCO 2 Community Edition · https://github.com/sgossner/VSCO-2-CE
+As licenças acima se referem aos insumos. conferencia.json identifica cada
+gravação por caminho, autoria e SHA-256, além da seed e medições por saída.
+sources.json registra SHA-256 das matrizes PCM 24 bits e MP3 160 kbit/s.
+Estéreo, 44,1 kHz. A receita verifica as amostras contra o piloto V1.
+
+Defina SFX_SOURCE e SFX_VSCO conforme docs/evidence/gri-257/README.md.
+Execute pnpm audio:generate covil-16 com o cache offline do uv. Aponte
+SFX_LAIR para a pasta gerada antes de pnpm audio:import covil-16.
+Distribuir somente os MP3 conferidos, sem recodificação.

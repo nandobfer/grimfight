@@ -27,6 +27,16 @@ export class DungeonAudioSources {
             }
         }
         for(const r of map.rooms){
+            if(theme==="dragons-lair"){
+                if(r.role!=="chefe" && r.id!==map.treasure?.room)continue
+                // Same free perimeter tiles as the hoards painted by DungeonRig.
+                for(let x=r.x-5;x<=r.x+5;x++)for(let y=r.y-5;y<=r.y+5;y++){
+                    if((x+y)%3===0 || Math.hypot(x-r.x,y-r.y)>=6 || !map.free(x,y))continue
+                    if(!map.free(x-1,y)||!map.free(x+1,y)||!map.free(x,y-1)||!map.free(x,y+1))
+                        add({x:(x+.5)*tile,y:(y+.5)*tile})
+                }
+                continue
+            }
             const sign=((map.art^r.id)&1)?1:-1
             let x=r.x
             while(Math.abs(x-r.x)<3 && map.free(x+sign,r.y)) x+=sign
