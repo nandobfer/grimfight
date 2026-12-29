@@ -10,6 +10,7 @@ import { abilityMetrics } from "../game/systems/Audio/HeroAbilityMetrics"
 import { bestMetrics } from "../game/systems/Audio/BestiaryMetrics"
 import type { MusicMetric } from "../game/systems/Audio/MusicDirector"
 import { adventureFields } from "../game/systems/Audio/AdventureMusic"
+import { themeContexts, type ThemeReport } from "../game/systems/Audio/ThemeMusicEntry"
 import { navigationFields, type NavigationMetric } from "../game/systems/Audio/NavigationAudio"
 import { tradeMetrics } from "../game/systems/Audio/CommerceAudio"
 import { skillMetrics } from "../game/systems/Audio/IceLightningSounds"
@@ -287,6 +288,7 @@ class GameAnalytics {
         // Local identities span reporting windows. Never serialize them.
         let musicWindow={discarded:false}
         const eligibleMusic=new WeakMap<object,typeof musicWindow>()
+        const thematic=new WeakMap<object,{origin:typeof musicWindow; context:string;matched:boolean;failed:boolean}>()
         const flush = (final=false) => {
             const music = this.takeMusic()
             const synergyFields={...synergy.flush(final),...exploration.flush()}
@@ -505,6 +507,35 @@ class GameAnalytics {
                     add("selection_failed")
                 } else if(event==="interruptions" && known.matched)add("interruptions")
             })
+            const themeReport:ThemeReport=(context,signal,entry,ms)=>{
+                if(!themeContexts.includes(context) || !entry || typeof entry!=="object" ||
+                    !Number.isSafeInteger(ms) || ms<0 || paused || current.game.isPaused || !current.sys.isActive() ||
+                    !this.active?.() || !navigator.onLine || navigator.doNotTrack==="1" || document.hidden) return
+                const prefix=`music_s24_${context}_`
+                const add=(field:string,n=1)=>{
+                    const key=prefix+field
+                    const kept=Math.min(n,2147483647-(audio[key]??0))
+                    audio[key]=(audio[key]??0)+kept
+                    if(kept<n) audio.music_s24_overflow=Math.min(2147483647,(audio.music_s24_overflow??0)+(n-kept))
+                    return kept
+                }
+                const state=thematic.get(entry)
+                if(signal==="eligible"){
+                    if(!state && add(signal)) thematic.set(entry,{context,origin:musicWindow,matched:false,failed:false})
+                    return
+                }
+                if(!state || state.origin.discarded || state.context!==context) return
+                if(signal==="matched" && !state.matched){
+                    state.matched=true
+                    add(signal)
+                    add("transitions")
+                    add("transition_ms",ms)
+                }else if(signal==="selection_failed" && !state.matched && !state.failed){
+                    state.failed=true
+                    add(signal)
+                }else if(signal==="interruptions" && state.matched) add(signal)
+            }
+            sceneLifetime.on(current.events,"music-s24",themeReport)
             if(mode==="adventure") sceneLifetime.on(current.events,"music-adventure",(field:typeof adventureFields[number],n=1,encounter?:object)=>{
                 if(!adventureFields.includes(field) || !Number.isSafeInteger(n) || n<0 ||
                     !navigator.onLine || document.hidden || navigator.doNotTrack==="1" || current.game.isPaused ||

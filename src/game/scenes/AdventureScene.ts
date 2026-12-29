@@ -5,6 +5,7 @@ import { restoringFlows } from "../systems/Audio/PoisonAbilityAudio"
 import { AudioDirector } from "../systems/Audio/AudioDirector"
 import { FeralTrait } from "../systems/Traits/FeralTrait"
 import { audioSession } from "../systems/Audio/AudioSession"
+import { themeEvent } from "../systems/Audio/ThemeMusicEntry"
 import { AdventureMusic } from "../systems/Audio/AdventureMusic"
 import { discoveredGate } from "../systems/Audio/AdventureMusicState"
 import { AdventureAudioGroups } from "../systems/Audio/BestiaryMetrics"
@@ -393,7 +394,8 @@ export class AdventureScene extends Game {
         this.audioDirector?.warmWarnings([...this.expedition.plan.attacks,...new Set(this.enemyTeam.getChildren().map(u=>u.name))])
         if(this.audioDirector){
             this.audioDirector.adventureMusic=new AdventureMusic(this.settings.theme,this.hero,
-                (field,count,encounter)=>this.events.emit("music-adventure",field,count,encounter))
+                (field,count,encounter)=>this.events.emit("music-adventure",field,count,encounter),
+                (...args)=>this.events.emit(themeEvent(args[0]),...args))
         }
         if(this.audioDirector)
             this.dungeonAudio=new DungeonAudio(this,this.audioDirector,new DungeonAudioSources(this.layout,tile,this.settings.theme))

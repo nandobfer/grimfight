@@ -42,14 +42,18 @@ it("reavalia o Covil quando a validação termina depois de fechar o debug",asyn
     const gate=new Promise<void>(resolve=>{release=resolve})
     const hash=files[0].arrayBuffer
     files[0].arrayBuffer=async()=>{await gate;return hash()}
+    // Crypto exists only around the import: the empty transport blocks would fail the loader's hash check.
+    const crypto={subtle:{digest:async (_:string,bytes:ArrayBuffer)=>bytes}}
+    vi.stubGlobal("crypto",crypto)
     tower.audition(true)
     audio.debug=true
-    const pending=adventureCatalog.attach(files)
+    const pending=adventureCatalog.verify(files,new AbortController().signal)
     audio.debug=false
     tower.audition(false)
+    vi.stubGlobal("crypto",undefined)
     await settle()
     expect(player.sounding("before")).toBe(true)
-    vi.stubGlobal("crypto",{subtle:{digest:async (_:string,bytes:ArrayBuffer)=>bytes}})
+    vi.stubGlobal("crypto",crypto)
     release()
     expect(await pending).toBe(true)
     vi.stubGlobal("crypto",undefined)
@@ -66,11 +70,12 @@ it.each([false,true])("respeita a disponibilidade da S22 para o Rei Esqueleto: %
     life.dispose()
 })
 it.each([false,true])("conta uma falha por rodada mesmo após fechar o debug, com S22: %s",async s22=>{
-    const {player,fight,end,tower,audio,life}=setup("dark-dungeon",s22)
-    const report=player.reportTheme=vi.fn()
-    const was=music.wrath.distributable
+    const {player,fight,end,tower,audio,life,game}=setup("dark-dungeon",s22)
+    const report=vi.fn()
+    game.events.on("music-s26",report)
+    const was=music.dragon.distributable
     try{
-        music.wrath.distributable=true
+        music.dragon.distributable=true
         vi.spyOn(bossThemes,"get").mockReturnValue(undefined)
         fight("elder_dragon")
         await settle()
@@ -90,7 +95,7 @@ it.each([false,true])("conta uma falha por rodada mesmo após fechar o debug, co
         await settle()
         expect(report.mock.calls.map(c=>c[1])).toEqual(["eligible","selection_failed","eligible","selection_failed"])
         expect(report.mock.calls[2][2]).not.toBe(report.mock.calls[0][2])
-    }finally{life.dispose();music.wrath.distributable=was}
+    }finally{life.dispose();music.dragon.distributable=was}
 })
 it.each(scenarios)("retoma %s sem depender da S22",async(theme,area,species,boss)=>{
     const {player,fetch,context,fight,end,tower,life}=setup(theme)
@@ -114,7 +119,7 @@ it("muda a arena e intercala um chefe de outra espécie sem consumir a rotação
     const {player,game,tower,life,fight,end}=setup("infernal-throne",true)
     await settle()
     game.appearance.theme="dragons-lair"
-    tower.refreshTheme()
+    tower.arenaChanged()
     await settle()
     expect(player.sounding("depths")).toBe(true)
     fight()

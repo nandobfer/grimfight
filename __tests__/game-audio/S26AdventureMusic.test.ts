@@ -24,12 +24,12 @@ afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals()})
 const battle={phase:"battle",revision:2,near:true,rage:false,shop:false} as const
 it("conta a falha mesmo quando o vínculo do Dragão some e flight já toca",async()=>{
     const {player}=session()
-    const report=player.reportTheme=vi.fn()
-    const a=new AdventureMusic("dragons-lair",{} as Creature,vi.fn())
+    const report=vi.fn()
+    const a=new AdventureMusic("dragons-lair",{} as Creature,vi.fn(),report)
     const species=()=>"elder_dragon"
-    const was=music.wrath.distributable
+    const was=music.dragon.distributable
     try{
-        music.wrath.distributable=true
+        music.dragon.distributable=true
         vi.spyOn(bossThemes,"get").mockReturnValue(undefined)
         for(const t of [0,timing.confirm]){
             a.tick(player,t,t,{...battle,phase:"explore",revision:1},species,t)
@@ -40,12 +40,12 @@ it("conta a falha mesmo quando o vínculo do Dragão some e flight já toca",asy
         await settle()
         expect(player.sounding("flight")).toBe(true)
         expect(report.mock.calls.map(c=>c.slice(0,2))).toEqual([["boss","eligible"],["boss","selection_failed"]])
-    }finally{a.close();music.wrath.distributable=was}
+    }finally{a.close();music.dragon.distributable=was}
 })
 it("reconcilia a mesma batalha do Serafim sem duplicar elegibilidade nem confirmação",async()=>{
     const {player,fetch}=session()
-    const report=player.reportTheme=vi.fn()
-    const a=new AdventureMusic("celestial-temple",{} as Creature,vi.fn())
+    const report=vi.fn()
+    const a=new AdventureMusic("celestial-temple",{} as Creature,vi.fn(),report)
     const was=music.angel.distributable
     try{
         music.angel.distributable=true

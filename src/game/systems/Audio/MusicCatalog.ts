@@ -1,14 +1,15 @@
 import blocks from "./MusicBlocks.json" with { type: "json" }
 import adventure from "./AdventureBlocks.json" with { type: "json" }
 import takes from "./TowerBlocks.json" with { type: "json" }
-import themes from "./S26Blocks.json" with { type: "json" }
+import themes from "./ThemeBlocks.json" with { type: "json" }
+import s26Blocks from "./S26Blocks.json" with { type: "json" }
 
 export const towerTitles = {
     before: "Before the Battle", tower: "The Endless Tower", ascent: "Ascension",
     breath: "The Last Breath", steel: "Aço e Sangue", lastStand: "Até o Último Homem",
 }
 export type TowerTrack = keyof typeof towerTitles
-export type ThemeTrack = keyof typeof themes
+export type ThemeTrack = keyof typeof themes | keyof typeof s26Blocks
 export type Track = keyof typeof blocks | keyof typeof adventure | TowerTrack | ThemeTrack
 export type Block = typeof blocks.grimfight.chunks[number]
 declare const __PRIVATE_TOWER__: boolean
@@ -43,11 +44,25 @@ function towerScore(key:TowerTrack) {
         fade:key==="ascent" || key==="breath" ? .14 : .65, markers:[0]}
 }
 const tower=Object.fromEntries(keys.map(key=>[key,towerScore(key)])) as Record<TowerTrack,ReturnType<typeof towerScore>>
-// A separate clearance for each master. Never inherit S21's licence by default.
-const cleared:Partial<Record<ThemeTrack,{terms:string;license:string}>>={}
-function score<K extends ThemeTrack>(key:K,screen:"boss"|"exploration",title:string,recipe?:string) {
-    const permission=cleared[key]
-    return {...common,...themes[key],pack:"s26",screen,title,fade:screen==="boss"?.8:1.8,
+// Add an individual clearance only after documenting the recording's terms and credit.
+const clearances:Partial<Record<ThemeTrack,{license:string;terms:string}>>={}
+function candidate<K extends keyof typeof themes>(key:K,title:string,screen:"exploration"|"boss") {
+    const clearance=clearances[key]
+    return {...common,...themes[key],pack:"s24",screen,title,fade:screen==="boss" ? .75 : 1.6,
+        revision:key==="wrath" ? 2 : 1,
+        author:key==="wrath"?"Astra":"Sete Mundos V3 · Dndicas",
+        recipe:key==="wrath"?"assets-src/audio/music/wrath-of-the-ancients.py":"scripts/music-rig/s24.py",
+        distributable:!!clearance,license:clearance?.license??"pending",terms:clearance?.terms??"private"}
+}
+const scores = {
+    grove:candidate("grove",themes.grove.source.titulo,"exploration"),
+    snow:candidate("snow",themes.snow.source.titulo,"exploration"),
+    frostMarch:candidate("frostMarch",themes.frostMarch.source.titulo,"boss"),
+    wrath:candidate("wrath","Wrath of the Ancients","boss"),
+}
+function score<K extends keyof typeof s26Blocks>(key:K,screen:"boss"|"exploration",title:string,recipe?:string) {
+    const permission=clearances[key]
+    return {...common,...s26Blocks[key],pack:"s26",screen,title,fade:screen==="boss"?.8:1.8,
         author:recipe?"Astra":"Sete Mundos V3 · Dndicas",
         recipe:recipe?`assets-src/audio/music/${recipe}.py`:"scripts/music-rig/s26.py",
         distributable:!!permission,terms:permission?.terms??"private",license:permission?.license??"pending"}
@@ -56,21 +71,17 @@ const s26={
     throne:score("throne","exploration","Throne of Damnation","throne-of-damnation"),
     lord:score("lord","boss","Lord of Hell","lord-of-hell"),
     angel:score("angel","boss","The Fallen Angel","the-fallen-angel"),
-    mages:score("mages","exploration",themes.mages.source.titulo),
-    depths:score("depths","exploration",themes.depths.source.titulo),
-    wrath:score("wrath","boss",themes.wrath.source.titulo),
+    mages:score("mages","exploration",s26Blocks.mages.source.titulo),
+    depths:score("depths","exploration",s26Blocks.depths.source.titulo),
+    dragon:score("dragon","boss",s26Blocks.dragon.source.titulo),
 }
-export const music={...menu,...adventureScores,...tower,...s26}
+export const themeTracks=[...Object.keys(scores),...Object.keys(s26)] as ThemeTrack[]
+export const music={...menu,...adventureScores,...tower,...scores,...s26}
 // The scoring brief remains independent of the runtime lookup and its fallbacks.
-export const expectedAreas:ReadonlyMap<string,ThemeTrack>=new Map([
-    ["infernal-throne","throne"],["celestial-temple","mages"],["dragons-lair","depths"],
-])
 export const expectedBosses:ReadonlyMap<string,ThemeTrack>=new Map([
-    ["archdemon","lord"],["seraph","angel"],["elder_dragon","wrath"],
+    ["ancient_ent","wrath"],["glacial_guardian","frostMarch"],
+    ["archdemon","lord"],["seraph","angel"],["elder_dragon","dragon"],
 ])
-export const thematicAreas:ReadonlyMap<string,ThemeTrack>=new Map(expectedAreas)
-const auditions:Track[]=["steps",...Object.keys(s26) as ThemeTrack[]]
-export const localTracks=auditions.filter(k=>!music[k].distributable)
 export const tracks = (Object.keys(music) as Track[]).filter(key=>music[key].distributable || (towerAvailable && music[key].screen==="tower"))
 export const musicPaths = tracks.filter(k=>music[k].distributable).flatMap(key => music[key].chunks.map(b => b.file))
 

@@ -18,7 +18,7 @@ reuse = {
     'depths': ('Onde a Luz Não Alcança','v3-09-onde-a-luz-nao-alcanca',
                'f5499559d7ddf5434045a33debb1992e3b3bdd6c6c84b588de69c88702a5bcef',
                'c466b7a44d50a3d50016fbce92e720e158ed2ceffee490e31ee8a3cb3ecb461e'),
-    'wrath': ('A Ira do Dragão Ancião','07-a-ira-do-dragao-anciao',
+    'dragon': ('A Ira do Dragão Ancião','07-a-ira-do-dragao-anciao',
               '8e0e5d372e21d3939813ff937e31a086f5d4702239a329c4617d70d3308de00c',
               '2cfc69fef1e5a9e79e80ff55170e0c38fce68aae5042569abd2d541394364ea2')
 }

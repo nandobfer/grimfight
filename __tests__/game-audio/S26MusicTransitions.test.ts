@@ -2,7 +2,7 @@ import {afterEach,expect,it,vi} from "vitest"
 import {session} from "./s26Fixture"
 import {settle} from "./musicFixture"
 import {music} from "../../src/game/systems/Audio/MusicCatalog"
-import {ThemeTransition} from "../../src/game/systems/Audio/ThemeTransition"
+import {ThemeMusicEntry} from "../../src/game/systems/Audio/ThemeMusicEntry"
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();vi.useRealTimers()})
 it("repete automaticamente na Torre e cancela a retentativa ao sair",async()=>{
     vi.useFakeTimers()
@@ -24,15 +24,15 @@ it("repete automaticamente na Torre e cancela a retentativa ao sair",async()=>{
 it("recupera uma transição falha, exclui a pausa e ignora a resposta cancelada",async()=>{
     vi.useFakeTimers()
     const {player,fetch,context}=session()
-    const report=player.reportTheme=vi.fn()
+    const report=vi.fn()
     player.select("depths",true,{position:0})
     await settle()
     expect(report).not.toHaveBeenCalled()
-    const previous=music.wrath.distributable
+    const previous=music.dragon.distributable
     try{
-        music.wrath.distributable=true
+        music.dragon.distributable=true
         fetch.mockResolvedValueOnce({ok:false,arrayBuffer:async()=>new ArrayBuffer(0)})
-        player.select("wrath",true,{position:0,transition:ThemeTransition.create("wrath",report)})
+        player.select("dragon",true,{position:0,recover:true,entry:ThemeMusicEntry.create("dragon",report)})
         await settle()
         expect(player.playing("depths")).toBe(false)
         await vi.advanceTimersByTimeAsync(300)
@@ -41,7 +41,7 @@ it("recupera uma transição falha, exclui a pausa e ignora a resposta cancelada
         player.gamePause(false)
         player.retry()
         await settle()
-        expect(player.sounding("wrath")).toBe(true)
+        expect(player.sounding("dragon")).toBe(true)
         expect(report.mock.calls.map(c=>c[1])).toEqual(["eligible","selection_failed","matched"])
         expect(report.mock.calls.at(-1)![3]).toBe(300)
         let finish!:()=>void
@@ -54,5 +54,5 @@ it("recupera uma transição falha, exclui a pausa e ignora a resposta cancelada
         await settle()
         expect(player.sounding("lord")).toBe(true)
         player.stop()
-    }finally{music.wrath.distributable=previous}
+    }finally{music.dragon.distributable=previous}
 })

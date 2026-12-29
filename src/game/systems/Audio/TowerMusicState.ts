@@ -1,5 +1,6 @@
 import { gameStorage } from "../../../platform/gameStorage"
-import { bossMusic, music, type Track } from "./MusicCatalog"
+import { music, type Track } from "./MusicCatalog"
+import { adventureCatalog } from "./AdventureMusicCatalog"
 
 const storageKey = "grimfight:tower-music:v1"
 type Position = { seconds:number; master:string }
@@ -18,7 +19,7 @@ export class TowerMusicState {
             }
         } catch { /* Storage is optional. */ }
     }
-    combat(boss?:string):Track { return boss ? bossMusic(boss) : this.next }
+    combat(boss?:string):Track { return boss ? adventureCatalog.boss(boss,"lastStand") : this.next }
     played(key:Track) {
         if (key===this.next) this.next=key==="tower"?"steel":"tower"
     }

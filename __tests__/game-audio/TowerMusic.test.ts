@@ -32,7 +32,7 @@ function setup(){
     const audio={life:new Lifetime(),debug:false,claimResult:vi.fn((_:string,start:()=>boolean)=>start())}
     const counts=vi.fn()
     events.on("tower-music",counts)
-    const tower=new TowerMusic(game as unknown as Game,audio as unknown as AudioDirector,player)
+    const tower=new TowerMusic(game as unknown as Game,audio as unknown as AudioDirector,player,true)
     function fight(){
         flow.isEnding=false
         flow.startedRounds++

@@ -8,7 +8,7 @@ import {MusicDirector} from "../../src/game/systems/Audio/MusicDirector"
 export const scenarios=[
     ["infernal-throne","throne","archdemon","lord"],
     ["celestial-temple","mages","seraph","angel"],
-    ["dragons-lair","depths","elder_dragon","wrath"],
+    ["dragons-lair","depths","elder_dragon","dragon"],
 ] as const
 
 // Simulate a cleared take at the transport boundary without bundling any private bytes.

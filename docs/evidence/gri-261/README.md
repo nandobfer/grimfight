@@ -13,9 +13,9 @@ Base `e38205e3`, com S22 `50a1d565`, S23 `68572bae` e os efeitos especializados 
 | Templo | Onde Dormem os Magos (`mages`) | 324,770 | 42 | 8395227 | −18,7 | 3,3 | −6,3 | 0,00807 / 0,02133 |
 | Serafim | The Fallen Angel (`angel`) | 178,244 | 23 | 4607090 | −18,8 | 5,1 | −6,8 | 0,01575 / 0,03431 |
 | Covil | Onde a Luz Não Alcança (`depths`) | 322,936 | 41 | 8336880 | −18,7 | 5,8 | −5,9 | 0,00195 / 0,01402 |
-| Dragão Ancião | A Ira do Dragão Ancião (`wrath`) | 280,971 | 36 | 7258335 | −18,7 | 4,0 | −5,0 | 0,01546 / 0,02946 |
+| Dragão Ancião | A Ira do Dragão Ancião (`dragon`) | 280,971 | 36 | 7258335 | −18,7 | 4,0 | −5,0 | 0,01546 / 0,02946 |
 
-Medição dos MP3 decodificados e remontados sem as margens, estéreo a 44,1 kHz. Δ é a diferença absoluta entre amostras adjacentes na volta ao início e o máximo entre as junções, incluindo a volta, no pior canal. Sem janela inteiramente nula na divisão em aproximadamente 100 ms. Ouvir especialmente as emendas de `angel` e `wrath`. `pnpm music:import s26`: **0 faixas, 0 blocos públicos**. Os 186 blocos privados passaram por validação de tamanho e SHA-256 e pela anexação local no teste.
+Medição dos MP3 decodificados e remontados sem as margens, estéreo a 44,1 kHz. Δ é a diferença absoluta entre amostras adjacentes na volta ao início e o máximo entre as junções, incluindo a volta, no pior canal. Sem janela inteiramente nula na divisão em aproximadamente 100 ms. Ouvir especialmente as emendas de `angel` e `dragon`. `pnpm music:import s26`: **0 faixas, 0 blocos públicos**. Os 186 blocos privados passaram por validação de tamanho e SHA-256 e pela anexação local no teste.
 
 Na Torre a área acompanha a preparação e volta pelo cursor da run. A rotação comum, prorrogação e resultados dependem da disponibilidade da S22. Na Aventura, pressão e combate comum preservam a S23; a vitória devolve a exploração reduzida. Nas duas modalidades a espécie decide a música do confronto. A votação não antecipa o chefe. O aviso visível protege a música até a resolução ou interrupção do último preparo audível.
 
@@ -29,7 +29,7 @@ lord    42d0cb44159dca0fb2f253ec73668412ee7e0f4a7e966a9399549fd7971a4230
 angel   9a20aa06d6bc8ab6bd3bcb15de09f097dd954556c1e62e6db671df01c472e4e7
 mages   cb304485d7f559eff759fb1197460cc020315a502b7e7838bab242bb3c394e20
 depths  c466b7a44d50a3d50016fbce92e720e158ed2ceffee490e31ee8a3cb3ecb461e
-wrath   2cfc69fef1e5a9e79e80ff55170e0c38fce68aae5042569abd2d541394364ea2
+dragon  2cfc69fef1e5a9e79e80ff55170e0c38fce68aae5042569abd2d541394364ea2
 ```
 
 Sete Mundos V3: `library.json` conferido contra `entrega/`, bytes MP3 / WAV e SHA-256 do MP3:
@@ -89,3 +89,8 @@ Os cenários de telemetria simularam a liberação apenas durante os testes. D5 
 ### Revisão 2 · F5
 
 `pnpm test __tests__/game-audio/S26TowerMusic.test.ts`: antes da correção, fechar o debug duplicava `eligible` e `selection_failed` na mesma luta contra o Dragão Ancião, tanto em silêncio quanto com `lastStand`. Depois, 9/9 passaram. Cada rodada registrou uma entrada e uma falha, com identidade nova ao reencontrar o mesmo chefe na rodada seguinte.
+
+## Integração com a S24 (main)
+
+A S24 (Floresta e Catedral) também usa a chave `wrath`, em **Wrath of the Ancients**. A faixa do Dragão passou a `dragon`: os blocos para a escuta são `dragon-*.mp3`, com os mesmos bytes e hashes da tomada r1. Os `wrath-*.mp3` antigos da S26 são recusados pelo seletor. A S26 usa a infraestrutura compartilhada da S24 (`ThemeMusicEntry`, conferência local e troca de arena); `ThemeTransition` foi removido e os eventos `music_s26_*` foram mantidos. O hash de `S26Blocks` acima é o anterior à renomeação.
+

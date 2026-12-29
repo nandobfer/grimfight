@@ -1,15 +1,15 @@
 import {expect,it} from "vitest"
 import {existsSync,readFileSync} from "node:fs"
 import {createHash} from "node:crypto"
-import {music,musicPaths,bossMusic,thematicAreas} from "../../src/game/systems/Audio/MusicCatalog"
-import {AdventureMusicCatalog,adventureCatalog} from "../../src/game/systems/Audio/AdventureMusicCatalog"
+import {music,musicPaths,bossMusic} from "../../src/game/systems/Audio/MusicCatalog"
+import {AdventureMusicCatalog,adventureCatalog,exploration} from "../../src/game/systems/Audio/AdventureMusicCatalog"
 import {scenarios} from "./s26Fixture"
 
 it("confere matrizes, continuidade, procedência e exclusão dos blocos privados",async()=>{
     const files:File[]=[]
     const names=new Set<string>()
     for(const [theme,area,species,boss] of scenarios){
-        expect(thematicAreas.get(theme)).toBe(area)
+        expect(exploration[theme]).toBe(area)
         expect(bossMusic(species)).toBe(boss)
         expect(adventureCatalog.boss(species)).toBe("flight")
         expect(adventureCatalog.explore(theme)).toBeUndefined()
@@ -41,7 +41,7 @@ it("confere matrizes, continuidade, procedência e exclusão dos blocos privados
     }
     if(files.length){
         const catalog=new AdventureMusicCatalog()
-        expect(await catalog.attach(files)).toBe(true)
+        expect(await catalog.verify(files,new AbortController().signal)).toBe(true)
         for(const [theme,area,species,boss] of scenarios){
             expect(catalog.explore(theme)).toBe(area)
             expect(catalog.boss(species)).toBe(boss)

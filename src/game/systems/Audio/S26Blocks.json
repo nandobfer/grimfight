@@ -1300,13 +1300,13 @@
     "range": 5.8,
     "peak": -5.9
   },
-  "wrath": {
+  "dragon": {
     "rate": 44100,
     "frames": 12390801,
     "loop": 0,
     "chunks": [
       {
-        "file": "music/wrath-00.mp3",
+        "file": "music/dragon-00.mp3",
         "bytes": 110384,
         "hash": "7fe9b049a6436d0aeb03c777e1e45eb6f2d815c88187bfdc9607f026e21570d7",
         "start": 0,
@@ -1314,7 +1314,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-01.mp3",
+        "file": "music/dragon-01.mp3",
         "bytes": 206305,
         "hash": "da1a810a779e7d7e87bc2c82ab3524009551d54855c25dcb6eb4151f01f87e5f",
         "start": 176400,
@@ -1322,7 +1322,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-02.mp3",
+        "file": "music/dragon-02.mp3",
         "bytes": 206305,
         "hash": "a9c41fa404ab1011714e37a69010d8de4f4014b6c3476dffa1cba1b139f24865",
         "start": 529200,
@@ -1330,7 +1330,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-03.mp3",
+        "file": "music/dragon-03.mp3",
         "bytes": 206305,
         "hash": "99dddd285066fb50353f82a56d571536c96c12b0cc5aec2a7104719fc651d8a2",
         "start": 882000,
@@ -1338,7 +1338,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-04.mp3",
+        "file": "music/dragon-04.mp3",
         "bytes": 206305,
         "hash": "68cab692d7613cae79e2bb9cc7cf1a8806adb6689db0a7bb4696420a44d63957",
         "start": 1234800,
@@ -1346,7 +1346,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-05.mp3",
+        "file": "music/dragon-05.mp3",
         "bytes": 206305,
         "hash": "fc9609f285a79371a2ce624b41e401e5019a4227d00b6f9f4ac0149e4232ca36",
         "start": 1587600,
@@ -1354,7 +1354,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-06.mp3",
+        "file": "music/dragon-06.mp3",
         "bytes": 206305,
         "hash": "5f31d6355b3323e2a58e8cbcacd9b73b99e4927012fef2a74e11bd5c31c4b519",
         "start": 1940400,
@@ -1362,7 +1362,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-07.mp3",
+        "file": "music/dragon-07.mp3",
         "bytes": 206305,
         "hash": "5eb0cc8ccf543c07e7f63ce287430ffc6addd54d4c802d6942a29f47acdf7c2b",
         "start": 2293200,
@@ -1370,7 +1370,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-08.mp3",
+        "file": "music/dragon-08.mp3",
         "bytes": 206305,
         "hash": "ff17d740b3d063937d591363eb3242f5e024b20d6870ab53212085055b472d93",
         "start": 2646000,
@@ -1378,7 +1378,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-09.mp3",
+        "file": "music/dragon-09.mp3",
         "bytes": 206305,
         "hash": "f5f429912b19924664cb50913fec8ca2805ad5ea98f8c6179ad3407af73f2a1f",
         "start": 2998800,
@@ -1386,7 +1386,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-10.mp3",
+        "file": "music/dragon-10.mp3",
         "bytes": 206305,
         "hash": "468a1149a1b6d92baf2aa4ebe95aa313266b607c21ac423c47af3c233c93ef02",
         "start": 3351600,
@@ -1394,7 +1394,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-11.mp3",
+        "file": "music/dragon-11.mp3",
         "bytes": 206305,
         "hash": "dca2b56f68d5280ca13783c822bdf62b0abe86932895040953c5cf92b5b8dff5",
         "start": 3704400,
@@ -1402,7 +1402,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-12.mp3",
+        "file": "music/dragon-12.mp3",
         "bytes": 206305,
         "hash": "c57bc734962a21b648b1ed5c3b715d2ec3cc543dd7e492db14f013e7ca492995",
         "start": 4057200,
@@ -1410,7 +1410,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-13.mp3",
+        "file": "music/dragon-13.mp3",
         "bytes": 206305,
         "hash": "1085a60541a1145f37ca1ccb26fc4fc9fc8b871d51949e95643e85bfe1b391f0",
         "start": 4410000,
@@ -1418,7 +1418,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-14.mp3",
+        "file": "music/dragon-14.mp3",
         "bytes": 206305,
         "hash": "f346580f234c43a7a390ba7daa0ca3013f312dd72ed026fc8a1fadf73c018216",
         "start": 4762800,
@@ -1426,7 +1426,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-15.mp3",
+        "file": "music/dragon-15.mp3",
         "bytes": 206305,
         "hash": "5e288421bbdc766fbcae3d6097037134e79d2ce3dd21f509eec5304981dcdf56",
         "start": 5115600,
@@ -1434,7 +1434,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-16.mp3",
+        "file": "music/dragon-16.mp3",
         "bytes": 206305,
         "hash": "28bf6c73d3d25b67c20db855e5a9639284a59418f252b7f373dc3be028dc817c",
         "start": 5468400,
@@ -1442,7 +1442,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-17.mp3",
+        "file": "music/dragon-17.mp3",
         "bytes": 206305,
         "hash": "d4c2d9261e137e5984e9c20a943de059d79e4c72c2caf326fe22ac05b5e55f73",
         "start": 5821200,
@@ -1450,7 +1450,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-18.mp3",
+        "file": "music/dragon-18.mp3",
         "bytes": 206305,
         "hash": "c132291f286312f163ec75358c13bcc24bf117b63ce57aa218f002857ff51ef5",
         "start": 6174000,
@@ -1458,7 +1458,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-19.mp3",
+        "file": "music/dragon-19.mp3",
         "bytes": 206305,
         "hash": "020d9d7cfcfe051a1d4c3def21ee27c46b673977dc1dad37bd00a904dd5c784e",
         "start": 6526800,
@@ -1466,7 +1466,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-20.mp3",
+        "file": "music/dragon-20.mp3",
         "bytes": 206305,
         "hash": "e6d61bd20b70662d2e4267887551f05cd3f37c8ebd9b9c4da0388c0aa8e960c4",
         "start": 6879600,
@@ -1474,7 +1474,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-21.mp3",
+        "file": "music/dragon-21.mp3",
         "bytes": 206305,
         "hash": "1fac8c11f17f00daa80ec941b818fb74c78c32759628dbf940b7601e87c6f82a",
         "start": 7232400,
@@ -1482,7 +1482,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-22.mp3",
+        "file": "music/dragon-22.mp3",
         "bytes": 206305,
         "hash": "edbe3f3d46029b50d20f5d786bc4116ba523f561c074e2c1e84b2e2bf7ec5df5",
         "start": 7585200,
@@ -1490,7 +1490,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-23.mp3",
+        "file": "music/dragon-23.mp3",
         "bytes": 206305,
         "hash": "48e686e9b2a9c1ca799ae58dd74f49c4899c8aaeb2680255961636a9d66771a6",
         "start": 7938000,
@@ -1498,7 +1498,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-24.mp3",
+        "file": "music/dragon-24.mp3",
         "bytes": 206305,
         "hash": "4788c5daedada1d4766fab5df86bd5349a4254a116cd76e8e0ef09e720f5cb55",
         "start": 8290800,
@@ -1506,7 +1506,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-25.mp3",
+        "file": "music/dragon-25.mp3",
         "bytes": 206305,
         "hash": "66ea266faaf0810d0c2c0928a4695ee3e4a3b8e03683f401e83ad34f58bf9fc3",
         "start": 8643600,
@@ -1514,7 +1514,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-26.mp3",
+        "file": "music/dragon-26.mp3",
         "bytes": 206305,
         "hash": "3f7ef6ba7c9351cd6f87dcf09ad7aaea3de3b0247279522443ce2db82c6fe747",
         "start": 8996400,
@@ -1522,7 +1522,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-27.mp3",
+        "file": "music/dragon-27.mp3",
         "bytes": 206305,
         "hash": "930948cd4b0be23939cf053c5b03235bbee8fda22d5854b5b53f1e838865801a",
         "start": 9349200,
@@ -1530,7 +1530,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-28.mp3",
+        "file": "music/dragon-28.mp3",
         "bytes": 206305,
         "hash": "43f3f2cf03b05794bf0a41a638a1afbb6eac01aba5c5197cade58e69c39106f5",
         "start": 9702000,
@@ -1538,7 +1538,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-29.mp3",
+        "file": "music/dragon-29.mp3",
         "bytes": 206305,
         "hash": "20e3fafe2cc355256bc7b5c465342ce9b50404178141f834fd51e8498f5dd483",
         "start": 10054800,
@@ -1546,7 +1546,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-30.mp3",
+        "file": "music/dragon-30.mp3",
         "bytes": 206305,
         "hash": "5413b6a0f594e48a1cdc54d6eb87efbb35ef851bdc44666600fbd4eb6596e675",
         "start": 10407600,
@@ -1554,7 +1554,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-31.mp3",
+        "file": "music/dragon-31.mp3",
         "bytes": 206305,
         "hash": "3c46604c5738aa49e116a11f9eceb91f004cea6a11307e22d4f16afc0ceff5b7",
         "start": 10760400,
@@ -1562,7 +1562,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-32.mp3",
+        "file": "music/dragon-32.mp3",
         "bytes": 206305,
         "hash": "a3f1d855014909c39c9fc3e690565925768d6cdaf19676464e508cc408638b6b",
         "start": 11113200,
@@ -1570,7 +1570,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-33.mp3",
+        "file": "music/dragon-33.mp3",
         "bytes": 206305,
         "hash": "17eee92b635fb5a1ea9bc5a9070d9e9ea06c538efe5bb5b92e70da29257f6d55",
         "start": 11466000,
@@ -1578,7 +1578,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-34.mp3",
+        "file": "music/dragon-34.mp3",
         "bytes": 206305,
         "hash": "64db783d9347b400de096c5a4c5cc35abcea359f003e133121b782292fe237a7",
         "start": 11818800,
@@ -1586,7 +1586,7 @@
         "pad": 11520
       },
       {
-        "file": "music/wrath-35.mp3",
+        "file": "music/dragon-35.mp3",
         "bytes": 133581,
         "hash": "48daab3e88f81181da0febcdc599a6fab02c7262c8e2b15bc01cbd4916a3457e",
         "start": 12171600,
