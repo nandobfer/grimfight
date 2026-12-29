@@ -11,6 +11,32 @@ import { fixture,regionalFixture,settle } from "./musicFixture"
 afterEach(()=>{adventureCatalog.clear();vi.restoreAllMocks();vi.unstubAllGlobals()})
 const frame={phase:"explore",revision:0,near:false,shop:false,rage:false} as const
 const hero={team:{}} as Creature, enemy={team:{}} as Creature
+it("retomar Catedral na vez de Sepulcro não transforma a seleção errada em acerto",async()=>{
+    const {ctx}=regionalFixture()
+    const d=new MusicDirector(new AudioMixer(ctx,ctx.destination,vi.fn()))
+    const report=vi.fn()
+    const a=new AdventureMusic("necropolis",hero,vi.fn(),report)
+    const previous=[music.sepulchre.distributable,music.condemned.distributable]
+    try{
+        music.sepulchre.distributable=music.condemned.distributable=true
+        vi.spyOn(adventureCatalog,"explore").mockReturnValue("condemned")
+        const tick=()=>a.tick(d,0,0,frame,()=>"")
+        tick()
+        await settle()
+        expect(d.sounding("condemned")).toBe(true)
+        a.pause()
+        d.gamePause(true)
+        d.gamePause(false)
+        tick()
+        await settle()
+        tick()
+        expect(d.sounding("condemned")).toBe(true)
+        a.close()
+        expect(report.mock.calls.map(([event])=>event)).toEqual(["enter","cancel","enter","exit"])
+    } finally {
+        [music.sepulchre.distributable,music.condemned.distributable]=previous
+    }
+})
 it.each([["necropolis","lich","nightLord"],["abyssal-void","devourer","awakening"]] as const)(
     "%s: entrada pronta antes da confirmação, cancelável mesmo no portão",async(theme,name,key)=>{
         const {ctx,context,fetch}=fixture()

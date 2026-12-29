@@ -26,10 +26,11 @@ export class ThematicMusicMetrics {
     }
     region(theme:string|undefined,preferred:"sepulchre"|"condemned",enabled:boolean){
         if(theme==="necropolis"){
-            // A wrong start must not redefine the expected slot during this period.
-            const slot=this.category==="necropolis_region"?this.key:
-                adventureCatalog.available(preferred)?preferred:preferred==="sepulchre"?"condemned":"sepulchre"
-            this.expect(slot,enabled)
+            // Suspension cancels the sample, but the expected track belongs to the period.
+            if(this.key==="sepulchre" || this.key==="condemned") return this.expect(this.key,enabled)
+            const alternate=preferred==="sepulchre"?"condemned":"sepulchre"
+            this.expect(adventureCatalog.available(preferred)?preferred:
+                adventureCatalog.available(alternate)?alternate:undefined,enabled)
         } else this.expect(theme==="abyssal-void"?"drowned":undefined,enabled)
     }
     private expect(key:Track|undefined,enabled:boolean){

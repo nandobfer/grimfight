@@ -48,6 +48,37 @@ function setup(regional=false){
     return {game,audio,player,tower,ctx,context,sources,fetch,counts,fight,end}
 }
 
+it("mantém a expectativa na pausa e libera a escolha para a próxima preparação",async()=>{
+    const {game,player,tower,fight,end}=setup(true)
+    const report=vi.fn()
+    game.events.on("music-s25",report)
+    const previous=[music.sepulchre.distributable,music.condemned.distributable]
+    try {
+        game.appearance.theme="dark-dungeon"
+        tower.themeChanged()
+        music.sepulchre.distributable=music.condemned.distributable=true
+        const selector=vi.spyOn(adventureCatalog,"explore").mockReturnValue("condemned")
+        game.appearance.theme="necropolis"
+        tower.themeChanged()
+        await settle()
+        expect(player.sounding("condemned")).toBe(true)
+        player.gamePause(true)
+        player.gamePause(false)
+        await settle()
+        expect(player.sounding("condemned")).toBe(true)
+        fight()
+        expect(report.mock.calls.map(([event])=>event)).toEqual(["enter","cancel","enter","exit"])
+        selector.mockRestore()
+        end("victory")
+        await settle()
+        expect(player.sounding("sepulchre")).toBe(true)
+        expect(report.mock.calls.at(-1)).toEqual(["start","necropolis_region"])
+        tower.close()
+    } finally {
+        [music.sepulchre.distributable,music.condemned.distributable]=previous
+    }
+})
+
 it("mede a região real se a preparação escolher a faixa errada ou a convencional",async()=>{
     const {game,player,tower}=setup(true)
     const report=vi.fn()

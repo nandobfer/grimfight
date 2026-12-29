@@ -47,6 +47,13 @@ Executados individualmente com Vitest, 33 casos aprovados:
 
 O tempo de entrada em dispositivos reais segue sujeito à leitura e à decodificação se o confronto começar antes do preparo. A1 e A2 seguem pendentes.
 
+## Revisão adversarial 2
+
+Antes da correção, o teste do convidado distante falhou nas duas regiões e a retomada incorreta da Catedral emitiu `start` na Aventura. Depois das correções, 34 casos passaram em execuções individuais:
+
+- `__tests__/game-audio/AdventureMusicReplication.test.ts` (7): com `near: false`, a lista `ready` recebida pelo convidado abre a preparação mesmo vazia. O cancelamento libera o bloco sem consultar a espécie. Solo e anfitrião continuam usando a votação local.
+- `__tests__/game-audio/AdventureMusic.test.ts` (9) e `__tests__/game-audio/TowerMusic.test.ts` (18): com as duas faixas habilitadas na simulação, tocar Catedral na vez de Sepulcro, pausar e retomar mantém a divergência até o fim do período. A preparação seguinte pode registrar um início correto.
+
 ## Escuta pendente
 
 Em HTTPS ou localhost, durante a partida, abrir **Debug → Sons → Escuta privada** e selecionar os 202 MP3 de `~/grimfight-maddox/gri-260-r2/music/` em uma cópia privada local. Para escuta individual, selecionar todos os blocos do prefixo desejado. Testar loop, pausa e retomada; fechar Sons para retornar à partida. Ao voltar ao menu, repetir a seleção.
