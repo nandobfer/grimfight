@@ -15,6 +15,8 @@ import { setup } from '../support/cassioArena'
 import { rites } from '../../src/game/creature/classes/LastRites'
 import { MonsterRegistry } from '../../src/game/creature/monsters/MonsterRegistry'
 import { Cassio } from "../../src/game/creature/classes/Cassio"
+import { Nightedge } from "../../src/game/systems/Items/completed/Nightedge"
+import { LastRitesFx } from "../../src/game/fx/LastRitesFx"
 it("two natural casts, exact boundaries and independent hits",()=>{
     const {u,t,charge,frame,fx}=setup()
     const start=vi.spyOn(u,"canStartAbility"), calls:number[]=[]
@@ -103,14 +105,57 @@ it("two simultaneous rites share the post-physics listener, never the mark or ca
 })
 it.each([1,rites.hidden+1])("freeze at %i ms releases the execution exactly once",elapsed=>{
     const {u,t,frame,charge}=setup()
+    // Arcade Body.reset also moves its GameObject, including after frozen listeners.
+    const body = {x:u.x,y:u.y}
+    u.body.reset=(x:number,y:number)=>{
+        u.setPosition(x,y)
+        Object.assign(body,{x,y})
+    }
     charge()
     frame(elapsed)
     const hp=t.health
     u.frozen=true
     expect(u).toMatchObject({visible:true,canBeTargeted:true,isInvulnerable:false,casting:false,moveLocked:false,x:100,y:100})
+    expect(body).toEqual({x:100,y:100})
     frame(rites.exposed+rites.hidden)
     expect(t.health).toBe(hp)
     expect(u.ritual).toBeUndefined()
+})
+it("returns to the cast position and shatters on the lethal hit before preparation",()=>{
+    const {u,t,scene,frame,charge,fx}=setup()
+    const added=vi.fn()
+    scene.add.existing=added
+    u.boardX=45
+    u.boardY=55
+    t.health=1
+    charge()
+    const origin=u.ritual!.origin
+    expect(origin).not.toEqual({x:u.boardX,y:u.boardY})
+    frame(rites.hidden)
+    expect(t.active).toBe(false)
+    expect(scene.state).toBe("idle")
+    expect(u).toMatchObject({...origin,casting:false,moveLocked:false})
+    expect(u.ritual).toBeUndefined()
+    const bursts=added.mock.calls.map(([o])=>o).filter(o=>o instanceof LastRitesFx && o.sprite==="fx-last-rites-shatter")
+    expect(bursts).toHaveLength(1)
+    expect(bursts[0].active).toBe(true)
+    expect(fx).not.toContain(bursts[0])
+    scene.changeState("fighting")
+    expect(bursts[0].active).toBe(false)
+})
+it.each([false,true])("hides equipment until reveal or interruption (interrupt=%s)",interrupt=>{
+    const {u,scene,frame,charge}=setup()
+    Object.assign(scene.add,{image:(x:number,y:number,key:string)=>new Phaser.GameObjects.Sprite(scene,x,y,key)})
+    const item=new Nightedge(scene)
+    u.equipItem(item,true)
+    item.snapToCreature(u)
+    expect(item.sprite.visible).toBe(true)
+    charge()
+    expect(item.sprite.visible).toBe(false)
+    if(interrupt)u.frozen=true
+    else frame(rites.hidden)
+    expect(item.sprite.visible).toBe(true)
+    expect(u.items.has(item)).toBe(true)
 })
 it("revalidates a living mark without switching to a newly injured foe",()=>{
     const {u,t,scene,charge,addEnemy,frame}=setup()

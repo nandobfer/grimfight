@@ -17,6 +17,31 @@ import { markVictim, rites } from "../../src/game/creature/classes/LastRites"
 import { AdventureCompanion, leash } from "../../src/game/systems/Adventure/Party/AdventureCompanion"
 import type { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
 import { Cassio } from "../../src/game/creature/classes/Cassio"
+it("retains a distant survivor for auto attack and yields to manual aim",()=>{
+    const {scene,u,t,addEnemy,encounter,control,charge,frame}=adventure()
+    const far=addEnemy(MonsterRegistry.create("skeleton",scene),460,100)
+    far.control=t.control
+    far.maxHealth=10000
+    far.health=5000
+    far.moveLocked=true
+    const command={encounterId:"room",playerId:"guest",sequence:1,moveX:0,moveY:0,aimX:0,aimY:0,aimSource:"mouse" as const}
+    encounter.submit(command)
+    const view={x:0,y:0,width:600,height:600}
+    control.prepare(view,"cassio")
+    charge()
+    expect(u.ritual?.victim).toBe(far)
+    frame(rites.hidden)
+    frame(rites.exposed)
+    expect(u.target).toBe(t)
+    expect(u.priorityTarget).toBe(far)
+    u.teleportTo(320,100)
+    frame(1)
+    expect(u.target).toBe(far)
+    encounter.submit({...command,sequence:2,aimX:-1})
+    control.prepare(view,"cassio")
+    frame(1)
+    expect(u.target).toBe(t)
+})
 it("a companion keeps to its leader and cannot begin while evading",()=>{
     const {scene,u,t,addPlayer,walls,encounter}=adventure()
     const npc=addPlayer(new Cassio(scene,"npc"),130,100)

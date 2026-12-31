@@ -382,7 +382,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         burns,
         freezes, binds, recovery: Math.max(0, (u.recoverUntil ?? 0) - now),
         shieldLock: u.manaLocked && u.shield > 0 && (u.name === "maximus" || u.name === "armored_skeleton"),
-        hidden: !u.canBeTargeted && u.name !== "cassio" ? Math.max(0, u.targeting.untargetableUntil - now) : 0,
+        hidden: !u.canBeTargeted ? Math.max(0, u.targeting.untargetableUntil - now) : 0,
         companion:
             control instanceof AdventureCompanion
                 ? { state: control.state, leader: control.leader && ids.get(control.leader), crossing: control.crossing && { ...control.crossing, end: { ...control.crossing.end } } }

@@ -16,6 +16,26 @@ import { TraitsRegistry } from "../../src/game/systems/Traits/TraitsRegistry"
 import { Lalatina } from "../../src/game/creature/classes/Lalatina"
 import { SmiteAura } from "../../src/game/systems/Aura/SmiteAura"
 import { rites } from "../../src/game/creature/classes/LastRites"
+import { AssassinTrait } from "../../src/game/systems/Traits/AssassinTrait"
+it.each([false,true])("attributes extra damage only to Assassin on wounded targets (wounded=%s)",wounded=>{
+    const {u,t,charge,frame}=setup()
+    const trait=TraitsRegistry.create("Assassin") as AssassinTrait
+    trait.activeStage=Math.min(...trait.stages.keys())
+    trait.applyModifier(u)
+    const multiplier=trait.stages.get(trait.activeStage)!.executeDamageMultiplier
+    if(wounded)t.maxHealth=t.health*10
+    const hits=vi.spyOn(t,"takeDamage")
+    charge()
+    const before=t.health
+    frame(rites.hidden)
+    expect(t.health).toBeGreaterThan(0)
+    expect(hits.mock.calls[0][5]).toBe(u.abilityName)
+    const dagger=hits.mock.results[0].value
+    const bonus=wounded ? dagger*multiplier : 0
+    expect(hits.mock.calls.filter(c=>c[5]===trait.name)).toHaveLength(wounded?1:0)
+    if(wounded)expect(hits.mock.calls[1]).toEqual([bonus,u,"true",false,false,trait.name])
+    expect(before-t.health).toBeCloseTo(dagger+bonus)
+})
 it("Holy heals once, Assassin boosts crit, Smite reacts to the dagger",()=>{
     const {u,t,scene,addPlayer,frame,charge}=setup()
     const ally=addPlayer(new Lalatina(scene,"pal"),100,180)

@@ -5,7 +5,7 @@ process.env.A09_PREVIEW = "1"
 process.env.CHROMIUM_GUEST = "1"
 process.env.LOCAL_SIGNAL = "1"
 
-test("Torre: Cássio troca de vítima e volta à formação",async t=>{
+async function tower(t,action){
     const b=await require("playwright-core").chromium.launch({executablePath:process.env.CHROME_PATH,args:["--disable-webgl"]})
     t.after(()=>b.close())
     const p=await b.newPage()
@@ -17,8 +17,47 @@ test("Torre: Cássio troca de vítima e volta à formação",async t=>{
     })
     for(const name of ["Jogar","Torre Infinita",/Masmorra/i]) await p.getByRole("button",{name}).click()
     await p.waitForFunction(()=>window.s?.preparation)
-    await p.evaluate(()=>s.previewFate("cassio-retarget",true))
+    await p.evaluate(action=>s.previewFate(action,true),action)
     await p.waitForFunction(()=>s.playerTeam.getChildren()[0]?.name==="cassio" && s.state==="fighting")
+    return p
+}
+
+test("Torre: congelar após a adaga mantém corpo e equipamento na origem",async t=>{
+    const p=await tower(t,"cassio")
+    await p.evaluate(async()=>{
+        const {Nightedge}=await import("/src/game/systems/Items/completed/Nightedge.ts")
+        const {Freeze}=await import("/src/game/objects/StatusEffect/Freeze.ts")
+        const u=s.playerTeam.getChildren()[0]
+        const item=new Nightedge(s)
+        u.equipItem(item,true)
+        const position=()=>[u.x,u.y,u.body.x,u.body.y]
+        const before=item.sprite.visible
+        let origin,hidden
+        const observe=()=>{
+            if(u.ritual?.phase==="hidden"){
+                origin=position()
+                hidden=item.sprite.visible
+            }
+            if(u.ritual?.phase!=="exposed")return
+            s.events.off("postupdate",observe)
+            const strike=position()
+            new Freeze(u,u.ritual.victim,1000).start()
+            window.sample={origin,strike,end:position(),frozen:u.frozen,before,hidden,after:item.sprite.visible}
+        }
+        s.events.on("postupdate",observe)
+        s.events.once("shutdown",()=>s.events.off("postupdate",observe))
+    })
+    await p.waitForFunction(()=>window.sample)
+    const sample=await p.evaluate(()=>window.sample)
+    assert.equal(sample.frozen,true)
+    assert.notDeepEqual(sample.origin,sample.strike)
+    assert.deepEqual(sample.end,sample.origin)
+    assert.deepEqual([sample.before,sample.hidden,sample.after],[true,false,true])
+    t.diagnostic(JSON.stringify(sample))
+})
+
+test("Torre: Cássio troca de vítima e volta à formação",async t=>{
+    const p=await tower(t,"cassio-retarget")
     await p.evaluate(()=>{
         window.actor=s.playerTeam.getChildren()[0]
         window.frames=[]

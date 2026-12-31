@@ -15,7 +15,7 @@ export type RiteState = {
     phase: RitePhase
     impact?: Point
 }
-type Execution = RiteState & { life: Lifetime; timer?: Phaser.Time.TimerEvent; duration: number; effect?: LastRitesFx }
+type Execution = RiteState & { life: Lifetime; timer?: Phaser.Time.TimerEvent; duration: number; effect?: LastRitesFx; reveal?: () => void }
 
 export class Cassio extends Character {
     static override readonly profile: CreatureProfileOverrides = {
@@ -23,6 +23,7 @@ export class Cassio extends Character {
         baseAttackRange: 4, baseMaxMana: 100, abilityName: "Últimos Ritos",
     }
     private execution?: Execution
+    private priorityGroup?: string
     private chosen?: Creature
     constructor(scene: Game, id: string) {
         super(scene,"cassio",id)
@@ -79,11 +80,10 @@ export class Cassio extends Character {
             this.execution = undefined
             this.casting = false
             this.stopChanneling()
-            this.canBeTargeted = true
             this.target = undefined
             if (this.active && this.health > 0 && this.scene) {
                 this.setPurchaseVisible(true)
-                if (e.phase === "exposed" && scene.state === "fighting") {
+                if (e.phase === "exposed" && (scene.state === "fighting" || (scene.usesBoard && scene.roundFlow.isEnding))) {
                     const home = destination(this,e.origin)
                     if (home) this.teleportTo(home.x,home.y,true)
                 }
@@ -104,6 +104,16 @@ export class Cassio extends Character {
             new LastRitesFx(this,"vanish")
             this.canBeTargeted = false
             this.setPurchaseVisible(false)
+            const icons = [...this.items].filter(item => item.sprite?.visible)
+            for (const item of icons) item.sprite.setVisible(false)
+            const reveal = () => {
+                life.release(reveal)
+                this.canBeTargeted = true
+                for (const item of icons) if (this.items.has(item) && item.sprite?.active) item.sprite.setVisible(true)
+                e.reveal = undefined
+            }
+            life.add(reveal)
+            e.reveal = reveal
             this.removeFromEnemyTarget()
         } else this.showImpact(e)
         this.schedule(e,duration)
@@ -119,8 +129,8 @@ export class Cassio extends Character {
         e.life.addTimer(e.timer)
     }
     private showImpact(e: Execution) {
+        e.reveal?.()
         this.setPurchaseVisible(true)
-        this.canBeTargeted = true
         const key = `${this.getAnimationTextureName()}-casting-${this.facing}`
         this.play({key,repeat:0,frameRate:7000/rites.exposed})
         e.effect = new LastRitesFx(this,"cross")
@@ -148,18 +158,26 @@ export class Cassio extends Character {
         this.schedule(e,rites.exposed)
         const hit = this.calculateDamage(riteDamage(this))
         victim.takeDamage(hit.value,this,"holy",hit.crit,true,this.abilityName)
+        // A final kill synchronously ends the round and returns us via restore().
+        // Start the cosmetic burst after the idle event has swept the combat FX.
+        if (this.scene?.usesBoard && this.scene.roundFlow.isEnding && !victim.active && e.life.disposed)
+            this.shatter(e)
+    }
+    private shatter(e: Execution) {
+        if (e.impact) new LastRitesFx(this,"shatter").setPosition(e.impact.x,e.impact.y-14)
     }
     private finishRite(e: Execution) {
         const t = e.victim
-        if (e.impact) new LastRitesFx(this,"shatter").setPosition(e.impact.x,e.impact.y-14)
+        this.shatter(e)
         new LastRitesFx(this,"vanish")
         e.life.dispose()
         new LastRitesFx(this,"emerge")
         this.target = this.priorityTarget = t && vulnerable(t) ? t : undefined
+        this.priorityGroup = e.group
     }
     override selfUpdate(delta:number) {
         const t = this.priorityTarget
-        if (t && (!vulnerable(t) || (this.control && (!t.visible || !this.control.local?.(t))))) this.priorityTarget = undefined
+        if (t && (!vulnerable(t) || (this.control && groupOf(t) !== this.priorityGroup))) this.priorityTarget = undefined
         super.selfUpdate(delta)
     }
 }

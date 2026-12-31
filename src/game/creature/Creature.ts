@@ -231,14 +231,14 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         if (this.frozen === value) return
         this.frozenState = value
         if (value) {
-            const { x, y } = this
             this.animator.freeze()
             this.emit("frozen")
             this.onFrozen()
             if (this.body) {
                 this.previousMotion = { moves: this.body.moves, immovable: this.body.immovable }
                 this.stopMoving()
-                this.body.reset(x, y)
+                // Interrupting an ability may have returned the sprite to its origin.
+                this.body.reset(this.x, this.y)
                 this.body.moves = false
                 this.body.immovable = true
             }

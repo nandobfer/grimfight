@@ -22,6 +22,14 @@ As amostras de fase vêm do primeiro `postupdate` observado após a transição.
 
 ## Verificações
 
+### Revisão 1
+
+- Chromium, Torre, Night Edge equipado: antes da adaga, sprite em (384, 460) e corpo Arcade em (352, 412). Após o golpe, sprite em (450, 217,8) e corpo em (418, 169,8). Ao aplicar `Freeze` durante a exposição, ambos voltaram às coordenadas iniciais no mesmo quadro. O ícone estava visível antes, oculto durante o sumiço e visível após a interrupção.
+- Os testes com relógio controlado cobrem a proteção de Night Edge restaurada durante a exposição e depois do retorno, a vitória ao matar o último inimigo fora da posição de preparação e a preferência automática após a aproximação.
+- Ao desconectar temporariamente a reação de Assassin ao dano, só o teste da vítima ferida falhou. O teste da vítima saudável e o de crítico continuaram passando.
+
+### Implementação inicial
+
 - Atlas de criaturas e efeitos conferidos pelos exportadores com `--check`.
 - 50 testes em 13 arquivos Vitest. As mutações temporárias de imunidade, impacto duplicado, atraso do golpe, vínculo do virote e sincronização da marca falharam individualmente e foram revertidas.
 - O teste de persistência restaura cada fase e o virote por ID. A execução cooperativa usa dois clientes conectados durante a luta. Reconexão no meio do golpe e descida de andar durante a execução não foram reproduzidas no navegador.

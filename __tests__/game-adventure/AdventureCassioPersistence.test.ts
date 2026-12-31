@@ -15,8 +15,50 @@ import { adventure } from '../support/cassioArena'
 import { rangedActions, restoreRanged } from "../../src/game/systems/Adventure/Expedition/AdventureA09Snapshot"
 import { validActions } from "../../src/game/systems/Adventure/Expedition/AdventureA09Validation"
 import { rites } from "../../src/game/creature/classes/LastRites"
-import { flights, launch } from "../../src/game/systems/Adventure/Expedition/AdventurePendingCombat"
+import { flights, launch, pendingCombat, resumeCombat } from "../../src/game/systems/Adventure/Expedition/AdventurePendingCombat"
+import { Nightedge } from "../../src/game/systems/Items/completed/Nightedge"
+import { CombatClock } from "../../src/game/systems/CombatClock"
 import { CassioBolt } from "../../src/game/objects/Projectile/CassioBolt"
+it.each(["exposed","returned"])("preserves Night Edge before and after restoring %s",phase=>{
+    const a=adventure()
+    const clock=new CombatClock()
+    a.scene.combatClock=clock
+    const advance=(ms:number)=>{clock.advance(ms);a.frame(ms)}
+    const item=new Nightedge(a.scene,undefined,true)
+    item.expedition={spent:false,preview:false,elapsed:0,hits:0}
+    item.applyModifier(a.u)
+    for(let i=0;i<300 && !a.u.ritual;i++)advance(50)
+    expect(a.u.ritual?.phase).toBe("hidden")
+    advance(rites.hidden)
+    a.t.target=a.u
+    a.u.takeDamage(a.u.maxHealth,a.t,"true")
+    expect(item.expedition.spent).toBe(true)
+    expect(a.t.target).toBeUndefined()
+    const until=a.u.targeting.untargetableUntil
+    if(phase==="returned")advance(rites.exposed)
+    const saved=pendingCombat(a.u,new Map([[a.t,"foe"]]),clock.nowMs)
+    expect(saved.hidden).toBeGreaterThan(0)
+    expect(saved.hidden).toBe(until-clock.nowMs)
+    const b=adventure()
+    b.scene.combatClock=new CombatClock()
+    b.u.teleportTo(a.u.x,a.u.y)
+    resumeCombat(b.u,saved,new Map([["foe",b.t]]))
+    for(const arena of [a,b]){
+        const tick=(ms:number)=>{arena.scene.combatClock.advance(ms);arena.frame(ms)}
+        expect(arena.u.canBeTargeted).toBe(false)
+        if(phase==="exposed"){
+            tick(rites.exposed)
+            expect(arena.u.canBeTargeted).toBe(false)
+        }
+        tick(saved.hidden-(phase==="exposed"?rites.exposed:0)-1)
+        expect(arena.u.ritual).toBeUndefined()
+        expect(arena.u.canBeTargeted).toBe(false)
+        tick(1)
+        expect(arena.u.canBeTargeted).toBe(true)
+        tick(1)
+        expect(arena.u.canBeTargeted).toBe(true)
+    }
+})
 it.each(["hidden","exposed"])("resumes %s without republishing or replaying damage",phase=>{
     const a=adventure()
     a.charge()
