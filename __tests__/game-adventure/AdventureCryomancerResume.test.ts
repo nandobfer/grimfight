@@ -30,6 +30,8 @@ import { cryomancerBlizzard } from "../../src/game/systems/MonsterAttacks/Cryoma
 import { EventBus } from "../../src/game/tools/EventBus"
 import { adventureRoom, ROW } from "../support/adventureCryomancerRoom"
 import { Bolor } from "../../src/game/creature/classes/Bolor"
+import { installAnimationClock } from "../support/phaserAnimationClock"
+import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 
 afterEach(() => {
     EventBus.emit("gamestate", "idle")
@@ -117,10 +119,10 @@ function checkpointFloor(guest = false) {
         return { room, unit, agent, floor, shots, bolor, economy }
     }
     /** Reads the checkpoint as the next session would, then restores the floor in its two phases. */
-    const reload = () => {
+    const reload = (withGuest = false) => {
         const saved = new AdventurePersistence(catalog, store).read()!
         roster.saved = saved
-        const next = open(false)
+        const next = open(withGuest)
         next.room.hero.setPosition(heroAt.x, heroAt.y)
         next.floor.resume(saved.floor!, () => {})
         return { ...next, saved, restoreActions: () => next.floor.resumeActions(saved.floor!) }
@@ -147,6 +149,67 @@ function midNevasca(elapsed: number) {
 
 describe("Checkpoint do andar com o Criomante", () => {
     afterEach(() => vi.unstubAllGlobals())
+
+    it.each([0, 193])("retoma a Colheita após %i ms e libera movimento, ataque e mana no mesmo instante", async elapsed => {
+        await import("../../src/game/scenes/Game")
+        const { AdventureController } = await import("../../src/game/systems/Adventure/AdventureController")
+        const floor = checkpointFloor(true)
+        const prepare = ({ room, bolor, unit }: ReturnType<typeof floor.open>) => {
+            const u = bolor!
+            const manager = room.scene.anims as unknown as FakeAnimationManager
+            const clock = installAnimationClock(u, [...manager.animations.values()].map(a => ({ key: a.key, frames: a.frames.length })))
+            const ctrl = new AdventureController(u, room.encounter, [])
+            u.control = ctrl
+            room.encounter.submit({ encounterId: "a", playerId: "p", sequence: 1, aimX: -1, aimY: 0, moveX: -1, moveY: 0 })
+            ctrl.prepare({ x: 0, y: 0, width: 10000, height: 10000 }, "bolor")
+            const step = (ms: number) => {
+                room.clock.advance(ms)
+                clock.step(ms)
+                u.update(room.clock.nowMs, ms)
+            }
+            return { u, unit, clock, step }
+        }
+        const initial = floor.open()
+        const live = prepare(initial)
+        live.u.teleportTo(live.unit.x + 30, live.unit.y)
+        live.u.health /= 2
+        const before = [live.u.health, live.unit.health]
+        live.u.gainMana(live.u.maxMana)
+        while (!live.u.casting && live.clock.now < 3000) live.step(16)
+        expect(live.u.casting).toBe(true)
+        if (elapsed) live.step(elapsed)
+        expect(live.u.health).toBeGreaterThan(before[0])
+        expect(live.unit.health).toBeLessThan(before[1])
+        const health = [live.u.health, live.unit.health]
+        initial.floor.save()
+        const next = floor.reload(true)
+        const resumed = prepare(next)
+        const cast = vi.fn()
+        resumed.u.on("cast", cast)
+        next.restoreActions()
+        expect(resumed.u.casting).toBe(true)
+        if (elapsed) expect(live.clock.state.currentFrame!.index).toBeGreaterThan(1)
+        else expect(live.clock.state.currentFrame!.index).toBe(1)
+        for (let ms = 0; live.u.casting && ms < 1000; ms++) {
+            expect(resumed.clock.state.currentAnim?.key).toBe(live.clock.state.currentAnim?.key)
+            expect(resumed.clock.state.currentFrame?.index).toBe(live.clock.state.currentFrame?.index)
+            for (const run of [live, resumed]) {
+                expect([run.u.moving, run.u.attacking, run.u.mana]).toEqual([false, false, 0])
+                run.step(1)
+            }
+            expect(resumed.u.casting).toBe(live.u.casting)
+        }
+        expect(cast).not.toHaveBeenCalled()
+        for (const run of [live, resumed]) {
+            expect([run.u.health, run.unit.health]).toEqual(health)
+            expect(run.u.casting).toBe(false)
+            expect(run.u.moving).toBe(true)
+            expect(run.u.attacking).toBe(true)
+            expect(run.u.mana).toBeGreaterThan(0)
+            for (let i = 0; i < 100 && run.unit.health === health[1]; i++) run.step(16)
+            expect(run.unit.health).toBeLessThan(health[1])
+        }
+    })
 
     it("salva sem o convidado Bolor depois que o anfitrião elimina o hospedeiro", () => {
         const checkpoint = checkpointFloor(true)

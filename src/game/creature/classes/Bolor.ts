@@ -7,7 +7,7 @@ import type { Creature } from "../Creature"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import { Character } from "../character/Character"
 import type { CharacterSheet } from "../character/CharacterSheet"
-import { bolorDamage, convertedPower, harvest, healingRatio, poisonRatio, type SporeSave } from "./BolorSpores"
+import { bolorDamage, convertedPower, harvest, harvestFrameRate, healingRatio, poisonRatio, type HarvestPose, type SporeSave } from "./BolorSpores"
 
 type Colony = { count: number; life: Lifetime; fx: BolorInfestationFx }
 const display = (n: number) => Number(n.toFixed(2)).toLocaleString("pt-BR")
@@ -113,11 +113,24 @@ Bolor dedicou a vida ao estudo da decomposição. Quando morreu, a colônia que 
         if (!this.casting) super.withTargetUpdate()
     }
 
-    private playHarvest() {
+    harvestPose(): HarvestPose | undefined {
+        const { currentAnim, currentFrame, accumulator } = this.anims
+        if (this.casting && currentFrame && currentAnim?.key === this.animator.keyFor("casting"))
+            return { frame: currentFrame.index - 1, accumulator }
+    }
+
+    resumeHarvest(saved: HarvestPose) {
+        if (!this.active || this.casting) return
+        this.casting = !!this.playHarvest(saved)
+        if (this.casting && this.frozen) this.anims.pause()
+    }
+
+    private playHarvest(saved?: HarvestPose) {
         const key = this.animator.keyFor("casting")
         this.stopMoving()
-        this.play({ key, frameRate: 14, repeat: 0 }, true)
+        this.play({ key, frameRate: harvestFrameRate, repeat: 0, startFrame: saved?.frame ?? 0 }, true)
         if (!this.anims.isPlaying || this.anims.currentAnim?.key !== key) return
+        if (saved) this.anims.accumulator = saved.accumulator
 
         // Attach after play: replacing the basic attack emits its own animationstop.
         const pose = new Lifetime().bindTo(this, ["animationcomplete", "animationstop", "died", "destroy"])

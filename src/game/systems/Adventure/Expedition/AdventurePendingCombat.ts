@@ -350,6 +350,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         cleaves: u instanceof Helyna ? u.pendingCleaves(ids) : undefined,
         brood: u instanceof Antonio ? u.brood(ids) : undefined,
         spores: u instanceof Bolor ? u.spores(ids) : undefined,
+        harvestPose: u instanceof Bolor ? u.harvestPose() : undefined,
         pumpkins: u instanceof SkeletonPyromancer ? u.pendingPumpkins() : undefined,
         orbs:
             u instanceof Chichi && !u.master
@@ -504,6 +505,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
             u.control.motion.step!.remaining = remaining
         }
     }
+    if (u instanceof Bolor && s.harvestPose) u.resumeHarvest(s.harvestPose)
     if (s.attack && u.control && !u.frozen && !u.casting) {
         const victim = s.pending && units.get(s.pending)
         u.animator.resumeAttack(s.attack, victim ? u.control.beginAttack(victim) : () => {})

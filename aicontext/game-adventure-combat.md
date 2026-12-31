@@ -36,4 +36,6 @@ O Skeleton Cryomancer inimigo conjura a Nevasca por mana, pela mesma implementa�
 
 ## Bolor na Aventura
 
+Se o checkpoint ocorrer durante a pose da Colheita, `actions.harvestPose` conserva o quadro e seu progresso. A retomada mantém a trava até o fim da animação sem repetir conjuração, dano, cura ou áudio. Saves anteriores sem o campo continuam válidos.
+
 Bolor usa o básico corpo a corpo também como companheiro. Enquanto houver hospedeiro vivo no andar a colheita pode alcançar até quem saiu da visão. A apresentação respeita a visibilidade do observador. O estado opcional `actions.spores` liga cada Bolor aos identificadores hostis do andar. A retomada recompõe os vínculos sem emitir contato ou gastar mana. Ausência do campo indica nenhuma infecção; o andar seguinte começa limpo.
