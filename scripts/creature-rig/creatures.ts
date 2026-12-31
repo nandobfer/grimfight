@@ -11,6 +11,8 @@ import { HELYNA_POSES, HELYNA_RIG, HELYNA_SKIN } from "../../assets-src/creature
 import { DRUID_BEAR_POSES, DRUID_BEAR_RIG, DRUID_BEAR_SKIN } from "../../assets-src/creatures/druid_bear/druid_bear.skin.ts"
 import { DRUID_CAT_POSES, DRUID_CAT_RIG, DRUID_CAT_SKIN } from "../../assets-src/creatures/druid_cat/druid_cat.skin.ts"
 import { QUADRUPED_FEET } from "../../assets-src/creatures/rig/quadruped.ts"
+import { PASTOR_BEAR_RIG, PASTOR_BEAR_SKIN, PASTOR_BEAR_POSES } from "../../assets-src/creatures/pastor_bear/pastor_bear.skin.ts"
+import { PASTOR_WOLF_RIG, PASTOR_WOLF_SKIN, PASTOR_WOLF_POSES } from "../../assets-src/creatures/pastor_wolf/pastor_wolf.skin.ts"
 import { IAGO_POSES, IAGO_RIG, IAGO_SKIN } from "../../assets-src/creatures/iago/iago.skin.ts"
 import { ROKMORA_POSES, ROKMORA_RIG, ROKMORA_SKIN } from "../../assets-src/creatures/rokmora/rokmora.skin.ts"
 import { JADIS_POSES, JADIS_RIG, JADIS_SKIN } from "../../assets-src/creatures/jadis/jadis.skin.ts"
@@ -112,11 +114,24 @@ const INITIAL_FRAME = "idle_down_0"
 const ATTACK_OVERFLOW = 64
 
 export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
-    ...['silvano','pastor_bear','pastor_wolf','pastor_raven'].map((name):CreatureRigEntry=>({
-        name,kind:'character', ...expeditionRig(name), skinDir:'assets-src/creatures/'+name,
-        ...(name==='silvano'?{forms:['pastor_bear','pastor_wolf','pastor_raven']}:{formOf:'silvano'}),
-        feet:HUMANOID_FEET,origin:CREATURE_ORIGIN,...output(name,RIG_TIMING.melee),initialFrame:INITIAL_FRAME,
-        drawMargins:{attacking1:ATTACK_OVERFLOW,attacking2:ATTACK_OVERFLOW,casting:ATTACK_OVERFLOW}
+    ...[
+        { name: "silvano", ...expeditionRig("silvano"), feet: HUMANOID_FEET },
+        { name: "pastor_bear", rig: PASTOR_BEAR_RIG, skin: PASTOR_BEAR_SKIN, poses: PASTOR_BEAR_POSES, feet: QUADRUPED_FEET },
+        { name: "pastor_wolf", rig: PASTOR_WOLF_RIG, skin: PASTOR_WOLF_SKIN, poses: PASTOR_WOLF_POSES, feet: QUADRUPED_FEET },
+        { name: "pastor_raven", ...expeditionRig("pastor_raven"), feet: HUMANOID_FEET },
+    ].map(({ name, ...visual }): CreatureRigEntry => ({
+        name,
+        ...visual,
+        kind: "character",
+        skinDir: `assets-src/creatures/${name}`,
+        ...(name === "silvano" ? { forms: ["pastor_bear", "pastor_wolf", "pastor_raven"] } : { formOf: "silvano" }),
+        origin: CREATURE_ORIGIN,
+        ...output(name, RIG_TIMING.melee),
+        initialFrame: INITIAL_FRAME,
+        drawMargins: {
+            ...(name === "pastor_bear" || name === "pastor_wolf" ? { idle: 12, walking: 12 } : {}),
+            attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW, casting: ATTACK_OVERFLOW,
+        },
     })),
     ...['ice_elemental' , 'glacial_guardian', 'forest_wolf', 'forest_spider', 'ancient_ent', 'infernal_brute', 'wraith', 'archdemon', 'lich', "celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher", "seraph", "devourer", 'kobold_raider', 'drake', 'kobold_bomber', 'elder_dragon'].map((name):CreatureRigEntry=>({name,kind:'monster',drawMargins:{attacking1:ATTACK_OVERFLOW,attacking2:ATTACK_OVERFLOW,casting:ATTACK_OVERFLOW},...(['drake','elder_dragon'].includes(name)?dragonRig(name):expeditionRig(name)),skinDir:'assets-src/creatures/'+name,feet:HUMANOID_FEET,origin:CREATURE_ORIGIN,...output(name,RIG_TIMING.melee),initialFrame:INITIAL_FRAME})),
     {

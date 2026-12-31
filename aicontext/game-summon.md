@@ -19,3 +19,5 @@ Na Aventura, a mira manual, o ataque automático e os companheiros incluem os mi
 ## Silvano (GRI-264)
 
 `WildBond` cria as feras aliadas em `playerTeam.minions`, com vínculo pelo mestre e posição ordinal. A formação existe desde a preparação. Morte do mestre mantém as feras, enquanto remoção definitiva limpa a dupla. A Aventura usa o evento `adventure-summon` para os controles e a identidade do andar.
+
+Cada corvo usa a velocidade de ataque de suas próprias réplicas e efeitos ativos para regenerar energia. O ritmo é derivado em combate, inclusive após retomada. O rasante continua sendo uma habilidade e não ativa acúmulos exclusivos de ataques básicos.

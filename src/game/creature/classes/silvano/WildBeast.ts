@@ -40,9 +40,6 @@ export abstract class WildBeast extends Character {
     override gainRage(value: number) {
         if (!this.frozen) super.gainRage(value * this.haste)
     }
-    override gainEnergy(value: number) {
-        super.gainEnergy(value * this.haste)
-    }
     constructor(
         m: Silvano,
         readonly slot: number,
@@ -273,8 +270,13 @@ export class OmenRaven extends WildBeast {
         this.energyPerSecond = 22
         this.transition("orbit")
     }
+    override gainEnergy(value: number) {
+        // Effective attack speed already includes Call and Grief.
+        const gain = (value * this.getAttackingSpeed()) / this.baseAttackSpeed
+        if (this.baseAttackSpeed > 0 && Number.isFinite(gain) && gain > 0) super.gainEnergy(gain)
+    }
     static override describeAbility(s: CharacterSheet) {
-        return `Imune em voo, sem ataques básicos. Com energia cheia, mergulha sobre a menor porcentagem de vida e causa [error.main:${Math.round(s.attackDamage * 3)} (300% AD)]. Fica vulnerável até subir.`
+        return `Imune enquanto circula, o corvo não realiza ataques básicos. Sua velocidade de ataque acelera a regeneração de energia. Com energia cheia, mergulha sobre o inimigo com menor percentual de vida e causa [error.main:${Math.round(s.attackDamage * 3)} (300% AD)] de dano físico. Fica vulnerável até retornar ao voo.`
     }
     override get isInvulnerable() {
         return this.phase === "orbit" || super.isInvulnerable

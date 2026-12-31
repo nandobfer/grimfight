@@ -23,7 +23,7 @@ export class Silvano extends Character {
     }
     static override describeAbility(s: CharacterSheet) {
         const pair = s.placement && { front: "Ursos Guardiões", middle: "Lobos Predadores", back: "Corvos Agourentos" }[s.placement]
-        return `[primary.main:Vínculo Selvagem${pair ? ` · ${pair}` : ""}]: Silvano atrai duas feras à sua posição: [success.main:Ursos Guardiões] à frente, [error.main:Lobos Predadores] no meio ou [primary.main:Corvos Agourentos] atrás. Elas herdam seus itens e sinergias. [primary.main:Chamado da Alcateia] concede [info.main:${callPower(s.abilityPower)}% (30% + 0,5 p.p. por AP)] de velocidade de ataque e geração de recurso por 5 s. Ao cair, desperta [error.main:Luto Selvagem]: +50% de AD, velocidade de ataque e geração de recurso e +25% de movimento até o fim do combate.`
+        return `[primary.main:Vínculo Selvagem${pair ? ` · ${pair}` : ""}]: Silvano atrai duas feras à sua posição: [success.main:Ursos Guardiões] à frente, [error.main:Lobos Predadores] no meio ou [primary.main:Corvos Agourentos] atrás. Elas herdam seus itens e sinergias. A velocidade de ataque dos corvos acelera sua regeneração de energia. [primary.main:Chamado da Alcateia] concede [info.main:${callPower(s.abilityPower)}% (30% + 0,5 p.p. por AP)] de velocidade de ataque e geração de recurso por 5 s. Ao cair, desperta [error.main:Luto Selvagem]: +50% de AD, velocidade de ataque e geração de recurso e +25% de movimento até o fim do combate.`
     }
     override getDto(): CharacterDto {
         return { ...super.getDto(), formation: this.bond.formation }

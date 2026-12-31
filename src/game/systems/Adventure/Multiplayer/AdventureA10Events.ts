@@ -27,6 +27,7 @@ type Minion = {
     hp: number
     max: number
     mana: number
+    energy?: number
     mist?: number | string
     /** Warning of a summoned Cryomancer's Nevasca, drawn as the host draws it. */
     warning?: Strike
@@ -100,6 +101,7 @@ export class AdventureA10Events {
                 hp: u.health,
                 max: u.maxHealth,
                 mana: u.mana,
+                energy: u.name === "pastor_raven" ? u.energy : undefined,
                 warning: warning && structuredClone(warning),
             })
         }
@@ -126,6 +128,7 @@ export class AdventureA10Events {
                 !/^summon:\d+$/.test(m.id) ||
                 !this.actors[m.owner] ||
                 ![m.x, m.y, m.scale, m.alpha, m.depth, m.hp, m.max, m.mana].every(Number.isFinite) ||
+                (m.energy !== undefined && (!Number.isFinite(m.energy) || m.energy < 0)) ||
                 m.max <= 0 ||
                 !this.game.textures.exists(m.texture) ||
                 !this.game.textures.get(m.texture).has(m.frame)

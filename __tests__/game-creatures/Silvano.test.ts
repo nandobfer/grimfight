@@ -1,4 +1,5 @@
 import { it, expect, vi } from "vitest"
+import { readFileSync, writeFileSync } from "node:fs"
 const runtime = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     return Object.assign(globalThis, { Phaser: createPhaserRuntimeStub() }).Phaser
@@ -18,7 +19,6 @@ import { formationFor } from "../../src/game/creature/character/BeastPlacement"
 import { cellToCenter, worldToCell } from "../../src/game/creature/character/BoardPlacement"
 import { type Character } from "../../src/game/creature/character/Character"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
-import { createCombatArena } from "../support/combatArena"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import * as numbers from "../../src/game/ui/DamageNumbers"
 import { FeralTrait } from "../../src/game/systems/Traits/FeralTrait"
@@ -30,6 +30,7 @@ import { PlayerTeam } from "../../src/game/creature/character/PlayerTeam"
 import { rebuild } from "../../src/game/systems/Adventure/Party/AdventureTraits"
 import { AdventureCompanion } from "../../src/game/systems/Adventure/Party/AdventureCompanion"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
+import { AdventureA10Events } from "../../src/game/systems/Adventure/Multiplayer/AdventureA10Events"
 import { DungeonLayout, tile, world } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
 import { bodyExtentsOf } from "../../src/game/systems/Movement/ArenaBounds"
 import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
@@ -38,7 +39,7 @@ import { restoreSummon, summonState } from "../../src/game/systems/Adventure/Her
 import type { Creature } from "../../src/game/creature/Creature"
 import { OmenRaven } from "../../src/game/creature/classes/silvano/WildBeast"
 import { BLOODTHIRSTER_THRESHOLD } from "../../src/game/systems/Items/completed/Bloodthirster"
-const g = { cols: 5, rows: 6, allowedRowStart: 3, cellW: 64, cellH: 64, left: 0, top: 0 }
+import { battle, g } from "../support/silvanoBattle"
 function board(row = 3) {
     const units: Character[] = []
     const { scene } = createCreatureScene({
@@ -151,44 +152,6 @@ it("buys a donor on a full classic board without displacing the unrelated level-
     for (const pet of last.bond.beasts) expect([...pet.items].map((i) => i.key)).toEqual([item.key])
     expect(team.getChildren(true)).toHaveLength(6)
 })
-function battle(row: number) {
-    const a = createCombatArena()
-    const { scene } = a
-    const effects: Phaser.GameObjects.Sprite[] = []
-    Object.assign(scene, {
-        events: new Phaser.Events.EventEmitter(),
-        perRoundFx: { add: (s: Phaser.GameObjects.Sprite) => effects.push(s) },
-        audioDirector: undefined,
-    })
-    Object.assign(scene.grid, g, {
-        geometry: () => g,
-        worldToCell: (x: number, y: number) => worldToCell(g, x, y),
-        cellToCenter: (col: number, row: number) => cellToCenter(g, { col, row }),
-        getBandForRow: (r: number) => ["front", "middle", "back"][r - 3],
-    })
-    Object.assign(a.playerTeam, {
-        placeAt: (u: Character, p: { x: number; y: number }) => {
-            u.boardX = p.x
-            u.boardY = p.y
-            u.teleportTo(p.x, p.y)
-        },
-    })
-    const m = a.addPlayer(CharacterRegistry.create("silvano", scene, "hero") as Silvano, 160, row * 64 + 32)
-    m.boardX = m.x
-    m.boardY = m.y
-    expect(m.bond.deploy()).toBe(true)
-    const [u, v] = m.bond.beasts
-    const enemy = a.addEnemy(MonsterRegistry.create("skeleton", scene), u.x, u.y - 28)
-    enemy.health = enemy.maxHealth = 10000
-    Object.assign(enemy.body, { x: enemy.x - 10, y: enemy.y - 10, width: 20, height: 20 })
-    for (const pet of [u, v]) a.record(pet)
-    const attack = (pet: typeof u) => {
-        pet.target = enemy
-        pet.startAttack()
-        a.playAnimation(pet)
-    }
-    return { ...a, m, u, v, enemy, effects, attack }
-}
 it("renews the call on two normal mana cycles and adds grief once when the master falls", () => {
     const { m, u, v, enemy, effects } = battle(3)
     const spent: number[] = [],
@@ -243,6 +206,77 @@ it("the raven ignores area damage aloft, dives twice through regeneration and ex
     }
     expect(new Set(effects).size).toBe(2)
     text.mockRestore()
+})
+it("an inherited bow accelerates both natural dives without shortening recovery", () => {
+    const runs = [false, true].map((equipped) => {
+        const { m, u, v, enemy, scene, effects } = battle(5)
+        if (!(u instanceof OmenRaven)) throw Error("wrong formation")
+        if (equipped) {
+            const item = ItemRegistry.create("bow", scene)
+            item.id = "bow"
+            m.equipment.attach(item)
+            m.refreshStats()
+        }
+        const initial = [u.energy, v.energy]
+        let now = 0
+        const charges: { now: number; before: number; after: number }[] = []
+        const spend = u.spendResource.bind(u)
+        vi.spyOn(u, "spendResource").mockImplementation((value) => {
+            const before = u.energy
+            const ok = spend(value)
+            charges.push({ now, before, after: u.energy })
+            return ok
+        })
+        const basic = vi.spyOn(u, "startAttack")
+        const text = vi.spyOn(numbers, "showDamageText")
+        const impacts = []
+        const step = () => u.update((now += 20), 20)
+        const first = ((u.maxEnergy - u.energy) * 1000) / ((u.energyPerSecond * u.getAttackingSpeed()) / u.baseAttackSpeed)
+        step()
+        const energyPerStep = u.energy - initial[0]
+        while (now + 20 < first - 1e-6) step()
+        u.update(now, 0)
+        expect(charges).toHaveLength(0)
+        for (let i = 0; i < 2; i++) {
+            const hp = enemy.health,
+                index = effects.length
+            text.mockClear()
+            for (let n = 0; n < 1000 && hp === enemy.health; n++) step()
+            expect(charges[i]).toMatchObject({ before: u.maxEnergy, after: 0 })
+            expect(enemy.health).toBeLessThan(hp)
+            expect(text).toHaveBeenCalledTimes(1)
+            expect(effects.length - index).toBe(1)
+            const at = now
+            for (let n = 0; n < 200 && u.canBeTargeted; n++) step()
+            expect(u.canBeTargeted).toBe(false)
+            impacts.push({ at, damage: hp - enemy.health, effects: effects.length - index, recovery: now - at })
+        }
+        expect(basic).not.toHaveBeenCalled()
+        expect(new Set(effects).size).toBe(2)
+        text.mockRestore()
+        return {
+            items: [...u.items].map((item) => item.key),
+            initial,
+            base: u.baseAttackSpeed,
+            speed: u.getAttackingSpeed(),
+            call: u.call,
+            grief: u.mourning,
+            stepMs: 20,
+            energyPerStep,
+            charges,
+            impacts,
+        }
+    })
+    for (const i of [0, 1]) {
+        expect(runs[1].charges[i].now).toBeLessThan(runs[0].charges[i].now)
+        expect(runs[1].impacts[i].recovery).toBe(runs[0].impacts[i].recovery)
+    }
+    if (process.env.SILVANO_EVIDENCE) {
+        const path = "docs/evidence/gri-264/v2/energia.json"
+        const report = { id: process.env.SILVANO_EVIDENCE, runs }
+        writeFileSync(path, JSON.stringify(report, null, 2) + "\n")
+        expect(JSON.parse(readFileSync(path, "utf8"))).toEqual(report)
+    }
 })
 it("both wolves land independent Rakes through their basic attacks", () => {
     const { u, v, enemy, attack } = battle(4)
@@ -387,6 +421,48 @@ it("locks species to the shepherd and preserves independent positions", () => {
     m.destroy()
     expect(units).toHaveLength(0)
 })
+it("replicates the host's raven charge and atlas frame after an Adventure equipment rebuild", () => {
+    const { m, u, v, scene } = battle(5)
+    const map = new DungeonLayout(20, 12, 0)
+    map.carve(1, 1, 18, 10)
+    m.control = new AdventureCompanion(m, new AdventureEncounter("test", "host"), new DungeonNavigation(new DungeonGeometry(map)), 0)
+    m.stance = "back"
+    const item = ItemRegistry.create("bow", scene, true)
+    item.id = "bow"
+    item.expedition = { spent: false, preview: false, elapsed: 0, hits: 0 }
+    m.equipment.attach(item)
+    m.bond.sync(Object.create(AdventureEquipment.prototype) as AdventureEquipment)
+    const host = new AdventureA10Events(scene, [m])
+    for (const bird of [u, v]) {
+        // The Phaser stub doesn't resolve the animation to a texture frame.
+        Object.assign(bird, {
+            id: `summon:${bird.slot}`,
+            visible: true,
+            alpha: 1,
+            texture: { key: "pastor_raven-rig" },
+            frame: { name: `walking_left_${bird.slot}` },
+        })
+        const initial = bird.energy
+        bird.update(100, 100)
+        expect(bird.energy - initial).toBeGreaterThan(bird.energyPerSecond / 10)
+    }
+    const packet = JSON.parse(JSON.stringify(host.capture()))
+    const guest = createCreatureScene({ state: "fighting" }).scene
+    const owner = CharacterRegistry.create("silvano", guest, "guest")
+    const display = () => {
+        const obj: object = new Proxy({}, { get: () => () => obj })
+        return obj
+    }
+    Object.assign(guest, {
+        textures: { exists: () => true, get: () => ({ has: () => true }) },
+        add: { sprite: display, rectangle: display },
+    })
+    const peer = new AdventureA10Events(guest, [owner])
+    peer.apply(packet)
+    for (const bird of [u, v]) {
+        expect(peer.minions.get(bird.id)?.unit).toMatchObject({ frame: bird.frame.name, energy: bird.energy })
+    }
+})
 it("restores Bloodthirster consumption by wolf before applying inherited items", () => {
     const { m, enemy, scene } = battle(4)
     const gear = Object.create(AdventureEquipment.prototype) as AdventureEquipment
@@ -503,7 +579,9 @@ it("both ravens round an L-shaped corridor and resume circling Silvano without c
             const from = { x: bird.x, y: bird.y }
             bird.update(clock.nowMs, clock.frameDeltaMs)
             expect(nav.clear(from, bird, body)).toBe(true)
-            expect(Math.hypot(bird.x - from.x, bird.y - from.y)).toBeLessThanOrEqual(bird.movementSpeed * clock.frameDeltaMs / 1000 + 1e-6)
+            expect(Math.hypot(bird.x - from.x, bird.y - from.y)).toBeLessThanOrEqual(
+                (bird.movementSpeed * clock.frameDeltaMs) / 1000 + 1e-6,
+            )
             if (clock.nowMs > 9000) {
                 expect(Math.hypot(bird.x - m.x, bird.y - m.y)).toBeLessThan(tile)
                 sides.add(Math.sign(bird.x - m.x))

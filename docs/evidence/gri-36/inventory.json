@@ -21,13 +21,13 @@
       "kind": "character",
       "after": {
         "visual": "spritesheets/characters/pastor_bear-rig.png",
-        "page": "988x217x4",
-        "rgbaBytes": 857584,
-        "rgbaKiB": 837.5,
-        "fileBytes": 209422,
-        "pngBytes": 160684,
+        "page": "734x367x4",
+        "rgbaBytes": 1077512,
+        "rgbaKiB": 1052.3,
+        "fileBytes": 302663,
+        "pngBytes": 254569,
         "playedFrames": 136,
-        "namedFrames": 116,
+        "namedFrames": 112,
         "uniqueFrames": 96
       }
     },
@@ -36,14 +36,14 @@
       "kind": "character",
       "after": {
         "visual": "spritesheets/characters/pastor_wolf-rig.png",
-        "page": "766x274x4",
-        "rgbaBytes": 839536,
-        "rgbaKiB": 819.9,
-        "fileBytes": 246048,
-        "pngBytes": 197284,
+        "page": "812x280x4",
+        "rgbaBytes": 909440,
+        "rgbaKiB": 888.1,
+        "fileBytes": 247854,
+        "pngBytes": 199748,
         "playedFrames": 136,
-        "namedFrames": 116,
-        "uniqueFrames": 96
+        "namedFrames": 112,
+        "uniqueFrames": 94
       }
     },
     {

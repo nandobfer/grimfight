@@ -377,3 +377,5 @@ Os escudos são desenhados com `Phaser.GameObjects.Graphics` com mistura aditiva
 ## Silvano (GRI-264)
 
 `Silvano` é um druida Feral de ataque físico à distância. Cada cópia possui seu próprio `WildBond`. O Chamado renova a fúria das sobreviventes; a morte do mestre ativa Luto até o fim do combate. As fontes coexistem e uma nova morte não duplica o Luto.
+
+`OmenRaven` regenera energia proporcionalmente à sua velocidade de ataque efetiva em relação à base. A velocidade efetiva já inclui as fúrias; o ganho de energia não as multiplica novamente. A barra cheia só inicia um novo rasante em órbita e com alvo válido. A velocidade de ataque não encurta a exposição.

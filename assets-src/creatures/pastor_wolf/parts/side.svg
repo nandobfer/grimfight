@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g id="wolf-side-shoulder"><path d="M22 42Q24 39 28 41L27 50.8H23.5Z" fill="url(#wolf-fur)"/></g>
+  <g id="wolf-side-shin"><path d="M23.6 48.5 26.8 48.5 26.2 54 23.8 54Z" fill="url(#wolf-fur)"/></g>
+  <g id="wolf-side-paw"><path d="M21.1 55.7Q21.4 52.6 24 52.8H26.5V55.7Z" fill="url(#wolf-cream)"/><path d="M22.3 54.4v1m1-.9v1" stroke="#344763" stroke-width=".45"/></g>
+  <g id="wolf-side-haunch"><path d="M35.6 43Q38 38.5 43.5 40.5Q45.1 42 43 46.5L40.8 50.5H37.4Z" fill="url(#wolf-fur)"/></g>
+  <g id="wolf-side-hock"><path d="M38.6 48.8H42L40.4 54.1H37.5Z" fill="url(#wolf-fur)"/></g>
+  <use id="s-front-upper-l" href="#wolf-side-shoulder"/><use id="s-front-upper-r" href="#wolf-side-shoulder" transform="translate(3 -1)" opacity=".8"/>
+  <use id="s-front-lower-l" href="#wolf-side-shin"/><use id="s-front-lower-r" href="#wolf-side-shin" transform="translate(3 -1)" opacity=".8"/>
+  <use id="s-front-paw-l" href="#wolf-side-paw"/><use id="s-front-paw-r" href="#wolf-side-paw" transform="translate(3 -1)" opacity=".8"/>
+  <use id="s-hind-upper-l" href="#wolf-side-haunch"/><use id="s-hind-upper-r" href="#wolf-side-haunch" transform="translate(-3 -1)" opacity=".8"/>
+  <use id="s-hind-lower-l" href="#wolf-side-hock"/><use id="s-hind-lower-r" href="#wolf-side-hock" transform="translate(-3 -1)" opacity=".8"/>
+  <use id="s-hind-paw-l" href="#wolf-side-paw" transform="translate(14)"/><use id="s-hind-paw-r" href="#wolf-side-paw" transform="translate(11 -1)" opacity=".8"/>
+  <g id="s-tail-tip"><path d="M45 43Q48 52 55 50L53 48L56 48L49 41Z" fill="url(#wolf-fur)"/><path d="M50 49L55 50L53 48H56L51 45L52 48Z" fill="#edf4ef"/></g>
+  <g id="s-tail"><path d="M41 37Q47 36 51 44L46 47L41 41Z" fill="url(#wolf-fur)"/></g>
+  <g id="s-rump"><path d="M29 36Q47 33 45 43L41 46L37 43L30 45Z" fill="url(#wolf-fur)"/></g>
+  <g id="s-chest"><path d="M20 39Q23 32 35 36L36 44L25 48L21 45Z" fill="url(#wolf-fur)"/><path d="M28 36L32 39L35 37L32 42Z" fill="#43f7a4"/></g>
+  <g id="s-neck"><path d="M17 34L24 30L23 33L30 34L27 36L30 39L22 46L17 41Z" fill="url(#wolf-fur)"/></g>
+  <g id="s-collar"><path d="M17 39L20 46L21 44L23 48L25 41L28 40L22 36Z" fill="url(#wolf-cream)"/><path d="M20 40L23 45L26 39L23 41Z" fill="#109e73"/></g>
+  <g id="s-jaw"><path d="M10 40L19 39L19 43L12 43Z" fill="url(#wolf-cream)"/><path d="M11 40H18V42H12Z" fill="#632339"/></g>
+  <g id="s-head"><path d="M10 39L15 37L16 32L18 34L23 28L22 36L25 39L20 38L21 42L11 41Z" fill="url(#wolf-fur)"/>
+    <path d="M19 35L22 30L21 36ZM14 36L19 35L16 38Z" fill="#101933"/><path d="M15 36L18 35.8L16.4 37Z" fill="#60ffae"/>
+    <path d="M10 39L16 39L20 37L18 41L11 41Z" fill="url(#wolf-cream)"/><path d="M9 38H12L11 40H9Z" fill="#10182b"/><path d="M12 40H14L13 43Z" fill="ivory"/>
+  </g>
+</svg>

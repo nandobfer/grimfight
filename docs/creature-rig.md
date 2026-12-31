@@ -315,4 +315,6 @@ Bruto Infernal, Espectro, Arquidemônio e Lich usam peças por espécie em `asse
 
 ## Silvano (GRI-264)
 
-Os rigs `silvano`, `pastor_bear`, `pastor_wolf` e `pastor_raven` usam `assets-src/creatures/rig/expedition.ts`. O recorte do retrato do mestre fica na skin.
+Os rigs `silvano` e `pastor_raven` usam `assets-src/creatures/rig/expedition.ts`. O recorte do retrato do mestre fica na skin.
+
+`pastor_bear` e `pastor_wolf` usam o esqueleto quadrúpede da Helyna com peças próprias em `parts/`. O urso reproduz a marcha da transformação e o lobo usa trote, focinho alongado e cauda segmentada. A escala é aplicada nas poses sobre o pivô dos pés. As margens também cobrem o focinho e a cauda durante repouso e caminhada; o quadro lógico e a escala física permanecem os mesmos.

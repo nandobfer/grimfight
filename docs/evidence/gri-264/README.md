@@ -1,5 +1,32 @@
 # GRI-264 · Silvano, o Pastor Selvagem
 
+## Versão 2 · quadrúpedes e energia
+
+![Comparação das silhuetas em tamanho de jogo](v2/comparacao.png)
+
+De cima para baixo: urso anterior, transformação da Helyna na escala de jogo, Urso Guardião, lobo anterior e Lobo Predador. As peças anteriores vêm de `df4bf10a`. Colunas: frente, costas, esquerda, direita, caminhada e dois ataques.
+
+| Dupla | Torre | Aventura | Encontro misto | Ciclos completos |
+|---|---|---|---|---|
+| Ursos | [Frente](v2/front.png) | [Exploração](v2/adv0.png) | [Kobolds](v2/field0.png) | [1×](v2/pastor_bear-sheet-1x.png) · [4×](v2/pastor_bear-sheet-4x.png) |
+| Lobos | [Meio](v2/middle.png) | [Exploração](v2/adv1.png) | [Kobolds](v2/field1.png) | [1×](v2/pastor_wolf-sheet-1x.png) · [4×](v2/pastor_wolf-sheet-4x.png) |
+| Corvos | [Atrás](v2/back.png) | [Exploração](v2/adv2.png) | [Kobolds](v2/field2.png) | [Torre em combate](v2/combat.png) |
+
+Chromium, 900 × 800, seed 264 na Aventura. Para reproduzir a sobreposição, posicionei o trio junto ao primeiro grupo de kobolds após escolher a postura. [Retomada](v2/retomada.txt): após reabrir o andar e avançar um quadro, os corvos preservaram a diferença de energia entre os dois slots.
+
+### Medição controlada
+
+[Registro da execução](v2/energia.json). Para repetir, defina `SILVANO_EVIDENCE` com um identificador novo ao executar `pnpm exec vitest run __tests__/game-creatures/Silvano.test.ts`. O teste grava e relê o registro. Os tempos abaixo são em segundos de combate, com passos de 20 ms e sem fúrias.
+
+| Equipamento | Velocidade | Energia/s | Consumos | Impactos | Exposição após cada impacto |
+|---|---:|---:|---|---|---:|
+| Nenhum | 1,0 | 22 | 2,52 e 7,08 | 2,94 e 7,42 | 1,06 |
+| Arco herdado | 1,1 | 24,2 | 2,28 e 6,42 | 2,72 e 6,82 | 1,06 |
+
+Cada consumo levou a barra de 100 a zero. Cada impacto retirou 90 de vida e gerou um número e um efeito independente. A replicação foi exercitada por serialização entre anfitrião e apresentação do convidado em teste isolado. `energy` é opcional no pacote de invocações para compatibilidade com mensagens anteriores.
+
+Os testes detectaram a troca de cada quadrúpede pelo rig antigo, o deslocamento do pivô, a regeneração fixa, a duplicação de cada fúria, a permanência de uma réplica removida, a perda da guarda de congelamento e a saída antecipada da recuperação. Os dois atlas passaram por `--only` com `--check`. A avaliação artística fica para a prévia. As capturas abaixo registram as etapas anteriores.
+
 ## Como conferir
 
 Na Torre, adquira Silvano na loja e mova o druida entre as faixas durante a preparação. Arraste cada fera para outra casa antes de trocar de faixa. As posições individuais devem permanecer. A dupla ocupa casas e o mestre ocupa uma vaga na contagem de personagens.
