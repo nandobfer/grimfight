@@ -1,6 +1,36 @@
 import { expect, it, vi } from "vitest"
 import { setup } from "../support/bolor"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
+it("omite o cogumelo na captura que oculta o hospedeiro, antes do postupdate do efeito", async () => {
+    await import("../../src/game/scenes/Game")
+    const { AdventureCombatEvents } = await import("../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents")
+    const { a, z, scene } = setup()
+    const sprites: Phaser.GameObjects.Sprite[] = []
+    Object.assign(scene, { camera: { id: 1 }, perRoundFx: { add: (s: Phaser.GameObjects.Sprite) => sprites.push(s), getChildren: () => sprites } })
+    a.landAttack()
+    Object.assign(scene, { children: { list: [] } })
+    const sender = new AdventureCombatEvents(scene, { host: true } as never, [a,z], new Map(), vi.fn())
+    const guest = setup()
+    Object.assign(guest.scene, { textures: { exists: () => true, get: () => ({ has: () => true }) } })
+    const receiver = new AdventureCombatEvents(guest.scene, { host: false } as never, [guest.a,guest.z], new Map(), vi.fn())
+    const created = vi.spyOn(guest.scene.add, "sprite")
+    const cap = sprites[0]
+    Object.assign(cap, { texture: { key: "fx-bolor-cap" }, frame: { name: "play_0" }, rotation: 0, cameraFilter: 0 })
+    const send = () => {
+        const packet = JSON.parse(JSON.stringify(sender.capture()))
+        receiver.apply(packet)
+        return packet
+    }
+    expect(send()).toHaveLength(1)
+    const replica = created.mock.results[0].value
+    expect(replica.active).toBe(true)
+    z.setVisible(false)
+    expect(cap.visible).toBe(true)
+    expect(send()).toEqual([])
+    expect(replica.active).toBe(false)
+    receiver.dispose()
+    sender.dispose()
+})
 it("só decodifica os pacotes do catálogo e das ações atuais", async () => {
     const { AdventureProtocol } = await import("../../src/game/systems/Adventure/Multiplayer/AdventureProtocol")
     const { version } = await import("../../src/game/systems/Adventure/Multiplayer/AdventureLobby")

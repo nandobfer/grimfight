@@ -105,14 +105,38 @@ Bolor dedicou a vida ao estudo da decomposição. Quando morreu, a colônia que 
             for (const t of this.colonies.keys()) if (this.host(t)) return true
         return false
     }
+    override newTarget() {
+        if (!this.casting) super.newTarget()
+    }
+
+    override withTargetUpdate() {
+        if (!this.casting) super.withTargetUpdate()
+    }
+
+    private playHarvest() {
+        const key = this.animator.keyFor("casting")
+        this.stopMoving()
+        this.play({ key, frameRate: 14, repeat: 0 }, true)
+        if (!this.anims.isPlaying || this.anims.currentAnim?.key !== key) return
+
+        // Attach after play: replacing the basic attack emits its own animationstop.
+        const pose = new Lifetime().bindTo(this, ["animationcomplete", "animationstop", "died", "destroy"])
+        pose.bindTo(this.scene.events, ["shutdown"])
+        pose.listen(this.scene.events, "gamestate", (state: string) => state === "idle")
+        pose.add(this.scene.onRoundDispose(() => pose.dispose()))
+        pose.add(() => { this.casting = false })
+        return pose
+    }
+
     override castAbility(multiplier = 1): boolean {
         if (!this.canStartAbility()) return false
         this.casting = true
+        let pose: Lifetime | undefined
         try {
             const { poison, heal } = harvest(this.attackDamage, this.maxHealth, 1, multiplier)
             const victims = [...this.colonies].filter(([t]) => this.host(t))
             this.clear()
-            this.play({ key: `${this.getAnimationTextureName()}-casting-${this.facing}`, frameRate: 14, repeat: 0 }, true)
+            pose = this.playHarvest()
             const before = this.health
             this.heal(heal * victims.reduce((sum, [, c]) => sum + c.count, 0), { healer: this, source: this.abilityName })
             signal(this, "sporeHarvest", this, this)
@@ -132,7 +156,7 @@ Bolor dedicou a vida ao estudo da decomposição. Quando morreu, a colônia que 
             }
             return true
         } finally {
-            this.casting = false
+            if (!pose || pose.disposed) this.casting = false
         }
     }
 }

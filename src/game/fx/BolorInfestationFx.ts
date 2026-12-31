@@ -3,6 +3,14 @@ import { Lifetime } from "../tools/Lifetime"
 import { bolorVisuals } from "./visual/EffectVisualRegistry"
 
 export class BolorInfestationFx {
+    private static readonly hosts = new WeakMap<Phaser.GameObjects.Sprite, Creature>()
+
+    // The scene may reveal and capture before the mark's postupdate runs.
+    static canCapture(sprite: Phaser.GameObjects.Sprite, cameraId: number) {
+        const host = this.hosts.get(sprite)
+        return !host || (host.active && host.visible && !(host.cameraFilter & cameraId))
+    }
+
     private readonly caps: Phaser.GameObjects.Sprite[] = []
     private size = 1
     constructor(
@@ -21,6 +29,7 @@ export class BolorInfestationFx {
         this.size = 0.49 + (0.39 * stage) / (stage + 2)
         while (this.caps.length < Math.min(3, 1 + Math.floor(stage))) {
             const s = scene.add.sprite(x, y, v.textureKey, v.firstFrame)
+            BolorInfestationFx.hosts.set(s, this.host)
             scene.perRoundFx.add(s)
             s.play(v.createAnimation(s))
             this.caps.push(s)

@@ -1,5 +1,6 @@
-import { expect, it } from "vitest"
+import { expect, it, vi } from "vitest"
 import { setup } from "../support/bolor"
+import { installAnimationClock } from "../support/phaserAnimationClock"
 await import("../../src/game/scenes/Game")
 const { AdventureController } = await import("../../src/game/systems/Adventure/AdventureController")
 const { AdventureEncounter } = await import("../../src/game/systems/Adventure/AdventureEncounter")
@@ -11,6 +12,42 @@ const { projectStats } = await import("../../src/game/systems/Adventure/Economy/
 const { adventureSheet } = await import("../../src/game/systems/Adventure/AdventureCharacterPresentation")
 const { CharacterRegistry } = await import("../../src/game/creature/CharacterRegistry")
 const { heroFactor } = await import("../../src/game/systems/Adventure/Expedition/AdventureBalance")
+
+it.each(["Torre", "Aventura"])("%s: a colheita resolve no contato e chega à pose de impacto", mode => {
+    const { a, z, scene } = setup()
+    a.setPosition(100, 100)
+    z.setPosition(130, 100)
+    const manager = scene.anims as unknown as import("../support/fakeAnimationManager").FakeAnimationManager
+    const clock = installAnimationClock(a, [...manager.animations.values()].map(anim => ({ key: anim.key, frames: anim.frames.length })))
+    if (mode === "Aventura") {
+        const e = new AdventureEncounter("a", "p")
+        const ctrl = new AdventureController(a, e, [])
+        a.control = ctrl
+        e.submit({ encounterId: "a", playerId: "p", sequence: 1, aimX: 1, aimY: 0, moveX: 0, moveY: 0 })
+        ctrl.prepare({ x: 0, y: 0, width: 600, height: 600 }, "bolor")
+    }
+    a.health /= 2
+    const hp = a.health
+    a.gainMana(a.maxMana)
+    const hits = vi.spyOn(z, "takeDamage")
+    const step = () => { clock.step(16); a.update(clock.now, 16) }
+    while (clock.now < 3000 && a.health === hp) step()
+    expect(a.health).toBeGreaterThan(hp)
+    expect(hits.mock.calls.map(c => c[2])).toEqual(["normal", "poison"])
+    expect(clock.state.currentAnim?.key).toContain("-casting-")
+    expect(clock.state.currentFrame?.index).toBe(1)
+    while (clock.now < 4000 && clock.state.currentFrame!.index < 3) {
+        step()
+        expect(clock.state.currentAnim?.key).toContain("-casting-")
+    }
+    expect(clock.state.currentFrame!.index).toBe(3)
+    // A lost target normally triggers idle while the Tower reacquires one.
+    a.target = undefined
+    step()
+    expect(clock.state.currentAnim?.key).toContain("-casting-")
+    while (clock.now < 5000 && hits.mock.calls.length === 2) step()
+    expect(hits.mock.calls[2]?.[2]).toBe("normal")
+})
 
 it.each(["manual", "automático", "companheiro"])("Bolor acerta o guarda isolado: %s", (mode) => {
     const { a, z, s, b, scene, overlaps, spores, playAnimation } = setup()

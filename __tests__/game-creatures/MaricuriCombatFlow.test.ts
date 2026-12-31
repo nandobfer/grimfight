@@ -14,6 +14,7 @@ import { EventBus } from "../../src/game/tools/EventBus"
 import { DamageChart } from "../../src/game/tools/DamageChart"
 import { Dot } from "../../src/game/objects/StatusEffect/Dot"
 import { Maricuri } from "../../src/game/creature/classes/Maricuri"
+import { Bolor } from "../../src/game/creature/classes/Bolor"
 import { LichBane } from "../../src/game/systems/Items/artifact/LichBane"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { fxTextures } from "../support/fxTextures"
@@ -33,6 +34,36 @@ import {
 afterEach(() => {
     EventBus.emit("gamestate", "idle")
     vi.restoreAllMocks()
+})
+
+it("só o primeiro contato do frasco básico infecta Maricuri, mesmo com as duas nuvens sobre Bolor", () => {
+    const { arena, scene, unit, target, tick } = setup()
+    arena.enemyTeam.remove(target)
+    Object.assign(arena.enemyTeam, { activeTraits: [] })
+    const bolor = arena.addEnemy(new Bolor(scene, "bolor"), 300, 300)
+    vi.spyOn(bolor, "randomPointAround").mockReturnValue({ x: 300, y: 300 })
+    const spores = () => bolor.spores(new Map([[unit, unit.id]]))
+    unit.target = bolor
+    unit.gainMana(unit.maxMana)
+    tick(detonation)
+    tick(1)
+    expect(bolor.statusEffects.size).toBeGreaterThan(0)
+    expect(spores()).toEqual([])
+    unit.landAttack()
+    expect(spores()).toEqual([])
+    tick(detonation)
+    tick(1)
+    expect(spores()).toEqual([{ target: unit.id, count: 1 }])
+    const hp = bolor.health
+    for (let i = 0; i < 3; i++) {
+        tick(period)
+        bolor.selfUpdate(period)
+    }
+    expect(bolor.health).toBeLessThan(hp)
+    expect(spores()).toEqual([{ target: unit.id, count: 1 }])
+    const before = unit.health
+    bolor.gainMana(bolor.maxMana)
+    expect(unit.health).toBeLessThan(before)
 })
 
 it.each([0.05, 0.8])('checks only the remaining flask path when a door closes at %s of flight time', fraction => {
