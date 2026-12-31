@@ -405,6 +405,9 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     a.actions.orbs.every((o) => inside(o) && Number.isFinite(o.remaining) && (a.name === "banguela" ? o.remaining > 0 : o.remaining >= 0)),
             )
         const { chains, channel, fire, nukes } = a.actions
+        const { fervorIndex } = a.actions
+        if (fervorIndex !== undefined)
+            requireValid(!!a.actions.fervor && count(fervorIndex) && fervorIndex <= (fire?.length ?? 0))
         if(a.actions.fervor!==undefined)
             requireValid(a.name==="godric" && validFervor(a.actions.fervor) &&
                 (a.actions.fervor.phase!=="prayer" || !attack))

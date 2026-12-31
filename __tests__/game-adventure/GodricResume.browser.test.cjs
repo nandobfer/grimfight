@@ -24,6 +24,7 @@ test("flush a pending prayer and active attacks, then continue each save",async 
             const raw=localStorage[key]
             const actions=JSON.parse(raw).floor.actors.find(a=>a.name==="godric").actions
             if(actions.fervor?.remaining!==state.remaining)throw Error("stale snapshot")
+            if(actions.fervorIndex!==0)throw Error("missing Fervor position in solo save")
             saves[id]={raw,state,attack:actions.attack}
             if(Object.keys(saves).length===3)s.scene.pause()
         })

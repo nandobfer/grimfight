@@ -1,10 +1,40 @@
-import {expect,it} from "vitest"
+import {expect,it,vi} from "vitest"
 import {battle} from "../support/godric"
 import {pendingCombat,resumeCombat} from "../../src/game/systems/Adventure/Expedition/AdventurePendingCombat"
 import {DivineFervor} from "../../src/game/objects/StatusEffect/DivineFervor"
 import {FireEmpowerment} from "../../src/game/objects/StatusEffect/FireEmpowerment"
-import {validFervor} from "../../src/game/objects/StatusEffect/FervorState"
+import {fervor,validFervor} from "../../src/game/objects/StatusEffect/FervorState"
 import {AdventureAutosave} from "../../src/game/systems/Adventure/Expedition/AdventureAutosave"
+
+it.each(["Divine Fervor","Fire Empowerment"])("keeps the lethal source %s after reload",first=>{
+    const live=battle(),m=live.add("melisandre")
+    const fire=()=>FireEmpowerment.apply(live.u,m,3000,.5,.2)
+    if(first==="Fire Empowerment")fire()
+    live.cast()
+    DivineFervor.current(live.u)!.update(fervor.prayer)
+    let raw=""
+    const queue=new AdventureAutosave(()=>{
+        raw=JSON.stringify(pendingCombat(live.u,new Map([[m,"mage"]]),0))
+    },()=>{})
+    queue.request()
+    expect(queue.pending).toBe(true)
+    if(first==="Divine Fervor")fire()
+    expect(queue.flush()).toBe(true)
+    const restored=battle(),mage=restored.add("melisandre")
+    resumeCombat(restored.u,JSON.parse(raw),new Map([["mage",mage]]))
+    function finish({u,enemy}:ReturnType<typeof battle>,caster:typeof m){
+        for(const actor of [u,caster])vi.spyOn(actor,"calculateDamage").mockReturnValue({value:10,crit:false})
+        enemy.armor=0
+        enemy.health=15
+        const damage=vi.spyOn(enemy,"takeDamage")
+        u.landAttack()
+        expect(enemy.health).toBeLessThanOrEqual(0)
+        return damage.mock.calls.map(call=>call[5])
+    }
+    const original=finish(live,m)
+    expect(original).toEqual(["Attack",first])
+    expect(finish(restored,mage)).toEqual(original)
+})
 
 it.each([120,1050])("resumes the remaining phase with fire, without replaying the cast at %i",elapsed=>{
     const a=battle(),m=a.add("melisandre")

@@ -325,22 +325,25 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
     }
     const step = control?.motion?.step
     const channel = u instanceof Dranho ? u.channel.snapshot() : undefined
-    const fire = [...u.statusEffects].flatMap((e) =>
-        e instanceof FireEmpowerment && e.isActive && ids.has(e.user)
-            ? [
-                  {
-                      user: ids.get(e.user)!,
-                      duration: e.duration,
-                      elapsed: e.totalTimePassed,
-                      speed: e.attackSpeedPercent,
-                      ratio: e.damageApRatio,
-                  },
-              ]
-            : [],
-    )
+    // afterAttack listeners run in application order. Only count fire effects saved here.
+    const fire = []
+    let fervorIndex: number | undefined
+    for (const e of u.statusEffects) {
+        if (e instanceof DivineFervor) fervorIndex = fire.length
+        if (e instanceof FireEmpowerment && e.isActive && ids.has(e.user)) {
+            fire.push({
+                user: ids.get(e.user)!,
+                duration: e.duration,
+                elapsed: e.totalTimePassed,
+                speed: e.attackSpeedPercent,
+                ratio: e.damageApRatio,
+            })
+        }
+    }
     return {
         ranged: rangedActions(u, ids),
         fire,
+        fervorIndex,
         fervor: DivineFervor.current(u)?.snapshot(),
         chains: u instanceof Silvia ? u.chains(ids) : undefined,
         nukes: u.name === "rodolfo" ? RodolfoNukeFx.snapshot(u) : undefined,
@@ -420,7 +423,13 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
         const t = units.get(s.channel.target)
         if (t?.active) u.channel.resume(t, s.channel.elapsed)
     }
-    for (const f of s.fire ?? []) {
+    const fire = s.fire ?? []
+    // Older snapshots restored every fire effect first.
+    const fervorIndex = s.fervorIndex ?? fire.length
+    for (let i = 0; i <= fire.length; i++) {
+        if (i === fervorIndex && u.name === "godric" && u.active && s.fervor) DivineFervor.apply(u, s.fervor)
+        if (i === fire.length) break
+        const f = fire[i]
         const user = units.get(f.user)
         if (!user || !u.active) continue
         const e = new FireEmpowerment(u, user, f.duration, f.speed, f.ratio)
@@ -428,7 +437,6 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
         e.totalTimePassed = f.elapsed
     }
     if (u instanceof Saulo && s.gas) u.restoreGas(s.gas)
-    if (u.name==="godric" && u.active && s.fervor) DivineFervor.apply(u,s.fervor)
     if (u instanceof Antonio && s.brood) u.resumeBroodState(s.brood, units)
     if (u instanceof SkeletonPyromancer) for (const p of s.pumpkins ?? []) u.plant(p.x, p.y, p.elapsed)
     if (u instanceof Chichi) for (const orb of s.orbs ?? []) u.prepareOrb(orb)

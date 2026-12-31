@@ -26,6 +26,10 @@ Com `GODRIC_METRICS=1` em `SinergizerIntegration.test.ts`, Holy 6 e Spirit Spear
 
 ## Persistência e cooperativo
 
+Revisão 1: `GodricPersistence.test.ts` reproduziu a troca de fonte letal de Divine Fervor para Fire Empowerment. O save registra em `fervorIndex` quantos encantamentos de fogo salvos precedem o Fervor. Ao retomar, o primeiro adicional continua sendo o letal nas duas ordens. Saves antigos sem índice mantêm a ordem anterior de restauração (fogo primeiro). Os seis casos passaram. `GodricResume.browser.test.cjs` confirmou a posição zero no save solo e retomou as três fases.
+
+Em `GodricCoop.browser.test.cjs`, o convidado com Godric recebeu **Ativa** na apresentação da ficha e no indicador do retrato com 77/110 de mana e anel cheio. Após expirar, recebeu **Carregando** com 78/110 e progresso de 70,91%. A verificação usa os dados publicados para a ficha, o texto do retrato no HUD e o cálculo do anel. Os cenários de convidado e NPC passaram.
+
 No navegador, o teste solicitou autosave, verificou a pendência, gravou, leu o armazenamento e retomou pelo menu. O tempo antes/depois coincidiu em cada captura: oração 226,68 ms, antes do impacto 3966,68 ms e depois do impacto 3481,71 ms. O primeiro ataque retomado acertou uma vez antes do impacto e zero vezes após ele. Em Vitest, substituir a captura ao gravar por uma cópia anterior à atualização fez falhar os dois casos com Melisandre. A restauração da leitura ao gravar passou nos quatro casos, incluindo ações legadas.
 
 Cooperativo local em dois navegadores, seed 182: [anfitrião](godric.webm) e [convidado controlando Godric](godric-j2.webm), depois [anfitrião](godric-npc.webm) e [convidado](godric-npc-j2.webm) com NPC. Houve uma oração e uma ativação visual por cliente, um sino por cliente e um cast apenas no anfitrião. O primeiro caso fechou o canal de controle e confirmou a reconexão; o segundo reenviou o estado completo.
