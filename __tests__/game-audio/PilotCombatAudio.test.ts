@@ -211,6 +211,7 @@ it("classifica todo o elenco e as formas sem consultar armadura",()=>{
         expect(!!profile({name}).weapon,name).toBe(!["saulo","dranho"].includes(name))
     }
     expect(profile({name:"helyna",druidForm:"human"}).weapon).toBe("bow")
+    expect(profile({name:"cassio"})).toMatchObject({weapon:"crossbow",flight:true})
     expect(profile({name:"helyna",druidForm:"cat"},"attacking2").weapon).toBe("bite")
     expect(profile({name:"helyna",druidForm:"bear"}).weapon).toBe("claw")
     expect(profile({name:"zombie"},"attacking2").weapon).toBe("bite")

@@ -26,7 +26,7 @@ export class Cassio extends Character {
     private priorityGroup?: string
     private chosen?: Creature
     constructor(scene: Game, id: string) {
-        super(scene,"cassio",id)
+        super(scene, "cassio", id)
         this.mana = rites.initialMana
     }
     static override describeAbility(sheet: CharacterSheet) {

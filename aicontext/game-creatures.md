@@ -1,6 +1,6 @@
 # Game Creatures
 
-## Cássio · Últimos Ritos
+### Cássio · Últimos Ritos
 
 O sumiço oculta também os ícones equipados. Ao reaparecer, Cássio libera o bloqueio de mira do ritual. Se Night Edge ativar em seguida, a proteção do item segue seu próprio prazo, inclusive após retorno e retomada da Aventura. A preferência pela vítima sobrevivente acompanha o encontro enquanto o controlador verifica alcance e mira a cada decisão.
 
