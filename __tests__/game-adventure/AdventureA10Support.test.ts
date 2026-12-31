@@ -19,7 +19,7 @@ it("Dranho preserva a fração do pulso só no mesmo alvo", () => {
     second.advance({ ...target }, half, hooks)
     expect(hooks.dealDamage).toHaveBeenCalledOnce()
 })
-it.each(["melo", "helyna", "melisandre", "jacrost", "saulo"])("%s respeita cobertura antes de consumir mana", (name) => {
+it.each(["melo", "helyna", "melisandre", "jacrost", "neryssa", "saulo"])("%s respeita cobertura antes de consumir mana", (name) => {
     const ally = { x: 50, y: 10, active: true, health: 5, maxHealth: 10, canBeTargeted: true }
     const u = {
         ...ally,

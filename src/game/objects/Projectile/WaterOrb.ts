@@ -3,7 +3,7 @@ import { Game } from "../../scenes/Game"
 import { Projectile } from "./Projectile"
 
 import { waterBody } from "../../fx/RodolfoCombatGeometry"
-import { rodolfoVisuals } from "../../fx/visual/EffectVisualRegistry"
+import { rodolfoVisuals, tideVisuals } from "../../fx/visual/EffectVisualRegistry"
 import { RodolfoWaterSplashFx } from "../../fx/RodolfoWaterSplashFx"
 
 export interface WaterOrbConfig {
@@ -25,7 +25,7 @@ export class WaterOrb extends Projectile {
     readonly config: WaterOrbConfig
 
     constructor(scene: Game, x: number, y: number, owner: Creature, config: WaterOrbConfig = {}) {
-        const visual = config.damage === undefined ? rodolfoVisuals.water : rodolfoVisuals.large
+        const visual = owner.name === "neryssa" ? tideVisuals.orb : config.damage === undefined ? rodolfoVisuals.water : rodolfoVisuals.large
         super(scene, x, y, owner, visual.textureKey, "normal", { flipX: false, autoPlayVisual: true })
 
         this.config = config

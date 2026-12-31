@@ -317,6 +317,21 @@
       }
     },
     {
+      "creature": "neryssa",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/neryssa.png",
+        "page": "1866x120x4",
+        "rgbaBytes": 895680,
+        "rgbaKiB": 874.7,
+        "fileBytes": 250462,
+        "pngBytes": 203174,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 68
+      }
+    },
+    {
       "creature": "jacrost",
       "kind": "character",
       "after": {

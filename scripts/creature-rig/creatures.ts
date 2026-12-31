@@ -1,3 +1,4 @@
+import { tideRig, tideSkin, tidePoses } from "../../assets-src/creatures/neryssa/neryssa.skin.ts"
 import { dragonRig } from '../../assets-src/creatures/rig/lair.ts'
 import {expeditionRig} from '../../assets-src/creatures/rig/expedition.ts'
 import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog.ts"
@@ -136,6 +137,11 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         ...output("iago", RIG_TIMING.standard),
         initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "neryssa", kind: "character", rig: tideRig, skin: tideSkin, poses: tidePoses,
+        skinDir: "assets-src/creatures/neryssa", feet: HUMANOID_FEET, origin: CREATURE_ORIGIN,
+        ...output("neryssa", RIG_TIMING.standard), initialFrame: INITIAL_FRAME,
     },
     {
         name: "jacrost",

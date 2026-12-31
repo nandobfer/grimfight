@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "neryssa-orb-0": {
+      "frame": {
+        "x": 2,
+        "y": 162,
+        "w": 61,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 18,
+        "w": 61,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-orb-1": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 65,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 18,
+        "w": 65,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-orb-2": {
+      "frame": {
+        "x": 2,
+        "y": 379,
+        "w": 66,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 24,
+        "w": 66,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-orb-3": {
+      "frame": {
+        "x": 2,
+        "y": 510,
+        "w": 61,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 21,
+        "w": 61,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-orb-4": {
+      "frame": {
+        "x": 2,
+        "y": 447,
+        "w": 61,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 19,
+        "w": 61,
+        "h": 31
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-orb-5": {
+      "frame": {
+        "x": 2,
+        "y": 309,
+        "w": 67,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 17,
+        "w": 67,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-orb-6": {
+      "frame": {
+        "x": 2,
+        "y": 237,
+        "w": 66,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 15,
+        "w": 66,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-orb-7": {
+      "frame": {
+        "x": 2,
+        "y": 82,
+        "w": 63,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 14,
+        "w": 63,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-orb-8": {
+      "frame": {
+        "x": 2,
+        "y": 162,
+        "w": 61,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 18,
+        "w": 61,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-orb-9": {
+      "frame": {
+        "x": 2,
+        "y": 42,
+        "w": 65,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 18,
+        "w": 65,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-orb-10": {
+      "frame": {
+        "x": 2,
+        "y": 344,
+        "w": 66,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 24,
+        "w": 66,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-orb-11": {
+      "frame": {
+        "x": 2,
+        "y": 480,
+        "w": 61,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 21,
+        "w": 61,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-orb-12": {
+      "frame": {
+        "x": 2,
+        "y": 414,
+        "w": 61,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 19,
+        "w": 61,
+        "h": 31
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-orb-13": {
+      "frame": {
+        "x": 2,
+        "y": 274,
+        "w": 67,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 17,
+        "w": 67,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-orb-14": {
+      "frame": {
+        "x": 2,
+        "y": 200,
+        "w": 66,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 15,
+        "w": 66,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-orb-15": {
+      "frame": {
+        "x": 2,
+        "y": 122,
+        "w": 63,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 14,
+        "w": 63,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "neryssa-orb-0",
+      "neryssa-orb-1",
+      "neryssa-orb-2",
+      "neryssa-orb-3",
+      "neryssa-orb-4",
+      "neryssa-orb-5",
+      "neryssa-orb-6",
+      "neryssa-orb-7",
+      "neryssa-orb-8",
+      "neryssa-orb-9",
+      "neryssa-orb-10",
+      "neryssa-orb-11",
+      "neryssa-orb-12",
+      "neryssa-orb-13",
+      "neryssa-orb-14",
+      "neryssa-orb-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 32,
+      "loop": true,
+      "phases": [
+        [
+          "flight",
+          0
+        ]
+      ],
+      "duration": 500
+    }
+  },
+  "meta": {
+    "id": "neryssa-orb",
+    "version": 1,
+    "seed": 262,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.6538461538461539,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 71,
+      "h": 540
+    },
+    "logical": {
+      "w": 52,
+      "h": 36
+    },
+    "uniqueFrames": 15
+  }
+}

@@ -51,6 +51,8 @@ import { FireEmpowerment } from "../../../objects/StatusEffect/FireEmpowerment"
 import { RodolfoNukeFx } from "../../../fx/RodolfoNukeFx"
 import { Jacrost } from "../../../creature/classes/Jacrost"
 import { Helyna } from "../../../creature/classes/Helyna"
+import { Neryssa } from "../../../creature/classes/Neryssa"
+import { LifeTide } from "../../LifeTide/LifeTide"
 
 export type Flight = {
     owner: string
@@ -345,6 +347,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         channel: channel && ids.has(channel.target) ? { target: ids.get(channel.target)!, elapsed: channel.elapsed } : undefined,
         heals,
         gas: u instanceof Saulo ? u.gasState() : undefined,
+        ...(u instanceof Neryssa && { tides: Array.from(u.currents, tide=>tide.snapshot(ids)) }),
         storm: u instanceof Jacrost && u.storm ? { ...u.storm } : undefined,
         cleaves: u instanceof Helyna ? u.pendingCleaves(ids) : undefined,
         brood: u instanceof Antonio ? u.brood(ids) : undefined,
@@ -395,6 +398,8 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
     }
 }
 export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, units: Map<string, Creature>) {
+    if(u instanceof Neryssa) for(const {target,...state} of s.tides??[])
+        new LifeTide(u,state,target ? units.get(target) : undefined)
     if (u instanceof Vania || u instanceof Frank || u instanceof Reno || u instanceof Statikk) u.attacksCount = s.attacks ?? 0
     if (u instanceof Reno) {
         if (s.attack) u.resumeBow(s.attack.key)
