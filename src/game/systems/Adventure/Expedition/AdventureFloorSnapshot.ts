@@ -107,7 +107,16 @@ export class AdventureFloorSnapshot {
         for (const seat of saved.seats)
             if (!units.has(seat.hero)) {
                 const previous = roster.saved?.floor?.actors.find((a) => a.id === seat.hero)
-                if (previous) actors.push({ ...previous, target: undefined })
+                if (!previous) continue
+                // An absent owner has no live listeners to discard dead or despawned hosts.
+                const actions = { ...previous.actions }
+                if (actions.spores) {
+                    actions.spores = actions.spores.filter(({ target }) => {
+                        const host = units.get(target)
+                        return host?.active && host.health > 0
+                    })
+                }
+                actors.push({ ...previous, actions, target: undefined })
             }
         saved.version = 3
         saved.generator = 2

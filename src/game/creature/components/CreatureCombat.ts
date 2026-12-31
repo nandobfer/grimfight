@@ -154,6 +154,10 @@ export class CreatureCombat {
             }
         } catch (error) {}
 
+        if (origin==="basic-attack" && hit.healthBefore>0 && owner.active && !owner.isInvulnerable) {
+            attacker.onBasicContact?.(owner)
+            owner.onBasicContact?.(attacker)
+        }
         if (resolved.absorbed > 0) {
             owner.shield = resolved.shieldLeft
             owner.emit("shield-absorbed", resolved.absorbed)

@@ -243,12 +243,15 @@ describe("store offers influenced by the current composition", () => {
     })
 
     it("answers to the composition with the same uniform draws and levels", () => {
+        const uniformNames = ["mordred", "megumin", "mordred"]
         const draw = (board: RichBoardUnit[]) => {
             vi.restoreAllMocks()
             installMemoryStorage()
             const { store } = createRichStore({ board, misses: 0 })
+            // Keep the weighted pool fixed so new pilots cannot move the draw boundaries.
+            vi.spyOn(CharacterRegistry, "getAllRegistered").mockReturnValue(["mordred", "megumin"])
             scriptDraws({
-                uniformNames: ["mordred", "maximus", "laherce"],
+                uniformNames,
                 levels: [1],
                 fractions: [0.99, 0.5, 0.5],
             })
@@ -262,9 +265,10 @@ describe("store offers influenced by the current composition", () => {
             { name: "yue", level: 1 },
             { name: "dranho", level: 1 },
         ])
-        expect(lone.slice(0, 3)).toEqual(["mordred", "maximus", "laherce"])
-        expect(arcanists.slice(0, 3)).toEqual(["mordred", "maximus", "laherce"])
-        expect(lone.slice(3)).not.toEqual(arcanists.slice(3))
+        expect(lone.slice(0, 3)).toEqual(uniformNames)
+        expect(arcanists.slice(0, 3)).toEqual(uniformNames)
+        expect(lone.slice(3)).toEqual(["mordred", "mordred"])
+        expect(arcanists.slice(3)).toEqual(["megumin", "megumin"])
     })
 
     it("projects real traits with stages, granted equipment, copies and tavern copies", () => {

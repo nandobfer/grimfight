@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<linearGradient id="wood" x2=".7" y2="1"><stop stop-color="#a48951"/><stop offset=".45" stop-color="#604633"/><stop offset="1" stop-color="#261923"/></linearGradient>
+<linearGradient id="skin" x2=".3" y2="1"><stop stop-color="#b5c495"/><stop offset=".55" stop-color="#607665"/><stop offset="1" stop-color="#252d31"/></linearGradient>
+<radialGradient id="hat" cx=".4" cy=".15" r=".8"><stop stop-color="#d293b1"/><stop offset=".48" stop-color="#8e478b"/><stop offset="1" stop-color="#432151"/></radialGradient>
+<g id="cap" stroke="#27202b" stroke-width=".9"><path fill="#c4bf88" d="M-3 8Q0 4 -2 0H2L3 8Z"/><ellipse rx="8" ry="2.5" fill="#d0f46a"/><path fill="url(#hat)" d="M-8 0Q-6 -8 0 -7Q6 -7 8 0Q0 -2 -8 0Z"/><path stroke="#ffe6ac" stroke-width="1.5" d="M-4 -3l2 -1M1 -5h1M4 -3h1"/></g>
+<ellipse id="front-shadow" cx="32" cy="56" rx="19" ry="4" opacity=".35"/>
+<path id="front-footL" fill="url(#wood)" d="M24 51H31L32 56L28 55L25 57L26 54L20 56Z"/>
+<path id="front-shinL" fill="url(#wood)" stroke="#798548" d="M22 46L31 45L30 54L27 52L24 55Z"/>
+<path id="front-thighL" fill="url(#skin)" d="M24 40H33L31 49L23 50Z"/>
+<path id="front-pelvis" fill="#523052" stroke="#93724b" d="M23 37H41L44 47L37 44L34 51L29 45L21 48Z"/>
+<g id="hump"><path fill="url(#skin)" d="M21 39Q8 21 30 16Q51 13 49 33L40 43L25 42Z"/><path fill="#52652c" d="M14 30Q15 14 38 14L49 22L50 34L43 26L40 32L35 25L20 32Z"/><use href="#cap" transform="translate(40 14) rotate(18) scale(1.24)"/><use href="#cap" transform="translate(23 18) rotate(-27)"/><use href="#cap" transform="translate(47 24) rotate(36) scale(.75)"/></g>
+<g id="front-torso"><use href="#hump"/><path fill="#242531" stroke="#879266" d="M24 29L41 28L37 42H28Z"/><path stroke="#d2c998" stroke-width="1.6" fill="none" d="M24 31L31 35L40 31M25 35L32 38L39 35M27 39L32 41L38 38"/></g>
+<g id="back-torso"><use href="#hump"/><use href="#cap" transform="translate(32 27) scale(1.35)"/><path fill="#82963f" d="M19 28L29 34L43 27L39 42L36 38L34 46L30 39L24 43Z"/></g>
+<g id="side-torso"><use href="#front-torso"/><use href="#cap" transform="translate(45 28) rotate(37)"/></g>
+<g id="front-head"><path fill="url(#skin)" stroke="#252531" d="M22 25Q22 13 34 16Q42 16 41 27L36 33L26 32Z"/><path fill="#231825" d="M22 23L31 25L28 29L24 27M25 29L36 28L34 33L27 33Z"/><path fill="#f8ff52" d="M24 25L29 26L26 28Z"/><path stroke="#e7e1ba" stroke-width="1.4" fill="none" d="M25 29L27 33H34L36 30M29 33V30M32 33V30"/><use href="#cap" transform="translate(36 21) rotate(12) scale(.84)"/><use href="#cap" transform="translate(39 27) rotate(38) scale(.52)"/></g>
+<use id="side-head" href="#front-head" x="-7" y="2"/><ellipse id="back-head" fill="url(#skin)" cx="32" cy="22" rx="9" ry="8"/>
+<g id="front-upperArmL"><path fill="url(#wood)" d="M14 24L26 27L24 40L13 39Z"/><use href="#cap" transform="translate(17 25) rotate(-35) scale(.86)"/></g>
+<path id="front-lowerArmL" fill="url(#wood)" d="M13 32L25 35L26 46L10 46Z"/>
+<g id="front-handL"><path fill="url(#wood)" stroke="#2a1d20" d="M10 36L21 39L26 45L23 51L19 53L16 51L12 53L7 48Z"/><path fill="none" stroke="#b18f56" stroke-width="1.6" d="M11 38L17 45L13 51M17 40L21 46L19 51M12 43L9 48"/><path fill="#789238" d="M7 42L11 34L23 39L18 40L15 45L12 40Z"/><use href="#cap" transform="translate(12 37) rotate(-30) scale(.54)"/></g>
+<path id="front-upperArmR" fill="url(#skin)" d="M39 28L47 27L49 38L41 39Z"/><path id="front-lowerArmR" fill="url(#wood)" d="M42 34L49 35L48 44H43Z"/><path id="front-handR" fill="url(#skin)" d="M42 40L48 39L50 46L46 43L47 48L42 45Z"/>
+<g id="front-bloom" fill="#ebff79"><path stroke="#bcff41" stroke-width="1.5" fill="none" d="M32 42L33 36L30 34M33 37L37 33"/><circle cx="18" cy="13" r="1"/><circle cx="50" cy="16" r="1.2"/><circle cx="29" cy="10" r=".9"/><circle cx="11" cy="28" r="1"/><use href="#cap" transform="translate(41 14) scale(1.5 .85)"/></g>
+<use id="back-shadow" href="#front-shadow" x="0"/>
+<use id="back-pelvis" href="#front-pelvis" x="0"/>
+<use id="back-bloom" href="#front-bloom" x="0"/>
+<use id="back-footL" href="#front-footL" x="0"/>
+<use id="back-shinL" href="#front-shinL" x="0"/>
+<use id="back-thighL" href="#front-thighL" x="0"/>
+<use id="back-upperArmL" href="#front-upperArmL" x="0"/>
+<use id="back-lowerArmL" href="#front-lowerArmL" x="0"/>
+<use id="back-handL" href="#front-handL" x="0"/>
+<use id="back-upperArmR" href="#front-upperArmR" x="0"/>
+<use id="back-lowerArmR" href="#front-lowerArmR" x="0"/>
+<use id="back-handR" href="#front-handR" x="0"/>
+<use id="side-shadow" href="#front-shadow" x="0"/>
+<use id="side-pelvis" href="#front-pelvis" x="0"/>
+<use id="side-bloom" href="#front-bloom" x="0"/>
+<use id="side-footL" href="#front-footL" x="2"/>
+<use id="side-shinL" href="#front-shinL" x="2"/>
+<use id="side-thighL" href="#front-thighL" x="2"/>
+<use id="side-upperArmL" href="#front-upperArmL" x="9"/>
+<use id="side-lowerArmL" href="#front-lowerArmL" x="9"/>
+<use id="side-handL" href="#front-handL" x="9"/>
+<use id="side-upperArmR" href="#front-upperArmR" x="-9"/>
+<use id="side-lowerArmR" href="#front-lowerArmR" x="-9"/>
+<use id="side-handR" href="#front-handR" x="-9"/>
+<use id="front-footR" href="#front-footL" transform="translate(64) scale(-1 1)"/>
+<use id="back-footR" href="#back-footL" transform="translate(64) scale(-1 1)"/>
+<use id="side-footR" href="#side-footL" transform="translate(64) scale(-1 1)"/>
+<use id="front-shinR" href="#front-shinL" transform="translate(64) scale(-1 1)"/>
+<use id="back-shinR" href="#back-shinL" transform="translate(64) scale(-1 1)"/>
+<use id="side-shinR" href="#side-shinL" transform="translate(64) scale(-1 1)"/>
+<use id="front-thighR" href="#front-thighL" transform="translate(64) scale(-1 1)"/>
+<use id="back-thighR" href="#back-thighL" transform="translate(64) scale(-1 1)"/>
+<use id="side-thighR" href="#side-thighL" transform="translate(64) scale(-1 1)"/>
+</svg>

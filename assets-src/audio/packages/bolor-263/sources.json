@@ -1,0 +1,29 @@
+{
+  "sporePlant-a": {
+    "mp3": "64e3a37ca78921f4e51760e5e4ad5f4337004b9c1b8fdd704bf9638826f012d0"
+  },
+  "sporePlant-b": {
+    "mp3": "fc6e7ee62f24cbb5f61edc41ed2e84a8d2599ff9664b6be1966faf2fac5f756b"
+  },
+  "sporePlant-c": {
+    "mp3": "b4fd6755d4e3b42ba64fd16548e4cc85d7569c1c85983838988c160d28c840ea"
+  },
+  "sporeHarvest-a": {
+    "mp3": "4f6cf5b9dc88ddd6a4690565978f780a9b213394e7e01ee1bc58d1ad5ea71348"
+  },
+  "sporeHarvest-b": {
+    "mp3": "cd67d9e71fc8e0437043f726ff7277c061f532acf5f7af54631407dad68b6f11"
+  },
+  "sporeHarvest-c": {
+    "mp3": "c52dcdde6df65a0ed0a1ceaada30b95e9edb3acc7f12e71c233875eeb0b50ed3"
+  },
+  "sporeHeal-a": {
+    "mp3": "7ba5b1e2f52f72d9cd21b01f331203ac0972d629031330f1e1205307b0fda340"
+  },
+  "sporeHeal-b": {
+    "mp3": "59f83355987f8d2f5bdb66ca09dbe3665735ca9dd1338d72f44f219644b8862f"
+  },
+  "sporeHeal-c": {
+    "mp3": "40d120e8fd8727aa2aaba489c97af26dc645753892422cf165da2e736f1382d6"
+  }
+}

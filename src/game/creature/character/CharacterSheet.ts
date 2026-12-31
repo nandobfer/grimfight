@@ -7,6 +7,7 @@ import {
     type CreatureProfile,
 } from "../CreatureProfile"
 import { characterDisplayName } from "../CharacterDisplayName"
+import { convertedPower } from "../classes/BolorSpores"
 
 export type CharacterPlacement = "front" | "middle" | "back"
 
@@ -16,6 +17,7 @@ export type CharacterPlacement = "front" | "middle" | "back"
  * fresh unit of a given level has, off the board and without a team.
  */
 export interface CharacterSheet extends CreatureComputedStats, CreatureComputedSpeeds {
+    convertedPower?: number
     name: string
     /** Name the player sees (`characterDisplayName`); `name` stays the registry key. */
     displayName: string
@@ -36,8 +38,13 @@ export function buildCharacterSheet(name: string, profile: CreatureProfile, leve
     const base: CreatureProfile = { ...profile }
     applyCharacterLevel(base, level)
 
+    const stats = computeCreatureStats(base)
     return {
-        ...computeCreatureStats(base),
+        ...stats,
+        ...(name==="bolor" && {
+            convertedPower:convertedPower(stats.abilityPower),
+            attackDamage:stats.attackDamage+convertedPower(stats.abilityPower), abilityPower:0,
+        }),
         ...computeCreatureSpeeds(base),
         name,
         displayName: characterDisplayName(name),

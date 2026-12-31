@@ -33,3 +33,9 @@ O Skeleton Cryomancer inimigo conjura a Nevasca por mana, pela mesma implementa�
 - `canCast` exige o herói local percebido, com linha livre e dentro do alcance próprio da Nevasca (um pouco além do ataque básico, verificado separadamente dele), o Criomante fora do retorno e de um deslocamento forçado (`moveLocked`, como o puxão de Silvia, que o move por tween) e nenhuma outra área anunciada no grupo; a barra cheia espera o fim do deslocamento. A Nevasca anunciada também bloqueia Bote, Teia e Ruptura do grupo, que mantêm seus tempos fixos.
 - Durante o aviso, `decide` mantém o Criomante parado, com alvo e pose; o grupo se afastar ou o encontro parar cancela a área. Cobertura e paredes protegem a vítima no impacto.
 - O aviso é exposto em `control.warning` (o mesmo objeto, com o tempo restante) e desenhado por `ExpeditionRuntime`; o executor não cria um segundo gráfico. Invocações sem esse controle desenham o próprio aviso; no cooperativo `AdventureA10Events` transporta o aviso das invocações junto da apresentação dos minions.
+
+## Bolor na Aventura
+
+Se o checkpoint ocorrer durante a pose da Colheita, `actions.harvestPose` conserva o quadro e seu progresso. A retomada mantém a trava até o fim da animação sem repetir conjuração, dano, cura ou áudio. Saves anteriores sem o campo continuam válidos.
+
+Bolor usa o básico corpo a corpo também como companheiro. Enquanto houver hospedeiro vivo no andar a colheita pode alcançar até quem saiu da visão. A apresentação respeita a visibilidade do observador. O estado opcional `actions.spores` liga cada Bolor aos identificadores hostis do andar. A retomada recompõe os vínculos sem emitir contato ou gastar mana. Ausência do campo indica nenhuma infecção; o andar seguinte começa limpo.
