@@ -12,6 +12,8 @@ import {
 export interface StoreBoardUnit {
     name: string
     level: number
+    /** Still contributes traits and ownership, but unavailable for another merge. */
+    merging?: boolean
     /** Traits granted by equipped items (for example Sinergizer). */
     grantedTraits?: readonly string[]
 }
@@ -146,6 +148,7 @@ export class StoreOfferAffinity {
         this.copies = new Map()
 
         for (const unit of context.board) {
+            if (unit.merging) continue
             this.addLevel(this.boardLevels, unit.name, unit.level)
             this.addCopy(unit.name, unit.level)
         }
@@ -195,7 +198,7 @@ export class StoreOfferAffinity {
 
     private completesMerge(name: string, level: number): boolean {
         const boardMatches = this.boardLevels.get(name)?.has(level)
-            ? this.context.board.filter((unit) => unit.name === name && unit.level === level).length
+            ? this.context.board.filter((unit) => !unit.merging && unit.name === name && unit.level === level).length
             : 0
         const benchMatches = this.benchLevels.get(name)?.has(level)
             ? this.context.bench.filter((unit) => unit.name === name && unit.level === level).length

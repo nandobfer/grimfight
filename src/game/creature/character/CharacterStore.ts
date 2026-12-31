@@ -41,8 +41,6 @@ export class CharacterStore {
     team: PlayerTeam
     items: StoreItem[] = []
     scene: Game
-    /** A repaired empty store is not a gameplay refresh, so it never moves the PRD counter. */
-    private recoveringOffers = false
 
     constructor(team: PlayerTeam) {
         this.team = team
@@ -67,10 +65,10 @@ export class CharacterStore {
 
     private offerContext(): StoreOfferContext {
         const board = (this.team.getChildren?.() ?? [])
-            .filter((unit) => !unit.merging)
             .map((unit) => ({
                 name: unit.name,
                 level: unit.level,
+                merging: unit.merging,
                 grantedTraits: Array.from(unit.items ?? [])
                     .map((item) => item.grantedTrait)
                     .filter((trait): trait is string => Boolean(trait)),
@@ -142,11 +140,10 @@ export class CharacterStore {
                 ? influencedLevels.map((level) => affinity.relevant(allNames, level))
                 : influencedLevels.map(() => [])
             const misses = this.scene.runProgression?.storePrdMisses ?? 0
-            const updateProtection = !this.recoveringOffers
 
             const allCandidates = allNames.length > 0 ? affinity.weights(allNames) : []
             const influencedNames = allNames.length > 0
-                ? chooseInfluencedOfferNames(allCandidates, relevantSlots, misses, () => RNG.fraction(), updateProtection)
+                ? chooseInfluencedOfferNames(allCandidates, relevantSlots, misses, () => RNG.fraction())
                 : influencedLevels.map(() => undefined)
             for (let index = 0; index < STORE_INFLUENCED_OFFER_COUNT; index++) {
                 const level = influencedLevels[index]
@@ -155,14 +152,12 @@ export class CharacterStore {
                 this.pushOffer(definition, level)
             }
 
-            if (updateProtection) {
-                const hasRelevant = this.items.some((item) =>
-                    affinity.isRelevant(item.character.name, item.character.level),
-                )
-                const next = nextStorePrdMisses(misses, hasRelevant)
-                if (this.scene.runProgression) this.scene.runProgression.storePrdMisses = next
-                this.scene.saveProgress?.()
-            }
+            const hasRelevant = this.items.some((item) =>
+                affinity.isRelevant(item.character.name, item.character.level),
+            )
+            const next = nextStorePrdMisses(misses, hasRelevant)
+            if (this.scene.runProgression) this.scene.runProgression.storePrdMisses = next
+            this.scene.saveProgress?.()
         }
 
         if (!free) {
@@ -196,16 +191,11 @@ export class CharacterStore {
         }
 
         if (this.items.length === 0) {
-            this.recoveringOffers = true
-            try {
-                this.rollOffers(true)
-            } finally {
-                this.recoveringOffers = false
-            }
+            // The bench may already be loaded while the board is still missing.
+            this.fillUniformOffers(Math.max(1, this.team.getHighestLevelChar(), this.team.bench.getHighestLevelChar()))
             repaired = true
-        } else if (!this.scene.isHydratingSavedRun) {
-            EventBus.emit("character-store", this.items)
         }
+        if (!this.scene.isHydratingSavedRun) EventBus.emit("character-store", this.items)
 
         if (repaired) repairRunWrite(this.scene, "store", () => JSON.stringify(this.items))
     }

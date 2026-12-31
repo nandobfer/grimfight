@@ -445,6 +445,45 @@ describe("store offers influenced by the current composition", () => {
         expect(saveProgress).toHaveBeenCalledTimes(2)
     })
 
+    it("delivers each rolled level and price when PRD directs the only eligible slot", () => {
+        const { store, scene } = createRichStore({
+            board: [{ name: "grok", level: 4 }],
+            bench: [{ name: "vania", level: 5 }],
+            misses: 5,
+        })
+        const levels = [1, 2, 5, 3, 4]
+        const draws = scriptDraws({
+            uniformNames: ["nala", "mordred", "vania"],
+            levels,
+            fractions: [0.999, 0, 0],
+        })
+
+        store.shuffle()
+
+        expect(draws.levelSpy.mock.calls).toEqual(levels.map(() => [5]))
+        expect(store.items.map(({ character }) => character.name)).toEqual(["nala", "mordred", "vania", "mordred", "grok"])
+        expect(store.items.map(({ character, cost }) => [character.level, cost])).toEqual(
+            levels.map((level) => [level, store.getCost(level)]),
+        )
+        expect(scene.runProgression.storePrdMisses).toBe(0)
+    })
+
+    it("keeps Attacker active for a paid refresh during Grok's merge", () => {
+        const { store, scene } = createRichStore({
+            board: [
+                ...Array.from({ length: 3 }, () => ({ name: "grok", merging: true })),
+                { name: "vania", level: 2 },
+            ],
+            misses: 5,
+        })
+        vi.spyOn(CharacterRegistry, "getAllRegistered").mockReturnValue(["nala", "grok", "iago"])
+        scriptDraws({ uniformNames: ["nala"], levels: [1], fractions: [0.999, 0.75, 0, 0] })
+
+        expect(store.shuffle(false)).toBe(true)
+        expect(store.items.map(({ character }) => character.name)).toEqual(["nala", "nala", "nala", "nala", "iago"])
+        expect(scene.runProgression.storePrdMisses).toBe(0)
+    })
+
     it("excludes copies in a fusion transition from the merge projection", () => {
         installMemoryStorage()
         const { store, scene } = createRichStore({
@@ -467,17 +506,18 @@ describe("store offers influenced by the current composition", () => {
         const storage = installMemoryStorage()
         storage.delete("store")
         const { store, scene } = createRichStore({
-            board: [{ name: "grok", level: 1 }],
+            bench: [{ name: "grok", level: 1 }, { name: "grok", level: 1 }],
             misses: 5,
         })
-        scriptDraws({
+        const draws = scriptDraws({
             uniformNames: ["nala", "mordred", "vania"],
             levels: [1],
-            fractions: [0.5, 0.5], // only the two weighted draws, no PRD roll
+            fractions: [],
         })
 
         store.load()
 
+        expect(draws.consumed()).toEqual({ picks: 5, levels: 5, fractions: 0 })
         expect(store.items).toHaveLength(5)
         expect(scene.runProgression.storePrdMisses).toBe(5)
         expect(JSON.parse(storage.get("store") ?? "[]")).toEqual(store.items)
