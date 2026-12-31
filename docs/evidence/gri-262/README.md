@@ -18,6 +18,10 @@ Em `/?preview=a10`, inicie com Neryssa ou escolha Jacrost e adicione Neryssa em 
 
 ## Verificações
 
+### Revisão 3
+
+`AdventureNeryssaMultiplayer.test.ts` reproduziu a explosão indevida no quadro de um golpe letal contra um inimigo oculto. Após a correção, os seis testes passaram. Tanto a captura comum quanto a sincronização completa preservaram a visibilidade no instante do golpe, mesmo após mudar a visibilidade do cadáver. A morte visível de Neryssa continuou produzindo uma dissipação para o convidado.
+
 ### Revisão 2
 
 - `AdventureNeryssa.test.ts`: com geometria em L, a IA passou de `pursuit` para `search` ao perder a heroína de vista. O jato manteve o caminho livre até o alvo e reduziu sua vida. O inimigo em busca permaneceu inelegível para uma nova seleção.

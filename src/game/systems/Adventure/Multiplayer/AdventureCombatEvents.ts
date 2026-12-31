@@ -738,8 +738,7 @@ export class AdventureCombatEvents {
         for (const o of this.game.perRoundFx.getChildren())
             if (o instanceof Phaser.GameObjects.Sprite && !this.tracked.has(o)) this.tracked.set(o, ++this.next)
         for (const [o, id] of this.tracked) {
-            // Keep death bursts after the actor disappears, but respect fog on living targets.
-            if (o instanceof LifeTideImpactFx && o.impactTarget?.active && !o.impactTarget.visible) continue
+            if (o instanceof LifeTideImpactFx && !o.visibleToPeers) continue
             if (o.active && o.visible && !(o.cameraFilter & this.game.camera.id) && o.texture && o.frame) {
                 const shot: Shot = [
                     id,

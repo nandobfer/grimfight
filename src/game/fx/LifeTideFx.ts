@@ -47,16 +47,20 @@ export class LifeTideFx {
 }
 
 export class LifeTideImpactFx extends FxSprite {
-    get impactTarget() {
-        return this.kind === "pearl" ? undefined : this.unit
+    private readonly visibleAtImpact: boolean
+    get visibleToPeers() {
+        if (this.kind === "pearl") return true
+        if (this.kind === "death" || !this.unit.active) return this.visibleAtImpact
+        return this.visibleAtImpact && this.unit.visible
     }
     private static groups = new WeakMap<Game, { members: Set<LifeTideImpactFx>; dispose: () => void }>()
     constructor(
         scene: Game,
         private unit: Creature,
-        private kind: "burst" | "bubble" | "pearl",
+        private kind: "burst" | "bubble" | "pearl" | "death",
     ) {
-        super(scene, unit.x, unit.y, tideVisuals[kind].textureKey, 1)
+        super(scene, unit.x, unit.y, tideVisuals[kind === "death" ? "burst" : kind].textureKey, 1)
+        this.visibleAtImpact = unit.visible
         scene.perRoundFx.add(this)
         let group = LifeTideImpactFx.groups.get(scene)
         if (!group) {

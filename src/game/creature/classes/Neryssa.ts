@@ -51,6 +51,6 @@ export class Neryssa extends AlternatingAttackCharacter {
         return true
     }
     override onDieFx() {
-        new LifeTideImpactFx(this.scene, this, "burst")
+        new LifeTideImpactFx(this.scene, this, "death")
     }
 }
