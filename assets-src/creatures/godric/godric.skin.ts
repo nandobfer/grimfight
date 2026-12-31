@@ -19,8 +19,15 @@ function sleeve(x:number,y:number,angle:number,side:number,bob:number,shift:numb
     const dy=y+side*3*Math.cos(rad)-30-bob
     return {x:shift,y:bob,rot:-Math.atan2(dx,dy)*180/Math.PI,sy:Math.hypot(dx,dy)/12}
 }
+// Raise the grip at the low points of each swing so the blade and its lit
+// trail clear the ground. Both gauntlets follow the adjusted grip.
+const gripLift = {
+    attacking1: {front:[0,0,0,0,17,16,0,0], side:[0,0,0,0,0,9,3,0], back:[11,0,0,0,6,9,0,4]},
+    attacking2: {front:[0,0,0,0,16,12], side:[0,0,0,0,0,9], back:[11,0,0,0,12,13]},
+}
 function clip(action:ClipDef["action"],frameRate:number,angles:number[],front=angles) {
     const attack=action.startsWith("attack"), prayer=action==="casting"
+    const lift = action === "attacking1" || action === "attacking2" ? gripLift[action] : undefined
     clips.push({action,frameRate,frames:angles.map((angle,i)=>{
         const pose=action+i, step=action==="walking"?Math.sin(i*2*Math.PI/9):0
         const bob=attack?[0,-1,-2,-1,2,3,2,1][i]:prayer?i*.25:step?Math.abs(step)*2:Math.sin(i*Math.PI/2)*.55
@@ -30,7 +37,7 @@ function clip(action:ClipDef["action"],frameRate:number,angles:number[],front=an
             const side=view==="side", shift=side?-swing:swing
             const rot=side?angle:view==="back"&&attack?180-front[i]:front[i]
             const x=32+shift+(side?-10:prayer?Math.max(0,6-i*2):attack?Math.sin(rot*Math.PI/180)*7:6)
-            const y=(attack||prayer?38:42)+bob-(prayer?Math.min(9,i*2):attack&&i<4?i*3:0)
+            const y=(attack||prayer?38:42)+bob-(prayer?Math.min(9,i*2):attack&&i<4?i*3:0)-(lift?.[view][i] ?? 0)
             maps[view]={
                 left:{x:step*(side?6:1),y:-Math.max(0,step)*4,rot:step*10},
                 right:{x:-step*(side?6:1),y:Math.min(0,step)*4,rot:-step*10},

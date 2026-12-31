@@ -6,11 +6,11 @@
       "kind": "character",
       "after": {
         "visual": "spritesheets/characters/godric-rig.png",
-        "page": "905x418x4",
-        "rgbaBytes": 1513160,
-        "rgbaKiB": 1477.7,
-        "fileBytes": 471149,
-        "pngBytes": 415498,
+        "page": "1249x298x4",
+        "rgbaBytes": 1488808,
+        "rgbaKiB": 1453.9,
+        "fileBytes": 459972,
+        "pngBytes": 404302,
         "playedFrames": 136,
         "namedFrames": 136,
         "uniqueFrames": 124
@@ -21,11 +21,11 @@
       "kind": "character",
       "after": {
         "visual": "spritesheets/characters/godric_fervor-rig.png",
-        "page": "718x544x4",
-        "rgbaBytes": 1562368,
-        "rgbaKiB": 1525.8,
-        "fileBytes": 504312,
-        "pngBytes": 448597,
+        "page": "1281x301x4",
+        "rgbaBytes": 1542324,
+        "rgbaKiB": 1506.2,
+        "fileBytes": 490568,
+        "pngBytes": 434842,
         "playedFrames": 136,
         "namedFrames": 136,
         "uniqueFrames": 124

@@ -1,9 +1,5 @@
 # Game Creatures
 
-## Godric · Bispo da Guerra
-
-`Godric` é Holy / Attacker, corpo a corpo. Alterna os cortes por instância. A mana cheia aguarda o golpe em curso e um alvo válido; a oração ocupa a próxima oportunidade antes de outro ataque. O cast normal dispara Holy e o sino. `DivineFervor` controla a preparação e a espada consagrada, inclusive na Aventura.
-
 ## Congelamento em combate
 
 O congelamento interrompe o canal de Dranho, as investidas e o retorno de Rukia, o salto e o golpe pendente de Fandral e as preparações de Jacrost, Yue e Robilton. As correntes de Silvia ainda causam dano, mas o puxão e a atração do buraco negro não movem vítimas congeladas. Saulo suspende a corrida, a correção de borda e a emissão de gás. As nuvens existentes, a Blizzard e a onda de Ymir já lançada continuam.
@@ -15,6 +11,10 @@ Ragnaros não consome a recarga de retaliação durante o gelo. Helyna suspende 
 O nome de registro de cada personagem (`CharacterRegistry`, `CharacterDto.name`, retrato, atlas, comparações da Aventura e rede) é uma chave interna estável e nunca muda. O texto que o jogador vê passa por `characterDisplayName(key)` (`src/game/creature/CharacterDisplayName.ts`, módulo puro sem Phaser): a tabela `CHARACTER_DISPLAY_NAMES` dá o nome novo dos personagens renomeados na auditoria de PI da Steam e os demais aparecem com a inicial maiúscula. `renamedCharacter(key)` devolve só o nome novo (ou `undefined`) para lugares que também mostram monstros e minions, que continuam como estão. `CharacterDefinition.displayName` e `CharacterSheet.displayName` expõem o mesmo valor. Menus de debug e de prévia continuam mostrando a chave. Textos de habilidade (`describeAbility`) citam o nome exibido, nunca a chave. Na Aventura, o que vai pela rede é a chave, e o cliente que exibe resolve o nome; o nome e a descrição da habilidade replicados para a ficha (`characterDetails`) viajam com os nomes anteriores à renomeação (`formerCharacterText`), que versões antigas exibem como recebem, e esta versão os exibe na ficha e no HUD por `localizeCharacterText`, que troca os nomes anteriores pelos atuais. As seções abaixo usam o nome da classe/chave.
 
 ## Features
+
+### Godric · Bispo da Guerra
+
+`Godric` é Holy / Attacker, corpo a corpo. Alterna os cortes por instância. A mana cheia aguarda o golpe em curso e um alvo válido; a oração ocupa a próxima oportunidade antes de outro ataque. O cast normal dispara Holy e o sino. `DivineFervor` controla a preparação e a espada consagrada, inclusive na Aventura.
 
 ### Rodolfo — Fate Sorcery
 

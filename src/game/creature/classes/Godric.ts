@@ -14,7 +14,7 @@ export class Godric extends Character {
     private swings = 0
 
     constructor(scene:Game,id:string) {
-        super(scene,"godric",id)
+        super(scene, "godric", id)
     }
 
     static override describeAbility(sheet:CharacterSheet) {
