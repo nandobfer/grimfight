@@ -114,12 +114,72 @@ it("skips unchanged orders and rebuilds only when their layout or obstacles chan
     apply()
     net.redraw()
     expect(nearby).toHaveBeenCalled()
-    nearby.mockClear()
-    draw.mockClear()
-    net.redraw(1)
-    net.redraw(1)
-    expect(draw).toHaveBeenCalledOnce()
-    expect(nearby).not.toHaveBeenCalled()
     net.dispose()
     vi.restoreAllMocks()
+})
+
+function renderedReplica(marching: boolean) {
+    const { u, scene, cast, hit, l } = arena()
+    u.attributes.power.subtotal = u.baseAbilityPower * 2
+    cast()
+    hit()
+    if (marching) l.tick(legion.prepare + legion.advance / 2)
+    const net = new AdventureFallenLegion()
+    const [frame] = net.capture([u])
+    expect(frame.phase).toBe(marching ? "march" : "order")
+    expect(frame.count).toBeGreaterThan(8)
+    const nearby = vi.fn(() => [])
+    const observer = { x: 200 }
+    const sight = vi.fn((p: { x: number }) => Math.abs(p.x - observer.x) < 500)
+    Object.assign(scene, { legionSight: sight, textures: { exists: () => true } })
+    u.depth = 300
+    const images: { depth: number; visible: boolean }[] = []
+    const writes = vi.fn()
+    scene.add.image = vi.fn(() => {
+        const image = { depth: 0, visible: true }
+        images.push(image)
+        return new Proxy(image, {
+            get: (obj, key, proxy) => key in obj ? Reflect.get(obj, key) : (value: number | boolean) => {
+                writes(key)
+                if (key === "setDepth") obj.depth = Number(value)
+                if (key === "setVisible") obj.visible = Boolean(value)
+                return proxy
+            },
+        })
+    }) as never
+    net.apply([frame], [u], new Set([u]), { nearby, revision: 0 } as unknown as DungeonGeometry)
+    net.redraw()
+    expect(images.length).toBeGreaterThanOrEqual(frame.count * 2)
+    nearby.mockClear()
+    writes.mockClear()
+    sight.mockClear()
+    return { u, net, images, nearby, observer, sight, writes }
+}
+
+it("rechecks sight without repeating spear sweeps or image writes as another hero walks", () => {
+    const { net, images, nearby, observer, sight, writes } = renderedReplica(false)
+    observer.x += 10
+    net.redraw(1)
+    expect(sight).toHaveBeenCalled()
+    expect(nearby).not.toHaveBeenCalled()
+    expect(writes).not.toHaveBeenCalled()
+    observer.x += 1000
+    net.redraw(2)
+    expect(images[0].visible).toBe(false)
+    observer.x -= 1000
+    net.redraw(3)
+    expect(images[0].visible).toBe(true)
+    expect(nearby).not.toHaveBeenCalled()
+    net.dispose()
+})
+
+it("adjusts only marching image depths as NPC Maximus interpolates vertically", () => {
+    const { u, net, images, nearby, writes } = renderedReplica(true)
+    const depths = images.map(image => image.depth)
+    u.y += 15
+    net.redraw()
+    images.forEach((image, i) => expect(image.depth).toBeCloseTo(depths[i] - 15))
+    expect(nearby).not.toHaveBeenCalled()
+    expect(writes.mock.calls.every(([key]) => key === "setDepth")).toBe(true)
+    net.dispose()
 })

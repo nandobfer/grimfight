@@ -74,9 +74,12 @@ export class AdventureFallenLegion {
                 view.formation = formation
                 view.revision = geo.revision
             } else {
-                if (view.sight === sight && view.visible === u.visible && prev.id === frame.id && prev.phase === frame.phase &&
-                    prev.age === frame.age && prev.elapsed === frame.elapsed && prev.stab === frame.stab && prev.pulse === frame.pulse)
+                if (view.visible === u.visible && prev.id === frame.id && prev.phase === frame.phase &&
+                    prev.age === frame.age && prev.elapsed === frame.elapsed && prev.stab === frame.stab && prev.pulse === frame.pulse) {
+                    view.fx.refreshReplica(view.sight !== sight)
+                    view.sight = sight
                     continue
+                }
                 Object.assign(prev, frame, { x, y })
             }
             view.sight = sight
@@ -103,7 +106,7 @@ export class AdventureFallenLegion {
                 next.add(u)
                 const current = this.views.get(u)
                 if (current?.geo === geo) current.frame = { ...frame }
-                else this.views.set(u, { fx: current?.fx ?? new FallenLegionFx(u), geo, frame: { ...frame } })
+                else this.views.set(u, { fx: current?.fx ?? new FallenLegionFx(u, true), geo, frame: { ...frame } })
             }
         for (const [u, view] of this.views)
             if (!next.has(u)) {
