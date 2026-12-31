@@ -57,7 +57,7 @@ Feral aumenta atributos ofensivos e vida máxima. A aplicação, o dano, a cura 
 Death Eater fixa `DeathSkullFx` no ponto da morte. O agendamento de rodada pertence à trait e sobrevive ao fim da animação. No retorno, `SoulParticles` aparece no mesmo ponto, inclusive em esqueletos elegíveis de Zairon. Cada Cleric usa o mesmo atlas sobre si na morte de um aliado sem mestre. Os bônus são independentes da duração das almas.
 
 ### Holy
-Holy é uma trait de personagens sagrados. Quando ativa, escuta casts e aplica cura ou shield conforme stage atual, removendo listener no cleanup.
+Holy reúne Melo, Lalatrina (`lalatina`) e Godric. Na Torre, Sinergizer permite chegar aos patamares superiores. O maior patamar elegível substitui o anterior, inclusive ao perder integrantes. Cada portador recebe regeneração de mana e, ao conjurar, cura parte da vida faltante do aliado Holy vivo com menor proporção de vida, podendo escolher a si mesmo. O escopo do modificador remove o ouvinte na recomposição. Acertos de Fervor não disparam cura.
 
 ### Noble
 Noble é uma trait de personagens nobres. Quando ativa, escuta kills para conceder bônus temporários e remove listener no cleanup.

@@ -1,5 +1,7 @@
 # Áudio
 
+`godric-01` integra o catálogo de assinaturas de heróis. A conjuração confirmada de `Godric` emite `divineFervor` com o próprio herói como beneficiário. A retomada reconstrói somente a fase visual. O contato usa o perfil de espada e metal; o adicional sagrado mantém o feedback visual sem duplicar o contato sonoro.
+
 ## Temas musicais compartilhados
 
 O mapa `exploration` de `AdventureMusicCatalog` resolve a arena carregada; `bossThemes` resolve a espécie confirmada, inclusive em rotações mistas. `AdventureMusicCatalog` verifica disponibilidade por obra nas duas modalidades. Os arquivos privados ficam em memória até o retorno ao menu. A Torre pode ter música temática sem a S22; nesse caso evita antecipar resultados e preserva a arbitragem dos efeitos de resolução. `ThemeMusicEntry` identifica cada entrada temática da S24 e da S26 e correlaciona apenas execuções públicas de jogo no resumo da cena. `BossStrikeAudio` protege a música pela janela audível de cada preparação sem consumir RNG ou alterar o relógio de combate.

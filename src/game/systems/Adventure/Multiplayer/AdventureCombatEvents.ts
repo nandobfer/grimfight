@@ -299,7 +299,7 @@ export class AdventureCombatEvents {
         const cue = isGear(event) ? {sound:gearCues.indexOf(event)} : {event}
         const pack = sounds[event].pack
         const packet={action:"action" as const,index,...cue,point,volley,recipients,decision,outcome,
-            ...(pack===templePack || regionalCue(event)?{floor:this.game.floor}:{}),
+            ...(pack===templePack || regionalCue(event) || event==="divineFervor"?{floor:this.game.floor}:{}),
             sentAt: timedSkill(event,step) ? performance.now() : undefined,
             world: this.nextWorld(), summon,victimSummon,occurrence,step,victim: victim >= 0 ? victim : undefined}
         if ((event==="flaskPrime" || event==="alchemyPrime") && occurrence) {
@@ -525,6 +525,7 @@ export class AdventureCombatEvents {
             const key=e.event!
             if(heroScopes.has(key) && !e.occurrence)return false
             if(needsRecipient(key) && e.victim===undefined)return false
+            if(key==="divineFervor" && (e.victim!==e.index || e.victimSummon || e.floor!==this.game.floor))return false
             if(key==="graveRaise" && (!e.victimSummon || e.victim!==e.index))return false
             if(key==="aegisBlock" ? this.actors[e.victim!]?.name!=="edno" : actor.name!==ability.hero || !!e.summon)return false
         }

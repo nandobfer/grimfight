@@ -48,6 +48,7 @@ import { WindRazor } from "../../../objects/Projectile/WindRazor"
 import { Silvia } from "../../../creature/classes/Silvia"
 import { Dranho } from "../../../creature/classes/Dranho"
 import { FireEmpowerment } from "../../../objects/StatusEffect/FireEmpowerment"
+import { DivineFervor } from "../../../objects/StatusEffect/DivineFervor"
 import { RodolfoNukeFx } from "../../../fx/RodolfoNukeFx"
 import { Jacrost } from "../../../creature/classes/Jacrost"
 import { Helyna } from "../../../creature/classes/Helyna"
@@ -340,6 +341,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
     return {
         ranged: rangedActions(u, ids),
         fire,
+        fervor: DivineFervor.current(u)?.snapshot(),
         chains: u instanceof Silvia ? u.chains(ids) : undefined,
         nukes: u.name === "rodolfo" ? RodolfoNukeFx.snapshot(u) : undefined,
         channel: channel && ids.has(channel.target) ? { target: ids.get(channel.target)!, elapsed: channel.elapsed } : undefined,
@@ -426,6 +428,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
         e.totalTimePassed = f.elapsed
     }
     if (u instanceof Saulo && s.gas) u.restoreGas(s.gas)
+    if (u.name==="godric" && u.active && s.fervor) DivineFervor.apply(u,s.fervor)
     if (u instanceof Antonio && s.brood) u.resumeBroodState(s.brood, units)
     if (u instanceof SkeletonPyromancer) for (const p of s.pumpkins ?? []) u.plant(p.x, p.y, p.elapsed)
     if (u instanceof Chichi) for (const orb of s.orbs ?? []) u.prepareOrb(orb)

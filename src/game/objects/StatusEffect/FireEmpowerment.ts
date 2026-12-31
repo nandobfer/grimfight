@@ -1,12 +1,11 @@
 import { during } from "../../systems/Audio/CombatAudio"
 import { Creature } from "../../creature/Creature"
 import { MelisandreFireAura } from "../../fx/MelisandreFireAura"
-import { StatusEffect } from "./StatusEffect"
+import { WeaponEnchantment } from "./WeaponEnchantment"
 
-export class FireEmpowerment extends StatusEffect {
+export class FireEmpowerment extends WeaponEnchantment {
     readonly attackSpeedPercent: number
     readonly damageApRatio: number
-    private attackSpeedBonus = 0
     private aura?: MelisandreFireAura
 
     private readonly onAfterAttack = (victim?: Creature) => {
@@ -43,10 +42,6 @@ export class FireEmpowerment extends StatusEffect {
         this.aura = new MelisandreFireAura(this.target)
         this.aura.update(this.totalTimePassed)
     }
-    rebuildBonus(){
-        this.attackSpeedBonus = this.target.attackSpeed * this.attackSpeedPercent
-        this.target.attackSpeed += this.attackSpeedBonus
-    }
 
     override update(delta: number): void {
         super.update(delta)
@@ -56,8 +51,7 @@ export class FireEmpowerment extends StatusEffect {
     override onExpire(): void {
         super.onExpire()
 
-        this.target.attackSpeed -= this.attackSpeedBonus
-        this.attackSpeedBonus = 0
+        this.removeBonus()
         this.target.off("afterAttack", this.onAfterAttack)
         this.aura?.destroy()
         this.aura = undefined

@@ -1,4 +1,6 @@
 import Phaser from "phaser"
+import { DivineFervor } from "../../../objects/StatusEffect/DivineFervor"
+import { replicaFervor, type FervorState } from "../../../objects/StatusEffect/FervorState"
 import { wireWarning } from "../../Audio/TempleAbyssAudio"
 import { nativeStrike } from "../../Audio/TempleAbyssAudioCatalog"
 import { lairCommon } from "../../MonsterAttacks/DragonStrike"
@@ -66,6 +68,7 @@ type Actor = [
     number?,
 ]
 type Frame = {
+    fervor?:[number,FervorState][]
     sentAt?:number
     floor?:number
     fire?:unknown
@@ -431,8 +434,11 @@ export class AdventureReplication {
             actors[actors.length - 1].push(u.maxHealth, u.maxMana, u.scale)
         })
         const risks:NonNullable<Frame['risks']>=[]
+        const fervor:NonNullable<Frame["fervor"]>=[]
         for(const [i] of actors){
             const u=this.actors[i]
+            const state=u.active && u.visible && DivineFervor.current(u)?.snapshot()
+            if(state)fervor.push([i,state])
             if(u.control?.warning||u.webbed||u.rooted)risks.push([i,u.webbed,u.rooted,wireWarning(u.control?.warning)])
         }
         const frame: Frame = {
@@ -443,6 +449,7 @@ export class AdventureReplication {
             bases: full ? this.actors.slice(this.party.length,this.base).map(u => [u.baseMaxHealth,u.baseAttackDamage,u.baseAbilityPower]) : undefined,
             groups: full ? this.economy.expedition?.groups() : undefined,
             risks,
+            fervor:fervor.length?fervor:undefined,
             special:this.special.capture(),
             extras: [...this.extras.values()],
             forms:this.actors.flatMap((u,i)=>u.stance||u.name==='saulo'?[[i,u.texture.key,u.resourceType,u.getCurrentResourceValue(),u.getCurrentResourceMax(),u.speed,u.stance]]:[]),
@@ -596,6 +603,12 @@ export class AdventureReplication {
             u.target = this.actors[target]
             u.facing = facing
             u.anims.stop()
+            if(u.name==="godric"){
+                const phase=replicaFervor(f.fervor,i,alive && hp>0 && f.floor===this.game.floor)
+                u.casting=phase==="prayer"
+                const texture=phase==="active"?"godric_fervor":"godric"
+                if(u.texture.key!==texture)u.setTexture(texture,frame)
+            }
             u.setFrame(frame).setRotation(rotation)
             u.hud?.showHealth()
             u.hud?.showShield()
