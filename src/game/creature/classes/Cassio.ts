@@ -105,7 +105,7 @@ export class Cassio extends Character {
             this.canBeTargeted = false
             this.setPurchaseVisible(false)
             const icons = [...this.items].filter(item => item.sprite?.visible)
-            for (const item of icons) item.sprite.setVisible(false)
+            for (const item of icons) item.hideEquippedIcon()
             const reveal = () => {
                 life.release(reveal)
                 this.canBeTargeted = true

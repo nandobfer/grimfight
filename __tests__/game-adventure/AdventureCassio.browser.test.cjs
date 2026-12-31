@@ -22,9 +22,45 @@ async function tower(t,action){
     return p
 }
 
+test("Torre: fragmentos terminam após a preparação do próximo andar",async t=>{
+    const p=await tower(t,"cassio")
+    await p.evaluate(()=>{
+        const u=s.playerTeam.getChildren()[0]
+        const result=window.victory={start:s.floor,states:[],complete:false}
+        const record=state=>result.states.push(state)
+        s.events.on("gamestate",record)
+        const observe=()=>{
+            const burst=s.children.list.find(o=>o.sprite==="fx-last-rites-shatter" && o.active)
+            if(!burst)return
+            s.events.off("postupdate",observe)
+            burst.once("animationcomplete",()=>{result.complete=true})
+            burst.once("destroy",()=>{
+                result.end=s.floor
+                s.events.off("gamestate",record)
+            })
+        }
+        s.events.on("postupdate",observe)
+        s.events.once("shutdown",()=>{
+            s.events.off("postupdate",observe)
+            s.events.off("gamestate",record)
+        })
+        u.once("cast",()=>s.scheduleRoundCall(100,()=>{
+            const victim=u.ritual.victim
+            for(const enemy of s.enemyTeam.getChildren())if(enemy!==victim)enemy.die()
+            victim.health=1
+        }))
+    })
+    await p.waitForFunction(()=>window.victory.end!==undefined)
+    const result=await p.evaluate(()=>window.victory)
+    t.diagnostic(JSON.stringify(result))
+    assert.equal(result.end,result.start+1)
+    assert.deepEqual(result.states,["idle","idle"])
+    assert.equal(result.complete,true)
+})
+
 test("Torre: congelar após a adaga mantém corpo e equipamento na origem",async t=>{
     const p=await tower(t,"cassio")
-    await p.evaluate(async()=>{
+    const point=await p.evaluate(async()=>{
         const {Nightedge}=await import("/src/game/systems/Items/completed/Nightedge.ts")
         const {Freeze}=await import("/src/game/objects/StatusEffect/Freeze.ts")
         const u=s.playerTeam.getChildren()[0]
@@ -32,27 +68,36 @@ test("Torre: congelar após a adaga mantém corpo e equipamento na origem",async
         u.equipItem(item,true)
         const position=()=>[u.x,u.y,u.body.x,u.body.y]
         const before=item.sprite.visible
-        let origin,hidden
+        let origin,hidden,highlighted=false,borderHidden
         const observe=()=>{
+            if(!u.ritual && item.border.visible)highlighted=true
             if(u.ritual?.phase==="hidden"){
                 origin=position()
                 hidden=item.sprite.visible
+                borderHidden=item.border.visible
             }
             if(u.ritual?.phase!=="exposed")return
             s.events.off("postupdate",observe)
             const strike=position()
             new Freeze(u,u.ritual.victim,1000).start()
-            window.sample={origin,strike,end:position(),frozen:u.frozen,before,hidden,after:item.sprite.visible}
+            window.sample={origin,strike,end:position(),frozen:u.frozen,before,hidden,after:item.sprite.visible,
+                highlighted,borderHidden,borderAfter:item.border.visible}
         }
         s.events.on("postupdate",observe)
         s.events.once("shutdown",()=>s.events.off("postupdate",observe))
+        const rect=s.game.canvas.getBoundingClientRect()
+        const camera=s.cameras.main
+        const pos=camera.matrix.transformPoint(item.sprite.x-camera.scrollX,item.sprite.y-camera.scrollY)
+        return {x:rect.left+pos.x*rect.width/s.scale.width,y:rect.top+pos.y*rect.height/s.scale.height}
     })
+    await p.mouse.move(point.x,point.y)
     await p.waitForFunction(()=>window.sample)
     const sample=await p.evaluate(()=>window.sample)
     assert.equal(sample.frozen,true)
     assert.notDeepEqual(sample.origin,sample.strike)
     assert.deepEqual(sample.end,sample.origin)
     assert.deepEqual([sample.before,sample.hidden,sample.after],[true,false,true])
+    assert.deepEqual([sample.highlighted,sample.borderHidden,sample.borderAfter],[true,false,false])
     t.diagnostic(JSON.stringify(sample))
 })
 

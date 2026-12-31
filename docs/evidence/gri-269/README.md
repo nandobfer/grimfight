@@ -22,6 +22,11 @@ As amostras de fase vêm do primeiro `postupdate` observado após a transição.
 
 ## Verificações
 
+### Revisão 2
+
+- Chromium, Torre: o mouse foi movido uma vez até o ícone de Night Edge. O contorno estava visível antes da conjuração, ficou oculto durante o sumiço e continuou oculto após o retorno por congelamento. O teste com relógio controlado também confirmou o fechamento do tooltip no retorno normal e na interrupção.
+- Na vitória com a adaga no andar 1, a cena emitiu `idle` duas vezes. O navegador registrou `animationcomplete` na fragmentação e a destruição do efeito já no andar 2. O teste com relógio controlado também confirmou o descarte se outra luta começar antes do fim da animação.
+
 ### Revisão 1
 
 - Chromium, Torre, Night Edge equipado: antes da adaga, sprite em (384, 460) e corpo Arcade em (352, 412). Após o golpe, sprite em (450, 217,8) e corpo em (418, 169,8). Ao aplicar `Freeze` durante a exposição, ambos voltaram às coordenadas iniciais no mesmo quadro. O ícone estava visível antes, oculto durante o sumiço e visível após a interrupção.

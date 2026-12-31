@@ -140,21 +140,36 @@ it("returns to the cast position and shatters on the lethal hit before preparati
     expect(bursts).toHaveLength(1)
     expect(bursts[0].active).toBe(true)
     expect(fx).not.toContain(bursts[0])
+    scene.changeState("idle") // resetFloor repeats idle during preparation
+    expect(bursts[0].active).toBe(true)
     scene.changeState("fighting")
     expect(bursts[0].active).toBe(false)
 })
 it.each([false,true])("hides equipment until reveal or interruption (interrupt=%s)",interrupt=>{
     const {u,scene,frame,charge}=setup()
-    Object.assign(scene.add,{image:(x:number,y:number,key:string)=>new Phaser.GameObjects.Sprite(scene,x,y,key)})
+    const border=new Phaser.GameObjects.Sprite(scene,0,0,"border")
+    Object.assign(scene,{inventoryBag:undefined})
+    Object.assign(border,{setStrokeStyle:()=>border})
+    Object.assign(scene.add,{
+        image:(x:number,y:number,key:string)=>new Phaser.GameObjects.Sprite(scene,x,y,key),
+        rectangle:()=>border,
+    })
     const item=new Nightedge(scene)
     u.equipItem(item,true)
     item.snapToCreature(u)
     expect(item.sprite.visible).toBe(true)
+    const reset=vi.spyOn(item,"resetTooltip")
+    expect(border.visible).toBe(false)
+    item.sprite.emit("pointerover",{x:item.sprite.x,y:item.sprite.y})
+    expect(border.visible).toBe(true)
     charge()
     expect(item.sprite.visible).toBe(false)
+    expect(border.visible).toBe(false)
+    expect(reset).toHaveBeenCalledOnce()
     if(interrupt)u.frozen=true
     else frame(rites.hidden)
     expect(item.sprite.visible).toBe(true)
+    expect(border.visible).toBe(false)
     expect(u.items.has(item)).toBe(true)
 })
 it("revalidates a living mark without switching to a newly injured foe",()=>{

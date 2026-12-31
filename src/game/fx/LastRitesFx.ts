@@ -7,6 +7,12 @@ export class LastRitesFx extends FxSprite {
     private static readonly marks = new WeakMap<Game, {list:Set<LastRitesFx>; follow:()=>void}>()
     private marked?: Creature
     private baseSize = 1
+    private victoryBurst = false
+
+    protected override onLifecycleEnd() {
+        // FxLifecycle also receives the repeated idle via the global EventBus.
+        if (!this.victoryBurst) super.onLifecycleEnd()
+    }
 
     private sync() {
         const unit = this.marked
@@ -21,11 +27,15 @@ export class LastRitesFx extends FxSprite {
         if (kind === "shatter" && scene.state === "idle") {
             // Victory clears perRoundFx on the next frame. Let this final burst
             // finish during preparation, but never carry it into another battle.
+            this.victoryBurst = true
             const stop = () => this.destroy()
-            scene.events.once("gamestate", stop)
+            const onState = (state: string) => {
+                if (state === "fighting") stop()
+            }
+            scene.events.on("gamestate", onState)
             scene.events.once("shutdown", stop)
             this.lifecycle.addDisposer(() => {
-                scene.events.off("gamestate", stop)
+                scene.events.off("gamestate", onState)
                 scene.events.off("shutdown", stop)
             })
         } else scene.perRoundFx.add(this)
