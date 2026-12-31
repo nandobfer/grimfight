@@ -668,7 +668,7 @@ export class AdventureReplication {
     }
     after(delta: number) {
         if (!this.session.host && this.ready && !this.ended) {
-            this.legions.redraw()
+            this.legions.redraw(this.sight.revision)
             this.combat.revealAudio(this.audioFrame, this.observed)
             if(this.feralFrame!==undefined){
                 this.game.audioDirector?.traits?.apply(this.feralFrame,this.actors,this.observed,

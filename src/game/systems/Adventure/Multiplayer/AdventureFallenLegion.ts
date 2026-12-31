@@ -7,6 +7,16 @@ import { Battlefield } from "../../FallenLegion/FallenLegionCollision"
 import { validFrame, type LegionFrame } from "../../FallenLegion/FallenLegionRules"
 import type { DungeonGeometry } from "../Dungeon/DungeonGeometry"
 
+interface LegionView {
+    fx: FallenLegionFx
+    frame: LegionFrame
+    geo: DungeonGeometry
+    formation?: Formation
+    revision?: number
+    sight?: number
+    visible?: boolean
+}
+
 export class AdventureFallenLegion {
     static commands(u: Creature) {
         return u instanceof Knight && u.legion.commands
@@ -48,16 +58,30 @@ export class AdventureFallenLegion {
                 this.stars.delete(u)
             }
     }
-    private views = new Map<Creature, { fx: FallenLegionFx; frame: LegionFrame; field: Battlefield }>()
-    redraw() {
+    private views = new Map<Creature, LegionView>()
+    redraw(sight = 0) {
         for (const [u, stars] of this.stars)
             stars.setPosition(u.x, u.y - 42).setDepth(u.depth + 2).setVisible(u.active && u.visible)
-        for (const [u, { fx, frame, field }] of this.views) {
-            if (frame.phase === "guard") {
-                frame.x = u.x
-                frame.y = u.y
+        for (const [u, view] of this.views) {
+            const { frame, geo } = view
+            let formation = view.formation
+            const x = frame.phase === "guard" ? u.x : frame.x
+            const y = frame.phase === "guard" ? u.y : frame.y
+            const prev = formation?.frame
+            if (!formation || !prev || view.revision !== geo.revision || prev.x !== x || prev.y !== y ||
+                prev.angle !== frame.angle || prev.count !== frame.count) {
+                formation = new Formation(new Battlefield(undefined, geo), { ...frame, x, y })
+                view.formation = formation
+                view.revision = geo.revision
+            } else {
+                if (view.sight === sight && view.visible === u.visible && prev.id === frame.id && prev.phase === frame.phase &&
+                    prev.age === frame.age && prev.elapsed === frame.elapsed && prev.stab === frame.stab && prev.pulse === frame.pulse)
+                    continue
+                Object.assign(prev, frame, { x, y })
             }
-            fx.draw(new Formation(field, frame))
+            view.sight = sight
+            view.visible = u.visible
+            view.fx.draw(formation)
         }
     }
     capture(actors: Creature[]) {
@@ -77,8 +101,9 @@ export class AdventureFallenLegion {
                 const u = actors[frame.index]
                 if (!u?.active || u.name !== "maximus" || !seen.has(u) || next.has(u)) continue
                 next.add(u)
-                const fx = this.views.get(u)?.fx ?? new FallenLegionFx(u)
-                this.views.set(u, { fx, field: new Battlefield(undefined, geo), frame: { ...frame } })
+                const current = this.views.get(u)
+                if (current?.geo === geo) current.frame = { ...frame }
+                else this.views.set(u, { fx: current?.fx ?? new FallenLegionFx(u), geo, frame: { ...frame } })
             }
         for (const [u, view] of this.views)
             if (!next.has(u)) {

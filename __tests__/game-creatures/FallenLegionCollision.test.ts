@@ -9,6 +9,12 @@ it("classifies the whole face along a merged channel and wall", () => {
     expect(contact(112)).toMatchObject({ y: 112, solid: false })
     expect(contact(120)).toMatchObject({ y: 112, solid: true })
     expect(contact(150)).toMatchObject({ y: 112, solid: true })
+    const diagonal = (x: number) => field.sweep({ x: 96, y: 80 }, { x, y: 144 }, radius(16))
+    expect(diagonal(128)).toMatchObject({ x: 112, y: 112, solid: true })
+    expect(diagonal(127)).toMatchObject({ x: 111.5, y: 112, solid: false })
+    expect(field.sweep({ x: 128, y: 80 }, { x: 96, y: 144 }, radius(16))).toMatchObject({ x: 112, y: 112, solid: false })
+    const mirrored = new Battlefield(undefined, { nearby: () => [row], ...{ map: { channels: new Set([10]), width: 4 } } })
+    expect(mirrored.sweep({ x: 160, y: 80 }, { x: 128, y: 144 }, radius(16))).toMatchObject({ x: 144, y: 112, solid: true })
 })
 it("confirms damage, credit and feedback at the initial hit and only crushes on wall contact", () => {
     const run = (wall: boolean, frozen = false) => {

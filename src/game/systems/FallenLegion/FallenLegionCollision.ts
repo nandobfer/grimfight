@@ -71,20 +71,23 @@ export class Battlefield {
                 )
                     continue
                 const f = entryFraction(from, to, r, w, h)
-                if (f <= t) clip(f, this.solid(r, from.x + dx * f, w))
+                if (f <= t) clip(f, this.solid(r, from.x + dx * f, w, dx))
             }
         }
         return { x: a.x + dx * t, y: a.y + dy * t, solid, t }
     }
-    private solid(r: Rect, left: number, width: number) {
+    private solid(r: Rect, left: number, width: number, dx: number) {
         const map = (this.walls as DungeonGeometry)?.map
         if ("id" in r) return false
         if (!map || !map.channels) return true
         const tile = r.height
-        // A merged row may contain both wall and abyss. A side hit touches only its end cell.
+        // At first contact include a corner exactly on a seam only on the leading edge.
+        // A parallel or receding edge cannot enter the adjacent cell.
         const row = Math.floor(r.y / tile)
-        const first = Math.max(r.x / tile, Math.min(Math.floor(left / tile), (r.x + r.width) / tile - 1))
-        const last = Math.max(first, Math.min(Math.ceil((left + width) / tile) - 1, (r.x + r.width) / tile - 1))
+        const right = left + width
+        const start = r.x / tile, end = (r.x + r.width) / tile - 1
+        const first = Math.max(start, Math.min(end, dx < 0 ? Math.ceil(left / tile) - 1 : Math.floor(left / tile)))
+        const last = Math.min(end, Math.max(start, dx > 0 ? Math.floor(right / tile) : Math.ceil(right / tile) - 1))
         for (let col = first; col <= last; col++) {
             if (!map.channels.has(row * map.width + col)) return true
         }
