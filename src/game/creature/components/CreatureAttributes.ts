@@ -11,6 +11,13 @@ import { FinalStatMultiplier } from "./FinalStatMultiplier"
  * the aura set (`auras`) stay on the creature, where items and traits read them.
  */
 export class CreatureAttributes {
+    private static readonly rebirth = {}
+
+    /** Flat contribution after item subtotals, before final amplification. */
+    setRebirth(factor?: number) {
+        this.damage.set(CreatureAttributes.rebirth, factor ? { flat: this.owner.baseAttackDamage * factor, percent: 0 } : undefined)
+        this.power.set("trait:Deatheater", factor ? { flat: this.owner.baseAbilityPower * factor, percent: 0 } : undefined)
+    }
     readonly damage = new CreatureAttackDamage()
     private relativeDamage?: { percent: number; onApplied?: (bonus: number) => void }[]
     readonly power = new FinalStatMultiplier()

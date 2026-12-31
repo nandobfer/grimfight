@@ -383,3 +383,7 @@ Os escudos são desenhados com `Phaser.GameObjects.Graphics` com mistura aditiva
 ### Abel
 
 O Flagelante é um combatente Holy e Deatheater de alcance corpo a corpo. Martírio lê vida perdida e amplifica AD e AP depois dos modificadores. Renúncia encaminha a cura integral ao escudo e Proteção Divina calcula cada concessão com o AP daquele instante. Penitência preserva a vida mínima e consagra o mangual. Absolvição substitui o básico, compartilha a rolagem na área e reserva o contato para o alvo principal. O brilho acompanha a pose e a vida real.
+
+### Neryssa — Maré da Vida
+
+`Neryssa` alterna ataques e libera uma `LifeTide` por lançamento. `lifeTideImpactCount` compara AP efetivo à base do nível, também disponível em `CharacterSheet`. O total fica fixo; cada chegada recalcula potência, dano ou proteção. O alvo válido permanece durante o voo. A troca por invalidação mantém o lado e o impacto pendente. Morte posterior e congelamento permitem continuar; descarte da rodada ou destruição da dona encerra a corrente.

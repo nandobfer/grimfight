@@ -108,6 +108,10 @@ it("Abel mantém o bônus e o saldo ao reconstruir equipamento, até a segunda m
     const plotHealing = vi.fn()
     Object.assign(u.team, { damageChart: { plotHealing } })
     apply()
+    const equipped = [{key:"witsend", id:"wits"}]
+    gear.sync(u, equipped)
+    const original = () => [u.attributes.damage.subtotal, u.attributes.power.subtotal]
+    const before = original()
     u.active = false
     u.health = 0
     u.emit("died")
@@ -118,6 +122,20 @@ it("Abel mantém o bônus e o saldo ao reconstruir equipamento, até a segunda m
     expect(u.health).toBe(1)
     expect(shield).toBeGreaterThan(0)
     expect(u.adventureCombat?.reborn).toBe(true)
+    const returned = stats(u)
+    gear.rebuild(u)
+    expect(stats(u)).toEqual(returned)
+    expect(projectStats(u,equipped,heroProgress(u))).toEqual(returned)
+    const restored = group("abel", "arthas")
+    restored.apply()
+    const copy = restored.units[0]
+    restored.gear.sync(copy,equipped)
+    copy.adventureCombat!.resume(JSON.parse(JSON.stringify(u.adventureCombat!.snapshot(0))),0)
+    copy.health = u.health
+    restored.gear.rebuild(copy)
+    expect(stats(copy)).toEqual(returned)
+    copy.emit("died")
+    expect([copy.attributes.damage.subtotal, copy.attributes.power.subtotal]).toEqual(before)
     const items = [{key:"rabadon", id:"hat"}]
     gear.sync(u,items)
     const reborn = stats(u)

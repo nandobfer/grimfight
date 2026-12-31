@@ -13,7 +13,23 @@ Comparativo montado com quadros dos atlas a partir das mesmas posições locais 
 5. Aventura, `/?preview=a08`: escolha Abel, teste mira e aproximação. Use poção com vida cheia e entre lutas. Repita como companheiro. Após o retorno de Deatheater, troque equipamento de AP e confira a previsão e o saldo anterior.
 6. Salve durante Penitência e antes e depois do impacto. Confira a mesma fase e uma única aplicação. No cooperativo compare recursos, atributos, mangual e previsão de poção nas duas telas, incluindo quando uma parede impede o golpe.
 
-## Validação
+## Revisão 1
+
+Com `origin/main` em `fa0cb9c8`, passaram 41 testes em nove arquivos, executados individualmente com `pnpm exec vitest run`:
+
+| Arquivo em `__tests__/` | Passaram | Conferência |
+| --- | ---: | --- |
+| `game-adventure/AdventureTraits.test.ts` | 11 | Wit's End equipado antes da morte; mesmos atributos na volta, projeção, reconstrução e restauração do estado de combate; segunda morte remove a contribuição. |
+| `game-traits/DeathEaterRevival.test.ts` | 4 | Subtotais de AD e AP após a segunda morte nos quatro patamares. |
+| `game-adventure/AdventureA14Roster.test.ts` | 1 | Recrutamento com Abel e Neryssa. |
+| `game-adventure/AdventureBolorReplication.test.ts` | 4 | Recusa de `actions-14` e anteriores. |
+| `game-adventure/AdventureAbelReplication.test.ts` | 2 | Cena Game inicializada antes da replicação; duas instâncias de AdventureReplication conectadas em memória por AdventureProtocol. Quadro completo e atualização rápida com 17 campos, 1 PV, 1.200 de escudo e consumo da carga. |
+| `game-creatures/AbelRigAtlas.test.ts` | 1 | Âncoras em todas as direções; venda oculta de costas. |
+| `game-fx/AbelFx.test.ts` | 2 | Venda e quatro segmentos de corrente respondem à vida mesmo sob escudo. Prancha acima em escala lógica: compare a terceira e a quinta poses. |
+| `game-creatures/AbelAbsolution.test.ts` | 2 | Dois ataques pelo relógio do Phaser, crítico e básico comum, perda de vida, escudo, autoria, contato e borda da área. |
+| `game-adventure/AdventureCryomancerResume.test.ts` | 14 | Cenário de andar com gravação e leitura reais por AdventurePersistence, incluindo Penitência de Abel como herói e companheiro. |
+
+## Validação inicial
 
 Exportados com `pnpm atlas:creatures`, `pnpm atlas:fx` e `pnpm exec node scripts/creature-rig/abel-anchors.ts`. A execução local de Vitest usa `pnpm exec vitest run` separadamente para cada arquivo abaixo, sob `__tests__/`, com extensão `.test.ts`.
 

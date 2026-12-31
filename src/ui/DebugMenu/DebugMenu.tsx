@@ -5,6 +5,7 @@ import { Game } from "../../game/scenes/Game"
 import { DebugFloor } from "./DebugFloor"
 import { DebugArena } from "./DebugArena"
 import { DebugRodolfoFx } from "./DebugRodolfoFx"
+import { DebugNeryssa } from "./DebugNeryssa"
 import { DebugGold } from "./DebugGold"
 import { DebugMenuPanel } from "./DebugMenuPanel"
 import { DebugCharacter } from "./DebugCharacter"
@@ -41,9 +42,10 @@ export const DebugMenu: React.FC<DebugMenuProps> = (props) => {
 
     return (
         <DebugMenuPanel open={open} show={() => setOpen(true)} close={closeMenu}>
-            <DebugRodolfoFx game={game} close={closeMenu} />
-            {game.rodolfoDemo && <DebugSpeed game={game} closeMenu={closeMenu} />}
-            {!game.rodolfoDemo && (
+            {!game.rodolfoDemo && <DebugNeryssa game={game} close={closeMenu} />}
+            {!game.tideDemo && <DebugRodolfoFx game={game} close={closeMenu} />}
+            {(game.rodolfoDemo || game.tideDemo) && <DebugSpeed game={game} closeMenu={closeMenu} />}
+            {!game.rodolfoDemo && !game.tideDemo && (
                 <Box
                     component="fieldset"
                     disabled={soakRunning}
@@ -81,7 +83,7 @@ export const DebugMenu: React.FC<DebugMenuProps> = (props) => {
                     <DebugItems spawn={(key) => game.spawnItem(key)} />
                 </Box>
             )}
-            {!game.rodolfoDemo && <DebugPerformance game={game} />}
+            {!game.rodolfoDemo && !game.tideDemo && <DebugPerformance game={game} />}
         </DebugMenuPanel>
     )
 }

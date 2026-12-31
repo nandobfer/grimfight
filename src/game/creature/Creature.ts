@@ -1047,12 +1047,12 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.onAttackLand("normal")
     }
 
-    tryCrit(bonus = 0) {
+    tryCrit(bonus = 0, _victim?: Creature) {
         return this.combat.tryCrit(bonus)
     }
 
-    calculateDamage(rawValue: number, forceCrit = false) {
-        return this.combat.rollDamage(rawValue, forceCrit)
+    calculateDamage(rawValue: number, forceCrit = false, victim?: Creature) {
+        return this.combat.rollDamage(rawValue, forceCrit, victim)
     }
 
     onAttackLand(damagetype: DamageType, target?: Creature, attackDamage?: number) {

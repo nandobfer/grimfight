@@ -50,16 +50,14 @@ function compose(u: Creature, items: Item[], projected?: Trait[],progress?:Progr
             }
         }
         if(progress?.protection)u.addStatValue('armor',progress.protection)
-        if(progress?.reborn){
-            u.addStatValue('attackDamage',u.baseAttackDamage*progress.reborn)
-            u.addStatValue('abilityPower',u.baseAbilityPower*progress.reborn)
-        }
     } else {
         (u as Character).reapplyTraits?.()
         u.applyAuras?.()
     }
     // Colossi supplies armor for Quicksilver, whose crit feeds Striker's Flail.
     for (const i of items) i.applyModifier(u)
+    const reborn = projected ? progress?.reborn : u.adventureCombat?.reborn && heroProgress(u).reborn
+    if (reborn) u.attributes.setRebirth(reborn)
     u.maxMana = Math.max(1, u.maxMana)
 }
 function make(u: Creature, i: Copy, preview: boolean, hits = 0) {

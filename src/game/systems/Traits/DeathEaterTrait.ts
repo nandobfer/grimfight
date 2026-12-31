@@ -32,17 +32,15 @@ export class DeathEaterTrait extends Trait {
 
         const scope = this.modifierScope(creature)
         const state = creature.adventureCombat
-        const bonus = () => {
-            creature.addStatValue("attackDamage", creature.baseAttackDamage * values.statsMultiplier)
-            creature.addStatValue("abilityPower", creature.baseAbilityPower * values.statsMultiplier)
-        }
+        const bonus = () => creature.attributes.setRebirth(values.statsMultiplier)
         const returnToLife = () => {
             creature.revive(true)
             bonus()
             creature.gainShield(creature.maxHealth * values.hpMultiplier, { healer: creature, source: "Death Eater Trait" })
             creature.removeFromEnemyTarget(1000)
         }
-        if (state ? state.reborn : DeathEaterTrait.risen.has(creature)) bonus()
+        // Adventure composes traits before items and restores the contribution after them.
+        if (!state && DeathEaterTrait.risen.has(creature)) bonus()
         if (state)
             scope.on(creature, "adventure-revive", () => {
                 if (!state.revival || creature.active || creature.scene.state !== "fighting") return
@@ -60,8 +58,7 @@ export class DeathEaterTrait extends Trait {
 
         const diedHandler = () => {
             if (state ? state.reborn : DeathEaterTrait.risen.has(creature)) {
-                creature.addStatValue("attackDamage", -creature.baseAttackDamage * values.statsMultiplier)
-                creature.addStatValue("abilityPower", -creature.baseAbilityPower * values.statsMultiplier)
+                creature.attributes.setRebirth()
                 DeathEaterTrait.risen.delete(creature)
             }
             if (state) {

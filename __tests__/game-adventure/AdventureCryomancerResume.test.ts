@@ -30,6 +30,7 @@ import { cryomancerBlizzard } from "../../src/game/systems/MonsterAttacks/Cryoma
 import { EventBus } from "../../src/game/tools/EventBus"
 import { adventureRoom, ROW } from "../support/adventureCryomancerRoom"
 import { Bolor } from "../../src/game/creature/classes/Bolor"
+import { Abel } from "../../src/game/creature/classes/Abel"
 import { installAnimationClock } from "../support/phaserAnimationClock"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 
@@ -45,7 +46,7 @@ const catalog = { components: () => ["bow"], completed: () => ["armor"], combina
  * real checkpoint path: `AdventureFloorSnapshot.save` → `AdventurePersistence.write`/`read` (legacy
  * upgrade and validation included) → `AdventureFloorSnapshot.resume` and `resumeActions`.
  */
-function checkpointFloor(guest = false) {
+function checkpointFloor(guest = false, role?: "hero" | "npc") {
     let seed = 1
     while (generate({ theme: "frozen-cathedral", size: "small", floor: 1, seed }).treasure) seed++
     const config: Config = { theme: "frozen-cathedral", size: "small", floor: 1, seed }
@@ -68,6 +69,7 @@ function checkpointFloor(guest = false) {
     const roster = new AdventureRoster()
     roster.seat("maximus")
     if (guest) roster.seat("bolor")
+    if (role === "hero") roster.seat("abel")
     db.write(undefined, roster.snapshot(config, []))
     roster.saved = db.read()
     const economy = new AdventureEconomy(new AdventureLoot(config, catalog), new Map(layout.chests.map((c) => [c.id, c.source])), ["maximus"])
@@ -89,14 +91,22 @@ function checkpointFloor(guest = false) {
             bolor.refreshStats()
             bolor.teleportTo(heroAt.x, heroAt.y)
         }
+        const abel = role ? new Abel(room.scene, "abel") : undefined
+        if (abel) {
+            Object.assign(room.scene.playerTeam, { activeTraits: [], contains: () => true, damageChart: {plotHealing: vi.fn()} })
+            abel.team = room.scene.playerTeam
+            abel.refreshStats()
+            abel.teleportTo(heroAt.x, heroAt.y)
+        }
+        const human = role === "hero" ? abel : bolor
         const party = {
-            humans: bolor ? [{ seat: "bolor", unit: bolor, encounter: { playerId: "guest" } }] : [],
+            humans: human ? [{ seat: human.name, unit: human, encounter: { playerId: "guest" } }] : [],
             people: [],
-            npc: new Map(),
+            npc: new Map(role === "npc" ? [[1, {unit:abel,gear:{equipped:[]}}]] : []),
             experience: new AdventureExperience({ level: 1, xp: 0, total: 0 }),
             flushExperience: () => {},
-            snapshot: () => ({ members: [] }),
-            selection: () => ({ revision: 1, serial: 0, roll: 0 }),
+            snapshot: () => ({ members: role === "npc" ? [{serial:1,name:"abel",owner:"maximus",level:1,xp:0,total:0}] : [] }),
+            selection: () => ({ revision: 1, serial: role === "npc" ? 1 : 0, roll: 0 }),
             resumeSelection: () => {},
         }
         const flow = {
@@ -107,7 +117,7 @@ function checkpointFloor(guest = false) {
             snapshot: () => ({ phase: "explore", channels: [], revision: 0, boss: { index: 0, enraged: false, cooldown: 100 } }),
             resume: () => {},
         }
-        const authority = { players: new Map(bolor ? [["guest", roster.seat("bolor").wallet]] : []), snapshot: () => economy.snapshot(), loot: { catalog }, goldRemainder: 0 }
+        const authority = { players: new Map(human ? [["guest", roster.seat(role ? "abel" : "bolor").wallet]] : []), snapshot: () => economy.snapshot(), loot: { catalog }, goldRemainder: 0 }
         const floor = new AdventureFloorSnapshot(
             config,
             { formation: party, roster, authority, layout, gear: { consumed: [], rebuild: () => {} } } as never,
@@ -116,7 +126,7 @@ function checkpointFloor(guest = false) {
             flow as never,
             plans,
         )
-        return { room, unit, agent, floor, shots, bolor, economy }
+        return { room, unit, agent, floor, shots, bolor, abel, economy }
     }
     /** Reads the checkpoint as the next session would, then restores the floor in its two phases. */
     const reload = (withGuest = false) => {
@@ -149,6 +159,33 @@ function midNevasca(elapsed: number) {
 
 describe("Checkpoint do andar com o Criomante", () => {
     afterEach(() => vi.unstubAllGlobals())
+
+    it.each(["hero","npc"] as const)("grava, valida e retoma Penitência de Abel (%s)", role => {
+        const fixture = checkpointFloor(false,role)
+        const clock = (u: Abel) => installAnimationClock(u,
+            [...(u.scene.anims as unknown as FakeAnimationManager).animations.values()].map(a=>({key:a.key,frames:a.frames.length})))
+        const live = fixture.open(), u = live.abel!
+        const animation = clock(u)
+        u.castAbility()
+        animation.step(197)
+        const pose = u.penancePose()
+        expect(pose?.frame).toBeGreaterThan(0)
+        expect(u.shield).toBeGreaterThan(0)
+        live.floor.save()
+        const next = fixture.reload(), copy = next.abel!
+        const resumed = clock(copy)
+        const actor = next.saved.floor!.actors.find(a=>a.id===(role==="npc"?"npc:1":"abel"))
+        expect(actor?.actions.penance).toEqual(pose)
+        next.restoreActions()
+        expect(copy.penancePose()).toEqual(pose)
+        for(let i=0;i<40;i++){
+            animation.step(16)
+            resumed.step(16)
+            expect(copy.casting).toBe(u.casting)
+        }
+        expect(copy.casting).toBe(false)
+        expect([copy.health,copy.shield,copy.empowered]).toEqual([u.health,u.shield,true])
+    })
 
     it.each([
         { elapsed: 0, freeze: false },

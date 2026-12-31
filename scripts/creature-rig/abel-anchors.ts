@@ -13,9 +13,19 @@ for (const clip of ABEL_SKIN.clips) for (const dir of RIG_DIRECTIONS) {
             const [a,b,c,d,e,f] = parts.find(p => p.part.bone === bone)!.matrix
             return [Math.round((a*x+c*y+e-32)*(dir === "right" ? -1 : 1)), Math.round(b*x+d*y+f-48)]
         }
+        function segment(bone: string, x: number, y: number, dx: number, dy: number) {
+            const [a,b] = point(bone,x,y), [c,d] = point(bone,x+dx,y+dy)
+            return [(a+c)/2,(b+d)/2,Math.atan2(d-b,c-a),Math.hypot(c-a,d-b)]
+        }
+        const eye = view === "side" ? 18 : 23
         anchors[atlasFrameName(clip.action, dir, index)] = [
             ...point("weapon", 10, 51),
             ...point("torso", 32, 24),
+            ...segment("head", eye, 17, view === "back" ? 0 : 18, view === "back" ? 0 : 2),
+            ...segment("torso",21,29,18,7),
+            ...segment("lowerArmL",view === "side" ? 24 : 13,36,10,3),
+            ...segment("lowerArmR",51,36,-10,3),
+            ...segment("tether",14,44,28,0),
         ]
     })
 }

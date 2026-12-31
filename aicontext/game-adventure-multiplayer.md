@@ -65,3 +65,7 @@ O anfitrião replica guardas comuns como extras com identidade `guard:<sala>:<me
 ### Abel
 
 O quadro de Abel acrescenta consagração, atributos ofensivos efetivos e poder base do nível ao final da linha do ator. Cada participante posiciona os brilhos pelo quadro visível e pela vida atual. A réplica econômica deixa esses atributos sob controle dos quadros de combate para que a prévia de poção use o mesmo poder do anfitrião. A versão das ações impede conexão com o catálogo anterior.
+
+## Neryssa — Maré da Vida (GRI-262)
+
+`AdventureA10Events` leva a posição, direção e lado de cada Maré visível nos quadros da replicação. O convidado cria o rastro pela dupla conjuradora e identificador da corrente e descarta o que sumiu. As bolhas, explosões e a dissipação da morte seguem exclusivamente em `shots` de `AdventureCombatEvents`, com a mesma identidade de sprite em sincronizações privadas e coletivas. Só o anfitrião escolhe alvos, calcula dano, desloca vítimas e concede escudos.

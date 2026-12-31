@@ -59,9 +59,9 @@ export class CreatureCombat {
         return RNG.chance() <= this.owner.critChance + bonus
     }
 
-    rollDamage(rawValue: number, forceCrit = false) {
+    rollDamage(rawValue: number, forceCrit = false, victim?: Creature) {
         const owner = this.owner
-        const crit = forceCrit || owner.tryCrit()
+        const crit = forceCrit || (victim ? owner.tryCrit(0, victim) : owner.tryCrit())
         let multiplier = 0
 
         if (crit) {

@@ -1,0 +1,382 @@
+{
+  "frames": {
+    "abel-links-0": {
+      "frame": {
+        "x": 2,
+        "y": 112,
+        "w": 44,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 44,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-links-1": {
+      "frame": {
+        "x": 2,
+        "y": 156,
+        "w": 44,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 44,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-links-2": {
+      "frame": {
+        "x": 48,
+        "y": 68,
+        "w": 44,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 44,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-links-3": {
+      "frame": {
+        "x": 48,
+        "y": 134,
+        "w": 44,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 44,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-links-4": {
+      "frame": {
+        "x": 48,
+        "y": 112,
+        "w": 44,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 44,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-links-5": {
+      "frame": {
+        "x": 48,
+        "y": 2,
+        "w": 44,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 44,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-links-6": {
+      "frame": {
+        "x": 2,
+        "y": 134,
+        "w": 44,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 44,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-links-7": {
+      "frame": {
+        "x": 48,
+        "y": 156,
+        "w": 44,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 44,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-links-8": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 44,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 44,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-links-9": {
+      "frame": {
+        "x": 2,
+        "y": 90,
+        "w": 44,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 44,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-links-10": {
+      "frame": {
+        "x": 2,
+        "y": 24,
+        "w": 44,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 44,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-links-11": {
+      "frame": {
+        "x": 48,
+        "y": 24,
+        "w": 44,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 44,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-links-12": {
+      "frame": {
+        "x": 48,
+        "y": 90,
+        "w": 44,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 44,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-links-13": {
+      "frame": {
+        "x": 2,
+        "y": 46,
+        "w": 44,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 44,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-links-14": {
+      "frame": {
+        "x": 48,
+        "y": 46,
+        "w": 44,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 44,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-links-15": {
+      "frame": {
+        "x": 2,
+        "y": 68,
+        "w": 44,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 44,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "abel-links-0",
+      "abel-links-1",
+      "abel-links-2",
+      "abel-links-3",
+      "abel-links-4",
+      "abel-links-5",
+      "abel-links-6",
+      "abel-links-7",
+      "abel-links-8",
+      "abel-links-9",
+      "abel-links-10",
+      "abel-links-11",
+      "abel-links-12",
+      "abel-links-13",
+      "abel-links-14",
+      "abel-links-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 16,
+      "count": 16,
+      "loop": true,
+      "phases": [
+        [
+          "links",
+          0
+        ],
+        [
+          "release",
+          0.5
+        ]
+      ],
+      "duration": 1000
+    }
+  },
+  "meta": {
+    "id": "abel-links",
+    "version": 1,
+    "seed": 271,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 94,
+      "h": 178
+    },
+    "logical": {
+      "w": 26,
+      "h": 14
+    },
+    "uniqueFrames": 16
+  }
+}

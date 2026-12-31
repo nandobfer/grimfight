@@ -23,4 +23,6 @@ it.each([2,4,6,8])("retorna com um PV e amplifica só após o bônus, estágio %
     a.die()
     frame(1001)
     expect(a.active).toBe(false)
+    expect(a.attributes.power.subtotal).toBeCloseTo(a.baseAbilityPower)
+    expect(a.attributes.damage.subtotal).toBeCloseTo(a.baseAttackDamage)
 })

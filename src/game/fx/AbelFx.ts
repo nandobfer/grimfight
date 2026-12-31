@@ -7,6 +7,7 @@ import { anchors } from "./AbelAnchors"
 export class AbelFx {
     private faith?: Phaser.GameObjects.Sprite
     private flail?: Phaser.GameObjects.Sprite
+    private markings: Phaser.GameObjects.Sprite[] = []
     private flashes = new Set<Phaser.GameObjects.Sprite>()
 
     constructor(private owner: Abel) {
@@ -26,6 +27,8 @@ export class AbelFx {
         this.faith?.destroy()
         this.flail?.destroy()
         this.faith = this.flail = undefined
+        for (const s of this.markings) s?.destroy()
+        this.markings.length = 0
         for (const s of this.flashes) s.destroy()
         this.flashes.clear()
     }
@@ -57,12 +60,26 @@ export class AbelFx {
         if (!p) {
             this.faith?.setVisible(false)
             this.flail?.setVisible(false)
+            for (const s of this.markings) s?.setVisible(false)
             return
         }
         const intensity = martyrdom(u.health, u.maxHealth) - 1
         if (intensity > 0) this.faith ??= this.sprite("faith")
         if (u.empowered) this.flail ??= this.sprite("flail")
         if (this.faith) this.place(this.faith, p[2], p[3], intensity)
+        // The veil and four chains brighten later than the scars. Each segment follows its bone.
+        const glow = intensity ** 3
+        for (let i = 4, j = 0; i < p.length; i += 4, j++) {
+            const width = p[i+3]
+            if (!width || !glow) {
+                this.markings[j]?.setVisible(false)
+                continue
+            }
+            const s = this.markings[j] ??= this.sprite(j ? "links" : "veil")
+            this.place(s, p[i], p[i+1], glow)
+            s.setRotation(p[i+2])
+            s.setScale(s.scaleX * width / (j ? 21 : 24), s.scaleY)
+        }
         if (this.flail && !u.empowered) {
             this.flail.destroy()
             this.flail = undefined

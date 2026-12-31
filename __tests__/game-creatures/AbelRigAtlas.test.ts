@@ -20,7 +20,10 @@ it("reproduz os quadros exportados, com pés, impactos e retrato do rig", async 
             const frames = scene.anims.get(creatureAnimationKey(a.name, key, direction)).frames
             expect(frames).toHaveLength(frameCount)
             for (const frame of frames) {
-                expect(anchors[String(frame.textureFrame)]).toHaveLength(4)
+                const points = anchors[String(frame.textureFrame)]
+                expect(points).toHaveLength(24)
+                expect(points.every(Number.isFinite)).toBe(true)
+                expect(points[7] > 0).toBe(direction !== "up")
                 expect(data.frames[frame.textureFrame].sourceSize).toEqual({w:64,h:64})
             }
             expect(frames.map((f) => f.textureFrame)).toEqual(data.animations[`${key}_${direction}`])
