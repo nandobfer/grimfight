@@ -75,7 +75,7 @@ export class TraitsRegistry {
     }
 }
 
-TraitsRegistry.register("Attacker", AttackerTrait, ["grok", "mordred", "vania", "laherce", "chichi", "clover", "iago"])
+TraitsRegistry.register("Attacker", AttackerTrait, ["grok", "mordred", "vania", "laherce", "chichi", "clover", "iago", "godric"])
 TraitsRegistry.register("Arcanist", ArcanistTrait, ["freud", "yue", "zairon", "dranho", "robilton", "silvia", "lucio"])
 TraitsRegistry.register("Colossi", ColossusTrait, ["maximus", "grok", "frank", "ymir", "lalatina", "rokmora", "ragnaros", "silvia", "saulo", "edno"])
 TraitsRegistry.register("Swift", SpeedyTrait, ["lizwan", "statikk", "vania", "frank", "chichi", "robilton"])
@@ -87,7 +87,7 @@ TraitsRegistry.register("Druid", DruidTrait, ["neryssa", "helyna", "rokmora", "f
 TraitsRegistry.register("Incendiary", IncendiaryTrait, ["banguela", "megumin", "yue", "fandral", "melisandre", "ragnaros"])
 TraitsRegistry.register("Noble", NobleTrait, ["maximus", "jadis", "statikk", "dracula", "arthas"])
 TraitsRegistry.register("Winter", WinterTrait, ["neryssa", "reno", "jadis", "rukia", "ymir", "arthas", "jacrost"])
-TraitsRegistry.register("Holy", HolyTrait, ["lalatina", "melo"])
+TraitsRegistry.register("Holy", HolyTrait, ["lalatina", "melo", "godric"])
 TraitsRegistry.register("Cleric", ClericTrait, ["melo", "jacrost", "melisandre", "dranho", "saulo"])
 TraitsRegistry.register("Sniper", SniperTrait, ["laherce", "nala", "reno", "freud"])
 TraitsRegistry.register("Feral", FeralTrait, ["nala", "banguela", "helyna", "grok", "antonio"])

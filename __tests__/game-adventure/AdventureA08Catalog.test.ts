@@ -21,7 +21,9 @@ import { passiveAbility } from "../../src/game/systems/Adventure/AdventureCharac
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 
 it("acrescenta o lote sem substituir os pilotos ou duplicar NPCs", () => {
-    expect(melee).toHaveLength(15)
+    expect(melee).toHaveLength(16)
+    expect(melee).toContain("godric")
+    expect(melee).toContain("bolor")
     expect(pilots.slice(0, pioneers.length)).toEqual(pioneers)
     expect(companions.slice(0, 4)).toEqual(["arthas", "vania", "yue", "grok"])
     expect(new Set(companions).size).toBe(companions.length)

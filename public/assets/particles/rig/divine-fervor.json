@@ -1,0 +1,613 @@
+{
+  "frames": {
+    "divine-fervor-0": {
+      "frame": {
+        "x": 661,
+        "y": 2,
+        "w": 108,
+        "h": 295
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 9,
+        "w": 108,
+        "h": 295
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-1": {
+      "frame": {
+        "x": 112,
+        "y": 2,
+        "w": 108,
+        "h": 296
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 8,
+        "w": 108,
+        "h": 296
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-2": {
+      "frame": {
+        "x": 222,
+        "y": 2,
+        "w": 108,
+        "h": 296
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 8,
+        "w": 108,
+        "h": 296
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-3": {
+      "frame": {
+        "x": 442,
+        "y": 2,
+        "w": 107,
+        "h": 296
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 8,
+        "w": 107,
+        "h": 296
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-4": {
+      "frame": {
+        "x": 332,
+        "y": 2,
+        "w": 108,
+        "h": 296
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 8,
+        "w": 108,
+        "h": 296
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-5": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 108,
+        "h": 296
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 8,
+        "w": 108,
+        "h": 296
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-6": {
+      "frame": {
+        "x": 551,
+        "y": 2,
+        "w": 108,
+        "h": 295
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 9,
+        "w": 108,
+        "h": 295
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-7": {
+      "frame": {
+        "x": 331,
+        "y": 607,
+        "w": 108,
+        "h": 135
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 156,
+        "w": 108,
+        "h": 135
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-8": {
+      "frame": {
+        "x": 551,
+        "y": 607,
+        "w": 108,
+        "h": 135
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 149,
+        "w": 108,
+        "h": 135
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-9": {
+      "frame": {
+        "x": 441,
+        "y": 607,
+        "w": 108,
+        "h": 135
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 142,
+        "w": 108,
+        "h": 135
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-10": {
+      "frame": {
+        "x": 552,
+        "y": 300,
+        "w": 107,
+        "h": 151
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 143,
+        "w": 107,
+        "h": 151
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-11": {
+      "frame": {
+        "x": 222,
+        "y": 300,
+        "w": 108,
+        "h": 151
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 142,
+        "w": 108,
+        "h": 151
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-12": {
+      "frame": {
+        "x": 112,
+        "y": 455,
+        "w": 108,
+        "h": 148
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 144,
+        "w": 108,
+        "h": 148
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-13": {
+      "frame": {
+        "x": 442,
+        "y": 300,
+        "w": 108,
+        "h": 151
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 143,
+        "w": 108,
+        "h": 151
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-14": {
+      "frame": {
+        "x": 2,
+        "y": 300,
+        "w": 108,
+        "h": 153
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 140,
+        "w": 108,
+        "h": 153
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-15": {
+      "frame": {
+        "x": 659,
+        "y": 455,
+        "w": 107,
+        "h": 139
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 151,
+        "w": 107,
+        "h": 139
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-16": {
+      "frame": {
+        "x": 550,
+        "y": 455,
+        "w": 107,
+        "h": 145
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 144,
+        "w": 107,
+        "h": 145
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-17": {
+      "frame": {
+        "x": 441,
+        "y": 455,
+        "w": 107,
+        "h": 146
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 148,
+        "w": 107,
+        "h": 146
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-18": {
+      "frame": {
+        "x": 332,
+        "y": 455,
+        "w": 107,
+        "h": 147
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 141,
+        "w": 107,
+        "h": 147
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-19": {
+      "frame": {
+        "x": 2,
+        "y": 455,
+        "w": 108,
+        "h": 150
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 141,
+        "w": 108,
+        "h": 150
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-20": {
+      "frame": {
+        "x": 661,
+        "y": 300,
+        "w": 108,
+        "h": 150
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 141,
+        "w": 108,
+        "h": 150
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-21": {
+      "frame": {
+        "x": 222,
+        "y": 455,
+        "w": 108,
+        "h": 147
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 144,
+        "w": 108,
+        "h": 147
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-22": {
+      "frame": {
+        "x": 112,
+        "y": 607,
+        "w": 108,
+        "h": 137
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 157,
+        "w": 108,
+        "h": 137
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-23": {
+      "frame": {
+        "x": 222,
+        "y": 607,
+        "w": 107,
+        "h": 137
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 150,
+        "w": 107,
+        "h": 137
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-24": {
+      "frame": {
+        "x": 2,
+        "y": 607,
+        "w": 108,
+        "h": 137
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 143,
+        "w": 108,
+        "h": 137
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-25": {
+      "frame": {
+        "x": 112,
+        "y": 300,
+        "w": 108,
+        "h": 151
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 142,
+        "w": 108,
+        "h": 151
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "divine-fervor-26": {
+      "frame": {
+        "x": 332,
+        "y": 300,
+        "w": 108,
+        "h": 151
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 320
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 141,
+        "w": 108,
+        "h": 151
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "divine-fervor-0",
+      "divine-fervor-1",
+      "divine-fervor-2",
+      "divine-fervor-3",
+      "divine-fervor-4",
+      "divine-fervor-5",
+      "divine-fervor-6",
+      "divine-fervor-7",
+      "divine-fervor-8",
+      "divine-fervor-9",
+      "divine-fervor-10",
+      "divine-fervor-11",
+      "divine-fervor-12",
+      "divine-fervor-13",
+      "divine-fervor-14",
+      "divine-fervor-15",
+      "divine-fervor-16",
+      "divine-fervor-17",
+      "divine-fervor-18",
+      "divine-fervor-19",
+      "divine-fervor-20",
+      "divine-fervor-21",
+      "divine-fervor-22",
+      "divine-fervor-23",
+      "divine-fervor-24",
+      "divine-fervor-25",
+      "divine-fervor-26"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 20,
+      "count": 27,
+      "loop": false,
+      "phases": [
+        [
+          "prayer",
+          0
+        ],
+        [
+          "halo",
+          0.25925925925925924
+        ]
+      ],
+      "duration": 1350
+    }
+  },
+  "meta": {
+    "id": "divine-fervor",
+    "version": 1,
+    "seed": 268,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.65
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 771,
+      "h": 746
+    },
+    "logical": {
+      "w": 72,
+      "h": 160
+    },
+    "uniqueFrames": 27
+  }
+}

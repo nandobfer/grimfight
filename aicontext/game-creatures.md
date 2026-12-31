@@ -12,6 +12,10 @@ O nome de registro de cada personagem (`CharacterRegistry`, `CharacterDto.name`,
 
 ## Features
 
+### Godric · Bispo da Guerra
+
+`Godric` é Holy / Attacker, corpo a corpo. Alterna os cortes por instância. A mana cheia aguarda o golpe em curso e um alvo válido; a oração ocupa a próxima oportunidade antes de outro ataque. O cast normal dispara Holy e o sino. `DivineFervor` controla a preparação e a espada consagrada, inclusive na Aventura.
+
 ### Rodolfo — Fate Sorcery
 
 `Rodolfo` seleciona o alvo e resolve `rollDestiny` pelas faixas de `RodolfoDestiny`. Água e terra usam projéteis. A corrente resolve os contatos imediatamente por `ChainLightning.strike`, com pulsos de Rodolfo e acompanhamento visual dos pontos ainda ativos. O Statikk usa os pontos fixos originais. `RodolfoNukeFx` captura o centro na conjuração, consulta as vítimas na detonação e continua após a morte do conjurador enquanto a luta durar. O contador interpolado decide a passagem da preparação para a detonação, inclusive se o sprite se perder. `Game.onHitFx` continua responsável por `FireHit` e `LightningHit`.
