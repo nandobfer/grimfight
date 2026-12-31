@@ -62,8 +62,12 @@ Após a barreira inicial, cada convidado que retorna confirma a planta individua
 
 O anfitrião replica guardas comuns como extras com identidade `guard:<sala>:<membro>:<serial>`. O convidado associa o guarda ao Necromante desse encontro. Os guardas do Lich usam os extras do chefe. O convidado só reproduz o estado recebido e remove os extras ausentes na reconciliação.
 
+## Neryssa — Maré da Vida (GRI-262)
+
+`AdventureA10Events` leva a posição, direção e lado de cada Maré visível nos quadros da replicação. O convidado cria o rastro pela dupla conjuradora e identificador da corrente e descarta o que sumiu. As bolhas, explosões e a dissipação da morte seguem exclusivamente em `shots` de `AdventureCombatEvents`, com a mesma identidade de sprite em sincronizações privadas e coletivas. Só o anfitrião escolhe alvos, calcula dano, desloca vítimas e concede escudos.
+
 ## Legião dos Caídos (GRI-266)
 
-`actions-13`: `AdventureFallenLegion` reconstrói a formação pelo estado compacto de cada ator observado. A réplica amostra os atlas e as estrelas, sem aplicar condições, dano ou deslocamento. Os eventos sonoros viajam no canal de combate com andar, ocorrência, tempo e vítima para os contatos. A visibilidade e a sequência do mundo controlam a reprodução.
+`actions-15`: `AdventureFallenLegion` reconstrói a formação pelo estado compacto de cada ator observado. A réplica amostra os atlas e as estrelas, sem aplicar condições, dano ou deslocamento. Os eventos sonoros viajam no canal de combate com andar, ocorrência, tempo e vítima para os contatos. A visibilidade e a sequência do mundo controlam a reprodução.
 
 Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e a profundidade dos soldados. A partir da ordem, cada soldado segue a trajetória anunciada, independentemente da interpolação do general. O pulso mantém profundidade própria vinculada ao general. Entre pacotes, mudanças de visão podem revelar fileiras sem repetir as varreduras das lanças já desenhadas.

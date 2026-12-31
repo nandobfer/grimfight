@@ -43,7 +43,7 @@ function createGame(outcome: "victory" | "defeat", playerLives = 3) {
         normalizeBoardPlacements: () => false,
         saveCurrentCharacters: vi.fn(),
         bench: { clear: vi.fn(), reconcileWithBoard: vi.fn() },
-        store: { shuffle: vi.fn() },
+        store: { shuffleInitial: vi.fn() },
         damageChart: undefined as unknown as InstanceType<typeof DamageChart>,
     }
     playerTeam.damageChart = new DamageChart(playerTeam as never)

@@ -34,6 +34,12 @@ O Skeleton Cryomancer inimigo conjura a Nevasca por mana, pela mesma implementa�
 - Durante o aviso, `decide` mantém o Criomante parado, com alvo e pose; o grupo se afastar ou o encontro parar cancela a área. Cobertura e paredes protegem a vítima no impacto.
 - O aviso é exposto em `control.warning` (o mesmo objeto, com o tempo restante) e desenhado por `ExpeditionRuntime`; o executor não cria um segundo gráfico. Invocações sem esse controle desenham o próprio aviso; no cooperativo `AdventureA10Events` transporta o aviso das invocações junto da apresentação dos minions.
 
+## Bolor na Aventura
+
+Se o checkpoint ocorrer durante a pose da Colheita, `actions.harvestPose` conserva o quadro e seu progresso. A retomada mantém a trava até o fim da animação sem repetir conjuração, dano, cura ou áudio. Saves anteriores sem o campo continuam válidos.
+
+Bolor usa o básico corpo a corpo também como companheiro. Enquanto houver hospedeiro vivo no andar a colheita pode alcançar até quem saiu da visão. A apresentação respeita a visibilidade do observador. O estado opcional `actions.spores` liga cada Bolor aos identificadores hostis do andar. A retomada recompõe os vínculos sem emitir contato ou gastar mana. Ausência do campo indica nenhuma infecção; o andar seguinte começa limpo.
+
 ## Legião dos Caídos (GRI-266)
 
 A ordem da Legião fixa origem e direção e impede novos ataques. Imobilização antes da saída suspende a ordem. Depois da saída a marcha é autônoma. A varredura consulta os obstáculos atuais e todos os grupos hostis. O empurrão é atômico no contato: não existe deslocamento pendente entre quadros. Portas fechadas e canais de abismo bloqueiam sem esmagamento.

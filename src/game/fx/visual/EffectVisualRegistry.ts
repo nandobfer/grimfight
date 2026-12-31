@@ -158,6 +158,14 @@ export const ednoVisuals = {
 }
 for (const visual of Object.values(ednoVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
 
+export const bolorVisuals = {
+    cap: new JsonAtlasEffectVisualDefinition("bolor-cap","fx-bolor-cap","grow"),
+    burst: new JsonAtlasEffectVisualDefinition("bolor-burst","fx-bolor-burst","burst"),
+    pulse: new JsonAtlasEffectVisualDefinition("bolor-pulse","fx-bolor-pulse","pulse"),
+    return: new JsonAtlasEffectVisualDefinition("bolor-return","fx-bolor-return","return"),
+}
+for(const visual of Object.values(bolorVisuals)) EffectVisualRegistry.register(visual.textureKey,visual)
+
 export const antonioVisuals = {
     egg: new JsonAtlasEffectVisualDefinition('antonio-egg', 'fx-antonio-egg', 'incubation'),
     hatch: new JsonAtlasEffectVisualDefinition('antonio-hatch', 'fx-antonio-hatch', 'rupture'),
@@ -293,5 +301,12 @@ export const adventureLootVisuals = {
 }
 for (const visual of Object.values(adventureLootVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
 
+function tideVisual(id:string) {
+    const visual=new JsonAtlasEffectVisualDefinition(`neryssa-${id}`,`fx-neryssa-${id}`,id)
+    EffectVisualRegistry.register(visual.textureKey, visual)
+    return visual
+}
+export const tideVisuals={orb:tideVisual('orb'),deep:tideVisual('deep'),surf:tideVisual('surf'),
+    burst:tideVisual('burst'),bubble:tideVisual('bubble'),pearl:tideVisual('pearl')}
 for (const id of ['legion-guard','legion-spear','legion-dust','legion-stun'])
     EffectVisualRegistry.register(id,new JsonAtlasEffectVisualDefinition(id,id,'body'))

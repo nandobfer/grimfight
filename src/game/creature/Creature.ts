@@ -1050,12 +1050,12 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.onAttackLand("normal")
     }
 
-    tryCrit(bonus = 0) {
+    tryCrit(bonus = 0, _victim?: Creature) {
         return this.combat.tryCrit(bonus)
     }
 
-    calculateDamage(rawValue: number, forceCrit = false) {
-        return this.combat.rollDamage(rawValue, forceCrit)
+    calculateDamage(rawValue: number, forceCrit = false, victim?: Creature) {
+        return this.combat.rollDamage(rawValue, forceCrit, victim)
     }
 
     onAttackLand(damagetype: DamageType, target?: Creature, attackDamage?: number) {
@@ -1067,6 +1067,9 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.combat.consumeAttackBonuses(target)
         return this.combat.canLandAttack(target)
     }
+
+    /** A confirmed primary contact, including blocked and lethal blows, before mana reactions. */
+    onBasicContact(_opponent: Creature) {}
 
     onHit(target = this.target) {
         this.combat.onHit(target)

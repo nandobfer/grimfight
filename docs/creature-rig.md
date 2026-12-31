@@ -313,6 +313,14 @@ anchoring (`src/game/creature/visual/FeetAnchor.ts`).
 
 Bruto Infernal, Espectro, Arquidemônio e Lich usam peças por espécie em `assets-src/creatures/` e a anatomia de expedição. Verifique o apoio e a margem dos chifres, da cauda e das almas orbitais em todas as direções após `pnpm atlas:creatures`.
 
+## Neryssa — Maré da Vida (GRI-262)
+
+`assets-src/creatures/neryssa/` usa as juntas superiores do humanoide e acrescenta cabelo, cauda, cajado e pérola. A onda integra a camada de sombra. A vista direita espelha a esquerda. A morte usa a pose de queda comum do jogo com dissipação aquática. O retrato vem da pose frontal.
+
+## Bolor
+
+`assets-src/creatures/bolor` usa a articulação do braço esquerdo como marreta. As poses de golpe e de conjuração admitem margem de desenho. Cabeça, colônia dorsal e tronco usam camadas distintas; o canal `bloom` acende o micélio. Retrato e atlas saem da mesma pele.
+
 ## Legião dos Caídos (GRI-266)
 
 Maximus mantém o rig humanoide armado e os ataques originais. No clipe `casting`, a abertura reúne gládio e escudo, a pose intermediária sustenta a guarda e as poses finais apontam a espada. O controlador usa os quadros do atlas por direção. `pnpm atlas:creatures --only maximus --check --sheet docs/evidence/gri-266` confere o retrato e as poses. Ao alterar o rig, exporte também o conjunto completo para atualizar o inventário.

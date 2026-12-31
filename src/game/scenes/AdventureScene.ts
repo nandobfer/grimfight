@@ -179,9 +179,14 @@ export class AdventureScene extends Game {
             margins: { left: 0, top: 0, right: 0, bottom: 0 },
         })
         this.geometry = new DungeonGeometry(map)
-        this.legionSight=p=>this.living.some(u=>u.active&&this.sight.sees(u,p))
+        this.tideArea = new AdventureLifeTide(map,tile,(target,tracked)=>{
+            const boss=this.expedition
+            if(boss?.group.lineage.includes(target) || boss?.group.minions.includes(target))return boss.phase==='battle'
+            return target.control instanceof AdventureEnemy && target.control.eligibleForTide(tracked)
+        })
         this.nav = new DungeonNavigation(this.geometry)
         this.sight = new DungeonVisibility(this.geometry, session?.host ?? true)
+        this.legionSight=p=>this.living.some(u=>u.active&&this.sight.sees(u,p))
         this.geometry.interaction.visible = (hero, b) => this.sight.door(hero, b)
         const entry = world(map.room("entrada"))
         this.installPhysicsTiming()
@@ -875,3 +880,4 @@ export class AdventureScene extends Game {
         this.disposeSceneBindings()
     }
 }
+import { AdventureLifeTide } from '../systems/Adventure/Heroes/AdventureLifeTide'

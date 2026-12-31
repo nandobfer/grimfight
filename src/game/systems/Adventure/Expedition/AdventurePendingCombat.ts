@@ -45,6 +45,7 @@ import { EarthDrill } from "../../../objects/Projectile/EarthDrill"
 import { Hot } from "../../../objects/StatusEffect/Hot"
 import { Saulo } from "../../../creature/classes/Saulo"
 import { Antonio } from "../../../creature/classes/Antonio"
+import { Bolor } from "../../../creature/classes/Bolor"
 import { Chichi } from "../../../creature/classes/Chichi"
 import { WindRazor } from "../../../objects/Projectile/WindRazor"
 import { Silvia } from "../../../creature/classes/Silvia"
@@ -53,6 +54,8 @@ import { FireEmpowerment } from "../../../objects/StatusEffect/FireEmpowerment"
 import { RodolfoNukeFx } from "../../../fx/RodolfoNukeFx"
 import { Jacrost } from "../../../creature/classes/Jacrost"
 import { Helyna } from "../../../creature/classes/Helyna"
+import { Neryssa } from "../../../creature/classes/Neryssa"
+import { LifeTide } from "../../LifeTide/LifeTide"
 
 export type Flight = {
     owner: string
@@ -349,9 +352,12 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         channel: channel && ids.has(channel.target) ? { target: ids.get(channel.target)!, elapsed: channel.elapsed } : undefined,
         heals,
         gas: u instanceof Saulo ? u.gasState() : undefined,
+        ...(u instanceof Neryssa && { tides: Array.from(u.currents, tide=>tide.snapshot(ids)) }),
         storm: u instanceof Jacrost && u.storm ? { ...u.storm } : undefined,
         cleaves: u instanceof Helyna ? u.pendingCleaves(ids) : undefined,
         brood: u instanceof Antonio ? u.brood(ids) : undefined,
+        spores: u instanceof Bolor ? u.spores(ids) : undefined,
+        harvestPose: u instanceof Bolor ? u.harvestPose() : undefined,
         pumpkins: u instanceof SkeletonPyromancer ? u.pendingPumpkins() : undefined,
         orbs:
             u instanceof Chichi && !u.master
@@ -400,6 +406,8 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
     }
 }
 export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, units: Map<string, Creature>) {
+    if(u instanceof Neryssa) for(const {target,...state} of s.tides??[])
+        new LifeTide(u,state,target ? units.get(target) : undefined)
     if (u instanceof Vania || u instanceof Frank || u instanceof Reno || u instanceof Statikk) u.attacksCount = s.attacks ?? 0
     if (u instanceof Reno) {
         if (s.attack) u.resumeBow(s.attack.key)
@@ -432,6 +440,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
     }
     if (u instanceof Saulo && s.gas) u.restoreGas(s.gas)
     if (u instanceof Antonio && s.brood) u.resumeBroodState(s.brood, units)
+    if (u instanceof Bolor) u.resumeSpores(s.spores ?? [],units)
     if (u instanceof SkeletonPyromancer) for (const p of s.pumpkins ?? []) u.plant(p.x, p.y, p.elapsed)
     if (u instanceof Chichi) for (const orb of s.orbs ?? []) u.prepareOrb(orb)
     if (u instanceof Jacrost && u.active && s.storm) u.resumeStorm({ ...s.storm })
@@ -511,6 +520,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
             u.control.motion.step!.remaining = remaining
         }
     }
+    if (u instanceof Bolor && s.harvestPose) u.resumeHarvest(s.harvestPose)
     if (s.attack && u.control && !u.frozen && !u.casting) {
         const victim = s.pending && units.get(s.pending)
         u.animator.resumeAttack(s.attack, victim ? u.control.beginAttack(victim) : () => {})

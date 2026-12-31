@@ -138,6 +138,10 @@ O tiro especial de Reno seleciona `iceVisuals.renoLance` na construção de `Ice
 
 Em paredes e interceptações, o contato sagrado inclui o deslocamento que o Arcade ainda vai aplicar ao sprite no `postUpdate`, preservando o deslocamento original da hitbox. Quando o golpe encerra a rodada, `HolyHit` aguarda a renderização da cena antes da limpeza. A troca de andar continua liberando o efeito mesmo se a renderização for omitida.
 
+## Neryssa — Maré da Vida
+
+`WaterOrb` usa a variante de Neryssa no ataque básico. A Maré viaja sem collider: `LifeTideRules` calcula percurso e seleção, `LifeTide` resolve a chegada e o empurrão após a física, e `LifeTideFx` reaproveita sprites ao longo do rastro. O contato identifica vítima e conjuradora. A bolha acompanha o aliado em postupdate.
+
 ## Legião dos Caídos (GRI-266)
 
 `FallenLegionFx` reaproveita imagens por conjuração. Guarda, lança, partículas e estrelas usam atlas registrados; a geometria lógica controla tanto a posição quanto o alcance da estocada. O fim do clipe não determina o dano.

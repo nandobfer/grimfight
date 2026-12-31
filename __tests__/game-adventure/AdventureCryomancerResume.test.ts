@@ -29,6 +29,9 @@ import { AdventurePersistence, AdventureRoster, upgradeLegacy } from "../../src/
 import { cryomancerBlizzard } from "../../src/game/systems/MonsterAttacks/CryomancerBlizzardBalance"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { adventureRoom, ROW } from "../support/adventureCryomancerRoom"
+import { Bolor } from "../../src/game/creature/classes/Bolor"
+import { installAnimationClock } from "../support/phaserAnimationClock"
+import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 
 afterEach(() => {
     EventBus.emit("gamestate", "idle")
@@ -42,7 +45,7 @@ const catalog = { components: () => ["bow"], completed: () => ["armor"], combina
  * real checkpoint path: `AdventureFloorSnapshot.save` → `AdventurePersistence.write`/`read` (legacy
  * upgrade and validation included) → `AdventureFloorSnapshot.resume` and `resumeActions`.
  */
-function checkpointFloor() {
+function checkpointFloor(guest = false) {
     let seed = 1
     while (generate({ theme: "frozen-cathedral", size: "small", floor: 1, seed }).treasure) seed++
     const config: Config = { theme: "frozen-cathedral", size: "small", floor: 1, seed }
@@ -64,11 +67,12 @@ function checkpointFloor() {
     const db = new AdventurePersistence(catalog, store)
     const roster = new AdventureRoster()
     roster.seat("maximus")
+    if (guest) roster.seat("bolor")
     db.write(undefined, roster.snapshot(config, []))
     roster.saved = db.read()
     const economy = new AdventureEconomy(new AdventureLoot(config, catalog), new Map(layout.chests.map((c) => [c.id, c.source])), ["maximus"])
     /** One scene of the floor: the room, its Cryomancer and the checkpoint over them. */
-    const open = () => {
+    const open = (withGuest = guest) => {
         const room = adventureRoom({ map })
         const { unit, agent } = room.cryomancer(origin.x, origin.y, id)
         const king = MonsterRegistry.create(plan.monster, room.scene)
@@ -78,8 +82,15 @@ function checkpointFloor() {
         Object.assign(room.scene, {
             projectiles: { getChildren: () => shots.filter((s) => s.active), add: (s: IceShard) => shots.push(s), remove: () => {} },
         })
+        const bolor = withGuest ? new Bolor(room.scene, "guest") : undefined
+        if (bolor) {
+            Object.assign(room.scene.playerTeam, { activeTraits: [], contains: (u: unknown) => u === room.hero || u === bolor })
+            bolor.team = room.scene.playerTeam
+            bolor.refreshStats()
+            bolor.teleportTo(heroAt.x, heroAt.y)
+        }
         const party = {
-            humans: [],
+            humans: bolor ? [{ seat: "bolor", unit: bolor, encounter: { playerId: "guest" } }] : [],
             people: [],
             npc: new Map(),
             experience: new AdventureExperience({ level: 1, xp: 0, total: 0 }),
@@ -96,7 +107,7 @@ function checkpointFloor() {
             snapshot: () => ({ phase: "explore", channels: [], revision: 0, boss: { index: 0, enraged: false, cooldown: 100 } }),
             resume: () => {},
         }
-        const authority = { players: new Map(), snapshot: () => economy.snapshot(), loot: { catalog }, goldRemainder: 0 }
+        const authority = { players: new Map(bolor ? [["guest", roster.seat("bolor").wallet]] : []), snapshot: () => economy.snapshot(), loot: { catalog }, goldRemainder: 0 }
         const floor = new AdventureFloorSnapshot(
             config,
             { formation: party, roster, authority, layout, gear: { consumed: [], rebuild: () => {} } } as never,
@@ -105,13 +116,13 @@ function checkpointFloor() {
             flow as never,
             plans,
         )
-        return { room, unit, agent, floor, shots }
+        return { room, unit, agent, floor, shots, bolor, economy }
     }
     /** Reads the checkpoint as the next session would, then restores the floor in its two phases. */
-    const reload = () => {
+    const reload = (withGuest = false) => {
         const saved = new AdventurePersistence(catalog, store).read()!
         roster.saved = saved
-        const next = open()
+        const next = open(withGuest)
         next.room.hero.setPosition(heroAt.x, heroAt.y)
         next.floor.resume(saved.floor!, () => {})
         return { ...next, saved, restoreActions: () => next.floor.resumeActions(saved.floor!) }
@@ -138,6 +149,135 @@ function midNevasca(elapsed: number) {
 
 describe("Checkpoint do andar com o Criomante", () => {
     afterEach(() => vi.unstubAllGlobals())
+
+    it.each([
+        { elapsed: 0, freeze: false },
+        { elapsed: 193, freeze: false },
+        { elapsed: 193, freeze: true },
+    ])("retoma a Colheita após $elapsed ms (congelamento: $freeze) e libera movimento, ataque e mana no mesmo instante", async ({ elapsed, freeze }) => {
+        await import("../../src/game/scenes/Game")
+        const { AdventureController } = await import("../../src/game/systems/Adventure/AdventureController")
+        const floor = checkpointFloor(true)
+        const prepare = ({ room, bolor, unit }: ReturnType<typeof floor.open>) => {
+            const u = bolor!
+            const manager = room.scene.anims as unknown as FakeAnimationManager
+            const clock = installAnimationClock(u, [...manager.animations.values()].map(a => ({ key: a.key, frames: a.frames.length })))
+            const ctrl = new AdventureController(u, room.encounter, [])
+            u.control = ctrl
+            room.encounter.submit({ encounterId: "a", playerId: "p", sequence: 1, aimX: -1, aimY: 0, moveX: -1, moveY: 0 })
+            ctrl.prepare({ x: 0, y: 0, width: 10000, height: 10000 }, "bolor")
+            const step = (ms: number) => {
+                room.clock.advance(ms)
+                clock.step(ms)
+                u.update(room.clock.nowMs, ms)
+            }
+            return { u, unit, clock, step }
+        }
+        const initial = floor.open()
+        const live = prepare(initial)
+        live.u.teleportTo(live.unit.x + 30, live.unit.y)
+        live.u.health /= 2
+        const before = [live.u.health, live.unit.health]
+        if (freeze) {
+            // Nevasca targets the leader. Bolor shares the impact circle.
+            initial.room.hero.setPosition(live.u.x, live.u.y)
+            Object.assign(initial.room.scene.playerTeam, { getChildren: () => [initial.room.hero, live.u] })
+            initial.room.newFloor(live.unit)
+            initial.room.step()
+            expect(live.unit.blizzard.active).toBe(true)
+            live.u.landAttack()
+            initial.room.step(live.unit.blizzard.warning!.remaining - elapsed)
+        }
+        live.u.gainMana(live.u.maxMana)
+        while (!live.u.casting && live.clock.now < 3000) live.step(16)
+        expect(live.u.casting).toBe(true)
+        // In the frozen case room.step below advances combat time for both actors.
+        if (freeze) live.clock.step(elapsed)
+        else if (elapsed) live.step(elapsed)
+        expect(live.u.health).toBeGreaterThan(before[0])
+        expect(live.unit.health).toBeLessThan(before[1])
+        if (freeze) {
+            const healed = live.u.health
+            initial.room.step(elapsed)
+            expect(live.u.health).toBeLessThan(healed)
+            expect(live.u.frozen).toBe(true)
+            live.step(16)
+        }
+        const health = [live.u.health, live.unit.health]
+        initial.floor.save()
+        const next = floor.reload(true)
+        const resumed = prepare(next)
+        const cast = vi.fn()
+        resumed.u.on("cast", cast)
+        next.restoreActions()
+        expect(resumed.u.casting).toBe(true)
+        if (elapsed) expect(live.clock.state.currentFrame!.index).toBeGreaterThan(1)
+        else expect(live.clock.state.currentFrame!.index).toBe(1)
+        if (freeze) {
+            const frame = live.clock.state.currentFrame!.index
+            const actions = next.saved.floor!.actors.find(a => a.id === "bolor")!.actions
+            expect(actions.freezes).toHaveLength(1)
+            const [{ remaining, user }] = actions.freezes
+            expect(user).toBe(floor.id)
+            expect(remaining).toBeGreaterThan(1)
+            for (const run of [live, resumed]) {
+                run.step(remaining - 1)
+                expect(run.u.frozen).toBe(true)
+                expect(run.clock.state.currentAnim?.key).toContain("-casting-")
+                expect(run.clock.state.currentFrame?.index).toBe(frame)
+                expect([run.u.casting, run.u.moving, run.u.attacking, run.u.mana]).toEqual([true, false, false, 0])
+                run.step(1)
+                expect(run.u.frozen).toBe(false)
+                expect(run.u.casting).toBe(false)
+                expect(run.clock.state.currentAnim?.key).toContain("-idle-")
+                run.step(1)
+            }
+        }
+        for (let ms = 0; live.u.casting && ms < 1000; ms++) {
+            expect(resumed.clock.state.currentAnim?.key).toBe(live.clock.state.currentAnim?.key)
+            expect(resumed.clock.state.currentFrame?.index).toBe(live.clock.state.currentFrame?.index)
+            for (const run of [live, resumed]) {
+                expect([run.u.moving, run.u.attacking, run.u.mana]).toEqual([false, false, 0])
+                run.step(1)
+            }
+            expect(resumed.u.casting).toBe(live.u.casting)
+        }
+        expect(cast).not.toHaveBeenCalled()
+        for (const run of [live, resumed]) {
+            expect([run.u.health, run.unit.health]).toEqual(health)
+            expect(run.u.casting).toBe(false)
+            expect(run.u.moving).toBe(true)
+            expect(run.u.attacking).toBe(true)
+            expect(run.u.mana).toBeGreaterThan(0)
+            for (let i = 0; i < 100 && run.unit.health === health[1]; i++) run.step(16)
+            expect(run.unit.health).toBeLessThan(health[1])
+        }
+    })
+
+    it("salva sem o convidado Bolor depois que o anfitrião elimina o hospedeiro", () => {
+        const checkpoint = checkpointFloor(true)
+        const first = checkpoint.open()
+        first.bolor!.target = first.unit
+        first.bolor!.landAttack()
+        first.floor.save()
+        const solo = checkpoint.reload()
+        solo.restoreActions()
+        const spores = (s: typeof solo.saved) => s.floor!.actors.find(a => a.id === "bolor")!.actions.spores
+        expect(spores(solo.saved)).toEqual([{ target: checkpoint.id, count: 1 }])
+        solo.floor.save()
+        const resumed = checkpoint.reload()
+        expect(spores(resumed.saved)).toEqual(spores(solo.saved))
+        Object.assign(resumed.room.scene.enemyTeam, { emit: vi.fn(), isWiped: () => false })
+        resumed.unit.once("died", () => resumed.economy.reward("common", checkpoint.id, {
+            position: resumed.unit, place: p => p, near: () => true,
+        }))
+        resumed.unit.takeDamage(resumed.unit.health + resumed.unit.shield + 1, resumed.room.hero, "true")
+        expect(resumed.unit.active).toBe(false)
+        resumed.floor.save()
+        const last = checkpoint.reload()
+        expect(last.unit.active).toBe(false)
+        expect(spores(last.saved)).toEqual([])
+    })
 
     it("grava e relê a mana parcial sem encher a barra", () => {
         const floor = checkpointFloor()

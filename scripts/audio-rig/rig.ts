@@ -8,6 +8,7 @@ import { underworldPack } from "../../src/game/systems/Audio/InfernoNecropolisCa
 import { traitPack, traitSounds } from "../../src/game/systems/Audio/TraitSounds.ts"
 import { arcanePack, arcaneSounds } from "../../src/game/systems/Audio/ArcaneAudioCatalog.ts"
 import { poisonPack } from "../../src/game/systems/Audio/PoisonAudioCatalog.ts"
+import { forge } from "../../assets-src/audio/packages/bolor-263/forja.ts"
 import { heroPack, heroSounds } from "../../src/game/systems/Audio/HeroAbilityAudioCatalog.ts"
 import { firePack } from "../../src/game/systems/Audio/FireAudioCatalog.ts"
 import { bestiaryPack, bestiarySounds } from "../../src/game/systems/Audio/BestiaryAudioCatalog.ts"
@@ -76,6 +77,7 @@ function produce(pack: string) {
     const dest = `public/assets/audio/${pack}`
     const names = audioPaths.filter((p) => p.startsWith(`audio/${pack}/`)).map((p) => basename(p, ".mp3"))
     if (mode === "check") verify(pack, source, names, dest, false)
+    else if(pack==="bolor-263" && mode==="generate") forge(dest,source)
     else render(pack, source, names, dest)
     console.log(`${names.length}/${names.length} ${pack}`)
 }

@@ -138,7 +138,8 @@ export class AdventureReplication {
         private economy: import("./AdventureEconomyReplication").AdventureEconomyReplication,
     ) {
         this.actors = [...party.map((p) => p.unit), ...game.enemyTeam.getChildren()]
-        this.special=new AdventureA10Events(game,this.actors)
+        this.special=new AdventureA10Events(game,this.actors, point =>
+            this.party.some(({unit}) => unit.active && unit.health > 0 && sight.sees(unit, point)))
         this.fire=new AdventureFireAudio(game,session,this.actors)
         this.forest=new AdventureFrostForestAudio(game,session,this.actors)
         this.base = this.actors.length

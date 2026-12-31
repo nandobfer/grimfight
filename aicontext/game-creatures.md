@@ -19,6 +19,12 @@ O nome de registro de cada personagem (`CharacterRegistry`, `CharacterDto.name`,
 ### Mordred
 `Rogue.castAbility` emite a saída do Shadow Step antes de `teleportTo` e a chegada após `takeDamage`, na posição corrigida pela arena. `ShadowStepSmokeFx` mantém as nuvens fixas mesmo com movimento ou morte das unidades. Sem alvo válido, a proteção inicial permanece e nenhum dos dois efeitos começa. O dano e a atualização de direção são síncronos e independentes dos clipes.
 
+### Bolor
+
+Bolor, o Decompositor, é um druida corpo a corpo com Poisoner e Deatheater. Simbiose Fúngica lê continuamente o poder mágico das fontes e o bônus de Druida, incorporando-os ao ataque antes da amplificação física. A ficha mostra o poder já convertido. Cada contato básico confirmado, dado ou recebido, planta um esporo no adversário antes da reação de mana. O vínculo pertence ao par dono e hóspede, sobrevive a recálculos e à morte do dono e termina com o hóspede, a colheita ou a rodada.
+
+Colheita Macabra guarda a mana na ausência de infecções. Quando há hospedeiros, consome o conjunto antes de qualquer reação, cura o dono em conjunto e causa veneno em cada hospedeiro, sem exigir alvo atual. O crescimento visual por hospedeiro é limitado e independe da contagem do combate. A incubação é silenciosa.
+
 ### Antonio
 Antonio é um personagem jogável registrado como `antonio`, um bruiser corpo a corpo ligado às identidades de veneno e feral. Ele usa atlas e portrait do rig.
 
@@ -374,3 +380,7 @@ Enquanto a égide existir, a mana de Edno fica travada, limitando novos casts a 
 Os escudos são desenhados com `Phaser.GameObjects.Graphics` com mistura aditiva e alpha translúcido, com aro dourado e gema central. Como efeito persistente, a égide vive por sua própria duração e permanece ativa mesmo se Edno morrer, dissipando apenas ao expirar ou quando a rodada sai de combate. Gráficos, hitbox, colliders e listeners de `update` e `gamestate` limpam ao terminar a duração ou quando a rodada sai de combate, sem desfazer a égide na morte do personagem. As fórmulas puras do número de escudos e do valor do escudo temporário ficam em `src/game/creature/classes/EdnoAegis.ts` para manter a regra testável sem instanciar Phaser.
 
 ## Fixes
+
+### Neryssa — Maré da Vida
+
+`Neryssa` alterna ataques e libera uma `LifeTide` por lançamento. `lifeTideImpactCount` compara AP efetivo à base do nível, também disponível em `CharacterSheet`. O total fica fixo; cada chegada recalcula potência, dano ou proteção. O alvo válido permanece durante o voo. A troca por invalidação mantém o lado e o impacto pendente. Morte posterior e congelamento permitem continuar; descarte da rodada ou destruição da dona encerra a corrente.

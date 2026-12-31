@@ -110,7 +110,7 @@ function createGame(scene: FakeScene, units: { player: Unit; enemy: Unit; summon
         grantFloorReward: vi.fn(),
         grantDefeatConsolation: vi.fn(),
         bench: { clear: vi.fn() },
-        store: { shuffle: vi.fn() },
+        store: { shuffleInitial: vi.fn() },
         damageChart: { flush: vi.fn(), reset: vi.fn() },
         getChildren: (withMinions = false) => [...players.children, ...(withMinions ? players.minions!.children : [])],
     })
