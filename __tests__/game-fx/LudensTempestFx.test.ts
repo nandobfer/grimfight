@@ -19,7 +19,7 @@ function setup() {
         applyGameSpeed() {},
         battleTimerHud: { update() {} },
         enemyTeam: Object.assign(new FakeGroup(), { reset() {} }),
-        playerTeam: { reset() {}, bench: { clear() {} }, store: { shuffle() {} } },
+        playerTeam: { reset() {}, bench: { clear() {} }, store: { shuffleInitial() {} } },
         resetProgress() {},
         buildFloor() {
             expect(scene.perRoundFx.children.size).toBe(0)

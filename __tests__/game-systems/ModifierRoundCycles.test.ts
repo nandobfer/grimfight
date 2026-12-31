@@ -616,7 +616,7 @@ describe("run restart order", () => {
                 order.push("buildFloor")
                 bindItemSpriteLifecycle(nextRun, events)
             },
-            playerTeam: { bench: { clear: () => order.push("bench") }, store: { shuffle: () => order.push("store") } },
+            playerTeam: { bench: { clear: () => order.push("bench") }, store: { shuffleInitial: () => order.push("store") } },
         })
         events.on("gameover", () => order.push("teardown"))
         const onUiGameOver = () => order.push("ui")
