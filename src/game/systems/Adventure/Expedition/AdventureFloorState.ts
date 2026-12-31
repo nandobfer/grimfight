@@ -291,6 +291,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 (f.kind !== "cleave" || Number.isFinite(f.multiplier)) &&
                 (f.kind !== "drill" || (Number.isFinite(f.damage) && Number.isFinite(f.remaining) && f.remaining! >= 0)) &&
                 (!f.intended || validIds.has(f.intended)) &&
+                (f.kind !== "cassio" || (!!f.intended && f.intended !== f.owner && s.actors.some(a=>a.id===f.owner && a.name==="cassio"))) &&
                 (!f.orb || Object.entries(f.orb).every(([k, v]) => (k === "source" ? typeof v === "string" : Number.isFinite(v)))) &&
                 (f.remaining === undefined || (Number.isFinite(f.remaining) && f.remaining >= 0)) &&
                 [
@@ -308,6 +309,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     "bubble",
                     "nova",
                     "holy",
+                    "cassio",
                     "snow",
                     "water",
                     "drill",

@@ -189,6 +189,48 @@
       "w": 312,
       "h": 296
     },
+    "cassio-bolt": {
+      "rgba": 28864,
+      "png": 1487,
+      "json": 3432,
+      "w": 88,
+      "h": 82
+    },
+    "last-rites-mark": {
+      "rgba": 63984,
+      "png": 9816,
+      "json": 7989,
+      "w": 186,
+      "h": 86
+    },
+    "last-rites-vanish": {
+      "rgba": 167904,
+      "png": 42028,
+      "json": 5068,
+      "w": 318,
+      "h": 132
+    },
+    "last-rites-emerge": {
+      "rgba": 184128,
+      "png": 44486,
+      "json": 5067,
+      "w": 336,
+      "h": 137
+    },
+    "last-rites-cross": {
+      "rgba": 359664,
+      "png": 51876,
+      "json": 5036,
+      "w": 236,
+      "h": 381
+    },
+    "last-rites-shatter": {
+      "rgba": 249504,
+      "png": 35520,
+      "json": 5849,
+      "w": 138,
+      "h": 452
+    },
     "holybolt": {
       "rgba": 280120,
       "png": 65812,
@@ -1058,5 +1100,5 @@
       "h": 164
     }
   },
-  "runtimeRgba": 83010792
+  "runtimeRgba": 84064840
 }

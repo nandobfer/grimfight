@@ -1,0 +1,336 @@
+{
+  "frames": {
+    "last-rites-shatter-0": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 66,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 26,
+        "w": 66,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-shatter-1": {
+      "frame": {
+        "x": 70,
+        "y": 2,
+        "w": 66,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 26,
+        "w": 66,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-shatter-2": {
+      "frame": {
+        "x": 2,
+        "y": 72,
+        "w": 65,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 26,
+        "w": 65,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-shatter-3": {
+      "frame": {
+        "x": 69,
+        "y": 72,
+        "w": 64,
+        "h": 65
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 26,
+        "w": 64,
+        "h": 65
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-shatter-4": {
+      "frame": {
+        "x": 2,
+        "y": 140,
+        "w": 63,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 26,
+        "w": 63,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-shatter-5": {
+      "frame": {
+        "x": 67,
+        "y": 140,
+        "w": 63,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 26,
+        "w": 63,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-shatter-6": {
+      "frame": {
+        "x": 2,
+        "y": 206,
+        "w": 62,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 26,
+        "w": 62,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-shatter-7": {
+      "frame": {
+        "x": 66,
+        "y": 206,
+        "w": 62,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 26,
+        "w": 62,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-shatter-8": {
+      "frame": {
+        "x": 2,
+        "y": 270,
+        "w": 61,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 26,
+        "w": 61,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-shatter-9": {
+      "frame": {
+        "x": 65,
+        "y": 270,
+        "w": 60,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 26,
+        "w": 60,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-shatter-10": {
+      "frame": {
+        "x": 2,
+        "y": 332,
+        "w": 59,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 25,
+        "w": 59,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-shatter-11": {
+      "frame": {
+        "x": 63,
+        "y": 332,
+        "w": 59,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 25,
+        "w": 59,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-shatter-12": {
+      "frame": {
+        "x": 2,
+        "y": 393,
+        "w": 59,
+        "h": 57
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 25,
+        "w": 59,
+        "h": 57
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-shatter-13": {
+      "frame": {
+        "x": 63,
+        "y": 393,
+        "w": 59,
+        "h": 55
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 25,
+        "w": 59,
+        "h": 55
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "last-rites-shatter-0",
+      "last-rites-shatter-1",
+      "last-rites-shatter-2",
+      "last-rites-shatter-3",
+      "last-rites-shatter-4",
+      "last-rites-shatter-5",
+      "last-rites-shatter-6",
+      "last-rites-shatter-7",
+      "last-rites-shatter-8",
+      "last-rites-shatter-9",
+      "last-rites-shatter-10",
+      "last-rites-shatter-11",
+      "last-rites-shatter-12",
+      "last-rites-shatter-13"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 40,
+      "count": 14,
+      "loop": false,
+      "phases": [
+        [
+          "start",
+          0
+        ]
+      ],
+      "duration": 350
+    }
+  },
+  "meta": {
+    "id": "last-rites-shatter",
+    "version": 1,
+    "seed": 269,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 138,
+      "h": 452
+    },
+    "logical": {
+      "w": 112,
+      "h": 112
+    },
+    "uniqueFrames": 14
+  }
+}

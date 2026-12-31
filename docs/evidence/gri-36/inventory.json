@@ -497,6 +497,21 @@
       }
     },
     {
+      "creature": "cassio",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/cassio-rig.png",
+        "page": "1083x228x4",
+        "rgbaBytes": 987696,
+        "rgbaKiB": 964.5,
+        "fileBytes": 256964,
+        "pngBytes": 205109,
+        "playedFrames": 144,
+        "namedFrames": 128,
+        "uniqueFrames": 124
+      }
+    },
+    {
       "creature": "frank",
       "kind": "character",
       "after": {

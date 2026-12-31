@@ -22,6 +22,8 @@ import { guardsRaised, permittedGuard } from '../MonsterAttacks/EnemyGuards'
 
 export class AdventureEnemy extends AdventureCombat {
     readonly behavior = new AdventureEnemyBehavior()
+    get encounterGroup() { return this.group.agents[0]?.spawn.id }
+    get engaged() { return this.behavior.state === "combat" || this.behavior.state === "pursuit" }
     private readonly occupancy = new DungeonOccupancy()
     private readonly rng: RNG
     private next = 0

@@ -29,7 +29,7 @@ const profiles: [string[], RigTickContract[]][] = [
     [["zombie", "skeleton", "maximus", "mordred", "dracula", "lizwan", "chichi", "rukia", "ymir", "helyna", "druid_bear", "druid_cat", "grok", "skeleton_assassin", "armored_skeleton"], [[4, 6, null], [9, 10, null], [8, 10, 5], [6, 10, 5], [7, 8, null]]],
     [["demonic", "laherce"], [[4, 6, null], [9, 10, null], [13, 13, 9], [13, 13, 9], [7, 8, null]]],
     [["arthas", "lalatina"], [[2, 3, null], [9, 10, null], [10, 12, 7], [10, 12, 7], [7, 8, null]]],
-    [["vania"], [[4, 6, null], [9, 10, null], [8, 9, 6], [8, 9, 6], [7, 8, null]]],
+    [["vania", "cassio"], [[4, 6, null], [9, 10, null], [8, 9, 6], [8, 9, 6], [7, 8, null]]],
     [["frank"], [[4, 6, null], [9, 10, null], [8, 10, 6], [8, 10, 6], [7, 8, null]]],
     [["megumin", "melo"], [[4, 6, null], [9, 10, null], [12, 12, 11], [12, 12, 11], [7, 7.538461538461538, null]]],
     [["zairon"], [[4, 6, null], [9, 10, null], [8, 12, 5], [6, 12, 5], [7, 8, null]]],

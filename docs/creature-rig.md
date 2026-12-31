@@ -1,5 +1,9 @@
 # 2D creature rig and atlas export
 
+### Cássio
+
+`assets-src/creatures/cassio/` shares Vania's hand joints, walk and crossbow release. Its own hood, veil, stole, rosary and ceremonial knife are drawn in the three rig views. The casting clip extends the knife arm independently of the bow. The portrait uses the front idle pose. See [GRI-269](evidence/gri-269/README.md).
+
 ### Dragon’s Lair
 
 The kobolds use the expedition skeleton. `rig/lair.ts` extends it for the drake and elder dragon, with independent wing, tail and jaw joints. Leg bones follow the root so breathing does not move the feet. The casting clip drives separate ember layers by frame index. Check the silhouette and floor contact in `PilotAtlases` after exporting.

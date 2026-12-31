@@ -82,6 +82,11 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     adventureCombat?: import('../systems/Adventure/AdventureCombatState').AdventureCombatState
     stance?: import('../systems/Adventure/Heroes/AdventureA08').Stance
     control?: {
+        readonly encounterGroup?: string
+        readonly engaged?: boolean
+        ritesCandidate?(target: Creature): boolean
+        ritesPath?(point: {x:number;y:number}): boolean
+        cancelPendingAttack?(): void
         bossDamage?: import('../tools/RecountLedger').RecountLedger
         warning?:import('../systems/Adventure/Expedition/AdventureStrike').Strike
         approach?(unit:Creature, target:Creature):void
@@ -102,6 +107,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
     facing: Direction = "down"
     target?: Creature
+    priorityTarget?: Creature
     moving: boolean = true
     attacking: boolean = false
     casting = false
@@ -623,8 +629,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     // ---- movement ----
 
-    teleportTo(x: number, y: number) {
-        if (this.frozen) return
+    teleportTo(x: number, y: number, restoringPosition = false) {
+        if (this.frozen && !restoringPosition) return
         if(Number.isFinite(this.scene.arenaBounds?.left) && this.scene.state==='fighting') ({x,y}=clampBodyInsideArena(x,y,bodyExtentsOf(this),this.scene.arenaBounds))
         this.setPosition(x, y)
         this.body.reset(x, y) // hard-sync body to sprite

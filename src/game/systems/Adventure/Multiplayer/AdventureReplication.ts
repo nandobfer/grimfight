@@ -9,6 +9,7 @@ import type { ExpeditionRuntime } from '../Expedition/ExpeditionRuntime'
 import {AdventureA10Events} from './AdventureA10Events'
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
+import { Character } from "../../../creature/character/Character"
 import { characterDisplayName } from "../../../creature/CharacterDisplayName"
 import { AdventureCombatEvents, stateFrequency, type Shot } from "./AdventureCombatEvents"
 import type { AdventureSession } from "./AdventureSession"
@@ -64,6 +65,7 @@ type Actor = [
     number?,
     number?,
     number?,
+    boolean?,
 ]
 type Frame = {
     sentAt?:number
@@ -407,7 +409,7 @@ export class AdventureReplication {
         this.actors.forEach((u, i) => {
             const extra = this.extras.get(i)
             if (extra?.[3] === 'lineage') extra[4] = u.baseScale
-            if (i >= this.party.length && !u.visible && u.active) {
+            if (i >= this.party.length && !u.visible && u.active && u.name !== "cassio") {
                 // Post-update hides all enemies once the last hero dies. Recheck
                 // only the already announced attacker against the final geometry.
                 const victim = this.combat.finalVictim
@@ -429,6 +431,7 @@ export class AdventureReplication {
                 u.facing,
             ])
             actors[actors.length - 1].push(u.maxHealth, u.maxMana, u.scale)
+            if (u.name === "cassio") actors[actors.length - 1].push(!u.visible && u.active)
         })
         const risks:NonNullable<Frame['risks']>=[]
         for(const [i] of actors){
@@ -551,12 +554,13 @@ export class AdventureReplication {
             if(type!==u.resourceType)u.setResourceType(type)
         }
         for (const a of f.actors) {
-            if (!Array.isArray(a) || a.length !== 16) continue
+            if (!Array.isArray(a) || (a.length !== 16 && a.length !== 17)) continue
             const [i, x, y, hp, shield, mana, frame, rotation, alive, target, blocked, ack, facing, maxHealth, maxMana, scale] = a,
                 u = this.actors[i]
             if (
                 !Number.isInteger(i) ||
                 !u ||
+                (u.name === "cassio" ? typeof a[16] !== "boolean" : a.length !== 16) ||
                 ![x, y, hp, shield, mana, rotation].every(Number.isFinite) ||
                 typeof alive !== "boolean" ||
                 typeof frame !== "string" ||
@@ -612,14 +616,19 @@ export class AdventureReplication {
                 if (u === this.local.unit) this.prediction.reset()
             }
             u.active = alive
+            if (alive && u.name === "cassio" && u instanceof Character) {
+                u.setPurchaseVisible(!a[16])
+                u.canBeTargeted = !a[16]
+                if (u === this.local.unit && blocked) this.prediction.reset()
+            }
             if(i<this.party.length) this.game.dungeonAudio?.walk(u,x,y,f.full || blocked || f.halt || f.end)
             if (u === this.local.unit) {
                 this.blocked = blocked || u.rooted
                 if (u.rooted) this.prediction.reset()
                 const p =
-                    f.full || this.blocked || !alive || this.economy.blocked || (u.name==='mordred'&&Math.hypot(u.x-x,u.y-y)>40) ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
+                    f.full || this.blocked || !alive || this.economy.blocked || ((u.name==='mordred'||u.name==='cassio')&&Math.hypot(u.x-x,u.y-y)>40) ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
                 u.body.reset(p.x, p.y)
-            } else if (f.full || blocked || u.name==='mordred' || !alive || Math.hypot(x - u.x, y - u.y) > 128) {
+            } else if (f.full || blocked || u.name==='mordred' || (u.name==="cassio" && Math.hypot(x-u.x,y-u.y)>40) || !alive || Math.hypot(x - u.x, y - u.y) > 128) {
                 this.targets.delete(u)
                 u.setPosition(x, y)
             } else this.targets.set(u, { x, y })
@@ -676,7 +685,7 @@ export class AdventureReplication {
             }
         }
         if (!this.session.host && this.ready && !this.ended && !this.session.suspended)this.fire.reveal(this.observed)
-        for (const [p, label] of this.labels) label.setVisible(p.unit.active).setPosition(p.unit.x, p.unit.y - 48)
+        for (const [p, label] of this.labels) label.setVisible(p.unit.active && p.unit.visible).setPosition(p.unit.x, p.unit.y - 48)
         if (!this.session.host || !this.ready || this.ended) return
         // Defeat is committed on the next pre-update. Reserve the hit's world
         // number for that reliable frame instead of an empty sight update.

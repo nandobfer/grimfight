@@ -15,6 +15,7 @@ import { Yue } from "../../../creature/classes/Yue"
 import { Arthas } from "../../../creature/classes/Arthas"
 import { FrostStrike } from "../../../fx/FrostStrike"
 import { SkeletonArcher } from "../../../creature/monsters/SkeletonArcher"
+import { CassioBolt } from "../../../objects/Projectile/CassioBolt"
 import { Arrow } from "../../../objects/Projectile/Arrow"
 import { Deathbolt } from "../../../objects/Projectile/Deathbolt"
 import { IceShard } from "../../../objects/Projectile/IceShard"
@@ -70,6 +71,7 @@ export type Flight = {
         | "ice"
         | "lance"
         | "holy"
+        | "cassio"
         | "snow"
         | "water"
         | "drill"
@@ -107,11 +109,14 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
             if (owner && (x || y)) shots.push({ owner, x: shot.x, y: shot.y, angle: Math.atan2(y, x), kind: "orb" })
             continue
         }
-        if (shot instanceof Holybolt || shot instanceof Snowball || shot instanceof WaterOrb || shot instanceof EarthDrill) {
+        if (shot instanceof CassioBolt || shot instanceof Holybolt || shot instanceof Snowball || shot instanceof WaterOrb || shot instanceof EarthDrill) {
             const owner = ids.get(shot.owner)
             if (!owner) continue
             const point = { owner, x: shot.x, y: shot.y, angle: Math.atan2(shot.body.velocity.y, shot.body.velocity.x) }
-            if (shot instanceof Holybolt)
+            if (shot instanceof CassioBolt) {
+                const intended = ids.get(shot.intendedTarget)
+                if (intended) shots.push({...point, kind:"cassio", intended, remaining:shot.flightRemaining})
+            } else if (shot instanceof Holybolt)
                 shots.push({ ...point, kind: "holy", intended: shot.intendedTarget && ids.get(shot.intendedTarget) })
             else if (shot instanceof Snowball) shots.push({ ...point, kind: "snow" })
             else if (shot instanceof WaterOrb) shots.push({ ...point, kind: "water", orb: shot.config, remaining:shot.flightRemaining })
@@ -192,6 +197,10 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
             const shot = new WindRazor(u.scene, x, y, u)
             u.armOrb(shot)
             shot.resumeFlight(angle, x, y)
+            continue
+        } else if (kind === "cassio") {
+            const t = intended && units.get(intended)
+            if (t && t.active && t.team !== u.team && u.name === "cassio") new CassioBolt(u,t).resumeFlight(angle,x,y,remaining)
             continue
         } else if (kind === "holy") {
             const bolt = new Holybolt(u.scene, x, y, u).resumeFlight(angle, x, y)
@@ -373,7 +382,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         burns,
         freezes, binds, recovery: Math.max(0, (u.recoverUntil ?? 0) - now),
         shieldLock: u.manaLocked && u.shield > 0 && (u.name === "maximus" || u.name === "armored_skeleton"),
-        hidden: !u.canBeTargeted ? Math.max(0, u.targeting.untargetableUntil - now) : 0,
+        hidden: !u.canBeTargeted && u.name !== "cassio" ? Math.max(0, u.targeting.untargetableUntil - now) : 0,
         companion:
             control instanceof AdventureCompanion
                 ? { state: control.state, leader: control.leader && ids.get(control.leader), crossing: control.crossing && { ...control.crossing, end: { ...control.crossing.end } } }

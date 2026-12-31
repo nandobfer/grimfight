@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+
+  <g id="b-boot-l"><use href="#ca-boot" /></g>
+  <g id="b-boot-r"><use href="#ca-boot" transform="translate(8 0)" /></g>
+  <g id="b-shin-l"><use href="#ca-f-shin" /></g>
+  <g id="b-shin-r"><use href="#ca-f-shin" transform="translate(8 0)" /></g>
+  <g id="b-thigh-l"><use href="#ca-f-thigh" /></g>
+  <g id="b-thigh-r"><use href="#ca-f-thigh" transform="translate(8.6 0)" /></g>
+
+  <g id="b-pelvis">
+    <path d="M25 41.6 L39 41.6 L39.6 45.4 L24.4 45.4 Z" fill="url(#ca-legging)" />
+    <path d="M24.8 39.8 L39.2 39.8 L39.4 42.4 L24.6 42.4 Z" fill="url(#ca-belt)" />
+    <path d="M27.4 42.2 L25.6 46.4 L27.4 46.8 L28.6 42.6 Z" fill="#2e110a" />
+  </g>
+
+  <g id="b-torso">
+    <path d="M24.6 29.4 Q32 27.6 39.4 29.4 L38.4 35.4 Q37.6 38 38.6 40.4 L25.4 40.4 Q26.4 38 25.6 35.4 Z" fill="url(#ca-leather-back)" />
+    <path d="M27.4 29.4 L36.6 40" stroke="#30241e" stroke-width="1" stroke-linecap="round" />
+    <path d="M32 29 L32 40" stroke="#0a0a0e" stroke-width="0.6" opacity="0.6" />
+    <path d="M26 31.6 Q32 33.2 38 31.6" fill="none" stroke="#5a5a68" stroke-width="0.5" opacity="0.8" />
+  <use href="#stole" /></g>
+
+  <g id="b-upperarm-l"><use href="#ca-f-upperarm" /></g>
+  <g id="b-forearm-l"><use href="#ca-f-forearm" /><use href="#beads" transform="translate(20 39)"/></g>
+  <g id="b-hand-l"><use href="#ca-f-hand" /></g>
+  <g id="b-upperarm-r"><use href="#ca-f-upperarm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-forearm-r"><use href="#ca-f-forearm" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-hand-r"><use href="#dagger" transform="translate(44 42) rotate(-20) scale(.77)"/><use href="#ca-f-hand" transform="translate(64 0) scale(-1 1)" /></g>
+  <g id="b-crossbow"><use href="#ca-crossbow" transform="translate(19.5 41.5)" /></g>
+  <g id="b-bolt"><use href="#ca-bolt" transform="translate(19.5 41.5)" /></g>
+
+  <g id="b-hair"><use href="#hood-b"/></g>
+</svg>

@@ -1,5 +1,9 @@
 # Game Creatures
 
+## Cássio · Últimos Ritos
+
+`Cassio` compartilha a execução da Torre e da Aventura. A mana inicial pertence à preparação. `canStartAbility` reserva a vítima antes de gastar mana; `LastRites` compara frações de vida em ordem estável. Sem vítima, a barra permanece cheia. O desaparecimento bloqueia dano e mira mantendo a unidade ativa. A adaga resolve um único golpe Holy crítico elegível, com AD e AP efetivos. Os cortes da cruz são visuais. O retorno revalida o espaço, mantém a formação de preparação e libera o controle. Cada execução possui seu próprio `Lifetime`.
+
 ## Congelamento em combate
 
 O congelamento interrompe o canal de Dranho, as investidas e o retorno de Rukia, o salto e o golpe pendente de Fandral e as preparações de Jacrost, Yue e Robilton. As correntes de Silvia ainda causam dano, mas o puxão e a atração do buraco negro não movem vítimas congeladas. Saulo suspende a corrida, a correção de borda e a emissão de gás. As nuvens existentes, a Blizzard e a onda de Ymir já lançada continuam.

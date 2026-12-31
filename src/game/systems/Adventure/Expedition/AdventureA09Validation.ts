@@ -1,3 +1,4 @@
+import { rites } from "../../../creature/classes/LastRites"
 import type { Actions } from "./AdventureA09Snapshot"
 import type { Point } from "../AdventureTypes"
 const time = (n: number) => Number.isFinite(n) && n >= 0
@@ -14,6 +15,14 @@ function validCloud(c: { basic: boolean; pending: boolean; reserved: string[]; d
 export function validActions(a: Actions, name: string, ids: Set<string>, inside: (p: Point) => boolean) {
     if (a.kind !== name) return false
     switch (a.kind) {
+        case "cassio": {
+            const s = a.state
+            return !!s && (s.phase === "hidden" || s.phase === "exposed") && time(s.remaining) &&
+                s.remaining <= rites[s.phase] && !!s.origin && inside(s.origin) &&
+                typeof s.group === "string" && !!s.group &&
+                (s.victim === undefined || ids.has(s.victim)) &&
+                (s.phase === "hidden" ? s.impact === undefined : !!s.impact && inside(s.impact))
+        }
         case "nala":
             return a.state.every(
                 (f) => inside(f) && time(f.elapsed) && Number.isFinite(f.angle) && time(f.multiplier) && Number.isSafeInteger(f.index),

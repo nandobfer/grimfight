@@ -41,7 +41,7 @@ import type { VisualEmitter } from "../../Graphics/SceneGraphics"
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { FxSprite } from "../../../fx/FxSprite"
-import { fireVisuals, iceVisuals, ednoVisuals } from "../../../fx/visual/EffectVisualRegistry"
+import { fireVisuals, iceVisuals, ednoVisuals, cassioVisuals } from "../../../fx/visual/EffectVisualRegistry"
 import { Projectile } from "../../../objects/Projectile/Projectile"
 import type { AdventureSession } from "./AdventureSession"
 import { Sequence } from "./AdventurePrediction"
@@ -73,6 +73,7 @@ const companionParts = new Set([
         poisonVisuals,
         lightningVisuals,
         vaniaVisuals,
+        cassioVisuals,
         iceVisuals,
         fireVisuals,
     ].flatMap((group) => Object.values(group).map((v) => v.textureKey)),

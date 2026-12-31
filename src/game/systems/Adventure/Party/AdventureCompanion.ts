@@ -73,6 +73,7 @@ export class AdventureCompanion extends AdventureCombat {
     override canCast() {
         return this.state !== "Esquivando" && !(this.evasion && hit(this.evasion.strike, this.unit)) && super.canCast()
     }
+    ritesCandidate(t: Creature) { return this.local(t) }
     override local(t: Creature) {
         return (
             this.unit.active &&
@@ -144,6 +145,7 @@ export class AdventureCompanion extends AdventureCombat {
             let again: Creature | undefined
             for (const t of u.scene.combatProximity.queryCircle(u.x, u.y, training.detection, this.nearby)) {
                 if (!foe(t)) continue
+                if (t === u.priorityTarget) { enemy = t; break }
                 if (saulo && t === this.crossed) {
                     again = t
                     continue
