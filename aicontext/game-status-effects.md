@@ -51,6 +51,6 @@ Ao expirar, remove o bônus, desregistra o gatilho e destrói o visual. O fim da
 - Conditions sobrepostas: duas conditions no mesmo atributo dividiam um único valor guardado, e a primeira a expirar restaurava o original enquanto a outra ainda estava ativa. O `ConditionLedger` empilha as camadas por atributo.
 - Tick após expirar: Dot e Hot ainda causavam um tick de dano ou cura no mesmo quadro em que expiravam. Agora só fazem tick enquanto ativos.
 
-## Legião dos Caídos (GRI-266)
+## Legião dos Caídos
 
 `Stun` aplica imobilização completa pelo mesmo `ConditionLedger` de `Freeze`. Exibe estrelas douradas, sem casca, bônus de Winter ou evento ofensivo de gelo. A última camada libera movimento e ação. Na retomada, só as estrelas continuam.

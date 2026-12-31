@@ -264,7 +264,17 @@ function groundLegs(pose: Pose): Pose {
 // Attacks shift the weight with wide stances: the soles stay flat on the ground.
 for (const name of Object.keys(poses)) if (name.startsWith("atk")) poses[name] = groundLegs(plantFeet(poses[name]))
 for (let index = 0; index < WALK_FRAMES; index++) poses[`walk_${index}`] = walk(index)
-for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = index >= 4 ? layerPoses(poses.atk1_stab, {effects:{thrust:0,bulwark:.32}}) :
+// The lateral thrust's soles sit one pixel higher than the stationary casting pivot.
+const orderPose = layerPoses(poses.atk1_stab, {
+    views: {
+        side: {
+            thighL: { y: (poses.atk1_stab.views?.side?.thighL?.y ?? 0) + 1 },
+            thighR: { y: (poses.atk1_stab.views?.side?.thighR?.y ?? 0) + 1 },
+        },
+    },
+    effects: { thrust: 0, bulwark: 0.32 },
+})
+for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = index >= 4 ? orderPose :
     index === 3 ? bulwark(index) : layerPoses(bulwark(index), {views:{
         ...frontBack({upperArmR:{rot:38}, lowerArmR:{rot:45},weapon:{rot:22}}),
         side:{upperArmR:{rot:35},lowerArmR:{rot:65},weapon:{rot:40}},

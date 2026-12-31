@@ -171,6 +171,6 @@ Pendência aberta: conferência no jogo da composição mista antes e depois da 
 
 `onBasicContact` recebe o adversário de cada lado do golpe. `CreatureCombat` chama o gancho antes da saída por morte e do ganho de mana, inclusive quando há bloqueio. A bolha de Lucio informa o contato na colisão do básico; os pulsos de veneno ficam de fora. O gancho não substitui `basic-attack-taken`.
 
-## Legião dos Caídos (GRI-266)
+## Legião dos Caídos
 
 `Knight` acompanha `shield-absorbed` para consumir a proteção própria e reserva `loseShield` para retiradas externas. No cancelamento retira só o saldo restante e informa a concessão cancelada a `UnendingDespair` por `shield-cancelled`. Apenas o esgotamento agregado emite `shield-broken`. A atualização recebe o delta do relógio de combate via `CreatureGroup`.

@@ -142,7 +142,7 @@ Em paredes e interceptações, o contato sagrado inclui o deslocamento que o Arc
 
 `WaterOrb` usa a variante de Neryssa no ataque básico. A Maré viaja sem collider: `LifeTideRules` calcula percurso e seleção, `LifeTide` resolve a chegada e o empurrão após a física, e `LifeTideFx` reaproveita sprites ao longo do rastro. O contato identifica vítima e conjuradora. A bolha acompanha o aliado em postupdate.
 
-## Legião dos Caídos (GRI-266)
+## Legião dos Caídos
 
 `FallenLegionFx` reaproveita imagens por conjuração. Guarda, lança, partículas e estrelas usam atlas registrados; a geometria lógica controla tanto a posição quanto o alcance da estocada. O fim do clipe não determina o dano.
 

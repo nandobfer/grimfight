@@ -261,7 +261,7 @@
     "play": {
       "count": 12,
       "fps": 24,
-      "loop": true,
+      "loop": false,
       "phases": [
         [
           "start",
