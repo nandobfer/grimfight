@@ -386,7 +386,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         if (a.actions.solar !== undefined) requireValid(a.name === "uriel" && validSolar(a.actions.solar,inside))
         if (a.actions.cleaves !== undefined) {
             requireValid(["helyna","uriel"].includes(a.name) && Array.isArray(a.actions.cleaves))
-            for (const { target, bounds, facing, remaining, impacted } of a.actions.cleaves) {
+            for (const { target, bounds, facing, remaining, impacted, origin } of a.actions.cleaves) {
+                if (origin !== undefined) requireValid(a.name === "uriel" && !!origin && inside(origin))
                 requireValid((target === undefined || validIds.has(target)) && ["up", "down", "left", "right"].includes(facing) &&
                     typeof impacted === "boolean" && Number.isFinite(remaining) && remaining >= 0 && remaining <= FANDRAL_FLAME_SLASH_DURATION_MS &&
                     !!bounds && [bounds.minX, bounds.minY, bounds.maxX, bounds.maxY].every(Number.isFinite) &&

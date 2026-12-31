@@ -5,6 +5,33 @@ import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multipla
 import type { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import { AudioDirector } from "../../src/game/systems/Audio/AudioDirector"
 import { heroCue, needsRecipient, heroContacts } from "../../src/game/systems/Audio/HeroAbilityAudioCatalog"
+import { slamMs, sealPeriod } from "../../src/game/creature/classes/UrielRules"
+
+it("sends grouped area sounds when the first victim is hidden", () => {
+    const { scene, hero, victim, enemy, fill, tick } = solarArena()
+    const visible = enemy()
+    hero.visible = visible.visible = true
+    victim.visible = false
+    Object.assign(scene, { floor: 4, game: { events: new EventEmitter() }, sound: undefined, children: { list: [] } })
+    const send = vi.fn()
+    const host = new AdventureCombatEvents(scene, { host: true, send } as unknown as AdventureSession, [hero,victim,visible], new Map(), vi.fn())
+    const director = new AudioDirector(scene, { hero, focus: () => hero, sees: p => p !== victim })
+    try {
+        scene.audioDirector = director
+        fill()
+        tick(slamMs)
+        tick(sealPeriod)
+        for (const key of ["solarWings", "solarStrike", "solarWave", "solarSeal"]) {
+            const packets = send.mock.calls.filter(([, p]) => p.event === key)
+            expect(packets, key).toHaveLength(1)
+            expect(packets[0][1].victim).toBe(needsRecipient(key) ? 2 : undefined)
+        }
+        expect(visible.health).toBeLessThan(visible.maxHealth)
+    } finally {
+        director.dispose()
+        host.dispose()
+    }
+})
 it("binds the multiplayer cues to Uriel and requires victims on contact", () => {
     for (const k of ["solarContact", "solarSwing", "solarWings", "solarHeat", "solarSeal"]) {
         expect(heroCue(k)?.hero).toBe("uriel")

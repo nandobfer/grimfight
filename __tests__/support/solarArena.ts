@@ -35,6 +35,7 @@ export function solarArena() {
     const create = scene.add.sprite.bind(scene.add)
     vi.spyOn(scene.add, "sprite").mockImplementation((...args) => {
         const sprite = create(...args)
+        Object.assign(sprite, { texture: { key: args[2] } })
         sprites.push(sprite)
         return sprite
     })
@@ -44,7 +45,7 @@ export function solarArena() {
         events.emit("postupdate", clock.nowMs, ms)
     }
     const fill = () => hero.regenMana((1000 * (hero.maxMana - hero.mana)) / hero.manaPerSecond)
-    const audio = () => Object.assign(scene, { audioDirector: { emit } })
+    const audio = () => Object.assign(scene, { audioDirector: { emit, sees: () => true } })
     hero.selfUpdate(0)
     return { ...arena, hero, enemy, victim, events, tick, clock, fill, damage, emit, audio, sprites }
 }

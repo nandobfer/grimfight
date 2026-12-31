@@ -32,7 +32,20 @@ it("keeps the approved four independent contributions", () => {
     }
 })
 it("only casts on full mana, spending it before each real slam", () => {
-    const { hero, fill, tick, victim, damage } = solarArena()
+    const { hero, fill, tick, victim, damage, scene, sprites } = solarArena()
+    const numbers: (Phaser.GameObjects.Sprite & { front: { text: string } })[] = []
+    Object.assign(scene.add, {
+        text: () => Object.assign(new Phaser.GameObjects.Sprite(scene, 0, 0, ""), {
+            text: "",
+            setShadow() { return this },
+            setText(value: string) { this.text = value; return this },
+        }),
+        container: () => {
+            const entry = new Phaser.GameObjects.Sprite(scene, 0, 0, "") as (typeof numbers)[number]
+            numbers.push(entry)
+            return entry
+        },
+    })
     expect(hero.mana).toBe(30)
     const start = hero.startCastingAbility.bind(hero),
         at: number[] = []
@@ -46,9 +59,23 @@ it("only casts on full mana, spending it before each real slam", () => {
         fill()
         expect(at[i]).toBe(hero.maxMana)
         expect(hero.mana).toBe(0)
+        const { x, y, holy } = hero.solar.cast!
+        hero.teleportTo(x + 5, y + 2)
         const before = victim.health
+        const firstSprite = sprites.length
+        const firstNumber = numbers.length
         tick(slamMs)
-        expect(victim.health).toBeLessThan(before)
+        expect(before - victim.health).toBeCloseTo(holy)
+        const displayed = numbers.slice(firstNumber)
+        expect(displayed).toHaveLength(1)
+        expect(displayed[0].front.text).toBe(String(Math.round(before - victim.health)))
+        expect(Math.abs(displayed[0].x - victim.x)).toBeLessThanOrEqual(2)
+        expect(displayed[0].y).toBe(victim.y - 18)
+        for (const key of ["fx-uriel-celestial-wrath", "fx-uriel-consecrated-ground"]) {
+            const created = sprites.slice(firstSprite).filter(s => s.texture.key === key)
+            expect(created).toHaveLength(1)
+            expect([created[0].x, created[0].y, created[0].active]).toEqual([x, y, true])
+        }
         expect(damage.mock.calls.filter((c) => c[2] === "holy")).toHaveLength(i + 1)
     }
     expect(hero.solar.seals).toHaveLength(2)

@@ -64,6 +64,9 @@ export class Uriel extends CleaveCharacter {
         if (!this.manaLocked && this.mana === this.maxMana && this.canStartAbility() && this.control?.canCast() !== false) return
         super.startAttack()
     }
+    protected override get frontalSweep() {
+        return true
+    }
     protected override reverseSweep() {
         return this.solar.attacks % 2 === 0
     }
@@ -127,18 +130,20 @@ export class Uriel extends CleaveCharacter {
         }
         this.begin(area)
         const victims = this.targets(area, area.radius)
-        this.scene.audioDirector?.emit("solarWings", area, this, false, victims[0], undefined, undefined, victims)
+        this.areaSound("solarWings", area, victims)
         return true
     }
     private begin(area: SolarArea) {
         this.solar.cast = area
         this.casting = this.moveLocked = true
         this.stopMoving()
+        const frameMs = slamMs / 4
         this.play({
             key: `${this.getAnimationTextureName()}-casting-${this.facing}`,
             repeat: 0,
-            startFrame: Math.floor((area.elapsed * 4) / slamMs),
+            startFrame: Math.floor(area.elapsed / frameMs),
         })
+        this.anims.accumulator = area.elapsed % frameMs
     }
     override newTarget() {
         if (!this.casting) super.newTarget()
@@ -158,11 +163,18 @@ export class Uriel extends CleaveCharacter {
             this.solar.heat = this.occupants = 0
             this.effects?.hideAura()
         })
+        let pendingMs = 0
         round.on(scene.events, "update", (_time: number, delta: number) => {
             if (scene.state !== "fighting" || scene.isAdventureReplica) return
-            this.advance(combatDelta(scene, delta))
+            pendingMs += combatDelta(scene, delta)
         })
-        round.on(scene.events, "postupdate", () => this.effects?.sync(this.solar, this.occupants))
+        round.on(scene.events, "postupdate", () => {
+            const dt = pendingMs
+            pendingMs = 0
+            if (scene.state !== "fighting" || scene.isAdventureReplica) return
+            this.advance(dt)
+            this.effects?.sync(this.solar, this.occupants)
+        })
         round.add(() => {
             this.interrupt()
             this.solar = fresh()
@@ -185,11 +197,17 @@ export class Uriel extends CleaveCharacter {
             else this.solar.cast = undefined
         }
     }
+    private areaSound(cue: "solarWings" | "solarHeat" | "solarSeal", center: { x: number; y: number }, victims: Creature[]) {
+        const audio = this.scene.audioDirector
+        if (!audio) return
+        const victim = victims.find(t => t.visible && audio.sees(t))
+        if (victim) audio.emit(cue, center, this, false, victim, undefined, undefined, victims)
+    }
     private pulse(center: { x: number; y: number }, r: number, value: number, source: "Calor Radiante" | "Solo Consagrado" | "Ira Celestial") {
         const victims = this.targets(center, r)
         const cue = source === "Calor Radiante" ? "solarHeat" : source === "Solo Consagrado" ? "solarSeal" : "solarWave"
-        if (victims.length || cue === "solarWave")
-            this.scene.audioDirector?.emit(cue, center, this, false, victims[0], undefined, undefined, victims)
+        if (cue === "solarWave") this.scene.audioDirector?.emit(cue, center, this, false, undefined, undefined, undefined, victims)
+        else this.areaSound(cue, center, victims)
         for (const t of victims) {
             if (!this.round || !t.active || t.health <= 0) continue
             during(this, { victim: t, defensesOnly: true }, () =>
@@ -220,8 +238,7 @@ export class Uriel extends CleaveCharacter {
             this.interrupt()
             a.elapsed = 0
             state.seals.push(a)
-            const victims = this.targets(a, a.radius)
-            this.scene.audioDirector?.emit("solarStrike", a, this, false, victims[0], undefined, undefined, victims)
+            this.scene.audioDirector?.emit("solarStrike", a, this)
             this.pulse(a, a.radius, a.holy, "Ira Celestial")
         }
         for (let i = state.seals.length - 1; i >= 0 && this.round; i--) {

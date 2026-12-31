@@ -1,5 +1,22 @@
 import { solarArena } from "../support/solarArena"
 import { expect, it } from "vitest"
+import { heatPeriod } from "../../src/game/creature/classes/UrielRules"
+import { tile } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+
+it("uses the rendered Adventure position for both entry and exit on pulse frames", () => {
+    const { hero, victim, clock, events, sprites } = solarArena()
+    Object.assign(hero, { control: { clearLine: () => true } })
+    const edge = victim.x - tile * hero.radius
+    for (const direction of [1, -1]) {
+        const hp = victim.health
+        clock.advance(heatPeriod)
+        events.emit("update", clock.nowMs, heatPeriod)
+        hero.setPosition(edge + direction, victim.y)
+        events.emit("postupdate", clock.nowMs, heatPeriod)
+        expect([sprites[0].x, sprites[0].y]).toEqual([hero.x, hero.y])
+        expect(victim.health < hp).toBe(direction > 0)
+    }
+})
 it("follows the post-physics pose and reuses both layers until round disposal", () => {
     const { hero, tick, events, sprites } = solarArena()
     tick(10)

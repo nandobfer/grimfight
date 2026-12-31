@@ -2,6 +2,7 @@ import { solarArena } from "../support/solarArena"
 import { expect, it, vi } from "vitest"
 import { pendingCombat, resumeCombat } from "../../src/game/systems/Adventure/Expedition/AdventurePendingCombat"
 import { validSolar, slamMs } from "../../src/game/creature/classes/UrielRules"
+import { installAnimationClock } from "../support/phaserAnimationClock"
 
 function sweepArena() {
     const a = solarArena()
@@ -18,6 +19,48 @@ function sweepArena() {
     })
     return { ...a, advance: (v: number) => step(v) }
 }
+
+it("keeps the original front plane across a save even when the expanded box reaches behind Uriel", () => {
+    const a = sweepArena(), b = sweepArena()
+    a.victim.teleportTo(144, 120)
+    a.hero.landAttack()
+    a.advance(0.01)
+    const save = pendingCombat(a.hero, new Map([[a.victim, "target"]]), 0)
+    const adjacent = b.enemy(), behind = b.enemy()
+    for (const [unit, x, y] of [[b.victim,144,120],[adjacent,136,152],[behind,100,144]] as const) {
+        unit.teleportTo(x,y)
+        Object.assign(unit.body!, { x:x-8, y:y-8, width:16, height:16 })
+    }
+    expect(save.cleaves?.[0].bounds.minX).toBeLessThan(behind.body!.x + behind.body!.width)
+    b.hero.teleportTo(90,120)
+    resumeCombat(b.hero, save, new Map([["target", b.victim]]))
+    b.advance(1)
+    expect(b.victim.health).toBeLessThan(b.victim.maxHealth)
+    expect(adjacent.health).toBeLessThan(adjacent.maxHealth)
+    expect(behind.health).toBe(behind.maxHealth)
+})
+
+it("restores the fractional frame and lands on the slam pose with the wave", () => {
+    const a = solarArena(), b = solarArena()
+    a.fill()
+    a.tick(slamMs - 10)
+    const clock = installAnimationClock(b.hero, [{
+        key: `${b.hero.getAnimationTextureName()}-casting-${b.hero.facing}`, frames: 7, frameRate: 8,
+    }])
+    resumeCombat(b.hero, pendingCombat(a.hero, new Map(), 0), new Map())
+    const hp = b.victim.health
+    const wave = () => b.sprites.find(s => s.texture.key === "fx-uriel-celestial-wrath")
+    clock.step(9)
+    b.tick(9)
+    expect(clock.state.currentFrame?.index).toBe(4)
+    expect(wave()).toBeUndefined()
+    expect(b.victim.health).toBe(hp)
+    clock.step(1)
+    b.tick(1)
+    expect(clock.state.currentFrame?.index).toBe(5)
+    expect(wave()?.active).toBe(true)
+    expect(b.victim.health).toBeLessThan(hp)
+})
 
 it.each([false, true])("resumes a sweep exactly once (already landed: %s)", (landed) => {
     const a = sweepArena(),

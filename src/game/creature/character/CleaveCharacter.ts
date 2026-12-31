@@ -11,7 +11,7 @@ import {
 import { during } from "../../systems/Audio/CombatAudio"
 import { BearCleaveFx } from "../../fx/BearCleaveFx"
 const HELYNA_BEAR_CLEAVE_SIZE_MULTIPLIER = 0.75
-type BearSweep = { bounds: FandralFlameSlashBounds; facing: Direction; remaining: number; impacted: boolean }
+type BearSweep = { bounds: FandralFlameSlashBounds; facing: Direction; remaining: number; impacted: boolean; origin?: { x: number; y: number } }
 import { tile } from "../../systems/Adventure/Dungeon/DungeonGenerator"
 import { Character } from "./Character"
 import type { Creature, Direction } from "../Creature"
@@ -32,6 +32,9 @@ export abstract class CleaveCharacter extends Character {
         return natureVisuals.cleave
     }
     protected reverseSweep() {
+        return false
+    }
+    protected get frontalSweep() {
         return false
     }
     protected getValidTarget(): Creature | undefined {
@@ -60,7 +63,8 @@ export abstract class CleaveCharacter extends Character {
 
         const bounds = this.scaleCleaveBounds(this.getCleaveBounds(cells), HELYNA_BEAR_CLEAVE_SIZE_MULTIPLIER)
         const hitBounds = expandFandralFlameSlashBoundsForVisualSweep(bounds, this.facing, this.scene.grid.cellW, this.scene.grid.cellH)
-        this.drawBearCleave(bounds, this.facing, () => this.hitBearCleave(hitBounds, target))
+        const facing = this.facing, origin = { x: this.x, y: this.y }
+        this.drawBearCleave(bounds, facing, () => this.hitBearCleave(hitBounds, facing, origin, target))
     }
 
     private scaleCleaveBounds(bounds: FandralFlameSlashBounds, multiplier: number): FandralFlameSlashBounds {
@@ -77,13 +81,19 @@ export abstract class CleaveCharacter extends Character {
         }
     }
 
-    private hitBearCleave(bounds: FandralFlameSlashBounds, primary = this.target) {
+    private hitBearCleave(bounds: FandralFlameSlashBounds, facing: Direction, origin: { x: number; y: number }, primary = this.target) {
+        const inFront = (enemy: Creature) => {
+            if (facing === "right") return enemy.x > origin.x
+            if (facing === "left") return enemy.x < origin.x
+            return facing === "down" ? enemy.y > origin.y : enemy.y < origin.y
+        }
         const targets = this.getEnemyTeam()
             .getChildren(true, true)
             .filter(
                 (enemy) =>
                     enemy.active &&
                     enemy.canBeTargeted &&
+                    (!this.frontalSweep || inFront(enemy)) &&
                     this.control?.local?.(enemy) !== false &&
                     doFandralFlameSlashBoundsIntersect(bounds, this.getCreatureHitBounds(enemy)),
             )
@@ -144,8 +154,10 @@ export abstract class CleaveCharacter extends Character {
     resumeCleave(state: BearSweep, target?: Creature) {
         const { bounds, facing } = state
         const hit = expandFandralFlameSlashBoundsForVisualSweep(bounds, facing, tile, tile)
+        const origin = state.origin ?? { x: this.x, y: this.y }
+        if (this.frontalSweep) state.origin = origin
         this.cleaves.set(state, target)
-        this.drawBearCleave(bounds, facing, () => this.hitBearCleave(hit, target), state)
+        this.drawBearCleave(bounds, facing, () => this.hitBearCleave(hit, facing, origin, target), state)
     }
 
     private drawBearCleave(bounds: FandralFlameSlashBounds, facing: Direction, onImpact: () => void, state?: BearSweep) {
