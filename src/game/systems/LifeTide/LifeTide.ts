@@ -148,7 +148,7 @@ export class LifeTide {
         const { owner: u, state: s } = this
         const power = lifeTidePower(u.abilityPower, offensive, s.multiplier)
         const { value, crit } = offensive ? u.calculateDamage(power, false, v) : u.calculateDamage(power)
-        new LifeTideImpactFx(u.scene, v, offensive ? "burst" : "bubble")
+        const fx = new LifeTideImpactFx(u.scene, v, offensive ? "burst" : "bubble")
         u.scene.events.emit("tide-impact", u, s.id, v, offensive)
         u.scene.events.emit("tide-count")
         u.scene.audioDirector?.emit(offensive ? "fateSplash" : "frostShield", v, u, false, v)
@@ -157,6 +157,7 @@ export class LifeTide {
             return
         }
         v.takeDamage(value, u, "cold", crit, true, u.abilityName)
+        if (!v.active && v.health <= 0) fx.markLethal()
         if (this.life.disposed || !v.active || v.health <= 0 || v.frozen || v.rooted || v.moveLocked || v.isInvulnerable) return
         const occupied = [u.team, u.getEnemyTeam()]
             .flatMap((team) => team.getChildren(true, true))

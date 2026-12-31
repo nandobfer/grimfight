@@ -18,6 +18,10 @@ Em `/?preview=a10`, inicie com Neryssa ou escolha Jacrost e adicione Neryssa em 
 
 ## Verificações
 
+### Revisão 5
+
+Em `AdventureNeryssaMultiplayer.test.ts`, a Maré feriu um inimigo oculto, que voltou à visão e morreu por um golpe de Jacrost. Antes da correção, o convidado perdeu a explosão ao receber a morte. Depois, manteve o mesmo sprite na captura comum e na sincronização completa até perder a visão do alvo. Os oito testes passaram.
+
 ### Revisão 4
 
 Em `AdventureNeryssaMultiplayer.test.ts`, o convidado passou a ver a explosão ao recuperar a visão da vítima viva. A sincronização completa reutilizou o sprite e a perda de visão seguinte o removeu. O caso falhou antes da correção e os sete testes passaram depois, incluindo os impactos letais e a dissipação de morte.

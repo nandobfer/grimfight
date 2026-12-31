@@ -48,9 +48,13 @@ export class LifeTideFx {
 
 export class LifeTideImpactFx extends FxSprite {
     private readonly visibleAtImpact: boolean
+    private lethal = false
+    markLethal() {
+        this.lethal = true
+    }
     get visibleToPeers() {
         if (this.kind === "pearl") return true
-        if (this.kind === "death" || !this.unit.active) return this.visibleAtImpact
+        if (this.kind === "death" || this.lethal) return this.visibleAtImpact
         return this.unit.visible
     }
     private static groups = new WeakMap<Game, { members: Set<LifeTideImpactFx>; dispose: () => void }>()

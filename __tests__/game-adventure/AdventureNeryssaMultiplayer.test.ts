@@ -126,6 +126,37 @@ it("mostra o restante da explosão quando a vítima viva volta à visão e ocult
     dispose()
 })
 
+it("mantém a explosão revelada quando outro golpe mata a vítima à vista", () => {
+    const { host, snapshot, peer, dispose } = replication(),
+        guest = peer()
+    const ally = host.arena.addPlayer(CharacterRegistry.create("jacrost", host.scene, "ally"), 310, 245)
+    const survivor = host.arena.addEnemy(MonsterRegistry.create("skeleton", host.scene), 510, 160)
+    const key = tideVisuals.burst.textureKey
+    host.refill()
+    host.tick(10)
+    expect([...host.unit.currents][0].target).toBe(host.target)
+    host.target.setVisible(false)
+    const health = host.target.health
+    host.tick()
+    expect(host.target.health).toBeLessThan(health)
+    expect(host.target.active).toBe(true)
+    expect(guest.apply(snapshot(), key)).toHaveLength(0)
+
+    host.target.setVisible(true)
+    const [burst] = guest.apply(snapshot(), key)
+    expect(burst.active).toBe(true)
+    host.target.takeDamage(host.target.maxHealth * 10, ally, "cold")
+    expect(host.target.active).toBe(false)
+    expect(host.target.visible).toBe(true)
+    expect(survivor.active).toBe(true)
+    expect(guest.apply(snapshot(), key)[0]).toBe(burst)
+    expect(guest.apply(snapshot(true), key)[0]).toBe(burst)
+    host.target.setVisible(false)
+    expect(guest.apply(snapshot(), key)).toHaveLength(0)
+    guest.dispose()
+    dispose()
+})
+
 it.each([true, false])("preserva a visibilidade no instante do impacto letal da Maré (visível: %s)", (visible) => {
     const { host, snapshot, peer, dispose } = replication(),
         guest = peer()
