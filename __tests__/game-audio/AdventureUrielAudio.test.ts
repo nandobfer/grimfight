@@ -5,7 +5,58 @@ import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multipla
 import type { AdventureSession } from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 import { AudioDirector } from "../../src/game/systems/Audio/AudioDirector"
 import { heroCue, needsRecipient, heroContacts } from "../../src/game/systems/Audio/HeroAbilityAudioCatalog"
-import { slamMs, sealPeriod } from "../../src/game/creature/classes/UrielRules"
+import { slamMs, sealPeriod, sealTicks } from "../../src/game/creature/classes/UrielRules"
+
+it("plays the last seal pulse once on host and guest at the visible edge when the center is hidden", () => {
+    const { scene, hero, victim, enemy, fill, tick } = solarArena()
+    const edge = enemy(hero.x + hero.radius * 2 * scene.grid.cellW, hero.y)
+    const actors = [hero, victim, edge]
+    actors.forEach(u => u.visible = true)
+    Object.assign(scene, { floor: 4, game: { events: new EventEmitter() }, sound: undefined, children: { list: [] } })
+    const send = vi.fn()
+    const host = new AdventureCombatEvents(scene, { host: true, send } as unknown as AdventureSession, actors, new Map(), vi.fn())
+    const guest = new AdventureCombatEvents(scene, { host: false } as AdventureSession, actors, new Map(), vi.fn())
+    const director = new AudioDirector(scene, { hero, focus: () => hero, sees: p => p.x >= hero.x - 2 * scene.grid.cellW })
+    const play = vi.spyOn(director, "play")
+    try {
+        scene.audioDirector = director
+        fill()
+        tick(slamMs)
+        tick(sealPeriod * (sealTicks - 1))
+        const seal = hero.solar.seals[0]
+        hero.teleportTo(edge.x + 2 * scene.grid.cellW, edge.y)
+        victim.visible = false
+        expect(director.canHear(hero, seal)).toBe(false)
+        expect(director.canHear(hero, edge)).toBe(true)
+        const hp = edge.health
+        send.mockClear()
+        play.mockClear()
+        tick(sealPeriod)
+        expect(edge.health).toBeLessThan(hp)
+        expect(hero.solar.seals).toHaveLength(0)
+        const packets = send.mock.calls.filter(([, p]) => p.event === "solarSeal")
+        expect(packets).toHaveLength(1)
+        const packet = packets[0][1]
+        const point = { x: edge.x, y: edge.y }
+        expect(packet).toMatchObject({ point, victim: 2, recipients: [2] })
+        const checkPlayback = () => {
+            const calls = play.mock.calls.filter(([key]) => key === "solarSeal")
+            expect(calls).toHaveLength(1)
+            expect(calls[0][1]).toEqual(point)
+            expect(calls[0][4]?.victim).toBe(edge)
+        }
+        checkPlayback()
+        play.mockClear()
+        guest.revealAudio(packet.world, new Set([hero, edge]))
+        guest.receive(packet)
+        guest.receive(packet)
+        checkPlayback()
+    } finally {
+        director.dispose()
+        guest.dispose()
+        host.dispose()
+    }
+})
 
 it("sends grouped area sounds when the first victim is hidden", () => {
     const { scene, hero, victim, enemy, fill, tick } = solarArena()

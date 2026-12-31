@@ -33,7 +33,7 @@ it("keeps the approved four independent contributions", () => {
 })
 it("only casts on full mana, spending it before each real slam", () => {
     const { hero, fill, tick, victim, damage, scene, sprites } = solarArena()
-    const numbers: (Phaser.GameObjects.Sprite & { front: { text: string } })[] = []
+    const numbers: (Phaser.GameObjects.Sprite & { front: Phaser.GameObjects.Sprite & { text: string } })[] = []
     Object.assign(scene.add, {
         text: () => Object.assign(new Phaser.GameObjects.Sprite(scene, 0, 0, ""), {
             text: "",
@@ -68,12 +68,15 @@ it("only casts on full mana, spending it before each real slam", () => {
         expect(before - victim.health).toBeCloseTo(holy)
         const displayed = numbers.slice(firstNumber)
         expect(displayed).toHaveLength(1)
+        expect(displayed[0].visible, "damage container").toBe(true)
+        expect(displayed[0].front.visible, "damage text").toBe(true)
         expect(displayed[0].front.text).toBe(String(Math.round(before - victim.health)))
         expect(Math.abs(displayed[0].x - victim.x)).toBeLessThanOrEqual(2)
         expect(displayed[0].y).toBe(victim.y - 18)
         for (const key of ["fx-uriel-celestial-wrath", "fx-uriel-consecrated-ground"]) {
             const created = sprites.slice(firstSprite).filter(s => s.texture.key === key)
             expect(created).toHaveLength(1)
+            expect(created[0].visible, key).toBe(true)
             expect([created[0].x, created[0].y, created[0].active]).toEqual([x, y, true])
         }
         expect(damage.mock.calls.filter((c) => c[2] === "holy")).toHaveLength(i + 1)

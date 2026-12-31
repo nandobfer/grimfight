@@ -201,7 +201,9 @@ export class Uriel extends CleaveCharacter {
         const audio = this.scene.audioDirector
         if (!audio) return
         const victim = victims.find(t => t.visible && audio.sees(t))
-        if (victim) audio.emit(cue, center, this, false, victim, undefined, undefined, victims)
+        if (!victim) return
+        const point = cue === "solarSeal" && !audio.sees(center, cue) ? victim : center
+        audio.emit(cue, point, this, false, victim, undefined, undefined, victims)
     }
     private pulse(center: { x: number; y: number }, r: number, value: number, source: "Calor Radiante" | "Solo Consagrado" | "Ira Celestial") {
         const victims = this.targets(center, r)
