@@ -158,6 +158,14 @@ export const ednoVisuals = {
 }
 for (const visual of Object.values(ednoVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
 
+export const bolorVisuals = {
+    cap: new JsonAtlasEffectVisualDefinition("bolor-cap","fx-bolor-cap","grow"),
+    burst: new JsonAtlasEffectVisualDefinition("bolor-burst","fx-bolor-burst","burst"),
+    pulse: new JsonAtlasEffectVisualDefinition("bolor-pulse","fx-bolor-pulse","pulse"),
+    return: new JsonAtlasEffectVisualDefinition("bolor-return","fx-bolor-return","return"),
+}
+for(const visual of Object.values(bolorVisuals)) EffectVisualRegistry.register(visual.textureKey,visual)
+
 export const antonioVisuals = {
     egg: new JsonAtlasEffectVisualDefinition('antonio-egg', 'fx-antonio-egg', 'incubation'),
     hatch: new JsonAtlasEffectVisualDefinition('antonio-hatch', 'fx-antonio-hatch', 'rupture'),

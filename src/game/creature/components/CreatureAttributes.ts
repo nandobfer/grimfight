@@ -14,6 +14,8 @@ export class CreatureAttributes {
     readonly damage = new CreatureAttackDamage()
     private relativeDamage?: { percent: number; onApplied?: (bonus: number) => void }[]
     readonly power = new FinalStatMultiplier()
+    /** Live percentage for AP conversion; flat sources may change between rebuilds. */
+    druidBonus = 0
     private relativePower?: { percent: number; onApplied?: (bonus: number) => void }[]
 
     constructor(private readonly owner: Creature) {}
@@ -36,6 +38,7 @@ export class CreatureAttributes {
         const { attackDamage, abilityPower, ...stats } = computeCreatureStats(this.owner)
         this.damage.reset(attackDamage)
         this.power.reset(abilityPower)
+        this.druidBonus = 0
         Object.assign(this.owner, stats)
         this.owner.armorPenetration = 0
     }

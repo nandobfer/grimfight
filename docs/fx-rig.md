@@ -275,3 +275,7 @@ Cada contato aceito gera um clarão independente. Se o golpe encerrar a rodada, 
 ## Trono Infernal e Necrópole · GRI-187
 
 As famílias `boss-infernal` e `boss-funerary` usam `assets-src/fx/parts/adventure-boss.ts`. Os quadros dão cor e movimento aos avisos. A geometria do golpe, o deslocamento e a resolução de acertos continuam nos sistemas de combate.
+
+## Colheita Macabra
+
+`assets-src/fx/parts/bolor.ts` define os clipes de cogumelo, ruptura, filamento e pulso. Só o cogumelo fica em loop. O filamento é orientado para a direita e ajustado entre os pontos visíveis no instante da colheita. A contagem e a cura pertencem ao personagem. Os sprites entram em `perRoundFx` para a captura cooperativa.

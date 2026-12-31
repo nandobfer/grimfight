@@ -312,3 +312,7 @@ anchoring (`src/game/creature/visual/FeetAnchor.ts`).
 ## Trono Infernal e Necrópole · GRI-187
 
 Bruto Infernal, Espectro, Arquidemônio e Lich usam peças por espécie em `assets-src/creatures/` e a anatomia de expedição. Verifique o apoio e a margem dos chifres, da cauda e das almas orbitais em todas as direções após `pnpm atlas:creatures`.
+
+## Bolor
+
+`assets-src/creatures/bolor` usa a articulação do braço esquerdo como marreta. As poses de golpe e de conjuração admitem margem de desenho. Cabeça, colônia dorsal e tronco usam camadas distintas; o canal `bloom` acende o micélio. Retrato e atlas saem da mesma pele.

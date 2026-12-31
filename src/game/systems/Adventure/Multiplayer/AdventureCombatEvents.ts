@@ -41,6 +41,7 @@ import type { VisualEmitter } from "../../Graphics/SceneGraphics"
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { FxSprite } from "../../../fx/FxSprite"
+import { BolorInfestationFx } from "../../../fx/BolorInfestationFx"
 import { fireVisuals, iceVisuals, ednoVisuals } from "../../../fx/visual/EffectVisualRegistry"
 import { Projectile } from "../../../objects/Projectile/Projectile"
 import type { AdventureSession } from "./AdventureSession"
@@ -634,9 +635,11 @@ export class AdventureCombatEvents {
             }
             if(e.occurrence && event!=="clawArrival" && this.stopped.has(e.occurrence)) return
             if(spell && (!e.occurrence || e.summon || e.volley || (u && u.name!==spell.owner) || (spell.target && e.victim===undefined))) return
+            if ((event==="sporeHarvest" || event==="sporeHeal") && (e.victim!==e.index || e.victimSummon)) return
+            if (event==="sporePlant" && e.victim===e.index) return
             if(isPoison(event) && (!u || u.name!==poisonSounds[event].owner || !e.occurrence || e.summon || e.volley ||
                 poisonSounds[event].mode==="persistent" ||
-                (["venom","catalysis","snakeCast","snakeBite","eggPlant","hatch","bubbleShot","flaskShot","alchemyShot"].includes(event) && e.victim===undefined))) return
+                (["sporePlant","sporeHeal","sporeHarvest","venom","catalysis","snakeCast","snakeBite","eggPlant","hatch","bubbleShot","flaskShot","alchemyShot"].includes(event) && e.victim===undefined))) return
             if((sounds[event].mode==="persistent" && event!=="aegisHum") || (iceOwners[event] && u && u.name!==iceOwners[event]) ||
                 (signature.has(event) && !e.occurrence) ||
                 (traitCue(event) && (this.session.host || !e.occurrence || e.victim===undefined || e.index<0)) ||
@@ -738,6 +741,7 @@ export class AdventureCombatEvents {
             if (o instanceof Phaser.GameObjects.Sprite && !this.tracked.has(o)) this.tracked.set(o, ++this.next)
         for (const [o, id] of this.tracked)
             if (o.active && o.visible && !(o.cameraFilter & this.game.camera.id) && o.texture && o.frame) {
+                if (!BolorInfestationFx.canCapture(o, this.game.camera.id)) continue
                 const shot: Shot = [
                     id,
                     o.texture.key,

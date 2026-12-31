@@ -1,5 +1,33 @@
 {
   "inventory": {
+    "bolor-cap": {
+      "rgba": 43904,
+      "png": 8399,
+      "json": 6283,
+      "w": 112,
+      "h": 98
+    },
+    "bolor-burst": {
+      "rgba": 777796,
+      "png": 201617,
+      "json": 6489,
+      "w": 577,
+      "h": 337
+    },
+    "bolor-return": {
+      "rgba": 177840,
+      "png": 16577,
+      "json": 6446,
+      "w": 171,
+      "h": 260
+    },
+    "bolor-pulse": {
+      "rgba": 598820,
+      "png": 134894,
+      "json": 6449,
+      "w": 395,
+      "h": 379
+    },
     "fireball": {
       "rgba": 552904,
       "png": 90159,
@@ -1058,5 +1086,5 @@
       "h": 164
     }
   },
-  "runtimeRgba": 83010792
+  "runtimeRgba": 84609152
 }

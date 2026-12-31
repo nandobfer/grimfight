@@ -43,6 +43,7 @@ import { EarthDrill } from "../../../objects/Projectile/EarthDrill"
 import { Hot } from "../../../objects/StatusEffect/Hot"
 import { Saulo } from "../../../creature/classes/Saulo"
 import { Antonio } from "../../../creature/classes/Antonio"
+import { Bolor } from "../../../creature/classes/Bolor"
 import { Chichi } from "../../../creature/classes/Chichi"
 import { WindRazor } from "../../../objects/Projectile/WindRazor"
 import { Silvia } from "../../../creature/classes/Silvia"
@@ -348,6 +349,8 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         storm: u instanceof Jacrost && u.storm ? { ...u.storm } : undefined,
         cleaves: u instanceof Helyna ? u.pendingCleaves(ids) : undefined,
         brood: u instanceof Antonio ? u.brood(ids) : undefined,
+        spores: u instanceof Bolor ? u.spores(ids) : undefined,
+        harvestPose: u instanceof Bolor ? u.harvestPose() : undefined,
         pumpkins: u instanceof SkeletonPyromancer ? u.pendingPumpkins() : undefined,
         orbs:
             u instanceof Chichi && !u.master
@@ -427,6 +430,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
     }
     if (u instanceof Saulo && s.gas) u.restoreGas(s.gas)
     if (u instanceof Antonio && s.brood) u.resumeBroodState(s.brood, units)
+    if (u instanceof Bolor) u.resumeSpores(s.spores ?? [],units)
     if (u instanceof SkeletonPyromancer) for (const p of s.pumpkins ?? []) u.plant(p.x, p.y, p.elapsed)
     if (u instanceof Chichi) for (const orb of s.orbs ?? []) u.prepareOrb(orb)
     if (u instanceof Jacrost && u.active && s.storm) u.resumeStorm({ ...s.storm })
@@ -501,6 +505,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
             u.control.motion.step!.remaining = remaining
         }
     }
+    if (u instanceof Bolor && s.harvestPose) u.resumeHarvest(s.harvestPose)
     if (s.attack && u.control && !u.frozen && !u.casting) {
         const victim = s.pending && units.get(s.pending)
         u.animator.resumeAttack(s.attack, victim ? u.control.beginAttack(victim) : () => {})

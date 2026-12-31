@@ -2,6 +2,7 @@ import type { SoundDefinition } from "./AudioCatalog.ts"
 
 export const poisonPack = "veneno-alquimia-07"
 export const poisonCoverage = {
+    bolor: ["Colheita Macabra", "marreta; implantação; eclosão coletiva; cura"],
     lizwan: ["Deadly Poison · Veneno Catalisador", "faca S02; aplicação; catálise instantânea; pulsos silenciosos"],
     saulo: ["Poison Gas · Rastro venenoso · Toxic Overdrive", "sem ataque; escape; rastro até a última nuvem; pressão na ativação"],
     lucio: ["Poison Bubble · Bolha · Poison Nova · Nova venenosa", "preparo S02; lançamento e voo; expansão coletiva; ruptura; expiração silenciosa"],
@@ -10,16 +11,20 @@ export const poisonCoverage = {
     antonio: ["Enxame Devorador", "mordida S02; implantação; incubação silenciosa; eclosão; marcha suspensa na morte"],
 }
 function cue(owner:keyof typeof poisonCoverage, key:string, label:string, duration:number, gain:number, role:"cast"|"detail"|"loop"|"contact"="detail") {
+    const pack=owner==="bolor"?"bolor-263":poisonPack
     const loop=role==="loop"
     return {
-        owner, role, pack:poisonPack, channel:"combat", spatial:true, duration, gain,
+        owner, role, pack, channel:"combat", spatial:true, duration, gain,
         title:`${owner[0].toUpperCase()+owner.slice(1)} · ${poisonCoverage[owner][0]} · ${label}`,
         priority:loop?5:role==="cast"?2:3, groupMs:role==="cast"?0:85, limit:loop?3:2,
         impact:0, mode:loop?"persistent":"instant",
-        files:["a","b","c"].map(v=>`audio/${poisonPack}/${key}-${v}.mp3`),
+        files:["a","b","c"].map(v=>`audio/${pack}/${key}-${v}.mp3`),
     } satisfies SoundDefinition & {owner:string;role:string}
 }
 export const poisonSounds = {
+    sporePlant:cue("bolor","sporePlant","Esporo",.24,.29),
+    sporeHarvest:cue("bolor","sporeHarvest","Eclosão",.85,.82,"cast"),
+    sporeHeal:cue("bolor","sporeHeal","Micélio",.52,.44),
     venom:cue("lizwan","venom","Aplicação",.35,.36),
     catalysis:cue("lizwan","catalysis","Catálise",.78,.78,"cast"),
     escapeGas:cue("saulo","escapeGas","Escape",.44,.42),
