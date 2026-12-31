@@ -35,7 +35,8 @@ export function synergies(names: string[]) {
     })
 }
 export function rebuild(team: PlayerTeam, units: Character[], gear: AdventureEquipment, bossesDefeated?: BossCount) {
-    for (const t of team.activeTraits) for (const u of team.getChildren()) if (t.comp.includes(u.name)) t.removeFrom(u)
+    const beneficiaries = team.getChildren(true)
+    for (const t of team.activeTraits) for (const u of beneficiaries) if (t.wasMember(u)) t.removeFrom(u)
     team.activeTraits = composition(units.map((u) => u.name), bossesDefeated).filter((t) => t.activeStage)
     for(const t of team.activeTraits)if(t.name==='Druid')t.startApplying(units)
     for(const u of units)if(u.name==='lalatina')u.onPlacementChange()

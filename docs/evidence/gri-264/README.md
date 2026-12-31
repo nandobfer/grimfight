@@ -29,3 +29,17 @@ Vitest: 131 testes aprovados nos 11 arquivos selecionados (`Silvano`, `BoardPlac
 Os rigs de `silvano`, `pastor_bear`, `pastor_wolf` e `pastor_raven` incluem o retrato do mestre. FX: `nature-bolt`, `pack-call`, `pack-fury`, `wild-grief`, `raven-dive`, além de Patada e Rake compartilhados com Helyna. Áudio: `alcateia-264`, dez eventos com três variantes sintéticas por evento. Conferências dos geradores de criaturas, FX e áudio concluídas.
 
 Ficam para o GitHub Actions a suíte completa e o TypeScript. Pendentes de conferência manual: arte e mixagem, cooperação em dois navegadores, descida de andar e retomada durante o mergulho. A replicação da troca de textura foi exercitada em teste com o receptor de quadros.
+
+## Revisão 1
+
+`pnpm exec vitest run __tests__/game-creatures/Silvano.test.ts`: 19 testes passaram. Com o código de produção do commit `9a1179bc`, falharam exatamente os cinco casos adicionados:
+
+- Compra por clique com as 15 casas ocupadas: o doador temporário fica sem casa até a fusão encadeada terminar. O trio de nível 3 alheio à fusão mantém as posições e a Rabadon.
+- Retomada das invocações pela serialização de `summonState` e leitura de `restoreSummon`: só o segundo lobo ainda recebe escudo da Bloodthirster.
+- Substituição de Helyna na composição: os dois ursos perdem a reação de Feral ao dano.
+- Perseguição pelo controlador da Aventura: o mesmo lobo acelera sob Luto, desacelera com teia e para com raiz.
+- Voo após a morte do mestre: o corvo circula, mergulha, causa dano e volta à proteção somente depois da subida.
+
+[Recortes em tamanho real na Torre, Chromium](voo-r1.png): circulação, engajamento, mergulho, recuperação, subida e nova circulação. O registro de animação mostrou `walking`, `walking`, `attacking1`, `attacking1`, `casting` e `walking`, respectivamente. Há sobreposição de barras e números durante o contato. O voo usa o relógio de combate e continua independente dos quadros do rig.
+
+A regra de derrota da Aventura segue a decisão D10: sem humano ativo ou reanimação pendente, as feras não prolongam a expedição.

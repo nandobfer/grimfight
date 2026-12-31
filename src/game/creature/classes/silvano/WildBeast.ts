@@ -31,8 +31,11 @@ export abstract class WildBeast extends Character {
     override getAttackingSpeed() {
         return super.getAttackingSpeed() * this.haste
     }
+    get travelMultiplier() {
+        return this.mourning ? 1.25 : 1
+    }
     override get movementSpeed() {
-        return super.movementSpeed * (this.mourning ? 1.25 : 1)
+        return super.movementSpeed * this.travelMultiplier
     }
     override gainRage(value: number) {
         if (!this.frozen) super.gainRage(value * this.haste)
@@ -70,7 +73,7 @@ export abstract class WildBeast extends Character {
         this.resetUi()
         this.fury()
     }
-    inherit(gear?: AdventureEquipment) {
+    inherit(gear?: AdventureEquipment, spent?: readonly string[]) {
         const m = this.master
         if (m.control) this.setAdventureLevel(m.level, heroFactor(m.level))
         else while (this.level < m.level) this.advanceProfile()
@@ -83,7 +86,7 @@ export abstract class WildBeast extends Character {
             item.inherited = true
             item.id = id
             item.temporarySource = source.temporarySource
-            if (m.control) item.expedition = { hits: 0, elapsed: 0, spent: false, preview: false }
+            if (m.control) item.expedition = { hits: 0, elapsed: 0, spent: spent?.includes(id) ?? false, preview: false }
             return item
         })
         for (const i of old) if (!next.includes(i)) this.equipment.detach(i)
@@ -149,12 +152,13 @@ export abstract class WildBeast extends Character {
     snapshot() {
         return {
             slot: this.slot,
+            spent: [...this.items].filter((i) => i.expedition?.spent).map((i) => i.id),
             call: this.call,
             remaining: this.remaining,
             mourning: this.mourning,
             rage: this.rage,
             energy: this.energy,
-            flight: this instanceof OmenRaven ? { phase: this.phase, time: this.time } : undefined,
+            flight: this instanceof OmenRaven ? { phase: this.phase, time: this.time, angle: this.angleInOrbit } : undefined,
         }
     }
     resume(s: ReturnType<WildBeast["snapshot"]>) {
@@ -165,6 +169,7 @@ export abstract class WildBeast extends Character {
         this.energy = s.energy
         if (this instanceof OmenRaven && s.flight) {
             this.time = s.flight.time
+            this.angleInOrbit = s.flight.angle ?? this.angleInOrbit
             this.transition(s.flight.phase)
         }
         this.fury()
@@ -260,9 +265,11 @@ export class OmenRaven extends WildBeast {
         abilityName: "Rasante Dilacerante",
     }
     phase: Phase = "orbit"
+    angleInOrbit = 0
     time = 0
     constructor(m: Silvano, slot: number) {
         super(m, slot, "pastor_raven")
+        this.angleInOrbit = slot ? 0 : Math.PI
         this.energyPerSecond = 22
         this.transition("orbit")
     }
@@ -270,7 +277,7 @@ export class OmenRaven extends WildBeast {
         return `Imune em voo, sem ataques básicos. Com energia cheia, mergulha sobre a menor porcentagem de vida e causa [error.main:${Math.round(s.attackDamage * 3)} (300% AD)]. Fica vulnerável até subir.`
     }
     override get isInvulnerable() {
-        return this.phase === "orbit" || this.phase === "rise" || super.isInvulnerable
+        return this.phase === "orbit" || super.isInvulnerable
     }
     override get avoidanceRadius() {
         return 0
@@ -283,9 +290,27 @@ export class OmenRaven extends WildBeast {
     }
     transition(phase: Phase) {
         this.phase = phase
-        this.canBeTargeted = phase !== "orbit" && phase !== "rise"
+        this.canBeTargeted = phase !== "orbit"
         if (!this.canBeTargeted) this.removeFromEnemyTarget()
         this.setAlpha(this.canBeTargeted ? 1 : 0.72)
+        this.flightPose()
+    }
+    private flightPose() {
+        if (this.frozen) return
+        const action = this.phase === "dive" || this.phase === "recover" ? "attacking1" : this.phase === "rise" ? "casting" : "walking"
+        const key = this.animator.keyFor(action)
+        if (this.anims.currentAnim?.key !== key) this.play({ key, repeat: -1 }, true)
+    }
+    private circle(delta: number) {
+        this.angleInOrbit = (this.angleInOrbit + delta * 0.0025) % (Math.PI * 2)
+        // Tower: keep the chosen cell as the centre. In the dungeon the fallen owner
+        // remains the anchor, so the survivor never drifts away from the encounter.
+        const x = (this.control ? this.master.x : this.boardX) + Math.cos(this.angleInOrbit) * (this.control ? 40 : 24)
+        const y = (this.control ? this.master.y : this.boardY) + Math.sin(this.angleInOrbit) * 16
+        if (this.control?.canPull?.(this, { x, y }) === false) return
+        this.facing = x < this.x ? "left" : "right"
+        this.flightPose()
+        this.fly(x, y, delta)
     }
     protected override strike(t: Creature) {
         new SilvanoFx(t, "dive")
@@ -302,6 +327,7 @@ export class OmenRaven extends WildBeast {
         if (!this.active || this.frozen || this.rooted) return
         this.time = Math.max(0, this.time - delta)
         if (this.phase === "rise" || this.phase === "recover") {
+            if (this.phase === "rise") this.circle(delta)
             if (!this.time) {
                 if (this.phase === "recover") {
                     this.transition("rise")
@@ -324,7 +350,7 @@ export class OmenRaven extends WildBeast {
         }
         const t = this.target
         if (this.phase === "orbit") {
-            if (this.control && this.master.active) this.fly(this.master.x + (this.slot ? 36 : -36), this.master.y - 18, delta)
+            this.circle(delta)
             return
         }
         if (!t || !this.valid(t)) {
@@ -333,8 +359,12 @@ export class OmenRaven extends WildBeast {
             this.time = 750
             return
         }
-        if (this.phase === "approach" && !this.time) this.transition("dive")
         this.updateFacingDirection()
+        if (this.phase === "approach") {
+            if (this.time) return
+            this.transition("dive")
+        }
+        this.flightPose()
         const reached = this.fly(t.x, t.y, delta)
         if (reached && this.phase === "dive") {
             this.transition("recover")

@@ -39,7 +39,7 @@ export class WildBond {
         this.sync()
         return true
     }
-    create(slot: number, point?: { x: number; y: number }, name?: string) {
+    create(slot: number, point?: { x: number; y: number }, name?: string, spent?: readonly string[]) {
         const m = this.master,
             Kind =
                 name === "pastor_bear"
@@ -60,7 +60,7 @@ export class WildBond {
             if (!p) throw Error("Sem posição para a fera")
             u.teleportTo(p.x, p.y)
         }
-        u.inherit()
+        u.inherit(undefined, spent)
         return u
     }
     sync(gear?: AdventureEquipment) {

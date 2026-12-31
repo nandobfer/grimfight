@@ -99,9 +99,11 @@ export class AdventureCompanion extends AdventureCombat {
             return u.stopMoving()
         }
         const danger = this.evasion?.strike
+        // Apply grief to the chosen pace before the controller applies web slowdown.
+        const travel = "travelMultiplier" in u && typeof u.travelMultiplier === "number" ? u.travelMultiplier : 1
         if (this.evasion && danger) {
             if(u.name==='dranho'&&hit(danger,u))u.emit('interrupt-channel')
-            const pace = training.speedFactor * u.speed
+            const pace = training.speedFactor * u.speed * travel
             const speed = pace * (u.webbed ? .4 : 1)
             const inside = hit(danger, u)
             const body = bodyExtentsOf(u)
@@ -257,7 +259,7 @@ export class AdventureCompanion extends AdventureCombat {
         const aim = nav.clear(u, steer, e) ? steer : point
         if (danger && (crosses(danger, u, point) || crosses(danger, u, aim))) return stop()
         const speed = training.speedFactor * (danger ? u.speed : Math.max(u.speed, l.speed * (gap > tile * 2 ? 1.35 : 1)))
-        this.walk(aim, speed, closing && u.attacking)
+        this.walk(aim, speed * travel, closing && u.attacking)
     }
     /** Records on the crossing (saved with it) whether Saulo's last step went by its victim. */
     private contact(victim?: Creature) {

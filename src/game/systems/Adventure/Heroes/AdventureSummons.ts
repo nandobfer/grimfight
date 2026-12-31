@@ -32,7 +32,7 @@ export function restoreSummon(a: ActorState, units: Map<string, Creature>) {
     const owner = units.get(s.owner)
     if (!owner) return
     if(s.beast){
-        const beast=(owner as Character).bond?.create(s.beast.slot,a,a.name)
+        const beast=(owner as Character).bond?.create(s.beast.slot,a,a.name,s.beast.spent)
         if(!beast)return
         beast.id=a.id
         units.set(a.id,beast)

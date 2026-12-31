@@ -32,3 +32,5 @@ Veja o [roteiro e as evidências](../docs/evidence/gri-185/README.md).
 ## Silvano (GRI-264)
 
 Silvano é selecionável como humano ou companheiro. A postura da ficha escolhe ursos, lobos ou corvos. O vínculo bloqueia a troca durante o combate. A expedição conserva a postura na cadeira ou no registro do companheiro.
+
+O estado salvo de cada fera registra os IDs das réplicas com carga consumida e, para corvos, o ângulo da órbita. A retomada reconstrói o consumo antes de aplicar os itens; saves antigos sem esses campos usam a carga e a posição angular iniciais. O recálculo da composição libera os efeitos dos beneficiários anteriores, inclusive feras. Luto modifica o passo de caminhada e esquiva antes da lentidão da teia. Corvos permanecem expostos até concluir a subida.

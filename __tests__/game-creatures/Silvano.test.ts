@@ -26,6 +26,17 @@ import { DruidTrait } from "../../src/game/systems/Traits/DruidTrait"
 import { NatureBolt } from "../../src/game/objects/Projectile/NatureBolt"
 import { AdventureCombatState, DISENGAGE_MS } from "../../src/game/systems/Adventure/AdventureCombatState"
 import { AdventureEquipment } from "../../src/game/systems/Adventure/Economy/AdventureEquipment"
+import { PlayerTeam } from "../../src/game/creature/character/PlayerTeam"
+import { rebuild } from "../../src/game/systems/Adventure/Party/AdventureTraits"
+import { AdventureCompanion } from "../../src/game/systems/Adventure/Party/AdventureCompanion"
+import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
+import { DungeonLayout } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
+import { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
+import { restoreSummon, summonState } from "../../src/game/systems/Adventure/Heroes/AdventureSummons"
+import type { Creature } from "../../src/game/creature/Creature"
+import { OmenRaven } from "../../src/game/creature/classes/silvano/WildBeast"
+import { BLOODTHIRSTER_THRESHOLD } from "../../src/game/systems/Items/completed/Bloodthirster"
 const g = { cols: 5, rows: 6, allowedRowStart: 3, cellW: 64, cellH: 64, left: 0, top: 0 }
 function board(row = 3) {
     const units: Character[] = []
@@ -71,6 +82,73 @@ it("reserves both physical slots or neither", () => {
         center = { col: 1, row: 3 }
     expect(formationFor(geometry, [], center)).toHaveLength(2)
     expect(formationFor(geometry, [{ boardX: 32, boardY: 224 }], center)).toBeUndefined()
+})
+it("buys a donor on a full classic board without displacing the unrelated level-three trio", () => {
+    const { scene } = board()
+    const queue: Array<{ onComplete?: () => void }> = []
+    Object.defineProperties(scene, {
+        arena: { value: undefined },
+        isHydratingSavedRun: { value: false },
+        playerGold: { value: 100, writable: true },
+        runPersistence: { value: { batch: (f: () => unknown) => f(), request: vi.fn(), repair: vi.fn() } },
+    })
+    Object.assign(scene, {
+        canPrepare: () => true,
+        changePlayerGold: (gold: number) => (scene.playerGold = gold),
+        savePlayerCharacters: vi.fn(),
+        invalidateCharacterCount: vi.fn(),
+        audioDirector: undefined,
+        tweens: { killTweensOf: vi.fn(), add: (t: (typeof queue)[number]) => queue.push(t) },
+        input: { setDraggable: vi.fn() },
+    })
+    const team = (scene.playerTeam = new PlayerTeam(scene, true))
+    // Phaser removes destroyed children and destroys them on clear(true,true); StubGroup does neither.
+    for (const group of [team, team.minions]) {
+        const add = group.add.bind(group)
+        Object.assign(group, {
+            add: (c: Character) => {
+                c.once("destroy", () => group.remove(c))
+                return add(c)
+            },
+        })
+    }
+    const clear = team.minions.clear.bind(team.minions)
+    Object.assign(team.minions, {
+        clear: () => {
+            for (const pet of team.minions.getChildren()) {
+                pet.destroy()
+                Object.assign(pet, { scene: undefined })
+            }
+            return clear()
+        },
+    })
+    const heroes = [1, 1, 2, 2, 3].map((level, i) => {
+        const u = CharacterRegistry.create("silvano", scene, `hero${i}`) as Silvano
+        u.levelUpTo(level)
+        team.add(u)
+        return u
+    })
+    const last = heroes[4],
+        item = ItemRegistry.create("rabadon", scene)
+    last.equipment.attach(item)
+    last.refreshStats()
+    const positions = () => [last, ...last.bond.beasts].map((u) => [u.boardX, u.boardY])
+    const before = positions()
+    expect(new Set(team.getChildren(true).map((u) => `${u.boardX}:${u.boardY}`)).size).toBe(15)
+    expect(team.getChildren(true)).toHaveLength(15)
+    team.store.items = [{ character: CharacterRegistry.definition("silvano").offerDto("offer", 1), cost: 1, sold: false }]
+    expect(team.store.buyAutomatic("offer", 0)).toMatchObject({ merge: true })
+    team.normalizeBoardPlacements()
+    expect(team.getById("offer")).toMatchObject({ boardX: 0, boardY: 0 })
+    expect(positions()).toEqual(before)
+    while (queue.length) queue.shift()!.onComplete?.()
+    expect(team.bench.characters).toHaveLength(0)
+    expect(team.getChildren().map((u) => u.level)).toEqual([3, 3])
+    expect(team.contains(last)).toBe(true)
+    expect(positions()).toEqual(before)
+    expect(last.items.has(item)).toBe(true)
+    for (const pet of last.bond.beasts) expect([...pet.items].map((i) => i.key)).toEqual([item.key])
+    expect(team.getChildren(true)).toHaveLength(6)
 })
 function battle(row: number) {
     const a = createCombatArena()
@@ -307,6 +385,107 @@ it("locks species to the shepherd and preserves independent positions", () => {
     }
     m.destroy()
     expect(units).toHaveLength(0)
+})
+it("restores Bloodthirster consumption by wolf before applying inherited items", () => {
+    const { m, enemy, scene } = battle(4)
+    const gear = Object.create(AdventureEquipment.prototype) as AdventureEquipment
+    const map = new DungeonLayout(20, 12, 0)
+    map.carve(1, 1, 18, 10)
+    m.control = new AdventureCompanion(m, new AdventureEncounter("test", "host"), new DungeonNavigation(new DungeonGeometry(map)), 0)
+    m.stance = "middle"
+    const item = ItemRegistry.create("bloodthirster", scene, true)
+    item.id = "sword"
+    item.expedition = { spent: false, preview: false, elapsed: 0, hits: 0 }
+    m.equipment.attach(item)
+    m.bond.sync(gear)
+    const cross = (wolf: Creature) => {
+        const threshold = wolf.maxHealth * BLOODTHIRSTER_THRESHOLD
+        for (let i = 0; i < 50 && wolf.health > threshold; i++) wolf.takeDamage(wolf.maxHealth * 0.05, enemy, "normal")
+        expect(wolf.health).toBeGreaterThan(0)
+        expect(wolf.health).toBeLessThanOrEqual(threshold)
+        return wolf.shield
+    }
+    expect(cross(m.bond.beasts[0])).toBeGreaterThan(0)
+    const ids = new Map<Creature, string>([[m, m.id]])
+    const saved = m.bond.beasts.map((u) =>
+        JSON.parse(JSON.stringify({ name: u.name, id: u.id, x: u.x, y: u.y, summon: summonState(u, ids, 0) })),
+    )
+    m.bond.clear()
+    const units = new Map<string, Creature>([[m.id, m]])
+    for (const a of saved) restoreSummon(a, units)
+    m.bond.sync(gear)
+    expect(cross(m.bond.beasts[0])).toBe(0)
+    expect(cross(m.bond.beasts[1])).toBeGreaterThan(0)
+    expect(item.expedition.spent).toBe(false)
+})
+it("removes the feral reaction from both bears when Helyna leaves the party", () => {
+    const { m, u, v, scene, addPlayer, enemy } = battle(3)
+    const gear = Object.create(AdventureEquipment.prototype) as AdventureEquipment
+    const other = addPlayer(CharacterRegistry.create("helyna", scene, "ally"))
+    rebuild(m.team, [m, other], gear)
+    const feral = m.team.activeTraits.find((t) => t instanceof FeralTrait)!
+    expect(feral.wasMember(u)).toBe(true)
+    m.team.remove(other)
+    const next = addPlayer(CharacterRegistry.create("arthas", scene, "new"))
+    rebuild(m.team, [m, next], gear)
+    expect(m.team.activeTraits.some((t) => t.name === "Feral")).toBe(false)
+    for (const pet of [u, v]) {
+        const ad = pet.attackDamage
+        for (let n = 0; n < 30 && pet.health > pet.maxHealth * 0.25; n++) pet.takeDamage(pet.maxHealth * 0.06, enemy, "normal")
+        expect(pet.active).toBe(true)
+        expect(pet.health).toBeLessThanOrEqual(pet.maxHealth * 0.25)
+        expect(pet.attackDamage).toBe(ad)
+        expect(feral.isThreatened(pet)).toBe(false)
+    }
+})
+it("moves a pursuing wolf faster after grief and still applies the web once", () => {
+    const { m, u, scene, enemy, addPlayer } = battle(4)
+    addPlayer(CharacterRegistry.create("arthas", scene, "ally"))
+    const map = new DungeonLayout(20, 12, 0)
+    map.carve(1, 1, 18, 10)
+    const ai = new AdventureCompanion(u, new AdventureEncounter("test", "host"), new DungeonNavigation(new DungeonGeometry(map)), 0)
+    ai.leader = m
+    u.control = ai
+    Object.assign(scene, {
+        combatClock: { nowMs: 1, frameDeltaMs: 16 },
+        combatProximity: { queryCircle: () => [enemy], queryAvoidanceNeighbors: () => [], invalidate: vi.fn() },
+    })
+    u.teleportTo(200, 200)
+    m.teleportTo(200, 200)
+    enemy.teleportTo(390, 200)
+    const step = () => {
+        ai.decide()
+        expect(u.target).toBe(enemy)
+        const x = u.x
+        u.setPosition(x + u.body.velocity.x * 0.016, u.y + u.body.velocity.y * 0.016)
+        return u.x - x
+    }
+    const base = step()
+    expect(base).toBeGreaterThan(0)
+    m.takeDamage(m.maxHealth * 3, enemy, "normal")
+    expect(step()).toBeCloseTo(base * u.travelMultiplier)
+    expect(u.travelMultiplier).toBeGreaterThan(1)
+    u.webbed = true
+    expect(step()).toBeCloseTo((base * u.movementSpeed) / u.speed)
+    u.rooted = true
+    expect(step()).toBe(0)
+})
+it("circles after the master's death and shows folded then opening wings through a real dive", () => {
+    const { m, u, enemy, lastPlay } = battle(5)
+    if (!(u instanceof OmenRaven)) throw Error("expected raven")
+    m.takeDamage(m.maxHealth * 3, enemy, "normal")
+    const x = u.x,
+        hp = enemy.health
+    u.update(20, 20)
+    expect(u.x).not.toBe(x)
+    expect(lastPlay(u)).toContain("-walking-")
+    for (const phase of ["dive", "recover", "rise", "orbit"]) {
+        for (let i = 0; i < 500 && u.phase !== phase; i++) u.update(i * 20, 20)
+        expect(u.phase).toBe(phase)
+        expect(u.canBeTargeted).toBe(phase !== "orbit")
+        expect(lastPlay(u)).toContain(phase === "rise" ? "-casting-" : phase === "orbit" ? "-walking-" : "-attacking1-")
+        if (phase !== "dive") expect(enemy.health).toBeLessThan(hp)
+    }
 })
 it("only the attacking wolf earns its inherited Guinsoo stack", () => {
     const { m, u, v, scene, attack } = battle(4)

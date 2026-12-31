@@ -24,6 +24,8 @@ export class PlayerTeam extends CreatureGroup {
     store: CharacterStore
     bench: Bench
     activeTraits: Trait[] = []
+    // Bench.isMergeDonor only lasts through the synchronous purchase. The tween can outlive it.
+    private readonly temporaryDonors = new WeakSet<Character>()
 
     constructor(
         scene: Game,
@@ -102,7 +104,11 @@ export class PlayerTeam extends CreatureGroup {
             return this
         }
 
-        if (!this.bench.isMergeDonor?.(child.id) && !this.placeCharacter(child, exact)) {
+        if (this.bench.isMergeDonor?.(child.id)) {
+            // Keep the bench DTO's unset coordinates: occupiedCells ignores them.
+            this.temporaryDonors.add(child)
+        }
+        else if (!this.placeCharacter(child, exact)) {
             throw new Error(`No free board cell for ${child.name}`)
         }
 
@@ -293,7 +299,7 @@ export class PlayerTeam extends CreatureGroup {
         const grid = this.scene.grid
         if (!grid) return false
 
-        const characters = this.getChildren()
+        const characters = this.getChildren().filter((u) => !this.temporaryDonors.has(u))
         const placements = normalizePlacements(characters, grid.geometry())
         let changed = false
 
@@ -309,8 +315,8 @@ export class PlayerTeam extends CreatureGroup {
             if (placement.moved || offCenter) this.placeAt(character, placement.position)
         })
 
-        for(const u of [...characters]){
-            if(!u.bond||this.bench.isMergeDonor?.(u.id))continue
+        for(const u of characters){
+            if(!u.bond)continue
             if(!u.bond.deploy()){
                 this.remove(u)
                 this.recoverToBench(u)
