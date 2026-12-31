@@ -23,6 +23,7 @@ export interface CharacterSheet extends CreatureComputedStats, CreatureComputedS
     displayName: string
     level: number
     abilityName: string
+    baseAbilityPower: number
     baseAttackSpeed: number
     baseCritDamageMultiplier: number
     destinyRolls: number
@@ -49,6 +50,7 @@ export function buildCharacterSheet(name: string, profile: CreatureProfile, leve
         displayName: characterDisplayName(name),
         level,
         abilityName: base.abilityName,
+        baseAbilityPower: base.baseAbilityPower,
         baseAttackSpeed: base.baseAttackSpeed,
         baseCritDamageMultiplier: base.baseCritDamageMultiplier,
         destinyRolls: DEFAULT_DESTINY_ROLLS,
@@ -80,6 +82,7 @@ export function characterSheetFrom(source: CharacterSheetSource, placement: Char
         shield: source.shield,
         attackSpeed: source.attackSpeed,
         speed: source.speed,
+        baseAbilityPower: source.baseAbilityPower,
         baseAttackSpeed: source.baseAttackSpeed,
         baseCritDamageMultiplier: source.baseCritDamageMultiplier,
         destinyRolls: source.destinyRolls,

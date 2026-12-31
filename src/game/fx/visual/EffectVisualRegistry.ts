@@ -300,3 +300,11 @@ export const adventureLootVisuals = {
     gold: new JsonAtlasEffectVisualDefinition('adventure-loot-beam-gold', 'fx-adventure-loot-beam-gold', 'loot'),
 }
 for (const visual of Object.values(adventureLootVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+function tideVisual(id:string) {
+    const visual=new JsonAtlasEffectVisualDefinition(`neryssa-${id}`,`fx-neryssa-${id}`,id)
+    EffectVisualRegistry.register(visual.textureKey, visual)
+    return visual
+}
+export const tideVisuals={orb:tideVisual('orb'),deep:tideVisual('deep'),surf:tideVisual('surf'),
+    burst:tideVisual('burst'),bubble:tideVisual('bubble'),pearl:tideVisual('pearl')}

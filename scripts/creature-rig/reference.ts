@@ -23,7 +23,7 @@ export const RIG_TIMING = {
 export type RigTickContract = readonly [number, number, number | null]
 export const RIG_ACTION_ORDER = ["idle", "walking", "attacking1", "attacking2", "casting"] as const
 const profiles: [string[], RigTickContract[]][] = [
-    [["dranho", "iago", "jacrost", "rokmora", "yue", "robilton", "melisandre", "saulo", "lucio"], [[4, 6, null], [9, 10, null], [8, 12, 5], [6, 12, 4], [7, 8, null]]],
+    [["dranho", "iago", "jacrost", "neryssa", "rokmora", "yue", "robilton", "melisandre", "saulo", "lucio"], [[4, 6, null], [9, 10, null], [8, 12, 5], [6, 12, 4], [7, 8, null]]],
     [["jadis", "banguela"], [[4, 6, null], [9, 10, null], [18, 18, 16], [18, 18, 16], [13, 14, null]]],
     [['ice_elemental', 'glacial_guardian', 'forest_wolf', 'forest_spider', 'ancient_ent', 'infernal_brute', 'wraith', 'archdemon', 'lich', "celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher", "seraph", "devourer", 'kobold_raider', 'drake', 'kobold_bomber', 'elder_dragon', 'skeleton_king'], [[4, 6, null], [9, 10, null], [8, 10, 5], [6, 10, 5], [7, 8, null]]],
     [["zombie", "skeleton", "maximus", "mordred", "dracula", "lizwan", "chichi", "rukia", "ymir", "helyna", "druid_bear", "druid_cat", "grok", "skeleton_assassin", "armored_skeleton"], [[4, 6, null], [9, 10, null], [8, 10, 5], [6, 10, 5], [7, 8, null]]],

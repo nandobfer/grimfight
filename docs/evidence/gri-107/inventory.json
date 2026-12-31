@@ -784,6 +784,48 @@
       "w": 474,
       "h": 474
     },
+    "neryssa-orb": {
+      "rgba": 153360,
+      "png": 18839,
+      "json": 6364,
+      "w": 71,
+      "h": 540
+    },
+    "neryssa-deep": {
+      "rgba": 768140,
+      "png": 137148,
+      "json": 6448,
+      "w": 193,
+      "h": 995
+    },
+    "neryssa-surf": {
+      "rgba": 768140,
+      "png": 132172,
+      "json": 6448,
+      "w": 193,
+      "h": 995
+    },
+    "neryssa-bubble": {
+      "rgba": 789888,
+      "png": 71452,
+      "json": 5104,
+      "w": 748,
+      "h": 264
+    },
+    "neryssa-pearl": {
+      "rgba": 789888,
+      "png": 71452,
+      "json": 5079,
+      "w": 748,
+      "h": 264
+    },
+    "neryssa-burst": {
+      "rgba": 636768,
+      "png": 88501,
+      "json": 5058,
+      "w": 134,
+      "h": 1188
+    },
     "rodolfo-water-orb": {
       "rgba": 213696,
       "png": 40275,
@@ -1086,5 +1128,5 @@
       "h": 164
     }
   },
-  "runtimeRgba": 84609152
+  "runtimeRgba": 88515336
 }

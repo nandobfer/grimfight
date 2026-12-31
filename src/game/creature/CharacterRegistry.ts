@@ -1,3 +1,4 @@
+import { Neryssa } from "./classes/Neryssa"
 import { Game } from "../scenes/Game"
 import { RNG } from "../tools/RNG"
 import { Character, CharacterDto } from "./character/Character"
@@ -153,3 +154,4 @@ CharacterRegistry.register("sorita", Sorita)
 CharacterRegistry.register("iago", Iago)
 CharacterRegistry.register("edno", Edno)
 CharacterRegistry.register("bolor", Bolor)
+CharacterRegistry.register("neryssa", Neryssa)
