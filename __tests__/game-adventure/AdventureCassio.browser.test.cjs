@@ -22,22 +22,30 @@ async function tower(t,action){
     return p
 }
 
-test("Torre: fragmentos terminam após a preparação do próximo andar",async t=>{
+for(const reset of [false,true])test(reset
+    ? "Torre: fragmentos são descartados no reinício da partida"
+    : "Torre: fragmentos terminam após a preparação do próximo andar",async t=>{
     const p=await tower(t,"cassio")
-    await p.evaluate(()=>{
+    await p.evaluate(reset=>{
         const u=s.playerTeam.getChildren()[0]
         const result=window.victory={start:s.floor,states:[],complete:false}
         const record=state=>result.states.push(state)
         s.events.on("gamestate",record)
         const observe=()=>{
             const burst=s.children.list.find(o=>o.sprite==="fx-last-rites-shatter" && o.active)
-            if(!burst)return
+            if(!burst || (reset && s.floor===result.start))return
             s.events.off("postupdate",observe)
             burst.once("animationcomplete",()=>{result.complete=true})
             burst.once("destroy",()=>{
                 result.end=s.floor
                 s.events.off("gamestate",record)
             })
+            if(reset){
+                result.beforeReset=s.floor
+                s.gameOver(false)
+                result.afterReset=s.floor
+                result.active=burst.active
+            }
         }
         s.events.on("postupdate",observe)
         s.events.once("shutdown",()=>{
@@ -49,10 +57,18 @@ test("Torre: fragmentos terminam após a preparação do próximo andar",async t
             for(const enemy of s.enemyTeam.getChildren())if(enemy!==victim)enemy.die()
             victim.health=1
         }))
-    })
-    await p.waitForFunction(()=>window.victory.end!==undefined)
+    },reset)
+    await p.waitForFunction(reset=>reset ? window.victory.afterReset!==undefined : window.victory.end!==undefined,reset)
     const result=await p.evaluate(()=>window.victory)
     t.diagnostic(JSON.stringify(result))
+    if(reset){
+        assert.equal(result.beforeReset,result.start+1)
+        assert.equal(result.afterReset,1)
+        assert.equal(result.active,false)
+        assert.equal(result.complete,false)
+        assert.equal(result.end,1)
+        return
+    }
     assert.equal(result.end,result.start+1)
     assert.deepEqual(result.states,["idle","idle"])
     assert.equal(result.complete,true)

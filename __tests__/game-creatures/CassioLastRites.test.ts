@@ -130,6 +130,7 @@ it("returns to the cast position and shatters on the lethal hit before preparati
     t.health=1
     charge()
     const origin=u.ritual!.origin
+    const listeners=scene.events.listenerCount("gameover")
     expect(origin).not.toEqual({x:u.boardX,y:u.boardY})
     frame(rites.hidden)
     expect(t.active).toBe(false)
@@ -140,10 +141,12 @@ it("returns to the cast position and shatters on the lethal hit before preparati
     expect(bursts).toHaveLength(1)
     expect(bursts[0].active).toBe(true)
     expect(fx).not.toContain(bursts[0])
+    expect(scene.events.listenerCount("gameover")).toBe(listeners+1)
     scene.changeState("idle") // resetFloor repeats idle during preparation
     expect(bursts[0].active).toBe(true)
     scene.changeState("fighting")
     expect(bursts[0].active).toBe(false)
+    expect(scene.events.listenerCount("gameover")).toBe(listeners)
 })
 it.each([false,true])("hides equipment until reveal or interruption (interrupt=%s)",interrupt=>{
     const {u,scene,frame,charge}=setup()

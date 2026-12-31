@@ -22,6 +22,10 @@ As amostras de fase vêm do primeiro `postupdate` observado após a transição.
 
 ## Verificações
 
+### Revisão 3
+
+- Chromium, Torre: após a vitória no andar 1, o teste chamou `gameOver(false)` no andar 2 com a fragmentação em curso. Antes da correção, o efeito seguia ativo na nova partida. Depois, foi destruído durante o reinício, sem concluir a animação. Na transição normal, a animação terminou no andar 2 após os dois eventos `idle`.
+
 ### Revisão 2
 
 - Chromium, Torre: o mouse foi movido uma vez até o ícone de Night Edge. O contorno estava visível antes da conjuração, ficou oculto durante o sumiço e continuou oculto após o retorno por congelamento. O teste com relógio controlado também confirmou o fechamento do tooltip no retorno normal e na interrupção.

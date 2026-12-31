@@ -33,9 +33,11 @@ export class LastRitesFx extends FxSprite {
                 if (state === "fighting") stop()
             }
             scene.events.on("gamestate", onState)
+            scene.events.once("gameover", stop)
             scene.events.once("shutdown", stop)
             this.lifecycle.addDisposer(() => {
                 scene.events.off("gamestate", onState)
+                scene.events.off("gameover", stop)
                 scene.events.off("shutdown", stop)
             })
         } else scene.perRoundFx.add(this)
