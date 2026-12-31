@@ -18,6 +18,12 @@ Em `/?preview=a10`, inicie com Neryssa ou escolha Jacrost e adicione Neryssa em 
 
 ## Verificações
 
+### Correção do CI
+
+O rig declara a flutuação de Neryssa: a corrente translúcida fica alinhada ao pivô e o corpo permanece acima da linha do chão. A bolha e o clarão da pérola usam a seed visual do exportador. A personagem também passou a ter perfil de áudio de cajado.
+
+Foram executados os arquivos afetados: `CharacterStoreShuffle`, `FreezeSpecialActions`, `NeryssaCombat`, `PlayableCharacterContracts`, `MovementContracts`, `PerformanceMonitorUi`, `PilotCombatAudio`, `ProjectileContracts`, `TraitContracts`, `FirePilotVisuals` e `PilotAtlases`. Os casos de loja e Winter mantêm as verificações de composição e congelamento com os dados atualizados. A suíte completa e o TypeScript do projeto ficam para o GitHub Actions.
+
 ### Revisão 5
 
 Em `AdventureNeryssaMultiplayer.test.ts`, a Maré feriu um inimigo oculto, que voltou à visão e morreu por um golpe de Jacrost. Antes da correção, o convidado perdeu a explosão ao receber a morte. Depois, manteve o mesmo sprite na captura comum e na sincronização completa até perder a visão do alvo. Os oito testes passaram.

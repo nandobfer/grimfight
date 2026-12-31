@@ -43,10 +43,10 @@ function halo(id: string): FxRigDefinition {
                     [0.6, 0.85],
                     [1, 0],
                 ],
-                draw: (t) =>
+                draw: (t, random) =>
                     `<g transform="scale(${0.55 + 0.45 * Math.sin((t * Math.PI) / 2)})"><circle r="33" fill="#48ffdc" fill-opacity=".2" stroke="#40ffe4" stroke-width="3"/>
             <path d="M-29 -7Q-22 -29 3 -30M22 19L16 24" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <ellipse rx="39" ry="9" transform="rotate(${t * 100 - 60})" stroke="#c4ffff" fill="none"/></g>`,
+            <ellipse rx="39" ry="9" transform="rotate(${t * 100 - 65 + random() * 10})" stroke="#c4ffff" fill="none"/></g>`,
             },
         ],
     }

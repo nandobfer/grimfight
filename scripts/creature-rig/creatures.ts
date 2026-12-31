@@ -141,6 +141,7 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
     {
         name: "neryssa", kind: "character", rig: tideRig, skin: tideSkin, poses: tidePoses,
         skinDir: "assets-src/creatures/neryssa", feet: HUMANOID_FEET, origin: CREATURE_ORIGIN,
+        locomotion: { kind: "flying", minClearance: 1 },
         ...output("neryssa", RIG_TIMING.standard), initialFrame: INITIAL_FRAME,
     },
     {

@@ -374,6 +374,6 @@ Os escudos são desenhados com `Phaser.GameObjects.Graphics` com mistura aditiva
 
 ## Fixes
 
-## Neryssa — Maré da Vida (GRI-262)
+### Neryssa — Maré da Vida
 
 `Neryssa` alterna ataques e libera uma `LifeTide` por lançamento. `lifeTideImpactCount` compara AP efetivo à base do nível, também disponível em `CharacterSheet`. O total fica fixo; cada chegada recalcula potência, dano ou proteção. O alvo válido permanece durante o voo. A troca por invalidação mantém o lado e o impacto pendente. Morte posterior e congelamento permitem continuar; descarte da rodada ou destruição da dona encerra a corrente.

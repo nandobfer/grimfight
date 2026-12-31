@@ -121,13 +121,18 @@ it("cancels Fandral's approach and rejects a late landing", () => {
 
 it("Winter freezes an attacking monster and Mordred cannot teleport while frozen", () => {
     const { hero, enemy, freeze, playAnimation } = duel("mordred")
+    // Keep this contact a basic attack: Mordred normally starts one hit away from Shadow Step.
+    hero.mana = 0
     const winter = new WinterTrait([hero.name])
     winter.activeStage = Math.min(...winter.stages.keys())
     winter.applyModifier(hero)
     vi.spyOn(RNG, "chance").mockReturnValue(0)
+    const healthBeforeAttack = enemy.health
     enemy.startAttack()
     hero.startAttack()
     playAnimation(hero)
+    expect(enemy.health).toBeLessThan(healthBeforeAttack)
+    expect(enemy.health).toBeGreaterThan(0)
     expect(enemy.frozen).toBe(true)
     expect(enemy.attacking).toBe(false)
     freeze.start()

@@ -250,7 +250,7 @@ describe("store offers influenced by the current composition", () => {
             scriptDraws({
                 uniformNames: ["mordred", "maximus", "laherce"],
                 levels: [1],
-                fractions: [0.99, 0.1, 0.1],
+                fractions: [0.99, 0.5, 0.5],
             })
             store.shuffle()
             return store.items.map((item) => item.character.name)

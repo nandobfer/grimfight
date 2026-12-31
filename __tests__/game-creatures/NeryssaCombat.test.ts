@@ -1,5 +1,5 @@
 import { setup } from "../support/neryssaArena"
-import { expect, it, vi } from "vitest"
+import { afterEach, expect, it, vi } from "vitest"
 import { characterPortraitPath } from "../../src/game/creature/visual/CreatureRigCatalog"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { TraitsRegistry } from "../../src/game/systems/Traits/TraitsRegistry"
@@ -9,6 +9,11 @@ import { heroFactor } from "../../src/game/systems/Adventure/Expedition/Adventur
 import { lifeTideImpactCount } from "../../src/game/creature/classes/NeryssaAbility"
 import { RNG } from "../../src/game/tools/RNG"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
+import { installMemoryStorage } from "../support/creatureWorld"
+
+afterEach(() => {
+    vi.unstubAllGlobals()
+})
 
 it("Winter usa a vítima congelada da Maré e preserva a mira do ataque básico", () => {
     const { arena, scene, unit, target, refill, tick } = setup()
@@ -30,6 +35,8 @@ it("Winter usa a vítima congelada da Maré e preserva a mira do ataque básico"
     expect(basic.health).toBe(basic.maxHealth)
 })
 it("AP do nível, equipamento e ficha concordam; os saltos ficam fixos", () => {
+    vi.stubGlobal("localStorage", undefined)
+    installMemoryStorage()
     const { scene, unit, refill, tick } = setup()
     for (const level of [1, 2, 4]) {
         const sheet = CharacterRegistry.definition("neryssa").sheet(level)

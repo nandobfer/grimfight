@@ -81,6 +81,6 @@ Swift é uma trait de personagens rápidos, incluindo `robilton`. Quando ativa, 
 
 ## Fixes
 
-## Neryssa — Maré da Vida (GRI-262)
+## Neryssa — Maré da Vida
 
 Neryssa integra Druid, Sorcerer e Winter. O eco de Sorcerer lança uma corrente independente, com o multiplicador aplicado à potência de cada chegada. Os impactos de gelo disparam os eventos normais de dano de Winter. Jacrost compartilha Winter; Jadis compartilha Winter e Sorcerer.
