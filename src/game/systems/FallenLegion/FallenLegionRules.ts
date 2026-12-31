@@ -13,7 +13,8 @@ export const legion = {
     crush: 0.5,
     health: 0.1,
 }
-export const shieldGrant = (u: { abilityPower: number; maxHealth: number }) => u.abilityPower + u.maxHealth * legion.health
+export const shieldGrant = (u: { abilityPower: number; maxHealth: number; shield?: number }) =>
+    Math.min(u.abilityPower + u.maxHealth * legion.health, Math.max(0, u.maxHealth - (u.shield ?? 0)))
 export const initialRanks = (u: { baseAbilityPower: number; abilityPower: number }) =>
     2 + 2 * Math.floor(Math.max(0, (u.abilityPower - u.baseAbilityPower) / (u.baseAbilityPower * legion.step) + 1e-10))
 export const stage = (left: number, total: number) =>

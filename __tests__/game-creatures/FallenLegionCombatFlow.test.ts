@@ -1,5 +1,73 @@
 import { arena, feedback, legion } from "../support/legionArena"
 import { expect, it, vi } from "vitest"
+it.each(["attacking1", "attacking2"])("shows shield contact before steel and rise during %s recovery", (attack) => {
+    const { u, t, scene, playAnimation, l } = arena()
+    const events: string[] = []
+    const take = vi.spyOn(t, "takeDamage")
+    Object.assign(scene, { audioDirector: { emit: (key: string) => events.push(key) } })
+    vi.spyOn(u, "getAttackingAnimation").mockReturnValue(attack)
+    Object.assign(u, {
+        anims: { get: () => undefined },
+        setFrame: (name: string) => {
+            expect(u.attacking).toBe(true)
+            expect(take).toHaveBeenCalledOnce()
+            events.push(name)
+            return u
+        },
+    })
+    u.mana = u.maxMana - u.manaPerAttack
+    // Advance the cast while the attack still owns its recovery, before animator cleanup.
+    u.once("animationcomplete", () => l.tick(65))
+    u.combat.startAttack()
+    const frames = u.animator.get(u.animator.keyFor("casting"))!.frames
+    const contact = frames[0].textureFrame
+    expect(typeof contact).toBe("string")
+    expect(l.active).toBe(false)
+    playAnimation(u)
+    expect(events.slice(-4)).toEqual([contact, "legionSteel", "legionRise", frames[1].textureFrame])
+    expect(take).toHaveBeenCalledOnce()
+    expect(u.attacking).toBe(false)
+    expect(l.active).toBe(true)
+})
+
+it("keeps a zero-time order locked through freeze and only hits the announced path", () => {
+    const { u, t, enemy, l, cast, hit } = arena()
+    t.setPosition(330, 224)
+    const other = enemy(70, 224)
+    let x = 1
+    cast()
+    Object.assign(u, { control: { legionAim: () => ({ x, y: 0 }), clearLine: () => true } })
+    hit()
+    const { angle, damage, elapsed } = l.state!
+    expect(elapsed).toBe(0)
+    expect(l.state?.phase).toBe("order")
+    u.frozen = true
+    x = -1
+    u.armor += 10
+    u.setPosition(210, 200)
+    expect(l.state?.phase).toBe("waiting")
+    u.frozen = false
+    l.tick(legion.prepare)
+    expect(l.state).toMatchObject({ phase: "march", angle, damage, x: 200, y: 200 })
+    const hp = t.health, safe = other.health
+    l.tick(legion.advance)
+    expect(t.health).toBeLessThan(hp)
+    expect(other.health).toBe(safe)
+})
+
+it.each(["power", "ally"])("previews the actual capped shield with %s", (source) => {
+    const { u, cast } = arena()
+    if (source === "power") u.attributes.power.subtotal += u.maxHealth
+    else u.gainShield(u.maxHealth - 10)
+    const before = u.shield
+    const preview = u.getAbilityDescription()
+    cast()
+    expect(u.shield).toBeCloseTo(u.maxHealth)
+    const text = `${u.shield - before} de proteção]`
+    expect(preview).toContain(text)
+    expect(u.getAbilityDescription()).toContain(text)
+})
+
 it("lands spear damage and feedback on a secondary victim only at basic impact", () => {
     const { u, t, scene, cast, enemy, playAnimation } = arena()
     t.setPosition(244, 200)

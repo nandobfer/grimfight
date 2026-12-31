@@ -19,6 +19,7 @@ export class Knight extends Character {
     }
 
     readonly legion = new FallenLegion(this)
+    private resolvingHit = false
 
     override getAbilityDescription() {
         const s = this.legion?.state
@@ -37,7 +38,15 @@ export class Knight extends Character {
         return this.legion.available()
     }
     override castAbility() {
-        return this.legion.cast()
+        return this.legion.cast(this.resolvingHit)
+    }
+    override onHit(target = this.target) {
+        this.resolvingHit = true
+        try {
+            super.onHit(target)
+        } finally {
+            this.resolvingHit = false
+        }
     }
     override landAttack() {
         if (this.legion.commands || this.attackLocked || this.frozen) return

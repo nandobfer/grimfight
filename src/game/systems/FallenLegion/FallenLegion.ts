@@ -12,6 +12,9 @@ export class FallenLegion {
     private readonly audio: FallenLegionAudio
     private readonly hit = new Set<Creature>()
     private serial = 0
+    private orderLocked = false
+    private showDuringRecovery = false
+    private static readonly poseMs = 65
     state?: LegionSave
     constructor(private u: Creature) {
         this.fx = new FallenLegionFx(u)
@@ -36,13 +39,13 @@ export class FallenLegion {
             u.scene.state === "fighting"
         )
     }
-    cast() {
+    cast(atImpact = false) {
         if (!this.available()) return false
         this.clear()
         const u = this.u,
             base = initialRanks(u),
             before = u.shield
-        const grant = Math.min(shieldGrant(u), u.maxHealth - before)
+        const grant = shieldGrant(u)
         u.manaLocked = true
         u.gainShield(grant, { healer: u, source: u.abilityName })
         const initial = u.shield - before
@@ -67,9 +70,10 @@ export class FallenLegion {
             damage: 0,
             hit: [],
         })
+        this.showDuringRecovery = atImpact && u.attacking
+        this.draw()
         this.audio.play("legionSteel")
         this.audio.play("legionRise")
-        this.draw()
         return true
     }
     private attach(s: LegionSave) {
@@ -94,6 +98,8 @@ export class FallenLegion {
             if (t) this.hit.add(t)
         }
         this.attach({ ...s, left: Math.min(s.left, this.u.shield) })
+        // A frozen save can already contain the announced charge before its first tick.
+        this.orderLocked = s.phase === "order" || (s.phase === "waiting" && (s.damage > 0 || s.elapsed > 0))
         this.draw()
     }
     private direction() {
@@ -132,11 +138,12 @@ export class FallenLegion {
     private order(s: LegionSave) {
         const u = this.u
         if (u.attacking) u.animator.stop()
-        if (!s.elapsed) {
+        if (!this.orderLocked) {
             s.x = u.x
             s.y = u.y
             s.angle = this.direction()
             s.damage = charge(u)
+            this.orderLocked = true
         }
         s.phase = "order"
         s.elapsed = 0
@@ -251,17 +258,21 @@ export class FallenLegion {
         const s = this.state!,
             u = this.u
         if (!s) return
-        if (!u.frozen && !u.attacking && (s.phase === "order" || (s.phase === "guard" && (!u.moving || s.age < 200)))) {
-            u.facing = facingFromAngle(s.angle)
+        const guardPose = Math.min(3, Math.floor(s.age / FallenLegion.poseMs))
+        if (!u.attacking || guardPose === 3) this.showDuringRecovery = false
+        const posing = s.phase === "order" || (s.phase === "guard" && (!u.moving || s.age < 200))
+        if (!u.frozen && (!u.attacking || this.showDuringRecovery) && posing) {
+            if (!u.attacking) u.facing = facingFromAngle(s.angle)
             const key = u.animator.keyFor("casting"),
                 frames = u.animator.get(key)?.frames
             const pose =
                 s.phase === "order"
                     ? 4 + Math.min(2, Math.floor((3 * s.elapsed) / legion.prepare))
-                    : Math.min(3, Math.floor(s.age / 65))
+                    : guardPose
             const frame = frames?.[pose]
             if (frame && u.frame?.name !== frame.textureFrame) {
-                u.anims.stop()
+                // Replace only the visible pose after impact; the attack still owns its recovery clock.
+                if (!u.attacking) u.anims.stop()
                 u.setFrame(frame.textureFrame)
             }
         }
@@ -272,6 +283,8 @@ export class FallenLegion {
             s = this.state
         if (!s) return
         this.state = undefined
+        this.orderLocked = false
+        this.showDuringRecovery = false
         this.hit.clear()
         this.audio.stop()
         this.fx.destroy()
