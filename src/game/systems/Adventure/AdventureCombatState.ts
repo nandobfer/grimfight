@@ -74,6 +74,12 @@ export class AdventureCombatState {
         const enemies = u.scene.enemyTeam
         if (!enemies || !other.team || (other.team !== enemies && other.team !== enemies.minions)) return
         if(u.master?.name==="silvano")u.master.adventureCombat?.contact(other)
+        this.engage()
+    }
+
+    /** A committed action can precede the first damage event. */
+    engage() {
+        if (!this.unit.active || this.unit.health <= 0 || this.unit.scene?.state !== "fighting") return
         this.advance()
         if (!this.fighting) this.generation++
         this.lastActivity = this.previous

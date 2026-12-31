@@ -28,6 +28,7 @@ type Minion = {
     max: number
     mana: number
     energy?: number
+    resource?: { type: "energy" | "rage"; value: number; max: number }
     mist?: number | string
     /** Warning of a summoned Cryomancer's Nevasca, drawn as the host draws it. */
     warning?: Strike
@@ -67,7 +68,7 @@ export class AdventureA10Events {
     }
     readonly minions = new Map<
         string,
-        { unit: Minion; sprite: Phaser.GameObjects.Sprite; bar: Phaser.GameObjects.Rectangle; ring?: Phaser.GameObjects.Graphics }
+        { unit: Minion; sprite: Phaser.GameObjects.Sprite; bar: Phaser.GameObjects.Rectangle; resourceBar?: Phaser.GameObjects.Rectangle; ring?: Phaser.GameObjects.Graphics }
     >()
     private beams = new Map<number, { fx: DranhoArcaneChannelFx; sources: Creature[] }>()
     private mists = new Map<string, RenewingMistChannel>()
@@ -102,6 +103,9 @@ export class AdventureA10Events {
                 max: u.maxHealth,
                 mana: u.mana,
                 energy: u.name === "pastor_raven" ? u.energy : undefined,
+                resource: u.master.name === "silvano" && u.resourceType !== "mana"
+                    ? { type: u.resourceType, value: u.getCurrentResourceValue(), max: u.getCurrentResourceMax() }
+                    : undefined,
                 warning: warning && structuredClone(warning),
             })
         }
@@ -156,6 +160,18 @@ export class AdventureA10Events {
                 .setPosition(m.x - 16, m.y - 46 * m.scale)
                 .setScale(Math.min(1, Math.max(0, m.hp / m.max)), 1)
                 .setDepth(m.depth + 10000)
+            const r = m.resource
+            if (this.actors[m.owner].name === "silvano" && r && (r.type === "rage" || r.type === "energy") &&
+                Number.isFinite(r.value) && Number.isFinite(r.max) && r.max > 0) {
+                entry.resourceBar ??= this.game.add.rectangle(0, 0, 32, 2).setOrigin(0, 0)
+                entry.resourceBar.setFillStyle(r.type === "rage" ? 0xe54832 : 0xffd43b)
+                    .setPosition(m.x - 16, m.y - 46 * m.scale + 3)
+                    .setScale(Math.min(1, Math.max(0, r.value / r.max)), 1)
+                    .setDepth(m.depth + 10000)
+            } else {
+                entry.resourceBar?.destroy()
+                entry.resourceBar = undefined
+            }
             this.minions.set(m.id, entry)
             this.removed.delete(m.id)
             live.add(m.id)
@@ -165,6 +181,7 @@ export class AdventureA10Events {
                 this.removed.set(id,{owner:m.unit.owner,visible:m.sprite.active && m.sprite.visible,expires:now+200})
                 m.sprite.destroy()
                 m.bar.destroy()
+                m.resourceBar?.destroy()
                 m.ring?.destroy()
                 this.minions.delete(id)
             }

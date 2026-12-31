@@ -38,8 +38,148 @@ import { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/Dung
 import { restoreSummon, summonState } from "../../src/game/systems/Adventure/Heroes/AdventureSummons"
 import type { Creature } from "../../src/game/creature/Creature"
 import { OmenRaven } from "../../src/game/creature/classes/silvano/WildBeast"
+import { Game } from "../../src/game/scenes/Game"
+import { AdventureScene } from "../../src/game/scenes/AdventureScene"
+import { AdventureParty } from "../../src/game/systems/Adventure/Party/AdventureParty"
+import { restoreItemProgress } from "../../src/game/systems/Adventure/Expedition/AdventureFloorSnapshot"
+import { checkpointSources, type Save } from "../../src/game/systems/Adventure/Expedition/AdventurePersistence"
+import type { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
 import { BLOODTHIRSTER_THRESHOLD } from "../../src/game/systems/Items/completed/Bloodthirster"
 import { battle, g } from "../support/silvanoBattle"
+
+function expedition(row: number, attempt: string, spent: string[] = []) {
+    const arena = battle(row)
+    const { scene, m, enemy, u, v } = arena
+    const clock = { nowMs: 0, frameDeltaMs: 20 }
+    Object.assign(scene, { combatClock: clock })
+    Object.defineProperty(scene, "arenaBounds", { value: undefined })
+    const map = new DungeonLayout(18, 16, 0)
+    map.carve(1, 1, 13, 4)
+    map.carve(11, 2, 3, 12)
+    const nav = new DungeonNavigation(new DungeonGeometry(map))
+    const encounter = new AdventureEncounter(attempt, "host")
+    const gear = new AdventureEquipment({} as AdventureLoot, spent)
+    m.id = `${attempt}:host`
+    m.bond.seat = "silvano"
+    m.stance = row === 5 ? "back" : "middle"
+    const bind = (actor: Creature) => {
+        const ai = new AdventureCompanion(actor, encounter, nav, 0)
+        ai.leader = m
+        actor.control = ai
+    }
+    scene.events.on("adventure-summon", bind)
+    for (const actor of [m, u, v]) {
+        bind(actor)
+        actor.teleportTo(150, 120)
+    }
+    enemy.teleportTo(165, 120)
+    enemy.visible = true
+    gear.rebuild(m)
+    const adventure = new AdventureScene("silvano", { size: "small", seed: 264, floor: 1, theme: "dragons-lair" })
+    Object.assign(adventure, {
+        state: "fighting",
+        combatClock: clock,
+        economy: { gear },
+        expedition: { phase: "exploring" },
+        playerTeam: { getChildren: (includeMinions: boolean) => (includeMinions ? [m, ...m.bond.beasts] : [m]) },
+    })
+    scene.events.on("preupdate", adventure["advanceCombat"])
+    const frame = () => {
+        clock.nowMs += clock.frameDeltaMs
+        scene.events.emit("preupdate")
+    }
+    return { ...arena, nav, clock, gear, frame }
+}
+
+it("keeps a mana-driven Call before contact and locks stance during the first approach", () => {
+    const { m, u, frame, enemy } = expedition(5, "call")
+    for (let i = 0; i < 3000 && !u.call; i++) {
+        frame()
+        m.regenMana(20)
+    }
+    expect(u.call).toBeGreaterThan(0)
+    expect(m.mana).toBe(0)
+    frame()
+    expect(u.call).toBeGreaterThan(0)
+    expect(m.adventureCombat?.fighting).toBe(true)
+    expect(enemy.health).toBe(enemy.maxHealth)
+    for (let n = 0; n < DISENGAGE_MS / 20 + 2; n++) frame()
+    expect(u.call).toBe(0)
+    if (!(u instanceof OmenRaven)) throw Error("expected raven")
+    for (let n = 0; n < 500 && u.phase === "orbit"; n++) {
+        frame()
+        u.update(n * 20, 20)
+    }
+    expect(u.phase).toBe("approach")
+    expect(m.adventureCombat?.fighting).toBe(true)
+    const party = Object.assign(Object.create(AdventureParty.prototype), { npc: new Map() })
+    expect(party.changeStance({ unit: m }, m.id)).toBe(false)
+    expect(m.bond.beasts[0]).toBe(u)
+    const hp = enemy.health
+    for (let i = 0; i < 200 && enemy.health === hp; i++) u.update(i * 20, 20)
+    expect(enemy.health).toBeLessThan(hp)
+})
+
+it("routes the first dive around a visible corner with clearance for the entire body", () => {
+    const { u, m, enemy, nav, clock, frame } = expedition(5, "corner")
+    if (!(u instanceof OmenRaven)) throw Error("expected raven")
+    enemy.visible = false
+    Object.assign(u, { width: 32, height: 32, originX: 0.5, originY: 0.5 })
+    const body = bodyExtentsOf(u)
+    const step = () => {
+        frame()
+        u.update(clock.nowMs, 20)
+    }
+    for (let n = 0; n < 500 && u.energy < u.maxEnergy; n++) step()
+    m.teleportTo(10.5 * tile, 4.5 * tile)
+    u.teleportTo(m.x, m.y)
+    enemy.teleportTo(11.5 * tile, 5.45 * tile)
+    enemy.visible = true
+    expect(u.control?.local?.(enemy)).toBe(true)
+    expect(nav.clear(u, enemy, body)).toBe(false)
+    const hp = enemy.health
+    for (let n = 0; n < 300 && hp === enemy.health; n++) {
+        const from = { x: u.x, y: u.y }
+        step()
+        expect(nav.clear(from, u, body)).toBe(true)
+    }
+    expect(enemy.health).toBeLessThan(hp)
+    expect(u.phase).toBe("recover")
+})
+
+it("opens the Tower fight with exactly one rolled Crownguard shield per beast", () => {
+    const { m, u, v, scene } = battle(4)
+    Object.assign(scene, {
+        state: "idle",
+        cancelPendingDrags: vi.fn(),
+        cancelItemDrags: vi.fn(),
+        invalidateCharacterCount: vi.fn(),
+        changeState: Game.prototype.changeState,
+        battleTimer: { start: vi.fn() },
+        battleTimerHud: { update: vi.fn() },
+        applyGameSpeed: vi.fn(),
+    })
+    Object.assign(scene.enemyTeam, { reset: vi.fn() })
+    Object.assign(scene.playerTeam, { reset: () => m.refreshStats() })
+    Object.assign(scene.playerTeam.damageChart, { reset: vi.fn() })
+    const roll = vi
+        .spyOn(ItemRegistry, "randomCompleted")
+        .mockReturnValueOnce(ItemRegistry.create("crownguard", scene))
+        .mockReturnValueOnce(ItemRegistry.create("guinsoo", scene))
+    const shields = [u, v].map((b) => vi.spyOn(b, "gainShield"))
+    try {
+        m.equipment.attach(ItemRegistry.create("thiefsgloves", scene))
+        m.refreshStats()
+        expect(scene.startRound()).toBe(true)
+        expect(roll).toHaveBeenCalledTimes(2)
+        for (const [index, bird] of [u, v].entries()) {
+            expect(shields[index]).toHaveBeenCalledTimes(1)
+            expect(bird.shield).toBeGreaterThan(0)
+        }
+    } finally {
+        roll.mockRestore()
+    }
+})
 function board(row = 3) {
     const units: Character[] = []
     const { scene } = createCreatureScene({
@@ -447,22 +587,165 @@ it("replicates the host's raven charge and atlas frame after an Adventure equipm
         expect(bird.energy - initial).toBeGreaterThan(bird.energyPerSecond / 10)
     }
     const packet = JSON.parse(JSON.stringify(host.capture()))
+    const peer = summonPeer()
+    peer.apply(packet)
+    for (const bird of [u, v]) {
+        const entry = peer.minions.get(bird.id)!
+        expect(entry.unit).toMatchObject({ frame: bird.frame.name, energy: bird.energy })
+        expect(entry.resourceBar?.scaleX).toBeCloseTo(bird.energy / bird.maxEnergy)
+    }
+})
+
+function summonPeer() {
     const guest = createCreatureScene({ state: "fighting" }).scene
     const owner = CharacterRegistry.create("silvano", guest, "guest")
     const display = () => {
-        const obj: object = new Proxy({}, { get: () => () => obj })
+        const obj: object = new Proxy(
+            { scaleX: 0, destroy: vi.fn() },
+            {
+                get: (target, key) =>
+                    key in target
+                        ? Reflect.get(target, key)
+                        : (x: number) => {
+                              if (key === "setScale") target.scaleX = x
+                              return obj
+                          },
+            },
+        )
         return obj
     }
     Object.assign(guest, {
         textures: { exists: () => true, get: () => ({ has: () => true }) },
         add: { sprite: display, rectangle: display },
     })
-    const peer = new AdventureA10Events(guest, [owner])
-    peer.apply(packet)
-    for (const bird of [u, v]) {
-        expect(peer.minions.get(bird.id)?.unit).toMatchObject({ frame: bird.frame.name, energy: bird.energy })
+    return new AdventureA10Events(guest, [owner])
+}
+
+it.each([3, 4])("displays each beast's rage and the spend on the guest for row %i", (row) => {
+    const { scene, m, u, v, attack, enemy } = battle(row)
+    const host = new AdventureA10Events(scene, [m])
+    const peer = summonPeer()
+    for (const beast of [u, v]) {
+        Object.assign(beast, {
+            id: `summon:${beast.slot}`,
+            visible: true,
+            alpha: 1,
+            texture: { key: beast.name },
+            frame: { name: "idle_down_0" },
+        })
     }
+    const send = () => peer.apply(JSON.parse(JSON.stringify(host.capture())))
+    for (let i = 0; i < 20 && u.rage < u.maxRage; i++) {
+        if (row === 3) u.takeDamage(u.maxHealth / 10, enemy, "normal")
+        else attack(u)
+    }
+    send()
+    const bar = peer.minions.get(u.id)!.resourceBar!
+    expect(peer.minions.get(u.id)?.unit.resource).toEqual({ type: "rage", value: u.maxRage, max: u.maxRage })
+    expect(bar.scaleX).toBe(1)
+    expect(peer.minions.get(v.id)?.resourceBar?.scaleX).toBe(0)
+    const hp = enemy.health
+    attack(u)
+    enemy.selfUpdate(100)
+    expect(enemy.health).toBeLessThan(hp)
+    send()
+    expect(bar.scaleX).toBe(0)
+    peer.apply({ minions: [], beams: [], chains: [] })
+    expect(bar.destroy).toHaveBeenCalledOnce()
 })
+const inherited = [
+    { key: "bloodthirster", id: "sword" },
+    { key: "guinsoo", id: "blade" },
+]
+function crossThreshold(wolf: Creature, enemy: Creature) {
+    const threshold = wolf.maxHealth * BLOODTHIRSTER_THRESHOLD
+    for (let i = 0; i < 50 && wolf.health > threshold; i++) wolf.takeDamage(wolf.maxHealth * 0.05, enemy, "normal")
+    expect(wolf.health).toBeGreaterThan(0)
+    expect(wolf.health).toBeLessThanOrEqual(threshold)
+    return wolf.shield
+}
+
+it.each(["stable", "legacy"])("restores a spent shield and earned bonuses across human attempts (%s)", (format) => {
+    const { m, u, enemy, gear, attack, frame } = expedition(4, "first")
+    const equipped = [inherited[0], { key: "lichbane", id: "blade" }, { key: "archangelstaff", id: "staff" }]
+    gear.sync(m, equipped)
+    for (let i = 0; i < 20 && u.rage < u.maxRage; i++) attack(u)
+    expect(u.rage).toBe(u.maxRage)
+    attack(u)
+    expect(u.rage).toBe(0)
+    expect(u.pendingAttackBonuses.size).toBe(1)
+    expect(enemy.health).toBeLessThan(enemy.maxHealth)
+    expect(crossThreshold(u, enemy)).toBeGreaterThan(0)
+    frame()
+    const items = [...u.items].map((i) => ({
+        id: i.id,
+        hits: i.expedition!.hits,
+        elapsed: i.expedition!.elapsed,
+        armed: u.pendingAttackBonuses.has(i.scopeKey),
+    }))
+    expect(items.some((i) => i.hits > 0)).toBe(true)
+    expect(items.some((i) => i.elapsed > 0)).toBe(true)
+    const state = JSON.parse(
+        JSON.stringify(
+            {
+                name: u.name,
+                id: u.id,
+                x: u.x,
+                y: u.y,
+                items,
+                summon: summonState(u, new Map([[m, "silvano"]]), 0),
+            },
+            (_key, value) => (format === "legacy" && typeof value === "string" ? value.replace(/^beast:silvano:/, `${m.id}:`) : value),
+        ),
+    )
+    const next = expedition(4, "second")
+    next.m.bond.clear()
+    next.gear.sync(next.m, equipped)
+    const units = new Map<string, Creature>([["silvano", next.m]])
+    restoreSummon(state, units)
+    const restored = units.get(state.id)!
+    next.gear.rebuild(restored)
+    restoreItemProgress(restored, state.items)
+    next.gear.rebuild(restored)
+    expect(next.m.id).not.toBe(m.id)
+    expect(restored.pendingAttackBonuses.size).toBe(1)
+    expect([...restored.items].map((i) => i.expedition!.hits)).toEqual(items.map((i) => i.hits))
+    expect([...restored.items].map((i) => i.expedition!.elapsed)).toEqual(items.map((i) => i.elapsed))
+    expect(crossThreshold(restored, next.enemy)).toBe(0)
+})
+
+it("keeps the floor charge through a stance swap and a death, independently by slot", () => {
+    const { m, u, gear, enemy, frame, clock } = expedition(4, "swap")
+    gear.sync(m, inherited)
+    expect(crossThreshold(u, enemy)).toBeGreaterThan(0)
+    const sources = checkpointSources({
+        seats: [{ hero: "silvano", wallet: { inventory: [], equipped: inherited } }],
+        members: [],
+    } as Save)
+    expect(gear.consumed.filter((id) => sources.has(id))).toHaveLength(1)
+    const leave = () => {
+        clock.nowMs += DISENGAGE_MS + 1
+        frame()
+        frame()
+    }
+    leave()
+    m.stance = "back"
+    frame()
+    expect(m.bond.beasts[0].name).toBe("pastor_raven")
+    m.stance = "middle"
+    frame()
+    const [wolf, other] = m.bond.beasts
+    expect(wolf.name).toBe("pastor_wolf")
+    expect(crossThreshold(wolf, enemy)).toBe(0)
+    wolf.takeDamage(wolf.maxHealth * 3, enemy, "normal")
+    leave()
+    const revived = m.bond.beasts.find((b) => b.slot === wolf.slot)!
+    expect(revived).not.toBe(wolf)
+    expect(crossThreshold(revived, enemy)).toBe(0)
+    expect(crossThreshold(other, enemy)).toBeGreaterThan(0)
+    expect([...m.items].every((item) => !item.expedition?.spent)).toBe(true)
+})
+
 it("restores Bloodthirster consumption by wolf before applying inherited items", () => {
     const { m, enemy, scene } = battle(4)
     const gear = Object.create(AdventureEquipment.prototype) as AdventureEquipment

@@ -1,3 +1,4 @@
+import { WildBeast } from "../../../creature/classes/silvano/WildBeast"
 import { LichBane } from '../../Items/artifact/LichBane'
 import { Slime } from '../../../creature/monsters/Slime'
 import { AdventureEnemy } from '../AdventureEnemy'
@@ -175,14 +176,7 @@ export class AdventureFloorSnapshot {
             if(a.summon?.beast && !u.adventureCombat)this.economy.gear.rebuild(u)
             if (a.combat && u.adventureCombat) {
                 u.adventureCombat.resume(a.combat, now)
-                for (const i of u.items) {
-                    const p = a.items.find((v) => v.id === i.id)
-                    if (p && i.expedition) {
-                        if(p.armed&&i instanceof LichBane)i.arm(u)
-                        i.expedition.hits = p.hits
-                        i.expedition.elapsed = p.elapsed
-                    }
-                }
+                restoreItemProgress(u, a.items)
                 if (!a.summon||a.summon.beast) this.economy.gear.rebuild(u)
             }
             u.teleportTo(a.x, a.y)
@@ -203,7 +197,7 @@ export class AdventureFloorSnapshot {
                 u.hud?.showShield()
                 u.hud?.showResource(u.mana, u.maxMana)
             } else u.anims.stop()
-            if(a.summon?.beast)(u as import("../../../creature/classes/silvano/WildBeast").WildBeast).resume(a.summon.beast)
+            if (a.summon?.beast && u instanceof WildBeast) u.resume(a.summon.beast)
         }
         if (battle) this.flow.group.replayMinions()
         for (const a of s.actors) {
@@ -233,5 +227,14 @@ export class AdventureFloorSnapshot {
         for (const g of this.groups) for (const agent of g.agents) agent.resumeActions()
         if(s.expedition.phase==='battle') this.flow.group.boss.replaySpecies()
         launch(s.shots, units)
+    }
+}
+export function restoreItemProgress(u: Creature, items: ActorState["items"]) {
+    for (const i of u.items) {
+        const p = items.find(v => v.id === i.id || (u instanceof WildBeast && u.matchesItem(v.id, i.id)))
+        if (!p || !i.expedition) continue
+        if (p.armed && i instanceof LichBane) i.arm(u)
+        i.expedition.hits = p.hits
+        i.expedition.elapsed = p.elapsed
     }
 }

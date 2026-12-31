@@ -39,7 +39,13 @@ export class Thiefsgloves extends Item {
             }
         }
 
-        scope.on(this.scene.events, "gamestate", equipRandomItems)
+        // Silvano must finish equipping both replicas before opening shields are dispatched.
+        if (creature.name === "silvano") {
+            scope.on(this.scene.events, "before-fighting", equipRandomItems)
+            scope.on(this.scene.events, "gamestate", (state: GameState) => {
+                if (state === "idle") equipRandomItems(state)
+            })
+        } else scope.on(this.scene.events, "gamestate", equipRandomItems)
     }
 
     override cleanup(creature: Creature): void {

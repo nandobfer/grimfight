@@ -87,6 +87,8 @@ Pendente de conferência visual na prévia: item recusado voltando ao personagem
 ### Thiefsgloves
 Thiefsgloves possui restrição especial de equipamento e gera itens temporários por rodada. Ele escuta mudança de estado da cena para equipar e limpar esses itens, removendo listeners e sprites temporários em cleanup.
 
+Na Torre, as Luvas de Silvano fazem o sorteio em `before-fighting`. Assim as réplicas das feras já estão equipadas e escutando `gamestate` quando os itens de abertura disparam. A limpeza continua na volta a `idle`.
+
 Itens gerados por Thiefsgloves sao marcados como temporarios. Eles nao entram no DTO de personagem nem na lista persistida da bolsa, e saves antigos com itens extras junto da luva carregam apenas a propria luva.
 
 ## Fixes

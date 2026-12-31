@@ -36,3 +36,7 @@ Silvano é selecionável como humano ou companheiro. A postura da ficha escolhe 
 O estado salvo de cada fera registra os IDs das réplicas com carga consumida e, para corvos, o ângulo da órbita. A retomada reconstrói o consumo antes de aplicar os itens; saves antigos sem esses campos usam a carga e a posição angular iniciais. O recálculo da composição libera os efeitos dos beneficiários anteriores, inclusive feras. Luto modifica o passo de caminhada e esquiva antes da lentidão da teia. Corvos permanecem expostos até concluir a subida.
 
 Quando uma barreira impede alcançar o ponto da órbita, o controlador de companheiro orienta o corvo pela rota navegável até Silvano. O corvo retoma a órbita assim que a passagem fica livre para o corpo inteiro.
+
+O Chamado, o início de um ataque e o compromisso do corvo com uma presa iniciam o relógio de combate antes do impacto. O vínculo bloqueia a troca também durante o voo exposto e limpa as fúrias ao sair de combate. O rasante consulta a folga do corpo até a presa e pode seguir um ponto da rota; sem passagem segura entra em recuperação sem acertar.
+
+O registro de consumos do andar distingue assento humano ou NPC, slot da fera e item original. Trocar a espécie ou reinvocar preserva os consumos. O progresso da cópia equipada volta na retomada pelo mesmo identificador, com leitura dos IDs de tentativa antigos dentro da respectiva fera. O convidado recebe o recurso atual, tipo e capacidade e mantém uma barra por invocação até sua remoção.

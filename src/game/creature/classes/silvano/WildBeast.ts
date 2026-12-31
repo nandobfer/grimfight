@@ -15,6 +15,7 @@ import { Dot } from "../../../objects/StatusEffect/Dot"
 import { ItemRegistry } from "../../../systems/Items/ItemRegistry"
 import { saveItem } from "../../../systems/Items/SavedItem"
 import type { AdventureEquipment } from "../../../systems/Adventure/Economy/AdventureEquipment"
+import { AdventureCombatProgress, beastItemId } from "../../../systems/Adventure/Economy/AdventureCombatProgress"
 import { heroFactor } from "../../../systems/Adventure/Expedition/AdventureBalance"
 import { tile } from "../../../systems/Adventure/Dungeon/DungeonGenerator"
 
@@ -76,14 +77,20 @@ export abstract class WildBeast extends Character {
         else while (this.level < m.level) this.advanceProfile()
         const old = [...this.items]
         const next = [...m.items].map((source) => {
-            const id = `${m.id}:${this.slot}:${source.id}`
+            const owner = m.bond.seat ?? m.id
+            const id = m.control ? beastItemId(owner, this.slot, source.id) : `${m.id}:${this.slot}:${source.id}`
             const existing = old.find((i) => i.id === id)
             if (existing) return existing
             const item = ItemRegistry.create(saveItem(source), this.scene, true)
             item.inherited = true
             item.id = id
             item.temporarySource = source.temporarySource
-            if (m.control) item.expedition = { hits: 0, elapsed: 0, spent: spent?.includes(id) ?? false, preview: false }
+            if (m.control) {
+                const consumed = spent?.some(saved => this.matchesItem(saved, id)) ?? false
+                item.expedition = source.expedition instanceof AdventureCombatProgress
+                    ? source.expedition.replica(owner, this.slot, consumed)
+                    : { hits: 0, elapsed: 0, spent: consumed, preview: false }
+            }
             return item
         })
         for (const i of old) if (!next.includes(i)) this.equipment.detach(i)
@@ -93,6 +100,12 @@ export abstract class WildBeast extends Character {
             this.refreshStats()
         }
         this.fury()
+    }
+    /** Legacy saves scoped the replica to the runtime attempt. The actor already identifies its owner. */
+    matchesItem(saved: string, id: string) {
+        if (saved === id) return true
+        const prefix = `beast:${this.master.bond.seat ?? this.master.id}`
+        return !saved.startsWith("beast:") && id.startsWith(prefix + ":") && saved.endsWith(id.slice(prefix.length))
     }
     private fury() {
         this.attributes.damage.set(this, this.mourning ? { flat: 0, percent: 50 } : undefined)
@@ -348,6 +361,7 @@ export class OmenRaven extends WildBeast {
             for (const t of this.getEnemyTeam().getChildren(true, true))
                 if (this.valid(t) && (!prey || t.health / t.maxHealth < prey.health / prey.maxHealth)) prey = t
             if (prey && this.spendResource(this.maxEnergy)) {
+                this.adventureCombat?.contact(prey)
                 this.target = prey
                 this.transition("approach")
                 this.scene.audioDirector?.emit("wingDive", this, this, false, prey)
@@ -372,7 +386,14 @@ export class OmenRaven extends WildBeast {
             this.transition("dive")
         }
         this.flightPose()
-        const reached = this.fly(t.x, t.y, delta)
+        const destination = this.control?.canPull?.(this, t) === false ? this.control.flightWaypoint?.(t) : t
+        if (!destination || (destination !== t && this.control?.canPull?.(this, destination) === false)) {
+            this.target = undefined
+            this.transition("recover")
+            this.time = 750
+            return
+        }
+        const reached = this.fly(destination.x, destination.y, delta) && destination === t
         if (reached && this.phase === "dive") {
             this.transition("recover")
             this.time = 750

@@ -107,6 +107,7 @@ export abstract class AdventureCombat {
         )
     }
     beginAttack(target: Creature) {
+        if (this.unit.name === "silvano" || this.unit.master?.name === "silvano") this.unit.adventureCombat?.contact(target)
         this.pendingTarget = target
         const id = ++this.action
         return () => {

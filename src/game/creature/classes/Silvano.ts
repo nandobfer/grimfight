@@ -46,6 +46,7 @@ export class Silvano extends Character {
     }
     override castAbility(multiplier = 1) {
         if (!this.active || this.health <= 0 || !this.canStartAbility()) return false
+        this.adventureCombat?.engage()
         const key = `${this.getAnimationTextureName()}-casting-${this.facing}`
         if (!this.attacking && this.getAnimation(key)) this.play({ key, frameRate: 16, repeat: 0 }, true)
         const wave = new SilvanoFx(this, "call")

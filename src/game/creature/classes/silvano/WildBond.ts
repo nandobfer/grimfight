@@ -10,6 +10,8 @@ export class WildBond {
     formation?: Formation
     beasts: WildBeast[] = []
     boss = false
+    seat?: string
+    private wasEngaged = false
     constructor(readonly master: Silvano) {}
     clear() {
         for (const u of this.beasts.splice(0)) if (u.scene) u.destroy()
@@ -67,23 +69,27 @@ export class WildBond {
         for (const u of this.beasts) if (u.scene) u.inherit(gear)
     }
     get engaged() {
-        return this.boss || this.master.adventureCombat?.fighting || this.beasts.some((u) => u.adventureCombat?.fighting)
+        return this.boss || this.master.adventureCombat?.fighting || this.beasts.some((u) =>
+            u.adventureCombat?.fighting || (u.active && u instanceof OmenRaven && u.phase !== "orbit"))
     }
     explore(boss: boolean, gear: AdventureEquipment) {
         this.boss = boss
         const m = this.master
         if (!m.active || m.health <= 0) return
         const Kind = species[m.stance ?? "front"]
-        if (this.engaged && this.beasts.length) return
+        const engaged = this.engaged
+        const leaving = this.wasEngaged && !engaged
+        this.wasEngaged = engaged
+        if (this.wasEngaged && this.beasts.length) return
+        if (leaving) for (const u of this.beasts) if (u.scene) u.calm()
         if (this.beasts.length === 2 && this.beasts.every((u) => u.active && u instanceof Kind)) {
-            for (const u of this.beasts) u.calm()
             return
         }
         for (const u of [...this.beasts]) {
             if (!u.scene || !u.active || !(u instanceof Kind)) {
                 this.beasts.splice(this.beasts.indexOf(u), 1)
                 if (u.scene) u.destroy()
-            } else u.calm()
+            }
         }
         for (let i = 0; i < 2; i++) if (!this.beasts.some((u) => u.slot === i)) this.create(i).inherit(gear)
     }

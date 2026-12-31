@@ -1,5 +1,7 @@
 import { consumePeriodicTicks } from "../../../tools/PeriodicTicks"
 
+export const beastItemId = (owner: string, slot: number, source: string) => `beast:${owner}:${slot}:${source}`
+
 /** The last frame of an encounter has an exclusive upper bound. */
 export function advanceProgress(progress: { elapsed: number; hits: number }, dt: number, period: number, expiring = false) {
     const { ticks, remainderMs } = consumePeriodicTicks(progress.elapsed, dt, period)
@@ -19,6 +21,12 @@ export class AdventureCombatProgress {
         private consumed: Set<string>,
         private record: (id: string) => void,
     ) {}
+
+    replica(owner: string, slot: number, spent: boolean) {
+        const id = beastItemId(owner, slot, this.id)
+        if (spent) this.consumed.add(id)
+        return new AdventureCombatProgress(id, this.consumed, this.record)
+    }
 
     get spent() {
         return this.consumed.has(this.id)
