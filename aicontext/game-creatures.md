@@ -379,3 +379,5 @@ Os escudos são desenhados com `Phaser.GameObjects.Graphics` com mistura aditiva
 `Silvano` é um druida Feral de ataque físico à distância. Cada cópia possui seu próprio `WildBond`. O Chamado renova a fúria das sobreviventes; a morte do mestre ativa Luto até o fim do combate. As fontes coexistem e uma nova morte não duplica o Luto.
 
 `OmenRaven` regenera energia proporcionalmente à sua velocidade de ataque efetiva em relação à base. A velocidade efetiva já inclui as fúrias; o ganho de energia não as multiplica novamente. A barra cheia só inicia um novo rasante em órbita e com alvo válido. A velocidade de ataque não encurta a exposição.
+
+O corvo mantém a presa enquanto ela estiver válida. Se ela morrer antes do impacto, inclusive por reação ao último deslocamento, o mesmo rasante segue para o menor percentual de vida entre os inimigos alcançáveis. Sem substituta, o corvo recupera a carga e cumpre a recuperação e a subida. Perder temporariamente a mira sobre uma presa viva não restitui energia. Um abate pelo próprio rasante conclui o ataque.

@@ -74,3 +74,9 @@ A regra de derrota da Aventura segue a decisão D10: sem humano ativo ou reanima
 ## Revisão 2
 
 F7 — `pnpm exec vitest run __tests__/game-creatures/Silvano.test.ts`: 20 testes passaram. Antes da correção, o primeiro corvo ainda estava a 861 unidades de Silvano após nove segundos simulados no corredor em L. O teste confirma que há uma rota, embora a parede bloqueie o segmento direto. A cada passo, verifica a passagem do corpo inteiro e o limite de deslocamento pelo tempo de combate. Nos três segundos finais, ambos permanecem a menos de uma casa do mestre e passam pelos dois lados dele.
+
+## Versão 3 — continuidade do Rasante Dilacerante
+
+Sequência na Torre em Chromium, com posicionamento controlado e regeneração normal: [mergulho](rasante-dive.png), [mudança de direção após a morte da presa](rasante-redirect.png), [chegada à segunda presa](rasante-recover.png). A segunda presa manteve a vida durante a curva. O corvo passou de `dive` a `recover` ao chegar em (540, 300).
+
+[Medições do combate controlado](rasantes.json): `SILVANO_REDIRECT` identifica a execução de `__tests__/game-creatures/Silvano.test.ts`. Cada entrada com `moment` registra a fase da perda, o par de energia antes/depois do gasto, energia na troca, coordenadas das presas, dano, número exibido e efeitos novos. Os contadores de conjuração e áudio são cumulativos por cenário. `path` registra as trocas sucessivas (presa x/y, corvo x/y, energia); `slots` mostra a ordem dos impactos dos corvos e `corner` o desvio pela passagem na Aventura.

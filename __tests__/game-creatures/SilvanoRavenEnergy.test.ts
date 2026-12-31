@@ -16,6 +16,7 @@ import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { OmenRaven } from "../../src/game/creature/classes/silvano/WildBeast"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { FeralTrait } from "../../src/game/systems/Traits/FeralTrait"
+import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 
 function flock() {
     const arena = battle(5)
@@ -29,6 +30,68 @@ function rate(bird: OmenRaven) {
     bird.regenEnergy(100)
     return (bird.energy - initial) * 10
 }
+
+it("refunds a lost prey once through both furies and waits for recovery before spending again", () => {
+    const { m, u, enemy, v, scene, addEnemy } = flock()
+    const other = addEnemy(MonsterRegistry.create("skeleton", scene), 200, 160)
+    other.canBeTargeted = false
+    const cast = vi.fn()
+    u.on("cast", cast)
+    for (let i = 0; i < 2000 && !u.call; i++) m.regenMana(20)
+    m.takeDamage(m.maxHealth * 5, enemy, "normal")
+    expect(u.mourning).toBe(true)
+    u.attackSpeed *= 0.55
+    for (let i = 0; i < 500 && u.phase === "orbit"; i++) u.update(i * 20, 20)
+    expect(u.phase).toBe("approach")
+    expect(u.call).toBeGreaterThan(0)
+    expect(u.energy).toBe(0)
+    enemy.takeDamage(enemy.maxHealth * 5, v, "normal")
+    u.update(0, 20)
+    expect(u.phase).toBe("recover")
+    expect(u.energy).toBe(u.maxEnergy)
+    other.canBeTargeted = true
+    for (let i = 0; i < 500 && u.phase !== "orbit"; i++) {
+        u.update(i * 20, 20)
+        expect(cast).toHaveBeenCalledOnce()
+    }
+    expect(u.phase).toBe("orbit")
+    const hp = other.health
+    for (let i = 0; i < 500 && other.health === hp; i++) u.update(i * 20, 20)
+    expect(other.health).toBeLessThan(hp)
+    expect(cast).toHaveBeenCalledTimes(2)
+})
+
+it("keeps a full bar through a long redirected flight until the next orbit", () => {
+    const { u, enemy, m, scene, addEnemy } = flock()
+    const second = addEnemy(MonsterRegistry.create("skeleton", scene), 340, 280)
+    const spend = vi.spyOn(u, "spendResource")
+    enemy.health = 1
+    enemy.teleportTo(290, 290)
+    u.attackSpeed *= 100
+    for (let i = 0; i < 500 && u.phase !== "dive"; i++) u.update(i * 20, 20)
+    expect(u.energy).toBe(u.maxEnergy)
+    expect(u.target === enemy).toBe(true)
+    enemy.takeDamage(enemy.maxHealth * 2, m, "normal")
+    const hp = second.health
+    for (let i = 0; i < 500 && u.phase !== "orbit"; i++) {
+        u.update(i * 20, 20)
+        expect(u.energy).toBe(u.maxEnergy)
+        expect(spend).toHaveBeenCalledOnce()
+    }
+    expect(u.phase).toBe("orbit")
+    expect(second.health).toBeLessThan(hp)
+})
+
+it("does not refund temporary untargetability even when the target reference is cleared", () => {
+    const { u, enemy } = flock()
+    for (let i = 0; i < 500 && u.phase === "orbit"; i++) u.update(i * 20, 20)
+    expect(u.phase).toBe("approach")
+    enemy.canBeTargeted = false
+    enemy.removeFromEnemyTarget()
+    u.update(0, 20)
+    expect(u.phase).toBe("recover")
+    expect(u.energy).toBeLessThan(u.maxEnergy)
+})
 
 it("scales each replica in either order and removes its bonus on detach", () => {
     const results = [
@@ -61,11 +124,11 @@ it("scales each replica in either order and removes its bonus on detach", () => 
 it("restarts with the original stagger after the pair is cleared and deployed again", () => {
     const { m, u, v } = flock()
     const initial = [u.energy, v.energy]
-    for (const bird of [u,v]) bird.update(100,100)
-    expect([u.energy,v.energy]).not.toEqual(initial)
+    for (const bird of [u, v]) bird.update(100, 100)
+    expect([u.energy, v.energy]).not.toEqual(initial)
     m.bond.clear()
     expect(m.bond.deploy()).toBe(true)
-    expect(m.bond.beasts.map(bird => bird.energy)).toEqual(initial)
+    expect(m.bond.beasts.map((bird) => bird.energy)).toEqual(initial)
 })
 
 it("follows reductions, blocks invalid speeds and freezes energy", () => {

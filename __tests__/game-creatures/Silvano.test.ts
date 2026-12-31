@@ -1,4 +1,4 @@
-import { it, expect, vi } from "vitest"
+import { it, expect, vi, afterAll } from "vitest"
 import { readFileSync, writeFileSync } from "node:fs"
 const runtime = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
@@ -41,7 +41,7 @@ import { OmenRaven } from "../../src/game/creature/classes/silvano/WildBeast"
 import { Game } from "../../src/game/scenes/Game"
 import { AdventureScene } from "../../src/game/scenes/AdventureScene"
 import { AdventureParty } from "../../src/game/systems/Adventure/Party/AdventureParty"
-import { restoreItemProgress } from "../../src/game/systems/Adventure/Expedition/AdventureFloorSnapshot"
+import { AdventureFloorSnapshot, restoreItemProgress } from "../../src/game/systems/Adventure/Expedition/AdventureFloorSnapshot"
 import { checkpointSources, type Save } from "../../src/game/systems/Adventure/Expedition/AdventurePersistence"
 import type { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
 import { BLOODTHIRSTER_THRESHOLD } from "../../src/game/systems/Items/completed/Bloodthirster"
@@ -118,6 +118,354 @@ it("keeps a mana-driven Call before contact and locks stance during the first ap
     const hp = enemy.health
     for (let i = 0; i < 200 && enemy.health === hp; i++) u.update(i * 20, 20)
     expect(enemy.health).toBeLessThan(hp)
+})
+
+const dives: object[] = []
+afterAll(() => {
+    const run = process.env.SILVANO_REDIRECT
+    if (!run) return
+    const path = "docs/evidence/gri-264/rasantes.json"
+    writeFileSync(path, JSON.stringify({ run, dives }, null, 2) + "\n")
+    expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({ run, dives })
+})
+
+function pursuit(arena = battle(5)) {
+    const { u, v, scene, enemy, effects } = arena
+    if (!(u instanceof OmenRaven && v instanceof OmenRaven)) throw Error("expected ravens")
+    const audio = vi.fn()
+    Object.assign(scene, { audioDirector: { emit: audio } })
+    const casts = vi.fn(),
+        published = vi.fn()
+    u.on("cast", casts)
+    scene.events.on("creature-cast", published)
+    const basic = vi.spyOn(u, "startAttack")
+    const charges: number[][] = []
+    const spend = u.spendResource.bind(u)
+    vi.spyOn(u, "spendResource").mockImplementation((value) => {
+        const before = u.energy
+        const result = spend(value)
+        charges.push([before, u.energy])
+        return result
+    })
+    const add = (x: number, y: number, hp: number, max = 1000) => {
+        const t = arena.addEnemy(MonsterRegistry.create("skeleton", scene), x, y)
+        t.visible = true
+        t.maxHealth = max
+        t.health = hp
+        return t
+    }
+    const kill = (t: Creature) => {
+        t.takeDamage(t.maxHealth * 5, arena.m, "normal")
+        expect(t.active).toBe(false)
+    }
+    let now = 0
+    const step = () => u.update((now += 20), 20)
+    const until = (done: () => boolean, tick = step) => {
+        for (let i = 0; i < 1000 && !done(); i++) tick()
+        expect(done()).toBe(true)
+    }
+    const sounds = (key: string) => audio.mock.calls.filter(([name]) => name === key)
+    enemy.health = 1
+    enemy.teleportTo(280, 100)
+    return { ...arena, u, v, add, kill, charges, casts, published, basic, step, until, sounds, effects }
+}
+
+it.each(["approach", "dive", "arrival"])("continues two paid dives when prey dies during %s", (moment) => {
+    const { u, enemy, step, until, add, kill, charges, casts, published, basic, sounds, effects } = pursuit()
+    const victim = add(55, 128, 3000, 10000)
+    const decoy = add(120, 140, 400)
+    for (let n = 1; n <= 2; n++) {
+        const prey = n === 1 ? enemy : add(280, 100, 1)
+        until(() => u.phase === (moment === "approach" ? "approach" : "dive"))
+        expect(u.target === prey).toBe(true)
+        step()
+        const remaining = u.time
+        const partial = u.energy
+        const hp = victim.health
+        if (moment === "arrival") {
+            const intercept = () => {
+                if (Math.hypot(u.x - prey.x, u.y - prey.y) > 0.001) return
+                u.off("move", intercept)
+                kill(prey)
+            }
+            u.on("move", intercept)
+            until(() => !prey.active)
+            expect(u.x).toBeCloseTo(prey.x)
+            expect(u.y).toBeCloseTo(prey.y)
+        } else {
+            kill(prey)
+            step()
+        }
+        expect(u.target === victim).toBe(true)
+        expect(u.phase).toBe(moment === "approach" ? "approach" : "dive")
+        expect(u.time).toBe(Math.max(0, remaining - 20))
+        expect(u.canBeTargeted).toBe(true)
+        expect(u.energy).toBeGreaterThan(partial)
+        expect(u.energy).toBeLessThan(u.maxEnergy)
+        expect(victim.health).toBe(hp)
+        const energy = u.energy,
+            index = effects.length
+        const text = vi.spyOn(numbers, "showDamageText")
+        until(() => u.phase === "recover")
+        expect(victim.health).toBeLessThan(hp)
+        expect(text).toHaveBeenCalledOnce()
+        expect(text.mock.calls[0][3]).toBe(Math.round(hp - victim.health))
+        expect(effects.slice(index)).toHaveLength(1)
+        expect(effects.indexOf(effects[index])).toBe(index)
+        expect(charges).toHaveLength(n)
+        expect(charges[n - 1]).toEqual([u.maxEnergy, 0])
+        expect(casts).toHaveBeenCalledTimes(n)
+        expect(published).toHaveBeenCalledTimes(n)
+        expect(sounds("wingDive")).toHaveLength(n)
+        expect(sounds("talons")).toHaveLength(n)
+        expect(sounds("talons")[n - 1][4] === victim).toBe(true)
+        expect(basic).not.toHaveBeenCalled()
+        dives.push({
+            moment,
+            n,
+            charge: charges[n - 1],
+            energy,
+            from: [prey.x, prey.y],
+            to: [victim.x, victim.y],
+            damage: hp - victim.health,
+            number: text.mock.calls[0][3],
+            fx: effects.length - index,
+            casts: casts.mock.calls.length,
+            starts: sounds("wingDive").length,
+            hits: sounds("talons").length,
+        })
+        text.mockRestore()
+    }
+    expect(decoy.health).toBe(400)
+})
+
+it("follows consecutive deaths, breaks ties in order and strikes a summoned enemy", () => {
+    const { u, enemy, enemyTeam, scene, kill, add, until, step, charges, casts, sounds } = pursuit()
+    const a = add(250, 160, 100),
+        b = add(205, 210, 100)
+    const protectedEnemy = add(130, 90, 5)
+    Object.assign(scene, { combatClock: { nowMs: 1 } })
+    protectedEnemy.revivalProtectionUntil = Number.MAX_SAFE_INTEGER
+    const minion = MonsterRegistry.create("skeleton", scene)
+    enemyTeam.minions.add(minion)
+    minion.teleportTo(65, 125)
+    minion.refreshStats()
+    const hp = minion.health
+    until(() => u.phase === "dive")
+    const path = []
+    for (const target of [enemy, a, b]) {
+        expect(u.target === target).toBe(true)
+        path.push([target.x, target.y, u.x, u.y, u.energy])
+        kill(target)
+        step()
+        expect(u.phase).toBe("dive")
+    }
+    expect(u.target === minion).toBe(true)
+    protectedEnemy.revivalProtectionUntil = 0
+    until(() => u.phase === "recover")
+    expect(minion.health).toBeLessThan(hp)
+    expect(protectedEnemy.health).toBe(5)
+    expect(charges).toHaveLength(1)
+    expect(casts).toHaveBeenCalledOnce()
+    expect(sounds("talons")).toHaveLength(1)
+    dives.push({ path, damage: hp - minion.health, charges })
+})
+
+it("only the second raven redirects after the first kills their shared target", () => {
+    const { u, v, enemy, add, step, until, sounds, charges } = pursuit()
+    enemy.teleportTo(160, 60)
+    const other = add(285, 175, 750)
+    const second = vi.spyOn(v, "spendResource")
+    // Delay the first bird's flight while its companion naturally finishes charging.
+    until(() => u.phase === "dive")
+    u.frozen = true
+    const tick = () => {
+        step()
+        v.update(0, 20)
+    }
+    const energy = u.energy
+    until(() => v.phase === "approach", tick)
+    expect(u.energy).toBe(energy)
+    expect(v.target === enemy && u.target === enemy).toBe(true)
+    u.frozen = false
+    until(() => !enemy.active, tick)
+    expect(u.phase).toBe("recover")
+    expect(v.target === other).toBe(true)
+    until(() => v.phase === "recover", tick)
+    expect(other.health).toBeLessThan(750)
+    expect(charges).toHaveLength(1)
+    expect(second).toHaveBeenCalledOnce()
+    expect(sounds("talons").map((call) => call[2].slot)).toEqual([u.slot, v.slot])
+    dives.push({
+        slots: sounds("talons").map((call) => call[2].slot),
+        first: enemy.health,
+        second: other.health,
+        starts: sounds("wingDive").length,
+    })
+})
+
+it("cannot land or refund after the bird dies in flight", () => {
+    const { u, enemy, until, step, sounds } = pursuit()
+    until(() => u.phase === "dive")
+    const energy = u.energy
+    u.takeDamage(u.maxHealth * 4, enemy, "normal")
+    for (let i = 0; i < 200; i++) step()
+    expect(u.active).toBe(false)
+    expect(u.energy).toBe(energy)
+    expect(sounds("talons")).toHaveLength(0)
+})
+
+it("stays committed when another prey becomes weaker and resamples health only after a death", () => {
+    const { u, enemy, add, kill, step, until, m, sounds } = pursuit()
+    enemy.health = enemy.maxHealth / 4
+    const preferred = add(240, 110, 500)
+    const wounded = add(90, 115, 800)
+    until(() => u.phase === "dive")
+    wounded.takeDamage(650, m, "true")
+    expect(wounded.health / wounded.maxHealth).toBeLessThan(enemy.health / enemy.maxHealth)
+    step()
+    expect(u.target === enemy).toBe(true)
+    kill(enemy)
+    const before = wounded.health
+    until(() => u.phase === "recover")
+    expect(wounded.health).toBeLessThan(before)
+    expect(preferred.health).toBe(500)
+    expect(sounds("talons")).toHaveLength(1)
+})
+
+it("refunds the paid charge if the sole survivor has no safe route", () => {
+    const arena = expedition(5, "isolated")
+    const { m, u, enemy, add, kill, until, charges, casts, sounds } = pursuit(arena)
+    Object.assign(u, { width: 32, height: 32, originX: 0.5, originY: 0.5 })
+    const tick = () => {
+        arena.frame()
+        u.update(arena.clock.nowMs, 20)
+    }
+    enemy.visible = false
+    until(() => u.energy === u.maxEnergy, tick)
+    m.teleportTo(10.5 * tile, 4.5 * tile)
+    u.teleportTo(m.x, m.y)
+    enemy.teleportTo(9 * tile, 4.5 * tile)
+    enemy.visible = true
+    tick()
+    const blocked = add(10 * tile, 5 * tile - 1, 10)
+    expect(u.control?.canDiveTo?.(blocked)).toBe(false)
+    kill(enemy)
+    tick()
+    expect(u.energy).toBe(u.maxEnergy)
+    expect(u.phase).toBe("recover")
+    until(() => u.phase === "orbit", tick)
+    tick()
+    expect(u.phase).toBe("orbit")
+    expect(charges).toHaveLength(1)
+    expect(casts).toHaveBeenCalledOnce()
+    expect(sounds("talons")).toHaveLength(0)
+    expect(blocked.health).toBe(10)
+})
+
+it("reroutes a paid dive around the corner, skipping a wounded enemy against the wall", () => {
+    const arena = expedition(5, "redirect")
+    const { nav, frame, clock } = arena
+    const { m, u, enemy, add, kill, until, charges } = pursuit(arena)
+    Object.assign(u, { width: 32, height: 32, originX: 0.5, originY: 0.5 })
+    const body = bodyExtentsOf(u)
+    enemy.visible = false
+    const tick = () => {
+        frame()
+        u.update(clock.nowMs, 20)
+    }
+    until(() => u.energy === u.maxEnergy, tick)
+    m.teleportTo(10.5 * tile, 4.5 * tile)
+    u.teleportTo(m.x, m.y)
+    enemy.teleportTo(9 * tile, 4.5 * tile)
+    enemy.visible = true
+    tick()
+    expect(u.target === enemy).toBe(true)
+    const blocked = add(10 * tile, 5 * tile - 1, 10)
+    const next = add(11.5 * tile, 5.45 * tile, 200)
+    expect(u.control?.local?.(blocked)).toBe(true)
+    expect(u.control?.canDiveTo?.(blocked)).toBe(false)
+    expect(nav.clear(u, next, body)).toBe(false)
+    kill(enemy)
+    const path = []
+    tick()
+    expect(u.target === next).toBe(true)
+    until(
+        () => u.y > 5 * tile,
+        () => {
+            const from = { x: u.x, y: u.y }
+            tick()
+            expect(nav.clear(from, u, body)).toBe(true)
+            path.push([u.x, u.y])
+        },
+    )
+    const last = add(12 * tile, 6 * tile, 500)
+    kill(next)
+    until(() => u.phase === "recover", tick)
+    expect(last.health).toBeLessThan(500)
+    expect(charges).toHaveLength(1)
+    dives.push({ corner: path, damage: 500 - last.health, charges })
+})
+
+it.each(["approach", "dive", "lost", "redirected"])("resumes the same Adventure cast: %s", (state) => {
+    const arena = expedition(5, "save")
+    const { m, u, enemy, add, kill, until, step } = pursuit(arena)
+    enemy.teleportTo(250, 120)
+    const other = add(100, 120, 600)
+    until(() => u.phase === (state === "approach" ? "approach" : "dive"))
+    step()
+    if (state === "lost" || state === "redirected") kill(enemy)
+    if (state === "redirected") step()
+    const saved = JSON.parse(
+        JSON.stringify({
+            id: "summon:1",
+            name: u.name,
+            x: u.x,
+            y: u.y,
+            health: u.health,
+            active: u.active,
+            shield: u.shield,
+            energy: u.energy,
+            rage: u.rage,
+            mana: u.mana,
+            facing: u.facing,
+            target: u.target === other ? "other" : "first",
+            summon: summonState(u, new Map([[m, "silvano"]]), 0),
+        }),
+    )
+    const next = expedition(5, "resume")
+    next.m.bond.clear()
+    const first = next.enemy
+    first.teleportTo(enemy.x, enemy.y)
+    first.active = enemy.active
+    const second = next.addEnemy(MonsterRegistry.create("skeleton", next.scene), other.x, other.y)
+    second.visible = true
+    const units = new Map<string, Creature>([
+        ["silvano", next.m],
+        ["first", first],
+        ["other", second],
+    ])
+    const snapshot: AdventureFloorSnapshot = Object.assign(Object.create(AdventureFloorSnapshot.prototype), {
+        groups: [],
+        actors: () => units,
+        flow: { ruler: first, resume: vi.fn() },
+        sight: { geo: { applyDoors: vi.fn() }, resume: vi.fn() },
+        economy: { gear: next.gear, formation: { resumeSelection: vi.fn() } },
+    })
+    const published = vi.fn()
+    next.scene.events.on("creature-cast", published)
+    snapshot.resume({ actors: [saved], expedition: { phase: "explore" } } as Parameters<AdventureFloorSnapshot["resume"]>[0], vi.fn())
+    const bird = units.get(saved.id)
+    if (!(bird instanceof OmenRaven)) throw Error("missing raven")
+    expect([bird.energy, bird.phase, bird.time]).toEqual([u.energy, u.phase, u.time])
+    const victim = enemy.active ? first : second
+    const hp = victim.health
+    until(
+        () => bird.phase === "recover",
+        () => bird.update(0, 20),
+    )
+    expect(victim.health).toBeLessThan(hp)
+    expect(published).not.toHaveBeenCalled()
 })
 
 it("saves the charge for reachable prey when the weakest visible target hugs a wall", () => {

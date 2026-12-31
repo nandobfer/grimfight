@@ -275,6 +275,8 @@ export class OmenRaven extends WildBeast {
         abilityName: "Rasante Dilacerante",
     }
     phase: Phase = "orbit"
+    // Target removal can also mean temporary untargetability, not death.
+    private pursued?: Creature
     angleInOrbit = 0
     time = 0
     constructor(m: Silvano, slot: number) {
@@ -289,7 +291,7 @@ export class OmenRaven extends WildBeast {
         if (this.baseAttackSpeed > 0 && Number.isFinite(gain) && gain > 0) super.gainEnergy(gain)
     }
     static override describeAbility(s: CharacterSheet) {
-        return `Imune enquanto circula, o corvo não realiza ataques básicos. Sua velocidade de ataque acelera a regeneração de energia. Com energia cheia, mergulha sobre o inimigo com menor percentual de vida e causa [error.main:${Math.round(s.attackDamage * 3)} (300% AD)] de dano físico. Fica vulnerável até retornar ao voo.`
+        return `Imune enquanto circula, o corvo não realiza ataques básicos. Sua velocidade de ataque acelera a regeneração de energia. Com energia cheia, mergulha sobre o inimigo com menor percentual de vida e causa [error.main:${Math.round(s.attackDamage * 3)} (300% AD)] de dano físico. Se a presa morrer antes do impacto, continua o rasante contra o próximo inimigo mais ferido. Se não houver outra presa ao alcance, recupera a energia consumida. Fica vulnerável até retornar ao voo.`
     }
     override get isInvulnerable() {
         return this.phase === "orbit" || super.isInvulnerable
@@ -305,6 +307,7 @@ export class OmenRaven extends WildBeast {
     }
     transition(phase: Phase) {
         this.phase = phase
+        if (phase !== "approach" && phase !== "dive") this.pursued = undefined
         this.canBeTargeted = phase !== "orbit"
         if (!this.canBeTargeted) this.removeFromEnemyTarget()
         this.setAlpha(this.canBeTargeted ? 1 : 0.72)
@@ -340,6 +343,37 @@ export class OmenRaven extends WildBeast {
     private valid(t: Creature) {
         return t.active && t.health > 0 && t.canBeTargeted && !t.isInvulnerable && this.control?.local?.(t) !== false
     }
+    private selectPrey() {
+        let prey: Creature | undefined
+        for (const t of this.getEnemyTeam().getChildren(true, true)) {
+            if (prey && t.health / t.maxHealth >= prey.health / prey.maxHealth) continue
+            if (this.valid(t) && this.control?.canDiveTo?.(t) !== false) prey = t
+        }
+        return prey
+    }
+    private recover() {
+        this.target = undefined
+        this.transition("recover")
+        this.time = 750
+    }
+    private redirectDive(previous = this.target ?? this.pursued) {
+        if (!previous?.active || previous.health <= 0) {
+            const next = this.selectPrey()
+            if (next) {
+                this.target = this.pursued = next
+                this.updateFacingDirection()
+                this.flightPose()
+                return next
+            }
+            // Restore the paid charge directly, bypassing attack-speed scaling.
+            super.gainEnergy(this.maxEnergy)
+        }
+        this.recover()
+        return undefined
+    }
+    private canContinueDive() {
+        return this.active && this.health > 0 && this.scene.state === "fighting" && !this.frozen && !this.rooted
+    }
     override update(_time: number, delta: number) {
         this.updateCharUi()
         if (this.scene.state !== "fighting" || !this.active) return
@@ -357,31 +391,24 @@ export class OmenRaven extends WildBeast {
             return
         }
         if (this.phase === "orbit" && this.energy >= this.maxEnergy) {
-            let prey: Creature | undefined
-            for (const t of this.getEnemyTeam().getChildren(true, true)) {
-                if (prey && t.health / t.maxHealth >= prey.health / prey.maxHealth) continue
-                if (this.valid(t) && this.control?.canDiveTo?.(t) !== false) prey = t
-            }
+            const prey = this.selectPrey()
             if (prey && this.spendResource(this.maxEnergy)) {
                 this.adventureCombat?.contact(prey)
-                this.target = prey
+                this.target = this.pursued = prey
                 this.transition("approach")
                 this.scene.audioDirector?.emit("wingDive", this, this, false, prey)
                 this.time = 280
                 this.publishCast()
+                if (!this.canContinueDive()) return
             }
         }
-        const t = this.target
         if (this.phase === "orbit") {
             this.circle(delta)
             return
         }
-        if (!t || !this.valid(t)) {
-            this.target = undefined
-            this.transition("recover")
-            this.time = 750
-            return
-        }
+        const t = this.target && this.valid(this.target) ? this.target : this.redirectDive()
+        if (!t) return
+        this.pursued = t
         this.updateFacingDirection()
         if (this.phase === "approach") {
             if (this.time) return
@@ -390,16 +417,18 @@ export class OmenRaven extends WildBeast {
         this.flightPose()
         const destination = this.control?.canPull?.(this, t) === false ? this.control.flightWaypoint?.(t) : t
         if (!destination || (destination !== t && this.control?.canPull?.(this, destination) === false)) {
-            this.target = undefined
-            this.transition("recover")
-            this.time = 750
+            this.recover()
             return
         }
         const reached = this.fly(destination.x, destination.y, delta) && destination === t
-        if (reached && this.phase === "dive") {
-            this.transition("recover")
-            this.time = 750
-            this.target = undefined
+        if (reached && this.phase === "dive" && this.canContinueDive()) {
+            // Movement emits synchronous reactions. Never spend another movement step here.
+            if (!this.valid(t)) {
+                this.redirectDive(t)
+                return
+            }
+            if (this.target !== t) return
+            this.recover()
             this.strike(t)
         }
     }

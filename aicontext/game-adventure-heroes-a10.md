@@ -39,6 +39,8 @@ Quando uma barreira impede alcançar o ponto da órbita, o controlador de compan
 
 Antes de gastar energia, o corvo escolhe a presa com menor percentual de vida entre as que consegue alcançar com o corpo inteiro, em linha direta ou por rota completa. Se todas estiverem inacessíveis, mantém a carga e continua em órbita.
 
+Se a presa morrer antes do impacto, o anfitrião repete a seleção com os mesmos critérios de visibilidade e passagem, incluindo invocações inimigas. A nova rota parte da posição do corvo. A retomada usa o alvo salvo quando vivo e recupera a perseguição se ele já morreu, sem nova conjuração. Sem alternativa após essa morte, o corvo recupera a carga e permanece exposto até concluir a subida.
+
 O Chamado, o início de um ataque e o compromisso do corvo com uma presa iniciam o relógio de combate antes do impacto. O vínculo bloqueia a troca também durante o voo exposto e limpa as fúrias ao sair de combate. O rasante consulta a folga do corpo até a presa e pode seguir um ponto da rota; sem passagem segura entra em recuperação sem acertar.
 
 O registro de consumos do andar distingue assento humano ou NPC, slot da fera e item original. Trocar a espécie ou reinvocar preserva os consumos. O progresso da cópia equipada volta na retomada pelo mesmo identificador, com leitura dos IDs de tentativa antigos dentro da respectiva fera. O convidado recebe o recurso atual, tipo e capacidade e mantém uma barra por invocação até sua remoção.
