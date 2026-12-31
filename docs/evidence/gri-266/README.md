@@ -25,3 +25,9 @@ A arena de teste inicializa o mock de Phaser e `Game` antes dos módulos da Aven
 Os exportadores atualizam `gri-36/inventory.json` e `gri-107/inventory.json`. `pnpm atlas:fx --check`, `pnpm atlas:arenas --check`, `pnpm audio:check legiao-maximus` (24/24), `pnpm audio:check` e `pnpm check:assets` (155 FX, 61 itens, 74 criaturas) passaram. O Chromium solicitado por `pnpm previews:arenas --check` não estava instalado. O mesmo script `scripts/build-arena-previews.cjs --check` conferiu as 24 miniaturas no container descartável `gri266-check-previews`, usando o Chromium 1254 já disponível e o worktree montado somente para leitura.
 
 Suíte completa, TypeScript, build e `pnpm check:assets --dist` ficam para o GitHub Actions. Não foram feitos instalação de navegador, teste de carga ou sessão multiusuário.
+
+## Revisão 1
+
+16 testes passaram em `FallenLegionFormation`, `FallenLegionCombatFlow`, `FallenLegionCollision` e `AdventureFallenLegionReplication`. A formação em área aberta ocupou 112 posições distintas. O corpo que alcança parede e canal simultaneamente recebe esmagamento; o que só alcança canal para sem bônus. Conforme a seção 5 do plano, o alvo congelado perdeu vida apenas pelo contato inicial e permaneceu na posição original, sem atordoamento adicional.
+
+Os testes de impacto usam o fluxo de animação ou o relógio da arena, verificam vida e crédito, registram o texto visível e interceptam a emissão de partículas do esqueleto na posição atingida. No cooperativo, os testes em memória verificam descarte de movimento pendente, retomada da previsão, guarda e estrelas entre pacotes e origem fixa da ordem.

@@ -28,6 +28,10 @@ export class Battlefield {
     static of(u: Creature) {
         return new Battlefield(u.control ? undefined : u.scene.arenaBounds, u.control?.obstacles)
     }
+    contains(p: Point) {
+        const floor = (this.walls as DungeonGeometry | undefined)?.floor
+        return !floor || (p.x >= floor.x && p.y >= floor.y && p.x < floor.x + floor.width && p.y < floor.y + floor.height)
+    }
     sweep(a: Point, b: Point, e: BodyExtents) {
         const dx = b.x - a.x,
             dy = b.y - a.y
@@ -35,7 +39,7 @@ export class Battlefield {
             solid = false
         const clip = (f: number, wall: boolean) => {
             if (f >= 0 && f <= t) {
-                solid = f === t && t < 1 ? solid && wall : wall
+                solid = wall || (f === t && solid)
                 t = f
             }
         }
@@ -67,18 +71,23 @@ export class Battlefield {
                 )
                     continue
                 const f = entryFraction(from, to, r, w, h)
-                if (f <= t) clip(f, this.solid(r, from.x + dx * f + w / 2, from.y + dy * f + h / 2))
+                if (f <= t) clip(f, this.solid(r, from.x + dx * f, w))
             }
         }
         return { x: a.x + dx * t, y: a.y + dy * t, solid, t }
     }
-    private solid(r: Rect, x: number, y: number) {
+    private solid(r: Rect, left: number, width: number) {
         const map = (this.walls as DungeonGeometry)?.map
         if ("id" in r) return false
         if (!map || !map.channels) return true
         const tile = r.height
-        const col = Math.floor(Math.max(r.x, Math.min(x, r.x + r.width - 0.001)) / tile)
-        const row = Math.floor(Math.max(r.y, Math.min(y, r.y + r.height - 0.001)) / tile)
-        return !map.channels.has(row * map.width + col)
+        // A merged row may contain both wall and abyss. A side hit touches only its end cell.
+        const row = Math.floor(r.y / tile)
+        const first = Math.max(r.x / tile, Math.min(Math.floor(left / tile), (r.x + r.width) / tile - 1))
+        const last = Math.max(first, Math.min(Math.ceil((left + width) / tile) - 1, (r.x + r.width) / tile - 1))
+        for (let col = first; col <= last; col++) {
+            if (!map.channels.has(row * map.width + col)) return true
+        }
+        return false
     }
 }

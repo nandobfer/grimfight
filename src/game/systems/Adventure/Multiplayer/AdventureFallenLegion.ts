@@ -8,6 +8,9 @@ import { validFrame, type LegionFrame } from "../../FallenLegion/FallenLegionRul
 import type { DungeonGeometry } from "../Dungeon/DungeonGeometry"
 
 export class AdventureFallenLegion {
+    static commands(u: Creature) {
+        return u instanceof Knight && u.legion.commands
+    }
     private stars = new Map<Creature, Phaser.GameObjects.Image>()
     captureStuns(actors: Creature[]) {
         const stuns: [number, number][] = []
@@ -45,7 +48,18 @@ export class AdventureFallenLegion {
                 this.stars.delete(u)
             }
     }
-    private views = new Map<Creature, FallenLegionFx>()
+    private views = new Map<Creature, { fx: FallenLegionFx; frame: LegionFrame; field: Battlefield }>()
+    redraw() {
+        for (const [u, stars] of this.stars)
+            stars.setPosition(u.x, u.y - 42).setDepth(u.depth + 2).setVisible(u.active && u.visible)
+        for (const [u, { fx, frame, field }] of this.views) {
+            if (frame.phase === "guard") {
+                frame.x = u.x
+                frame.y = u.y
+            }
+            fx.draw(new Formation(field, frame))
+        }
+    }
     capture(actors: Creature[]) {
         const frames: LegionFrameWithActor[] = []
         actors.forEach((u, index) => {
@@ -63,20 +77,19 @@ export class AdventureFallenLegion {
                 const u = actors[frame.index]
                 if (!u?.active || u.name !== "maximus" || !seen.has(u) || next.has(u)) continue
                 next.add(u)
-                const view = this.views.get(u) ?? new FallenLegionFx(u)
-                this.views.set(u, view)
-                view.draw(new Formation(new Battlefield(undefined, geo), frame))
+                const fx = this.views.get(u)?.fx ?? new FallenLegionFx(u)
+                this.views.set(u, { fx, field: new Battlefield(undefined, geo), frame: { ...frame } })
             }
         for (const [u, view] of this.views)
             if (!next.has(u)) {
-                view.destroy()
+                view.fx.destroy()
                 this.views.delete(u)
             }
     }
     dispose() {
         for (const stars of this.stars.values()) stars.destroy()
         this.stars.clear()
-        for (const view of this.views.values()) view.destroy()
+        for (const view of this.views.values()) view.fx.destroy()
         this.views.clear()
     }
 }

@@ -2,6 +2,17 @@ import { it, expect } from "vitest"
 import { arena } from "../support/legionArena"
 import { Battlefield } from "../../src/game/systems/FallenLegion/FallenLegionCollision"
 import { Formation } from "../../src/game/systems/FallenLegion/FallenLegionFormation"
+it("deploys extra AP pairs in distinct ranks beyond the combined march and spear range", () => {
+    const { u, l, cast } = arena()
+    u.attributes.power.subtotal = u.baseAbilityPower * 12
+    cast()
+    const frame = { ...l.state!, angle: 0, x: 700 }
+    const field = new Battlefield({ left: 0, right: 900, top: 0, bottom: 400 })
+    const { slots } = new Formation(field, frame)
+    expect(frame.count).toBeGreaterThan(88)
+    expect(new Set(slots.map(p => `${p.x},${p.y}`)).size).toBe(frame.count)
+    expect(slots.at(-1)!.x).toBeLessThan(slots[87].x)
+})
 it("grows from the center and compresses crowded ranks without deleting logical units", () => {
     const { l, cast } = arena()
     cast()

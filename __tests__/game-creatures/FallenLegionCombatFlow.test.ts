@@ -1,5 +1,29 @@
-import { arena, legion } from "../support/legionArena"
+import { arena, feedback, legion } from "../support/legionArena"
 import { expect, it, vi } from "vitest"
+it("lands spear damage and feedback on a secondary victim only at basic impact", () => {
+    const { u, t, scene, cast, enemy, playAnimation } = arena()
+    t.setPosition(244, 200)
+    const side = enemy(250, 224), outside = enemy(250, 320)
+    const hp = side.health, untouched = outside.health
+    cast()
+    const { layers, particles } = feedback(scene)
+    const fx = vi.spyOn(scene, "onHitFx")
+    const credit = vi.fn()
+    u.on("dealt-damage", credit)
+    u.combat.startAttack()
+    expect(side.health).toBe(hp)
+    expect(fx).not.toHaveBeenCalled()
+    playAnimation(u)
+    const loss = hp - side.health
+    expect(loss).toBeGreaterThan(0)
+    expect(credit.mock.calls.find(([target]) => target === side)?.[1]).toBeCloseTo(loss)
+    expect(layers.some(p => p.visible && p.value === String(Math.round(loss)) && Math.abs(p.x - side.x) <= 2 && p.y < side.y)).toBe(true)
+    expect(particles).toHaveBeenCalledWith(scene, "bone", side.x, side.y, expect.any(Number))
+    expect(fx).toHaveBeenCalledWith("normal", side.x, side.y, side)
+    expect(outside.health).toBe(untouched)
+    expect(fx.mock.calls.some(call => call[3] === outside)).toBe(false)
+    vi.restoreAllMocks()
+})
 it("tracks only the actual grant, crosses all stages and preserves external shields", () => {
     const { u, l, hit, cast } = arena(),
         broken = vi.fn()

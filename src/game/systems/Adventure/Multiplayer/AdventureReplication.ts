@@ -117,7 +117,6 @@ export class AdventureReplication {
     private frames = new Sequence()
     private transitions = new Sequence()
     private prediction = new AdventurePrediction()
-    private blocked = false
     private sent = 0
     private dirty = new Set<number>()
     private ready = false
@@ -428,7 +427,7 @@ export class AdventureReplication {
                 u.rotation,
                 u.active,
                 u.target ? this.actors.indexOf(u.target) : -1,
-                u.rooted || movementBlocked(u),
+                u.rooted || movementBlocked(u) || AdventureFallenLegion.commands(u),
                 this.party[i]?.ack ?? 0,
                 u.facing,
             ])
@@ -620,10 +619,9 @@ export class AdventureReplication {
             u.active = alive
             if(i<this.party.length) this.game.dungeonAudio?.walk(u,x,y,f.full || blocked || f.halt || f.end)
             if (u === this.local.unit) {
-                this.blocked = blocked || u.rooted
-                if (u.rooted) this.prediction.reset()
+                this.prediction.blocked = blocked || u.rooted
                 const p =
-                    f.full || this.blocked || !alive || this.economy.blocked || (u.name==='mordred'&&Math.hypot(u.x-x,u.y-y)>40) ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
+                    f.full || this.prediction.blocked || !alive || this.economy.blocked || (u.name==='mordred'&&Math.hypot(u.x-x,u.y-y)>40) ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
                 u.body.reset(p.x, p.y)
             } else if (f.full || blocked || u.name==='mordred' || !alive || Math.hypot(x - u.x, y - u.y) > 128) {
                 this.targets.delete(u)
@@ -649,7 +647,7 @@ export class AdventureReplication {
             const c = local.encounter.command,
                 u = local.unit
             if (!c || !u.active || this.economy.blocked || this.economy.expedition?.view?.ready?.includes(s.id)) return u.stopMoving()
-            const v = velocity(c.moveX, c.moveY, u.speed*(u.webbed ? 0.4 : 1), this.blocked||u.rooted)
+            const v = velocity(c.moveX, c.moveY, u.speed*(u.webbed ? 0.4 : 1), this.prediction.blocked||u.rooted)
             u.setVelocity(v.x, v.y)
             this.prediction.push({ sequence: c.sequence, x: (v.x * delta) / 1000, y: (v.y * delta) / 1000 })
             const input = [c, g.camera.width, g.camera.height, local.epoch]
@@ -670,6 +668,7 @@ export class AdventureReplication {
     }
     after(delta: number) {
         if (!this.session.host && this.ready && !this.ended) {
+            this.legions.redraw()
             this.combat.revealAudio(this.audioFrame, this.observed)
             if(this.feralFrame!==undefined){
                 this.game.audioDirector?.traits?.apply(this.feralFrame,this.actors,this.observed,

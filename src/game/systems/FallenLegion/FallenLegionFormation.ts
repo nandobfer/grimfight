@@ -14,10 +14,13 @@ export class Formation {
         const { angle, x, y, count } = frame
         this.dx = Math.cos(angle)
         this.dy = Math.sin(angle)
-        // Beyond the depth of the local formation, represent coincident ranks by multiplicity.
-        for (let row = 0; row * 26 <= legion.distance + legion.reach && this.slots.length < count; row++) {
+        // Only the available ground limits depth. Compress excess ranks after reaching an obstacle.
+        for (let row = 0; this.slots.length < count; row++) {
             const center = this.forward({ x, y }, 6 - row * 26)
-            if (field.sweep(frame, center, footprint).t < 1) break
+            if (!field.contains(center) || field.sweep(frame, center, footprint).t < 1) {
+                if (!row) continue
+                break
+            }
             const before = this.slots.length
             for (let col = 1; col <= 4; col++)
                 for (const side of [-1, 1]) {
