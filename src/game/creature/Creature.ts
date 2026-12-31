@@ -983,6 +983,11 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.animator.idle()
     }
 
+    /** A moving unit may need to finish an action pose before showing its walk cycle. */
+    get canPlayWalkAnimation(): boolean {
+        return true
+    }
+
     /** Local animation of this sprite, or the shared one registered for its visual. */
     getAnimation(key: string): Phaser.Animations.Animation | undefined {
         return this.animator.get(key)

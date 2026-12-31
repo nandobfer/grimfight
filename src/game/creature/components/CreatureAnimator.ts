@@ -57,7 +57,7 @@ export class CreatureAnimator {
     }
 
     walk() {
-        if (this.owner.frozen) return
+        if (this.owner.frozen || !this.owner.canPlayWalkAnimation) return
         this.owner.play(this.keyFor("walking"), true)
     }
 

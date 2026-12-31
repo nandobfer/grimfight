@@ -81,6 +81,9 @@ export class Luna extends AlternatingAttackCharacter {
     private get playingEclipse() {
         return this.aspect === "front" && this.anims.isPlaying === true && this.anims.currentAnim?.key.startsWith("luna_warrior-casting-")
     }
+    override get canPlayWalkAnimation() {
+        return !this.playingEclipse
+    }
     override idle() {
         if (!this.playingEclipse) super.idle()
     }
