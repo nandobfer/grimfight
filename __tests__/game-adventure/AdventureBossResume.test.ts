@@ -9,6 +9,7 @@ vi.mock("phaser", () => new Proxy({ __esModule: true }, {
 import { createCreatureScene } from "../support/creatureWorld"
 import { permissive } from "../support/phaserRuntimeStub"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
+import { Cassio } from "../../src/game/creature/classes/Cassio"
 import { CreatureGroup } from "../../src/game/creature/CreatureGroup"
 import { EnemyTeam } from "../../src/game/creature/monsters/EnemyTeam"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
@@ -123,7 +124,7 @@ function floor(plan: AdventureBossPlan, store: Storage, settings: Parameters<typ
         flow as never,
         [],
     )
-    return { scene, hero, king, group, snapshot, resumed }
+    return { scene, hero, king, group, snapshot, resumed, roster, party, authority }
 }
 
 function storage() {
@@ -557,6 +558,43 @@ describe("habilidade nativa do chefe", () => {
         }
         return { summon, announce }
     }
+    it("salva sem Cássio após o desaparecimento da vítima priorizada pelo convidado", ({ onTestFinished }) => {
+        const store = storage()
+        onTestFinished(() => { vi.unstubAllGlobals() })
+        const plan = planFor("skeleton_necromancer")
+        const a = floor(plan, store)
+        const { summon } = summonedCryomancer(a)
+        const guest = new Cassio(a.scene, "guest")
+        a.scene.playerTeam.add(guest)
+        guest.refreshStats()
+        guest.teleportTo(center.x, center.y + 100)
+        guest.restorePriority(summon, "boss")
+        const seat = a.roster.seat("cassio")
+        a.authority.players.set("guest", seat.wallet)
+        Object.assign(a.party, { humans: [{ seat: seat.hero, unit: guest, encounter: { playerId: "guest" } }] })
+        a.snapshot.save()
+        const first = read(store)
+        const priority = (s: FloorState) => s.actors.find(actor => actor.id === "cassio")!.actions.ranged
+        expect(priority(first.floor!)).toMatchObject({ kind: "cassio", state: { phase: "priority", victim: summon.id } })
+
+        const b = floor(plan, store)
+        b.snapshot.resume(first.floor!, () => {})
+        b.snapshot.resumeActions(first.floor!)
+        b.snapshot.save()
+        const alive = read(store)
+        expect(priority(alive.floor!)).toEqual(priority(first.floor!))
+        const [guard] = b.group.minions
+        // Phaser drops the scene on destruction; the test sprite only clears active.
+        guard.once("destroy", () => { Object.assign(guard, { scene: undefined }) })
+        b.king.takeDamage(b.king.maxHealth * 10, b.hero, "true")
+        expect(b.group.minions).toHaveLength(0)
+        b.snapshot.save()
+        const next = read(store)
+        expect(next.revision).toBe(alive.revision + 1)
+        expect(next.floor!.actors.some(actor => actor.id === summon.id)).toBe(false)
+        expect(priority(next.floor!)).toBeUndefined()
+        expect(next.seats).toEqual(alive.seats)
+    })
     it("a Nevasca anunciada pelo Criomante invocado volta com a mesma área, o tempo restante e um único impacto", () => {
         const store = storage()
         const plan = planFor("skeleton_necromancer")
