@@ -10,6 +10,7 @@ import { createCreatureScene } from "../support/creatureWorld"
 import { permissive } from "../support/phaserRuntimeStub"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { adventure } from "../support/cassioArena"
+import * as damageNumbers from "../../src/game/ui/DamageNumbers"
 import { rites } from "../../src/game/creature/classes/LastRites"
 import { restoreRanged } from "../../src/game/systems/Adventure/Expedition/AdventureA09Snapshot"
 import { CreatureGroup } from "../../src/game/creature/CreatureGroup"
@@ -619,8 +620,27 @@ describe("habilidade nativa do chefe", () => {
             back.frame(remaining - 1)
             expect(hits).not.toHaveBeenCalled()
             expect(back.u.ritual?.phase).toBe(phase)
+            const { health, x, y } = back.t
+            const shown = vi.spyOn(damageNumbers, "showDamageText")
+            onTestFinished(() => { shown.mockRestore() })
+            const start = back.fx.length
             back.frame(1)
-            if (phase === "hidden") back.frame(rites.exposed)
+            const crosses = back.fx.slice(start).filter(fx => fx.sprite === "fx-last-rites-cross")
+            if (phase === "hidden") {
+                expect(back.t.health).toBeLessThan(health)
+                expect(shown).toHaveBeenCalledTimes(1)
+                const [, hitX, hitY, amount, options] = shown.mock.calls[0]
+                expect(options?.source).toBe(back.t)
+                expect(options?.type).toBe("holy")
+                expect([hitX, hitY, amount]).toEqual([x, y, Math.round(health - back.t.health)])
+                expect(crosses).toHaveLength(1)
+                expect(crosses[0]).toMatchObject({ x, y: y - 14 })
+                back.frame(rites.exposed)
+            } else {
+                expect(back.t.health).toBe(health)
+                expect(shown).not.toHaveBeenCalled()
+                expect(crosses).toHaveLength(0)
+            }
             expect(hits).toHaveBeenCalledTimes(phase === "hidden" ? 1 : 0)
             expect(back.u.ritual).toBeUndefined()
             expect(back.u).toMatchObject(origin)
