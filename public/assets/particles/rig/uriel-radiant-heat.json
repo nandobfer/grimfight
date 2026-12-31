@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "uriel-radiant-heat-0": {
+      "frame": {
+        "x": 368,
+        "y": 2,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-radiant-heat-1": {
+      "frame": {
+        "x": 124,
+        "y": 246,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-radiant-heat-2": {
+      "frame": {
+        "x": 124,
+        "y": 368,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-radiant-heat-3": {
+      "frame": {
+        "x": 2,
+        "y": 246,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-radiant-heat-4": {
+      "frame": {
+        "x": 2,
+        "y": 368,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-radiant-heat-5": {
+      "frame": {
+        "x": 246,
+        "y": 246,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-radiant-heat-6": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-radiant-heat-7": {
+      "frame": {
+        "x": 246,
+        "y": 124,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-radiant-heat-8": {
+      "frame": {
+        "x": 124,
+        "y": 2,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-radiant-heat-9": {
+      "frame": {
+        "x": 246,
+        "y": 2,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-radiant-heat-10": {
+      "frame": {
+        "x": 124,
+        "y": 124,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-radiant-heat-11": {
+      "frame": {
+        "x": 368,
+        "y": 124,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-radiant-heat-12": {
+      "frame": {
+        "x": 246,
+        "y": 368,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-radiant-heat-13": {
+      "frame": {
+        "x": 2,
+        "y": 124,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-radiant-heat-14": {
+      "frame": {
+        "x": 368,
+        "y": 246,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-radiant-heat-15": {
+      "frame": {
+        "x": 368,
+        "y": 368,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "uriel-radiant-heat-0",
+      "uriel-radiant-heat-1",
+      "uriel-radiant-heat-2",
+      "uriel-radiant-heat-3",
+      "uriel-radiant-heat-4",
+      "uriel-radiant-heat-5",
+      "uriel-radiant-heat-6",
+      "uriel-radiant-heat-7",
+      "uriel-radiant-heat-8",
+      "uriel-radiant-heat-9",
+      "uriel-radiant-heat-10",
+      "uriel-radiant-heat-11",
+      "uriel-radiant-heat-12",
+      "uriel-radiant-heat-13",
+      "uriel-radiant-heat-14",
+      "uriel-radiant-heat-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 20,
+      "loop": true,
+      "phases": [
+        [
+          "fire",
+          0
+        ]
+      ],
+      "duration": 800
+    }
+  },
+  "meta": {
+    "id": "uriel-radiant-heat",
+    "version": 1,
+    "seed": 270,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 490,
+      "h": 490
+    },
+    "logical": {
+      "w": 128,
+      "h": 128
+    },
+    "uniqueFrames": 16
+  }
+}

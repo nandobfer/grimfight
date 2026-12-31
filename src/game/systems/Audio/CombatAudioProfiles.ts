@@ -18,6 +18,7 @@ function assign(names:string, weapon?:Weapon, surface:Surface="flesh", flight=fa
 }
 assign("saulo dranho")
 assign("maximus arthas lalatina","sword","metal")
+assign("uriel","axe","metal")
 assign("edno","fist","metal")
 assign("clover statikk","sword")
 assign("grok","axe")

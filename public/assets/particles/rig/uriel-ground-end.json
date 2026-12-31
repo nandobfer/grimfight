@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "uriel-ground-end-0": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 114,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 114,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-ground-end-1": {
+      "frame": {
+        "x": 118,
+        "y": 2,
+        "w": 110,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 110,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-ground-end-2": {
+      "frame": {
+        "x": 230,
+        "y": 2,
+        "w": 108,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 108,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-ground-end-3": {
+      "frame": {
+        "x": 340,
+        "y": 2,
+        "w": 104,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 12,
+        "w": 104,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-ground-end-4": {
+      "frame": {
+        "x": 446,
+        "y": 2,
+        "w": 102,
+        "h": 102
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 13,
+        "w": 102,
+        "h": 102
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-ground-end-5": {
+      "frame": {
+        "x": 550,
+        "y": 2,
+        "w": 98,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 15,
+        "w": 98,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-ground-end-6": {
+      "frame": {
+        "x": 650,
+        "y": 2,
+        "w": 97,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 16,
+        "w": 97,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-ground-end-7": {
+      "frame": {
+        "x": 596,
+        "y": 118,
+        "w": 97,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 17,
+        "w": 97,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-ground-end-8": {
+      "frame": {
+        "x": 2,
+        "y": 118,
+        "w": 97,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 15,
+        "w": 97,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-ground-end-9": {
+      "frame": {
+        "x": 695,
+        "y": 118,
+        "w": 97,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 14,
+        "w": 97,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-ground-end-10": {
+      "frame": {
+        "x": 101,
+        "y": 118,
+        "w": 97,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 12,
+        "w": 97,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-ground-end-11": {
+      "frame": {
+        "x": 398,
+        "y": 118,
+        "w": 97,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 10,
+        "w": 97,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-ground-end-12": {
+      "frame": {
+        "x": 497,
+        "y": 118,
+        "w": 97,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 9,
+        "w": 97,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-ground-end-13": {
+      "frame": {
+        "x": 749,
+        "y": 2,
+        "w": 97,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 7,
+        "w": 97,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-ground-end-14": {
+      "frame": {
+        "x": 200,
+        "y": 118,
+        "w": 97,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 6,
+        "w": 97,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-ground-end-15": {
+      "frame": {
+        "x": 299,
+        "y": 118,
+        "w": 97,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 4,
+        "w": 97,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "uriel-ground-end-0",
+      "uriel-ground-end-1",
+      "uriel-ground-end-2",
+      "uriel-ground-end-3",
+      "uriel-ground-end-4",
+      "uriel-ground-end-5",
+      "uriel-ground-end-6",
+      "uriel-ground-end-7",
+      "uriel-ground-end-8",
+      "uriel-ground-end-9",
+      "uriel-ground-end-10",
+      "uriel-ground-end-11",
+      "uriel-ground-end-12",
+      "uriel-ground-end-13",
+      "uriel-ground-end-14",
+      "uriel-ground-end-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 20,
+      "loop": false,
+      "phases": [
+        [
+          "fire",
+          0
+        ]
+      ],
+      "duration": 800
+    }
+  },
+  "meta": {
+    "id": "uriel-ground-end",
+    "version": 1,
+    "seed": 270,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 848,
+      "h": 214
+    },
+    "logical": {
+      "w": 128,
+      "h": 128
+    },
+    "uniqueFrames": 16
+  }
+}

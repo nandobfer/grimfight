@@ -1,5 +1,7 @@
 # 2D creature rig and atlas export
 
+`assets-src/creatures/uriel/uriel.skin.ts` extends the humanoid rig with six wing joints and a shared two-handed weapon. The same front resting pose supplies the portrait. Regenerate with `pnpm atlas:creatures --only uriel` and compare with `--check`.
+
 ### Dragon’s Lair
 
 The kobolds use the expedition skeleton. `rig/lair.ts` extends it for the drake and elder dragon, with independent wing, tail and jaw joints. Leg bones follow the root so breathing does not move the feet. The casting clip drives separate ember layers by frame index. Check the silhouette and floor contact in `PilotAtlases` after exporting.

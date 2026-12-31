@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "uriel-cleave-0": {
+      "frame": {
+        "x": 2,
+        "y": 312,
+        "w": 118,
+        "h": 99
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 15,
+        "w": 118,
+        "h": 99
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-1": {
+      "frame": {
+        "x": 122,
+        "y": 513,
+        "w": 118,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 19,
+        "w": 118,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-2": {
+      "frame": {
+        "x": 2,
+        "y": 513,
+        "w": 118,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 18,
+        "w": 118,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-3": {
+      "frame": {
+        "x": 2,
+        "y": 611,
+        "w": 118,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 16,
+        "w": 118,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-4": {
+      "frame": {
+        "x": 2,
+        "y": 413,
+        "w": 118,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 15,
+        "w": 118,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-5": {
+      "frame": {
+        "x": 122,
+        "y": 611,
+        "w": 118,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 19,
+        "w": 118,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-6": {
+      "frame": {
+        "x": 122,
+        "y": 210,
+        "w": 118,
+        "h": 99
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 17,
+        "w": 118,
+        "h": 99
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-7": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 118,
+        "h": 103
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 118,
+        "h": 103
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-8": {
+      "frame": {
+        "x": 2,
+        "y": 709,
+        "w": 117,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 14,
+        "w": 117,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-9": {
+      "frame": {
+        "x": 121,
+        "y": 107,
+        "w": 118,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 12,
+        "w": 118,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-10": {
+      "frame": {
+        "x": 122,
+        "y": 2,
+        "w": 118,
+        "h": 102
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 11,
+        "w": 118,
+        "h": 102
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-11": {
+      "frame": {
+        "x": 122,
+        "y": 312,
+        "w": 118,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 17,
+        "w": 118,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-12": {
+      "frame": {
+        "x": 2,
+        "y": 210,
+        "w": 118,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 16,
+        "w": 118,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-13": {
+      "frame": {
+        "x": 121,
+        "y": 709,
+        "w": 118,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 14,
+        "w": 118,
+        "h": 95
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-14": {
+      "frame": {
+        "x": 122,
+        "y": 413,
+        "w": 118,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 13,
+        "w": 118,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-15": {
+      "frame": {
+        "x": 2,
+        "y": 107,
+        "w": 117,
+        "h": 101
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 11,
+        "w": 117,
+        "h": 101
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "uriel-cleave-0",
+      "uriel-cleave-1",
+      "uriel-cleave-2",
+      "uriel-cleave-3",
+      "uriel-cleave-4",
+      "uriel-cleave-5",
+      "uriel-cleave-6",
+      "uriel-cleave-7",
+      "uriel-cleave-8",
+      "uriel-cleave-9",
+      "uriel-cleave-10",
+      "uriel-cleave-11",
+      "uriel-cleave-12",
+      "uriel-cleave-13",
+      "uriel-cleave-14",
+      "uriel-cleave-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 20,
+      "loop": false,
+      "phases": [
+        [
+          "fire",
+          0
+        ]
+      ],
+      "duration": 800
+    }
+  },
+  "meta": {
+    "id": "uriel-cleave",
+    "version": 1,
+    "seed": 270,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 242,
+      "h": 807
+    },
+    "logical": {
+      "w": 128,
+      "h": 128
+    },
+    "uniqueFrames": 16
+  }
+}

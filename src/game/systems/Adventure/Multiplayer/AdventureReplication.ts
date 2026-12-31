@@ -7,6 +7,7 @@ import { AdventureFrostForestAudio } from "./AdventureFrostForestAudio"
 import type { Strike } from '../Expedition/AdventureStrike'
 import type { ExpeditionRuntime } from '../Expedition/ExpeditionRuntime'
 import {AdventureA10Events} from './AdventureA10Events'
+import { AdventureUrielEffects } from "./AdventureUrielEffects"
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { characterDisplayName } from "../../../creature/CharacterDisplayName"
@@ -74,6 +75,7 @@ type Frame = {
     bases?: [number,number,number][]
     groups?: ReturnType<ExpeditionRuntime['groups']>
     special?:ReturnType<AdventureA10Events['capture']>
+    solar?:ReturnType<AdventureUrielEffects["capture"]>
     extras?: Extra[]
     forms?:[number,string,Creature['resourceType'],number,number,number,Creature['stance']][]
     companions?: [number, string, number][]
@@ -98,6 +100,7 @@ export class AdventureReplication {
     private fire:AdventureFireAudio
     private forest:AdventureFrostForestAudio
     readonly special:AdventureA10Events
+    private readonly solar:AdventureUrielEffects
     private actors: Creature[]
     private base: number
     private readonly spawnSignature:string
@@ -136,6 +139,8 @@ export class AdventureReplication {
     ) {
         this.actors = [...party.map((p) => p.unit), ...game.enemyTeam.getChildren()]
         this.special=new AdventureA10Events(game,this.actors)
+        this.solar=new AdventureUrielEffects(this.actors)
+        if(!session.host)game.events.on("postupdate",this.solar.sync)
         this.fire=new AdventureFireAudio(game,session,this.actors)
         this.forest=new AdventureFrostForestAudio(game,session,this.actors)
         this.base = this.actors.length
@@ -444,6 +449,7 @@ export class AdventureReplication {
             groups: full ? this.economy.expedition?.groups() : undefined,
             risks,
             special:this.special.capture(),
+            solar:this.solar.capture(),
             extras: [...this.extras.values()],
             forms:this.actors.flatMap((u,i)=>u.stance||u.name==='saulo'?[[i,u.texture.key,u.resourceType,u.getCurrentResourceValue(),u.getCurrentResourceMax(),u.speed,u.stance]]:[]),
             companions: Array.from(this.economy.formation?.npc ?? [], ([k, n]) => [
@@ -629,6 +635,7 @@ export class AdventureReplication {
         this.feralFrame=f.feral??[]
         this.beamFrame=f.special?.beams
         if(f.special)this.special.apply(f.special)
+        this.solar.apply(f.floor===this.game.floor&&!f.end?f.solar:undefined)
         if(!f.full)this.combat.reconcile(f.techniques,this.special,this.observed)
     }
     before(delta: number) {
@@ -719,6 +726,8 @@ export class AdventureReplication {
         this.fire.dispose()
         this.forest.receive()
         this.special.dispose()
+        this.game.events.off("postupdate",this.solar.sync)
+        this.solar.dispose()
         for (const label of this.labels.values()) label.destroy()
         this.session.changed = () => {}
         this.session.onPacket = () => {}

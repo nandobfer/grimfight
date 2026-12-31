@@ -1,3 +1,4 @@
+import { validSolar } from "../../../creature/classes/UrielRules"
 import { capacity, humanLimit } from '../Party/PartyLimits'
 import { SLIME_MAX_SPLIT_GENERATIONS } from '../../../creature/monsters/SlimeSplitPolicy'
 import { guardLimits, permittedGuard } from '../../MonsterAttacks/EnemyGuards'
@@ -382,8 +383,9 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             )
         if (a.combat) requireValid([a.combat.blood ?? 0, a.combat.revival ?? 0].every((v) => Number.isFinite(v) && v >= 0))
         const { gas, storm, heals } = a.actions
+        if (a.actions.solar !== undefined) requireValid(a.name === "uriel" && validSolar(a.actions.solar,inside))
         if (a.actions.cleaves !== undefined) {
-            requireValid(a.name === "helyna" && Array.isArray(a.actions.cleaves))
+            requireValid(["helyna","uriel"].includes(a.name) && Array.isArray(a.actions.cleaves))
             for (const { target, bounds, facing, remaining, impacted } of a.actions.cleaves) {
                 requireValid((target === undefined || validIds.has(target)) && ["up", "down", "left", "right"].includes(facing) &&
                     typeof impacted === "boolean" && Number.isFinite(remaining) && remaining >= 0 && remaining <= FANDRAL_FLAME_SLASH_DURATION_MS &&

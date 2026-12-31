@@ -18,6 +18,7 @@
 | Clover | Espadão e lâmina perfurante interrompida por cobertura. | Attacker, Sorcerer | Deathblade |
 | Iago | Duelista; Destiny altera críticos e o dado do tornado linear. | Attacker, Destiny | Infinityedge |
 | Edno | Defensor; ergue barreiras frontais contra projéteis hostis. A proteção pessoal pode acabar antes da zona. | Colossi, Destiny | Warmog |
+| Uriel | Corpo a corpo; varredura de alabarda, aura móvel e impacto sagrado que consagra o chão. | Holy, Incendiary | Titan’s Resolve |
 
 ## Contratos
 

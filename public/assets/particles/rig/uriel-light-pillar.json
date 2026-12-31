@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "uriel-light-pillar-0": {
+      "frame": {
+        "x": 2,
+        "y": 246,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-light-pillar-1": {
+      "frame": {
+        "x": 2,
+        "y": 124,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-light-pillar-2": {
+      "frame": {
+        "x": 368,
+        "y": 2,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-light-pillar-3": {
+      "frame": {
+        "x": 368,
+        "y": 246,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-light-pillar-4": {
+      "frame": {
+        "x": 368,
+        "y": 368,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-light-pillar-5": {
+      "frame": {
+        "x": 124,
+        "y": 368,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-light-pillar-6": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-light-pillar-7": {
+      "frame": {
+        "x": 246,
+        "y": 124,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-light-pillar-8": {
+      "frame": {
+        "x": 246,
+        "y": 2,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-light-pillar-9": {
+      "frame": {
+        "x": 124,
+        "y": 2,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-light-pillar-10": {
+      "frame": {
+        "x": 368,
+        "y": 124,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-light-pillar-11": {
+      "frame": {
+        "x": 124,
+        "y": 124,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-light-pillar-12": {
+      "frame": {
+        "x": 124,
+        "y": 246,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-light-pillar-13": {
+      "frame": {
+        "x": 2,
+        "y": 368,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-light-pillar-14": {
+      "frame": {
+        "x": 246,
+        "y": 368,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-light-pillar-15": {
+      "frame": {
+        "x": 246,
+        "y": 246,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "uriel-light-pillar-0",
+      "uriel-light-pillar-1",
+      "uriel-light-pillar-2",
+      "uriel-light-pillar-3",
+      "uriel-light-pillar-4",
+      "uriel-light-pillar-5",
+      "uriel-light-pillar-6",
+      "uriel-light-pillar-7",
+      "uriel-light-pillar-8",
+      "uriel-light-pillar-9",
+      "uriel-light-pillar-10",
+      "uriel-light-pillar-11",
+      "uriel-light-pillar-12",
+      "uriel-light-pillar-13",
+      "uriel-light-pillar-14",
+      "uriel-light-pillar-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 20,
+      "loop": false,
+      "phases": [
+        [
+          "fire",
+          0
+        ]
+      ],
+      "duration": 800
+    }
+  },
+  "meta": {
+    "id": "uriel-light-pillar",
+    "version": 1,
+    "seed": 270,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 490,
+      "h": 490
+    },
+    "logical": {
+      "w": 128,
+      "h": 128
+    },
+    "uniqueFrames": 16
+  }
+}

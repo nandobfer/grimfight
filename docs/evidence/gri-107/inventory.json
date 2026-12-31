@@ -266,6 +266,55 @@
       "w": 97,
       "h": 397
     },
+    "uriel-cleave": {
+      "rgba": 781176,
+      "png": 67386,
+      "json": 6443,
+      "w": 242,
+      "h": 807
+    },
+    "uriel-radiant-heat": {
+      "rgba": 960400,
+      "png": 129248,
+      "json": 6650,
+      "w": 490,
+      "h": 490
+    },
+    "uriel-wing-glow": {
+      "rgba": 466576,
+      "png": 58349,
+      "json": 6524,
+      "w": 242,
+      "h": 482
+    },
+    "uriel-light-pillar": {
+      "rgba": 960400,
+      "png": 161587,
+      "json": 6651,
+      "w": 490,
+      "h": 490
+    },
+    "uriel-celestial-wrath": {
+      "rgba": 960384,
+      "png": 246661,
+      "json": 6746,
+      "w": 246,
+      "h": 976
+    },
+    "uriel-consecrated-ground": {
+      "rgba": 982916,
+      "png": 150720,
+      "json": 6844,
+      "w": 251,
+      "h": 979
+    },
+    "uriel-ground-end": {
+      "rgba": 725888,
+      "png": 64111,
+      "json": 6561,
+      "w": 848,
+      "h": 214
+    },
     "ki-clone-arrival": {
       "rgba": 258420,
       "png": 72135,
@@ -1058,5 +1107,5 @@
       "h": 164
     }
   },
-  "runtimeRgba": 83010792
+  "runtimeRgba": 88848532
 }

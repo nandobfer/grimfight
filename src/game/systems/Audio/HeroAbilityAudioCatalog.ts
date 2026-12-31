@@ -2,6 +2,7 @@ import type { SoundDefinition } from "./AudioCatalog.ts"
 
 export const heroPack = "herois-09"
 const titles = {
+    uriel:"Uriel",
     helyna:"Helyna · Druidism", melo:"Melo · Healing Prayer", lalatina:"Lalatina · Avenging Shield",
     edno:"Edno · Spectral Aegis", silvia:"Silvia · Correntes da Matriarca", dracula:"Dracula · Caça Sangrenta",
     frank:"Frank · Life Drain", zairon:"Zairon · Arise",
@@ -56,12 +57,24 @@ export const heroSounds = {
 export type HeroCue = keyof typeof heroSounds
 for(const [key,s] of Object.entries(heroSounds))
     s.files = ["a","b","c"].map(v=>`audio/${heroPack}/${key}-${v}.mp3`)
+export const solarPack="uriel-01"
+function solar(title:string,duration:number,gain:number,priority:number,signature=false){
+    return {...sound("uriel",title,duration,gain,priority,signature),hero:"uriel",title:`Uriel · ${title}`,pack:solarPack}
+}
+export const solarSounds={
+    solarSwing:solar("Alabarda",.36,.46,3), solarContact:solar("Corte celestial",.3,.55,3),
+    solarHeat:solar("Calor Radiante",.46,.16,4), solarWings:solar("Asas",.5,.52,2,true),
+    solarStrike:solar("Cravada",.6,.68,2), solarWave:solar("Ira Celestial",.8,.56,2),
+    solarSeal:solar("Solo Consagrado",.94,.19,4), solarAsh:solar("Dissolução",.52,.28,4),
+}
+for(const [key,s] of Object.entries(solarSounds))s.files=["a","b","c"].map(v=>`audio/${solarPack}/${key}-${v}.mp3`)
 export function heroCue(key:string) {
+    if(Object.prototype.hasOwnProperty.call(solarSounds,key))return solarSounds[key as keyof typeof solarSounds]
     return Object.prototype.hasOwnProperty.call(heroSounds,key) ? heroSounds[key as HeroCue] : undefined
 }
-export const heroContacts = new Set<string>(["bearStrike","holyTouch","shieldClang","aegisBlock","chainsLock","bloodClaw","graveCut"])
+export const heroContacts = new Set<string>(["solarContact","bearStrike","holyTouch","shieldClang","aegisBlock","chainsLock","bloodClaw","graveCut"])
 export const heroScopes = new Set<string>(["chainsOut","chainsIn","bloodDash","catLeap","aegisHum","wardAura","smiteAura","guardianAura"])
 export const heroGroups = new Set<string>(["prayer","bloom","wardGift"])
-const untargeted = new Set<string>(["bearForm","catForm","humanForm","wardAura","smiteAura","guardianAura",
+const untargeted = new Set<string>(["solarAsh","solarStrike","solarWave","bearForm","catForm","humanForm","wardAura","smiteAura","guardianAura",
     "aegisRise","aegisHigh","aegisHum","aegisEnd","bloodPrize","lifeBack"])
 export function needsRecipient(key:string){return !untargeted.has(key)}

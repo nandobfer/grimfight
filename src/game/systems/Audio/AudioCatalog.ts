@@ -8,7 +8,7 @@ import { traitSounds } from "./TraitSounds.ts"
 import { arcaneSounds } from "./ArcaneAudioCatalog.ts"
 import { forestSounds } from "./FrostForestAudioCatalog.ts"
 import { poisonSounds } from "./PoisonAudioCatalog.ts"
-import { heroSounds, type HeroCue } from "./HeroAbilityAudioCatalog.ts"
+import { solarSounds, heroSounds, type HeroCue } from "./HeroAbilityAudioCatalog.ts"
 import { fireSounds } from "./FireAudioCatalog.ts"
 import { bestiarySounds } from "./BestiaryAudioCatalog.ts"
 import { commerceSounds } from "./CommerceSounds.ts"
@@ -72,6 +72,7 @@ export const progressionSounds = {
 }
 export const sounds = {
     ...explorationSounds,
+    ...solarSounds as Record<keyof typeof solarSounds,SoundDefinition>,
     ...physicalSounds,
     ...artifactSounds,
     ...traitSounds,

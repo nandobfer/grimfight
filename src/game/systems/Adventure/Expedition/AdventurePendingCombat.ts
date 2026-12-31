@@ -31,6 +31,7 @@ import { Frank } from "../../../creature/classes/Frank"
 import { Dracula } from "../../../creature/classes/Dracula"
 import { Ragnaros } from "../../../creature/classes/Ragnaros"
 import { Edno } from "../../../creature/classes/Edno"
+import { Uriel } from "../../../creature/classes/Uriel"
 import { Ymir } from "../../../creature/classes/Ymir"
 import { Fandral } from "../../../creature/classes/Fandral"
 import { IagoWhirlwindFx } from "../../../fx/IagoWhirlwindFx"
@@ -346,7 +347,8 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         heals,
         gas: u instanceof Saulo ? u.gasState() : undefined,
         storm: u instanceof Jacrost && u.storm ? { ...u.storm } : undefined,
-        cleaves: u instanceof Helyna ? u.pendingCleaves(ids) : undefined,
+        solar: u instanceof Uriel ? structuredClone(u.solar) : undefined,
+        cleaves: u instanceof Helyna || u instanceof Uriel ? u.pendingCleaves(ids) : undefined,
         brood: u instanceof Antonio ? u.brood(ids) : undefined,
         pumpkins: u instanceof SkeletonPyromancer ? u.pendingPumpkins() : undefined,
         orbs:
@@ -430,7 +432,8 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
     if (u instanceof SkeletonPyromancer) for (const p of s.pumpkins ?? []) u.plant(p.x, p.y, p.elapsed)
     if (u instanceof Chichi) for (const orb of s.orbs ?? []) u.prepareOrb(orb)
     if (u instanceof Jacrost && u.active && s.storm) u.resumeStorm({ ...s.storm })
-    if (u instanceof Helyna && u.active && !u.frozen)
+    if (u instanceof Uriel && s.solar) u.restoreSolar(s.solar)
+    if ((u instanceof Helyna || u instanceof Uriel) && u.active && !u.frozen)
         for (const { target, ...state } of s.cleaves ?? []) u.resumeCleave(state, target ? units.get(target) : undefined)
     for (const h of s.heals ?? []) {
         const user = units.get(h.user)

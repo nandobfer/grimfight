@@ -1,5 +1,7 @@
 # FX Rig 2D
 
+`assets-src/fx/uriel/uriel.fx.ts` define os sete atlas solares. `UrielEffects` amostra a fase da simulação após a física. O rastro usa o progresso da varredura compartilhada com Helyna. Veja [as capturas da Torre](evidence/gri-270/README.md).
+
 ### Covil do Dragão
 
 `parts/dragon.ts` usa a linha do tempo do selo `boss-dragon` para sopro, estocada, varredura e explosão. Os atlas levam as cores para Canvas e WebGL. `BossStrikeEffects` orienta e recorta a arte pela geometria já anunciada. O disparo do dano cabe ao controlador do combate. Para conferir no jogo, use as seeds `108` e `133` do Covil pequeno.

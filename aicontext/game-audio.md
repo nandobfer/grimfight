@@ -1,5 +1,7 @@
 # Áudio
 
+`HeroAbilityAudioCatalog` associa o pacote `uriel-01` ao Arcanjo. O corte compartilha uma ocorrência entre contatos; os pulsos emitem uma voz por área com vítimas e preservam as defesas individuais. A presença de fogo é composta de sons curtos nos pulsos. A retomada continua do próximo pulso, sem reproduzir a cravada anterior.
+
 ## Temas musicais compartilhados
 
 O mapa `exploration` de `AdventureMusicCatalog` resolve a arena carregada; `bossThemes` resolve a espécie confirmada, inclusive em rotações mistas. `AdventureMusicCatalog` verifica disponibilidade por obra nas duas modalidades. Os arquivos privados ficam em memória até o retorno ao menu. A Torre pode ter música temática sem a S22; nesse caso evita antecipar resultados e preserva a arbitragem dos efeitos de resolução. `ThemeMusicEntry` identifica cada entrada temática da S24 e da S26 e correlaciona apenas execuções públicas de jogo no resumo da cena. `BossStrikeAudio` protege a música pela janela audível de cada preparação sem consumir RNG ou alterar o relógio de combate.

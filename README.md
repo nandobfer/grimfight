@@ -1,5 +1,7 @@
 # Grim Fight
 
+**Uriel, o Arcanjo da Purificação**, está disponível na Torre e na Aventura. A alabarda atinge vários alvos à frente, a aura cresce com o portador e o fogo da conjuração permanece no chão. [Capturas, medições e roteiro de avaliação](docs/evidence/gri-270/README.md).
+
 As seis músicas do Trono Infernal, Templo Celestial e Covil do Dragão estão em [escuta privada](docs/evidence/gri-261/README.md). Em HTTPS ou localhost, selecione os blocos locais em **Debug → Sons** e feche o painel para ouvir durante a partida.
 
 Para avaliar a música da Floresta Esquecida e da Catedral Congelada, abra **Debug → Sons** por HTTPS ou localhost e selecione os blocos privados das faixas. [Roteiro da Torre e da Aventura](docs/evidence/gri-259/README.md).

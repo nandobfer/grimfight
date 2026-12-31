@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "uriel-wing-glow-0": {
+      "frame": {
+        "x": 2,
+        "y": 194,
+        "w": 118,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 17,
+        "w": 118,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-wing-glow-1": {
+      "frame": {
+        "x": 122,
+        "y": 290,
+        "w": 118,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 17,
+        "w": 118,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-wing-glow-2": {
+      "frame": {
+        "x": 122,
+        "y": 2,
+        "w": 118,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 17,
+        "w": 118,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-wing-glow-3": {
+      "frame": {
+        "x": 2,
+        "y": 290,
+        "w": 118,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 17,
+        "w": 118,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-wing-glow-4": {
+      "frame": {
+        "x": 122,
+        "y": 194,
+        "w": 118,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 17,
+        "w": 118,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-wing-glow-5": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 118,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 17,
+        "w": 118,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-wing-glow-6": {
+      "frame": {
+        "x": 122,
+        "y": 98,
+        "w": 118,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 17,
+        "w": 118,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-wing-glow-7": {
+      "frame": {
+        "x": 2,
+        "y": 386,
+        "w": 116,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 17,
+        "w": 116,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-wing-glow-8": {
+      "frame": {
+        "x": 120,
+        "y": 386,
+        "w": 116,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 17,
+        "w": 116,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-wing-glow-9": {
+      "frame": {
+        "x": 2,
+        "y": 386,
+        "w": 116,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 17,
+        "w": 116,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-wing-glow-10": {
+      "frame": {
+        "x": 122,
+        "y": 98,
+        "w": 118,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 17,
+        "w": 118,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-wing-glow-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 118,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 17,
+        "w": 118,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-wing-glow-12": {
+      "frame": {
+        "x": 2,
+        "y": 98,
+        "w": 118,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 17,
+        "w": 118,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-wing-glow-13": {
+      "frame": {
+        "x": 2,
+        "y": 290,
+        "w": 118,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 17,
+        "w": 118,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-wing-glow-14": {
+      "frame": {
+        "x": 122,
+        "y": 2,
+        "w": 118,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 17,
+        "w": 118,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-wing-glow-15": {
+      "frame": {
+        "x": 122,
+        "y": 290,
+        "w": 118,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 17,
+        "w": 118,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "uriel-wing-glow-0",
+      "uriel-wing-glow-1",
+      "uriel-wing-glow-2",
+      "uriel-wing-glow-3",
+      "uriel-wing-glow-4",
+      "uriel-wing-glow-5",
+      "uriel-wing-glow-6",
+      "uriel-wing-glow-7",
+      "uriel-wing-glow-8",
+      "uriel-wing-glow-9",
+      "uriel-wing-glow-10",
+      "uriel-wing-glow-11",
+      "uriel-wing-glow-12",
+      "uriel-wing-glow-13",
+      "uriel-wing-glow-14",
+      "uriel-wing-glow-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 20,
+      "loop": true,
+      "phases": [
+        [
+          "fire",
+          0
+        ]
+      ],
+      "duration": 800
+    }
+  },
+  "meta": {
+    "id": "uriel-wing-glow",
+    "version": 1,
+    "seed": 270,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 242,
+      "h": 482
+    },
+    "logical": {
+      "w": 128,
+      "h": 128
+    },
+    "uniqueFrames": 10
+  }
+}

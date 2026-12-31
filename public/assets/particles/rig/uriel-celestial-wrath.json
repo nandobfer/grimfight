@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "uriel-celestial-wrath-0": {
+      "frame": {
+        "x": 124,
+        "y": 124,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-celestial-wrath-1": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-celestial-wrath-2": {
+      "frame": {
+        "x": 2,
+        "y": 490,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-celestial-wrath-3": {
+      "frame": {
+        "x": 2,
+        "y": 734,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-celestial-wrath-4": {
+      "frame": {
+        "x": 124,
+        "y": 2,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-celestial-wrath-5": {
+      "frame": {
+        "x": 2,
+        "y": 612,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-celestial-wrath-6": {
+      "frame": {
+        "x": 124,
+        "y": 490,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-celestial-wrath-7": {
+      "frame": {
+        "x": 2,
+        "y": 368,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-celestial-wrath-8": {
+      "frame": {
+        "x": 124,
+        "y": 246,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-celestial-wrath-9": {
+      "frame": {
+        "x": 2,
+        "y": 124,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-celestial-wrath-10": {
+      "frame": {
+        "x": 124,
+        "y": 734,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-celestial-wrath-11": {
+      "frame": {
+        "x": 2,
+        "y": 246,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-celestial-wrath-12": {
+      "frame": {
+        "x": 124,
+        "y": 612,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-celestial-wrath-13": {
+      "frame": {
+        "x": 124,
+        "y": 368,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-celestial-wrath-14": {
+      "frame": {
+        "x": 122,
+        "y": 856,
+        "w": 118,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 118,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-celestial-wrath-15": {
+      "frame": {
+        "x": 2,
+        "y": 856,
+        "w": 118,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 118,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "uriel-celestial-wrath-0",
+      "uriel-celestial-wrath-1",
+      "uriel-celestial-wrath-2",
+      "uriel-celestial-wrath-3",
+      "uriel-celestial-wrath-4",
+      "uriel-celestial-wrath-5",
+      "uriel-celestial-wrath-6",
+      "uriel-celestial-wrath-7",
+      "uriel-celestial-wrath-8",
+      "uriel-celestial-wrath-9",
+      "uriel-celestial-wrath-10",
+      "uriel-celestial-wrath-11",
+      "uriel-celestial-wrath-12",
+      "uriel-celestial-wrath-13",
+      "uriel-celestial-wrath-14",
+      "uriel-celestial-wrath-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 20,
+      "loop": false,
+      "phases": [
+        [
+          "fire",
+          0
+        ]
+      ],
+      "duration": 800
+    }
+  },
+  "meta": {
+    "id": "uriel-celestial-wrath",
+    "version": 1,
+    "seed": 270,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 246,
+      "h": 976
+    },
+    "logical": {
+      "w": 128,
+      "h": 128
+    },
+    "uniqueFrames": 16
+  }
+}
