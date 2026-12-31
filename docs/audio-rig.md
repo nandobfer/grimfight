@@ -150,3 +150,7 @@ A receita da S20 importa os componentes de `piloto-01/forja.py`. Ao criar uma re
 ## Bolor · efeitos sintetizados
 
 `pnpm audio:generate bolor-263` sintetiza o contato, a eclosão e o retorno de cura em `assets-src/audio/packages/bolor-263/forja.ts`. O gerador usa o executável `ffmpeg` do PATH ou `FFMPEG` (exportação inicial: binário Linux x64 do pacote `@ffmpeg-installer/linux-x64` 4.1.0). Não requer acervo externo. Mede pico com sobreamostragem, início e cauda após decodificar. Confira arquivos e hashes com `pnpm audio:check bolor-263`.
+
+## Legião dos Caídos (GRI-266)
+
+A receita `legiao-maximus/forja.py` usa as amostras CC0 conferidas do piloto e as variáveis `SFX_SOURCE` e `SFX_VSCO`. `pnpm audio:import legiao-maximus` renderiza o catálogo e `pnpm audio:check legiao-maximus` confere os arquivos. Os impactos sobrepostos da ordem são misturados antes da codificação.

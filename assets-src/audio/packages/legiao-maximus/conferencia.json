@@ -1,0 +1,246 @@
+{
+  "mp3": {
+    "aco-a": {
+      "bytes": 8925,
+      "dBTP": -7.12,
+      "duration": 0.39,
+      "edge": 0.0026713155675679445,
+      "lead": 0,
+      "tail": 347
+    },
+    "aco-b": {
+      "bytes": 8925,
+      "dBTP": -7.86,
+      "duration": 0.39,
+      "edge": 0.003012825734913349,
+      "lead": 0,
+      "tail": 265
+    },
+    "aco-c": {
+      "bytes": 8925,
+      "dBTP": -6.81,
+      "duration": 0.39,
+      "edge": 0.001420360873453319,
+      "lead": 0,
+      "tail": 247
+    },
+    "chamado-a": {
+      "bytes": 12582,
+      "dBTP": -8.14,
+      "duration": 0.56,
+      "edge": 0.005454536061733961,
+      "lead": 0,
+      "tail": 219
+    },
+    "chamado-b": {
+      "bytes": 12582,
+      "dBTP": -8.18,
+      "duration": 0.56,
+      "edge": 0.007126686163246632,
+      "lead": 0,
+      "tail": 226
+    },
+    "chamado-c": {
+      "bytes": 12582,
+      "dBTP": -7.32,
+      "duration": 0.56,
+      "edge": 0.005413663107901812,
+      "lead": 0,
+      "tail": 206
+    },
+    "lancas-a": {
+      "bytes": 6835,
+      "dBTP": -4.03,
+      "duration": 0.28,
+      "edge": 0.0009025528561323881,
+      "lead": 8,
+      "tail": 1060
+    },
+    "lancas-b": {
+      "bytes": 6835,
+      "dBTP": -4.56,
+      "duration": 0.28,
+      "edge": 0.000500775407999754,
+      "lead": 14,
+      "tail": 1160
+    },
+    "lancas-c": {
+      "bytes": 6835,
+      "dBTP": -5.46,
+      "duration": 0.28,
+      "edge": 0.000824477057904005,
+      "lead": 2,
+      "tail": 932
+    },
+    "marcha-a": {
+      "bytes": 10493,
+      "dBTP": -4.69,
+      "duration": 0.45,
+      "edge": 0.00028217071667313576,
+      "lead": 18,
+      "tail": 143
+    },
+    "marcha-b": {
+      "bytes": 10493,
+      "dBTP": -5.52,
+      "duration": 0.45,
+      "edge": 0.00040196077316068113,
+      "lead": 17,
+      "tail": 283
+    },
+    "marcha-c": {
+      "bytes": 10493,
+      "dBTP": -5.28,
+      "duration": 0.45,
+      "edge": 0.00011896993964910507,
+      "lead": 15,
+      "tail": 109
+    },
+    "ordem-a": {
+      "bytes": 9448,
+      "dBTP": -7.22,
+      "duration": 0.4,
+      "edge": 0.0013831679243594408,
+      "lead": 0,
+      "tail": 168
+    },
+    "ordem-b": {
+      "bytes": 9448,
+      "dBTP": -8.6,
+      "duration": 0.4,
+      "edge": 0.0021946378983557224,
+      "lead": 0,
+      "tail": 265
+    },
+    "ordem-c": {
+      "bytes": 9448,
+      "dBTP": -7.42,
+      "duration": 0.4,
+      "edge": 0.0015145973302423954,
+      "lead": 0,
+      "tail": 114
+    },
+    "pedra-a": {
+      "bytes": 10493,
+      "dBTP": -5.17,
+      "duration": 0.46,
+      "edge": 0.0010840698378160596,
+      "lead": 0,
+      "tail": 607
+    },
+    "pedra-b": {
+      "bytes": 10493,
+      "dBTP": -4.59,
+      "duration": 0.46,
+      "edge": 0.008263390511274338,
+      "lead": 0,
+      "tail": 342
+    },
+    "pedra-c": {
+      "bytes": 10493,
+      "dBTP": -4.53,
+      "duration": 0.46,
+      "edge": 0.0027875497471541166,
+      "lead": 0,
+      "tail": 287
+    },
+    "po-a": {
+      "bytes": 6313,
+      "dBTP": -9.76,
+      "duration": 0.25,
+      "edge": 0.004499386064708233,
+      "lead": 0,
+      "tail": 56
+    },
+    "po-b": {
+      "bytes": 6313,
+      "dBTP": -10.66,
+      "duration": 0.25,
+      "edge": 0.0008688576053828001,
+      "lead": 2,
+      "tail": 92
+    },
+    "po-c": {
+      "bytes": 6313,
+      "dBTP": -10.54,
+      "duration": 0.25,
+      "edge": 0.0005218321457505226,
+      "lead": 1,
+      "tail": 3
+    },
+    "reforcos-a": {
+      "bytes": 8403,
+      "dBTP": -4.53,
+      "duration": 0.35,
+      "edge": 0.0008570109494030476,
+      "lead": 1,
+      "tail": 37
+    },
+    "reforcos-b": {
+      "bytes": 8403,
+      "dBTP": -5.25,
+      "duration": 0.35,
+      "edge": 0.0003162478096783161,
+      "lead": 21,
+      "tail": 282
+    },
+    "reforcos-c": {
+      "bytes": 8403,
+      "dBTP": -5.01,
+      "duration": 0.35,
+      "edge": 0.0007197651430033147,
+      "lead": 22,
+      "tail": 254
+    }
+  },
+  "samples": {
+    "BDrumNewhit_v6_rr1_Sum": {
+      "author": "Versilian Studios / Sam Gossner",
+      "file": "VSCO-2-CE-master/Percussion/BDrumNewhit_v6_rr1_Sum.wav",
+      "license": "CC0-1.0",
+      "sha256": "bb8966b0478cf77e3ed7e484fcfb212c1b9df356cc9a56017e1d3b4c5f6341bc"
+    },
+    "footstep03": {
+      "author": "Kenney",
+      "file": "OGG/footstep03.ogg",
+      "license": "CC0-1.0",
+      "sha256": "a86756b9af9f370455ab47844239bb07fd1bee7a113068c91f0fcd9b72703fae"
+    },
+    "gongscrape_pp": {
+      "author": "Versilian Studios / Sam Gossner",
+      "file": "VSCO-2-CE-master/Percussion/gongscrape_pp.wav",
+      "license": "CC0-1.0",
+      "sha256": "0166526b453fa54a2d978796f2c4e696a213ac947c9cf2ec105f6af16667bd9e"
+    },
+    "knifeSlice": {
+      "author": "Kenney",
+      "file": "OGG/knifeSlice.ogg",
+      "license": "CC0-1.0",
+      "sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f"
+    },
+    "metalClick": {
+      "author": "Kenney",
+      "file": "OGG/metalClick.ogg",
+      "license": "CC0-1.0",
+      "sha256": "9851a69d0c613e13bceef08060ecc4148f098ef487927cbebe270d642398a3b3"
+    },
+    "swish_2": {
+      "author": "artisticdude",
+      "file": "battle_sound_effects/swish_2.wav",
+      "license": "CC0-1.0",
+      "sha256": "690725fd44a99a4abd32d59c0efe8e28486afb564d3f5710cca75a2c786cf0f1"
+    },
+    "swish_3": {
+      "author": "artisticdude",
+      "file": "battle_sound_effects/swish_3.wav",
+      "license": "CC0-1.0",
+      "sha256": "7767c7b6ba063d8d5de6e05ba29c037af5c4a19d02b00b6b5ff398f72732e1c9"
+    },
+    "swish_4": {
+      "author": "artisticdude",
+      "file": "battle_sound_effects/swish_4.wav",
+      "license": "CC0-1.0",
+      "sha256": "a53382f21d9c7e4d7a1d6e8cddc9ce9779740f9ad2ba4d9012ee20318c04f24c"
+    }
+  }
+}

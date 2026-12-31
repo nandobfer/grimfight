@@ -148,7 +148,7 @@ Uma recusa assíncrona que devolve o jogador ao menu usa o contexto ativo. `Phas
 
 | Chaves | Confirmação |
 |---|---|
-| `slash`, `steel`, `block` | Execução da espada, contato da espada com metal, Raise Shield ou mitigação integral pela armadura. |
+| `slash`, `steel`, `block` | Execução da espada, contato da espada com metal, mitigação integral pela armadura. |
 | `arrow`, `arrowHit` | Soltura de arco ou salva coletiva e perfuração de corpo. O contato é confirmado dentro do `onHit`, na resolução do dano. `resumeFlight` não dispara. |
 | `fireball`, `fireHit` | Partida do projétil, impacto de fogo ou parede. O dano da habilidade de Megumin exclui impactos adicionais da área. |
 | `explosion` | A conjuração começa no marcador de impacto. A reconjuração do trait permite ouvir a preparação limitada pelo tempo restante do `CombatClock`; o escopo do modificador ou a invalidação do ator cancela a preparação. Só a execução dispara o impacto. |
@@ -250,3 +250,7 @@ Compare a soma de reproduzidos e agrupados dividida pela soma de elegíveis, dei
 ## Bolor
 
 O perfil de combate combina martelo e madeira. `PoisonAbilityAudio` envia o hospedeiro como vítima da implantação visível. A colheita tem uma assinatura coletiva centrada no druida e um retorno condicionado à recuperação efetiva. A restauração dos contatos é silenciosa. As variantes de `bolor-263` usam síntese procedural própria.
+
+## Legião dos Caídos (GRI-266)
+
+`legiao-maximus` cobre convocação, reforços, lança coletiva, ordem, marcha, esmagamento e dissipação. Cada conjuração agrupa as vozes por ocorrência para cancelamento. A preparação interrompida perde a ocorrência anterior. As camadas de escudo são compostas offline. Procurar o pacote em Debug → Sons.

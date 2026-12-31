@@ -1,3 +1,4 @@
+import { legionSounds, legionPack } from "../../src/game/systems/Audio/FallenLegionAudioCatalog.ts"
 import { lairPack } from "../../src/game/systems/Audio/DragonsLairCatalog.ts"
 import { physicalPack } from "../../src/game/systems/Audio/PhysicalHeroAudioCatalog.ts"
 import { templePack } from "../../src/game/systems/Audio/TempleAbyssAudioCatalog.ts"
@@ -116,6 +117,7 @@ function render(pack: string, source: string, names: string[], dest: string) {
     else if (pack === arcanePack) renderCatalog(pack, arcaneSounds, source, names, dest, run)
     else if (pack === commerce) renderCatalog(pack, commerceSounds, source, names, dest, run)
     else if (pack === bestiaryPack) renderCatalog(pack, bestiarySounds, source, names, dest, run)
+    else if (pack === legionPack) renderCatalog(pack, legionSounds, source, names, dest, run)
     else if (pack === heroPack) renderCatalog(pack, heroSounds, source, names, dest, run)
     else if (mode === "generate") {
         const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
