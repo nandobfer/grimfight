@@ -358,8 +358,10 @@ export class OmenRaven extends WildBeast {
         }
         if (this.phase === "orbit" && this.energy >= this.maxEnergy) {
             let prey: Creature | undefined
-            for (const t of this.getEnemyTeam().getChildren(true, true))
-                if (this.valid(t) && (!prey || t.health / t.maxHealth < prey.health / prey.maxHealth)) prey = t
+            for (const t of this.getEnemyTeam().getChildren(true, true)) {
+                if (prey && t.health / t.maxHealth >= prey.health / prey.maxHealth) continue
+                if (this.valid(t) && this.control?.canDiveTo?.(t) !== false) prey = t
+            }
             if (prey && this.spendResource(this.maxEnergy)) {
                 this.adventureCombat?.contact(prey)
                 this.target = prey

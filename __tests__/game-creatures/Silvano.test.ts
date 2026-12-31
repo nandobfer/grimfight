@@ -120,6 +120,39 @@ it("keeps a mana-driven Call before contact and locks stance during the first ap
     expect(enemy.health).toBeLessThan(hp)
 })
 
+it("saves the charge for reachable prey when the weakest visible target hugs a wall", () => {
+    const { u, enemy, nav, frame, clock, scene, addEnemy } = expedition(5, "blocked")
+    if (!(u instanceof OmenRaven)) throw Error("expected raven")
+    Object.assign(u, { width: 32, height: 32, originX: 0.5, originY: 0.5 })
+    Object.assign(u.body, { sourceWidth: 32, sourceHeight: 32, offset: { x: 0, y: 0 } })
+    const body = bodyExtentsOf(u)
+    enemy.teleportTo(210, tile + body.top / 2)
+    enemy.health = enemy.maxHealth / 4
+    const initial = enemy.health
+    const step = () => {
+        frame()
+        u.update(clock.nowMs, 20)
+    }
+    expect(u.control?.local?.(enemy)).toBe(true)
+    expect(nav.route(u, enemy, body).reached).toBe(false)
+    const spend = vi.spyOn(u, "spendResource")
+    for (let n = 0; n < 500 && u.energy < u.maxEnergy && !spend.mock.calls.length; n++) step()
+    expect(spend).not.toHaveBeenCalled()
+    expect(u.energy).toBe(u.maxEnergy)
+    const reachable = addEnemy(MonsterRegistry.create("skeleton", scene), 220, 150)
+    reachable.visible = true
+    expect(u.control?.local?.(enemy)).toBe(true)
+    const hp = reachable.health
+    step()
+    expect(u.target === reachable).toBe(true)
+    expect(spend).toHaveBeenCalledOnce()
+    expect(u.energy).toBe(0)
+    for (let n = 0; n < 200 && reachable.health === hp; n++) step()
+    expect(reachable.health).toBeLessThan(hp)
+    expect(enemy.health).toBe(initial)
+    expect(u.phase).toBe("recover")
+})
+
 it("routes the first dive around a visible corner with clearance for the entire body", () => {
     const { u, m, enemy, nav, clock, frame } = expedition(5, "corner")
     if (!(u instanceof OmenRaven)) throw Error("expected raven")

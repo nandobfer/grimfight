@@ -88,6 +88,12 @@ export class AdventureCompanion extends AdventureCombat {
     protected override eligible(t: Creature) {
         return this.local(t) && distance(this.unit, t) <= this.unit.calculateAttackRange()
     }
+    canDiveTo(goal: Creature) {
+        if (this.canPull(this.unit, goal)) return true
+        const body = bodyExtentsOf(this.unit)
+        // A partial path is useful for following, but a dive must reach the actual impact point.
+        return this.nav.clear(goal, goal, body) && this.nav.route(this.unit, goal, body).reached
+    }
     /** Guide manual flight around a corner without issuing ground movement or attacks. */
     flightWaypoint(goal: Creature): Point | undefined {
         const u = this.unit, nav = this.nav, now = u.scene.combatClock.nowMs
