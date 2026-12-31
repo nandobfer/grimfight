@@ -118,7 +118,7 @@ it("skips unchanged orders and rebuilds only when their layout or obstacles chan
     vi.restoreAllMocks()
 })
 
-function renderedReplica(marching: boolean) {
+function renderedReplica(marching: boolean, partial = false) {
     const { u, scene, cast, hit, l } = arena()
     u.attributes.power.subtotal = u.baseAbilityPower * 2
     cast()
@@ -129,7 +129,8 @@ function renderedReplica(marching: boolean) {
     expect(frame.phase).toBe(marching ? "march" : "order")
     expect(frame.count).toBeGreaterThan(8)
     const nearby = vi.fn(() => [])
-    const observer = { x: 200 }
+    if (partial) frame.angle = 0
+    const observer = { x: partial ? 690 : 200 }
     const sight = vi.fn((p: { x: number }) => Math.abs(p.x - observer.x) < 500)
     Object.assign(scene, { legionSight: sight, textures: { exists: () => true } })
     u.depth = 300
@@ -147,14 +148,47 @@ function renderedReplica(marching: boolean) {
             },
         })
     }) as never
-    net.apply([frame], [u], new Set([u]), { nearby, revision: 0 } as unknown as DungeonGeometry)
+    const geo = { nearby, revision: 0 } as unknown as DungeonGeometry
+    const apply = () => net.apply([frame], [u], new Set([u]), geo)
+    apply()
     net.redraw()
-    expect(images.length).toBeGreaterThanOrEqual(frame.count * 2)
+    if (!partial) expect(images.length).toBeGreaterThanOrEqual(frame.count * 2)
     nearby.mockClear()
     writes.mockClear()
     sight.mockClear()
-    return { u, net, images, nearby, observer, sight, writes }
+    return { u, net, images, nearby, observer, sight, writes, frame, apply }
 }
+
+it("defers unseen ranks until sight expands between packets and reuses their images", () => {
+    const { net, images, nearby, observer, writes, frame, apply } = renderedReplica(false, true)
+    // One visible row with guard, spear and dust per soldier, plus the command pulse.
+    expect(images).toHaveLength(8 * 3 + 1)
+    frame.age++
+    apply()
+    net.redraw()
+    expect(nearby).toHaveBeenCalledTimes(8)
+    nearby.mockClear()
+    observer.x = 200
+    net.redraw(1)
+    expect(nearby).toHaveBeenCalledTimes(frame.count - 8)
+    expect(images).toHaveLength(frame.count * 3 + 1)
+    expect(images.every(image => image.visible)).toBe(true)
+    observer.x = 690
+    net.redraw(2)
+    expect(images.filter(image => image.visible)).toHaveLength(8 * 3 + 1)
+    nearby.mockClear()
+    writes.mockClear()
+    frame.age++
+    apply()
+    net.redraw(2)
+    expect(nearby).toHaveBeenCalledTimes(8)
+    expect(writes.mock.calls.filter(([key]) => key === "setVisible")).toHaveLength(8 * 3 + 1)
+    observer.x = 200
+    net.redraw(3)
+    expect(images).toHaveLength(frame.count * 3 + 1)
+    expect(images.every(image => image.visible)).toBe(true)
+    net.dispose()
+})
 
 it("rechecks sight without repeating spear sweeps or image writes as another hero walks", () => {
     const { net, images, nearby, observer, sight, writes } = renderedReplica(false)
