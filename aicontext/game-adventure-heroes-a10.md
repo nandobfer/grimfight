@@ -28,3 +28,6 @@ O anfitrião resolve Destiny e os desempates. `AdventureEconomy.destiny` registr
 `AdventureFloorSnapshot` associa os combatentes por identidade e restaura vínculos antes de `resumeCombat`. O estado temporário pertence ao andar. Fases com impacto guardam o progresso e a indicação de que o impacto já ocorreu. A descida usa o inventário permanente e a formação. A prévia usa uma chave própria de armazenamento.
 
 Veja o [roteiro e as evidências](../docs/evidence/gri-185/README.md).
+
+
+Luna inicia como Sacerdotisa. A ficha C alterna as formas fora da luta, inclusive nos companheiros. A recomposição de equipamento mantém a proporção de vida.

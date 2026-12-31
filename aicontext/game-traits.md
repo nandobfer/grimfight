@@ -80,3 +80,6 @@ Uma conjuração adicional bem-sucedida emite `sorcerer-recast` para armar Lich 
 Swift é uma trait de personagens rápidos, incluindo `robilton`. Quando ativa, aplica bônus de velocidade ou attack speed conforme stage atual.
 
 ## Fixes
+
+
+Luna mantém Druid, Cleric e Arcanist em todos os aspectos. O poder acumulado altera as próximas salvas.

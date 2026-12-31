@@ -61,3 +61,6 @@ Após a barreira inicial, cada convidado que retorna confirma a planta individua
 ## Trono Infernal e Necrópole
 
 O anfitrião replica guardas comuns como extras com identidade `guard:<sala>:<membro>:<serial>`. O convidado associa o guarda ao Necromante desse encontro. Os guardas do Lich usam os extras do chefe. O convidado só reproduz o estado recebido e remove os extras ausentes na reconciliação.
+
+
+O anfitrião sorteia as salvas de Luna e publica sprites pelo AdventureCombatEvents. A postura vem de forms; pendingCombat preserva espera, curva, alvo, voo e proteção restante.

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<g id="trail-front-atk1_strike"><polyline points="27.184838185196874,27.643097797450928 6.153084419062974,40.884287048646655" fill="none" stroke="#98eaff" stroke-width="2" stroke-linejoin="round" opacity=".7"/></g>
+<g id="trail-front-atk1_follow"><polyline points="27.184838185196874,27.643097797450928 6.153084419062974,40.884287048646655 7.297419159236451,45.53445432123449" fill="none" stroke="#98eaff" stroke-width="2" stroke-linejoin="round" opacity=".7"/></g>
+<g id="trail-back-atk1_strike"><polyline points="27.184838185196874,27.643097797450928 6.153084419062974,40.884287048646655" fill="none" stroke="#98eaff" stroke-width="2" stroke-linejoin="round" opacity=".7"/></g>
+<g id="trail-back-atk1_follow"><polyline points="27.184838185196874,27.643097797450928 6.153084419062974,40.884287048646655 7.297419159236451,45.53445432123449" fill="none" stroke="#98eaff" stroke-width="2" stroke-linejoin="round" opacity=".7"/></g>
+<g id="trail-side-atk1_strike"><polyline points="45.58181416474872,31.624600632646825 33.602561192653376,45.18359196354096" fill="none" stroke="#98eaff" stroke-width="2" stroke-linejoin="round" opacity=".7"/></g>
+<g id="trail-side-atk1_follow"><polyline points="45.58181416474872,31.624600632646825 33.602561192653376,45.18359196354096 36.70846254165776,45.304046884266214" fill="none" stroke="#98eaff" stroke-width="2" stroke-linejoin="round" opacity=".7"/></g>
+<g id="trail-front-atk2_release"><polyline points="36.20145528112292,26.98595677048661 57.55680623691037,38.86284164251328" fill="none" stroke="#98eaff" stroke-width="2" stroke-linejoin="round" opacity=".7"/></g>
+<g id="trail-front-atk2_recover"><polyline points="36.20145528112292,26.98595677048661 57.55680623691037,38.86284164251328 47.49999999999999,29.5" fill="none" stroke="#98eaff" stroke-width="2" stroke-linejoin="round" opacity=".7"/></g>
+<g id="trail-back-atk2_release"><polyline points="36.20145528112292,26.98595677048661 57.55680623691037,38.86284164251328" fill="none" stroke="#98eaff" stroke-width="2" stroke-linejoin="round" opacity=".7"/></g>
+<g id="trail-back-atk2_recover"><polyline points="36.20145528112292,26.98595677048661 57.55680623691037,38.86284164251328 47.49999999999999,29.5" fill="none" stroke="#98eaff" stroke-width="2" stroke-linejoin="round" opacity=".7"/></g>
+<g id="trail-side-atk2_release"><polyline points="26.711220403745408,27.416586509598464 48.06657135953287,39.29347138162514" fill="none" stroke="#98eaff" stroke-width="2" stroke-linejoin="round" opacity=".7"/></g>
+<g id="trail-side-atk2_recover"><polyline points="26.711220403745408,27.416586509598464 48.06657135953287,39.29347138162514 37.99999999999999,29.500000000000004" fill="none" stroke="#98eaff" stroke-width="2" stroke-linejoin="round" opacity=".7"/></g>
+</svg>

@@ -58,7 +58,7 @@ function compose(u: Creature, items: Item[], projected?: Trait[],progress?:Progr
     }
     // Colossi supplies armor for Quicksilver, whose crit feeds Striker's Flail.
     for (const i of items) i.applyModifier(u)
-    u.maxMana = Math.max(1, u.maxMana)
+    u.maxMana = u.name==="luna" && !u.baseMaxMana ? 0 : Math.max(1, u.maxMana)
 }
 function make(u: Creature, i: Copy, preview: boolean, hits = 0) {
     const item = ItemRegistry.create(i.key, u.scene, true)
@@ -164,6 +164,7 @@ export class AdventureEquipment {
             }
             if (changed) this.rebuild(u)
         })
+        if(u.name==="luna")u.onPlacementChange()
         const hp = u.health,
             previous = u.maxHealth,
             mana = u.mana,

@@ -72,6 +72,7 @@ const characterContracts: CharacterContract[] = [
     { file: "Maricuri.ts", className: "Maricuri", registryName: "maricuri" },
     { file: "Melisandre.ts", className: "Melisandre", registryName: "melisandre" },
     { file: "Maximus.ts", className: "Knight", registryName: "maximus", docHeading: "Knight" },
+    { file: "Luna.ts", className: "Luna", registryName: "luna", baseClass: "AlternatingAttackCharacter" },
     { file: "Melo.ts", className: "Melo", registryName: "melo", baseClass: "AlternatingAttackCharacter" },
     { file: "Mordred.ts", className: "Rogue", registryName: "mordred", docHeading: "Rogue" },
     { file: "Nala.ts", className: "Nala", registryName: "nala" },

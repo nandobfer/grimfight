@@ -30,6 +30,7 @@ export abstract class AdventureCombat {
         this.motion = new AdventureDisplacement(unit, walls)
     }
     readonly motion: AdventureDisplacement
+    get encounterId() { return this.encounter.id }
     approach(unit:Creature,target:Creature){
         const p=landing(unit,target,this.walls)
         if(p)unit.control?.motion?.start(target,p,0,target,unit.name==="helyna")
@@ -67,6 +68,7 @@ export abstract class AdventureCombat {
         const u = this.unit
         if (u.rooted && ["mordred","dracula","rukia","fandral"].includes(u.name))return false
         if (!this.ready || u.manaLocked) return false
+        if(u.name==='luna')return u.canStartAbility()
         if(u.name==='dranho')return false
         if(u.name==='helyna'&&u.stance!=='back')return u.resourceType==='mana'&&u.getEnemyTeam().getChildren(true,true).some(t=>this.local(t))
         if(u.name==='melo'||(u.name==='helyna'&&u.stance==='back'))
@@ -159,7 +161,7 @@ export class AdventureController extends AdventureCombat {
             origin: this.unit,
             walls: this.walls,
             range: this.unit.calculateAttackRange(),
-            halfAngle: (training.halfAngle[hero] * Math.PI) / 180,
+            halfAngle: ((hero==="luna"&&this.unit.stance!=="front"?20:training.halfAngle[hero]) * Math.PI) / 180,
             alignment: training.alignment,
             margin: training.margin,
             personalSight,

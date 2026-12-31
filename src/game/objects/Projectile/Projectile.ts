@@ -19,6 +19,8 @@ import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights,de
 import { DEFAULT_PROJECTILE_SPEED, flightDistance, PROJECTILE_WALL_LINGER_MS, ProjectileLifecycle, projectileFlightLimitMs, resolveWallPolicy } from "./ProjectileLifecycle"
 
 export interface ProjectileVisualOptions {
+    /** Volleys can own a single round listener and Arcade sweep for all their shots. */
+    managedVolley?: boolean
     flipX?: boolean
     autoPlayVisual?: boolean
     animation?: EffectAnimationConfig
@@ -55,7 +57,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     alreadyOverlaped = new Set<Creature>()
     protected readonly lifecycle: ProjectileLifecycle
     private readonly onGameState = () => this.destroy()
-    private stopFlightSound?:()=>void
+    private cancelWindup?:()=>void
     protected lightTween?: Phaser.Tweens.Tween
     protected readonly lightUpdateEvent: "update" | "postupdate" = "update"
     private lightUpdateHandler?: () => void
@@ -105,19 +107,21 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
             if (walls) this.colliders.push(walls)
         }
 
-        EventBus.once("gamestate", this.onGameState)
+        if (!visualOptions.managedVolley) {
+            EventBus.once("gamestate", this.onGameState)
+            this.lifecycle.track(() => EventBus.off("gamestate", this.onGameState))
+        }
 
         // Every resource a projectile can hold is released through one idempotent path.
         // Group membership (projectiles / perRoundFx) is not removed here: Phaser groups drop
         // members on their own destroy event, and removing during `Group.clear` would skip siblings.
-        this.lifecycle.track(() => EventBus.off("gamestate", this.onGameState))
         this.lifecycle.track(() => this.releaseColliders())
         this.lifecycle.track(() => this.releaseLight())
         this.lifecycle.track(() => this.stopFade())
 
         // Training shots travel in straight lines. Sweep each completed Arcade step,
         // including substeps in which a thin corner fell between collider checks.
-        if (owner.control && scene.usesBoard === false) {
+        if (!visualOptions.managedVolley && owner.control && scene.usesBoard === false) {
             const world = scene.physics.world
             const sweep = () => {
                 if (!this.active) return
@@ -226,8 +230,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
                 ?? (this.launchCue==="fireball"?"fireball":release(weapon))
             const contactVictim=victim??this.owner.target
             if(arcaneFlights.has(cue)){
-                this.stopFlightSound?.()
-                this.stopFlightSound=windup(this.owner,cue,contactVictim,this)
+                this.cancelWindup?.()
+                this.cancelWindup=windup(this.owner,cue,contactVictim,this)
             } else this.scene.audioDirector?.emit(cue,this,this.owner,false,contactVictim)
         }
 
@@ -253,8 +257,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
     onHitWall(wall?: WallContact) {
         if (!this.lifecycle.claimWallHit()) return
-        this.stopFlightSound?.()
-        this.stopFlightSound=undefined
+        this.cancelWindup?.()
+        this.cancelWindup=undefined
 
         if (this.owner.control) {
             const pose = flightPosition(this, this.body.prevFrame, wall?.position ?? this.body.position)
@@ -262,6 +266,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         }
         const contact = wall?.impact ?? projectileContactPosition(this)
         this.stopFlightSound?.()
+        this.stopFlightSound=undefined
         if(this.techniqueShot==="silver")this.scene.audioDirector?.emit("silverWall",contact,this.owner)
         this.scene?.onHitFx(this.damageType, contact.x, contact.y)
         const sound=this.contactSound()??(this.launchCue==="fireball"?"fireHit":undefined)
@@ -367,6 +372,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         if (this.lifecycle.disposed) return
 
         this.lifecycle.dispose()
+        this.cancelWindup?.()
+        this.cancelWindup=undefined
         this.stopFlightSound?.()
         this.stopFlightSound=undefined
         super.destroy(fromScene)

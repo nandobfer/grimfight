@@ -1,0 +1,252 @@
+{
+  "frames": {
+    "luna-shield-0": {
+      "frame": {
+        "x": 2,
+        "y": 674,
+        "w": 162,
+        "h": 162
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 23,
+        "w": 162,
+        "h": 162
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-shield-1": {
+      "frame": {
+        "x": 2,
+        "y": 506,
+        "w": 166,
+        "h": 166
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 21,
+        "w": 166,
+        "h": 166
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-shield-2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 166,
+        "h": 166
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 21,
+        "w": 166,
+        "h": 166
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-shield-3": {
+      "frame": {
+        "x": 2,
+        "y": 338,
+        "w": 166,
+        "h": 166
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 21,
+        "w": 166,
+        "h": 166
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-shield-4": {
+      "frame": {
+        "x": 2,
+        "y": 170,
+        "w": 166,
+        "h": 166
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 21,
+        "w": 166,
+        "h": 166
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-shield-5": {
+      "frame": {
+        "x": 2,
+        "y": 674,
+        "w": 162,
+        "h": 162
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 23,
+        "w": 162,
+        "h": 162
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-shield-6": {
+      "frame": {
+        "x": 2,
+        "y": 1162,
+        "w": 160,
+        "h": 160
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 24,
+        "w": 160,
+        "h": 160
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-shield-7": {
+      "frame": {
+        "x": 2,
+        "y": 1324,
+        "w": 160,
+        "h": 160
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 24,
+        "w": 160,
+        "h": 160
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-shield-8": {
+      "frame": {
+        "x": 2,
+        "y": 1000,
+        "w": 160,
+        "h": 160
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 24,
+        "w": 160,
+        "h": 160
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-shield-9": {
+      "frame": {
+        "x": 2,
+        "y": 838,
+        "w": 160,
+        "h": 160
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 24,
+        "w": 160,
+        "h": 160
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "luna-shield-0",
+      "luna-shield-1",
+      "luna-shield-2",
+      "luna-shield-3",
+      "luna-shield-4",
+      "luna-shield-5",
+      "luna-shield-6",
+      "luna-shield-7",
+      "luna-shield-8",
+      "luna-shield-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 12,
+      "loop": true,
+      "phases": [
+        [
+          "light",
+          0
+        ]
+      ],
+      "duration": 833.3333333333334
+    }
+  },
+  "meta": {
+    "id": "luna-shield",
+    "version": 1,
+    "seed": 265,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 170,
+      "h": 1486
+    },
+    "logical": {
+      "w": 104,
+      "h": 104
+    },
+    "uniqueFrames": 9
+  }
+}

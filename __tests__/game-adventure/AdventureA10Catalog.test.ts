@@ -25,7 +25,7 @@ import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/Adventur
 import { AdventureController } from "../../src/game/systems/Adventure/AdventureController"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 
-const roster = "zairon helyna chichi melo jacrost melisandre dranho silvia saulo antonio rodolfo sorita".split(" ")
+const roster = "zairon luna helyna chichi melo jacrost melisandre dranho silvia saulo antonio rodolfo sorita".split(" ")
 it.each(roster)("%s tem classe, perfil, lobby, traits e recrutamento", (name) => {
     expect(specialists).toContain(name)
     for (const list of [pilots, companions]) expect(list.filter((k) => k === name)).toHaveLength(1)

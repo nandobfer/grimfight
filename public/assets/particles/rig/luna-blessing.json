@@ -1,0 +1,252 @@
+{
+  "frames": {
+    "luna-blessing-0": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 146,
+        "h": 190
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 8,
+        "w": 146,
+        "h": 190
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-blessing-1": {
+      "frame": {
+        "x": 150,
+        "y": 2,
+        "w": 146,
+        "h": 183
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 8,
+        "w": 146,
+        "h": 183
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-blessing-2": {
+      "frame": {
+        "x": 150,
+        "y": 564,
+        "w": 146,
+        "h": 183
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 8,
+        "w": 146,
+        "h": 183
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-blessing-3": {
+      "frame": {
+        "x": 2,
+        "y": 749,
+        "w": 146,
+        "h": 183
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 8,
+        "w": 146,
+        "h": 183
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-blessing-4": {
+      "frame": {
+        "x": 150,
+        "y": 749,
+        "w": 146,
+        "h": 183
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 8,
+        "w": 146,
+        "h": 183
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-blessing-5": {
+      "frame": {
+        "x": 2,
+        "y": 564,
+        "w": 146,
+        "h": 183
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 8,
+        "w": 146,
+        "h": 183
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-blessing-6": {
+      "frame": {
+        "x": 150,
+        "y": 194,
+        "w": 146,
+        "h": 183
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 8,
+        "w": 146,
+        "h": 183
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-blessing-7": {
+      "frame": {
+        "x": 2,
+        "y": 194,
+        "w": 146,
+        "h": 183
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 8,
+        "w": 146,
+        "h": 183
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-blessing-8": {
+      "frame": {
+        "x": 150,
+        "y": 379,
+        "w": 146,
+        "h": 183
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 8,
+        "w": 146,
+        "h": 183
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-blessing-9": {
+      "frame": {
+        "x": 2,
+        "y": 379,
+        "w": 146,
+        "h": 183
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 8,
+        "w": 146,
+        "h": 183
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "luna-blessing-0",
+      "luna-blessing-1",
+      "luna-blessing-2",
+      "luna-blessing-3",
+      "luna-blessing-4",
+      "luna-blessing-5",
+      "luna-blessing-6",
+      "luna-blessing-7",
+      "luna-blessing-8",
+      "luna-blessing-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 24,
+      "loop": false,
+      "phases": [
+        [
+          "light",
+          0
+        ]
+      ],
+      "duration": 416.6666666666667
+    }
+  },
+  "meta": {
+    "id": "luna-blessing",
+    "version": 1,
+    "seed": 265,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 298,
+      "h": 934
+    },
+    "logical": {
+      "w": 104,
+      "h": 104
+    },
+    "uniqueFrames": 10
+  }
+}

@@ -1,5 +1,6 @@
 export const a10 = {
     zairon: "Invocação de esqueletos",
+    luna: "Sacerdotisa da Lua · três aspectos",
     helyna: "Cura e transformação",
     chichi: "Clone de ki",
     melo: "Cura em grupo",
@@ -14,10 +15,11 @@ export const a10 = {
 } as const
 export const specialists = Object.keys(a10) as (keyof typeof a10)[]
 export function initialStance(name: string) {
-    if (name === "helyna") return "back"
+    if (name === "luna" || name === "helyna") return "back"
     if (name === "chichi" || name === "lalatina") return "front"
 }
 export function stanceNames(name: string) {
+    if (name === "luna") return {front:"Lua Crescente", middle:"Lua Cheia", back:"Lua Minguante"}
     if (name === "helyna") return { front: "Urso", middle: "Gato", back: "Humana" }
     if (name === "chichi") return { front: "Proteção", middle: "Ofensiva", back: "Cura" }
     return { front: "Proteção", middle: "Smite", back: "Guardian" }

@@ -1,0 +1,19 @@
+{
+  "run": "gri265-eclipse-02",
+  "measurements": [
+    {
+      "mana": 60,
+      "after": 0,
+      "loss": 250,
+      "displayed": 250,
+      "effects": 1
+    },
+    {
+      "mana": 60,
+      "after": 0,
+      "loss": 250,
+      "displayed": 250,
+      "effects": 2
+    }
+  ]
+}

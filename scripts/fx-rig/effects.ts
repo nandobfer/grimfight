@@ -34,6 +34,7 @@ import { soulKnife } from "../../assets-src/fx/soul-knife/soul-knife.fx.ts"
 import { crossbowFlash } from "../../assets-src/fx/crossbow-flash/crossbow-flash.fx.ts"
 import { silverBoltFlash } from "../../assets-src/fx/silver-bolt-flash/silver-bolt-flash.fx.ts"
 import { silverBolt } from "../../assets-src/fx/silver-bolt/silver-bolt.fx.ts"
+import { lunar } from "../../assets-src/fx/parts/luna.ts"
 import { holybolt } from "../../assets-src/fx/holybolt/holybolt.fx.ts"
 import { holyHeal } from "../../assets-src/fx/holy-heal/holy-heal.fx.ts"
 import { holyHit } from "../../assets-src/fx/holy-hit/holy-hit.fx.ts"
@@ -160,6 +161,7 @@ export const effects = [
     crossbowFlash,
     silverBoltFlash,
     silverBolt,
+    ...['arrow', 'arcane', 'orb', 'eclipse', 'blessing', 'shield', 'impact'].map(lunar),
     holybolt,
     holyHeal,
     holyHit,

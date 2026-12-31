@@ -16,6 +16,7 @@ export const profiles = new Map<string, Profile>()
 function assign(names:string, weapon?:Weapon, surface:Surface="flesh", flight=false, death:Profile["death"]="death"){
     for(const name of names.split(" ")) profiles.set(name,{weapon,surface,flight,death})
 }
+assign("luna","staff","flesh",true)
 assign("saulo dranho")
 assign("maximus arthas lalatina","sword","metal")
 assign("edno","fist","metal")
@@ -53,7 +54,9 @@ for(const [name, entry] of thematic) profiles.get(name)!.death = entry.death
 for(const name of Object.keys(speciesNames) as TempleSpecies[]) profiles.get(name)!.death=`fall-${name}`
 for (const [name, entry] of Object.entries({...species14,...species16})) profiles.get(name)!.death = entry.death
 
-export function profile(u:{name:string; druidForm?:string}, animation?:string):Profile {
+export function profile(u:{name:string; druidForm?:string; aspect?:string}, animation?:string):Profile {
+    if(u.name==="luna" && u.aspect==="front")return {...profiles.get("luna")!,weapon:"sword",flight:false}
+    if(u.name==="luna" && u.aspect==="middle")return {...profiles.get("luna")!,weapon:"bow"}
     const key=u.name==="helyna" && u.druidForm && u.druidForm!=="human" ? `druid_${u.druidForm}` : u.name
     const base=profiles.get(key) ?? profiles.get("silvia")!
     if(animation==="attacking2"){

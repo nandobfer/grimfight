@@ -382,6 +382,15 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             )
         if (a.combat) requireValid([a.combat.blood ?? 0, a.combat.revival ?? 0].every((v) => Number.isFinite(v) && v >= 0))
         const { gas, storm, heals } = a.actions
+        const { lunarShots, lunarShield } = a.actions
+        if(lunarShield!==undefined)requireValid(Number.isFinite(lunarShield)&&lunarShield>=0)
+        if(lunarShots!==undefined){
+            requireValid(a.name==="luna" && Array.isArray(lunarShots))
+            for(const shot of lunarShots)requireValid(validIds.has(shot.target)&&["arrow","arcane","orb"].includes(shot.kind)&&
+                [shot.power,shot.angle,shot.wait,shot.bend,shot.x,shot.y,shot.vx,shot.vy].every(Number.isFinite)&&
+                count(shot.volley)&&shot.wait>=0&&shot.wait<=450&&shot.power>=0&&Math.abs(shot.bend)<=1&&
+                (shot.remaining===undefined||(Number.isFinite(shot.remaining)&&shot.remaining>=0)))
+        }
         if (a.actions.cleaves !== undefined) {
             requireValid(a.name === "helyna" && Array.isArray(a.actions.cleaves))
             for (const { target, bounds, facing, remaining, impacted } of a.actions.cleaves) {

@@ -373,3 +373,8 @@ Enquanto a égide existir, a mana de Edno fica travada, limitando novos casts a 
 Os escudos são desenhados com `Phaser.GameObjects.Graphics` com mistura aditiva e alpha translúcido, com aro dourado e gema central. Como efeito persistente, a égide vive por sua própria duração e permanece ativa mesmo se Edno morrer, dissipando apenas ao expirar ou quando a rodada sai de combate. Gráficos, hitbox, colliders e listeners de `update` e `gamestate` limpam ao terminar a duração ou quando a rodada sai de combate, sem desfazer a égide na morte do personagem. As fórmulas puras do número de escudos e do valor do escudo temporário ficam em `src/game/creature/classes/EdnoAegis.ts` para manter a regra testável sem instanciar Phaser.
 
 ## Fixes
+
+
+### Luna
+
+A posição confirmada escolhe a Guerreira de lâminas, a Caçadora passiva ou a Sacerdotisa de cajado. O Eclipse protege a conjuradora e atinge o setor frontal; a Bênção cura e protege o aliado mais ferido em proporção. A Aljava captura o poder no ataque e acompanha cada flecha até o contato.

@@ -275,3 +275,6 @@ Cada contato aceito gera um clarão independente. Se o golpe encerrar a rodada, 
 ## Trono Infernal e Necrópole · GRI-187
 
 As famílias `boss-infernal` e `boss-funerary` usam `assets-src/fx/parts/adventure-boss.ts`. Os quadros dão cor e movimento aos avisos. A geometria do golpe, o deslocamento e a resolução de acertos continuam nos sistemas de combate.
+
+
+A família luna em assets-src/fx/parts/luna.ts produz os disparos, o impacto, o Eclipse, a Bênção e a proteção. LunarCombatGeometry centraliza o contato.

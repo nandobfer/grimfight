@@ -312,3 +312,6 @@ anchoring (`src/game/creature/visual/FeetAnchor.ts`).
 ## Trono Infernal e Necrópole · GRI-187
 
 Bruto Infernal, Espectro, Arquidemônio e Lich usam peças por espécie em `assets-src/creatures/` e a anatomia de expedição. Verifique o apoio e a margem dos chifres, da cauda e das almas orbitais em todas as direções após `pnpm atlas:creatures`.
+
+
+Luna usa luna.skin.ts com anatomia humanoide e atlas luna, luna_warrior e luna_huntress. O retrato vem da Sacerdotisa.

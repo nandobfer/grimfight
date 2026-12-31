@@ -1,0 +1,93 @@
+import { expect, it, vi } from "vitest"
+import { setup } from "../support/lunaArena"
+import { inEclipse } from "../../src/game/creature/classes/luna/LunaEclipse"
+import { Luna } from "../../src/game/creature/classes/Luna"
+import { showDamageText } from "../../src/game/ui/DamageNumbers"
+import { FxSprite } from "../../src/game/fx/FxSprite"
+import { writeFileSync } from "node:fs"
+it.each(["front", "middle", "back"] as const)("basic attack in %s uses the equipped weapon", (stance) => {
+    const { u, t, overlaps, resolveProjectiles } = setup(stance)
+    const hit = vi.spyOn(t, "takeDamage")
+    u.landAttack()
+    expect(overlaps.length > 0).toBe(stance !== "front")
+    resolveProjectiles()
+    expect(hit).toHaveBeenCalledTimes(1)
+    expect(hit.mock.calls[0][2]).toBe(stance === "back" ? "holy" : "normal")
+})
+it("heals the lowest fraction at any distance and excludes dead allies", () => {
+    const { u, scene, addPlayer } = setup("back")
+    const ally = addPlayer(new Luna(scene, "ally"), 3000, 100)
+    const dead = addPlayer(new Luna(scene, "dead"), 120, 100)
+    const outside = addPlayer(new Luna(scene, "outside"), 120, 110)
+    Object.assign(u, { control: { encounterId: "A", canCast: () => true } })
+    Object.assign(outside, { control: { encounterId: "B" } })
+    outside.health = 1
+    dead.health = 0
+    u.health = 100
+    ally.maxHealth = 1000
+    ally.health = 200
+    u.addStatValue("abilityPower", 100 - u.abilityPower)
+    for (let i = 0; i < 200 && !ally.shield; i++) u.regenMana(100)
+    expect([ally.health, ally.shield, u.health, dead.health]).toEqual([400, 150, 100, 0])
+})
+it("includes both edges but excludes the rear and beyond the radius", () => {
+    expect([inEclipse(0, 160, 0), inEclipse(0, -160, 0), inEclipse(-1, 0, 0), inEclipse(161, 0, 0)]).toEqual([true, true, false, false])
+})
+it("regenerates twice and shields once per sweep", () => {
+    const { u, t, other, scene } = setup("front")
+    const created = vi.fn((obj: unknown) => obj)
+    Object.assign(scene.add, { existing: created })
+    const effects = new Set<FxSprite>()
+    const measurements = []
+    u.addStatValue("attackDamage", 100 - u.attackDamage)
+    u.addStatValue("abilityPower", 100 - u.abilityPower)
+    const hits = vi.spyOn(t, "takeDamage"),
+        shields = vi.spyOn(u, "gainShield"),
+        triggers: number[] = []
+    const can = u.startCastingAbility.bind(u)
+    vi.spyOn(u, "startCastingAbility").mockImplementation(() => {
+        triggers.push(u.mana)
+        return can()
+    })
+    for (let i = 1; i <= 2; i++) {
+        const hp = t.health
+        created.mockClear()
+        vi.mocked(showDamageText).mockClear()
+        u.regenMana(1)
+        expect(hits).toHaveBeenCalledTimes(i - 1)
+        for (let j = 0; j < 200 && hits.mock.calls.length < i; j++) u.regenMana(100)
+        expect(u.mana).toBe(0)
+        expect(hits).toHaveBeenCalledTimes(i)
+        expect(hits.mock.calls[i - 1][0]).toBe(250)
+        expect(shields.mock.calls[i - 1][0]).toBe(200)
+        expect(other.health).toBe(10000)
+        const loss = hp - t.health
+        expect(loss).toBeGreaterThan(0)
+        const numbers = vi.mocked(showDamageText).mock.calls.filter((c) => c[1] === t.x && c[2] === t.y)
+        expect(numbers.map((c) => c[3])).toEqual([Math.round(loss)])
+        const graphics = created.mock.calls
+            .map((c) => c[0])
+            .filter((fx): fx is FxSprite => fx instanceof FxSprite && fx.sprite === "luna-eclipse")
+        expect(graphics).toHaveLength(1)
+        effects.add(graphics[0])
+        expect(effects.size).toBe(i)
+        measurements.push({ mana: triggers[i - 1], after: u.mana, loss, displayed: numbers[0][3], effects: effects.size })
+    }
+    expect(triggers).toEqual([u.maxMana, u.maxMana])
+    if (process.env.LUNA_EVIDENCE)
+        writeFileSync(
+            "docs/evidence/gri-265/eclipse.json",
+            JSON.stringify({ run: process.env.LUNA_EVIDENCE, measurements }, null, 2) + "\n",
+        )
+})
+it("waits for a wound and shields the same ally even on overheal", () => {
+    const { u } = setup("back")
+    u.addStatValue("abilityPower", 100 - u.abilityPower)
+    for (let j = 0; j < 200; j++) u.regenMana(100)
+    expect(u.mana).toBe(u.maxMana)
+    u.health--
+    u.regenMana(10)
+    expect(u.health).toBe(u.maxHealth)
+    expect(u.shield).toBe(150)
+    expect(u.mana).toBe(0)
+})

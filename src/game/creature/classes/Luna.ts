@@ -1,0 +1,136 @@
+import type { Game } from "../../scenes/Game"
+import type { Creature } from "../Creature"
+import type { CreatureProfileOverrides } from "../CreatureProfile"
+import { AlternatingAttackCharacter } from "../character/AlternatingAttackCharacter"
+import type { CharacterPlacement, CharacterSheet } from "../character/CharacterSheet"
+import { CreatureVisualRegistry } from "../visual/CreatureVisualRegistry"
+import { ShapeshiftCreatureVisualDefinition } from "../visual/ShapeshiftCreatureVisualDefinition"
+import { aspects, blessingShield, describe, eclipsePower, moonPower } from "./luna/LunaAspects"
+import { inEclipse, radius, sameEncounter, wounded } from "./luna/LunaEclipse"
+import { LunaProtection } from "./luna/LunaProtection"
+import { LunaQuiver } from "./luna/LunaQuiver"
+import { FxSprite } from "../../fx/FxSprite"
+import { lunarSounds } from "../../systems/Audio/LunaAudio"
+import { collective, healingPlot } from "../../systems/Audio/HeroAbilityAudio"
+
+export class Luna extends AlternatingAttackCharacter {
+    static override readonly profile: CreatureProfileOverrides = { ...aspects.back, baseAttackDamage: 20, baseAbilityPower: 50 }
+    aspect: CharacterPlacement = "back"
+    quiver?: LunaQuiver
+    constructor(scene: Game, id: string) {
+        super(scene, "luna", id)
+    }
+    static override describeAbility(sheet: CharacterSheet) {
+        return describe(sheet)
+    }
+    override abilitySheet() {
+        return { ...super.abilitySheet(), placement: this.stance || this.boardY ? this.aspect : null }
+    }
+    override getAnimationTextureName() {
+        return this.aspect === "front" ? "luna_warrior" : this.aspect === "middle" ? "luna_huntress" : "luna"
+    }
+    private select() {
+        const next = this.stance ?? (this.scene.state === "fighting" ? this.aspect : this.boardY ? this.getPlacement() : "back") ?? "back"
+        const changed = next !== this.aspect
+        this.aspect = next
+        const p = aspects[next]
+        this.baseMaxHealth = p.baseMaxHealth * (this.baseAttackDamage / Luna.profile.baseAttackDamage!)
+        this.baseArmor = p.baseArmor
+        this.baseMaxMana = p.baseMaxMana
+        this.baseAttackRange = p.baseAttackRange
+        this.baseAttackSpeed = p.baseAttackSpeed
+        this.abilityName = p.abilityName
+        if (changed) {
+            this.manaLocked = !p.baseMaxMana
+            this.mana = Math.min(this.mana, p.baseMaxMana)
+            const visual = CreatureVisualRegistry.get(this.name)
+            if (visual instanceof ShapeshiftCreatureVisualDefinition) {
+                this.anims.stop()
+                visual.setFormTexture(this, this.getAnimationTextureName())
+                this.idle()
+            }
+        }
+        return changed
+    }
+    override onPlacementChange() {
+        if (!this.select()) return
+        if (!this.stance) this.refreshStats()
+        else if (this.scene.isAdventureReplica) {
+            this.calculateStats()
+        }
+    }
+    override calculateStats() {
+        this.select()
+        super.calculateStats()
+    }
+    override reset() {
+        super.reset()
+        if (!this.baseMaxMana) this.manaLocked = true
+    }
+    override refreshStats() {
+        super.refreshStats()
+        if (!this.baseMaxMana) {
+            this.manaLocked = true
+            this.maxMana = this.mana = 0
+        }
+        this.hud?.showResource(this.mana, this.maxMana)
+    }
+    override gainMana(value: number) {
+        if (this.baseMaxMana) super.gainMana(value)
+    }
+    override landAttack() {
+        if (!this.active || this.scene.state !== "fighting" || !this.target || !this.eligible(this.target)) return
+        if (this.aspect === "front") return super.landAttack()
+        this.ensureQuiver().launch(this.target, this.aspect === "middle")
+    }
+    ensureQuiver() {
+        return (this.quiver ??= new LunaQuiver(this))
+    }
+    private recipient() {
+        return wounded(this, this.team.getChildren(true, true))
+    }
+    private eligible(t: Creature) {
+        return t.active && t.health > 0 && t.canBeTargeted && sameEncounter(this, t) && (!this.control || this.control.clearLine(this, t))
+    }
+    override canStartAbility() {
+        if (this.casting || this.aspect === "middle") return false
+        if (this.aspect === "back") return !!this.recipient()
+        return !!this.target && this.eligible(this.target) && Math.hypot(this.x - this.target.x, this.y - this.target.y) <= radius
+    }
+    private protect(t: Creature, value: number) {
+        const before = t.shield
+        t.gainShield(value, { healer: this, source: this.abilityName })
+        LunaProtection.show(t, t.shield - before)
+    }
+    override castAbility(multiplier = 1) {
+        if (!this.canStartAbility()) return false
+        this.casting = true
+        try {
+            if (!this.attacking) this.play({ key: `${this.getAnimationTextureName()}-casting-${this.facing}`, repeat: 0 })
+            const ap = this.abilityPower * multiplier
+            if (this.aspect === "back") {
+                const ally = this.recipient()!
+                ally.heal(
+                    moonPower(ap),
+                    healingPlot(this, this.abilityName, (t) => collective(this, lunarSounds.blessing, [t])),
+                )
+                this.protect(ally, blessingShield(ap))
+                new FxSprite(this.scene, ally.x, ally.y, "luna-blessing", 1)
+            } else {
+                const { x, y } = this,
+                    angle = Math.atan2(this.target!.y - y, this.target!.x - x)
+                const damage = eclipsePower(this.attackDamage) * multiplier
+                new FxSprite(this.scene, x, y, "luna-eclipse", 1).setRotation(angle).setScale(radius / 94)
+                this.scene.audioDirector?.emit(lunarSounds.eclipse, this, this, false, this.target)
+                this.protect(this, moonPower(ap))
+                for (const t of new Set(this.getEnemyTeam().getChildren(true, true))) {
+                    if (this.eligible(t) && inEclipse(t.x - x, t.y - y, angle))
+                        t.takeDamage(damage, this, "normal", false, true, this.abilityName)
+                }
+            }
+            return true
+        } finally {
+            this.casting = false
+        }
+    }
+}

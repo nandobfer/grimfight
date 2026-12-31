@@ -36,6 +36,8 @@ import { Fandral } from "../../../creature/classes/Fandral"
 import { IagoWhirlwindFx } from "../../../fx/IagoWhirlwindFx"
 import { DarkCleave } from "../../../objects/Projectile/DarkCleave"
 import { HolyShield } from "../../../objects/Projectile/HolyShield"
+import { Luna } from "../../../creature/classes/Luna"
+import { LunaProtection } from "../../../creature/classes/luna/LunaProtection"
 import { Holybolt } from "../../../objects/Projectile/Holybolt"
 import { Snowball } from "../../../objects/Projectile/Snowball"
 import { WaterOrb } from "../../../objects/Projectile/WaterOrb"
@@ -338,6 +340,8 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
             : [],
     )
     return {
+        ...(u instanceof Luna && {lunarShots:u.quiver?.snapshot(ids)}),
+        ...(LunaProtection.live.has(u) && {lunarShield:Math.min(u.shield,LunaProtection.live.get(u)!.amount)}),
         ranged: rangedActions(u, ids),
         fire,
         chains: u instanceof Silvia ? u.chains(ids) : undefined,
@@ -395,6 +399,8 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
     }
 }
 export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, units: Map<string, Creature>) {
+    if(u.active&&s.lunarShield)LunaProtection.show(u,s.lunarShield)
+    if(u.active&&u instanceof Luna&&s.lunarShots?.length)u.ensureQuiver().restore(s.lunarShots,units)
     if (u instanceof Vania || u instanceof Frank || u instanceof Reno || u instanceof Statikk) u.attacksCount = s.attacks ?? 0
     if (u instanceof Reno) {
         if (s.attack) u.resumeBow(s.attack.key)

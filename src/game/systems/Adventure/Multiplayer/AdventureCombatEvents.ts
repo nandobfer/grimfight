@@ -21,6 +21,7 @@ import { animal } from "../../Audio/FrostForestAudio"
 import { fatal } from "../../Audio/CombatAudioResolver"
 import { combatNow } from "../../CombatClock"
 import { heroScopes, heroGroups, needsRecipient, heroCue } from "../../Audio/HeroAbilityAudioCatalog"
+import { lunarCue } from "../../Audio/LunaAudio"
 import { scopedCues } from "../../Audio/BestiaryAudio"
 import { arcaneScopes, resolution, type Resolution } from "../../Audio/ArcaneAudio"
 import { arcane, faces } from "../../Audio/ArcaneAudioCatalog"
@@ -526,7 +527,7 @@ export class AdventureCombatEvents {
             if(heroScopes.has(key) && !e.occurrence)return false
             if(needsRecipient(key) && e.victim===undefined)return false
             if(key==="graveRaise" && (!e.victimSummon || e.victim!==e.index))return false
-            if(key==="aegisBlock" ? this.actors[e.victim!]?.name!=="edno" : actor.name!==ability.hero || !!e.summon)return false
+            if(key==="aegisBlock" ? this.actors[e.victim!]?.name!=="edno" : (actor.name!==ability.hero && !lunarCue(actor.name,key)) || !!e.summon)return false
         }
         const death=fatal(e.event!)
         if(!this.audible(actor,point,e.event) && !(death && !e.summon && actor.visible && this.game.audioDirector?.canHear(actor,point))) return false

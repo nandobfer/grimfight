@@ -172,3 +172,6 @@ O Comerciante abre a loja junto da mochila. Arraste uma oferta até a mochila pa
 ## Trono Infernal e Necrópole · GRI-187
 
 Na Aventura, escolha **Trono Infernal** ou **Necrópole** no lobby. Para ver os chefes originais, use o tamanho Pequena e as seeds 415 e 20, respectivamente. [Roteiros e evidências da GRI-187](docs/evidence/gri-187/README.md).
+
+
+**Luna, a Sacerdotisa da Lua** — na Torre, posicione na frente para usar lâminas, no meio para disparar salvas ou atrás para curar. Na Aventura, abra a ficha C e troque a postura fora de combate.
