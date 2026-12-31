@@ -82,6 +82,7 @@ export class AdventureA10Events {
     constructor(
         private game: Game,
         private actors: Creature[],
+        private seesTide?: (point: Point) => boolean,
     ) {game.events?.on('tide-impact',this.impact)}
     capture(): Effects {
         const tides:TideFrame[]=[]
@@ -112,9 +113,11 @@ export class AdventureA10Events {
             })
         }
         this.actors.forEach((u, owner) => {
-            if (u.name === 'neryssa' && u.visible) {
-                for (const {state:{x,y,angle,id},offensive,target} of (u as Neryssa).currents) {
-                    if (target?.visible) tides.push({owner,id,x,y,angle,offensive})
+            if (u.name === 'neryssa') {
+                for (const {state,offensive,target} of (u as Neryssa).currents) {
+                    if (!(this.seesTide?.(state) ?? target?.visible)) continue
+                    const {x,y,angle,id} = state
+                    tides.push({owner,id,x,y,angle,offensive})
                 }
             }
             if (u.name === "dranho" && (u as Dranho).channel.target && u.target) {

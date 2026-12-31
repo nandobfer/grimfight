@@ -41,6 +41,7 @@ import type { VisualEmitter } from "../../Graphics/SceneGraphics"
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { FxSprite } from "../../../fx/FxSprite"
+import { LifeTideImpactFx } from "../../../fx/LifeTideFx"
 import { fireVisuals, iceVisuals, ednoVisuals } from "../../../fx/visual/EffectVisualRegistry"
 import { Projectile } from "../../../objects/Projectile/Projectile"
 import type { AdventureSession } from "./AdventureSession"
@@ -736,7 +737,9 @@ export class AdventureCombatEvents {
         const shots: Shot[] = full ? [] : this.brief.splice(0)
         for (const o of this.game.perRoundFx.getChildren())
             if (o instanceof Phaser.GameObjects.Sprite && !this.tracked.has(o)) this.tracked.set(o, ++this.next)
-        for (const [o, id] of this.tracked)
+        for (const [o, id] of this.tracked) {
+            // A10 sends actor impacts as splashes. Pearls and unindexed summons still need shots.
+            if (o instanceof LifeTideImpactFx && o.impactTarget && this.actors.includes(o.impactTarget)) continue
             if (o.active && o.visible && !(o.cameraFilter & this.game.camera.id) && o.texture && o.frame) {
                 const shot: Shot = [
                     id,
@@ -761,6 +764,7 @@ export class AdventureCombatEvents {
                 if (!full) this.sampled.add(id)
                 shots.push(shot)
             }
+        }
         return shots
     }
     apply(shots: Shot[], lines: Line[] = []) {

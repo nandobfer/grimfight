@@ -18,6 +18,16 @@ Em `/?preview=a10`, inicie com Neryssa ou escolha Jacrost e adicione Neryssa em 
 
 ## Verificações
 
+### Revisão 1
+
+- `AdventureNeryssa.test.ts`: a visão de Neryssa autoriza o lançamento. Depois, a corrente verifica a cobertura a partir da própria posição na região original. Recuar atrás da quina impede outro lançamento, mas o jato em voo ainda reduz a vida do alvo.
+- `NeryssaCombat.test.ts`: com a mira básica em outro inimigo, Winter usa o congelamento da vítima da Maré para calcular o crítico.
+- `AdventureNeryssaMultiplayer.test.ts`: os impactos em atores seguem por `splashes`, sem cópia em `shots`. A aplicação conjunta mostra uma bolha, removida no encerramento. A visão dos integrantes vivos sobre a corrente mantém o rastro após a morte de Neryssa até o último impacto.
+
+Os três arquivos passaram nos 11 casos da rodada.
+
+### Implementação inicial
+
 - `__tests__/game-creatures/Neryssa.browser.test.cjs`: Chromium, Canvas e WebGL. Verifica a alternância por lançamento na Torre e na Aventura com jogadora ou companheira. As gravações foram feitas com o servidor local de desenvolvimento, fora do Opex.
 - `__tests__/game-creatures/{NeryssaAbility,LifeTideRules,NeryssaCombat,LifeTideFlow,NeryssaRigAtlas,CharacterDisplayName}.test.ts`: potência e patamares, perímetro, avanço, seleção, empurrão, troca de alvo, morte, eco, Winter, ataques, níveis, itens, retrato e clipes.
 - `__tests__/game-fx/LifeTideFx.test.ts`: posição, escala, profundidade e remoção do ouvinte da bolha.

@@ -18,7 +18,8 @@ export class AdventureLifeTide {
         if (offensive && !this.engaged(target)) return false
         const c = owner.control
         if (!c) return false
-        if (owner.active && owner !== target && c.local?.(target) === false) return false
-        return !from || c.clearLine(from, target)
+        if (!from) return owner === target || c.local?.(target) !== false
+        // A margem externa da primeira entrada pode atravessar a borda da sala.
+        return !contains(zone, from) || c.clearLine(from, target)
     }
 }

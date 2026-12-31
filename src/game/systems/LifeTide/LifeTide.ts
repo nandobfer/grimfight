@@ -117,9 +117,8 @@ export class LifeTide {
         if (!scene || scene.state !== "fighting") return this.life.dispose()
         const delta = combatDelta(scene)
         if (delta <= 0) return
-        const from = s.done ? s : undefined
-        if (!this.target || !LifeTide.eligible(u, this.target, s.zone, this.offensive, from)) {
-            this.target = LifeTide.pick(u, s.zone, this.offensive, from)
+        if (!this.target || !LifeTide.eligible(u, this.target, s.zone, this.offensive, s)) {
+            this.target = LifeTide.pick(u, s.zone, this.offensive, s)
             if (!this.target) return this.life.dispose()
         }
         const step = advanceLifeTide(
@@ -147,7 +146,8 @@ export class LifeTide {
     }
     private impact(v: Creature, offensive: boolean) {
         const { owner: u, state: s } = this
-        const { value, crit } = u.calculateDamage(lifeTidePower(u.abilityPower, offensive, s.multiplier))
+        const power = lifeTidePower(u.abilityPower, offensive, s.multiplier)
+        const { value, crit } = offensive ? u.calculateDamage(power, false, v) : u.calculateDamage(power)
         new LifeTideImpactFx(u.scene, v, offensive ? "burst" : "bubble")
         u.scene.events.emit("tide-impact", u, s.id, v, offensive)
         u.scene.events.emit("tide-count")

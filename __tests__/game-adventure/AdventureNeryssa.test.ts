@@ -1,7 +1,30 @@
+import { setup } from "../support/neryssaArena"
 import { expect, it } from "vitest"
 import { AdventureLifeTide } from "../../src/game/systems/Adventure/Heroes/AdventureLifeTide"
 import { DungeonLayout } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
 import type { Creature } from "../../src/game/creature/Creature"
+
+it("a Maré lançada acerta mesmo depois que Neryssa recua atrás da quina", () => {
+    const { scene, unit, target, refill, tick } = setup()
+    const map = new DungeonLayout(7, 7, 0)
+    map.carve(0, 0, 7, 7)
+    map.rooms.push({ x: 3, y: 3, id: 0, role: "sala", area: { x: 0, y: 0, width: 7, height: 7 } })
+    scene.tideArea = new AdventureLifeTide(map, 100, () => true)
+    Object.assign(unit, {
+        control: {
+            local: () => unit.x > 200,
+            clearLine: (from: { x: number }) => from.x > 200,
+            canCast: () => unit.canStartAbility(),
+        },
+    })
+    refill()
+    tick(100)
+    expect([...unit.currents][0].target).toBe(target)
+    unit.teleportTo(50, 410)
+    expect(unit.canStartAbility()).toBe(false)
+    tick()
+    expect(target.health).toBeLessThan(target.maxHealth)
+})
 
 it("fixa sala, corredor ou câmara do chefe e respeita percepção e cobertura", () => {
     const map = new DungeonLayout(9, 3, 0)

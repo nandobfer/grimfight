@@ -8,6 +8,27 @@ import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { heroFactor } from "../../src/game/systems/Adventure/Expedition/AdventureBalance"
 import { lifeTideImpactCount } from "../../src/game/creature/classes/NeryssaAbility"
 import { RNG } from "../../src/game/tools/RNG"
+import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
+
+it("Winter usa a vítima congelada da Maré e preserva a mira do ataque básico", () => {
+    const { arena, scene, unit, target, refill, tick } = setup()
+    const ally = arena.addPlayer(CharacterRegistry.create("jacrost", scene, "ally"), 110, 410)
+    const basic = arena.addEnemy(MonsterRegistry.create("skeleton", scene), 280, 160)
+    unit.target = basic
+    const winter = TraitsRegistry.create("Winter")
+    winter.startApplying([unit, ally])
+    winter.tryApply(unit)
+    const bonus = winter.stages.get(winter.activeStage)!.critChanceBonus
+    vi.spyOn(RNG, "chance").mockReturnValue(unit.critChance + bonus / 2)
+    target.health /= 2
+    target.frozen = true
+    const before = target.health
+    refill()
+    tick()
+    expect(before - target.health).toBeGreaterThan(unit.abilityPower * unit.maxDamageMultiplier)
+    expect(unit.target).toBe(basic)
+    expect(basic.health).toBe(basic.maxHealth)
+})
 it("AP do nível, equipamento e ficha concordam; os saltos ficam fixos", () => {
     const { scene, unit, refill, tick } = setup()
     for (const level of [1, 2, 4]) {

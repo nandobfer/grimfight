@@ -47,6 +47,9 @@ export class LifeTideFx {
 }
 
 export class LifeTideImpactFx extends FxSprite {
+    get impactTarget() {
+        return this.kind === "pearl" ? undefined : this.unit
+    }
     private static groups = new WeakMap<Game, { members: Set<LifeTideImpactFx>; dispose: () => void }>()
     constructor(
         scene: Game,
