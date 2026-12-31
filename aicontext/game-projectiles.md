@@ -143,4 +143,6 @@ LunarArrow representa o tiro de arco, o orbe e as flechas Holy de Luna. LunaQuiv
 
 No cooperativo, AdventureProtocol compacta as posições e os quadros das flechas arcanas e impactos lunares. O convidado reconstrói o rastro a partir do movimento interpolado. Se a mensagem ainda exceder o limite do canal, o quadro leva uma amostra desses visuais distribuída pelas salvas. O anfitrião resolve todos os projéteis, inclusive os que ficaram fora da amostra.
 
+No impacto da Aljava, `AdventureCombatEvents` acumula as notificações de dano por alvo, origem e tipo até a próxima captura. O convidado recebe o número acumulado e cada som de contato distinto em lotes de controle, com a sequência atribuída no envio. Os efeitos `HolyHit` entram no orçamento visual dos impactos lunares e compartilham a configuração de luz, preservando o tempo de cada emissão.
+
 A Aljava procura substitutos dentro do alcance efetivo de ataque, medido da posição de cada flecha. Se a vítima já saiu do andar ao salvar, a flecha arcana guarda o alvo nulo e refaz a busca na retomada, conservando a fase e o tempo restante. Os segmentos do rastro amostram o caminho após a física e são descartados com a flecha.

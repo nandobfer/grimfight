@@ -9,6 +9,10 @@ import { version } from "../../src/game/systems/Adventure/Multiplayer/AdventureL
 import { writeFileSync } from "node:fs"
 import { CreatureHud } from "../../src/game/creature/components/CreatureHud"
 import { LunarArrow } from "../../src/game/objects/Projectile/LunarArrow"
+import { Game } from "../../src/game/scenes/Game"
+import { HolyHit } from "../../src/game/fx/HolyHit"
+import { FxSprite } from "../../src/game/fx/FxSprite"
+import { showDamageText } from "../../src/game/ui/DamageNumbers"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { getMaxListeners, setMaxListeners } from "node:events"
 
@@ -103,15 +107,28 @@ it("sends overlapping volleys through the fast frame and reconstructs trails loc
     const textures = scene.textures
     Object.assign(scene, { textures: { exists: () => true, get: () => ({ has: () => true }) } })
     const targets = new Map()
-    const events = new AdventureCombatEvents(scene, { host: false } as never, [u], targets, vi.fn())
-    for (const shot of projectiles) events["add"](shot)
-    const send = vi.fn()
+    const events = new AdventureCombatEvents(scene, { host: false } as never, [u, t], targets, vi.fn())
+    // Count both channels, including every control fragment, inside the same one-second window.
+    const wire = new AdventureProtocol()
+    const received: { kind: string; data?: unknown }[] = []
+    const sizes: number[] = []
+    const send = vi.fn((kind: string, data: unknown, fast = false) => {
+        wire.encode({ kind, data, v: version, attempt: "1", room: "test" }, fast, (text) => {
+            sizes.push(text.length)
+            if (text.length > 60000 || sizes.length > 400) throw Error("WebRTC channel limit")
+            const packet = wire.decode(text, fast)
+            if (packet) received.push(packet)
+        })
+    })
+    Object.assign(scene, { children: { list: projectiles } })
+    Object.assign(t, { frame: { name: "idle" }, control: {}, visible: true })
+    const publisher = new AdventureCombatEvents(scene, { host: true, send } as never, [u, t], new Map(), vi.fn())
     const host = Object.assign(Object.create(AdventureReplication.prototype), {
         game: scene,
-        actors: [u],
+        actors: [u, t],
         party: [{}],
         extras: new Map(),
-        combat: events,
+        combat: publisher,
         tick: 0,
         sight: { geo: { doors: [] } },
         session: { send },
@@ -121,7 +138,7 @@ it("sends overlapping volleys through the fast frame and reconstructs trails loc
         fire: { capture: vi.fn() },
     })
     host.snapshot(false)
-    const [kind, data, fast] = send.mock.calls[0]
+    const [kind, data, fast] = send.mock.calls[0] as [string, { actors: unknown[]; shots: ReturnType<typeof events.capture> }, boolean]
     expect(fast).toBe(true)
     const shots = data.shots as ReturnType<typeof events.capture>
     expect(shots).toHaveLength(projectiles.length)
@@ -132,7 +149,7 @@ it("sends overlapping volleys through the fast frame and reconstructs trails loc
     expect(parts[0].length).toBeLessThanOrEqual(60000)
     const restored = protocol.decode(parts[0], fast)!.data as typeof data
     expect(restored.shots).toHaveLength(shots.length)
-    expect(restored.actors).toHaveLength(1)
+    expect(restored.actors).toHaveLength(2)
     const reliable: string[] = []
     protocol.encode({ v: version, attempt: "1", room: "test", kind, data }, false, (s) => reliable.push(s))
     expect(reliable.length).toBeGreaterThan(1)
@@ -173,13 +190,64 @@ it("sends overlapping volleys through the fast frame and reconstructs trails loc
     expect(links.every((s) => !s.active)).toBe(true)
     expect(scene.events.listenerCount("postupdate")).toBe(before)
     const hits = vi.spyOn(t, "takeDamage")
-    Object.assign(scene, { textures })
+    const lights = new Map()
+    Object.assign(scene, {
+        textures,
+        onHitFx: Game.prototype.onHitFx,
+        visualEmitter: {
+            emitLight: (sprite: unknown, params: unknown) => lights.set(sprite, { params, elapsed: 12 }),
+            emissionOf: (sprite: unknown) => lights.get(sprite),
+        },
+        audioDirector: {
+            emit: (cue: string, point: { x: number; y: number }, actor: unknown, volley: boolean, victim: unknown) =>
+                scene.events.emit("adventure-action", actor, cue, { x: point.x, y: point.y }, volley, victim),
+        },
+    })
+    vi.spyOn(t, "onNormalHit").mockImplementation(() => {})
+    const contacts: FxSprite[] = []
+    Object.assign(scene.add, {
+        existing: (sprite: FxSprite) => {
+            if (sprite instanceof FxSprite) contacts.push(sprite)
+            return sprite
+        },
+    })
+    const hp = t.health
+    u.health = 1
+    u.lifesteal = 1
     // The Node stub gets one round listener per simultaneous impact FX.
     const limit = getMaxListeners(EventBus)
     const listeners = EventBus.listenerCount("gamestate")
     try {
-        setMaxListeners(limit + projectiles.length, EventBus)
+        setMaxListeners(limit + 2 * projectiles.length, EventBus)
         resolveProjectiles()
+        expect(contacts.filter((s) => s instanceof HolyHit)).toHaveLength(402)
+        for (const s of contacts) {
+            Object.assign(s, {
+                flipX: false,
+                flipY: false,
+                texture: { key: s.sprite },
+                frame: { name: s instanceof HolyHit ? "holy-hit-0" : "luna-impact-0" },
+            })
+            publisher["add"](s)
+        }
+        host.snapshot(false)
+        const impactFrame = received.filter((p) => p.kind === "frame").at(-1)!.data as typeof data
+        expect(impactFrame.shots.filter((s) => s[1] === "fx-holyhit" && s[14]?.elapsed === 12)).toHaveLength(402)
+        expect(impactFrame.shots.filter((s) => s[1] === "luna-impact")).toHaveLength(404)
+        const controls = received.filter((p) => p.kind === "combat")
+        expect(controls.length).toBeGreaterThan(0)
+        expect(controls.length).toBeLessThan(16)
+        const batch = controls.find((p) => Array.isArray(p.data))!
+        expect(batch.data).toEqual(expect.arrayContaining([expect.objectContaining({ event: "holyTouch" })]))
+        expect(batch.data).toEqual(expect.arrayContaining([expect.objectContaining({ event: "drain" })]))
+        const holy = hits.mock.results.reduce((total, r, i) => total + (hits.mock.calls[i][5] === "Aljava Celestial" ? r.value : 0), 0)
+        expect(holy).toBeGreaterThan(0)
+        expect(hp - t.health).toBeCloseTo(hits.mock.results.reduce((total, r) => total + r.value, 0))
+        vi.mocked(showDamageText).mockClear()
+        events.receive(batch.data)
+        events.receive(batch.data)
+        expect(vi.mocked(showDamageText).mock.calls.map((c) => c[3])).toEqual([Math.round(holy)])
+        publisher.dispose()
         EventBus.emit("gamestate", "idle")
         expect(EventBus.listenerCount("gamestate")).toBeLessThanOrEqual(listeners)
     } finally {
@@ -198,6 +266,9 @@ it("sends overlapping volleys through the fast frame and reconstructs trails loc
                     holyHits: hits.mock.calls.filter((c) => c[5] === "Aljava Celestial").length,
                     bytes: new TextEncoder().encode(parts.join("")).length,
                     parts: parts.length,
+                    messages: sizes.length,
+                    impactFrameChars: sizes.at(-1),
+                    holyFx: contacts.filter((s) => s instanceof HolyHit).length,
                 },
                 null,
                 2,

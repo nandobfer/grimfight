@@ -7,6 +7,12 @@ import { lunarSounds } from "../../systems/Audio/LunaAudio"
 
 export type LunarKind = "arrow" | "orb" | "arcane"
 export class LunarArrow extends Projectile {
+    /** Contact audio and damage notifications are emitted synchronously inside takeDamage. */
+    private static contact?: LunarArrow
+    static resolving(target: Creature, actor?: Creature, drain = false) {
+        const shot = this.contact
+        return !!shot && (drain ? shot.owner : shot.victim) === target && (!actor || actor === shot.owner)
+    }
     syncTrail() {
         if (this.kind === "arcane" && !this.wait && this.active) syncLunarTrail(this)
     }
@@ -46,10 +52,16 @@ export class LunarArrow extends Projectile {
         if (!this.canHit(target)) return
         new FxSprite(this.scene, target.x, target.y, "luna-impact", 1).setScale(0.2)
         if (this.kind !== "arcane") return super.onHit(target)
-        this.scene.audioDirector?.emit(lunarSounds.contact, target, this.owner, true, target)
-        const crit = this.owner.tryCrit()
-        const value = this.power * (crit ? Math.max(1, this.owner.critDamageMultiplier) : 1)
-        target.takeDamage(value, this.owner, "holy", crit, true, "Aljava Celestial")
+        const previous = LunarArrow.contact
+        LunarArrow.contact = this
+        try {
+            this.scene.audioDirector?.emit(lunarSounds.contact, target, this.owner, true, target)
+            const crit = this.owner.tryCrit()
+            const value = this.power * (crit ? Math.max(1, this.owner.critDamageMultiplier) : 1)
+            target.takeDamage(value, this.owner, "holy", crit, true, "Aljava Celestial")
+        } finally {
+            LunarArrow.contact = previous
+        }
         this.destroy()
     }
 }

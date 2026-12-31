@@ -136,19 +136,24 @@ export function readLobby(input: unknown, attempt: string, id: string) {
 }
 
 // Only the visual snapshot is quantized. The host retains every projectile and impact.
-const lunarKeys = ["luna-arcane", "luna-impact"]
+const lunarKeys = ["luna-arcane", "luna-impact", "fx-holyhit"]
+const lunarFrames = ["luna-arcane", "luna-impact", "holy-hit"]
 function encodeFrame(packet: Packet, limit: number) {
     const frame = packet.data as { shots?: unknown[] }
     if (packet.kind !== "frame" || !Array.isArray(frame?.shots)) return JSON.stringify(packet)
     const lunar: number[][] = []
+    const hasContact = frame.shots.some((row) => Array.isArray(row) && row[1] === "luna-impact")
+    let holyLight: unknown
     const shots = frame.shots.filter((row) => {
-        if (!Array.isArray(row) || row.length !== 14) return true
-        const [id, key, name, x, y, angle, sx, sy, flipX, flipY, depth, ox, oy, alpha] = row
+        if (!Array.isArray(row) || row.length < 14 || row.length > 15) return true
+        const [id, key, name, x, y, angle, sx, sy, flipX, flipY, depth, ox, oy, alpha, light] = row
         const kind = lunarKeys.indexOf(key)
+        if (key === "fx-holyhit" ? !hasContact : !!light) return true
         if (kind < 0 || sx !== sy || flipX || flipY || ox !== 0.5 || oy !== 0.5) return true
-        const index = Number(String(name).slice(key.length + 1))
-        if (!Number.isSafeInteger(index) || name !== `${key}-${index}`) return true
-        lunar.push([
+        const prefix = lunarFrames[kind]
+        const index = Number(String(name).slice(prefix.length + 1))
+        if (!Number.isSafeInteger(index) || name !== `${prefix}-${index}`) return true
+        const compact = [
             id,
             kind,
             index,
@@ -158,11 +163,17 @@ function encodeFrame(packet: Packet, limit: number) {
             Math.round(sx * 1000),
             depth,
             Math.floor(alpha * 255),
-        ])
+        ]
+        // HolyHit shares one light preset; only its age varies between impacts.
+        if (light) {
+            holyLight ??= light.params
+            compact.push(Math.round(light.elapsed))
+        }
+        lunar.push(compact)
         return false
     })
     if (!lunar.length) return JSON.stringify(packet)
-    const serialize = (rows: number[][]) => JSON.stringify({ ...packet, data: { ...frame, shots, lunar: rows } })
+    const serialize = (rows: number[][]) => JSON.stringify({ ...packet, data: { ...frame, shots, lunar: rows, holyLight } })
     let text = serialize(lunar)
     // An unordered frame cannot rely on the preceding frame or on delivery of fragments.
     // When even compact visuals overflow, reserve the world state and spread samples across volleys.
@@ -175,17 +186,17 @@ function encodeFrame(packet: Packet, limit: number) {
 }
 
 function expandFrame(packet: Packet) {
-    const frame = packet.data as { shots?: unknown[]; lunar?: unknown[] }
+    const frame = packet.data as { shots?: unknown[]; lunar?: unknown[]; holyLight?: unknown }
     if (packet.kind !== "frame" || !Array.isArray(frame?.shots) || !Array.isArray(frame.lunar)) return
     for (const row of frame.lunar) {
-        if (!Array.isArray(row) || row.length !== 9 || !row.every(Number.isFinite)) continue
-        const [id, kind, index, x, y, angle, scale, depth, alpha] = row
+        if (!Array.isArray(row) || (row.length !== 9 && row.length !== 10) || !row.every(Number.isFinite)) continue
+        const [id, kind, index, x, y, angle, scale, depth, alpha, elapsed] = row
         const key = lunarKeys[kind]
         if (!key || !Number.isSafeInteger(index) || scale <= 0 || alpha < 0 || alpha > 255) continue
         frame.shots.push([
             id,
             key,
-            `${key}-${index}`,
+            `${lunarFrames[kind]}-${index}`,
             x / 4,
             y / 4,
             angle / 1000,
@@ -197,9 +208,11 @@ function expandFrame(packet: Packet) {
             0.5,
             0.5,
             alpha / 255,
+            ...(key === "fx-holyhit" && elapsed !== undefined ? [{ params: frame.holyLight, elapsed }] : []),
         ])
     }
     delete frame.lunar
+    delete frame.holyLight
 }
 
 // Control is ordered, so only one incomplete message can exist per peer. Keep

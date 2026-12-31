@@ -1,9 +1,12 @@
 {
-  "run": "gri265-fast-03",
+  "run": "gri265-impact-02",
   "shots": 404,
   "fast": true,
   "trails": 1206,
   "holyHits": 402,
-  "bytes": 14806,
-  "parts": 1
+  "bytes": 14870,
+  "parts": 1,
+  "messages": 11,
+  "impactFrameChars": 27470,
+  "holyFx": 402
 }
