@@ -97,7 +97,7 @@ Projéteis transferem a responsabilidade do cálculo final e da emissão de acer
 
 ### Feedback de proteção mágica
 
-Maximus, Armored Skeleton, Ymir, Jacrost e o voto frontal de Lalatina instanciam `MagicShieldFx` na posição de cada destinatário. A chave `magic_shield` resolve o atlas `magic-shield` pelo `EffectVisualRegistry`. Cada pulso usa a escala do chamador, não segue o alvo e termina pelo ciclo normal de `FxSprite`, independentemente das outras ativações. `CreatureCombat` controla ganho, absorção e quebra; o desbloqueio da mana continua nas habilidades. O clipe não cria área de bloqueio ou luz dinâmica.
+Armored Skeleton, Ymir, Jacrost e o voto frontal de Lalatina instanciam `MagicShieldFx` na posição de cada destinatário. A chave `magic_shield` resolve o atlas `magic-shield` pelo `EffectVisualRegistry`. Cada pulso usa a escala do chamador, não segue o alvo e termina pelo ciclo normal de `FxSprite`, independentemente das outras ativações. `CreatureCombat` controla ganho, absorção e quebra; o desbloqueio da mana continua nas habilidades. O clipe não cria área de bloqueio ou luz dinâmica.
 
 ### Fire Atlases
 `Fireball`, `FireHit` e `Explosion` usam o FX Rig (`docs/fx-rig.md`, `pnpm atlas:fx`). `EffectVisualRegistry` centraliza o preload e a reprodução. `FireCombatGeometry` mantém os corpos no mundo independentes do recorte e da resolução. A Fireball acompanha a velocidade; FireHit apenas indica contato. A Megumin captura o alvo antes do dano direto; `ExplosionDamageWindow` exclui esse alvo, deduplica secundários entre grupos por conjuração e fecha a colisão pelo relógio de combate. Fumaça pode continuar sem dano; interrupção encerra tudo.
@@ -145,3 +145,9 @@ Em paredes e interceptações, o contato sagrado inclui o deslocamento que o Arc
 ## Neryssa — Maré da Vida
 
 `WaterOrb` usa a variante de Neryssa no ataque básico. A Maré viaja sem collider: `LifeTideRules` calcula percurso e seleção, `LifeTide` resolve a chegada e o empurrão após a física, e `LifeTideFx` reaproveita sprites ao longo do rastro. O contato identifica vítima e conjuradora. A bolha acompanha o aliado em postupdate.
+
+## Legião dos Caídos
+
+`FallenLegionFx` reaproveita imagens por conjuração. Guarda, lança, partículas e estrelas usam atlas registrados; a geometria lógica controla tanto a posição quanto o alcance da estocada. O fim do clipe não determina o dano.
+
+Desde a conjuração parada, corpo, lança e fragmentos seguem a profundidade dos pés de cada soldado. Na Torre vale a linha da grade da arena, limitada à linha mais próxima nas margens jogáveis. Na Aventura vale a altura no mundo convertida para a mesma escala das criaturas. A oscilação da arte e o deslocamento do general não entram nessa conversão.

@@ -1,0 +1,98 @@
+{
+  "aco-a": {
+    "mp3": "60ddfd88b77faf187f57ef0cdb80b92f53a9bafe05c428452ec52508e1a0c430",
+    "wav": "2ec42806f9390f96b801acba587a7360f12ee572dffc7ab72bfa2d886dac540a"
+  },
+  "aco-b": {
+    "mp3": "455eae6d8b5bded23760b41a89f6f7f050ef651adc0d1195861923c09466ce3b",
+    "wav": "f43362bdacd8efc56283d7d1cc4fcbe6e388d4ac475728761af050aa7e1e6cd2"
+  },
+  "aco-c": {
+    "mp3": "8e5963b13be6feb1318e175501ebb06940727ad087621b94822a6afb10bb844d",
+    "wav": "1d0e3262fb02de73b5d39eed885d248a690a7e71cebae70e9130b0df88a92ea9"
+  },
+  "chamado-a": {
+    "mp3": "d3fcf9d65107c4f98f00de88c8f760fc16b05415f0e6591ef53ba56a8ee3e9bd",
+    "wav": "ddb1f2dce03736094350f4176ffb41fde66ada1b6d92f06d80849bea793fa171"
+  },
+  "chamado-b": {
+    "mp3": "fd275f142f7b8295cab246afc18c45608a4783e41322f251f2d3d40437df5027",
+    "wav": "fce3ce4e88ab1ab6f3cb652fb6c25b67148ef4c14ee058ca3307ff7db20cac9e"
+  },
+  "chamado-c": {
+    "mp3": "0a34f268a48055ec3ddfb273ff5c3229dd082b7c0d95e672d16840bd3fc3da60",
+    "wav": "4defaaaf3e797bfce81905edb87997f1423cb5ec244f0234d528582c17b87d1f"
+  },
+  "lancas-a": {
+    "mp3": "bbfe046a54db3b7316c34dfe270ddff38be896dcefbf42d03eb85c44f0d8f89f",
+    "wav": "e3c97dc69a2474225337e41a2d84713a21c6b6e1b62c9b36ed35c2c587ea62f0"
+  },
+  "lancas-b": {
+    "mp3": "8904174933ab2c11e2c61204a27a819ea7c29b1bc6c7f5a69933c13fab0d9fc1",
+    "wav": "74564ecccd634e19eaf785d32d71cb68c2dba4f54ed1436f0eda2feecc19d11b"
+  },
+  "lancas-c": {
+    "mp3": "56729fee1fa748e3727359b525cdc902fa56783d709489a9d6f37ba5ed288187",
+    "wav": "9d9e0435a5f646bb71c18cdd555f3d948f5ea16947c6f8c8b73c5520d80ad6b3"
+  },
+  "marcha-a": {
+    "mp3": "1d71d3181d771481899a8973f31f18c1b3ce58e8c42d1cee0e3fa930f47afb15",
+    "wav": "1c8bb12a2fb624e9807c091e43a8cdbed09cf106d6af0c7e6779ae16ed21c3c2"
+  },
+  "marcha-b": {
+    "mp3": "a781ca944c6dc8a1ddd4f09000bc9589a7455fddde7a2b0e6ffd3a13dfa264d9",
+    "wav": "0640f327b319d6c6164a074b738bbc28fd047966671b61d15b5a4cb4a7cdd94d"
+  },
+  "marcha-c": {
+    "mp3": "8fd2e40cb945cd766e515f59f3364ead7b13f69908e5f49eb01f1f1aa6dbfe68",
+    "wav": "7c100dabc268077a7abb903a8419994172d89029ad218223901f3965901d382b"
+  },
+  "ordem-a": {
+    "mp3": "1c3d8f69ddd5b7dd05f900d36e84c9cab0fce60500e2dc0d0b7fcf1d3468c80e",
+    "wav": "8d18ed57975d90a55188786b40584b3bf039c5b69a167398f07ca88434d8e2e0"
+  },
+  "ordem-b": {
+    "mp3": "3bab29b5fa1d0a7c0c5d941fed46f8543f141160904484304e8d5c69d31a4049",
+    "wav": "0b68aef6447bca7977776c2ada03f7eab869d161f998a39e864cc386f2e2ee75"
+  },
+  "ordem-c": {
+    "mp3": "3b763e5b53521c2d7e0ca9e3d73c2ef3969aa47d7d19176c17b82c2d7fe3fb38",
+    "wav": "a3ba5e9b600cfbaa9a7a75934733e10786a3cd33b5b292204ce1e60a39d2fa01"
+  },
+  "pedra-a": {
+    "mp3": "bf42b0eb81b642f7ed126fab2c0b9a80e1e317ea24d818bfa28347bc3bdfe9a9",
+    "wav": "3c4343cb71521d685598a7c43697bd09e773c7d17ad24400515bbfa02c6221b3"
+  },
+  "pedra-b": {
+    "mp3": "5552bdb589e1ef0abe48726271552cf7063b570f32aa0dcb1d1ef379c1bbe1a9",
+    "wav": "64ee4bfaa5f97d04905f70e315b0f9eb703f8f886465fcd453a5a493ad39a473"
+  },
+  "pedra-c": {
+    "mp3": "3c82231356e77355343f0dcf7fd742db47b35256ea6bac8af14470299d73c272",
+    "wav": "cd790ea073c5a4983789d662de020cf70f71fe9d3d2489d919afe05747c00b68"
+  },
+  "po-a": {
+    "mp3": "906135bdd5d4232fefb9309b00b94489f9997012a1d2e707024a58d77a27c0ca",
+    "wav": "c66aa822c74485c8d28aca4c9876c0b9486280ac5cbf2c4a5fa97c93707821d5"
+  },
+  "po-b": {
+    "mp3": "1c85c24fabe92982c632e95085214afb0cd2b3cc7ee5c62cc6ac2be4d86afa36",
+    "wav": "39dea7f56674bef269f8a97bd07d4d77571589ba45626337b7dcbdbbacae1c25"
+  },
+  "po-c": {
+    "mp3": "563523cfc471d1173e67fbd729ac0dc855ad365be6fcf951bca271f84bac77a5",
+    "wav": "9061e95c279130b9a0f469c3cbb9126107f7dfbf942b789ac5da1173ddffd879"
+  },
+  "reforcos-a": {
+    "mp3": "59b57035855ae74249c3395e9696716dbf33a4bd64b62f0888fd26d271f5b008",
+    "wav": "1e55cb50df248ce481810d0dfa0cda0138278a5467993881e70063e4ceb84dc9"
+  },
+  "reforcos-b": {
+    "mp3": "7a169b0657d85d94807c2f4a897722c7c05bcfd21c0dadadc99500b6108c263b",
+    "wav": "916dc630eb140c89a6dfdbf1d57546ad4b3e1580fe39d9a6ae820edcf15d072e"
+  },
+  "reforcos-c": {
+    "mp3": "81d2f6120b2cac70d0ca1d70ed62777de37838e02db91fe902789c06fd472f98",
+    "wav": "86fd8b54aa8f57530577d66255859a15fa3fcb4a1493369cf5c28841183f741c"
+  }
+}

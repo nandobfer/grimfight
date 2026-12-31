@@ -97,6 +97,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         motion?: import('../systems/Adventure/Heroes/AdventureDisplacement').AdventureDisplacement
         local?(target:Creature):boolean
         decide(): void
+        obstacles?:import("../systems/Adventure/AdventureGeometry").Obstacles
+        legionAim?():{x:number;y:number}|undefined
         canCast(): boolean
         guardClear?(guard: Creature, point: {x:number;y:number}): boolean
         /** Whether the unit may gain mana now (regeneration and contact); absent means always. */

@@ -24,3 +24,10 @@ describe("Maximus rig", () => {
         expect(portraitPoseName(MAXIMUS_SKIN, MAXIMUS_POSES)).toBe(restPose)
     })
 })
+
+it('distinguishes shield strike, brace and advance gestures in every direction',()=>{
+    for(const view of views){
+        const gestures=[0,3,6].map(i=>JSON.stringify(posedJoint(MAXIMUS_RIG,MAXIMUS_POSES[`cast_${i}`],view,'handR')))
+        expect(new Set(gestures).size).toBe(3)
+    }
+})

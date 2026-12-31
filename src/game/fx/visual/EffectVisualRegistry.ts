@@ -317,3 +317,5 @@ function tideVisual(id:string) {
 }
 export const tideVisuals={orb:tideVisual('orb'),deep:tideVisual('deep'),surf:tideVisual('surf'),
     burst:tideVisual('burst'),bubble:tideVisual('bubble'),pearl:tideVisual('pearl')}
+for (const id of ['legion-guard','legion-spear','legion-dust','legion-stun'])
+    EffectVisualRegistry.register(id,new JsonAtlasEffectVisualDefinition(id,id,'body'))

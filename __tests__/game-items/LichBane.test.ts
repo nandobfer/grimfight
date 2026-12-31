@@ -18,6 +18,7 @@ import { mitigatedDamage } from "../../src/game/creature/components/CreatureDama
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { SorcererTrait } from "../../src/game/systems/Traits/SorcererTrait"
+import { thrust } from "../../src/game/systems/FallenLegion/FallenLegionRules"
 import { DamageChart } from "../../src/game/tools/DamageChart"
 import { createCombatArena } from "../support/combatArena"
 void Game
@@ -62,8 +63,11 @@ it.each(["maximus", "laherce", "antonio"])("%s: cast, basic hit and real Recount
     playAnimation(hero)
     if (key === "laherce") expect(victim.health).toBe(hp)
     resolveProjectiles()
-    expect(hp - victim.health).toBeCloseTo(expected + hero.attackDamage)
-    expect(dealt).toHaveBeenCalledOnce()
+    const legionDamage = key === "maximus" ? thrust(hero.attackDamage) : 0
+    expect(hp - victim.health).toBeCloseTo(expected + hero.attackDamage + legionDamage)
+    const strikes = dealt.mock.calls.filter(([, , , source]) => source === hero.abilityName)
+    expect(strikes).toHaveLength(key === "maximus" ? 1 : 0)
+    expect(dealt.mock.calls).toHaveLength(1 + strikes.length)
     expect(taken).toHaveBeenCalledOnce()
     if (hero instanceof Antonio) expect(hero["eggs"].get(victim)?.eggs).toBeGreaterThan(0)
     expect(bonus()).toBeCloseTo(expected)
@@ -128,7 +132,8 @@ it.each(["antonio", "maximus"])("%s: lethal bonus still triggers one Hydra cone 
     expect(victim.active).toBe(false)
     expect(hit).toHaveBeenCalledOnce()
     expect(bonus()).toBeCloseTo(2 * hero.abilityPower)
-    expect(hp - behind.health).toBeCloseTo(hero.maxHealth * 0.03)
+    const legionDamage = key === "maximus" ? thrust(hero.attackDamage) : 0
+    expect(hp - behind.health).toBeCloseTo(hero.maxHealth * 0.03 + legionDamage)
     expect(sprites.mock.calls.filter(call => call[2] === "fx-titanic-hydra")).toHaveLength(1)
 })
 
@@ -181,7 +186,9 @@ it("reserves the cast triggered by the current hit and uses impact AP, armor and
     hero.landAttack()
     const dark = mitigatedDamage(hero.abilityPower * 2, "dark", victim.armor)
     expect(bonus()).toBeCloseTo(dark)
-    expect(hp - victim.health).toBeCloseTo(dark + mitigatedDamage(hero.attackDamage, "normal", victim.armor) - 5)
+    const physical = mitigatedDamage(hero.attackDamage, "normal", victim.armor)
+    const legionDamage = mitigatedDamage(thrust(hero.attackDamage), "normal", victim.armor)
+    expect(hp - victim.health).toBeCloseTo(dark + physical + legionDamage - 5)
 })
 
 it("does not arm on abort or hit the corpse after lethal bonus damage", () => {

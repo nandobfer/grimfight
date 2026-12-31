@@ -37,8 +37,8 @@ it("só decodifica os pacotes do catálogo e das ações atuais", async () => {
     const decoder = new AdventureProtocol()
     const receive = (v: string) => decoder.decode(JSON.stringify({ kind: "hello", room: "r", attempt: "a", v, data: "bolor" }), false)
     expect(receive(version.replace("pilots-5", "pilots-4"))).toBeUndefined()
-    for (const old of ["actions-14", "actions-13", "actions-12"])
-        expect(receive(version.replace("actions-15", old))).toBeUndefined()
+    for (const previous of ["actions-15", "actions-14", "actions-13", "actions-12"])
+        expect(receive(version.replace("actions-16", previous))).toBeUndefined()
     expect(receive(version)?.data).toBe("bolor")
 })
 it("o receptor valida vítima, visibilidade e autoria dos esporos", async () => {

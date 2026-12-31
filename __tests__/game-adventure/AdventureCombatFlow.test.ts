@@ -1,3 +1,4 @@
+import { legion } from "../../src/game/systems/FallenLegion/FallenLegionRules"
 import { afterEach, expect, it, vi } from "vitest"
 const runtime = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
@@ -731,6 +732,10 @@ it("Maximus raises his shield with no target and respects the resource lock", ()
     hero.gainMana(hero.maxMana)
     expect(hero.mana).toBe(0)
     hero.emit("shield-broken")
+    expect(hero.manaLocked).toBe(true)
+    hero.takeDamage(hero.shield,hero,"true")
+    expect(hero.manaLocked).toBe(true)
+    hero.selfUpdate(legion.prepare+legion.advance)
     expect(hero.manaLocked).toBe(false)
 })
 it("can aim while rooted and can move while disarmed", () => {

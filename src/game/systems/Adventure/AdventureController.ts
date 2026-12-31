@@ -30,6 +30,7 @@ export abstract class AdventureCombat {
     ) {
         this.motion = new AdventureDisplacement(unit, walls)
     }
+    get obstacles(){return this.walls}
     readonly motion: AdventureDisplacement
     approach(unit:Creature,target:Creature){
         const p=landing(unit,target,this.walls)
@@ -135,6 +136,10 @@ export class AdventureController extends AdventureCombat {
         return !this.browsing && super.canCast()
     }
     private aim?: Aim
+    legionAim(){
+        const c=this.aim?.command
+        if(c&&(c.aimX||c.aimY))return {x:c.aimX,y:c.aimY}
+    }
     protected override aimed(t: Creature) {
         return (!!this.aim && Number.isFinite(score(t, { ...this.aim, range: training.detection }))) || this.automatic(t)
     }

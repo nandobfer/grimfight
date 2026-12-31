@@ -1,0 +1,298 @@
+{
+  "frames": {
+    "legion-stun-0": {
+      "frame": {
+        "x": 74,
+        "y": 2,
+        "w": 34,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 23,
+        "w": 34,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-stun-1": {
+      "frame": {
+        "x": 2,
+        "y": 60,
+        "w": 35,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 23,
+        "w": 35,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-stun-2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 34,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 23,
+        "w": 34,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-stun-3": {
+      "frame": {
+        "x": 2,
+        "y": 42,
+        "w": 35,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 25,
+        "w": 35,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-stun-4": {
+      "frame": {
+        "x": 2,
+        "y": 22,
+        "w": 34,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 23,
+        "w": 34,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-stun-5": {
+      "frame": {
+        "x": 39,
+        "y": 42,
+        "w": 35,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 23,
+        "w": 35,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-stun-6": {
+      "frame": {
+        "x": 38,
+        "y": 22,
+        "w": 34,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 23,
+        "w": 34,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-stun-7": {
+      "frame": {
+        "x": 76,
+        "y": 42,
+        "w": 35,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 25,
+        "w": 35,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-stun-8": {
+      "frame": {
+        "x": 38,
+        "y": 2,
+        "w": 34,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 23,
+        "w": 34,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-stun-9": {
+      "frame": {
+        "x": 76,
+        "y": 60,
+        "w": 35,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 23,
+        "w": 35,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-stun-10": {
+      "frame": {
+        "x": 74,
+        "y": 22,
+        "w": 34,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 23,
+        "w": 34,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-stun-11": {
+      "frame": {
+        "x": 39,
+        "y": 60,
+        "w": 35,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 25,
+        "w": 35,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "legion-stun-0",
+      "legion-stun-1",
+      "legion-stun-2",
+      "legion-stun-3",
+      "legion-stun-4",
+      "legion-stun-5",
+      "legion-stun-6",
+      "legion-stun-7",
+      "legion-stun-8",
+      "legion-stun-9",
+      "legion-stun-10",
+      "legion-stun-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 24,
+      "loop": true,
+      "phases": [
+        [
+          "start",
+          0
+        ],
+        [
+          "crest",
+          0.5
+        ]
+      ],
+      "duration": 500
+    }
+  },
+  "meta": {
+    "id": "legion-stun",
+    "version": 1,
+    "seed": 266,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 113,
+      "h": 78
+    },
+    "logical": {
+      "w": 64,
+      "h": 64
+    },
+    "uniqueFrames": 12
+  }
+}

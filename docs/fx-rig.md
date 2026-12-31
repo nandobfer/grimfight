@@ -287,3 +287,7 @@ As famílias `boss-infernal` e `boss-funerary` usam `assets-src/fx/parts/adventu
 ## Colheita Macabra
 
 `assets-src/fx/parts/bolor.ts` define os clipes de cogumelo, ruptura, filamento e pulso. Só o cogumelo fica em loop. O filamento é orientado para a direita e ajustado entre os pontos visíveis no instante da colheita. A contagem e a cura pertencem ao personagem. Os sprites entram em `perRoundFx` para a captura cooperativa.
+
+## Legião dos Caídos (GRI-266)
+
+`assets-src/fx/legion-guard/legion.fx.ts` declara os quatro atlas da Legião. `legion-spear` aponta para a direita e sua escala acompanha o segmento livre. `legion-dust` usa o fluxo determinístico do exportador para materialização e dissolução. A animação das estrelas segue o tempo de atordoamento.

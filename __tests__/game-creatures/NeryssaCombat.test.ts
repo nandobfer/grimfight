@@ -10,6 +10,7 @@ import { lifeTideImpactCount } from "../../src/game/creature/classes/NeryssaAbil
 import { RNG } from "../../src/game/tools/RNG"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { installMemoryStorage } from "../support/creatureWorld"
+import { Stun } from "../../src/game/objects/StatusEffect/Stun"
 
 afterEach(() => {
     vi.unstubAllGlobals()
@@ -25,6 +26,12 @@ it("Winter usa a vítima congelada da Maré e preserva a mira do ataque básico"
     winter.tryApply(unit)
     const bonus = winter.stages.get(winter.activeStage)!.critChanceBonus
     vi.spyOn(RNG, "chance").mockReturnValue(unit.critChance + bonus / 2)
+    scene.state = "fighting"
+    const stun = new Stun(target, ally, 1000)
+    stun.start()
+    expect(target.frozen).toBe(true)
+    expect(unit.tryCrit(0, target)).toBe(false)
+    stun.expire()
     target.health /= 2
     target.frozen = true
     const before = target.health
