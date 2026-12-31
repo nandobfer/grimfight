@@ -19,6 +19,42 @@ import { flights, launch, pendingCombat, resumeCombat } from "../../src/game/sys
 import { Nightedge } from "../../src/game/systems/Items/completed/Nightedge"
 import { CombatClock } from "../../src/game/systems/CombatClock"
 import { CassioBolt } from "../../src/game/objects/Projectile/CassioBolt"
+import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
+it("restores the distant survivor independently of the current attack target",()=>{
+    function room(){
+        const a=adventure()
+        const far=a.addEnemy(MonsterRegistry.create("skeleton",a.scene),460,100)
+        far.control=a.t.control
+        far.maxHealth=10000
+        far.health=5000
+        far.moveLocked=true
+        a.encounter.submit({encounterId:"room",playerId:"guest",sequence:1,moveX:0,moveY:0,aimX:0,aimY:0,aimSource:"mouse"})
+        a.control.prepare({x:0,y:0,width:600,height:600},"cassio")
+        return {...a,far}
+    }
+    const a=room()
+    a.charge()
+    a.frame(rites.hidden)
+    a.frame(rites.exposed)
+    expect(a.u.target).toBe(a.t)
+    expect(a.u.priorityTarget).toBe(a.far)
+    const save=structuredClone(pendingCombat(a.u,new Map([[a.t,"near"],[a.far,"far"]]),0))
+    expect(validActions(save.ranged!,"cassio",new Set(["near","far"]),()=>true)).toBe(true)
+    expect(validActions(save.ranged!,"cassio",new Set(["near"]),()=>true)).toBe(false)
+    const b=room()
+    b.u.target=b.t
+    const units=new Map([["near",b.t],["far",b.far]])
+    resumeCombat(b.u,save,units)
+    expect(b.u.ritual).toBeUndefined()
+    expect(b.u.target).toBe(b.t)
+    expect(b.u.priorityTarget).toBe(b.far)
+    b.u.teleportTo(320,100)
+    b.frame(1)
+    expect(b.u.target).toBe(b.far)
+    Object.assign(b.far.control!,{encounterGroup:"other"})
+    resumeCombat(b.u,save,units)
+    expect(b.u.priorityTarget).toBeUndefined()
+})
 it.each(["exposed","returned"])("preserves Night Edge before and after restoring %s",phase=>{
     const a=adventure()
     const clock=new CombatClock()

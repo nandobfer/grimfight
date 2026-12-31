@@ -6,7 +6,7 @@ import type { Game } from "../../scenes/Game"
 import { CassioBolt } from "../../objects/Projectile/CassioBolt"
 import { LastRitesFx } from "../../fx/LastRitesFx"
 import { Lifetime } from "../../tools/Lifetime"
-import { destination, eligibleVictim, groupOf, markVictim, position, riteDamage, rites, vulnerable, type Point, type RitePhase } from "./LastRites"
+import { destination, strikeDestination, groupOf, markVictim, position, riteDamage, rites, vulnerable, type Point, type RitePhase } from "./LastRites"
 
 export type RiteState = {
     origin: Point
@@ -138,16 +138,13 @@ export class Cassio extends Character {
     }
     private strike(e: Execution) {
         e.effect?.destroy()
-        const t = e.victim
-        const victim = t && eligibleVictim(this,t) && this.getEnemyTeam().getChildren(true,true).includes(t) &&
-            (!this.control || groupOf(t)===e.group)
-            ? t : markVictim(this,e.group)
-        const p = victim && destination(this,victim,victim)
-        if (!victim || !p) {
+        const strike = strikeDestination(this,e.victim,e.group)
+        if (!strike) {
             e.life.dispose()
             new LastRitesFx(this,"emerge")
             return
         }
+        const {victim, point:p} = strike
         e.victim = this.target = victim
         e.phase = "exposed"
         e.impact = position(victim)
@@ -174,6 +171,18 @@ export class Cassio extends Character {
         new LastRitesFx(this,"emerge")
         this.target = this.priorityTarget = t && vulnerable(t) ? t : undefined
         this.priorityGroup = e.group
+    }
+    savedPriority(ids: Map<Creature,string>) {
+        const t = this.priorityTarget
+        const group = this.priorityGroup
+        const victim = t && ids.get(t)
+        if (t && victim && group && groupOf(t) === group && vulnerable(t))
+            return {phase:"priority", victim, group} as const
+    }
+    restorePriority(t: Creature | undefined, group: string) {
+        this.priorityTarget = t && vulnerable(t) && groupOf(t) === group &&
+            this.getEnemyTeam().getChildren(true,true).includes(t) ? t : undefined
+        this.priorityGroup = this.priorityTarget ? group : undefined
     }
     override selfUpdate(delta:number) {
         const t = this.priorityTarget

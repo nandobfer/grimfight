@@ -13,7 +13,9 @@ vi.mock(
 )
 import { adventure } from '../support/cassioArena'
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
-import { markVictim, rites } from "../../src/game/creature/classes/LastRites"
+import { destination, eligibleVictim, markVictim, rites } from "../../src/game/creature/classes/LastRites"
+import { AdventureBoss } from "../../src/game/systems/Adventure/Expedition/AdventureBoss"
+import { CombatClock } from "../../src/game/systems/CombatClock"
 import { AdventureCompanion, leash } from "../../src/game/systems/Adventure/Party/AdventureCompanion"
 import type { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
 import { Cassio } from "../../src/game/creature/classes/Cassio"
@@ -80,6 +82,63 @@ it("rechecks the door before going in",()=>{
     expect(u.casting).toBe(false)
     expect(t.health).toBe(t.maxHealth)
     expect(u.x).toBe(100)
+})
+it("retargets within the encounter when a visible slit blocks the body",()=>{
+    const {scene,u,t,charge,frame,walls,addEnemy}=adventure()
+    const open=addEnemy(MonsterRegistry.create("skeleton",scene),100,240)
+    open.control=t.control
+    open.moveLocked=true
+    open.maxHealth=open.health=5000
+    t.health/=2
+    charge()
+    expect(u.ritual?.victim).toBe(t)
+    walls.push({x:150,y:0,width:15,height:98},{x:150,y:102,width:15,height:400})
+    expect(eligibleVictim(u,t)).toBe(true)
+    expect(destination(u,t,t)).toBeUndefined()
+    const before=t.health
+    frame(rites.hidden)
+    expect(u.ritual?.victim).toBe(open)
+    expect(t.health).toBe(before)
+    expect(open.health).toBeLessThan(open.maxHealth)
+})
+it("a companion respects a warning both before casting and during disappearance",()=>{
+    const {scene,u,t,addPlayer,walls,encounter,frame}=adventure()
+    scene.combatClock=new CombatClock()
+    const leader=addPlayer(new Cassio(scene,"leader"),t.x,t.y+50)
+    leader.manaLocked=true
+    const ai=new AdventureCompanion(u,encounter,{geo:walls,clear:()=>true} as unknown as DungeonNavigation,1)
+    u.control=ai
+    ai.leader=leader
+    Object.assign(scene,{combatProximity:{queryCircle:()=>[t],invalidate:vi.fn()}})
+    const boss=new AdventureBoss(t,encounter,walls)
+    const duration=rites.hidden+rites.exposed/2
+    const warning={origin:{x:t.x,y:t.y},points:[{x:t.x,y:t.y}],kind:0,angle:0,length:0,radius:90,duration,remaining:duration}
+    ai.warn(warning)
+    expect(ai.canCast()).toBe(false)
+    for(let i=0;i<300 && u.mana<u.maxMana;i++)frame(50)
+    expect(u.mana).toBe(u.maxMana)
+    expect(u.ritual).toBeUndefined()
+    ai.warn(undefined)
+    expect(ai.canCast()).toBe(true)
+    frame(1)
+    expect(u.ritual?.phase).toBe("hidden")
+    const hp=u.health
+    const origin={x:u.x,y:u.y}
+    boss.strike=warning
+    ai.warn(boss.strike)
+    const leaderHp=leader.health
+    frame(rites.hidden)
+    boss.tick(rites.hidden,[u,leader])
+    expect(u.ritual).toBeUndefined()
+    expect(u).toMatchObject(origin)
+    expect(u.isInvulnerable).toBe(false)
+    frame(duration-rites.hidden)
+    boss.tick(duration-rites.hidden,[u,leader])
+    expect(boss.strike).toBeUndefined()
+    expect(leader.health).toBeLessThan(leaderHp)
+    expect(u).toMatchObject(origin)
+    expect(u.health).toBe(hp)
+    expect(t.health).toBe(t.maxHealth)
 })
 it("returns only on the reachable side when the door closes",()=>{
     const {u,charge,frame,walls}=adventure()

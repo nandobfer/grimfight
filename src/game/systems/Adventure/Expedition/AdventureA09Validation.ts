@@ -17,6 +17,7 @@ export function validActions(a: Actions, name: string, ids: Set<string>, inside:
     switch (a.kind) {
         case "cassio": {
             const s = a.state
+            if (s?.phase === "priority") return typeof s.group === "string" && !!s.group && ids.has(s.victim)
             return !!s && (s.phase === "hidden" || s.phase === "exposed") && time(s.remaining) &&
                 s.remaining <= rites[s.phase] && !!s.origin && inside(s.origin) &&
                 typeof s.group === "string" && !!s.group &&

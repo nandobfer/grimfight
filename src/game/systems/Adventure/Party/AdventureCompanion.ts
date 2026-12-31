@@ -71,9 +71,11 @@ export class AdventureCompanion extends AdventureCombat {
         if (this.state === "Esquivando") this.state = "Acompanhando"
     }
     override canCast() {
+        if (this.unit.name === "cassio" && this.evasion) return false
         return this.state !== "Esquivando" && !(this.evasion && hit(this.evasion.strike, this.unit)) && super.canCast()
     }
-    ritesCandidate(t: Creature) { return this.local(t) }
+    // A warning can start after the cast, while the companion is hidden.
+    ritesCandidate(t: Creature) { return !this.evasion && this.local(t) }
     override local(t: Creature) {
         return (
             this.unit.active &&

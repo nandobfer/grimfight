@@ -39,6 +39,17 @@ export function markVictim(u: Creature, bound?: string) {
     return victim
 }
 
+/** Keep the mark first, then try the lowest health fractions in stable team order. */
+export function strikeDestination(u: Creature, marked?: Creature, group?: string) {
+    const candidates = u.getEnemyTeam().getChildren(true,true)
+        .filter(t => (u.scene.usesBoard !== false || groupOf(t) === group) && eligibleVictim(u,t))
+    candidates.sort((a,b) => a === marked ? -1 : b === marked ? 1 : a.health*b.maxHealth - b.health*a.maxHealth)
+    for (const victim of candidates) {
+        const point = destination(u,victim,victim)
+        if (point) return { victim, point }
+    }
+}
+
 /** Search in world coordinates; never change the preparation cell. */
 export function destination(u: Creature, centre: Point, victim?: Creature) {
     const occupied = [...u.team.getChildren(true,true), ...u.getEnemyTeam().getChildren(true,true)]
