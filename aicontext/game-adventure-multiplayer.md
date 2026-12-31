@@ -65,3 +65,5 @@ O anfitrião replica guardas comuns como extras com identidade `guard:<sala>:<me
 ## Legião dos Caídos (GRI-266)
 
 `actions-13`: `AdventureFallenLegion` reconstrói a formação pelo estado compacto de cada ator observado. A réplica amostra os atlas e as estrelas, sem aplicar condições, dano ou deslocamento. Os eventos sonoros viajam no canal de combate com andar, ocorrência, tempo e vítima para os contatos. A visibilidade e a sequência do mundo controlam a reprodução.
+
+Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e a profundidade dos soldados. A partir da ordem, cada soldado segue a trajetória anunciada, independentemente da interpolação do general. O pulso mantém profundidade própria vinculada ao general. Entre pacotes, mudanças de visão podem revelar fileiras sem repetir as varreduras das lanças já desenhadas.

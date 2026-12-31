@@ -1,5 +1,6 @@
 import { it, expect, vi } from "vitest"
-import { arena, legion } from "../support/legionArena"
+import { arena, legion, legionImages } from "../support/legionArena"
+import { tile } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
 import { AdventurePrediction } from "../../src/game/systems/Adventure/Multiplayer/AdventurePrediction"
 import { AdventureFallenLegion } from "../../src/game/systems/Adventure/Multiplayer/AdventureFallenLegion"
 import { FallenLegionFx } from "../../src/game/fx/FallenLegionFx"
@@ -28,6 +29,34 @@ it("reconciles visible compact state, hides on omission and never invokes combat
     net.dispose()
     vi.restoreAllMocks()
 })
+it("draws the first guard packet at presented height and restores it on reconnection", () => {
+    const { u, t, cast, scene } = arena()
+    t.setPosition(u.x, u.y - tile)
+    cast()
+    const net = new AdventureFallenLegion()
+    const frames = net.capture([u])
+    Object.defineProperty(scene, "usesBoard", { value: false })
+    const { visible } = legionImages(scene)
+    const geo = { nearby: () => [] } as unknown as DungeonGeometry
+    const apply = () => {
+        net.apply(frames, [u], new Set([u]), geo)
+        net.redraw()
+    }
+    apply()
+    const pair = visible("guard")
+    expect(pair).toHaveLength(2)
+    const initial = pair.map(i => i.depth)
+    u.y += tile / 2
+    net.redraw()
+    pair.forEach((image, i) => expect(image.depth).toBeCloseTo(initial[i] + 0.5))
+    net.apply([], [u], new Set(), geo)
+    for (const image of pair) expect(image.destroy).toHaveBeenCalledOnce()
+    expect(visible("guard")).toHaveLength(0)
+    apply()
+    expect(visible("guard").map(i => i.depth)).toEqual(pair.map(i => i.depth))
+    net.dispose()
+})
+
 it("discards pending and held movement through waiting and order, then resumes prediction", () => {
     const { u, cast, hit, l } = arena()
     const prediction = new AdventurePrediction()
@@ -133,7 +162,8 @@ function renderedReplica(marching: boolean, partial = false) {
     const observer = { x: partial ? 690 : 200 }
     const sight = vi.fn((p: { x: number }) => Math.abs(p.x - observer.x) < 500)
     Object.assign(scene, { legionSight: sight, textures: { exists: () => true } })
-    u.depth = 300
+    Object.defineProperty(scene, "usesBoard", { value: false })
+    u.updateDepth()
     const images: { depth: number; visible: boolean }[] = []
     const writes = vi.fn()
     scene.add.image = vi.fn(() => {
@@ -207,13 +237,13 @@ it("rechecks sight without repeating spear sweeps or image writes as another her
     net.dispose()
 })
 
-it("adjusts only marching image depths as NPC Maximus interpolates vertically", () => {
+it("keeps marching depths tied to the soldiers as NPC Maximus interpolates vertically", () => {
     const { u, net, images, nearby, writes } = renderedReplica(true)
     const depths = images.map(image => image.depth)
     u.y += 15
     net.redraw()
-    images.forEach((image, i) => expect(image.depth).toBeCloseTo(depths[i] - 15))
+    expect(images.map(image => image.depth)).toEqual(depths)
     expect(nearby).not.toHaveBeenCalled()
-    expect(writes.mock.calls.every(([key]) => key === "setDepth")).toBe(true)
+    expect(writes).not.toHaveBeenCalled()
     net.dispose()
 })

@@ -7,6 +7,35 @@ import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import type { Knight } from "../../src/game/creature/classes/Maximus"
 export { legion } from "../../src/game/systems/FallenLegion/FallenLegionRules"
+
+class LegionImage {
+    key = ""
+    x = 0
+    y = 0
+    depth = NaN
+    alpha = 0
+    visible = false
+    destroy = vi.fn(() => { this.visible = false })
+    setTexture(key: string) { this.key = key; return this }
+    setPosition(x: number, y: number) { this.x = x; this.y = y; return this }
+    setDepth(depth: number) { this.depth = depth; return this }
+    setAlpha(alpha: number) { this.alpha = alpha; return this }
+    setVisible(visible: boolean) { this.visible = visible; return this }
+    setRotation() { return this }
+    setScale() { return this }
+    setFlipX() { return this }
+}
+
+export function legionImages(scene: Game) {
+    const images: LegionImage[] = []
+    Object.assign(scene, { textures: { exists: () => true } })
+    Object.assign(scene.add, { image() {
+        const image = new LegionImage()
+        images.push(image)
+        return image
+    } })
+    return { images, visible: (kind: string) => images.filter(i => i.visible && i.key === `legion-${kind}`) }
+}
 /** Run damage text and normal-hit dispatch, recording only the rendering endpoints. */
 export function feedback(scene: Game) {
     const layers: { value: string; x: number; y: number; visible: boolean }[] = []

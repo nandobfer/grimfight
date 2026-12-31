@@ -31,3 +31,16 @@ Suíte completa, TypeScript, build e `pnpm check:assets --dist` ficam para o Git
 16 testes passaram em `FallenLegionFormation`, `FallenLegionCombatFlow`, `FallenLegionCollision` e `AdventureFallenLegionReplication`. A formação em área aberta ocupou 112 posições distintas. O corpo que alcança parede e canal simultaneamente recebe esmagamento; o que só alcança canal para sem bônus. Conforme a seção 5 do plano, o alvo congelado perdeu vida apenas pelo contato inicial e permaneceu na posição original, sem atordoamento adicional.
 
 Os testes de impacto usam o fluxo de animação ou o relógio da arena, verificam vida e crédito, registram o texto visível e interceptam a emissão de partículas do esqueleto na posição atingida. No cooperativo, os testes em memória verificam descarte de movimento pendente, retomada da previsão, guarda e estrelas entre pacotes e origem fixa da ordem.
+
+## Plano v2 — visibilidade antes do primeiro movimento
+
+O teste com mana cheia, Maximus parado na frente do tabuleiro clássico e alvo acima registrou profundidade −4,5 para ambos os soldados no quadro inicial (piso em −2). Com alvo à direita, registrou −22,5 e 25,5. O cálculo somava pixels a linhas. Com a conversão por posição dos pés, os dois casos produzem 1,5 para ambos, atrás do general na linha 2 e acima do piso. Na Aventura, com Maximus em y = 64 e mira para cima, a profundidade inicial passou de −5,5 para 0,40625.
+
+Validação unitária: `__tests__/game-fx/FallenLegionFx.test.ts`, `__tests__/game-adventure/AdventureFallenLegion.test.ts` e `__tests__/game-adventure/AdventureFallenLegionReplication.test.ts`. Os testes usam o Phaser simulado e inicializam a cena `Game` via `legionArena` antes dos módulos da Aventura. Cobrem as oito direções nos três tabuleiros, margens, reforços, marcha e dissipação, mira parada, corredor com porta, neblina, previsão, interpolação e reconexão.
+
+### Aceite visual pendente na nova prévia
+
+1. Na Torre, alinhe Maximus na frente com um inimigo logo acima e mana para conjurar antes de andar. Confira o primeiro par desde o golpe de escudo até a guarda estabilizada. Registre a fase e a idade da conjuração nas capturas, conferindo que o relógio de combate avançou entre elas.
+2. Repita com alvos laterais e diagonais. Acompanhe a mudança de direção, o primeiro passo, os reforços com AP alto e a investida para cima até a dissipação.
+3. Na Aventura, conjure parado sem alvo, gire a mira e confira a formação junto a paredes, portas e no limite da visão.
+4. Confira Canvas, WebGL e o preset Econômico em escala de jogo, inclusive com criaturas sobrepostas e avisos de chefe.

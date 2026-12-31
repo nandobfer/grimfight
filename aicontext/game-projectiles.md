@@ -141,3 +141,5 @@ Em paredes e interceptações, o contato sagrado inclui o deslocamento que o Arc
 ## Legião dos Caídos (GRI-266)
 
 `FallenLegionFx` reaproveita imagens por conjuração. Guarda, lança, partículas e estrelas usam atlas registrados; a geometria lógica controla tanto a posição quanto o alcance da estocada. O fim do clipe não determina o dano.
+
+Desde a conjuração parada, corpo, lança e fragmentos seguem a profundidade dos pés de cada soldado. Na Torre vale a linha da grade da arena, limitada à linha mais próxima nas margens jogáveis. Na Aventura vale a altura no mundo convertida para a mesma escala das criaturas. A oscilação da arte e o deslocamento do general não entram nessa conversão.
