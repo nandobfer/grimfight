@@ -288,6 +288,11 @@ type Burn = Pick<
     "duration" | "tickDamage" | "tickRate" | "abilityName" | "damageType" | "emitDamageEvents" | "timeSinceLastTick" | "totalTimePassed"
 > & { user: string; item?: string }
 export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: number) {
+    const eclipseShields = u instanceof Luna ? u.eclipseShield.snapshot(now) : undefined
+    const lunarShield = Math.min(u.shield, Math.max(
+        LunaProtection.live.get(u)?.amount ?? 0,
+        eclipseShields?.reduce((total, layer) => total + layer.amount, 0) ?? 0,
+    ))
     const control = u.control,
         attack = u.animator.attackSnapshot()
     const ray = u instanceof Yue && u.rayState,
@@ -341,7 +346,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
     )
     return {
         ...(u instanceof Luna && {lunarShots:u.quiver?.snapshot(ids)}),
-        ...(LunaProtection.live.has(u) && {lunarShield:Math.min(u.shield,LunaProtection.live.get(u)!.amount)}),
+        ...(lunarShield > 0 && { lunarShield, eclipseShields }),
         ranged: rangedActions(u, ids),
         fire,
         chains: u instanceof Silvia ? u.chains(ids) : undefined,
@@ -399,7 +404,9 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
     }
 }
 export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, units: Map<string, Creature>) {
-    if(u.active&&s.lunarShield)LunaProtection.show(u,s.lunarShield)
+    LunaProtection.live.get(u)?.destroy()
+    if (u instanceof Luna) u.eclipseShield.restore(s.eclipseShields, s.lunarShield)
+    if (u.active && s.lunarShield) LunaProtection.show(u, s.lunarShield)
     if(u.active&&u instanceof Luna&&s.lunarShots?.length)u.ensureQuiver().restore(s.lunarShots,units)
     if (u instanceof Vania || u instanceof Frank || u instanceof Reno || u instanceof Statikk) u.attacksCount = s.attacks ?? 0
     if (u instanceof Reno) {

@@ -6,6 +6,7 @@ import { showDamageText } from "../../src/game/ui/DamageNumbers"
 import Phaser from "phaser"
 import { createCombatArena } from "./combatArena"
 import { Luna } from "../../src/game/creature/classes/Luna"
+import { CombatClock } from "../../src/game/systems/CombatClock"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 
 vi.mock("phaser", async () => {
@@ -32,6 +33,31 @@ export function setup(stance: "front" | "middle" | "back") {
     t.health = other.health = 10000
     u.target = t
     return { ...arena, u, t, other }
+}
+
+export function eclipseArena() {
+    const arena = setup("front")
+    const { scene, u } = arena
+    const clock = (scene.combatClock = new CombatClock())
+    const advance = (ms: number) => {
+        clock.advance(ms)
+        scene.events.emit("preupdate", clock.nowMs, ms)
+        scene.events.emit("postupdate")
+    }
+    const cast = () => {
+        const before = u.shield
+        const start = u.startCastingAbility.bind(u)
+        const trigger = vi.spyOn(u, "startCastingAbility").mockImplementation(() => {
+            expect(u.mana).toBe(u.maxMana)
+            return start()
+        })
+        for (let i = 0; i < 200 && !trigger.mock.calls.length; i++) u.regenMana(100)
+        expect(trigger).toHaveBeenCalledOnce()
+        trigger.mockRestore()
+        expect(u.mana).toBe(0)
+        return u.shield - before
+    }
+    return { ...arena, advance, clock, cast }
 }
 
 /** Integrate the live velocities to contact, independently of Luna's selected basic target. */

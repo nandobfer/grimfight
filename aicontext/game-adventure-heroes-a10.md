@@ -31,3 +31,5 @@ Veja o [roteiro e as evidências](../docs/evidence/gri-185/README.md).
 
 
 Luna inicia como Sacerdotisa. A ficha C alterna as formas fora da luta, inclusive nos companheiros. A recomposição de equipamento mantém a proporção de vida.
+
+O escudo temporário do Eclipse é resolvido pelo anfitrião. `pendingCombat` guarda o saldo e o tempo restante de cada parcela em `eclipseShields`, já incluídos no escudo lunar e no total do ator. `resumeCombat` retoma os vencimentos sem repetir a concessão. Saves antigos com apenas `lunarShield` conservam a proteção sem prazo. Os convidados recebem o total e a esfera nos quadros de replicação.

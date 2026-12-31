@@ -8,6 +8,7 @@ import { ShapeshiftCreatureVisualDefinition } from "../visual/ShapeshiftCreature
 import { aspects, blessingShield, describe, eclipsePower, moonPower } from "./luna/LunaAspects"
 import { inEclipse, radius, sameEncounter, wounded } from "./luna/LunaEclipse"
 import { LunaProtection } from "./luna/LunaProtection"
+import { LunaEclipseShield } from "./luna/LunaEclipseShield"
 import { LunaQuiver } from "./luna/LunaQuiver"
 import { FxSprite } from "../../fx/FxSprite"
 import { lunarSounds } from "../../systems/Audio/LunaAudio"
@@ -17,6 +18,7 @@ export class Luna extends AlternatingAttackCharacter {
     static override readonly profile: CreatureProfileOverrides = { ...aspects.back, baseAttackDamage: 20, baseAbilityPower: 50 }
     aspect: CharacterPlacement = "back"
     quiver?: LunaQuiver
+    readonly eclipseShield = new LunaEclipseShield(this)
     constructor(scene: Game, id: string) {
         super(scene, "luna", id)
     }
@@ -124,10 +126,23 @@ export class Luna extends AlternatingAttackCharacter {
             Math.hypot(this.x - this.target.x, this.y - this.target.y) <= radius
         )
     }
+    override gainShield(...args: Parameters<Creature["gainShield"]>) {
+        this.eclipseShield.reconcile()
+        LunaProtection.live.get(this)?.reconcile()
+        super.gainShield(...args)
+    }
+    override loseShield(value: number) {
+        if (!this.active || value <= 0 || this.shield <= 0) return
+        this.eclipseShield.consume(value)
+        LunaProtection.live.get(this)?.absorb(value)
+        super.loseShield(value)
+    }
     private protect(t: Creature, value: number) {
         const before = t.shield
         t.gainShield(value, { healer: this, source: this.abilityName })
-        LunaProtection.show(t, t.shield - before)
+        const granted = t.shield - before
+        if (this.aspect === "front") this.eclipseShield.grant(granted)
+        LunaProtection.show(t, granted)
     }
     override castAbility(multiplier = 1) {
         if (!this.canStartAbility()) return false
@@ -152,7 +167,7 @@ export class Luna extends AlternatingAttackCharacter {
                 this.protect(this, moonPower(ap))
                 for (const t of new Set(this.getEnemyTeam().getChildren(true, true))) {
                     if (this.eligible(t) && inEclipse(t.x - x, t.y - y, angle))
-                        t.takeDamage(damage, this, "normal", false, true, this.abilityName)
+                        t.takeDamage(damage, this, "holy", false, true, this.abilityName)
                 }
             }
             return true

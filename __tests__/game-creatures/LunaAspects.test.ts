@@ -1,7 +1,16 @@
 import { expect, it } from "vitest"
 import { setup } from "../support/lunaArena"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
-import { aspects } from "../../src/game/creature/classes/luna/LunaAspects"
+import { aspects, ECLIPSE_SHIELD_DURATION_MS } from "../../src/game/creature/classes/luna/LunaAspects"
+import { Luna } from "../../src/game/creature/classes/Luna"
+it("describes Holy damage and shield duration on the board and in offers", () => {
+    const { u } = setup("front")
+    for (const sheet of [u.abilitySheet(), CharacterRegistry.definition("luna").sheet(1)]) {
+        const text = Luna.describeAbility(sheet).split("\n")[0]
+        expect(text).toContain("250% AD)] de dano Holy")
+        expect(text).toContain(`${ECLIPSE_SHIELD_DURATION_MS / 1000} segundos`)
+    }
+})
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { DruidTrait } from "../../src/game/systems/Traits/DruidTrait"
 it("retains equipped items and Druid through the full cycle", () => {

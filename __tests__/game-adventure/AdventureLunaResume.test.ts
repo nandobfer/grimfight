@@ -1,5 +1,6 @@
 import { it, expect, vi } from "vitest"
-import { finishVolley, setup } from "../support/lunaArena"
+import { eclipseArena, finishVolley, setup } from "../support/lunaArena"
+import { ECLIPSE_SHIELD_DURATION_MS as duration } from "../../src/game/creature/classes/luna/LunaAspects"
 import { pendingCombat, resumeCombat } from "../../src/game/systems/Adventure/Expedition/AdventurePendingCombat"
 import { LunaProtection } from "../../src/game/creature/classes/luna/LunaProtection"
 import { AdventureCombat } from "../../src/game/systems/Adventure/AdventureController"
@@ -71,6 +72,66 @@ it.each([10, 250, 500])("saves between guard removal and retarget at %i ms", (el
     expect(next.u.quiver!.snapshot(new Map([[next.other, "other"]]))).toEqual(pending.map((s) => ({ ...s, target: "other" })))
     expect(Phaser.Math.RND.frac).not.toHaveBeenCalled()
     finishVolley(next, pending.length)
+})
+it.each([0, duration / 2, duration - 1, duration])("resumes at %i ms without replaying the Eclipse", (elapsed) => {
+    const live = eclipseArena()
+    live.u.gainShield(20)
+    const full = live.cast()
+    live.u.takeDamage(full / 2, live.t, "true")
+    live.advance(elapsed)
+    const saved = structuredClone(pendingCombat(live.u, new Map(), live.clock.nowMs))
+    const next = eclipseArena()
+    next.advance(500)
+    next.u.shield = live.u.shield
+    const gain = vi.spyOn(next.u, "gainShield")
+    const cast = vi.spyOn(next.u, "castAbility")
+    const hit = vi.spyOn(next.t, "takeDamage")
+    resumeCombat(next.u, saved, new Map())
+    expect(next.u.eclipseShield.snapshot(next.clock.nowMs)).toEqual(saved.eclipseShields)
+    for (const delta of [Math.max(0, duration - elapsed - 1), 1, duration]) {
+        live.advance(delta)
+        next.advance(delta)
+        expect(next.u.shield).toBe(live.u.shield)
+    }
+    expect(next.u.shield).toBe(20)
+    expect(gain).not.toHaveBeenCalled()
+    expect(cast).not.toHaveBeenCalled()
+    expect(hit).not.toHaveBeenCalled()
+})
+it("restores overlapping deadlines alongside permanent lunar protection and accepts legacy saves", () => {
+    const a = eclipseArena()
+    a.u.gainShield(18)
+    LunaProtection.show(a.u, 18)
+    a.cast()
+    a.advance(duration / 2)
+    const second = a.cast()
+    const saved = pendingCombat(a.u, new Map(), a.clock.nowMs)
+    const legacy = eclipseArena()
+    legacy.u.shield = a.u.shield
+    resumeCombat(legacy.u, { ...saved, eclipseShields: undefined }, new Map())
+    legacy.advance(duration * 2)
+    expect(legacy.u.shield).toBe(a.u.shield)
+    resumeCombat(a.u, saved, new Map())
+    a.advance(duration / 2)
+    expect(a.u.shield).toBe(second + 18)
+    a.advance(duration / 2)
+    expect(a.u.shield).toBe(18)
+    expect(LunaProtection.live.get(a.u)?.amount).toBe(18)
+})
+it("bounds the sum of restored layers by the saved lunar share and available shield", () => {
+    const { u, advance, cast } = eclipseArena()
+    cast()
+    cast()
+    const saved = pendingCombat(u, new Map(), 0)
+    u.shield = 30
+    resumeCombat(u, { ...saved, lunarShield: 12 }, new Map())
+    expect(u.eclipseShield.snapshot(0)).toEqual([{ amount: 12, remainingMs: duration }])
+    advance(duration)
+    expect(u.shield).toBe(18)
+    resumeCombat(u, saved, new Map())
+    expect(u.eclipseShield.snapshot(duration)).toEqual([{ amount: 18, remainingMs: duration }])
+    advance(duration)
+    expect(u.shield).toBe(0)
 })
 it("restores only the remaining protection without granting shield twice", () => {
     const { u } = setup("front")
