@@ -76,6 +76,7 @@ export class Trait {
     cleanup(_character: Character) {}
 
     getActiveStage() {
+        this.activeStage = 0
         for (const [stage] of this.stages) {
             if (this.activeComp.size >= stage) {
                 this.activeStage = stage

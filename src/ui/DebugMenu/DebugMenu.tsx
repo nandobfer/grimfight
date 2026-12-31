@@ -1,5 +1,6 @@
 import React, { useState } from "react"
 import { Box, Button } from "@mui/material"
+import { Sinergizer } from "../../game/systems/Items/artifact/Sinergizer"
 import { Game } from "../../game/scenes/Game"
 import { DebugFloor } from "./DebugFloor"
 import { DebugArena } from "./DebugArena"
@@ -72,6 +73,11 @@ export const DebugMenu: React.FC<DebugMenuProps> = (props) => {
                         <DebugGold game={game} closeMenu={closeMenu} />
                     </Box>
                     <DebugCharacter game={game} closeMenu={closeMenu} />
+                    <Button disabled={!game.canPrepare()} onClick={() => {
+                        if (!game.canPrepare()) return
+                        for (let i = 0; i < 2; i++) game.addItemToBag(new Sinergizer(game, undefined, false, "Deatheater"))
+                        game.saveProgress()
+                    }}>2 Sinergizers · Deatheater</Button>
                     <DebugItems spawn={(key) => game.spawnItem(key)} />
                 </Box>
             )}

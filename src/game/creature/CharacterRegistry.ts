@@ -43,6 +43,7 @@ import { Maricuri } from "./classes/Maricuri"
 import { Rodolfo } from "./classes/Rodolfo"
 import { Sorita } from "./classes/Sorita"
 import { Iago } from "./classes/Iago"
+import { Abel } from "./classes/Abel"
 import { Bolor } from "./classes/Bolor"
 import { Edno } from "./classes/Edno"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
@@ -152,4 +153,5 @@ CharacterRegistry.register("rodolfo", Rodolfo)
 CharacterRegistry.register("sorita", Sorita)
 CharacterRegistry.register("iago", Iago)
 CharacterRegistry.register("edno", Edno)
+CharacterRegistry.register("abel", Abel)
 CharacterRegistry.register("bolor", Bolor)

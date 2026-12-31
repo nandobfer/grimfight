@@ -448,6 +448,13 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     [a.form.remaining, a.form.rake, a.form.energy, a.form.rage].every(Number.isFinite) &&
                     a.form.remaining >= 0,
             )
+        if (a.name === "abel" && a.actions.empowered !== undefined)
+            requireValid(typeof a.actions.empowered === "boolean" && (!a.actions.empowered || a.active))
+        if (a.actions.penance !== undefined) {
+            const { frame, accumulator } = a.actions.penance
+            requireValid(owners.get(a.id) === "abel" && a.name === "abel" && a.active && a.health > 0 && !a.actions.attack &&
+                Number.isInteger(frame) && frame >= 0 && frame < 7 && Number.isFinite(accumulator) && Math.abs(accumulator) <= 1000 / 12)
+        }
         if (a.actions.harvestPose !== undefined)
             requireValid(owners.get(a.id) === "bolor" && a.name === "bolor" && a.active && a.health > 0 &&
                 !a.actions.attack && validHarvestPose(a.actions.harvestPose))

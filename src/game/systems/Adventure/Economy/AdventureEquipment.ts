@@ -3,6 +3,7 @@ import { activate } from "../../Audio/ArtifactAudio"
 import { AdventureCombatState } from "../AdventureCombatState"
 import { AdventureCombatProgress } from "./AdventureCombatProgress"
 import { CreatureAttributes } from "../../../creature/components/CreatureAttributes"
+import { martyrdom } from "../../../creature/classes/AbelFormulas"
 import { bolorDamage } from "../../../creature/classes/BolorSpores"
 import { CREATURE_PROFILE_KEYS } from "../../../creature/CreatureProfile"
 import type { Item } from "../../Items/Item"
@@ -92,7 +93,13 @@ export function projectStats(u: Creature, list: Copy[], progress: Progress) {
     if(progress.blood)sheet.addStatValue('attackDamage',progress.blood)
     sheet.addStatValue("abilityPower", progress.arcanist ?? 0)
     if(sheet.name==='reno')sheet.addStatPercent('attackDamage',100*(sheet.attackSpeed/sheet.baseAttackSpeed-1))
-    return stats(sheet)
+    const projected = stats(sheet)
+    if (u.name === "abel") {
+        const factor = martyrdom(scaledHealth(u.health, u.maxHealth, sheet.maxHealth), sheet.maxHealth)
+        projected.attackDamage *= factor
+        projected.abilityPower *= factor
+    }
+    return projected
 }
 export function heroProgress(u:Creature):Progress{
     const t=(u as Character).team?.activeTraits?.find(t=>t.name==='Deatheater')

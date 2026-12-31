@@ -1,6 +1,6 @@
 # Game Traits
 
-`TraitAudioMap` deve cobrir cada entrada de `TraitsRegistry`. A composição só soa quando o estágio consolidado muda. Feral comunica entrada, sustentação e recuperação; Sniper usa o consumo da própria proteção; Cleric agrupa beneficiários pela morte sem mestre. Deatheater compartilha a ocorrência entre marca e retorno. A cura interna desse retorno é silenciosa; os demais revives mantêm a confirmação usual. Zairon anuncia apenas a criação beneficiada. Holy depende de cura positiva, Sorcerer da reconjuração confirmada (Megumin conserva a preparação própria) e Incendiary da instalação da queimadura. Winter e Noble usam os fluxos de congelamento e ouro. Os demais bônus numéricos ficam silenciosos. Ver [contrato de áudio](game-audio.md).
+`TraitAudioMap` deve cobrir cada entrada de `TraitsRegistry`. A composição só soa quando o estágio consolidado muda. Feral comunica entrada, sustentação e recuperação; Sniper usa o consumo da própria proteção; Cleric agrupa beneficiários pela morte sem mestre. Deatheater compartilha a ocorrência entre marca e retorno. O retorno atribui a vida diretamente; os demais revives mantêm a confirmação usual. Zairon anuncia apenas a criação beneficiada. Holy depende de cura positiva, Sorcerer da reconjuração confirmada (Megumin conserva a preparação própria) e Incendiary da instalação da queimadura. Winter e Noble usam os fluxos de congelamento e ouro. Os demais bônus numéricos ficam silenciosos. Ver [contrato de áudio](game-audio.md).
 
 Na [Aventura](game-adventure-party.md), `AdventureTraits` projeta e aplica os estágios do registro por nome distinto, incluindo integrantes caídos. O escopo de cada fonte é liberado na recomposição. Noble credita todos os humanos via cena.
 
@@ -42,6 +42,8 @@ Cleric é uma trait de suporte composta por personagens como `melo`, `jacrost`, 
 Colossi é uma trait de personagens resistentes, incluindo `ragnaros`. Quando ativa, aplica bônus defensivos conforme stage atual.
 
 ### Deatheater
+Os patamares contam nomes distintos, incluindo concessões por Sinergizer. A primeira morte consome a oportunidade da batalha ou andar. Após a espera, o personagem retorna com vida mínima e recebe o bônus baseado nos atributos do nível antes do escudo. Em Abel, Martírio e Proteção Divina já consideram esse bônus. A morte seguinte retira o bônus e a reconstrução de equipamento preserva o consumo.
+
 Deatheater é uma trait de personagens ligados a morte e revive. Quando ativa, escuta morte da criatura e executa revive condicional em combate. O revive agendado fica num escopo próprio da trait, que sobrevive a um recálculo de atributos durante a espera, mas é cancelado quando a trait sai da composição ou o personagem é destruído.
 
 ### Destiny

@@ -43,6 +43,7 @@ import { EarthDrill } from "../../../objects/Projectile/EarthDrill"
 import { Hot } from "../../../objects/StatusEffect/Hot"
 import { Saulo } from "../../../creature/classes/Saulo"
 import { Antonio } from "../../../creature/classes/Antonio"
+import { Abel } from "../../../creature/classes/Abel"
 import { Bolor } from "../../../creature/classes/Bolor"
 import { Chichi } from "../../../creature/classes/Chichi"
 import { WindRazor } from "../../../objects/Projectile/WindRazor"
@@ -350,6 +351,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         cleaves: u instanceof Helyna ? u.pendingCleaves(ids) : undefined,
         brood: u instanceof Antonio ? u.brood(ids) : undefined,
         spores: u instanceof Bolor ? u.spores(ids) : undefined,
+        penance: u instanceof Abel ? u.penancePose() : undefined,
         harvestPose: u instanceof Bolor ? u.harvestPose() : undefined,
         pumpkins: u instanceof SkeletonPyromancer ? u.pendingPumpkins() : undefined,
         orbs:
@@ -359,7 +361,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
                   ? [...u.preparing].map(({ x, y, until }) => ({ x, y, remaining: Math.max(1, until - now) }))
                   : undefined,
         step: step && { ...step, target: ids.get(step.target), original: ids.get(step.original) },
-        empowered: u instanceof Dracula ? u.empowered : undefined,
+        empowered: u instanceof Abel || u instanceof Dracula ? u.empowered : undefined,
         lava: u instanceof Ragnaros && Number.isFinite(u.lastLavaRetaliationAt) ? now - u.lastLavaRetaliationAt : undefined,
         aegis: u instanceof Edno ? u.protection() : undefined,
         novaCast: u instanceof Ymir ? u.novaCastSnapshot() : undefined,
@@ -446,7 +448,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
         if (user === u && u instanceof Saulo && h.abilityName === u.abilityName) u.resumeOverdrive(effect)
         if (user instanceof Chichi && h.abilityName === "Renewing Mist") user.clone?.createHealingBeam(u, effect)
     }
-    if (u instanceof Dracula) u.empowered = !!s.empowered
+    if (u instanceof Abel || u instanceof Dracula) u.empowered = !!s.empowered
     if (u instanceof Ragnaros && s.lava !== undefined) u.lastLavaRetaliationAt = u.scene.combatClock.nowMs - s.lava
     if (u instanceof Edno && s.aegis) u.resumeProtection(s.aegis)
     if (u instanceof Ymir) for (const w of s.waves ?? []) u.releaseNova({ ...w, hit: new Set(w.hit.flatMap((k) => units.get(k) ?? [])) })
@@ -505,6 +507,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
             u.control.motion.step!.remaining = remaining
         }
     }
+    if (u instanceof Abel && s.penance) u.playPenance(s.penance)
     if (u instanceof Bolor && s.harvestPose) u.resumeHarvest(s.harvestPose)
     if (s.attack && u.control && !u.frozen && !u.casting) {
         const victim = s.pending && units.get(s.pending)

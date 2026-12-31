@@ -34,7 +34,7 @@ const profiles: [string[], RigTickContract[]][] = [
     [["megumin", "melo"], [[4, 6, null], [9, 10, null], [12, 12, 11], [12, 12, 11], [7, 7.538461538461538, null]]],
     [["zairon"], [[4, 6, null], [9, 10, null], [8, 12, 5], [6, 12, 5], [7, 8, null]]],
     [["reno"], [[4, 6, null], [9, 10, null], [16, 16, 11], [16, 16, 11], [7, 8, null]]],
-    [["ragnaros", "clover", "silvia", "nala", "maricuri", "edno", "antonio", "bolor", "sorita", "rodolfo"], [[2, 3, null], [9, 10, null], [8, 12, 5], [6, 12, 4], [7, 8, null]]],
+    [["ragnaros", "clover", "silvia", "nala", "maricuri", "edno", "antonio", "bolor", "abel", "sorita", "rodolfo"], [[2, 3, null], [9, 10, null], [8, 12, 5], [6, 12, 4], [7, 8, null]]],
     [["freud", "statikk"], [[2, 3, null], [9, 10, null], [6, 12, 3], [5, 12, 3], [7, 8, null]]],
     [["fandral"], [[6, 9, null], [9, 10, null], [8, 9, 5], [6, 7, 4], [7, 8, null]]],
     [["slime"], [[2, 3, null], [9, 10, null], [8, 9, 5], [6, 7, 4], [7, 8, null]]],

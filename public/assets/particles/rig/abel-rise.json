@@ -1,0 +1,382 @@
+{
+  "frames": {
+    "abel-rise-0": {
+      "frame": {
+        "x": 2,
+        "y": 1716,
+        "w": 102,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 45,
+        "y": 148,
+        "w": 102,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-rise-1": {
+      "frame": {
+        "x": 2,
+        "y": 840,
+        "w": 104,
+        "h": 103
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 107,
+        "w": 104,
+        "h": 103
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-rise-2": {
+      "frame": {
+        "x": 2,
+        "y": 945,
+        "w": 104,
+        "h": 101
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 102,
+        "w": 104,
+        "h": 101
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-rise-3": {
+      "frame": {
+        "x": 2,
+        "y": 1048,
+        "w": 104,
+        "h": 99
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 96,
+        "w": 104,
+        "h": 99
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-rise-4": {
+      "frame": {
+        "x": 2,
+        "y": 1149,
+        "w": 104,
+        "h": 97
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 91,
+        "w": 104,
+        "h": 97
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-rise-5": {
+      "frame": {
+        "x": 2,
+        "y": 1344,
+        "w": 104,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 86,
+        "w": 104,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-rise-6": {
+      "frame": {
+        "x": 2,
+        "y": 1440,
+        "w": 104,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 81,
+        "w": 104,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-rise-7": {
+      "frame": {
+        "x": 2,
+        "y": 1534,
+        "w": 104,
+        "h": 90
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 75,
+        "w": 104,
+        "h": 90
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-rise-8": {
+      "frame": {
+        "x": 2,
+        "y": 1626,
+        "w": 104,
+        "h": 88
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 70,
+        "w": 104,
+        "h": 88
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-rise-9": {
+      "frame": {
+        "x": 2,
+        "y": 1248,
+        "w": 104,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 65,
+        "w": 104,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-rise-10": {
+      "frame": {
+        "x": 2,
+        "y": 734,
+        "w": 104,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 60,
+        "w": 104,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-rise-11": {
+      "frame": {
+        "x": 2,
+        "y": 614,
+        "w": 104,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 52,
+        "w": 104,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-rise-12": {
+      "frame": {
+        "x": 2,
+        "y": 480,
+        "w": 104,
+        "h": 132
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 43,
+        "w": 104,
+        "h": 132
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-rise-13": {
+      "frame": {
+        "x": 2,
+        "y": 333,
+        "w": 104,
+        "h": 145
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 35,
+        "w": 104,
+        "h": 145
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-rise-14": {
+      "frame": {
+        "x": 2,
+        "y": 173,
+        "w": 102,
+        "h": 158
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 45,
+        "y": 26,
+        "w": 102,
+        "h": 158
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-rise-15": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 102,
+        "h": 169
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 224
+      },
+      "spriteSourceSize": {
+        "x": 45,
+        "y": 17,
+        "w": 102,
+        "h": 169
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "abel-rise-0",
+      "abel-rise-1",
+      "abel-rise-2",
+      "abel-rise-3",
+      "abel-rise-4",
+      "abel-rise-5",
+      "abel-rise-6",
+      "abel-rise-7",
+      "abel-rise-8",
+      "abel-rise-9",
+      "abel-rise-10",
+      "abel-rise-11",
+      "abel-rise-12",
+      "abel-rise-13",
+      "abel-rise-14",
+      "abel-rise-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 30,
+      "count": 16,
+      "loop": false,
+      "phases": [
+        [
+          "rise",
+          0
+        ],
+        [
+          "release",
+          0.5
+        ]
+      ],
+      "duration": 533.3333333333334
+    }
+  },
+  "meta": {
+    "id": "abel-rise",
+    "version": 1,
+    "seed": 271,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 108,
+      "h": 1788
+    },
+    "logical": {
+      "w": 96,
+      "h": 112
+    },
+    "uniqueFrames": 16
+  }
+}

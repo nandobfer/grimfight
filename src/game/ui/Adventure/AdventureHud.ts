@@ -459,7 +459,7 @@ export class AdventureHud {
     }
     // Numbers sit above a thin bar; the shield keeps its own segment outside the label.
     private bar(r: Rect, current: number, max: number, extra: number, color: number, alpha: number) {
-        const label = resourceLabel(current, max)
+        const label = resourceLabel(current, max) + (extra > 0 ? ` +${Math.ceil(extra)} 🛡` : "")
         if (!label) return
         const row = resourceRow(r)
         meter(this.panel, row.bar, current, max, extra, color, alpha)

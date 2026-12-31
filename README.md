@@ -172,3 +172,7 @@ O Comerciante abre a loja junto da mochila. Arraste uma oferta até a mochila pa
 ## Trono Infernal e Necrópole · GRI-187
 
 Na Aventura, escolha **Trono Infernal** ou **Necrópole** no lobby. Para ver os chefes originais, use o tamanho Pequena e as seeds 415 e 20, respectivamente. [Roteiros e evidências da GRI-187](docs/evidence/gri-187/README.md).
+
+### Abel, o Flagelante
+
+Abel integra Holy e Deatheater na Torre e na Aventura. Penitência sacrifica vida e consagra o próximo golpe. Para conferir a composição máxima, use **Debug → 2 Sinergizers · Deatheater** na preparação. [Roteiro e pranchas do rig](docs/evidence/gri-271/README.md).

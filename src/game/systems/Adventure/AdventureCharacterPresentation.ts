@@ -35,6 +35,7 @@ export function characterDetails(u: Creature) {
         speed: u.speed * training.speedFactor,
         ability: formerCharacterText(u.abilityName),
         description: formerCharacterText((u as Character).getAbilityDescription()),
+        ...(u.name === "abel" && { empowered: "empowered" in u && u.empowered === true }),
         passive: passiveAbility(u),
         stance: u.stance,
         active: u.casting || (u.name === "maximus" && u.manaLocked),
@@ -46,6 +47,7 @@ export function characterChanged(last: { stats: Stats; hits: Progress; details: 
     const d = last.details
     return (
         d.stance!==u.stance ||
+        (u.name === "abel" && "empowered" in u && d.empowered !== u.empowered) ||
         (Object.keys(last.stats) as (keyof Stats)[]).some((k) =>
             last.stats[k] !== (k === 'attackSpeed' && u.name === 'reno' ? u.baseAttackSpeed : u[k])) ||
         d.speed !== u.speed * training.speedFactor ||

@@ -15,7 +15,7 @@ import { createCreatureScene } from "../support/creatureWorld"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
-import { AdventureEquipment, projectStats, stats } from "../../src/game/systems/Adventure/Economy/AdventureEquipment"
+import { AdventureEquipment, heroProgress, projectStats, stats } from "../../src/game/systems/Adventure/Economy/AdventureEquipment"
 import { composition, synergies, rebuild } from "../../src/game/systems/Adventure/Party/AdventureTraits"
 import type { PlayerTeam } from "../../src/game/creature/character/PlayerTeam"
 import { RNG } from "../../src/game/tools/RNG"
@@ -100,6 +100,36 @@ it('Clover conserva uma única repetição de Sorcerer ao reequipar e retomar, e
     apply([u])
     state.resolveRecasts(due * 2)
     expect(repeat).toHaveBeenCalledOnce()
+})
+
+it("Abel mantém o bônus e o saldo ao reconstruir equipamento, até a segunda morte", () => {
+    const { units, apply, gear } = group("abel", "arthas")
+    const u = units[0]
+    const plotHealing = vi.fn()
+    Object.assign(u.team, { damageChart: { plotHealing } })
+    apply()
+    u.active = false
+    u.health = 0
+    u.emit("died")
+    gear.rebuild(u)
+    u.emit("adventure-revive")
+    const shield = u.shield
+    expect(plotHealing.mock.calls[0][1]).toBe(shield)
+    expect(u.health).toBe(1)
+    expect(shield).toBeGreaterThan(0)
+    expect(u.adventureCombat?.reborn).toBe(true)
+    const items = [{key:"rabadon", id:"hat"}]
+    gear.sync(u,items)
+    const reborn = stats(u)
+    apply()
+    expect(u.shield).toBe(shield)
+    expect(stats(u)).toEqual(reborn)
+    expect(projectStats(u,items,heroProgress(u))).toEqual(reborn)
+    u.active = false
+    u.emit("died")
+    expect(u.adventureCombat?.reborn).toBe(false)
+    expect(u.adventureCombat?.revival).toBe(0)
+    expect(u.abilityPower).toBeLessThan(reborn.abilityPower)
 })
 
 it('a disponibilidade de Deatheater pertence ao andar e a espera sobrevive à troca de equipamento',()=>{

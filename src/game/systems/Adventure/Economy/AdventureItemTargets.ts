@@ -23,8 +23,8 @@ export function potionTarget(game: Game, party: AdventureParty, x: number, y: nu
         const distance = Math.hypot(x - left, y - top)
         if (!portrait && (distance > radius || distance >= best)) continue
         best = distance
-        const amount = u.active && AdventureHealthPotion.amount(u.health, u.maxHealth)
-        const hint = amount ? `Curar ${allyLabel(u.name, u.id)} · +${Math.ceil(amount)} PV` : u.active && u.health > 0 ? "Vida cheia" : "Aliado caído"
+        const amount = u.active && AdventureHealthPotion.dose(u)
+        const hint = amount && u.name === "abel" ? `Proteger Abel · +${Math.ceil(u.shieldGrant(amount))} de escudo` : amount ? `Curar ${allyLabel(u.name, u.id)} · +${Math.ceil(amount)} PV` : u.active && u.health > 0 ? "Vida cheia" : "Aliado caído"
         result = { id: u.id, left, top, radius, hint, valid: !!amount, visible: u.visible }
     }
     // A nearer enemy or a tie blocks the map gesture.

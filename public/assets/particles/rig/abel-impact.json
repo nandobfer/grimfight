@@ -1,0 +1,382 @@
+{
+  "frames": {
+    "abel-impact-0": {
+      "frame": {
+        "x": 202,
+        "y": 1520,
+        "w": 152,
+        "h": 152
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 400
+      },
+      "spriteSourceSize": {
+        "x": 124,
+        "y": 124,
+        "w": 152,
+        "h": 152
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-impact-1": {
+      "frame": {
+        "x": 356,
+        "y": 1520,
+        "w": 142,
+        "h": 142
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 400
+      },
+      "spriteSourceSize": {
+        "x": 129,
+        "y": 129,
+        "w": 142,
+        "h": 142
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-impact-2": {
+      "frame": {
+        "x": 2,
+        "y": 1520,
+        "w": 198,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 400
+      },
+      "spriteSourceSize": {
+        "x": 101,
+        "y": 101,
+        "w": 198,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-impact-3": {
+      "frame": {
+        "x": 936,
+        "y": 1178,
+        "w": 242,
+        "h": 242
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 400
+      },
+      "spriteSourceSize": {
+        "x": 79,
+        "y": 79,
+        "w": 242,
+        "h": 242
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-impact-4": {
+      "frame": {
+        "x": 656,
+        "y": 1178,
+        "w": 278,
+        "h": 278
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 400
+      },
+      "spriteSourceSize": {
+        "x": 61,
+        "y": 61,
+        "w": 278,
+        "h": 278
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-impact-5": {
+      "frame": {
+        "x": 344,
+        "y": 1178,
+        "w": 310,
+        "h": 310
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 400
+      },
+      "spriteSourceSize": {
+        "x": 45,
+        "y": 45,
+        "w": 310,
+        "h": 310
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-impact-6": {
+      "frame": {
+        "x": 2,
+        "y": 1178,
+        "w": 340,
+        "h": 340
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 400
+      },
+      "spriteSourceSize": {
+        "x": 30,
+        "y": 30,
+        "w": 340,
+        "h": 340
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-impact-7": {
+      "frame": {
+        "x": 786,
+        "y": 786,
+        "w": 366,
+        "h": 366
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 400
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 17,
+        "w": 366,
+        "h": 366
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-impact-8": {
+      "frame": {
+        "x": 394,
+        "y": 394,
+        "w": 390,
+        "h": 390
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 400
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 390,
+        "h": 390
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-impact-9": {
+      "frame": {
+        "x": 786,
+        "y": 2,
+        "w": 390,
+        "h": 390
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 400
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 390,
+        "h": 390
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-impact-10": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 390,
+        "h": 390
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 400
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 390,
+        "h": 390
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-impact-11": {
+      "frame": {
+        "x": 786,
+        "y": 394,
+        "w": 390,
+        "h": 390
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 400
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 390,
+        "h": 390
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-impact-12": {
+      "frame": {
+        "x": 394,
+        "y": 786,
+        "w": 390,
+        "h": 390
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 400
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 390,
+        "h": 390
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-impact-13": {
+      "frame": {
+        "x": 2,
+        "y": 394,
+        "w": 390,
+        "h": 390
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 400
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 390,
+        "h": 390
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-impact-14": {
+      "frame": {
+        "x": 394,
+        "y": 2,
+        "w": 390,
+        "h": 390
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 400
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 390,
+        "h": 390
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-impact-15": {
+      "frame": {
+        "x": 2,
+        "y": 786,
+        "w": 390,
+        "h": 390
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 400
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 390,
+        "h": 390
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "abel-impact-0",
+      "abel-impact-1",
+      "abel-impact-2",
+      "abel-impact-3",
+      "abel-impact-4",
+      "abel-impact-5",
+      "abel-impact-6",
+      "abel-impact-7",
+      "abel-impact-8",
+      "abel-impact-9",
+      "abel-impact-10",
+      "abel-impact-11",
+      "abel-impact-12",
+      "abel-impact-13",
+      "abel-impact-14",
+      "abel-impact-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 30,
+      "count": 16,
+      "loop": false,
+      "phases": [
+        [
+          "impact",
+          0
+        ],
+        [
+          "release",
+          0.5
+        ]
+      ],
+      "duration": 533.3333333333334
+    }
+  },
+  "meta": {
+    "id": "abel-impact",
+    "version": 1,
+    "seed": 271,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 1180,
+      "h": 1720
+    },
+    "logical": {
+      "w": 200,
+      "h": 200
+    },
+    "uniqueFrames": 16
+  }
+}

@@ -279,3 +279,7 @@ As famílias `boss-infernal` e `boss-funerary` usam `assets-src/fx/parts/adventu
 ## Colheita Macabra
 
 `assets-src/fx/parts/bolor.ts` define os clipes de cogumelo, ruptura, filamento e pulso. Só o cogumelo fica em loop. O filamento é orientado para a direita e ajustado entre os pontos visíveis no instante da colheita. A contagem e a cura pertencem ao personagem. Os sprites entram em `perRoundFx` para a captura cooperativa.
+
+### Abel
+
+`assets-src/fx/parts/abel.ts` gera fragmentos de cura, barreira, sacrifício, retorno, impacto e os dois brilhos persistentes. `AbelFx` usa as posições exportadas por quadro do Creature Rig e a escala do ator. A explosão tem margem para o contorno e usa o raio de Absolvição, sem colisão própria.

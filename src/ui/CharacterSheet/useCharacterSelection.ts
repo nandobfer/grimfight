@@ -13,6 +13,7 @@ function preview(dto: CharacterDto) {
     return {
         ...sheet,
         id: dto.id,
+        shield: 0,
         health: sheet.maxHealth,
         mana: 0,
         items: new Set<Item>(),

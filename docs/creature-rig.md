@@ -316,3 +316,7 @@ Bruto Infernal, Espectro, Arquidemônio e Lich usam peças por espécie em `asse
 ## Bolor
 
 `assets-src/creatures/bolor` usa a articulação do braço esquerdo como marreta. As poses de golpe e de conjuração admitem margem de desenho. Cabeça, colônia dorsal e tronco usam camadas distintas; o canal `bloom` acende o micélio. Retrato e atlas saem da mesma pele.
+
+### Abel
+
+A corrente liga o punho resolvido pelo esqueleto à esfera, com arco próprio para cada ataque e direção. Depois de alterar as poses, execute `pnpm exec node scripts/creature-rig/abel-anchors.ts` e `pnpm atlas:creatures`. O primeiro comando calcula as posições locais por quadro para as camadas persistentes; o segundo gera o atlas e o portrait.

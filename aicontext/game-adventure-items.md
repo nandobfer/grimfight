@@ -48,3 +48,7 @@ Loja, baús e luvas continuam sem sortear artefatos. Antes de incluir uma classe
 | Tempo ou acúmulo de combate | TalismanOfAscension, FlickerBlade, SeekersArmGuard |
 | Conjuração, recurso e carga inicial | Dawncore, Manazane, InnervatingLocket, LichBane |
 | Atributos, impacto e execução | TrinityForce, WitsEnd, GoldCollector |
+
+### Renúncia e poções
+
+Abel converte curas durante todo o andar. A dose integral é elegível com vida cheia; o arrasto prevê a proteção e a autoridade confirma o consumo pelo aumento real de escudo. A projeção de equipamento usa a vida proporcional após a troca, com o bônus de retorno ativo. Reconstruções preservam o escudo sem nova concessão.

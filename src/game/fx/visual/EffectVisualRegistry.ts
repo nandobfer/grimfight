@@ -300,3 +300,14 @@ export const adventureLootVisuals = {
     gold: new JsonAtlasEffectVisualDefinition('adventure-loot-beam-gold', 'fx-adventure-loot-beam-gold', 'loot'),
 }
 for (const visual of Object.values(adventureLootVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const abelVisuals = {
+    faith: new JsonAtlasEffectVisualDefinition("abel-faith","fx-abel-faith","faith"),
+    grace: new JsonAtlasEffectVisualDefinition("abel-grace","fx-abel-grace","grace"),
+    ward: new JsonAtlasEffectVisualDefinition("abel-ward","fx-abel-ward","ward"),
+    rise: new JsonAtlasEffectVisualDefinition("abel-rise","fx-abel-rise","rise"),
+    impact: new JsonAtlasEffectVisualDefinition("abel-impact","fx-abel-impact","impact"),
+    penance: new JsonAtlasEffectVisualDefinition("abel-penance","fx-abel-penance","penance"),
+    flail: new JsonAtlasEffectVisualDefinition("abel-flail","fx-abel-flail","flail"),
+}
+for (const v of Object.values(abelVisuals)) EffectVisualRegistry.register(v.textureKey, v)

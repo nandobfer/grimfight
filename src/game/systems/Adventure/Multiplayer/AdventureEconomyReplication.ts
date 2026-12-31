@@ -1,3 +1,4 @@
+import { Abel } from "../../../creature/classes/Abel"
 import type { Game } from "../../../scenes/Game"
 import { AdventureHealthPotion } from "../Economy/AdventureHealthPotion"
 import { prizes } from "../../Audio/ArcaneAudioCatalog"
@@ -341,6 +342,8 @@ export class AdventureEconomyReplication {
             this.world.sync(s.market, s.full)
             const u = this.local.unit
             for (const k of statKeys) {
+                // Abel's effective stats and charge arrive together with his health.
+                if (u instanceof Abel && (k === "attackDamage" || k === "abilityPower")) continue
                 if (k === "attackDamage") u.attributes.damage.reset(s.stats[k])
                 else if (k === "abilityPower") u.attributes.power.reset(s.stats[k])
                 else u[k] = s.stats[k]

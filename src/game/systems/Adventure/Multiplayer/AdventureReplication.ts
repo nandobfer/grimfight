@@ -1,3 +1,4 @@
+import { Abel } from "../../../creature/classes/Abel"
 import Phaser from "phaser"
 import { wireWarning } from "../../Audio/TempleAbyssAudio"
 import { nativeStrike } from "../../Audio/TempleAbyssAudioCatalog"
@@ -64,6 +65,7 @@ type Actor = [
     number?,
     number?,
     number?,
+    ReturnType<Abel["replica"]>?,
 ]
 type Frame = {
     sentAt?:number
@@ -429,6 +431,7 @@ export class AdventureReplication {
                 u.facing,
             ])
             actors[actors.length - 1].push(u.maxHealth, u.maxMana, u.scale)
+            if (u instanceof Abel) actors[actors.length - 1].push(u.replica())
         })
         const risks:NonNullable<Frame['risks']>=[]
         for(const [i] of actors){
@@ -551,12 +554,13 @@ export class AdventureReplication {
             if(type!==u.resourceType)u.setResourceType(type)
         }
         for (const a of f.actors) {
-            if (!Array.isArray(a) || a.length !== 16) continue
+            if (!Array.isArray(a) || (a.length !== 16 && a.length !== 17)) continue
             const [i, x, y, hp, shield, mana, frame, rotation, alive, target, blocked, ack, facing, maxHealth, maxMana, scale] = a,
                 u = this.actors[i]
             if (
                 !Number.isInteger(i) ||
                 !u ||
+                (a.length === 17) !== (u instanceof Abel) ||
                 ![x, y, hp, shield, mana, rotation].every(Number.isFinite) ||
                 typeof alive !== "boolean" ||
                 typeof frame !== "string" ||
@@ -575,6 +579,7 @@ export class AdventureReplication {
                     !Number.isFinite(scale)
                 )
                     continue
+                if (u instanceof Abel && (!a[16] || !u.acceptReplica(a[16], alive))) continue
                 u.maxHealth = maxHealth
                 u.maxMana = maxMana
                 if (u.scale !== scale) u.scale = scale
