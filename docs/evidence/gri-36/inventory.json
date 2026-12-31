@@ -947,6 +947,21 @@
       }
     },
     {
+      "creature": "bolor",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/bolor.png",
+        "page": "713x414x4",
+        "rgbaBytes": 1180728,
+        "rgbaKiB": 1153.1,
+        "fileBytes": 422386,
+        "pngBytes": 373974,
+        "playedFrames": 128,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
       "creature": "sorita",
       "kind": "character",
       "after": {

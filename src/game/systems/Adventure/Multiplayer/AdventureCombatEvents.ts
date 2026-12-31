@@ -634,9 +634,11 @@ export class AdventureCombatEvents {
             }
             if(e.occurrence && event!=="clawArrival" && this.stopped.has(e.occurrence)) return
             if(spell && (!e.occurrence || e.summon || e.volley || (u && u.name!==spell.owner) || (spell.target && e.victim===undefined))) return
+            if ((event==="sporeHarvest" || event==="sporeHeal") && (e.victim!==e.index || e.victimSummon)) return
+            if (event==="sporePlant" && e.victim===e.index) return
             if(isPoison(event) && (!u || u.name!==poisonSounds[event].owner || !e.occurrence || e.summon || e.volley ||
                 poisonSounds[event].mode==="persistent" ||
-                (["venom","catalysis","snakeCast","snakeBite","eggPlant","hatch","bubbleShot","flaskShot","alchemyShot"].includes(event) && e.victim===undefined))) return
+                (["sporePlant","sporeHeal","sporeHarvest","venom","catalysis","snakeCast","snakeBite","eggPlant","hatch","bubbleShot","flaskShot","alchemyShot"].includes(event) && e.victim===undefined))) return
             if((sounds[event].mode==="persistent" && event!=="aegisHum") || (iceOwners[event] && u && u.name!==iceOwners[event]) ||
                 (signature.has(event) && !e.occurrence) ||
                 (traitCue(event) && (this.session.host || !e.occurrence || e.victim===undefined || e.index<0)) ||

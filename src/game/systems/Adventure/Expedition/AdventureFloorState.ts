@@ -4,6 +4,7 @@ import { guardLimits, permittedGuard } from '../../MonsterAttacks/EnemyGuards'
 import { dungeons } from "../Dungeon/DungeonThemeRegistry"
 import type { Creature } from "../../../creature/Creature"
 import type { summonState } from "../Heroes/AdventureSummons"
+import { validSpores } from "../../../creature/classes/BolorSpores"
 import type { Helyna } from "../../../creature/classes/Helyna"
 import { FANDRAL_FLAME_SLASH_DURATION_MS } from "../../../creature/classes/FandralFlameSlash"
 import { frostStrikeClock } from "../../../fx/IceCombatGeometry"
@@ -447,6 +448,9 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     [a.form.remaining, a.form.rake, a.form.energy, a.form.rage].every(Number.isFinite) &&
                     a.form.remaining >= 0,
             )
+        if (a.actions.spores !== undefined)
+            requireValid(owners.get(a.id)==="bolor" && a.name==="bolor" &&
+                validSpores(a.actions.spores,id=>!owners.has(id) && s.actors.some(t=>t.id===id && !t.summon && t.active && t.health>0)))
         if (a.actions.brood)
             requireValid(
                 a.name === "antonio" &&

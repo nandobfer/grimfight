@@ -19,6 +19,12 @@ O nome de registro de cada personagem (`CharacterRegistry`, `CharacterDto.name`,
 ### Mordred
 `Rogue.castAbility` emite a saída do Shadow Step antes de `teleportTo` e a chegada após `takeDamage`, na posição corrigida pela arena. `ShadowStepSmokeFx` mantém as nuvens fixas mesmo com movimento ou morte das unidades. Sem alvo válido, a proteção inicial permanece e nenhum dos dois efeitos começa. O dano e a atualização de direção são síncronos e independentes dos clipes.
 
+### Bolor
+
+Bolor, o Decompositor, é um druida corpo a corpo com Poisoner e Deatheater. Simbiose Fúngica lê continuamente o poder mágico das fontes e o bônus de Druida, incorporando-os ao ataque antes da amplificação física. A ficha mostra o poder já convertido. Cada contato básico confirmado, dado ou recebido, planta um esporo no adversário antes da reação de mana. O vínculo pertence ao par dono e hóspede, sobrevive a recálculos e à morte do dono e termina com o hóspede, a colheita ou a rodada.
+
+Colheita Macabra guarda a mana na ausência de infecções. Quando há hospedeiros, consome o conjunto antes de qualquer reação, cura o dono em conjunto e causa veneno em cada hospedeiro, sem exigir alvo atual. O crescimento visual por hospedeiro é limitado e independe da contagem do combate. A incubação é silenciosa.
+
 ### Antonio
 Antonio é um personagem jogável registrado como `antonio`, um bruiser corpo a corpo ligado às identidades de veneno e feral. Ele usa atlas e portrait do rig.
 

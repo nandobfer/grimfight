@@ -33,6 +33,7 @@ assign("antonio forest_wolf forest_spider abyssal_crawler devourer drake elder_d
 assign("banguela","bite","flesh",true)
 assign("rokmora ragnaros glacial_guardian","hammer","stone",false,"crumble")
 assign("silvia slime void_watcher","spirit")
+assign("bolor","hammer","wood")
 assign("infernal_brute","hammer")
 assign("skeleton","claw","bone",false,"crumble")
 assign("skeleton_assassin","knife","bone",false,"crumble")
