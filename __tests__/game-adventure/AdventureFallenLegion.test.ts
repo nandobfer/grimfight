@@ -6,6 +6,43 @@ import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEn
 import { AdventureCompanion } from "../../src/game/systems/Adventure/Party/AdventureCompanion"
 import type { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
 import { characterDetails } from "../../src/game/systems/Adventure/AdventureCharacterPresentation"
+import { AdventureEconomyReplication } from "../../src/game/systems/Adventure/Multiplayer/AdventureEconomyReplication"
+
+it("republishes the guest's Legion preview when only external shielding changes the grant", () => {
+    const { u } = arena()
+    u.attributes.power.subtotal += u.maxHealth
+    const guest = "guest"
+    const descriptions: string[] = []
+    const host = Object.assign(Object.create(AdventureEconomyReplication.prototype), {
+        party: [{ unit: u, encounter: { playerId: guest }, controller: { browsing: false }, epoch: 0 }],
+        authority: { players: new Map([[guest, { equipped: [] }]]), panels: new Map(), sequences: new Map() },
+        sent: new Map(), interval: 0, config: { floor: 1 },
+        gear: { temporary: () => [] }, world: { sync() {} },
+        session: {
+            lobby: { find: () => ({ online: true }) },
+            send(kind: string, data: { details: { description: string } }, _fast: boolean, to: string) {
+                expect([kind, to]).toEqual(["economy-state", guest])
+                descriptions.push(structuredClone(data).details.description)
+            },
+        },
+    }) as AdventureEconomyReplication
+    host.sync(guest)
+    expect(descriptions[0]).toContain(`${u.maxHealth} de proteção]`)
+    u.gainShield(30)
+    host.tick(1000)
+    expect(descriptions[1]).toContain(`${u.maxHealth - 30} de proteção]`)
+    u.loseShield(30)
+    host.tick(1000)
+    expect(descriptions[2]).toBe(descriptions[0])
+    host.tick(1000)
+    expect(descriptions).toHaveLength(3)
+    u.attributes.power.subtotal -= u.maxHealth
+    host.tick(1000)
+    expect(descriptions).toHaveLength(4)
+    u.gainShield(1)
+    host.tick(1000)
+    expect(descriptions).toHaveLength(4)
+})
 
 it("shows the first pair near the top of the dungeon without movement or a target", () => {
     const { u, scene, cast, l } = arena()

@@ -3,6 +3,7 @@ import type { CharacterDefinition } from '../../creature/character/CharacterDefi
 import { buildCharacterSheet } from '../../creature/character/CharacterSheet'
 import { heroFactor } from './Expedition/AdventureBalance'
 import { formerCharacterText } from '../../creature/CharacterDisplayName'
+import { shieldGrant } from "../FallenLegion/FallenLegionRules"
 import { requirement, type Experience } from './Expedition/AdventureExperience'
 
 export function adventureSheet(def: CharacterDefinition, level: number) {
@@ -34,8 +35,10 @@ function legionCount(u:Creature){
     const legion=(u as import('../../creature/classes/Maximus').Knight).legion
     return legion?.active?legion.state?.count:undefined
 }
+// Host-only comparison value. During a cast the description keeps its original grant.
+const legionPreview = new WeakMap<Details, number>()
 export function characterDetails(u: Creature) {
-    return {
+    const details = {
         range: u.calculateAttackRange(),
         speed: u.speed * training.speedFactor,
         ability: formerCharacterText(u.abilityName),
@@ -45,6 +48,8 @@ export function characterDetails(u: Creature) {
         legionCount:legionCount(u),
         active: u.casting || (u.name === "maximus" && u.manaLocked),
     }
+    if (u.name === "maximus" && details.legionCount === undefined) legionPreview.set(details, shieldGrant(u))
+    return details
 }
 export type Details = ReturnType<typeof characterDetails>
 export function characterChanged(last: { stats: Stats; hits: Progress; details: Details } | undefined, u: Creature) {
@@ -52,6 +57,7 @@ export function characterChanged(last: { stats: Stats; hits: Progress; details: 
     const d = last.details
     return (
         d.legionCount!==legionCount(u)||
+        (u.name === "maximus" && d.legionCount === undefined && !Object.is(legionPreview.get(d), shieldGrant(u))) ||
         d.stance!==u.stance ||
         (Object.keys(last.stats) as (keyof Stats)[]).some((k) =>
             last.stats[k] !== (k === 'attackSpeed' && u.name === 'reno' ? u.baseAttackSpeed : u[k])) ||
