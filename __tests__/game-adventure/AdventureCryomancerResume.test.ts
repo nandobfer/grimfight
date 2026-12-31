@@ -150,7 +150,11 @@ function midNevasca(elapsed: number) {
 describe("Checkpoint do andar com o Criomante", () => {
     afterEach(() => vi.unstubAllGlobals())
 
-    it.each([0, 193])("retoma a Colheita após %i ms e libera movimento, ataque e mana no mesmo instante", async elapsed => {
+    it.each([
+        { elapsed: 0, freeze: false },
+        { elapsed: 193, freeze: false },
+        { elapsed: 193, freeze: true },
+    ])("retoma a Colheita após $elapsed ms (congelamento: $freeze) e libera movimento, ataque e mana no mesmo instante", async ({ elapsed, freeze }) => {
         await import("../../src/game/scenes/Game")
         const { AdventureController } = await import("../../src/game/systems/Adventure/AdventureController")
         const floor = checkpointFloor(true)
@@ -174,12 +178,31 @@ describe("Checkpoint do andar com o Criomante", () => {
         live.u.teleportTo(live.unit.x + 30, live.unit.y)
         live.u.health /= 2
         const before = [live.u.health, live.unit.health]
+        if (freeze) {
+            // Nevasca targets the leader. Bolor shares the impact circle.
+            initial.room.hero.setPosition(live.u.x, live.u.y)
+            Object.assign(initial.room.scene.playerTeam, { getChildren: () => [initial.room.hero, live.u] })
+            initial.room.newFloor(live.unit)
+            initial.room.step()
+            expect(live.unit.blizzard.active).toBe(true)
+            live.u.landAttack()
+            initial.room.step(live.unit.blizzard.warning!.remaining - elapsed)
+        }
         live.u.gainMana(live.u.maxMana)
         while (!live.u.casting && live.clock.now < 3000) live.step(16)
         expect(live.u.casting).toBe(true)
-        if (elapsed) live.step(elapsed)
+        // In the frozen case room.step below advances combat time for both actors.
+        if (freeze) live.clock.step(elapsed)
+        else if (elapsed) live.step(elapsed)
         expect(live.u.health).toBeGreaterThan(before[0])
         expect(live.unit.health).toBeLessThan(before[1])
+        if (freeze) {
+            const healed = live.u.health
+            initial.room.step(elapsed)
+            expect(live.u.health).toBeLessThan(healed)
+            expect(live.u.frozen).toBe(true)
+            live.step(16)
+        }
         const health = [live.u.health, live.unit.health]
         initial.floor.save()
         const next = floor.reload(true)
@@ -190,6 +213,26 @@ describe("Checkpoint do andar com o Criomante", () => {
         expect(resumed.u.casting).toBe(true)
         if (elapsed) expect(live.clock.state.currentFrame!.index).toBeGreaterThan(1)
         else expect(live.clock.state.currentFrame!.index).toBe(1)
+        if (freeze) {
+            const frame = live.clock.state.currentFrame!.index
+            const actions = next.saved.floor!.actors.find(a => a.id === "bolor")!.actions
+            expect(actions.freezes).toHaveLength(1)
+            const [{ remaining, user }] = actions.freezes
+            expect(user).toBe(floor.id)
+            expect(remaining).toBeGreaterThan(1)
+            for (const run of [live, resumed]) {
+                run.step(remaining - 1)
+                expect(run.u.frozen).toBe(true)
+                expect(run.clock.state.currentAnim?.key).toContain("-casting-")
+                expect(run.clock.state.currentFrame?.index).toBe(frame)
+                expect([run.u.casting, run.u.moving, run.u.attacking, run.u.mana]).toEqual([true, false, false, 0])
+                run.step(1)
+                expect(run.u.frozen).toBe(false)
+                expect(run.u.casting).toBe(false)
+                expect(run.clock.state.currentAnim?.key).toContain("-idle-")
+                run.step(1)
+            }
+        }
         for (let ms = 0; live.u.casting && ms < 1000; ms++) {
             expect(resumed.clock.state.currentAnim?.key).toBe(live.clock.state.currentAnim?.key)
             expect(resumed.clock.state.currentFrame?.index).toBe(live.clock.state.currentFrame?.index)
