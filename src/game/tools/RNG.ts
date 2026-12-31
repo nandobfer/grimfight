@@ -14,6 +14,14 @@ export class RNG {
         return Phaser.Math.RND.weightedPick(array)
     }
 
+    /** Uniform fraction in [0, 1) for proportional draws that carry explicit numeric weights. */
+    static fraction() {
+        const rnd = Phaser.Math.RND as { frac?: () => number; realInRange?: (min: number, max: number) => number }
+        if (typeof rnd.frac === "function") return rnd.frac()
+        if (typeof rnd.realInRange === "function") return rnd.realInRange(0, 1)
+        return Math.random()
+    }
+
     static uuid() {
         return Phaser.Utils.String.UUID()
     }

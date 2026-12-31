@@ -33,6 +33,7 @@ const registry = vi.hoisted(() => ({
     random: vi.fn(),
     has: vi.fn(),
     randomDefinition: vi.fn(),
+    getAllRegistered: vi.fn(),
     definition: vi.fn(),
 }))
 vi.mock("../../src/game/creature/CharacterRegistry", () => ({ CharacterRegistry: registry }))
@@ -372,19 +373,20 @@ beforeEach(() => {
         return unit
     })
     registry.random.mockImplementation((scene: GameInstance) => makeUnit(scene, { id: `first-${Math.random()}`, name: "mordred" }))
+    registry.getAllRegistered.mockReturnValue(KNOWN_CHARACTERS)
     let offers = 0
-    registry.randomDefinition.mockImplementation(() => ({
-        offerDto: (id: string, level: number): CharacterDto => ({
-            id: `${id}-${++offers}`,
-            name: "lizwan",
-            level,
-            boardX: 0,
-            boardY: 0,
-            abilityDescription: "",
-            baseCritDamageMultiplier: 1,
-            items: [],
-        }),
-    }))
+    const offerDto = (name: string) => (id: string, level: number): CharacterDto => ({
+        id: `${id}-${++offers}`,
+        name,
+        level,
+        boardX: 0,
+        boardY: 0,
+        abilityDescription: "",
+        baseCritDamageMultiplier: 1,
+        items: [],
+    })
+    registry.randomDefinition.mockImplementation(() => ({ offerDto: offerDto("lizwan") }))
+    registry.definition.mockImplementation((name: string) => ({ offerDto: offerDto(name) }))
     encounter.generateEncounter.mockImplementation(() => ({ monsters: [], isBoss: false }))
 })
 
@@ -1285,6 +1287,160 @@ describe("a failed write never leaves a half-saved run", () => {
 
         expect(replacedTeam).not.toBe(game.playerTeam)
         expect(runState(reload().game)).toEqual(before)
+    })
+
+    it("a paid refresh whose progress write fails keeps offers, gold and PRD counter together", () => {
+        loadFixtureSave()
+        const { game } = reload()
+        vi.spyOn(RNG, "characterLevel").mockReturnValue(1)
+        const fractions = [0.99, 0, 0]
+        vi.spyOn(RNG, "fraction").mockImplementation(() => fractions.shift() ?? 0)
+        failingKeys.add("progress")
+
+        expect(game.playerTeam.store.shuffle(false)).toBe(true)
+        const offers = structuredClone(game.playerTeam.store.items)
+        const gold = game.playerGold
+        const misses = game.runProgression.storePrdMisses
+        expect(localData.has(RUN_JOURNAL_KEY)).toBe(true)
+
+        failingKeys.clear()
+        const { game: recovered } = reload()
+        expect(recovered.playerTeam.store.items).toEqual(offers)
+        expect(recovered.playerGold).toBe(gold)
+        expect(recovered.runProgression.storePrdMisses).toBe(misses)
+        expect(localData.has(RUN_JOURNAL_KEY)).toBe(false)
+    })
+
+    it("restores store PRD state from save, preserves it on reload and resets it for a new run", () => {
+        loadFixtureSave()
+        const progress = JSON.parse(fixture("progress"))
+        progress.storePrdMisses = 5
+        localData.set("progress", JSON.stringify(progress))
+        const { game } = reload()
+        expect(game.runProgression.storePrdMisses).toBe(5)
+        const savedStore = JSON.parse(localData.get("store")!) as StoreItem[]
+        const savedProgress = JSON.parse(localData.get("progress")!) as { storePrdMisses?: number }
+
+        vi.spyOn(RNG, "fraction")
+        vi.spyOn(RNG, "characterLevel")
+        const { game: resumed } = reload()
+        expect(resumed.runProgression.storePrdMisses).toBe(5)
+        expect(resumed.playerTeam.store.items).toEqual(savedStore)
+        expect(RNG.fraction).not.toHaveBeenCalled()
+        expect(RNG.characterLevel).not.toHaveBeenCalled()
+        expect(savedProgress.storePrdMisses).toBe(5)
+
+        // An old progress without the field starts at zero.
+        delete progress.storePrdMisses
+        localData.set("progress", JSON.stringify(progress))
+        expect(reload().game.runProgression.storePrdMisses).toBe(0)
+    })
+
+    it("recovers a missing store without advancing the stored PRD counter", () => {
+        loadFixtureSave()
+        const progress = JSON.parse(fixture("progress"))
+        progress.storePrdMisses = 5
+        localData.set("progress", JSON.stringify(progress))
+        localData.delete("store")
+        vi.spyOn(RNG, "characterLevel").mockReturnValue(1)
+        vi.spyOn(RNG, "fraction").mockReturnValue(0.5)
+
+        const { game } = reload()
+
+        expect(game.playerTeam.store.items).toHaveLength(5)
+        expect(game.runProgression.storePrdMisses).toBe(5)
+        expect(JSON.parse(localData.get("store")!)).toHaveLength(5)
+        expect(JSON.parse(localData.get("progress")!).storePrdMisses).toBe(5)
+    })
+
+    it("restores a partially invalid store without replacing its valid offers or the PRD counter", () => {
+        loadFixtureSave()
+        const progress = JSON.parse(fixture("progress"))
+        progress.storePrdMisses = 3
+        localData.set("progress", JSON.stringify(progress))
+        const offers = JSON.parse(fixture("store")) as StoreItem[]
+        offers[1] = { ...offers[1], cost: "free" as unknown as number }
+        localData.set("store", JSON.stringify(offers))
+        vi.spyOn(RNG, "fraction")
+        vi.spyOn(RNG, "characterLevel")
+
+        const { game } = reload()
+
+        expect(game.playerTeam.store.items.map((item) => item.character.id)).toEqual(
+            offers.filter((_, index) => index !== 1).slice(0, 5).map((item) => item.character.id),
+        )
+        expect(game.runProgression.storePrdMisses).toBe(3)
+        expect(RNG.fraction).not.toHaveBeenCalled()
+        expect(RNG.characterLevel).not.toHaveBeenCalled()
+    })
+
+    it("a free defeat refresh keeps defeated field units in the composition and resets the PRD on a relevant offer", () => {
+        loadFixtureSave()
+        const progress = JSON.parse(fixture("progress"))
+        progress.playerLives = 2
+        progress.storePrdMisses = 5
+        localData.set("progress", JSON.stringify(progress))
+        const { game, frame } = createScene()
+        game.loadRun()
+        vi.spyOn(RNG, "characterLevel").mockReturnValue(1)
+        const fractions = [0.999, 0.4, 0, 0]
+        vi.spyOn(RNG, "fraction").mockImplementation(() => fractions.shift() ?? 0)
+        const goldBefore = game.playerGold
+
+        game.startRound()
+        for (const unit of game.playerTeam.getChildren()) unit.active = false
+        game.finishRound()
+        frame()
+        frame()
+
+        expect(game.playerGold).toBe(goldBefore + calculateDefeatConsolationGold(progress.floor))
+        expect(game.runProgression.storePrdMisses).toBe(0)
+        expect(game.playerTeam.store.items.map((item) => item.character.name)).toEqual(
+            expect.arrayContaining(["clover"]),
+        )
+        expect(JSON.parse(localData.get("progress")!).storePrdMisses).toBe(0)
+    })
+
+    it("a free victory refresh updates and persists the PRD counter without charge", () => {
+        loadFixtureSave()
+        const progress = JSON.parse(fixture("progress"))
+        progress.storePrdMisses = 5
+        localData.set("progress", JSON.stringify(progress))
+        const { game, enemyTeam, frame } = createScene()
+        game.loadRun()
+        vi.spyOn(RNG, "characterLevel").mockReturnValue(1)
+        const fractions = [0.999, 0.4, 0, 0]
+        vi.spyOn(RNG, "fraction").mockImplementation(() => fractions.shift() ?? 0)
+        const goldBefore = game.playerGold
+
+        game.startRound()
+        enemyTeam.wiped = true
+        game.finishRound()
+        frame()
+        frame()
+
+        expect(game.playerGold).toBeGreaterThanOrEqual(goldBefore)
+        expect(game.runProgression.storePrdMisses).toBe(0)
+        expect(JSON.parse(localData.get("progress")!).storePrdMisses).toBe(0)
+    })
+
+    it("zeroes the store PRD counter after the last life is lost", () => {
+        loadFixtureSave()
+        const progress = JSON.parse(fixture("progress"))
+        progress.playerLives = 1
+        progress.storePrdMisses = 5
+        localData.set("progress", JSON.stringify(progress))
+        const { game, frame } = createScene()
+        game.loadRun()
+        game.startRound()
+        for (const unit of game.playerTeam.getChildren()) unit.active = false
+        game.finishRound()
+        frame()
+        frame()
+
+        expect(game.runProgression.storePrdMisses).toBe(0)
+        expect(JSON.parse(localData.get("progress")!).storePrdMisses).toBe(0)
+        expect(reload().game.runProgression.storePrdMisses).toBe(0)
     })
 
     it("the last defeat with an invalid entry in the history records the run and starts the new one", () => {
