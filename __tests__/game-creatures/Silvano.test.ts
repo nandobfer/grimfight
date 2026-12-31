@@ -46,6 +46,9 @@ import { checkpointSources, type Save } from "../../src/game/systems/Adventure/E
 import type { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
 import { BLOODTHIRSTER_THRESHOLD } from "../../src/game/systems/Items/completed/Bloodthirster"
 import { battle, g } from "../support/silvanoBattle"
+import { CombatProximity } from "../../src/game/systems/Movement/CombatProximity"
+import { DungeonOccupancy } from "../../src/game/systems/Adventure/Dungeon/DungeonOccupancy"
+import { Silvia } from "../../src/game/creature/classes/Silvia"
 
 function expedition(row: number, attempt: string, spent: string[] = []) {
     const arena = battle(row)
@@ -407,7 +410,101 @@ it("reroutes a paid dive around the corner, skipping a wounded enemy against the
     dives.push({ corner: path, damage: 500 - last.health, charges })
 })
 
-it.each(["approach", "dive", "lost", "redirected"])("resumes the same Adventure cast: %s", (state) => {
+it("ends grief between encounters even while Silvano stays down", () => {
+    const { m, u, v, enemy, frame } = expedition(4, "grief")
+    u.adventureCombat!.contact(enemy)
+    frame()
+    const base = u.attackDamage
+    m.takeDamage(m.maxHealth * 5, enemy, "normal")
+    v.takeDamage(v.maxHealth * 5, enemy, "normal")
+    expect(u.attackDamage).toBeGreaterThan(base)
+    for (let i = 0; i < DISENGAGE_MS / 20 + 3; i++) frame()
+    expect(m.bond.engaged).toBe(false)
+    expect(u.mourning).toBe(false)
+    expect(m.bond.beasts.filter((b) => b.active)).toHaveLength(1)
+    u.adventureCombat!.contact(enemy)
+    frame()
+    expect(m.bond.engaged).toBe(true)
+    expect(u.attackDamage).toBe(base)
+})
+
+it("retains grief damage across Hullcrusher isolation changes", () => {
+    const { m, u, scene, gear, enemy, frame, addPlayer } = expedition(4, "isolation")
+    const ally = addPlayer(CharacterRegistry.create("clover", scene, "ally"), u.x + 10, u.y)
+    gear.sync(m, [{ id: "hull", key: "hullcrusher" }])
+    expect([...u.items].some((item) => item.key === "hullcrusher" && item.inherited)).toBe(true)
+    u.adventureCombat!.contact(enemy)
+    const base = u.attackDamage
+    m.takeDamage(m.maxHealth * 5, enemy, "normal")
+    const grief = u.attackDamage
+    expect(grief).toBeGreaterThan(base)
+    const changed = vi.fn()
+    u.on("isolation-change", changed)
+    ally.teleportTo(350, 120)
+    frame()
+    expect(u.attackDamage).toBeGreaterThan(grief)
+    ally.teleportTo(u.x + 10, u.y)
+    frame()
+    expect(changed).toHaveBeenCalledTimes(2)
+    expect(u.attackDamage).toBe(grief)
+    gear.rebuild(u)
+    expect(u.attackDamage).toBe(grief)
+})
+
+it("shows earned rage after changing the master's equipment", () => {
+    const { m, u, gear, attack } = expedition(4, "rage")
+    attack(u)
+    const rage = u.rage
+    expect(rage).toBeGreaterThan(0)
+    const showResource = vi.fn()
+    Object.assign(u, { hud: { showResource, showHealth: vi.fn(), showShield: vi.fn() } })
+    gear.sync(m, [{ id: "bow", key: "bow" }])
+    expect(u.rage).toBe(rage)
+    expect(showResource).toHaveBeenLastCalledWith(rage, u.maxRage)
+})
+
+it("keeps an exposed raven in area queries without blocking either movement system", () => {
+    const { u, m, scene, until } = pursuit()
+    until(() => u.phase === "dive")
+    const proximity = new CombatProximity<Creature>({ currentFrame: () => 1, forEachCombatant: (visit) => visit(u) })
+    Object.assign(scene, { combatProximity: proximity })
+    m.teleportTo(u.x - 10, u.y)
+    expect(u.canBeTargeted).toBe(true)
+    expect(proximity.queryCircle(m.x, m.y, 50, [])).toContain(u)
+    expect(proximity.queryAvoidanceNeighbors(m.x, m.y, [])).toHaveLength(0)
+    expect(new DungeonOccupancy().steer(m, u)).toEqual({ x: m.x + 16, y: m.y })
+})
+
+it("yields to Silvia's pull on the final movement step until her tween releases the raven", () => {
+    const { u, enemy, scene, step, until, tweens, addEnemy, sounds } = pursuit()
+    Object.assign(scene.enemyTeam, { activeTraits: [] })
+    const caster = addEnemy(new Silvia(scene, "chains"), 100, 100)
+    until(() => u.phase === "dive")
+    const grab = () => {
+        if (Math.hypot(u.x - enemy.x, u.y - enemy.y) > 0.001) return
+        u.off("move", grab)
+        caster["pullTargetToFront"](u, { destroy: vi.fn(), pull: vi.fn() } as never)
+    }
+    u.on("move", grab)
+    until(() => u.moveLocked)
+    const pull = tweens.find((t) => t.config.targets === u && t.config.ease === "Cubic.easeOut")!.config
+    for (let i = 0; i < 5; i++) {
+        const x = u.x - 8
+        u.x = x
+        step()
+        expect(u.x).toBe(x)
+        expect(u.phase).toBe("dive")
+        expect(sounds("talons")).toHaveLength(0)
+    }
+    ;(pull.onComplete as () => void)()
+    expect(u.moveLocked).toBe(false)
+    const hp = caster.health
+    until(() => u.phase === "recover")
+    expect(caster.health).toBeLessThan(hp)
+    expect(enemy.health).toBe(1)
+})
+
+it.each(["approach", "dive", "lost", "redirected", "untargetable"])("resumes the same Adventure cast: %s", (state) => {
     const arena = expedition(5, "save")
     const { m, u, enemy, add, kill, until, step } = pursuit(arena)
     enemy.teleportTo(250, 120)
@@ -416,6 +513,11 @@ it.each(["approach", "dive", "lost", "redirected"])("resumes the same Adventure 
     step()
     if (state === "lost" || state === "redirected") kill(enemy)
     if (state === "redirected") step()
+    if (state === "untargetable") {
+        enemy.canBeTargeted = false
+        enemy.removeFromEnemyTarget()
+        expect(u.target).toBeUndefined()
+    }
     const saved = JSON.parse(
         JSON.stringify({
             id: "summon:1",
@@ -429,8 +531,16 @@ it.each(["approach", "dive", "lost", "redirected"])("resumes the same Adventure 
             rage: u.rage,
             mana: u.mana,
             facing: u.facing,
-            target: u.target === other ? "other" : "first",
-            summon: summonState(u, new Map([[m, "silvano"]]), 0),
+            target: u.target === other ? "other" : u.target ? "first" : undefined,
+            summon: summonState(
+                u,
+                new Map<Creature, string>([
+                    [m, "silvano"],
+                    [enemy, "first"],
+                    [other, "other"],
+                ]),
+                0,
+            ),
         }),
     )
     const next = expedition(5, "resume")
@@ -438,6 +548,7 @@ it.each(["approach", "dive", "lost", "redirected"])("resumes the same Adventure 
     const first = next.enemy
     first.teleportTo(enemy.x, enemy.y)
     first.active = enemy.active
+    first.canBeTargeted = enemy.canBeTargeted
     const second = next.addEnemy(MonsterRegistry.create("skeleton", next.scene), other.x, other.y)
     second.visible = true
     const units = new Map<string, Creature>([
@@ -464,7 +575,11 @@ it.each(["approach", "dive", "lost", "redirected"])("resumes the same Adventure 
         () => bird.phase === "recover",
         () => bird.update(0, 20),
     )
-    expect(victim.health).toBeLessThan(hp)
+    if (state === "untargetable") {
+        expect(victim.health).toBe(hp)
+        expect(second.health).toBe(second.maxHealth)
+        expect(bird.energy).toBeLessThan(bird.maxEnergy)
+    } else expect(victim.health).toBeLessThan(hp)
     expect(published).not.toHaveBeenCalled()
 })
 

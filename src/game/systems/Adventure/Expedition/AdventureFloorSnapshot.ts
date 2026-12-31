@@ -1,4 +1,4 @@
-import { WildBeast } from "../../../creature/classes/silvano/WildBeast"
+import { OmenRaven, WildBeast } from "../../../creature/classes/silvano/WildBeast"
 import { LichBane } from '../../Items/artifact/LichBane'
 import { Slime } from '../../../creature/monsters/Slime'
 import { AdventureEnemy } from '../AdventureEnemy'
@@ -195,7 +195,7 @@ export class AdventureFloorSnapshot {
                 u.idle()
                 u.hud?.showHealth()
                 u.hud?.showShield()
-                u.hud?.showResource(u.mana, u.maxMana)
+                u.hud?.showResource(u.getCurrentResourceValue(), u.getCurrentResourceMax())
             } else u.anims.stop()
             if (a.summon?.beast && u instanceof WildBeast) u.resume(a.summon.beast)
         }
@@ -205,6 +205,8 @@ export class AdventureFloorSnapshot {
             if (!u) continue
             const target = a.target ? units.get(a.target) : undefined
             u.target = target?.active ? target : undefined
+            const pursued = a.summon?.beast?.flight?.pursued
+            if (u instanceof OmenRaven) u.resumePursuit(pursued ? units.get(pursued) : undefined)
             if (a.ai) agents.get(a.id)?.resume(a.ai, now)
         }
         this.flow.resume(s.expedition)

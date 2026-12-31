@@ -12,7 +12,7 @@ export function summonState(u: Creature, ids: Map<Creature, string>, now: number
     if (!owner) return
     return {
         owner,
-        beast:u instanceof WildBeast?u.snapshot():undefined,
+        beast:u instanceof WildBeast?u.snapshot(ids):undefined,
         remaining: master instanceof Chichi ? Math.max(0, master.cloneUntil - now) : undefined,
         baseScale: u.baseScale,
         baseSpeed: u.baseSpeed,

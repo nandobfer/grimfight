@@ -159,7 +159,8 @@ export class PreparationDragController {
             this.hud.indicate(source, result?.reserve ? "bench" : undefined)
         }
         const shortage=dto.name==="silvano"&&!result&&!this.hud.targetAt(p.x,p.y)
-        this.hud.showReserveHint(shortage||result?.redirected?a.figure:undefined,shortage?"Silvano precisa de 3 casas livres:\numa para ele e duas para suas feras.":undefined)
+        if (shortage) this.hud.showReserveHint(a.figure, "Silvano precisa de 3 casas livres:\numa para ele e duas para suas feras.")
+        else this.hud.showReserveHint(result?.redirected ? a.figure : undefined)
         if (result?.cell) this.scene.grid.showHighlightAtWorld(result.world.x, result.world.y)
         else this.scene.grid.hideHighlight()
         if (result) a.figure.clearTint()
@@ -254,7 +255,7 @@ export class PreparationDragController {
         tavern.hideStoreLabel()
         EventBus.emit("preparation-drag", false)
         this.hud.indicate()
-        if (a.zone.source === "store") this.hud.showReserveHint()
+        this.hud.showReserveHint()
         if (a.zone.figure?.active) a.zone.figure.setAlpha(1)
         if (outcome === 'accepted') figure.destroy()
         else if (outcome === 'refused' && a.zone.source === 'store' && a.zone.offerIndex !== undefined && a.zone.figure?.active && a.zone.dto) {

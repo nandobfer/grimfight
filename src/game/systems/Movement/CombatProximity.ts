@@ -96,6 +96,7 @@ export class CombatProximity<T extends ProximityCombatant> {
     }
 
     private readonly isActive = (combatant: T) => combatant.active
+    private readonly isObstacle = (combatant: T) => combatant.active && combatant.avoidanceRadius > 0
 
     /** Active combatants within `radius` of (x, y), written into `out`. */
     queryCircle(x: number, y: number, radius: number, out: T[]): T[] {
@@ -107,6 +108,6 @@ export class CombatProximity<T extends ProximityCombatant> {
     queryAvoidanceNeighbors(x: number, y: number, out: T[]): T[] {
         this.ensureFresh()
         const radius = avoidanceQueryRadius(this.hash.maxRadius)
-        return this.hash.queryCircle(x, y, radius, out, PROXIMITY_MOVE_MARGIN, this.isActive)
+        return this.hash.queryCircle(x, y, radius, out, PROXIMITY_MOVE_MARGIN, this.isObstacle)
     }
 }

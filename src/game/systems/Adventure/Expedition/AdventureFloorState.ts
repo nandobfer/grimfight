@@ -284,6 +284,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     validIds.has(a.id) &&
                     inside(a) &&
                     (!a.target || validIds.has(a.target)) &&
+                    (a.summon?.beast?.flight?.pursued === undefined || validIds.has(a.summon.beast.flight.pursued)) &&
                     typeof a.active === "boolean" &&
                     [a.health, a.mana, a.energy, a.rage, a.shield, a.protection].every(Number.isFinite) &&
                     a.items.every(

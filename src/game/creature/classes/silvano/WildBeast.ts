@@ -48,8 +48,10 @@ export abstract class WildBeast extends Character {
     ) {
         super(m.scene, name, `${m.id}:beast:${slot}`)
         this.master = m
+        this.on("stats-rebuilt", this.restoreGriefDamage)
         this.once("died", () => this.calm())
         this.once("destroy", () => {
+            this.off("stats-rebuilt", this.restoreGriefDamage)
             this.auraFx?.destroy()
             this.marks?.destroy()
         })
@@ -107,8 +109,11 @@ export abstract class WildBeast extends Character {
         const prefix = `beast:${this.master.bond.seat ?? this.master.id}`
         return !saved.startsWith("beast:") && id.startsWith(prefix + ":") && saved.endsWith(id.slice(prefix.length))
     }
-    private fury() {
+    private readonly restoreGriefDamage = () => {
         this.attributes.damage.set(this, this.mourning ? { flat: 0, percent: 50 } : undefined)
+    }
+    private fury() {
+        this.restoreGriefDamage()
         if (!!this.call !== !!this.auraFx) {
             this.auraFx?.destroy()
             this.auraFx = this.call ? new SilvanoFx(this, "fury") : undefined
@@ -159,7 +164,7 @@ export abstract class WildBeast extends Character {
         const hit = this.calculateDamage(this.attackDamage * ratio)
         t.takeDamage(hit.value, this, "normal", hit.crit, true, this.abilityName)
     }
-    snapshot() {
+    snapshot(ids?: ReadonlyMap<Creature, string>) {
         return {
             slot: this.slot,
             spent: [...this.items].filter((i) => i.expedition?.spent).map((i) => i.id),
@@ -168,7 +173,7 @@ export abstract class WildBeast extends Character {
             mourning: this.mourning,
             rage: this.rage,
             energy: this.energy,
-            flight: this instanceof OmenRaven ? { phase: this.phase, time: this.time, angle: this.angleInOrbit } : undefined,
+            flight: this instanceof OmenRaven ? this.flightSnapshot(ids) : undefined,
         }
     }
     resume(s: ReturnType<WildBeast["snapshot"]>) {
@@ -277,6 +282,12 @@ export class OmenRaven extends WildBeast {
     phase: Phase = "orbit"
     // Target removal can also mean temporary untargetability, not death.
     private pursued?: Creature
+    flightSnapshot(ids?: ReadonlyMap<Creature, string>) {
+        return { phase: this.phase, time: this.time, angle: this.angleInOrbit, pursued: this.pursued && ids?.get(this.pursued) }
+    }
+    resumePursuit(prey?: Creature) {
+        if (this.phase === "approach" || this.phase === "dive") this.pursued = prey ?? this.target
+    }
     angleInOrbit = 0
     time = 0
     constructor(m: Silvano, slot: number) {
@@ -372,13 +383,13 @@ export class OmenRaven extends WildBeast {
         return undefined
     }
     private canContinueDive() {
-        return this.active && this.health > 0 && this.scene.state === "fighting" && !this.frozen && !this.rooted
+        return this.active && this.health > 0 && this.scene.state === "fighting" && !this.frozen && !this.rooted && !this.moveLocked
     }
     override update(_time: number, delta: number) {
         this.updateCharUi()
         if (this.scene.state !== "fighting" || !this.active) return
         this.selfUpdate(delta)
-        if (!this.active || this.frozen || this.rooted) return
+        if (!this.canContinueDive()) return
         this.time = Math.max(0, this.time - delta)
         if (this.phase === "rise" || this.phase === "recover") {
             if (this.phase === "rise") this.circle(delta)

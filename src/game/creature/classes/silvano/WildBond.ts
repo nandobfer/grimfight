@@ -75,13 +75,13 @@ export class WildBond {
     explore(boss: boolean, gear: AdventureEquipment) {
         this.boss = boss
         const m = this.master
-        if (!m.active || m.health <= 0) return
-        const Kind = species[m.stance ?? "front"]
         const engaged = this.engaged
         const leaving = this.wasEngaged && !engaged
         this.wasEngaged = engaged
         if (this.wasEngaged && this.beasts.length) return
         if (leaving) for (const u of this.beasts) if (u.scene) u.calm()
+        if (!m.active || m.health <= 0) return
+        const Kind = species[m.stance ?? "front"]
         if (this.beasts.length === 2 && this.beasts.every((u) => u.active && u instanceof Kind)) {
             return
         }
