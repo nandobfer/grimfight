@@ -86,6 +86,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         warning?:import('../systems/Adventure/Expedition/AdventureStrike').Strike
         approach?(unit:Creature, target:Creature):void
         canPull?(unit:Creature, point:{x:number;y:number}):boolean
+        flightWaypoint?(goal: Creature): { x: number; y: number } | undefined
         provoke?(unit:Creature):void
         offensive?(unit:Creature):boolean
         destination?: {x:number;y:number}

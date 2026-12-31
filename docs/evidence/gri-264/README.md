@@ -43,3 +43,7 @@ Ficam para o GitHub Actions a suíte completa e o TypeScript. Pendentes de confe
 [Recortes em tamanho real na Torre, Chromium](voo-r1.png): circulação, engajamento, mergulho, recuperação, subida e nova circulação. O registro de animação mostrou `walking`, `walking`, `attacking1`, `attacking1`, `casting` e `walking`, respectivamente. Há sobreposição de barras e números durante o contato. O voo usa o relógio de combate e continua independente dos quadros do rig.
 
 A regra de derrota da Aventura segue a decisão D10: sem humano ativo ou reanimação pendente, as feras não prolongam a expedição.
+
+## Revisão 2
+
+F7 — `pnpm exec vitest run __tests__/game-creatures/Silvano.test.ts`: 20 testes passaram. Antes da correção, o primeiro corvo ainda estava a 861 unidades de Silvano após nove segundos simulados no corredor em L. O teste confirma que há uma rota, embora a parede bloqueie o segmento direto. A cada passo, verifica a passagem do corpo inteiro e o limite de deslocamento pelo tempo de combate. Nos três segundos finais, ambos permanecem a menos de uma casa do mestre e passam pelos dois lados dele.

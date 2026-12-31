@@ -305,9 +305,14 @@ export class OmenRaven extends WildBeast {
         this.angleInOrbit = (this.angleInOrbit + delta * 0.0025) % (Math.PI * 2)
         // Tower: keep the chosen cell as the centre. In the dungeon the fallen owner
         // remains the anchor, so the survivor never drifts away from the encounter.
-        const x = (this.control ? this.master.x : this.boardX) + Math.cos(this.angleInOrbit) * (this.control ? 40 : 24)
-        const y = (this.control ? this.master.y : this.boardY) + Math.sin(this.angleInOrbit) * 16
-        if (this.control?.canPull?.(this, { x, y }) === false) return
+        let x = (this.control ? this.master.x : this.boardX) + Math.cos(this.angleInOrbit) * (this.control ? 40 : 24)
+        let y = (this.control ? this.master.y : this.boardY) + Math.sin(this.angleInOrbit) * 16
+        if (this.control?.canPull?.(this, { x, y }) === false) {
+            const waypoint = this.control.flightWaypoint?.(this.master)
+            if (!waypoint) return
+            x = waypoint.x
+            y = waypoint.y
+        }
         this.facing = x < this.x ? "left" : "right"
         this.flightPose()
         this.fly(x, y, delta)

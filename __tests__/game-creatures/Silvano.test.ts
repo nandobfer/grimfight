@@ -30,7 +30,8 @@ import { PlayerTeam } from "../../src/game/creature/character/PlayerTeam"
 import { rebuild } from "../../src/game/systems/Adventure/Party/AdventureTraits"
 import { AdventureCompanion } from "../../src/game/systems/Adventure/Party/AdventureCompanion"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
-import { DungeonLayout } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { DungeonLayout, tile, world } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { bodyExtentsOf } from "../../src/game/systems/Movement/ArenaBounds"
 import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
 import { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
 import { restoreSummon, summonState } from "../../src/game/systems/Adventure/Heroes/AdventureSummons"
@@ -469,6 +470,47 @@ it("moves a pursuing wolf faster after grief and still applies the web once", ()
     expect(step()).toBeCloseTo((base * u.movementSpeed) / u.speed)
     u.rooted = true
     expect(step()).toBe(0)
+})
+it("both ravens round an L-shaped corridor and resume circling Silvano without crossing walls", () => {
+    const { m, u, v, scene, enemy } = battle(5)
+    enemy.setActive(false)
+    const map = new DungeonLayout(18, 16, 0)
+    map.carve(1, 2, 13, 3)
+    map.carve(11, 2, 3, 12)
+    const nav = new DungeonNavigation(new DungeonGeometry(map))
+    const encounter = new AdventureEncounter("corridor", "host")
+    const clock = { nowMs: 0, frameDeltaMs: 20 }
+    Object.assign(scene, { combatClock: clock })
+    Object.defineProperty(scene, "arenaBounds", { value: undefined })
+    const end = world({ x: 12, y: 12 })
+    m.teleportTo(end.x, end.y)
+    const birds = [u, v].map((bird, slot) => {
+        if (!(bird instanceof OmenRaven)) throw Error("expected raven")
+        const ai = new AdventureCompanion(bird, encounter, nav, slot)
+        ai.leader = m
+        bird.control = ai
+        const start = world({ x: 2 + slot, y: 3 })
+        bird.teleportTo(start.x, start.y)
+        Object.assign(bird, { width: 32, height: 32, originX: 0.5, originY: 0.5 })
+        const body = bodyExtentsOf(bird)
+        expect(nav.clear(bird, m, body)).toBe(false)
+        expect(nav.route(bird, m, body).reached).toBe(true)
+        return { bird, body, sides: new Set<number>() }
+    })
+    while (clock.nowMs < 12000) {
+        clock.nowMs += clock.frameDeltaMs
+        for (const { bird, body, sides } of birds) {
+            const from = { x: bird.x, y: bird.y }
+            bird.update(clock.nowMs, clock.frameDeltaMs)
+            expect(nav.clear(from, bird, body)).toBe(true)
+            expect(Math.hypot(bird.x - from.x, bird.y - from.y)).toBeLessThanOrEqual(bird.movementSpeed * clock.frameDeltaMs / 1000 + 1e-6)
+            if (clock.nowMs > 9000) {
+                expect(Math.hypot(bird.x - m.x, bird.y - m.y)).toBeLessThan(tile)
+                sides.add(Math.sign(bird.x - m.x))
+            }
+        }
+    }
+    for (const { sides } of birds) expect(sides).toEqual(new Set([-1, 1]))
 })
 it("circles after the master's death and shows folded then opening wings through a real dive", () => {
     const { m, u, enemy, lastPlay } = battle(5)

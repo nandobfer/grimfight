@@ -88,6 +88,23 @@ export class AdventureCompanion extends AdventureCombat {
     protected override eligible(t: Creature) {
         return this.local(t) && distance(this.unit, t) <= this.unit.calculateAttackRange()
     }
+    /** Guide manual flight around a corner without issuing ground movement or attacks. */
+    flightWaypoint(goal: Creature): Point | undefined {
+        const u = this.unit, nav = this.nav, now = u.scene.combatClock.nowMs
+        if (this.canPull(u, goal)) return goal
+        if (this.lastGoal !== goal || this.revision !== nav.geo.revision || now >= this.next) {
+            this.lastGoal = goal
+            this.revision = nav.geo.revision
+            this.next = now + 150
+            this.waypoint = undefined
+            const body = bodyExtentsOf(u)
+            for (const point of nav.route(u, goal, body).path) {
+                if (!nav.clear(u, point, body)) break
+                this.waypoint = point
+            }
+        }
+        return this.waypoint && this.canPull(u, this.waypoint) ? this.waypoint : undefined
+    }
     override decide() {
         if(this.motion.tick())return
         const u = this.unit,
