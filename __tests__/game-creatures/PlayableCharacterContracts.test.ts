@@ -23,6 +23,7 @@ const characterRegistryPath = join(process.cwd(), "src/game/creature/CharacterRe
 const gameCreaturesContextPath = join(process.cwd(), "aicontext/game-creatures.md")
 
 const helperFiles = new Set([
+    "BolorSpores.ts",
     "AntonioAnts.ts",
     "BanguelaOrbs.ts",
     "CloverDarkCleave.ts",
@@ -37,6 +38,7 @@ const helperFiles = new Set([
     "LucioPoisonBubble.ts",
     "MaricuriAlchemy.ts",
     "NalaSerpents.ts",
+    "NeryssaAbility.ts",
     "RagnarosLavaRetaliation.ts",
     "RobiltonNeutronStar.ts",
     "RodolfoDestiny.ts",
@@ -49,6 +51,7 @@ const helperFiles = new Set([
 ])
 
 const characterContracts: CharacterContract[] = [
+    { file: "Bolor.ts", className: "Bolor", registryName: "bolor" },
     { file: "Antonio.ts", className: "Antonio", registryName: "antonio" },
     { file: "Archer.ts", className: "Archer", registryName: "laherce" },
     { file: "Arthas.ts", className: "Arthas", registryName: "arthas", baseClass: "AlternatingAttackCharacter" },
@@ -76,6 +79,7 @@ const characterContracts: CharacterContract[] = [
     { file: "Mordred.ts", className: "Rogue", registryName: "mordred", docHeading: "Rogue" },
     { file: "Nala.ts", className: "Nala", registryName: "nala" },
     { file: "Necromancer.ts", className: "Necromancer", registryName: "zairon" },
+    { file: "Neryssa.ts", className: "Neryssa", registryName: "neryssa", baseClass: "AlternatingAttackCharacter" },
     { file: "Reno.ts", className: "Reno", registryName: "reno" },
     { file: "Rokmora.ts", className: "Rokmora", registryName: "rokmora" },
     { file: "Ragnaros.ts", className: "Ragnaros", registryName: "ragnaros" },

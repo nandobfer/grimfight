@@ -14,6 +14,7 @@ function rig(name: string, kind: RigKind, file: string, forms: readonly string[]
 export const CREATURE_RIG_CATALOG: readonly ReturnType<typeof rig>[] = [
     rig("dranho", "character", "dranho"),
     rig("iago", "character", "iago"),
+    rig("neryssa", "character", "neryssa"),
     rig("jacrost", "character", "jacrost"),
     rig("jadis", "character", "jadis-rig"),
     rig("zombie", "monster", "zombie-rig"),
@@ -57,6 +58,7 @@ export const CREATURE_RIG_CATALOG: readonly ReturnType<typeof rig>[] = [
     rig("maricuri", "character", "maricuri"),
     rig("edno", "character", "edno"),
     rig("lucio", "character", "lucio"),
+    rig("bolor", "character", "bolor"),
     rig("antonio", "character", "antonio"),
     rig("sorita", "character", "sorita"),
     rig("rodolfo", "character", "rodolfo"),

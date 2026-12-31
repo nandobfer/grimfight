@@ -25,7 +25,7 @@ export type RigTickContract = readonly [number, number, number | null]
 export const RIG_ACTION_ORDER = ["idle", "walking", "attacking1", "attacking2", "casting"] as const
 const profiles: [string[], RigTickContract[]][] = [
     [["godric","godric_fervor"], [[4,6,null],[9,10,null],[8,10,5],[6,10,5],[7,20,null]]],
-    [["dranho", "iago", "jacrost", "rokmora", "yue", "robilton", "melisandre", "saulo", "lucio"], [[4, 6, null], [9, 10, null], [8, 12, 5], [6, 12, 4], [7, 8, null]]],
+    [["dranho", "iago", "jacrost", "neryssa", "rokmora", "yue", "robilton", "melisandre", "saulo", "lucio"], [[4, 6, null], [9, 10, null], [8, 12, 5], [6, 12, 4], [7, 8, null]]],
     [["jadis", "banguela"], [[4, 6, null], [9, 10, null], [18, 18, 16], [18, 18, 16], [13, 14, null]]],
     [['ice_elemental', 'glacial_guardian', 'forest_wolf', 'forest_spider', 'ancient_ent', 'infernal_brute', 'wraith', 'archdemon', 'lich', "celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher", "seraph", "devourer", 'kobold_raider', 'drake', 'kobold_bomber', 'elder_dragon', 'skeleton_king'], [[4, 6, null], [9, 10, null], [8, 10, 5], [6, 10, 5], [7, 8, null]]],
     [["zombie", "skeleton", "maximus", "mordred", "dracula", "lizwan", "chichi", "rukia", "ymir", "helyna", "druid_bear", "druid_cat", "grok", "skeleton_assassin", "armored_skeleton"], [[4, 6, null], [9, 10, null], [8, 10, 5], [6, 10, 5], [7, 8, null]]],
@@ -36,7 +36,7 @@ const profiles: [string[], RigTickContract[]][] = [
     [["megumin", "melo"], [[4, 6, null], [9, 10, null], [12, 12, 11], [12, 12, 11], [7, 7.538461538461538, null]]],
     [["zairon"], [[4, 6, null], [9, 10, null], [8, 12, 5], [6, 12, 5], [7, 8, null]]],
     [["reno"], [[4, 6, null], [9, 10, null], [16, 16, 11], [16, 16, 11], [7, 8, null]]],
-    [["ragnaros", "clover", "silvia", "nala", "maricuri", "edno", "antonio", "sorita", "rodolfo"], [[2, 3, null], [9, 10, null], [8, 12, 5], [6, 12, 4], [7, 8, null]]],
+    [["ragnaros", "clover", "silvia", "nala", "maricuri", "edno", "antonio", "bolor", "sorita", "rodolfo"], [[2, 3, null], [9, 10, null], [8, 12, 5], [6, 12, 4], [7, 8, null]]],
     [["freud", "statikk"], [[2, 3, null], [9, 10, null], [6, 12, 3], [5, 12, 3], [7, 8, null]]],
     [["fandral"], [[6, 9, null], [9, 10, null], [8, 9, 5], [6, 7, 4], [7, 8, null]]],
     [["slime"], [[2, 3, null], [9, 10, null], [8, 9, 5], [6, 7, 4], [7, 8, null]]],

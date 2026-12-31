@@ -13,6 +13,7 @@ export const a08 = {
     clover: "Lâmina perfurante",
     iago: "Tornado",
     edno: "Barreira",
+    bolor: "Esporos e regeneração",
     godric: "Fervor Divino",
 } as const
 export const melee = Object.keys(a08) as (keyof typeof a08)[]

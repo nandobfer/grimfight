@@ -157,6 +157,30 @@ describe("RunProgression transitions", () => {
         expect(progression.claimedItemChoiceFloors.size).toBe(0)
     })
 
+    it("starts the store PRD counter at zero, restores it and resets it only for a new run", () => {
+        const { progression } = createRun()
+        expect(progression.storePrdMisses).toBe(0)
+
+        progression.restore({ floor: 3, playerGold: 0, playerLives: 5, claimedItemChoiceFloors: [], storePrdMisses: 4 })
+        expect(progression.storePrdMisses).toBe(4)
+
+        // Older progress states without the field start from zero.
+        progression.restore({ floor: 3, playerGold: 0, playerLives: 5, claimedItemChoiceFloors: [] })
+        expect(progression.storePrdMisses).toBe(0)
+
+        progression.storePrdMisses = 5
+        progression.startNewRun()
+        expect(progression.storePrdMisses).toBe(0)
+    })
+
+    it("restarts the store PRD counter when the last life ends the run", () => {
+        const { progression } = createRun()
+        progression.restore({ floor: 12, playerGold: 40, playerLives: 1, claimedItemChoiceFloors: [], storePrdMisses: 5 })
+
+        expect(progression.loseRound()).toBe("game-over")
+        expect(progression.storePrdMisses).toBe(0)
+    })
+
     it("accepts one augment of the current offer, once", () => {
         const { progression } = createRun()
         const floor = Array.from({ length: 20 }, (_, index) => index + 1).find(isAugmentOfferFloor)!

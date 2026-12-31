@@ -1,3 +1,4 @@
+import { Neryssa } from "./classes/Neryssa"
 import { Game } from "../scenes/Game"
 import { RNG } from "../tools/RNG"
 import { Character, CharacterDto } from "./character/Character"
@@ -44,6 +45,7 @@ import { Maricuri } from "./classes/Maricuri"
 import { Rodolfo } from "./classes/Rodolfo"
 import { Sorita } from "./classes/Sorita"
 import { Iago } from "./classes/Iago"
+import { Bolor } from "./classes/Bolor"
 import { Edno } from "./classes/Edno"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 
@@ -152,4 +154,6 @@ CharacterRegistry.register("rodolfo", Rodolfo)
 CharacterRegistry.register("sorita", Sorita)
 CharacterRegistry.register("iago", Iago)
 CharacterRegistry.register("edno", Edno)
+CharacterRegistry.register("bolor", Bolor)
+CharacterRegistry.register("neryssa", Neryssa)
 CharacterRegistry.register("godric", Godric)
