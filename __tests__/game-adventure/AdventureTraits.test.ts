@@ -15,6 +15,7 @@ import { createCreatureScene } from "../support/creatureWorld"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
+import { AdventureHealthPotion } from "../../src/game/systems/Adventure/Economy/AdventureHealthPotion"
 import { AdventureEquipment, heroProgress, projectStats, stats } from "../../src/game/systems/Adventure/Economy/AdventureEquipment"
 import { composition, synergies, rebuild } from "../../src/game/systems/Adventure/Party/AdventureTraits"
 import type { PlayerTeam } from "../../src/game/creature/character/PlayerTeam"
@@ -100,6 +101,46 @@ it('Clover conserva uma única repetição de Sorcerer ao reequipar e retomar, e
     apply([u])
     state.resolveRecasts(due * 2)
     expect(repeat).toHaveBeenCalledOnce()
+})
+
+it.each([0, 2])("Flicker Blade mantém atributos e previsão da poção após reviver com %i acúmulos prévios", prior => {
+    const equipped = [{key:"flickerblade", id:"blade"}]
+    function setup() {
+        const {units, gear, apply} = group("abel", "arthas")
+        const [u] = units
+        Object.assign(u.team, { damageChart: { plotHealing: vi.fn() } })
+        apply()
+        gear.sync(u, equipped)
+        const blade = [...u.items][0].expedition!
+        const values = () => [u.attackDamage, u.abilityPower, u.shieldGrant(AdventureHealthPotion.dose(u))]
+        return { u, gear, blade, values }
+    }
+    const live = setup(), { u, gear, blade } = live
+    for (let i = 0; i < prior; i++) u.emit("afterAttack")
+    u.active = false
+    u.health = 0
+    u.emit("died")
+    gear.rebuild(u)
+    u.emit("adventure-revive")
+    const before = live.values()
+    u.emit("afterAttack")
+    expect(blade.hits).toBe(prior + 1)
+    const expected = live.values()
+    expected.forEach((v,i) => expect(v).toBeGreaterThan(before[i]))
+    const projected = projectStats(u,equipped,{...heroProgress(u), blade:blade.hits})
+    expect(projected.attackDamage).toBeCloseTo(u.attackDamage)
+    expect(projected.abilityPower).toBeCloseTo(u.abilityPower)
+    const saved = JSON.parse(JSON.stringify({combat:u.adventureCombat!.snapshot(0), hits:blade.hits, hp:u.health}))
+    gear.rebuild(u)
+    const restored = setup()
+    restored.u.adventureCombat!.resume(saved.combat,0)
+    restored.u.health = saved.hp
+    restored.blade.hits = saved.hits
+    restored.gear.rebuild(restored.u)
+    for (const run of [live,restored]) {
+        expect(run.blade.hits).toBe(prior + 1)
+        run.values().forEach((v,i) => expect(v).toBeCloseTo(expected[i]))
+    }
 })
 
 it("Abel mantém o bônus e o saldo ao reconstruir equipamento, até a segunda morte", () => {

@@ -109,18 +109,21 @@ export class Abel extends Character {
     override landAttack() {
         if (!this.empowered) return super.landAttack()
         const main = this.target
-        if (!main || !this.active || !main.canBeTargeted || !this.isInAttackRange() || (this.control && !this.control.clearLine(this, main)) || !this.beginBasicHit(main)) return
+        if (!main || !this.active || !main.canBeTargeted || !this.isInAttackRange() || (this.control && !this.control.clearLine(this, main)) || !this.combat.canLandAttack(main)) return
+        // Snapshot the contact before an armed bonus can kill or move the primary victim.
         const { x, y } = main
         const others = new Set(this.getEnemyTeam().getChildren(true, true).filter(t =>
             t !== main && t.health > 0 && Math.hypot(t.x - x, t.y - y) <= absolutionRadius &&
             (!this.control || this.control.clearLine(main, t))))
         this.empowered = false
-        const { value, crit } = this.calculateDamage(absolution(this.attackDamage, this.abilityPower))
         this.devotion.flash("impact", main)
-        main.takeDamage(value, this, "holy", crit, true, "Absolvição", "basic-attack")
+        const survived = this.beginBasicHit(main)
+        if (this.scene?.state !== "fighting") return
+        const { value, crit } = this.calculateDamage(absolution(this.attackDamage, this.abilityPower))
+        if (survived) main.takeDamage(value, this, "holy", crit, true, "Absolvição", "basic-attack")
         for (const t of others) if (t.active && t.health > 0)
             t.takeDamage(value, this, "holy", crit, true, "Absolvição")
-        this.onHit(main)
+        if (survived) this.onHit(main)
     }
     override die() {
         this.empowered = false

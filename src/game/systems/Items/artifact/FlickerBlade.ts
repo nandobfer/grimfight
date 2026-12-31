@@ -21,8 +21,11 @@ export class FlickerBlade extends Item {
 
         const add = () => {
             creature.addStatPercent("attackSpeed", 1)
-            creature.addStatPercent("attackDamage", 1)
-            creature.addStatPercent("abilityPower", 1)
+            if (this.expedition) creature.attributes.addEquipmentStack(1)
+            else {
+                creature.addStatPercent("attackDamage", 1)
+                creature.addStatPercent("abilityPower", 1)
+            }
 
             if (creature.bonusAttackSpeed) creature.bonusAttackSpeed += creature.baseAttackSpeed * 0.01
         }

@@ -12,11 +12,20 @@ import { FinalStatMultiplier } from "./FinalStatMultiplier"
  */
 export class CreatureAttributes {
     private static readonly rebirth = {}
+    private rebirthFactor = 0
 
     /** Flat contribution after item subtotals, before final amplification. */
     setRebirth(factor?: number) {
+        this.rebirthFactor = factor ?? 0
         this.damage.set(CreatureAttributes.rebirth, factor ? { flat: this.owner.baseAttackDamage * factor, percent: 0 } : undefined)
         this.power.set("trait:Deatheater", factor ? { flat: this.owner.baseAbilityPower * factor, percent: 0 } : undefined)
+    }
+    /** Expedition item stacks use the same subtotal as equipment rebuilds, before Deatheater. */
+    addEquipmentStack(percent: number) {
+        const ad = this.damage.subtotal - this.owner.baseAttackDamage * this.rebirthFactor
+        const ap = this.power.subtotal - this.owner.baseAbilityPower * this.rebirthFactor
+        this.addValue("attackDamage", ad * percent / 100)
+        this.addValue("abilityPower", ap * percent / 100)
     }
     readonly damage = new CreatureAttackDamage()
     private relativeDamage?: { percent: number; onApplied?: (bonus: number) => void }[]
@@ -45,6 +54,7 @@ export class CreatureAttributes {
         const { attackDamage, abilityPower, ...stats } = computeCreatureStats(this.owner)
         this.damage.reset(attackDamage)
         this.power.reset(abilityPower)
+        this.rebirthFactor = 0
         this.druidBonus = 0
         Object.assign(this.owner, stats)
         this.owner.armorPenetration = 0

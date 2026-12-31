@@ -2,6 +2,33 @@ import { it, expect, vi } from "vitest"
 import { duel } from "../support/abel"
 import { absolutionRadius } from "../../src/game/creature/classes/AbelFormulas"
 import { RNG } from "../../src/game/tools/RNG"
+import { LichBane } from "../../src/game/systems/Items/artifact/LichBane"
+
+it.each([true,false])("Lich Bane: alvo morreu antes do contato: %s", alreadyDead => {
+    const { a, z, s, until } = duel()
+    new LichBane(a.scene, undefined, true).applyModifier(a)
+    a.gainMana(a.maxMana)
+    until(() => !a.casting)
+    expect(a.pendingAttackBonuses.size).toBe(1)
+    z.health = alreadyDead ? 0 : 1
+    s.x = z.x + 64
+    const main = vi.spyOn(z,"takeDamage"), area = vi.spyOn(s,"takeDamage")
+    const onHit = vi.spyOn(a,"onHit")
+    a.landAttack()
+    expect(a.empowered).toBe(alreadyDead)
+    expect(a.pendingAttackBonuses.size).toBe(Number(alreadyDead))
+    expect(onHit).not.toHaveBeenCalled()
+    if (alreadyDead) {
+        expect(main).not.toHaveBeenCalled()
+        expect(area).not.toHaveBeenCalled()
+    } else {
+        expect(z.health).toBeLessThanOrEqual(0)
+        expect(main).toHaveBeenCalledOnce()
+        expect(main.mock.calls[0][2]).toBe("dark")
+        expect(area).toHaveBeenCalledOnce()
+        expect(area.mock.calls[0][2]).toBe("holy")
+    }
+})
 
 it("o contato que completa a mana leva a uma Absolvição e depois a outro básico", () => {
     const { a, z, s, until } = duel()

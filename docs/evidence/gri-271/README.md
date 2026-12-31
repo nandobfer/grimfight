@@ -21,6 +21,12 @@ Execuções individuais com `pnpm exec vitest run <arquivo>`:
 
 Suíte completa, TypeScript, atlas e inventários ficam para o GitHub Actions.
 
+### Revisão da versão 2
+
+- `__tests__/game-creatures/AbelAbsolution.test.ts` (5/5): a morte anterior ao contato preserva as duas cargas. Quando Lich Bane mata no contato, o alvo recebe apenas o bônus, a área Holy atinge o vizinho e ambas as cargas são consumidas.
+- `__tests__/game-adventure/AdventureTraits.test.ts` (13/13): na Aventura, os acúmulos de Flicker Blade usam o subtotal anterior à contribuição de Deatheater. Com zero ou dois acúmulos antes de morrer e mais um após reviver, a reconstrução e a retomada do estado de combate e do contador preservam AD, AP e a previsão de escudo da poção.
+- `__tests__/game-creatures/CharacterDisplayName.test.ts` (7/7): a ficha exibe “Abel, o Flagelante” pela chave `abel`. A localização preserva o título na descrição replicada.
+
 ### Conferência pendente na prévia atualizada
 
 1. Na Torre, colocar Abel sozinho contra um inimigo resistente em alcance contínuo. Acompanhar duas barras: fim do golpe, mana consumida, sacrifício, escudo, mangual consagrado e Absolvição. Repetir com velocidade de ataque aumentada e Holy ativo.
