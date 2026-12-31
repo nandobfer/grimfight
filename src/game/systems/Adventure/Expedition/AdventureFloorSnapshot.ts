@@ -110,9 +110,15 @@ export class AdventureFloorSnapshot {
                 if (!previous) continue
                 // An absent owner has no live listeners to discard dead or despawned hosts.
                 const actions = { ...previous.actions }
-                if (actions.ranged?.kind === "cassio" && actions.ranged.state.phase === "priority") {
-                    const victim = units.get(actions.ranged.state.victim)
-                    if (!victim?.active || victim.health <= 0) actions.ranged = undefined
+                if (actions.ranged?.kind === "cassio") {
+                    const state = actions.ranged.state
+                    if (state.phase === "priority") {
+                        const victim = units.get(state.victim)
+                        if (!victim?.active || victim.health <= 0) actions.ranged = undefined
+                    } else if (state.victim && !units.has(state.victim)) {
+                        // Keep the pending strike or return without mutating the previous checkpoint.
+                        actions.ranged = { kind: "cassio", state: { ...state, victim: undefined } }
+                    }
                 }
                 if (actions.spores) {
                     actions.spores = actions.spores.filter(({ target }) => {
