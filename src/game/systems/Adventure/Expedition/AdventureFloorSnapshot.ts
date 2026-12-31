@@ -172,6 +172,7 @@ export class AdventureFloorSnapshot {
             }
             if (battle && a.id === "king") this.flow.group.restoreOriginal(a.lineage)
             if (a.brood && u instanceof Slime) u.restoreSplit(a.brood.generation,a.brood.scale,a.brood.maxHealth,a.id.startsWith('half:'))
+            if(a.summon?.beast && !u.adventureCombat)this.economy.gear.rebuild(u)
             if (a.combat && u.adventureCombat) {
                 u.adventureCombat.resume(a.combat, now)
                 for (const i of u.items) {
@@ -182,7 +183,7 @@ export class AdventureFloorSnapshot {
                         i.expedition.elapsed = p.elapsed
                     }
                 }
-                if (!a.summon) this.economy.gear.rebuild(u)
+                if (!a.summon||a.summon.beast) this.economy.gear.rebuild(u)
             }
             u.teleportTo(a.x, a.y)
             u.facing = a.facing
@@ -202,6 +203,7 @@ export class AdventureFloorSnapshot {
                 u.hud?.showShield()
                 u.hud?.showResource(u.mana, u.maxMana)
             } else u.anims.stop()
+            if(a.summon?.beast)(u as import("../../../creature/classes/silvano/WildBeast").WildBeast).resume(a.summon.beast)
         }
         if (battle) this.flow.group.replayMinions()
         for (const a of s.actors) {

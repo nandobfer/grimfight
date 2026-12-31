@@ -1,0 +1,215 @@
+{
+  "mp3": {
+    "bearCall-a": {
+      "bytes": 24599,
+      "dBTP": -12.13,
+      "duration": 1.16,
+      "onsetMs": 0.43,
+      "tailMs": 81.13
+    },
+    "bearCall-b": {
+      "bytes": 24599,
+      "dBTP": -10.38,
+      "duration": 1.16,
+      "onsetMs": 0.41,
+      "tailMs": 80.02
+    },
+    "bearCall-c": {
+      "bytes": 24599,
+      "dBTP": -10.03,
+      "duration": 1.16,
+      "onsetMs": 0.43,
+      "tailMs": 83.79
+    },
+    "natureHit-a": {
+      "bytes": 7880,
+      "dBTP": -11.17,
+      "duration": 0.32,
+      "onsetMs": 0.36,
+      "tailMs": 23.45
+    },
+    "natureHit-b": {
+      "bytes": 7880,
+      "dBTP": -11.37,
+      "duration": 0.32,
+      "onsetMs": 0.43,
+      "tailMs": 22.79
+    },
+    "natureHit-c": {
+      "bytes": 7880,
+      "dBTP": -9.37,
+      "duration": 0.32,
+      "onsetMs": 0.52,
+      "tailMs": 22.61
+    },
+    "natureShot-a": {
+      "bytes": 9448,
+      "dBTP": -8.21,
+      "duration": 0.41,
+      "onsetMs": 0.0,
+      "tailMs": 56.58
+    },
+    "natureShot-b": {
+      "bytes": 9448,
+      "dBTP": -5.85,
+      "duration": 0.41,
+      "onsetMs": 0.07,
+      "tailMs": 58.0
+    },
+    "natureShot-c": {
+      "bytes": 9448,
+      "dBTP": -6.67,
+      "duration": 0.41,
+      "onsetMs": 0.5,
+      "tailMs": 57.94
+    },
+    "packBite-a": {
+      "bytes": 8925,
+      "dBTP": -10.79,
+      "duration": 0.38,
+      "onsetMs": 0.61,
+      "tailMs": 27.53
+    },
+    "packBite-b": {
+      "bytes": 8925,
+      "dBTP": -10.79,
+      "duration": 0.38,
+      "onsetMs": 0.61,
+      "tailMs": 23.47
+    },
+    "packBite-c": {
+      "bytes": 8925,
+      "dBTP": -10.28,
+      "duration": 0.38,
+      "onsetMs": 0.5,
+      "tailMs": 26.96
+    },
+    "packClaw-a": {
+      "bytes": 12060,
+      "dBTP": -11.79,
+      "duration": 0.54,
+      "onsetMs": 0.66,
+      "tailMs": 31.59
+    },
+    "packClaw-b": {
+      "bytes": 12060,
+      "dBTP": -10.19,
+      "duration": 0.54,
+      "onsetMs": 0.68,
+      "tailMs": 29.86
+    },
+    "packClaw-c": {
+      "bytes": 12060,
+      "dBTP": -11.11,
+      "duration": 0.54,
+      "onsetMs": 0.63,
+      "tailMs": 31.66
+    },
+    "packGrief-a": {
+      "bytes": 25121,
+      "dBTP": -9.83,
+      "duration": 1.18,
+      "onsetMs": 1.16,
+      "tailMs": 61.11
+    },
+    "packGrief-b": {
+      "bytes": 25121,
+      "dBTP": -10.0,
+      "duration": 1.18,
+      "onsetMs": 1.13,
+      "tailMs": 59.95
+    },
+    "packGrief-c": {
+      "bytes": 25121,
+      "dBTP": -9.27,
+      "duration": 1.18,
+      "onsetMs": 1.32,
+      "tailMs": 60.18
+    },
+    "ravenCall-a": {
+      "bytes": 24599,
+      "dBTP": -9.53,
+      "duration": 1.16,
+      "onsetMs": 0.36,
+      "tailMs": 247.96
+    },
+    "ravenCall-b": {
+      "bytes": 24599,
+      "dBTP": -9.79,
+      "duration": 1.16,
+      "onsetMs": 0.29,
+      "tailMs": 249.5
+    },
+    "ravenCall-c": {
+      "bytes": 24599,
+      "dBTP": -9.85,
+      "duration": 1.16,
+      "onsetMs": 0.43,
+      "tailMs": 245.08
+    },
+    "talons-a": {
+      "bytes": 7880,
+      "dBTP": -9.28,
+      "duration": 0.32,
+      "onsetMs": 0.86,
+      "tailMs": 23.99
+    },
+    "talons-b": {
+      "bytes": 7880,
+      "dBTP": -9.76,
+      "duration": 0.32,
+      "onsetMs": 0.79,
+      "tailMs": 22.88
+    },
+    "talons-c": {
+      "bytes": 7880,
+      "dBTP": -10.32,
+      "duration": 0.32,
+      "onsetMs": 0.57,
+      "tailMs": 23.4
+    },
+    "wingDive-a": {
+      "bytes": 11015,
+      "dBTP": -8.45,
+      "duration": 0.48,
+      "onsetMs": 0.29,
+      "tailMs": 32.02
+    },
+    "wingDive-b": {
+      "bytes": 11015,
+      "dBTP": -9.22,
+      "duration": 0.48,
+      "onsetMs": 1.7,
+      "tailMs": 32.79
+    },
+    "wingDive-c": {
+      "bytes": 11015,
+      "dBTP": -9.79,
+      "duration": 0.48,
+      "onsetMs": 0.59,
+      "tailMs": 32.59
+    },
+    "wolfCall-a": {
+      "bytes": 24599,
+      "dBTP": -11.63,
+      "duration": 1.16,
+      "onsetMs": 0.18,
+      "tailMs": 49.64
+    },
+    "wolfCall-b": {
+      "bytes": 24599,
+      "dBTP": -12.27,
+      "duration": 1.16,
+      "onsetMs": 0.41,
+      "tailMs": 49.64
+    },
+    "wolfCall-c": {
+      "bytes": 24599,
+      "dBTP": -12.33,
+      "duration": 1.16,
+      "onsetMs": 0.34,
+      "tailMs": 49.71
+    }
+  },
+  "samples": {}
+}

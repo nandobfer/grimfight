@@ -12,6 +12,7 @@ import { drawStrike } from "../../MonsterAttacks/StrikeEffects"
 import type { Strike } from "../../MonsterAttacks/StrikeGeometry"
 
 type Minion = {
+    tint?:number
     id: string
     owner: number
     target: number
@@ -85,6 +86,7 @@ export class AdventureA10Events {
             minions.push({
                 mist: mist?.master ? mist.id : mist && this.actors.indexOf(mist),
                 id: u.id,
+                tint:u.master.name==="silvano"?u.tintTopLeft:undefined,
                 name: u.name,
                 owner: this.actors.indexOf(u.master),
                 target: u.target ? this.actors.indexOf(u.target) : -1,
@@ -134,9 +136,11 @@ export class AdventureA10Events {
                 bar: this.game.add.rectangle(0, 0, 32, 3, 0x56d082).setOrigin(0, 0),
                 unit: m,
             }
+            if(entry.unit.texture!==m.texture)entry.sprite.setTexture(m.texture,m.frame)
             entry.unit = m
             entry.sprite.setPosition(m.x, m.y).setFrame(m.frame).setScale(m.scale).setDepth(m.depth).setAlpha(m.alpha)
-            if (m.name !== "chichi") entry.sprite.setTint(0x6645aa)
+            if(this.actors[m.owner].name==="silvano")entry.sprite.setTint(m.tint??0xffffff)
+            else if (m.name !== "chichi") entry.sprite.setTint(0x6645aa)
             if (validWarning(m.warning)) {
                 entry.ring ??= this.game.add.graphics().setDepth(WARNING_DEPTH)
                 entry.ring.clear()

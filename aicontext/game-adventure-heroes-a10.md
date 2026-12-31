@@ -28,3 +28,7 @@ O anfitrião resolve Destiny e os desempates. `AdventureEconomy.destiny` registr
 `AdventureFloorSnapshot` associa os combatentes por identidade e restaura vínculos antes de `resumeCombat`. O estado temporário pertence ao andar. Fases com impacto guardam o progresso e a indicação de que o impacto já ocorreu. A descida usa o inventário permanente e a formação. A prévia usa uma chave própria de armazenamento.
 
 Veja o [roteiro e as evidências](../docs/evidence/gri-185/README.md).
+
+## Silvano (GRI-264)
+
+Silvano é selecionável como humano ou companheiro. A postura da ficha escolhe ursos, lobos ou corvos. O vínculo bloqueia a troca durante o combate. A expedição conserva a postura na cadeira ou no registro do companheiro.

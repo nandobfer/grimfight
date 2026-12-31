@@ -44,7 +44,8 @@ export class Trait {
     }
 
     tryApply(character: Character) {
-        if (belongsTo(character, this.name, this.comp)) {
+        if (belongsTo(character.master?.name==="silvano"?character.master:character, this.name, this.comp)) {
+            this.previousMembers.add(character)
             this.removeFrom(character)
             this.applyModifier(character)
         }

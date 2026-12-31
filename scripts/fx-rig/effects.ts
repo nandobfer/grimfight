@@ -46,6 +46,7 @@ import { druidMist } from '../../assets-src/fx/druid-mist/druid-mist.fx.ts'
 import { natureHeal } from '../../assets-src/fx/nature-heal/nature-heal.fx.ts'
 import { rakeBite } from '../../assets-src/fx/rake-bite/rake-bite.fx.ts'
 import { bearCleave } from '../../assets-src/fx/bear-cleave/bear-cleave.fx.ts'
+import {silvanoFx} from '../../assets-src/fx/silvano/silvano.fx.ts'
 import { arrival } from '../../assets-src/fx/ki-clone-arrival/ki-clone-arrival.fx.ts'
 import { departure } from '../../assets-src/fx/ki-clone-departure/ki-clone-departure.fx.ts'
 import { razor } from '../../assets-src/fx/wind-razor/wind-razor.fx.ts'
@@ -171,6 +172,7 @@ export const effects = [
     natureHeal,
     rakeBite,
     bearCleave,
+    ...silvanoFx,
     arrival, departure, razor, breeze, source, pulse, receiver,
     flamingOrb,
     melisandreFireAura,

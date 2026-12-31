@@ -93,3 +93,7 @@ Resultado da conferência de interface: não realizada. No ambiente desta entreg
 - cancelar o arraste e soltar fora do grid;
 - recarregar a página e conferir posições confirmadas e itens;
 - save antigo com itens em DTOs do bench preparado manualmente no `localStorage`.
+
+## Silvano (GRI-264)
+
+Feras de Silvano ocupam casas e participam da derrota por eliminação, inclusive em voo. O limite do tabuleiro e a composição consultam o grupo principal. Após o reset do grupo, `normalizeBoardPlacements` reconstrói os vínculos nas casas confirmadas.

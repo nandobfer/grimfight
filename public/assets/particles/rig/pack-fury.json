@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "pack-fury-0": {
+      "frame": {
+        "x": 2,
+        "y": 411,
+        "w": 62,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 33,
+        "w": 62,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "pack-fury-1": {
+      "frame": {
+        "x": 2,
+        "y": 481,
+        "w": 62,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 35,
+        "w": 62,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "pack-fury-2": {
+      "frame": {
+        "x": 2,
+        "y": 515,
+        "w": 62,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 37,
+        "w": 62,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "pack-fury-3": {
+      "frame": {
+        "x": 2,
+        "y": 447,
+        "w": 62,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 35,
+        "w": 62,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "pack-fury-4": {
+      "frame": {
+        "x": 2,
+        "y": 370,
+        "w": 62,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 28,
+        "w": 62,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "pack-fury-5": {
+      "frame": {
+        "x": 2,
+        "y": 324,
+        "w": 62,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 23,
+        "w": 62,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "pack-fury-6": {
+      "frame": {
+        "x": 2,
+        "y": 272,
+        "w": 62,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 17,
+        "w": 62,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "pack-fury-7": {
+      "frame": {
+        "x": 2,
+        "y": 167,
+        "w": 62,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 16,
+        "w": 62,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "pack-fury-8": {
+      "frame": {
+        "x": 2,
+        "y": 113,
+        "w": 62,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 15,
+        "w": 62,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "pack-fury-9": {
+      "frame": {
+        "x": 2,
+        "y": 58,
+        "w": 62,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 14,
+        "w": 62,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "pack-fury-10": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 62,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 13,
+        "w": 62,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "pack-fury-11": {
+      "frame": {
+        "x": 2,
+        "y": 220,
+        "w": 62,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 17,
+        "w": 62,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "pack-fury-0",
+      "pack-fury-1",
+      "pack-fury-2",
+      "pack-fury-3",
+      "pack-fury-4",
+      "pack-fury-5",
+      "pack-fury-6",
+      "pack-fury-7",
+      "pack-fury-8",
+      "pack-fury-9",
+      "pack-fury-10",
+      "pack-fury-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 18,
+      "loop": true,
+      "phases": [
+        [
+          "aura",
+          0
+        ]
+      ],
+      "duration": 666.6666666666666
+    }
+  },
+  "meta": {
+    "id": "pack-fury",
+    "version": 1,
+    "seed": 266,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 66,
+      "h": 547
+    },
+    "logical": {
+      "w": 80,
+      "h": 80
+    },
+    "uniqueFrames": 12
+  }
+}

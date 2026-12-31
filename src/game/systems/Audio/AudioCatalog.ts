@@ -70,7 +70,18 @@ export const progressionSounds = {
     roundDefeat: progression("derrota", "Derrota de rodada", .79, 1, .88),
     gameOver: progression("fim", "Fim da partida", 1.86, 1, .95),
 }
+function wild(key:string,title:string,duration:number):SoundDefinition{
+    const pack="alcateia-264"
+    return {...pilot(key,`Silvano · ${title}`,duration),pack,files:["a","b","c"].map(v=>`audio/${pack}/${key}-${v}.mp3`)}
+}
+export const wildSounds={
+    natureShot:wild("natureShot","Broto lançado",.41),natureHit:wild("natureHit","Espinhos",.32),
+    bearCall:wild("bearCall","Chamado dos ursos",1.16),wolfCall:wild("wolfCall","Chamado dos lobos",1.16),ravenCall:wild("ravenCall","Chamado dos corvos",1.16),
+    packGrief:wild("packGrief","Luto Selvagem",1.18),wingDive:wild("wingDive","Rasante",.48),talons:wild("talons","Garras",.32),
+    packBite:wild("packBite","Rake",.38),packClaw:wild("packClaw","Patada Brutal",.54)
+}
 export const sounds = {
+    ...wildSounds,
     ...explorationSounds,
     ...physicalSounds,
     ...artifactSounds,

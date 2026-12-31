@@ -373,3 +373,7 @@ Enquanto a égide existir, a mana de Edno fica travada, limitando novos casts a 
 Os escudos são desenhados com `Phaser.GameObjects.Graphics` com mistura aditiva e alpha translúcido, com aro dourado e gema central. Como efeito persistente, a égide vive por sua própria duração e permanece ativa mesmo se Edno morrer, dissipando apenas ao expirar ou quando a rodada sai de combate. Gráficos, hitbox, colliders e listeners de `update` e `gamestate` limpam ao terminar a duração ou quando a rodada sai de combate, sem desfazer a égide na morte do personagem. As fórmulas puras do número de escudos e do valor do escudo temporário ficam em `src/game/creature/classes/EdnoAegis.ts` para manter a regra testável sem instanciar Phaser.
 
 ## Fixes
+
+## Silvano (GRI-264)
+
+`Silvano` é um druida Feral de ataque físico à distância. Cada cópia possui seu próprio `WildBond`. O Chamado renova a fúria das sobreviventes; a morte do mestre ativa Luto até o fim do combate. As fontes coexistem e uma nova morte não duplica o Luto.

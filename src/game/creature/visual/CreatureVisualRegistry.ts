@@ -11,6 +11,7 @@ export class CreatureVisualRegistry {
         if (entry.kind !== kind || entry.formOf) throw new Error(`Invalid ${kind} rig: ${name}`)
         const main = JsonAtlasCreatureVisualDefinition.fromRig(name)
         const forms = entry.forms.map(JsonAtlasCreatureVisualDefinition.fromRig)
+        if(name === "silvano") for(const form of forms) this.register(form.textureKey,form)
         this.register(name, forms.length ? new ShapeshiftCreatureVisualDefinition(main, forms) : main)
     }
 

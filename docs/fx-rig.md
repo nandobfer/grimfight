@@ -275,3 +275,7 @@ Cada contato aceito gera um clarão independente. Se o golpe encerrar a rodada, 
 ## Trono Infernal e Necrópole · GRI-187
 
 As famílias `boss-infernal` e `boss-funerary` usam `assets-src/fx/parts/adventure-boss.ts`. Os quadros dão cor e movimento aos avisos. A geometria do golpe, o deslocamento e a resolução de acertos continuam nos sistemas de combate.
+
+## Silvano (GRI-264)
+
+`assets-src/fx/silvano/silvano.fx.ts` define `nature-bolt`, `pack-call`, `pack-fury`, `wild-grief` e `raven-dive`. Patada e Rake reutilizam os efeitos da Helyna. Os loops de fúria são independentes.

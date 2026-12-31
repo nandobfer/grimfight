@@ -73,11 +73,15 @@ export class AdventureCompanion extends AdventureCombat {
     override canCast() {
         return this.state !== "Esquivando" && !(this.evasion && hit(this.evasion.strike, this.unit)) && super.canCast()
     }
+    private get anchor(){
+        return this.unit.master?.name==="silvano"&&!this.leader?.active?this.unit:this.leader
+    }
     override local(t: Creature) {
+        const leader=this.anchor
         return (
             this.unit.active &&
-            !!this.leader?.active &&
-            distance(this.leader, t) <= leash &&
+            !!leader?.active &&
+            distance(leader, t) <= leash &&
             reachable(this.unit, t, training.detection, this.walls)
         )
     }
@@ -87,7 +91,7 @@ export class AdventureCompanion extends AdventureCombat {
     override decide() {
         if(this.motion.tick())return
         const u = this.unit,
-            l = this.leader,
+            l = this.anchor,
             nav = this.nav,
             now = u.scene.combatClock.nowMs
         if (!u.active || this.encounter.phase !== "playing" || (u.casting&&u.name!=='yue') || u.frozen || u.health <= 0) {

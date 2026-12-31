@@ -312,3 +312,7 @@ anchoring (`src/game/creature/visual/FeetAnchor.ts`).
 ## Trono Infernal e Necrópole · GRI-187
 
 Bruto Infernal, Espectro, Arquidemônio e Lich usam peças por espécie em `assets-src/creatures/` e a anatomia de expedição. Verifique o apoio e a margem dos chifres, da cauda e das almas orbitais em todas as direções após `pnpm atlas:creatures`.
+
+## Silvano (GRI-264)
+
+Os rigs `silvano`, `pastor_bear`, `pastor_wolf` e `pastor_raven` usam `assets-src/creatures/rig/expedition.ts`. O recorte do retrato do mestre fica na skin.

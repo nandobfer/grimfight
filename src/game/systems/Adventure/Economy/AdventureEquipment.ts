@@ -200,5 +200,6 @@ export class AdventureEquipment {
         u.hud?.showHealth()
         u.hud?.showResource(u.mana, u.maxMana)
         u.hud?.showShield()
+        ;(u as Character).bond?.sync(this)
     }
 }

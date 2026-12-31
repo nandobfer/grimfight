@@ -224,20 +224,21 @@ export class PreparationHud {
             this.glow.fillStyle(0xffca50, over === "store" ? 0.24 : 0.1).fillRoundedRect(r.x, r.y, r.w, r.h, 10)
         }
     }
-    showReserveHint(figure?: PreparationCharacterSprite) {
+    showReserveHint(figure?: PreparationCharacterSprite, message="Vai para a taverna") {
         if (!figure) {
             this.reserveHint?.destroy()
             this.reserveHint = undefined
             return
         }
         if (!this.reserveHint) {
-            this.reserveHint = this.scene.add.text(0, 0, "Vai para a taverna", {
+            this.reserveHint = this.scene.add.text(0, 0, message, {
                 fontFamily: "Georgia, serif", fontSize: "15px", fontStyle: "bold", color: "#94ffda",
                 backgroundColor: "#102521", padding: { x: 8, y: 4 },
             }).setOrigin(0.5, 1)
             this.root.add(this.reserveHint)
         }
         const label = this.reserveHint
+        label.setText(message)
         const margin = label.width / 2 + 4
         const above = figure.y - 64 * figure.scaleY - 4
         const bottom = above >= label.height + 2 ? above : Math.min(this.layout.h - 2, figure.y + 56 + label.height)

@@ -41,3 +41,7 @@ Inventário e controles bloqueiam o mundo. A prévia consulta o mesmo plano da s
 Na compra redirecionada, as casas livres continuam elegíveis. A prévia destaca a reserva e exibe **Vai para a taverna** junto à oferta, inclusive com a reserva recolhida. A casa não recebe o destaque de posicionamento. Ao sair do destino, soltar ou cancelar, o aviso desaparece.
 
 `goldCoin` fornece sprites com animação global aos preços, ao sino, à venda e às recompensas. A folha é compartilhada com o contador React. Ver `docs/ui-rig.md`.
+
+## Silvano (GRI-264)
+
+A entrada de Silvano requer espaço físico para o trio. A compra automática pode ir para a reserva; o arraste sem espaço exibe o motivo. Feras trocam casas no tabuleiro, mas retornam ao serem soltas nos painéis de comércio. Apenas a faixa do mestre determina a espécie.

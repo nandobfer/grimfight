@@ -137,3 +137,7 @@ O tiro especial de Reno seleciona `iceVisuals.renoLance` na construção de `Ice
 `Game.onHitFx` cria um `HolyHit` por evento `holy`, inclusive em paredes, interceptações e absorções que preservem o elemento. Ricochetes e dano adicional de Smite mantêm seus próprios eventos. A estrela do atlas fica na posição informada mesmo após a morte da vítima; `FxSprite` e `perRoundFx` encerram a animação e liberam o pulso opcional de luz. O descarte sem contato e as curas não disparam o efeito.
 
 Em paredes e interceptações, o contato sagrado inclui o deslocamento que o Arcade ainda vai aplicar ao sprite no `postUpdate`, preservando o deslocamento original da hitbox. Quando o golpe encerra a rodada, `HolyHit` aguarda a renderização da cena antes da limpeza. A troca de andar continua liberando o efeito mesmo se a renderização for omitida.
+
+## Silvano (GRI-264)
+
+`NatureBolt` especializa `Arrow` para o ataque básico de Silvano. Sai do cajado, usa a colisão física de flecha e tem áudio e atlas próprios. `AdventurePendingCombat` reconstrói o disparo do druida.

@@ -299,11 +299,13 @@ export function sanitizeCharacterDto(raw: unknown, catalog: RunCatalog): Sanitiz
     const abilityDescription = typeof raw.abilityDescription === "string" ? raw.abilityDescription : ""
 
     return {
-        value: { id: raw.id, name: raw.name, level, boardX, boardY, items: items.value, baseCritDamageMultiplier, abilityDescription },
+        value: { id: raw.id, name: raw.name, level, boardX, boardY, items: items.value, baseCritDamageMultiplier, abilityDescription,
+            ...(raw.name==="silvano"?{formation:readFormation(raw.formation)}:{}) },
         changed,
         dropped,
     }
 }
+import {readFormation} from "../../creature/character/BeastPlacement"
 
 /** The saved board: invalid units are dropped one by one, the others are kept (repeated ids included). */
 export function sanitizeCharacterDtos(raw: unknown, catalog: RunCatalog): Sanitized<CharacterDto[]> {

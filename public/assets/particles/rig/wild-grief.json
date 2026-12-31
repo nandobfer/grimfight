@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "wild-grief-0": {
+      "frame": {
+        "x": 2,
+        "y": 63,
+        "w": 64,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 10,
+        "w": 64,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-grief-1": {
+      "frame": {
+        "x": 2,
+        "y": 185,
+        "w": 64,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 10,
+        "w": 64,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-grief-2": {
+      "frame": {
+        "x": 2,
+        "y": 246,
+        "w": 64,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 10,
+        "w": 64,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-grief-3": {
+      "frame": {
+        "x": 2,
+        "y": 368,
+        "w": 64,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 10,
+        "w": 64,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-grief-4": {
+      "frame": {
+        "x": 2,
+        "y": 246,
+        "w": 64,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 10,
+        "w": 64,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-grief-5": {
+      "frame": {
+        "x": 2,
+        "y": 185,
+        "w": 64,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 10,
+        "w": 64,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-grief-6": {
+      "frame": {
+        "x": 2,
+        "y": 63,
+        "w": 64,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 10,
+        "w": 64,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-grief-7": {
+      "frame": {
+        "x": 2,
+        "y": 124,
+        "w": 64,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 10,
+        "w": 64,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-grief-8": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 64,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 10,
+        "w": 64,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-grief-9": {
+      "frame": {
+        "x": 2,
+        "y": 307,
+        "w": 64,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 10,
+        "w": 64,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-grief-10": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 64,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 10,
+        "w": 64,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "wild-grief-11": {
+      "frame": {
+        "x": 2,
+        "y": 124,
+        "w": 64,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 10,
+        "w": 64,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "wild-grief-0",
+      "wild-grief-1",
+      "wild-grief-2",
+      "wild-grief-3",
+      "wild-grief-4",
+      "wild-grief-5",
+      "wild-grief-6",
+      "wild-grief-7",
+      "wild-grief-8",
+      "wild-grief-9",
+      "wild-grief-10",
+      "wild-grief-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 18,
+      "loop": true,
+      "phases": [
+        [
+          "marks",
+          0
+        ]
+      ],
+      "duration": 666.6666666666666
+    }
+  },
+  "meta": {
+    "id": "wild-grief",
+    "version": 1,
+    "seed": 267,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 68,
+      "h": 429
+    },
+    "logical": {
+      "w": 80,
+      "h": 80
+    },
+    "uniqueFrames": 7
+  }
+}

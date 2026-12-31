@@ -2,6 +2,66 @@
   "method": "Atlas page RGBA bytes = width × height × 4. Download = PNG + JSON bytes.",
   "creatures": [
     {
+      "creature": "silvano",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/silvano-rig.png",
+        "page": "672x392x4",
+        "rgbaBytes": 1053696,
+        "rgbaKiB": 1029,
+        "fileBytes": 367852,
+        "pngBytes": 319236,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "pastor_bear",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/pastor_bear-rig.png",
+        "page": "988x217x4",
+        "rgbaBytes": 857584,
+        "rgbaKiB": 837.5,
+        "fileBytes": 209422,
+        "pngBytes": 160684,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "pastor_wolf",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/pastor_wolf-rig.png",
+        "page": "766x274x4",
+        "rgbaBytes": 839536,
+        "rgbaKiB": 819.9,
+        "fileBytes": 246048,
+        "pngBytes": 197284,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "pastor_raven",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/pastor_raven-rig.png",
+        "page": "1080x229x4",
+        "rgbaBytes": 989280,
+        "rgbaKiB": 966.1,
+        "fileBytes": 197378,
+        "pngBytes": 148703,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 100
+      }
+    },
+    {
       "creature": "ice_elemental",
       "kind": "monster",
       "after": {

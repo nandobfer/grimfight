@@ -149,7 +149,7 @@ export class CreatureCombat {
         try {
             showDamageText(scene, owner.x, owner.y, Math.round(finalDamage), { crit, type, ...(owner.control && {source:owner}) })
             if (finalDamage > 0 && (attacker.team === scene.playerTeam || attacker.team === scene.playerTeam.minions)) {
-                const sourceName = attacker.team === scene.playerTeam.minions ? minionSourceName(attacker.name, source) : source
+                const sourceName = attacker.team === scene.playerTeam.minions || attacker.master?.name==="silvano" ? minionSourceName(attacker.name, source) : source
                 scene.playerTeam.damageChart.plotDamage(attacker.master || attacker, finalDamage, type, sourceName)
             }
         } catch (error) {}

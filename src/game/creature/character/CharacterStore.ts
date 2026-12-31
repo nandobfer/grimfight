@@ -10,6 +10,7 @@ import { PlayerTeam } from "./PlayerTeam"
 import { PAID_REROLL_COST } from "./StoreReroll"
 import { cellToCenter, confirmedCell, isAllowedCell, sameCell } from "./BoardPlacement"
 import { automaticDestination, purchasePlacement, type PurchaseDestination } from "./PurchasePlacement"
+import { formationFor } from "./BeastPlacement"
 
 export type { PurchaseDestination } from "./PurchasePlacement"
 
@@ -129,9 +130,14 @@ export class CharacterStore {
         const merge = bench.wouldLevelUp(name, level, id).wouldLevelUp
         const cell = destination.kind === "board" ? destination.cell : undefined
         const geometry = cell && this.scene.grid.geometry()
+        if(cell && geometry && name==="silvano" && !formationFor(geometry,this.team.getChildren(true),cell)){
+            if(merge&&isAllowedCell(geometry,cell)&&!this.team.getChildren(true).some(u=>sameCell(cell,confirmedCell(geometry,u.boardX,u.boardY))))
+                return this.planForMerge(item)
+            return
+        }
         const effective = purchasePlacement(destination, {
             freeAlliedCell: !!cell && !!geometry && Number.isInteger(cell.col) && Number.isInteger(cell.row) &&
-                isAllowedCell(geometry, cell) && !this.team.getChildren().some((u) => sameCell(cell, confirmedCell(geometry, u.boardX, u.boardY))),
+                isAllowedCell(geometry, cell) && !this.team.getChildren(true).some((u) => sameCell(cell, confirmedCell(geometry, u.boardX, u.boardY))),
             boardFull: destination.kind === "board" && this.team.isBoardFull(),
             benchFull: bench.isFull(),
             merge,
@@ -146,9 +152,15 @@ export class CharacterStore {
         return item && !item.sold && item.character.id === id ? item : undefined
     }
 
+    private planForMerge(item:StoreItem){
+        return {item,merge:true,destination:{kind:"bench"} as const,point:undefined}
+    }
+
     buyAutomatic(id: string, index: number) {
         if (!this.currentOffer(id, index)) return { reason: 'stale' } as const
-        const destination = automaticDestination(this.scene.grid.geometry(), this.team.getChildren())
+        const destination = automaticDestination(this.scene.grid.geometry(), this.team.getChildren(true))
+        if(destination.kind==="board" && this.items[index].character.name==="silvano" && !this.plan(id,destination))
+            return this.purchase(id,{kind:"bench"},true)||{reason:"refused"} as const
         return this.purchase(id, destination, true) || { reason: 'refused' } as const
     }
 

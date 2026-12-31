@@ -1,0 +1,252 @@
+{
+  "frames": {
+    "raven-dive-0": {
+      "frame": {
+        "x": 69,
+        "y": 84,
+        "w": 64,
+        "h": 65
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 12,
+        "w": 64,
+        "h": 65
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "raven-dive-1": {
+      "frame": {
+        "x": 267,
+        "y": 84,
+        "w": 64,
+        "h": 65
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 13,
+        "w": 64,
+        "h": 65
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "raven-dive-2": {
+      "frame": {
+        "x": 201,
+        "y": 84,
+        "w": 64,
+        "h": 65
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 64,
+        "h": 65
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "raven-dive-3": {
+      "frame": {
+        "x": 135,
+        "y": 84,
+        "w": 64,
+        "h": 65
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 15,
+        "w": 64,
+        "h": 65
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "raven-dive-4": {
+      "frame": {
+        "x": 2,
+        "y": 84,
+        "w": 65,
+        "h": 65
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 16,
+        "w": 65,
+        "h": 65
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "raven-dive-5": {
+      "frame": {
+        "x": 310,
+        "y": 2,
+        "w": 67,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 15,
+        "w": 67,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "raven-dive-6": {
+      "frame": {
+        "x": 238,
+        "y": 2,
+        "w": 70,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 13,
+        "w": 70,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "raven-dive-7": {
+      "frame": {
+        "x": 162,
+        "y": 2,
+        "w": 74,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 11,
+        "w": 74,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "raven-dive-8": {
+      "frame": {
+        "x": 84,
+        "y": 2,
+        "w": 76,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 76,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "raven-dive-9": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 80,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "raven-dive-0",
+      "raven-dive-1",
+      "raven-dive-2",
+      "raven-dive-3",
+      "raven-dive-4",
+      "raven-dive-5",
+      "raven-dive-6",
+      "raven-dive-7",
+      "raven-dive-8",
+      "raven-dive-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 26,
+      "loop": false,
+      "phases": [
+        [
+          "impact",
+          0
+        ]
+      ],
+      "duration": 384.61538461538464
+    }
+  },
+  "meta": {
+    "id": "raven-dive",
+    "version": 1,
+    "seed": 268,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 379,
+      "h": 151
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 10
+  }
+}

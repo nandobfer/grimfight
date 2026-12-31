@@ -23,7 +23,7 @@ export class Thiefsgloves extends Item {
 
     override applyModifier(creature: Creature): void {
         creature.critChance += 30
-        if (this.expedition) return
+        if (this.expedition || this.inherited) return
 
         const scope = this.modifierScope(creature)
 
@@ -43,7 +43,7 @@ export class Thiefsgloves extends Item {
     }
 
     override cleanup(creature: Creature): void {
-        if (!this.expedition && !creature.isRefreshing) this.clearItems(creature)
+        if (!this.inherited && !this.expedition && !creature.isRefreshing) this.clearItems(creature)
     }
 
     clearItems(creature: Creature) {

@@ -399,41 +399,17 @@ ${human}`
 
         this.target = target
         this.updateFacingDirection()
-        if(this.control){
-            const horizontal=this.facing==='up'||this.facing==='down'
-            const w=tile*(horizontal?3:1)/2,h=tile*(horizontal?1:3)/2
-            const bounds=expandFandralFlameSlashBounds({minX:target.x-w,maxX:target.x+w,minY:target.y-h,maxY:target.y+h})
-            return this.resumeCleave({ bounds, facing: this.facing, remaining: FANDRAL_FLAME_SLASH_DURATION_MS, impacted: false }, target)
-        }
-        const targetCell = this.scene.grid.worldToCell(target.x, target.y)
-        if (!targetCell) return
-
-        const cells = getFandralFlameSlashCells(targetCell, this.facing, this.scene.grid.cols, this.scene.grid.rows)
-        if (cells.length === 0) return
-
-        const bounds = this.scaleCleaveBounds(this.getCleaveBounds(cells), HELYNA_BEAR_CLEAVE_SIZE_MULTIPLIER)
+        const bounds = bearBounds(this,target)
+        if(!bounds)return
+        if(this.control)return this.resumeCleave({bounds,facing:this.facing,remaining:FANDRAL_FLAME_SLASH_DURATION_MS,impacted:false},target)
         const hitBounds = expandFandralFlameSlashBoundsForVisualSweep(bounds, this.facing, this.scene.grid.cellW, this.scene.grid.cellH)
         this.drawBearCleave(bounds, this.facing, () => this.hitBearCleave(hitBounds, target))
-    }
-
-    private scaleCleaveBounds(bounds: FandralFlameSlashBounds, multiplier: number): FandralFlameSlashBounds {
-        const centerX = (bounds.minX + bounds.maxX) / 2
-        const centerY = (bounds.minY + bounds.maxY) / 2
-        const halfWidth = ((bounds.maxX - bounds.minX) * multiplier) / 2
-        const halfHeight = ((bounds.maxY - bounds.minY) * multiplier) / 2
-
-        return {
-            minX: centerX - halfWidth,
-            maxX: centerX + halfWidth,
-            minY: centerY - halfHeight,
-            maxY: centerY + halfHeight,
-        }
     }
 
     private hitBearCleave(bounds: FandralFlameSlashBounds, primary = this.target) {
         const targets = this.getEnemyTeam()
             .getChildren(true, true)
-            .filter((enemy) => enemy.active && enemy.canBeTargeted && this.control?.local?.(enemy)!==false && doFandralFlameSlashBoundsIntersect(bounds, this.getCreatureHitBounds(enemy)))
+            .filter((enemy) => enemy.active && enemy.canBeTargeted && this.control?.local?.(enemy)!==false && doFandralFlameSlashBoundsIntersect(bounds, getCreatureHitBounds(enemy)))
 
         // One contact for the entire sweep, even if a later onHit arms a new charge.
         const contact = primary && targets.includes(primary) && this.combat.canLandAttack(primary)
@@ -447,36 +423,6 @@ ${human}`
                 target.takeDamage(value, this, "normal", crit, true, "Bear Cleave", "basic-attack"))
             this.onHit(target)
         }
-    }
-
-    private getCreatureHitBounds(creature: Creature): FandralFlameSlashBounds {
-        if (creature.body) {
-            return {
-                minX: creature.body.x,
-                maxX: creature.body.x + creature.body.width,
-                minY: creature.body.y,
-                maxY: creature.body.y + creature.body.height,
-            }
-        }
-
-        const bounds = creature.getBounds()
-        return {
-            minX: bounds.left,
-            maxX: bounds.right,
-            minY: bounds.top,
-            maxY: bounds.bottom,
-        }
-    }
-
-    private getCleaveBounds(cells: FandralGridCell[]): FandralFlameSlashBounds {
-        const centers = cells.map((cell) => this.scene.grid.cellToCenter(cell.col, cell.row))
-
-        return expandFandralFlameSlashBounds({
-            minX: Math.min(...centers.map((center) => center.x)) - this.scene.grid.cellW / 2,
-            maxX: Math.max(...centers.map((center) => center.x)) + this.scene.grid.cellW / 2,
-            minY: Math.min(...centers.map((center) => center.y)) - this.scene.grid.cellH / 2,
-            maxY: Math.max(...centers.map((center) => center.y)) + this.scene.grid.cellH / 2,
-        })
     }
 
     private readonly cleaves = new Map<BearSweep, Creature | undefined>()
@@ -631,3 +577,62 @@ ${human}`
 
 }
 import {tile} from '../../systems/Adventure/Dungeon/DungeonGenerator'
+
+export function bearBounds(u:Creature,target:Creature){
+        if(u.control){
+            const horizontal=u.facing==='up'||u.facing==='down'
+            const w=tile*(horizontal?3:1)/2,h=tile*(horizontal?1:3)/2
+            const bounds=expandFandralFlameSlashBounds({minX:target.x-w,maxX:target.x+w,minY:target.y-h,maxY:target.y+h})
+            return bounds
+        }
+        const targetCell = u.scene.grid.worldToCell(target.x, target.y)
+        if (!targetCell) return
+
+        const cells = getFandralFlameSlashCells(targetCell, u.facing, u.scene.grid.cols, u.scene.grid.rows)
+        if (cells.length === 0) return
+
+        return scaleCleaveBounds(getCleaveBounds(u,cells), HELYNA_BEAR_CLEAVE_SIZE_MULTIPLIER)
+}
+export function scaleCleaveBounds(bounds: FandralFlameSlashBounds, multiplier: number): FandralFlameSlashBounds {
+        const centerX = (bounds.minX + bounds.maxX) / 2
+        const centerY = (bounds.minY + bounds.maxY) / 2
+        const halfWidth = ((bounds.maxX - bounds.minX) * multiplier) / 2
+        const halfHeight = ((bounds.maxY - bounds.minY) * multiplier) / 2
+
+        return {
+            minX: centerX - halfWidth,
+            maxX: centerX + halfWidth,
+            minY: centerY - halfHeight,
+            maxY: centerY + halfHeight,
+        }
+    }
+
+export function getCreatureHitBounds(creature: Creature): FandralFlameSlashBounds {
+        if (creature.body) {
+            return {
+                minX: creature.body.x,
+                maxX: creature.body.x + creature.body.width,
+                minY: creature.body.y,
+                maxY: creature.body.y + creature.body.height,
+            }
+        }
+
+        const bounds = creature.getBounds()
+        return {
+            minX: bounds.left,
+            maxX: bounds.right,
+            minY: bounds.top,
+            maxY: bounds.bottom,
+        }
+    }
+
+export function getCleaveBounds(u:Creature,cells: FandralGridCell[]): FandralFlameSlashBounds {
+        const centers = cells.map((cell) => u.scene.grid.cellToCenter(cell.col, cell.row))
+
+        return expandFandralFlameSlashBounds({
+            minX: Math.min(...centers.map((center) => center.x)) - u.scene.grid.cellW / 2,
+            maxX: Math.max(...centers.map((center) => center.x)) + u.scene.grid.cellW / 2,
+            minY: Math.min(...centers.map((center) => center.y)) - u.scene.grid.cellH / 2,
+            maxY: Math.max(...centers.map((center) => center.y)) + u.scene.grid.cellH / 2,
+        })
+    }

@@ -15,3 +15,7 @@ O summon copia posição de board do master, recebe ajustes opcionais de stats, 
 `Summon.guard` valida espécie, mestre, capacidade e posição livre antes de efetivar a convocação. `EnemyGuards` guarda o consumo por invocador. O Lich convoca ao concluir um golpe e o Necromante comum da Necrópole convoca no próprio encontro. Os guardas pertencem aos minions, sem fonte de recompensa, e saem com o mestre. O Necromante promovido conserva sua habilidade anterior.
 
 Na Aventura, a mira manual, o ataque automático e os companheiros incluem os minions hostis entre os alvos de ataques básicos. A seleção e a confirmação do golpe respeitam as mesmas regras de visão e alcance dos demais inimigos.
+
+## Silvano (GRI-264)
+
+`WildBond` cria as feras aliadas em `playerTeam.minions`, com vínculo pelo mestre e posição ordinal. A formação existe desde a preparação. Morte do mestre mantém as feras, enquanto remoção definitiva limpa a dupla. A Aventura usa o evento `adventure-summon` para os controles e a identidade do andar.

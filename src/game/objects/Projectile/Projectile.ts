@@ -55,7 +55,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     alreadyOverlaped = new Set<Creature>()
     protected readonly lifecycle: ProjectileLifecycle
     private readonly onGameState = () => this.destroy()
-    private stopFlightSound?:()=>void
+    private stopArcaneFlight?:()=>void
     protected lightTween?: Phaser.Tweens.Tween
     protected readonly lightUpdateEvent: "update" | "postupdate" = "update"
     private lightUpdateHandler?: () => void
@@ -226,8 +226,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
                 ?? (this.launchCue==="fireball"?"fireball":release(weapon))
             const contactVictim=victim??this.owner.target
             if(arcaneFlights.has(cue)){
-                this.stopFlightSound?.()
-                this.stopFlightSound=windup(this.owner,cue,contactVictim,this)
+                this.stopArcaneFlight?.()
+                this.stopArcaneFlight=windup(this.owner,cue,contactVictim,this)
             } else this.scene.audioDirector?.emit(cue,this,this.owner,false,contactVictim)
         }
 
@@ -253,6 +253,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
     onHitWall(wall?: WallContact) {
         if (!this.lifecycle.claimWallHit()) return
+        this.stopArcaneFlight?.()
+        this.stopArcaneFlight=undefined
         this.stopFlightSound?.()
         this.stopFlightSound=undefined
 
@@ -261,7 +263,6 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
             this.setPosition(pose.x, pose.y)
         }
         const contact = wall?.impact ?? projectileContactPosition(this)
-        this.stopFlightSound?.()
         if(this.techniqueShot==="silver")this.scene.audioDirector?.emit("silverWall",contact,this.owner)
         this.scene?.onHitFx(this.damageType, contact.x, contact.y)
         const sound=this.contactSound()??(this.launchCue==="fireball"?"fireHit":undefined)
@@ -367,6 +368,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
         if (this.lifecycle.disposed) return
 
         this.lifecycle.dispose()
+        this.stopArcaneFlight?.()
+        this.stopArcaneFlight=undefined
         this.stopFlightSound?.()
         this.stopFlightSound=undefined
         super.destroy(fromScene)

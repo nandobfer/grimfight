@@ -61,3 +61,7 @@ Após a barreira inicial, cada convidado que retorna confirma a planta individua
 ## Trono Infernal e Necrópole
 
 O anfitrião replica guardas comuns como extras com identidade `guard:<sala>:<membro>:<serial>`. O convidado associa o guarda ao Necromante desse encontro. Os guardas do Lich usam os extras do chefe. O convidado só reproduz o estado recebido e remove os extras ausentes na reconciliação.
+
+## Silvano (GRI-264)
+
+`AdventureA10Events` replica a textura, o quadro e a cor de cada fera. A troca de textura funciona mesmo com a mesma identidade. Só o anfitrião repõe feras. O protocolo do lobby distingue clientes anteriores.

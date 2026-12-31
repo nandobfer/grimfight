@@ -3,6 +3,8 @@ import { Chichi } from "../../../creature/classes/Chichi"
 import { Necromancer } from "../../../creature/classes/Necromancer"
 import { Summon } from "../../Summon"
 import type { ActorState } from "../Expedition/AdventureFloorState"
+import {WildBeast} from "../../../creature/classes/silvano/WildBeast"
+import type {Character} from "../../../creature/character/Character"
 
 export function summonState(u: Creature, ids: Map<Creature, string>, now: number) {
     const master = u.master,
@@ -10,6 +12,7 @@ export function summonState(u: Creature, ids: Map<Creature, string>, now: number
     if (!owner) return
     return {
         owner,
+        beast:u instanceof WildBeast?u.snapshot():undefined,
         remaining: master instanceof Chichi ? Math.max(0, master.cloneUntil - now) : undefined,
         baseScale: u.baseScale,
         baseSpeed: u.baseSpeed,
@@ -28,6 +31,13 @@ export function restoreSummon(a: ActorState, units: Map<string, Creature>) {
     const s = a.summon!
     const owner = units.get(s.owner)
     if (!owner) return
+    if(s.beast){
+        const beast=(owner as Character).bond?.create(s.beast.slot,a,a.name)
+        if(!beast)return
+        beast.id=a.id
+        units.set(a.id,beast)
+        return
+    }
     const u =
         owner instanceof Chichi ? owner.invoke(s.remaining, a) : Summon.summon(a.name, owner, { scale: s.baseScale, speed: s.baseSpeed }, a)
     if (!u) return

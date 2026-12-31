@@ -23,6 +23,7 @@ import { isPreparing } from "../../systems/Run/Preparation"
 import { duringTrade } from "../../systems/Audio/CommerceAudio"
 
 export interface CharacterDto {
+    formation?: import("./BeastPlacement").Formation
     level: number
     name: string
     id: string
@@ -34,6 +35,7 @@ export interface CharacterDto {
 }
 
 export class Character extends Creature {
+    bond?: import("../classes/silvano/WildBond").WildBond
     declare team: PlayerTeam
     private levelBadge!: LevelBadge
     private readonly badgeDepth: number
@@ -194,7 +196,7 @@ export class Character extends Creature {
             this.tradeGesture = {}
             this.scene.audioDirector?.play("liftHero", { x: this.x, y: this.y })
 
-            this.items.forEach((item) => item.sprite.setVisible(false))
+            this.items.forEach((item) => item.sprite?.setVisible(false))
 
             // remember original pos in case drop is invalid
             this.preDrag = { x: this.x, y: this.y }
@@ -280,6 +282,7 @@ export class Character extends Creature {
 
             const panel = this.scene.preparation?.targetAt(pointer.x, pointer.y)
             if (panel) {
+                if(this.master) return this.returnToBoardPosition()
                 const audio = this.scene.audioDirector
                 if (panel === "bench") EventBus.emit("bench-character-tavern", this)
                 if (panel === "store") EventBus.emit("sell-character-shopkeeper", this)
@@ -297,12 +300,15 @@ export class Character extends Creature {
                 this.returnToBoardPosition()
                 return
             }
-            const snapped = this.scene.grid.snapCharacter(this, pointer.worldX, pointer.worldY)
+            const team = this.scene.playerTeam
+            const snapped = grid.snapCharacter(this, pointer.worldX, pointer.worldY)
             if (snapped) {
+                // Swapping a beast with its own master can replace the dragged sprite.
+                if (!this.scene) return team.saveCurrentCharacters()
                 this.scene.audioDirector?.play("landHero", { x: this.boardX, y: this.boardY })
                 this.onPlacementChange()
                 this.refreshStats()
-                this.team.saveCurrentCharacters()
+                team.saveCurrentCharacters()
             } else {
                 this.scene.audioDirector?.commerce?.report("refused")
                 this.returnToBoardPosition()
@@ -361,7 +367,7 @@ export class Character extends Creature {
     /** Restores everything a drag changed on screen, whatever the drop outcome. */
     private finishDragVisuals() {
         if (!this.scene) return
-        this.items.forEach((item) => item.sprite.setVisible(true))
+        this.items.forEach((item) => item.sprite?.setVisible(true))
         this.globalDragCtrl?.abort()
         this.globalDragCtrl = undefined
 

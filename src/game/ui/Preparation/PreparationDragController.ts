@@ -157,8 +157,9 @@ export class PreparationDragController {
         const result = this.resolve(dto, source, p, e)
         if (source === "store") {
             this.hud.indicate(source, result?.reserve ? "bench" : undefined)
-            this.hud.showReserveHint(result?.redirected ? a.figure : undefined)
         }
+        const shortage=dto.name==="silvano"&&!result&&!this.hud.targetAt(p.x,p.y)
+        this.hud.showReserveHint(shortage||result?.redirected?a.figure:undefined,shortage?"Silvano precisa de 3 casas livres:\numa para ele e duas para suas feras.":undefined)
         if (result?.cell) this.scene.grid.showHighlightAtWorld(result.world.x, result.world.y)
         else this.scene.grid.hideHighlight()
         if (result) a.figure.clearTint()

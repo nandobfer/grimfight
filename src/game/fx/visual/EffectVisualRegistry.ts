@@ -100,6 +100,11 @@ export const paladinVisuals = {
     cross: new JsonAtlasEffectVisualDefinition("holy-cross", "holy_cross", "announcement"),
 }
 export const natureVisuals = {
+    bolt:new JsonAtlasEffectVisualDefinition("nature-bolt","fx-nature-bolt","flight"),
+    call:new JsonAtlasEffectVisualDefinition("pack-call","fx-pack-call","activation"),
+    fury:new JsonAtlasEffectVisualDefinition("pack-fury","fx-pack-fury","announcement"),
+    grief:new JsonAtlasEffectVisualDefinition("wild-grief","fx-wild-grief","announcement"),
+    dive:new JsonAtlasEffectVisualDefinition("raven-dive","fx-raven-dive","contact"),
     mist: new JsonAtlasEffectVisualDefinition("druid-mist", "fx-druid-mist", "activation"),
     heal: new JsonAtlasEffectVisualDefinition("nature-heal", "fx-nature-heal", "healing"),
     bite: new JsonAtlasEffectVisualDefinition("rake-bite", "fx-rake-bite", "contact"),
