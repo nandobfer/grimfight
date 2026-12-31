@@ -150,6 +150,48 @@ it.each([[0,false],[2,false],[0,true],[2,true]] as const)("Flicker Blade mantém
     }
 })
 
+it.each([false, true])("Flicker Blade e Titan's Resolve preservam AD, AP e poção nas duas ordens, Gunblade=%s", gunblade => {
+    const equipped = [{key:"flickerblade", id:"blade"}, {key:"titanresolve", id:"titan"}]
+    if (gunblade) equipped.push({key:"hextechgunblade", id:"gun"})
+    function setup() {
+        const { units:[u], gear } = group("abel")
+        gear.sync(u, equipped)
+        const progress = (id: string) => [...u.items].find(item => item.id === id)!.expedition!
+        const values = () => [u.attackDamage, u.abilityPower, u.shieldGrant(AdventureHealthPotion.dose(u))]
+        return {u, gear, progress, values}
+    }
+    function simulate(attackFirst: boolean) {
+        const live = setup(), {u, gear, progress} = live
+        const enemy = CharacterRegistry.create("laherce",u.scene,"enemy")
+        Object.assign(enemy,{team:u.scene.enemyTeam})
+        u.adventureCombat!.contact(enemy)
+        u.health = u.maxHealth / 2
+        if (attackFirst) u.emit("afterAttack", enemy)
+        u.emit("damage-taken", 1, enemy)
+        if (!attackFirst) u.emit("afterAttack", enemy)
+        const expected = live.values()
+        const hits = {blade:progress("blade").hits, titan:progress("titan").hits}
+        expect(hits).toEqual({blade:1,titan:1})
+        const saved = JSON.parse(JSON.stringify({hits, hp:u.health, combat:u.adventureCombat!.snapshot(0)}))
+        const restored = setup()
+        restored.u.adventureCombat!.resume(saved.combat,0)
+        restored.u.health = saved.hp
+        for (const id of Object.keys(hits)) restored.progress(id).hits = saved.hits[id]
+        restored.gear.rebuild(restored.u)
+        gear.rebuild(u)
+        for (const run of [live, restored]) {
+            run.values().forEach((value,i) => expect(value).toBeCloseTo(expected[i], 8))
+            const sheet = projectStats(run.u,equipped,hits)
+            expect(sheet.attackDamage).toBeCloseTo(expected[0], 8)
+            expect(sheet.abilityPower).toBeCloseTo(expected[1], 8)
+            expect(divineProtection(AdventureHealthPotion.dose(run.u),sheet.abilityPower,run.u.baseAbilityPower)).toBeCloseTo(expected[2], 8)
+        }
+        return expected
+    }
+    const first = simulate(true)
+    simulate(false).forEach((value,i) => expect(value).toBeCloseTo(first[i], 8))
+})
+
 it("Abel mantém o bônus e o saldo ao reconstruir equipamento, até a segunda morte", () => {
     const { units, apply, gear } = group("abel", "arthas")
     const u = units[0]

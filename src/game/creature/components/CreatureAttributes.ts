@@ -13,6 +13,7 @@ import { FinalStatMultiplier } from "./FinalStatMultiplier"
 export class CreatureAttributes {
     private static readonly rebirth = {}
     private rebirthFactor = 0
+    private combatStackFactor = 0
 
     /** Flat contribution after item subtotals, before final amplification. */
     setRebirth(factor?: number) {
@@ -20,10 +21,18 @@ export class CreatureAttributes {
         this.damage.set(CreatureAttributes.rebirth, factor ? { flat: this.owner.baseAttackDamage * factor, percent: 0 } : undefined)
         this.power.set("trait:Deatheater", factor ? { flat: this.owner.baseAbilityPower * factor, percent: 0 } : undefined)
     }
-    /** Expedition item stacks use the same subtotal as equipment rebuilds, before Deatheater. */
+    /** Base-stat gains from combat stay independent of relative equipment stacks. */
+    addBaseCombatStacks(factor: number) {
+        this.combatStackFactor += factor
+        this.addValue("attackDamage", this.owner.baseAttackDamage * factor)
+        this.addValue("abilityPower", this.owner.baseAbilityPower * factor)
+    }
+
+    /** Include fixed gear and earlier relative stacks, regardless of combat event order. */
     addEquipmentStack(percent: number) {
-        const ad = this.damage.subtotal - this.owner.baseAttackDamage * this.rebirthFactor
-        const ap = this.power.subtotal - this.owner.baseAbilityPower * this.rebirthFactor
+        const excluded = this.rebirthFactor + this.combatStackFactor
+        const ad = this.damage.subtotal - this.owner.baseAttackDamage * excluded
+        const ap = this.power.subtotal - this.owner.baseAbilityPower * excluded
         this.addValue("attackDamage", ad * percent / 100)
         this.addValue("abilityPower", ap * percent / 100)
     }
@@ -55,6 +64,7 @@ export class CreatureAttributes {
         this.damage.reset(attackDamage)
         this.power.reset(abilityPower)
         this.rebirthFactor = 0
+        this.combatStackFactor = 0
         this.druidBonus = 0
         Object.assign(this.owner, stats)
         this.owner.armorPenetration = 0

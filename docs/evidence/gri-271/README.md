@@ -31,6 +31,10 @@ Suíte completa, TypeScript, atlas e inventários ficam para o GitHub Actions.
 
 Em `__tests__/game-adventure/AdventureTraits.test.ts`, os dois cenários com Arcane Gunblade falharam antes da correção. Com um acúmulo após reviver, o AD projetado era 158,266 e o efetivo era 158,406. A composição da Aventura agora restaura os acúmulos após os atributos de todos os equipamentos e antes do bônus de Deatheater. O arquivo passou em 15/15 testes. Os casos com e sem Gunblade comparam AD, AP e escudo previsto da poção em combate, na projeção, após reconstruir e após restaurar o estado de combate e o contador.
 
+### Terceira revisão · Flicker Blade e Titan’s Resolve
+
+Antes da correção, atacar e depois receber dano fazia o AD passar de 80,0625 para 80,06775 na reconstrução com Arcane Gunblade. Na Aventura, o bônus de combate de Titan’s Resolve agora fica fora da base percentual de Flicker Blade. A contribuição fixa de Gunblade permanece nessa base. `__tests__/game-adventure/AdventureTraits.test.ts` passou em 17/17 testes, comparando AD, AP e escudo previsto da poção nas duas ordens de contato, com e sem Gunblade, na projeção, na reconstrução e na retomada do estado e dos contadores.
+
 ### Conferência pendente na prévia atualizada
 
 1. Na Torre, colocar Abel sozinho contra um inimigo resistente em alcance contínuo. Acompanhar duas barras: fim do golpe, mana consumida, sacrifício, escudo, mangual consagrado e Absolvição. Repetir com velocidade de ataque aumentada e Holy ativo.

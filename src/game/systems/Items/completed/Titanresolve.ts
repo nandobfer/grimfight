@@ -34,8 +34,7 @@ export class Titanresolve extends Item {
         if (this.expedition?.preview) {
             creature.attackSpeed += (creature.baseAttackSpeed * AS_PERCENT) / 100
             creature.armor += ARMOR + STACK_ARMOR * this.expedition.hits
-            creature.addStatValue("attackDamage", ((creature.baseAttackDamage * STACK_PERCENT) / 100) * this.expedition.hits)
-            creature.addStatValue("abilityPower", ((creature.baseAbilityPower * STACK_PERCENT) / 100) * this.expedition.hits)
+            creature.attributes.addBaseCombatStacks(this.expedition.hits * STACK_PERCENT / 100)
             return
         }
         const scope = this.modifierScope(creature)
@@ -50,6 +49,11 @@ export class Titanresolve extends Item {
         const speed = (creature.baseAttackSpeed * AS_PERCENT) / 100
         const ad = (creature.baseAttackDamage * STACK_PERCENT) / 100
         const ap = (creature.baseAbilityPower * STACK_PERCENT) / 100
+        const applyStacks = (delta: number) => {
+            if (this.expedition) return creature.attributes.addBaseCombatStacks(delta * STACK_PERCENT / 100)
+            creature.addStatValue("attackDamage", ad * delta)
+            creature.addStatValue("abilityPower", ap * delta)
+        }
         creature.attackSpeed += speed
         creature.armor += ARMOR
 
@@ -59,8 +63,7 @@ export class Titanresolve extends Item {
         const restore = () => {
             const delta = this.stacks - applied
             if (!delta) return
-            creature.addStatValue("attackDamage", ad * delta)
-            creature.addStatValue("abilityPower", ap * delta)
+            applyStacks(delta)
             creature.armor += STACK_ARMOR * delta
             if (this.stacks === MAX_STACKS) {
                 const restoreGrowth = () => {
@@ -80,8 +83,7 @@ export class Titanresolve extends Item {
             if (!creature.isRefreshing) {
                 creature.attackSpeed -= speed
                 creature.armor -= ARMOR + STACK_ARMOR * applied
-                creature.addStatValue("attackDamage", -ad * applied)
-                creature.addStatValue("abilityPower", -ap * applied)
+                applyStacks(-applied)
                 if (appliedGrowth) creature.scale -= appliedGrowth
             }
             if (this.user !== creature) this.holder = undefined
