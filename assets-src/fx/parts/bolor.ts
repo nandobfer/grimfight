@@ -41,11 +41,11 @@ export const bolorEffects = [
         "cap",
         20,
         20,
-        (t, _, p) => `<g transform="scale(${0.94 + 0.1 * Math.sin(t * 2 * Math.PI)})" stroke="#241730" stroke-width="1.3">
+        (t, random, p) => `<g transform="scale(${0.94 + 0.1 * Math.sin(t * 2 * Math.PI)})" stroke="#241730" stroke-width="1.3">
         <path fill="#f4d9a1" d="M-3 7Q0 3 -2 -1H2L3 7Z"/>
         <ellipse rx="7" ry="2.5" fill="${p.lime}"/>
         <path d="M-7 0Q-1 -14 7 0Q0 -2 -7 0Z" fill="${p.violet}"/>
-        <path d="M-4 -2l2 -2M1 -4l2 1" stroke="${p.lime}" stroke-width="2"/></g>`,
+        <path transform="translate(${random() - 0.5} 0)" d="M-4 -2l2 -2M1 -4l2 1" stroke="${p.lime}" stroke-width="2"/></g>`,
         true,
     ),
     clip(
@@ -61,11 +61,11 @@ export const bolorEffects = [
             <ellipse cx="4" rx="${3 - 2 * t}" ry="1" fill="${p.lime}"/></g>`,
             ).join(""),
     ),
-    clip("return", 80, 26, (t, _, p) =>
+    clip("return", 80, 26, (t, random, p) =>
         [-1, 1, 0]
             .map((i) => {
                 const x = 70 * t - 35,
-                    y = i * Math.sin(t * Math.PI) * 8
+                    y = i * Math.sin(t * Math.PI) * (7 + 2 * random())
                 return `<path d="M-35 0Q${x - 12} ${-y} ${x} ${y}" fill="none" stroke="${i ? p.moss : p.lime}" stroke-width="1.5"/>
         <ellipse cx="${x}" cy="${y}" rx="3" ry="1.6" fill="${p.lime}"/>`
             })
@@ -75,11 +75,11 @@ export const bolorEffects = [
         "pulse",
         56,
         56,
-        (t, _, p) =>
-            `<circle r="${24 - 14 * t}" fill="url(#mist)"/><circle r="${6 + 19 * t}" fill="none" stroke="${p.lime}" stroke-width="${3 - 2 * t}"/>` +
+        (t, random, p) =>
+            `<circle r="${19 - 9 * t + 8 * Math.sin(Math.PI * t)}" fill="url(#mist)"/><circle r="${6 + 19 * t}" fill="none" stroke="${p.lime}" stroke-width="${3 - 2 * t}"/>` +
             Array.from(
                 { length: 9 },
-                (_, i) => `<path transform="rotate(${i * 40}) translate(${17 - 14 * t})" d="M0 0L5 -2L8 0L5 2Z" fill="${p.lime}"/>`,
+                (_, i) => `<path transform="rotate(${i * 40 + 6 * (random() - 0.5)}) translate(${17 - 14 * t})" d="M0 0L5 -2L8 0L5 2Z" fill="${p.lime}"/>`,
             ).join(""),
     ),
 ]

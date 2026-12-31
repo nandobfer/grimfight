@@ -942,7 +942,7 @@
     },
     "attacking1_up_3": {
       "frame": {
-        "x": 446,
+        "x": 354,
         "y": 359,
         "w": 51,
         "h": 52
@@ -1062,18 +1062,18 @@
     },
     "attacking1_left_3": {
       "frame": {
-        "x": 591,
+        "x": 640,
         "y": 359,
-        "w": 44,
-        "h": 50
+        "w": 47,
+        "h": 48
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
-        "x": 7,
+        "x": 4,
         "y": 12,
-        "w": 44,
-        "h": 50
+        "w": 47,
+        "h": 48
       },
       "sourceSize": {
         "w": 64,
@@ -1082,10 +1082,10 @@
     },
     "attacking1_left_4": {
       "frame": {
-        "x": 252,
+        "x": 499,
         "y": 359,
         "w": 44,
-        "h": 53
+        "h": 49
       },
       "rotated": false,
       "trimmed": true,
@@ -1093,7 +1093,7 @@
         "x": 7,
         "y": 11,
         "w": 44,
-        "h": 53
+        "h": 49
       },
       "sourceSize": {
         "w": 64,
@@ -1182,7 +1182,7 @@
     },
     "attacking1_down_3": {
       "frame": {
-        "x": 390,
+        "x": 298,
         "y": 359,
         "w": 54,
         "h": 52
@@ -1302,18 +1302,18 @@
     },
     "attacking1_right_3": {
       "frame": {
-        "x": 637,
+        "x": 591,
         "y": 359,
-        "w": 44,
-        "h": 50
+        "w": 47,
+        "h": 48
       },
       "rotated": false,
       "trimmed": true,
       "spriteSourceSize": {
         "x": 13,
         "y": 12,
-        "w": 44,
-        "h": 50
+        "w": 47,
+        "h": 48
       },
       "sourceSize": {
         "w": 64,
@@ -1322,10 +1322,10 @@
     },
     "attacking1_right_4": {
       "frame": {
-        "x": 344,
+        "x": 545,
         "y": 359,
         "w": 44,
-        "h": 53
+        "h": 49
       },
       "rotated": false,
       "trimmed": true,
@@ -1333,7 +1333,7 @@
         "x": 13,
         "y": 11,
         "w": 44,
-        "h": 53
+        "h": 49
       },
       "sourceSize": {
         "w": 64,
@@ -1522,7 +1522,7 @@
     },
     "attacking2_left_3": {
       "frame": {
-        "x": 158,
+        "x": 110,
         "y": 359,
         "w": 46,
         "h": 53
@@ -1722,7 +1722,7 @@
     },
     "attacking2_right_3": {
       "frame": {
-        "x": 110,
+        "x": 158,
         "y": 359,
         "w": 46,
         "h": 53
@@ -1942,10 +1942,10 @@
     },
     "casting_left_2": {
       "frame": {
-        "x": 252,
+        "x": 499,
         "y": 359,
         "w": 44,
-        "h": 53
+        "h": 49
       },
       "rotated": false,
       "trimmed": true,
@@ -1953,7 +1953,7 @@
         "x": 7,
         "y": 11,
         "w": 44,
-        "h": 53
+        "h": 49
       },
       "sourceSize": {
         "w": 64,
@@ -1962,10 +1962,10 @@
     },
     "casting_left_3": {
       "frame": {
-        "x": 499,
+        "x": 453,
         "y": 359,
         "w": 44,
-        "h": 52
+        "h": 51
       },
       "rotated": false,
       "trimmed": true,
@@ -1973,7 +1973,7 @@
         "x": 8,
         "y": 9,
         "w": 44,
-        "h": 52
+        "h": 51
       },
       "sourceSize": {
         "w": 64,
@@ -1982,7 +1982,7 @@
     },
     "casting_left_4": {
       "frame": {
-        "x": 298,
+        "x": 206,
         "y": 359,
         "w": 44,
         "h": 53
@@ -2222,10 +2222,10 @@
     },
     "casting_right_2": {
       "frame": {
-        "x": 344,
+        "x": 545,
         "y": 359,
         "w": 44,
-        "h": 53
+        "h": 49
       },
       "rotated": false,
       "trimmed": true,
@@ -2233,7 +2233,7 @@
         "x": 13,
         "y": 11,
         "w": 44,
-        "h": 53
+        "h": 49
       },
       "sourceSize": {
         "w": 64,
@@ -2242,10 +2242,10 @@
     },
     "casting_right_3": {
       "frame": {
-        "x": 545,
+        "x": 407,
         "y": 359,
         "w": 44,
-        "h": 52
+        "h": 51
       },
       "rotated": false,
       "trimmed": true,
@@ -2253,7 +2253,7 @@
         "x": 12,
         "y": 9,
         "w": 44,
-        "h": 52
+        "h": 51
       },
       "sourceSize": {
         "w": 64,
@@ -2262,7 +2262,7 @@
     },
     "casting_right_4": {
       "frame": {
-        "x": 206,
+        "x": 252,
         "y": 359,
         "w": 44,
         "h": 53

@@ -14,13 +14,19 @@ import {
 
 export const BOLOR_RIG = proportionedHumanoidRig("bolor", { shoulder: 2, headDrop: 1, headForward: -4, arm: 2, hip: 1 })
 function heave(angle: number, bend: number, drop: number, bloom: number, sweep = 0): Pose {
-    const arms = { ...frontArms(16, 6), upperArmL: { rot: angle }, lowerArmL: { rot: bend, x: sweep } }
+    // As the torso drops, lift the hammer shoulder enough to plant its end above the soles.
+    const lift = Math.max(0, drop)
+    const arms = { ...frontArms(16, 6), upperArmL: { rot: angle, y: -lift }, lowerArmL: { rot: bend, x: sweep } }
     return plantFeet({
         bones: { torso: { y: drop }, head: { rot: -drop * 2 }, upperArmR: { rot: -12 - bloom * 24 } },
         views: {
             front: arms,
             back: { ...arms, handL: { y: -drop } },
-            side: { ...sideArms(angle + 10, 10 - angle / 4, bend), torso: { rot: -drop * 3, y: drop } },
+            side: {
+                ...sideArms(angle + 10, 10 - angle / 4, bend),
+                upperArmL: { rot: angle + 10, y: -2 * lift },
+                torso: { rot: -drop * 3, y: drop },
+            },
         },
         effects: { bloom },
     })
