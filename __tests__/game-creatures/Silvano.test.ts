@@ -50,7 +50,7 @@ import { CombatProximity } from "../../src/game/systems/Movement/CombatProximity
 import { DungeonOccupancy } from "../../src/game/systems/Adventure/Dungeon/DungeonOccupancy"
 import { Silvia } from "../../src/game/creature/classes/Silvia"
 
-function expedition(row: number, attempt: string, spent: string[] = []) {
+function expedition(row: number, attempt: string, spent: string[] = [], phase: "explore" | "battle" = "explore") {
     const arena = battle(row)
     const { scene, m, enemy, u, v } = arena
     const clock = { nowMs: 0, frameDeltaMs: 20 }
@@ -83,7 +83,7 @@ function expedition(row: number, attempt: string, spent: string[] = []) {
         state: "fighting",
         combatClock: clock,
         economy: { gear },
-        expedition: { phase: "exploring" },
+        expedition: { phase },
         playerTeam: { getChildren: (includeMinions: boolean) => (includeMinions ? [m, ...m.bond.beasts] : [m]) },
     })
     scene.events.on("preupdate", adventure["advanceCombat"])
@@ -426,6 +426,58 @@ it("ends grief between encounters even while Silvano stays down", () => {
     frame()
     expect(m.bond.engaged).toBe(true)
     expect(u.attackDamage).toBe(base)
+})
+
+it.each(["expired", "active", "boss"])("reconciles grief on checkpoint resume: %s", (state) => {
+    const phase = state === "boss" ? "battle" : "explore"
+    const { m, u, v, enemy, frame, clock } = expedition(4, "before-save", [], phase)
+    const base = u.attackDamage
+    u.adventureCombat!.contact(enemy)
+    frame()
+    m.takeDamage(m.maxHealth * 5, enemy, "normal")
+    v.takeDamage(v.maxHealth * 5, enemy, "normal")
+    const grief = u.attackDamage
+    expect(grief).toBeGreaterThan(base)
+    if (state !== "active") {
+        // Save on the very frame that advance() expires the last clock, before explore() runs again.
+        const ticking = () => [m, u, v].some(actor => actor.adventureCombat?.fighting)
+        for (let i = 0; i < DISENGAGE_MS / clock.frameDeltaMs + 2 && ticking(); i++) frame()
+        expect(ticking()).toBe(false)
+        expect(m.bond.engaged).toBe(state === "boss")
+    }
+    expect(u.mourning).toBe(true)
+    const ids = new Map<Creature, string>([[m, "silvano"], [u, "summon:1"]])
+    const actors = Array.from(ids, ([actor, id]) => {
+        const { name, x, y, active, health, mana, energy, rage, shield, facing } = actor
+        return {
+            id, name, x, y, active, health, mana, energy, rage, shield, facing, items: [],
+            combat: actor.adventureCombat!.snapshot(clock.nowMs),
+            summon: summonState(actor, ids, clock.nowMs),
+        }
+    })
+    const saved = JSON.parse(JSON.stringify({ actors, expedition: { phase } }))
+    const next = expedition(4, "after-save", [], phase)
+    next.m.bond.clear()
+    const units = new Map<string, Creature>([["silvano", next.m]])
+    const snapshot: AdventureFloorSnapshot = Object.assign(Object.create(AdventureFloorSnapshot.prototype), {
+        groups: [],
+        actors: () => units,
+        flow: { ruler: next.enemy, resume: vi.fn(), group: { restore: vi.fn(), replayMinions: vi.fn() } },
+        sight: { geo: { applyDoors: vi.fn() }, resume: vi.fn() },
+        economy: { gear: next.gear, formation: { resumeSelection: vi.fn() } },
+    })
+    snapshot.resume(saved, vi.fn())
+    const wolf = next.m.bond.beasts[0]
+    expect(next.m.active).toBe(false)
+    expect(next.m.bond.engaged).toBe(state !== "expired")
+    expect(wolf.mourning).toBe(state !== "expired")
+    expect(wolf.attackDamage).toBe(state === "expired" ? base : grief)
+    if (state === "expired") {
+        wolf.adventureCombat!.contact(next.enemy)
+        next.frame()
+        expect(next.m.bond.engaged).toBe(true)
+        expect(wolf.attackDamage).toBe(base)
+    }
 })
 
 it("retains grief damage across Hullcrusher isolation changes", () => {

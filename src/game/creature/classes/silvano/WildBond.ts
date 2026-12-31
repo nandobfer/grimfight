@@ -72,6 +72,12 @@ export class WildBond {
         return this.boss || this.master.adventureCombat?.fighting || this.beasts.some((u) =>
             u.adventureCombat?.fighting || (u.active && u instanceof OmenRaven && u.phase !== "orbit"))
     }
+    resumeCombat(boss: boolean) {
+        // A checkpoint can capture expired clocks one frame before explore clears grief.
+        this.boss = boss
+        this.wasEngaged = this.engaged
+        if (!this.wasEngaged) for (const u of this.beasts) if (u.mourning) u.calm()
+    }
     explore(boss: boolean, gear: AdventureEquipment) {
         this.boss = boss
         const m = this.master

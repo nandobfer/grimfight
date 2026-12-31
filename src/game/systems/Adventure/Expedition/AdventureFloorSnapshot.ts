@@ -1,4 +1,5 @@
 import { OmenRaven, WildBeast } from "../../../creature/classes/silvano/WildBeast"
+import { Silvano } from "../../../creature/classes/Silvano"
 import { LichBane } from '../../Items/artifact/LichBane'
 import { Slime } from '../../../creature/monsters/Slime'
 import { AdventureEnemy } from '../AdventureEnemy'
@@ -210,6 +211,7 @@ export class AdventureFloorSnapshot {
             if (a.ai) agents.get(a.id)?.resume(a.ai, now)
         }
         this.flow.resume(s.expedition)
+        for (const u of units.values()) if (u instanceof Silvano) u.bond.resumeCombat(battle)
     }
     resumeActions(s: FloorState) {
         const units = this.actors()

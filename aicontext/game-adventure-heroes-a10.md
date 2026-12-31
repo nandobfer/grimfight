@@ -35,7 +35,7 @@ Silvano é selecionável como humano ou companheiro. A postura da ficha escolhe 
 
 O estado salvo de cada fera registra os IDs das réplicas com carga consumida e, para corvos, o ângulo da órbita. A retomada reconstrói o consumo antes de aplicar os itens; saves antigos sem esses campos usam a carga e a posição angular iniciais. O recálculo da composição libera os efeitos dos beneficiários anteriores, inclusive feras. Luto modifica o passo de caminhada e esquiva antes da lentidão da teia. Corvos permanecem expostos até concluir a subida.
 
-O vínculo encerra o Luto ao desengajar mesmo com Silvano caído. Enquanto ativo, o bônus de ataque é recomposto por fonte após o recálculo de equipamentos, inclusive por mudança de isolamento. A barra da fera acompanha seu recurso efetivo. Corvos não participam do desvio entre criaturas, mas continuam nas consultas de área. Durante puxões, o controle externo suspende o avanço e o impacto do rasante.
+O vínculo encerra o Luto ao desengajar mesmo com Silvano caído. Na retomada, após restaurar os relógios de todo o vínculo e a fase da expedição, remove o Luto se o combate já terminou, inclusive em saves do quadro de expiração. Enquanto ativo, o bônus de ataque é recomposto por fonte após o recálculo de equipamentos, inclusive por mudança de isolamento. A barra da fera acompanha seu recurso efetivo. Corvos não participam do desvio entre criaturas, mas continuam nas consultas de área. Durante puxões, o controle externo suspende o avanço e o impacto do rasante.
 
 O voo salva a identidade da presa separada da mira atual. Após reconstruir os atores, a retomada distingue a perda de mira sobre uma presa viva da morte da presa. Em saves anteriores, usa a mira restaurada quando disponível.
 
