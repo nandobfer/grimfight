@@ -5,15 +5,29 @@ import { readRunKey, repairRunWrite, requestRunWrite, runBatch } from "../../sys
 import { RunCatalog, sanitizeStoreItems } from "../../systems/Run/RunSaveSchema"
 import { isPreparing } from "../../systems/Run/Preparation"
 import { CharacterRegistry } from "../CharacterRegistry"
+import { TraitsRegistry } from "../../systems/Traits/TraitsRegistry"
 import { Character, CharacterDto } from "./Character"
 import { PlayerTeam } from "./PlayerTeam"
-import { PAID_REROLL_COST } from "./StoreReroll"
+import {
+    PAID_REROLL_COST,
+    STORE_INFLUENCED_OFFER_COUNT,
+    STORE_OFFER_COUNT,
+    STORE_UNIFORM_OFFER_COUNT,
+} from "./StoreReroll"
+import {
+    chooseInfluencedOfferNames,
+    hasStoreAffinityContext,
+    nextStorePrdMisses,
+    StoreOfferAffinity,
+    type StoreOfferContext,
+    type StoreTraitDefinition,
+} from "./StoreOfferPolicy"
 import { cellToCenter, confirmedCell, isAllowedCell, sameCell } from "./BoardPlacement"
 import { automaticDestination, purchasePlacement, type PurchaseDestination } from "./PurchasePlacement"
 
 export type { PurchaseDestination } from "./PurchasePlacement"
 
-const MAX_ITEMS_IN_STORE = 5
+const MAX_ITEMS_IN_STORE = STORE_OFFER_COUNT
 
 export interface StoreItem {
     character: CharacterDto
@@ -49,10 +63,34 @@ export class CharacterStore {
         return true
     }
 
-    private rollOffers(free: boolean) {
-        this.items = []
-        const highestPossibleLevel = Math.max(1, this.team.getHighestLevelChar(), this.team.bench.getHighestLevelChar())
+    private offerContext(): StoreOfferContext {
+        const board = (this.team.getChildren?.() ?? [])
+            .map((unit) => ({
+                name: unit.name,
+                level: unit.level,
+                merging: unit.merging,
+                grantedTraits: Array.from(unit.items ?? [])
+                    .map((item) => item.grantedTrait)
+                    .filter((trait): trait is string => Boolean(trait)),
+            }))
+        const bench = (this.team.bench?.characters ?? [])
+            .filter((dto) => !this.team.bench.isMergeDonor?.(dto.id))
+            .map((dto) => ({ name: dto.name, level: dto.level }))
+        const traits: StoreTraitDefinition[] = (TraitsRegistry.entries?.() ?? []).map(({ name, entry }) => {
+            const trait = new entry.ctor(entry.comp)
+            return { name, comp: entry.comp, stages: Array.from(trait.stages.keys()) }
+        })
+        return { board, bench, traits }
+    }
 
+    private pushOffer(definition: { offerDto: (id: string, level: number) => CharacterDto }, level: number) {
+        const id = RNG.uuid()
+        const dto = definition.offerDto(id, level)
+        this.items.push({ character: dto, cost: this.getCost(dto.level), sold: false })
+        return dto
+    }
+
+    private fillUniformOffers(highestPossibleLevel: number) {
         // Offers come from lightweight definitions: no combatant is built to price or describe them.
         for (let index = 1; index <= MAX_ITEMS_IN_STORE; index++) {
             const definition = CharacterRegistry.randomDefinition()
@@ -60,6 +98,66 @@ export class CharacterStore {
             const targetLevel = RNG.characterLevel(highestPossibleLevel)
             const dto = definition.offerDto(id, targetLevel)
             this.items.push({ character: dto, cost: this.getCost(dto.level), sold: false })
+        }
+    }
+
+    /** First store of a new run: uniform offers without consuming PRD protection or advancing it. */
+    shuffleInitial(): boolean {
+        runBatch(this.scene, () => {
+            this.items = []
+            const highestPossibleLevel = Math.max(1, this.team.getHighestLevelChar(), this.team.bench.getHighestLevelChar())
+            this.fillUniformOffers(highestPossibleLevel)
+            if (!this.scene.isHydratingSavedRun) EventBus.emit("character-store", this.items)
+            this.save()
+        })
+        return true
+    }
+
+    private rollOffers(free: boolean) {
+        this.items = []
+        const highestPossibleLevel = Math.max(1, this.team.getHighestLevelChar(), this.team.bench.getHighestLevelChar())
+        const context = this.offerContext()
+
+        if (!hasStoreAffinityContext(context)) {
+            // Empty board and tavern: every candidate has the same weight and no PRD direction applies.
+            this.fillUniformOffers(highestPossibleLevel)
+        } else {
+            for (let index = 1; index <= STORE_UNIFORM_OFFER_COUNT; index++) {
+                const definition = CharacterRegistry.randomDefinition()
+                const id = RNG.uuid()
+                const targetLevel = RNG.characterLevel(highestPossibleLevel)
+                const dto = definition.offerDto(id, targetLevel)
+                this.items.push({ character: dto, cost: this.getCost(dto.level), sold: false })
+            }
+            // The remaining influenced slots are generated below.
+
+            const affinity = new StoreOfferAffinity(context)
+            const allNames = CharacterRegistry.getAllRegistered?.() ?? []
+            const influencedLevels = Array.from({ length: STORE_INFLUENCED_OFFER_COUNT }, () =>
+                RNG.characterLevel(highestPossibleLevel),
+            )
+            const relevantSlots = allNames.length > 0
+                ? influencedLevels.map((level) => affinity.relevant(allNames, level))
+                : influencedLevels.map(() => [])
+            const misses = this.scene.runProgression?.storePrdMisses ?? 0
+
+            const allCandidates = allNames.length > 0 ? affinity.weights(allNames) : []
+            const influencedNames = allNames.length > 0
+                ? chooseInfluencedOfferNames(allCandidates, relevantSlots, misses, () => RNG.fraction())
+                : influencedLevels.map(() => undefined)
+            for (let index = 0; index < STORE_INFLUENCED_OFFER_COUNT; index++) {
+                const level = influencedLevels[index]
+                const name = influencedNames[index]
+                const definition = name === undefined ? CharacterRegistry.randomDefinition() : CharacterRegistry.definition(name)
+                this.pushOffer(definition, level)
+            }
+
+            const hasRelevant = this.items.some((item) =>
+                affinity.isRelevant(item.character.name, item.character.level),
+            )
+            const next = nextStorePrdMisses(misses, hasRelevant)
+            if (this.scene.runProgression) this.scene.runProgression.storePrdMisses = next
+            this.scene.saveProgress?.()
         }
 
         if (!free) {
@@ -93,11 +191,11 @@ export class CharacterStore {
         }
 
         if (this.items.length === 0) {
-            this.rollOffers(true)
+            // The bench may already be loaded while the board is still missing.
+            this.fillUniformOffers(Math.max(1, this.team.getHighestLevelChar(), this.team.bench.getHighestLevelChar()))
             repaired = true
-        } else if (!this.scene.isHydratingSavedRun) {
-            EventBus.emit("character-store", this.items)
         }
+        if (!this.scene.isHydratingSavedRun) EventBus.emit("character-store", this.items)
 
         if (repaired) repairRunWrite(this.scene, "store", () => JSON.stringify(this.items))
     }

@@ -104,6 +104,8 @@ export interface GameProgressDto {
     availableItems: SavedItem[]
     claimedItemChoiceFloors?: number[]
     pendingItemChoices?: PendingItemChoices
+    /** Consecutive store refreshes without a relevant offer (hidden store PRD state). */
+    storePrdMisses?: number
     record?: GameRecord
     /** Identity of the run, so its record is kept once. */
     runId?: string
@@ -1262,7 +1264,7 @@ export class Game extends Scene {
             this.events.emit("gameover")
             this.buildFloor()
             this.playerTeam.bench.clear()
-            this.playerTeam.store.shuffle()
+            this.playerTeam.store.shuffleInitial()
         })
 
         EventBus.emit("gameover")
@@ -1438,6 +1440,7 @@ export class Game extends Scene {
             availableItems: this.inventory.serialize(),
             claimedItemChoiceFloors: Array.from(this.claimedItemChoiceFloors.values()),
             pendingItemChoices: this.runProgression.pendingItemChoices,
+            storePrdMisses: this.runProgression.storePrdMisses,
             runId: this.runProgression.runId,
         }
         if (this.currentEncounter?.floor === this.floor) progress.encounter = this.currentEncounter
