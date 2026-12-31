@@ -1,26 +1,51 @@
 import { setup } from "../support/neryssaArena"
 import { expect, it } from "vitest"
 import { AdventureLifeTide } from "../../src/game/systems/Adventure/Heroes/AdventureLifeTide"
-import { DungeonLayout } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { DungeonLayout, tile } from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import { DungeonGeometry } from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
+import { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
+import { AdventureEnemy } from "../../src/game/systems/Adventure/AdventureEnemy"
+import { AdventureEnemySimulation } from "../../src/game/systems/Adventure/AdventureEnemySimulation"
+import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
+import { AdventureController } from "../../src/game/systems/Adventure/AdventureController"
 import type { Creature } from "../../src/game/creature/Creature"
 
 it("a Maré lançada acerta mesmo depois que Neryssa recua atrás da quina", () => {
     const { scene, unit, target, refill, tick } = setup()
-    const map = new DungeonLayout(7, 7, 0)
-    map.carve(0, 0, 7, 7)
-    map.rooms.push({ x: 3, y: 3, id: 0, role: "sala", area: { x: 0, y: 0, width: 7, height: 7 } })
-    scene.tideArea = new AdventureLifeTide(map, 100, () => true)
-    Object.assign(unit, {
-        control: {
-            local: () => unit.x > 200,
-            clearLine: (from: { x: number }) => from.x > 200,
-            canCast: () => unit.canStartAbility(),
-        },
-    })
+    const map = new DungeonLayout(10, 9, 0)
+    map.carve(4, 1, 2, 7)
+    map.carve(1, 5, 5, 3)
+    map.rooms.push({ x: 4, y: 5, id: 0, role: "sala", area: { x: 1, y: 1, width: 5, height: 7 } })
+    const nav = new DungeonNavigation(new DungeonGeometry(map))
+    const group = new AdventureEnemySimulation()
+    const encounter = new AdventureEncounter("room", "caster")
+    const origin = { x: target.x, y: target.y }
+    const enemy = new AdventureEnemy(
+        target,
+        encounter,
+        unit,
+        nav,
+        { id: "guard", name: target.name, origin, patrol: [origin], seed: 1 },
+        group,
+    )
+    target.control = enemy
+    const controller = new AdventureController(unit, encounter, nav.geo)
+    unit.control = controller
+    scene.tideArea = new AdventureLifeTide(map, tile, (u, tracked) => u === target && enemy.eligibleForTide(tracked))
+    const perceive = (now: number) => {
+        group.update(unit)
+        enemy.behavior.step(now, controller.local(target) ? unit : undefined, false, true, true)
+    }
+    perceive(0)
+    expect(enemy.behavior.state).toBe("pursuit")
     refill()
     tick(100)
     expect([...unit.currents][0].target).toBe(target)
-    unit.teleportTo(50, 410)
+    unit.teleportTo(160, 410)
+    perceive(100)
+    expect(enemy.behavior.state).toBe("search")
+    expect(enemy.eligibleForTide(false)).toBe(false)
+    expect(controller.clearLine([...unit.currents][0].state, target)).toBe(true)
     expect(unit.canStartAbility()).toBe(false)
     tick()
     expect(target.health).toBeLessThan(target.maxHealth)

@@ -1,6 +1,6 @@
 import type { Creature } from "../../../creature/Creature"
 import type { Neryssa } from "../../../creature/classes/Neryssa"
-import { LifeTideFx, LifeTideImpactFx } from "../../../fx/LifeTideFx"
+import { LifeTideFx } from "../../../fx/LifeTideFx"
 import type { Game } from "../../../scenes/Game"
 import { DranhoArcaneChannelFx } from "../../../fx/DranhoArcaneChannelFx"
 import { SilviaChainsFx } from "../../../fx/SilviaChainsFx"
@@ -48,7 +48,7 @@ type Beam = { owner: number; target: number; sources: number[] }
 type Strand = { start: Point; lateralOffset: number; progress: number }
 type Chain = { id: string; depth: number; left: Strand; right: Strand; end: Point; pull?: number }
 type TideFrame = Point & {owner:number; id:number; angle:number; offensive:boolean}
-type Effects = { minions: Minion[]; beams: Beam[]; chains: Chain[]; tides?:TideFrame[]; splashes?:[number,boolean][] }
+type Effects = { minions: Minion[]; beams: Beam[]; chains: Chain[]; tides?:TideFrame[] }
 
 /** Only presentation objects live on the peer. No secondary combat groups or physics. */
 export class AdventureA10Events {
@@ -74,16 +74,11 @@ export class AdventureA10Events {
     private mists = new Map<string, RenewingMistChannel>()
     private chains = new Map<string, { fx: SilviaChainsFx; strands: Strand[] }>()
     private waves=new Map<string,LifeTideFx>()
-    private splashes:[number,boolean][]=[]
-    private impact=(_owner:Creature,_id:number,victim:Creature,offensive:boolean)=>{
-        const index=this.actors.indexOf(victim)
-        if(index>=0 && victim.visible)this.splashes.push([index,offensive])
-    }
     constructor(
         private game: Game,
         private actors: Creature[],
         private seesTide?: (point: Point) => boolean,
-    ) {game.events?.on('tide-impact',this.impact)}
+    ) {}
     capture(): Effects {
         const tides:TideFrame[]=[]
         const minions: Minion[] = [],
@@ -129,7 +124,7 @@ export class AdventureA10Events {
             }
             if (u.name === "silvia") for (const chain of (u as Silvia).visualChains()) chains.push({ ...chain, id: `${owner}:${chain.id}` })
         })
-        return { minions, beams, chains, tides, splashes:this.splashes.splice(0) }
+        return { minions, beams, chains, tides }
     }
     apply(state: Effects) {
         if (!state || !Array.isArray(state.minions) || !Array.isArray(state.beams) || !Array.isArray(state.chains)) return
@@ -145,11 +140,6 @@ export class AdventureA10Events {
         }
         for(const [key,fx] of this.waves)if(!live.has(key)){fx.destroy();this.waves.delete(key)}
         live.clear()
-        if(Array.isArray(state.splashes))for(const hit of state.splashes){
-            if(!Array.isArray(hit)||!Number.isInteger(hit[0])||typeof hit[1]!=='boolean')continue
-            const victim=this.actors[hit[0]]
-            if(victim?.visible)new LifeTideImpactFx(this.game,victim,hit[1]?'burst':'bubble')
-        }
         const now=performance.now()
         for(const [id,entry] of this.removed) if(entry.expires<=now) this.removed.delete(id)
         for (const m of state.minions) {
@@ -271,7 +261,6 @@ export class AdventureA10Events {
         }
     }
     dispose() {
-        this.game.events?.off('tide-impact',this.impact)
         this.apply({ minions: [], beams: [], chains: [] })
         this.resetSummonAudio()
     }

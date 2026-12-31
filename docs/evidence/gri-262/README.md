@@ -18,11 +18,18 @@ Em `/?preview=a10`, inicie com Neryssa ou escolha Jacrost e adicione Neryssa em 
 
 ## Verificações
 
+### Revisão 2
+
+- `AdventureNeryssa.test.ts`: com geometria em L, a IA passou de `pursuit` para `search` ao perder a heroína de vista. O jato manteve o caminho livre até o alvo e reduziu sua vida. O inimigo em busca permaneceu inelegível para uma nova seleção.
+- `AdventureNeryssaMultiplayer.test.ts`: a morte por dano com um aliado vivo produziu uma dissipação no convidado. A captura completa para um convidado seguida da captura comum para dois preservou a bolha. O primeiro convidado reutilizou o mesmo sprite; ambos descartaram a bolha quando o efeito acabou no anfitrião.
+
+Os três casos falharam antes da correção e passaram depois. Os dois arquivos somaram seis testes aprovados. A replicação foi verificada entre cenas simuladas, com captura e aplicação dos quadros de combate e A10.
+
 ### Revisão 1
 
 - `AdventureNeryssa.test.ts`: a visão de Neryssa autoriza o lançamento. Depois, a corrente verifica a cobertura a partir da própria posição na região original. Recuar atrás da quina impede outro lançamento, mas o jato em voo ainda reduz a vida do alvo.
 - `NeryssaCombat.test.ts`: com a mira básica em outro inimigo, Winter usa o congelamento da vítima da Maré para calcular o crítico.
-- `AdventureNeryssaMultiplayer.test.ts`: os impactos em atores seguem por `splashes`, sem cópia em `shots`. A aplicação conjunta mostra uma bolha, removida no encerramento. A visão dos integrantes vivos sobre a corrente mantém o rastro após a morte de Neryssa até o último impacto.
+- `AdventureNeryssaMultiplayer.test.ts`: a aplicação conjunta mostra uma bolha, removida no encerramento. A visão dos integrantes vivos sobre a corrente mantém o rastro após a morte de Neryssa até o último impacto.
 
 Os três arquivos passaram nos 11 casos da rodada.
 

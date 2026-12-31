@@ -21,8 +21,9 @@ import { bind } from "../../objects/StatusEffect/WoodlandBind"
 import { guardsRaised, permittedGuard } from '../MonsterAttacks/EnemyGuards'
 
 export class AdventureEnemy extends AdventureCombat {
-    get engaged() {
-        return this.group.band !== "far" && (this.behavior.state === "combat" || this.behavior.state === "pursuit")
+    eligibleForTide(tracked: boolean) {
+        const state = this.behavior.state
+        return this.group.band !== "far" && (state === "combat" || state === "pursuit" || (tracked && state === "search"))
     }
     readonly behavior = new AdventureEnemyBehavior()
     private readonly occupancy = new DungeonOccupancy()

@@ -64,4 +64,4 @@ O anfitrião replica guardas comuns como extras com identidade `guard:<sala>:<me
 
 ## Neryssa — Maré da Vida (GRI-262)
 
-`AdventureA10Events` leva a posição, direção e lado de cada Maré visível nos quadros da replicação. O convidado cria o rastro pela dupla conjuradora e identificador da corrente, descarta o que sumiu e apresenta impactos recebidos. Só o anfitrião escolhe alvos, calcula dano, desloca vítimas e concede escudos.
+`AdventureA10Events` leva a posição, direção e lado de cada Maré visível nos quadros da replicação. O convidado cria o rastro pela dupla conjuradora e identificador da corrente e descarta o que sumiu. As bolhas, explosões e a dissipação da morte seguem exclusivamente em `shots` de `AdventureCombatEvents`, com a mesma identidade de sprite em sincronizações privadas e coletivas. Só o anfitrião escolhe alvos, calcula dano, desloca vítimas e concede escudos.

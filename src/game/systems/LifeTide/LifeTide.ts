@@ -39,14 +39,14 @@ export class LifeTide {
         const { left, top, right, bottom } = scene.arenaBounds
         return { x: left, y: top, width: right - left, height: bottom - top }
     }
-    private static eligible(owner: Creature, target: Creature, zone: Region, offensive: boolean, from?: TideState) {
+    private static eligible(owner: Creature, target: Creature, zone: Region, offensive: boolean, from?: TideState, tracked = false) {
         return (
             target.active &&
             target.health > 0 &&
             target.maxHealth > 0 &&
             target.canBeTargeted &&
             !(offensive && target.isInvulnerable) &&
-            (owner.scene.tideArea?.eligible(owner, target, zone, offensive, from) ?? true)
+            (owner.scene.tideArea?.eligible(owner, target, zone, offensive, from, tracked) ?? true)
         )
     }
     static pick(owner: Creature, zone: Region, offensive = true, from?: TideState) {
@@ -117,7 +117,7 @@ export class LifeTide {
         if (!scene || scene.state !== "fighting") return this.life.dispose()
         const delta = combatDelta(scene)
         if (delta <= 0) return
-        if (!this.target || !LifeTide.eligible(u, this.target, s.zone, this.offensive, s)) {
+        if (!this.target || !LifeTide.eligible(u, this.target, s.zone, this.offensive, s, true)) {
             this.target = LifeTide.pick(u, s.zone, this.offensive, s)
             if (!this.target) return this.life.dispose()
         }
