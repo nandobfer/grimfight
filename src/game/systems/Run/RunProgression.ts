@@ -107,6 +107,8 @@ export interface RunProgressState {
     playerGold: number
     playerLives: number
     claimedItemChoiceFloors: Iterable<number>
+    /** Consecutive store refreshes without a relevant offer (missing on older saves). */
+    storePrdMisses?: number
     /** Missing on saves written before runs had an identity: the current one is kept. */
     runId?: string
 }
@@ -129,6 +131,7 @@ export class RunProgression {
     gold = STARTING_PLAYER_GOLD
     lives = STARTING_PLAYER_LIVES
     claimedItemChoiceFloors = new Set<number>()
+    storePrdMisses = 0
     runId: string
 
     private augmentOffer?: PendingOffer<unknown> & { rerolled: Set<number> }
@@ -173,6 +176,7 @@ export class RunProgression {
         this.gold = STARTING_PLAYER_GOLD
         this.lives = STARTING_PLAYER_LIVES
         this.claimedItemChoiceFloors = new Set()
+        this.storePrdMisses = 0
         this.runId = this.createId()
         this.clearPendingChoices()
     }
@@ -182,6 +186,7 @@ export class RunProgression {
         this.gold = state.playerGold
         this.lives = state.playerLives
         this.claimedItemChoiceFloors = new Set(state.claimedItemChoiceFloors)
+        this.storePrdMisses = state.storePrdMisses ?? 0
         if (state.runId) this.runId = state.runId
         this.clearPendingChoices()
         this.itemChoices = { ...state.pendingItemChoices }

@@ -22,7 +22,7 @@ vi.mock("phaser", () => ({ Events: { EventEmitter } }))
 vi.mock("../../src/game/tools/DamageChart", () => ({ DamageChart: class {} }))
 vi.mock("../../src/game/systems/Traits/TraitsRegistry", () => ({ TraitsRegistry: { compTraits: () => [] } }))
 
-const registry = vi.hoisted(() => ({ load: vi.fn(), create: vi.fn(), random: vi.fn(), definition: vi.fn(), randomDefinition: vi.fn() }))
+const registry = vi.hoisted(() => ({ load: vi.fn(), create: vi.fn(), random: vi.fn(), definition: vi.fn(), randomDefinition: vi.fn(), getAllRegistered: vi.fn() }))
 vi.mock("../../src/game/creature/CharacterRegistry", () => ({ CharacterRegistry: registry }))
 
 type Fake = ReturnType<typeof makeUnit>
@@ -93,6 +93,7 @@ function makeScene() {
         isHydratingSavedRun: false,
         max_bench_size: Infinity,
         playerGold: 100,
+        runProgression: { storePrdMisses: 0 },
         team: undefined as unknown as InstanceType<typeof PlayerTeam>,
         get max_characters_in_board() {
             return scene.team.getMaxBoardCharacters()
@@ -249,6 +250,9 @@ beforeEach(() => {
     registry.load.mockReset()
     registry.create.mockReset()
     registry.random.mockReset()
+    registry.definition.mockReset()
+    registry.randomDefinition.mockReset()
+    registry.getAllRegistered.mockReset()
 })
 
 afterEach(() => {
@@ -765,6 +769,28 @@ describe("buying from the store", () => {
         expect(scene.audioDirector.commerce.report.mock.calls).toEqual([["refreshOffers"],["refused"]])
         expect(scene.playerGold).toBe(0)
     })
+    it("favours a field copy in the influenced offers and resets the PRD only for a relevant offer", () => {
+        const { team, scene } = setup()
+        addToBoard(team, makeUnit(scene, { id: "own", name: "offered", level: 1, cell: 0 }))
+        scene.runProgression.storePrdMisses = 5
+        registry.getAllRegistered.mockReturnValue(["offered", "other"])
+        const definition = (name: string) => ({ offerDto: (id: string, level: number) => dtoFor(id, name, level) })
+        registry.randomDefinition.mockImplementation(() => definition("other"))
+        registry.definition.mockImplementation((name: string) => definition(name))
+        let id = 0
+        vi.spyOn(RNG, "uuid").mockImplementation(() => `copy-${++id}`)
+        vi.spyOn(RNG, "characterLevel").mockReturnValue(1)
+        const fractions = [0.999, 0.4, 0, 0.8]
+        vi.spyOn(RNG, "fraction").mockImplementation(() => fractions.shift() ?? 0)
+
+        expect(team.store.shuffle()).toBe(true)
+
+        expect(team.store.items.map((item) => item.character.name)).toEqual(["other", "other", "other", "offered", "other"])
+        expect(scene.runProgression.storePrdMisses).toBe(0)
+        expect(scene.playerGold).toBe(100)
+        expect(team.store.items.every((item) => item.cost === team.store.getCost(item.character.level))).toBe(true)
+    })
+
     it("groups equal names, keeping B highlighted while selling C by id", () => {
         const { team, scene } = setup()
         const selected = new Map<string, string>()
