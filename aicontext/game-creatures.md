@@ -379,4 +379,4 @@ Os escudos são desenhados com `Phaser.GameObjects.Graphics` com mistura aditiva
 
 A posição confirmada escolhe a Guerreira de lâminas, a Caçadora passiva ou a Sacerdotisa de cajado. O Eclipse protege a conjuradora e atinge o setor frontal; a Bênção cura e protege o aliado mais ferido em proporção. A Aljava captura o poder no ataque e acompanha cada flecha até o contato.
 
-Durante o Eclipse, Luna pode continuar se deslocando. A animação de caminhada aguarda o fim da conjuração visual, sem adiar o dano ou o escudo.
+Durante o Eclipse, Luna pode continuar se deslocando. Ao virar, ela mantém o quadro atual e a execução única do golpe. A animação de caminhada aguarda o fim da conjuração visual, sem adiar o dano ou o escudo.

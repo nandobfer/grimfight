@@ -1,5 +1,7 @@
 import { expect, it } from "vitest"
 import { setup } from "../support/lunaArena"
+import { installAnimationClock } from "../support/phaserAnimationClock"
+import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { AdventureEquipment, projectStats } from "../../src/game/systems/Adventure/Economy/AdventureEquipment"
 import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
@@ -9,8 +11,8 @@ import { AdventureParty } from "../../src/game/systems/Adventure/Party/Adventure
 import { AdventureController } from "../../src/game/systems/Adventure/AdventureController"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 
-it("keeps Eclipse through the strike while moving and aiming after a basic attack", () => {
-    const { u, t, lastPlay, playAnimation } = setup("front")
+it.each([false, true])("finishes Eclipse while moving and resumes walking and attacking (turn: %s)", (turn) => {
+    const { u, t, playAnimation } = setup("front")
     const encounter = new AdventureEncounter("run", "local")
     const controller = new AdventureController(u, encounter, [])
     u.control = controller
@@ -24,30 +26,41 @@ it("keeps Eclipse through the strike while moving and aiming after a basic attac
     playAnimation(u)
     const before = t.health
     controller.decide()
+    const manager = u.scene.anims as unknown as FakeAnimationManager
+    const clock = installAnimationClock(u, [...manager.animations.values()]
+        .filter(clip => clip.key.startsWith("luna_warrior-"))
+        .map(({ key, frames, frameRate, repeat }) => ({ key, frames: frames.length, frameRate, repeat })))
+    const { state } = clock
     u.regenMana(16)
-    const key = lastPlay(u)!
-    expect(key).toContain("luna_warrior-casting-")
+    const clip = state.currentAnim!
+    expect(clip.key).toBe("luna_warrior-casting-right")
     expect(u.mana).toBe(0)
     expect(t.health).toBeLessThan(before)
     expect(u.shield).toBeGreaterThan(0)
 
-    // The arena records play requests; supply Phaser's playback state between frame events.
-    const clip = u.scene.anims.get(key)
-    expect(clip.frames.length).toBeGreaterThan(1)
-    const playback = { currentAnim: clip, isPlaying: true, currentFrame: { index: 1 } }
-    Object.assign(u, { anims: playback })
+    const tick = 1000 / clip.frameRate
     for (let index = 1; index <= clip.frames.length; index++) {
-        playback.currentFrame.index = index
-        u.emit("animationupdate", clip, playback.currentFrame)
+        if (turn && index === 2) {
+            encounter.submit({ ...encounter.command!, sequence: 2, aimX: 0, aimY: 1 })
+            controller.prepare({ x: 0, y: 0, width: 400, height: 400 }, "luna")
+        }
         controller.decide()
         expect(u.body!.velocity.y).toBeGreaterThan(0)
-        expect(lastPlay(u)).toBe(key)
+        expect(state.currentAnim!.key).toBe(turn && index >= 2 ? "luna_warrior-casting-down" : clip.key)
+        expect(state.currentFrame!.index).toBe(index)
+        clock.step(tick + 0.01)
     }
-    playback.isPlaying = false
-    u.emit("animationcomplete", clip)
+    expect(state.isPlaying).toBe(false)
+    expect(state.currentAnim!.repeat).toBe(-1)
     t.active = false
     controller.decide()
-    expect(lastPlay(u)).toContain("-walking-")
+    expect(state.currentAnim!.key).toContain("-walking-")
+    t.active = true
+    encounter.submit({ ...encounter.command!, sequence: 3, aimX: 1, aimY: 0 })
+    controller.prepare({ x: 0, y: 0, width: 400, height: 400 }, "luna")
+    controller.decide()
+    expect(state.currentAnim!.key).toContain("-attacking")
+    expect(u.attacking).toBe(true)
 })
 it.each([true, false])("allows stance changes for the owner outside combat (companion: %s)", (npc) => {
     const { u, scene } = setup("back")
