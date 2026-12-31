@@ -6,10 +6,16 @@ import { readFileSync } from "node:fs"
 it("matches the captured damage numbers, health and independent effects in the browser run", () => {
     const run = JSON.parse(readFileSync("docs/evidence/gri-270/report.json", "utf8"))
     expect(run.id).toMatch(/^gri270-\d+$/)
+    expect(run.after).toEqual({lights:0,sprites:0})
+    expect(run.samples.slam.lights).toBeGreaterThan(0)
+    expect(run.samples.away.occupants).toBe(0)
+    expect(run.samples.end.keys).toContain("ground-end")
     expect(run.casts.length).toBeGreaterThanOrEqual(2)
     for (const cast of run.casts) {
         expect(cast.manaAtTrigger).toBe(100)
         expect(cast.mana).toBe(0)
+        expect(cast.area.holy).toBe(118.75)
+        expect(cast.area.damage).toBe(23.75)
     }
     const hits = run.hits.filter((h: { source: string; i: number }) => h.source === "Ira Celestial" && h.i === 0)
     expect(hits).toHaveLength(run.casts.length)
@@ -24,7 +30,13 @@ it("matches the captured damage numbers, health and independent effects in the b
 
 it("keeps the approved four independent contributions", () => {
     const s = { attackDamage: 200, abilityPower: 300, maxHealth: 2000 }
-    expect(Object.values(solarDamage).map((fn) => fn(s))).toEqual([225, 76, 700, 140])
+    expect(Object.values(solarDamage).map((fn) => fn(s))).toEqual([213.75, 72.2, 665, 133])
+    const { hero } = solarArena()
+    expect(Object.values(solarDamage).map(fn => fn(hero))).toEqual([40.375, 13.775, 118.75, 23.75])
+    const text = hero.getAbilityDescription()
+    for (const fn of Object.values(solarDamage)) expect(text).toContain(fn.ratios)
+    expect(text).toContain("71,25% AD")
+    expect(text).toContain("0,95% da vida máxima")
     for (const [name, fn] of Object.entries(solarDamage)) {
         expect(fn({ ...s, attackDamage: 201 })).toBeGreaterThan(fn(s))
         expect(fn({ ...s, abilityPower: 301 })).toBeGreaterThan(fn(s))

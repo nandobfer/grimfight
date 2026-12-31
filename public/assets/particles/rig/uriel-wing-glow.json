@@ -2,60 +2,60 @@
   "frames": {
     "uriel-wing-glow-0": {
       "frame": {
-        "x": 2,
-        "y": 194,
-        "w": 118,
-        "h": 94
+        "x": 118,
+        "y": 420,
+        "w": 114,
+        "h": 101
       },
       "sourceSize": {
         "w": 128,
         "h": 128
       },
       "spriteSourceSize": {
-        "x": 5,
-        "y": 17,
-        "w": 118,
-        "h": 94
+        "x": 7,
+        "y": 13,
+        "w": 114,
+        "h": 101
       },
       "rotated": false,
       "trimmed": true
     },
     "uriel-wing-glow-1": {
       "frame": {
-        "x": 122,
-        "y": 290,
-        "w": 118,
-        "h": 94
+        "x": 2,
+        "y": 212,
+        "w": 114,
+        "h": 102
       },
       "sourceSize": {
         "w": 128,
         "h": 128
       },
       "spriteSourceSize": {
-        "x": 5,
-        "y": 17,
-        "w": 118,
-        "h": 94
+        "x": 7,
+        "y": 13,
+        "w": 114,
+        "h": 102
       },
       "rotated": false,
       "trimmed": true
     },
     "uriel-wing-glow-2": {
       "frame": {
-        "x": 122,
-        "y": 2,
-        "w": 118,
-        "h": 94
+        "x": 118,
+        "y": 316,
+        "w": 114,
+        "h": 101
       },
       "sourceSize": {
         "w": 128,
         "h": 128
       },
       "spriteSourceSize": {
-        "x": 5,
-        "y": 17,
-        "w": 118,
-        "h": 94
+        "x": 7,
+        "y": 13,
+        "w": 114,
+        "h": 101
       },
       "rotated": false,
       "trimmed": true
@@ -63,119 +63,119 @@
     "uriel-wing-glow-3": {
       "frame": {
         "x": 2,
-        "y": 290,
-        "w": 118,
-        "h": 94
+        "y": 625,
+        "w": 114,
+        "h": 99
       },
       "sourceSize": {
         "w": 128,
         "h": 128
       },
       "spriteSourceSize": {
-        "x": 5,
-        "y": 17,
-        "w": 118,
-        "h": 94
+        "x": 7,
+        "y": 13,
+        "w": 114,
+        "h": 99
       },
       "rotated": false,
       "trimmed": true
     },
     "uriel-wing-glow-4": {
       "frame": {
-        "x": 122,
-        "y": 194,
-        "w": 118,
-        "h": 94
+        "x": 118,
+        "y": 523,
+        "w": 114,
+        "h": 100
       },
       "sourceSize": {
         "w": 128,
         "h": 128
       },
       "spriteSourceSize": {
-        "x": 5,
-        "y": 17,
-        "w": 118,
-        "h": 94
+        "x": 7,
+        "y": 13,
+        "w": 114,
+        "h": 100
       },
       "rotated": false,
       "trimmed": true
     },
     "uriel-wing-glow-5": {
       "frame": {
-        "x": 2,
-        "y": 2,
-        "w": 118,
-        "h": 94
+        "x": 118,
+        "y": 212,
+        "w": 114,
+        "h": 102
       },
       "sourceSize": {
         "w": 128,
         "h": 128
       },
       "spriteSourceSize": {
-        "x": 5,
-        "y": 17,
-        "w": 118,
-        "h": 94
+        "x": 7,
+        "y": 13,
+        "w": 114,
+        "h": 102
       },
       "rotated": false,
       "trimmed": true
     },
     "uriel-wing-glow-6": {
       "frame": {
-        "x": 122,
-        "y": 98,
-        "w": 118,
-        "h": 94
+        "x": 2,
+        "y": 2,
+        "w": 114,
+        "h": 103
       },
       "sourceSize": {
         "w": 128,
         "h": 128
       },
       "spriteSourceSize": {
-        "x": 5,
-        "y": 17,
-        "w": 118,
-        "h": 94
+        "x": 7,
+        "y": 13,
+        "w": 114,
+        "h": 103
       },
       "rotated": false,
       "trimmed": true
     },
     "uriel-wing-glow-7": {
       "frame": {
-        "x": 2,
-        "y": 386,
-        "w": 116,
-        "h": 94
+        "x": 118,
+        "y": 726,
+        "w": 114,
+        "h": 96
       },
       "sourceSize": {
         "w": 128,
         "h": 128
       },
       "spriteSourceSize": {
-        "x": 6,
-        "y": 17,
-        "w": 116,
-        "h": 94
+        "x": 7,
+        "y": 13,
+        "w": 114,
+        "h": 96
       },
       "rotated": false,
       "trimmed": true
     },
     "uriel-wing-glow-8": {
       "frame": {
-        "x": 120,
-        "y": 386,
-        "w": 116,
-        "h": 94
+        "x": 2,
+        "y": 726,
+        "w": 114,
+        "h": 97
       },
       "sourceSize": {
         "w": 128,
         "h": 128
       },
       "spriteSourceSize": {
-        "x": 6,
-        "y": 17,
-        "w": 116,
-        "h": 94
+        "x": 7,
+        "y": 13,
+        "w": 114,
+        "h": 97
       },
       "rotated": false,
       "trimmed": true
@@ -183,39 +183,39 @@
     "uriel-wing-glow-9": {
       "frame": {
         "x": 2,
-        "y": 386,
-        "w": 116,
-        "h": 94
+        "y": 523,
+        "w": 114,
+        "h": 100
       },
       "sourceSize": {
         "w": 128,
         "h": 128
       },
       "spriteSourceSize": {
-        "x": 6,
-        "y": 17,
-        "w": 116,
-        "h": 94
+        "x": 7,
+        "y": 12,
+        "w": 114,
+        "h": 100
       },
       "rotated": false,
       "trimmed": true
     },
     "uriel-wing-glow-10": {
       "frame": {
-        "x": 122,
-        "y": 98,
-        "w": 118,
-        "h": 94
+        "x": 118,
+        "y": 107,
+        "w": 114,
+        "h": 102
       },
       "sourceSize": {
         "w": 128,
         "h": 128
       },
       "spriteSourceSize": {
-        "x": 5,
-        "y": 17,
-        "w": 118,
-        "h": 94
+        "x": 7,
+        "y": 11,
+        "w": 114,
+        "h": 102
       },
       "rotated": false,
       "trimmed": true
@@ -223,99 +223,99 @@
     "uriel-wing-glow-11": {
       "frame": {
         "x": 2,
-        "y": 2,
-        "w": 118,
-        "h": 94
+        "y": 316,
+        "w": 114,
+        "h": 102
       },
       "sourceSize": {
         "w": 128,
         "h": 128
       },
       "spriteSourceSize": {
-        "x": 5,
-        "y": 17,
-        "w": 118,
-        "h": 94
+        "x": 7,
+        "y": 13,
+        "w": 114,
+        "h": 102
       },
       "rotated": false,
       "trimmed": true
     },
     "uriel-wing-glow-12": {
       "frame": {
-        "x": 2,
-        "y": 98,
-        "w": 118,
-        "h": 94
+        "x": 118,
+        "y": 2,
+        "w": 114,
+        "h": 103
       },
       "sourceSize": {
         "w": 128,
         "h": 128
       },
       "spriteSourceSize": {
-        "x": 5,
-        "y": 17,
-        "w": 118,
-        "h": 94
+        "x": 7,
+        "y": 13,
+        "w": 114,
+        "h": 103
       },
       "rotated": false,
       "trimmed": true
     },
     "uriel-wing-glow-13": {
       "frame": {
-        "x": 2,
-        "y": 290,
-        "w": 118,
-        "h": 94
+        "x": 118,
+        "y": 625,
+        "w": 114,
+        "h": 98
       },
       "sourceSize": {
         "w": 128,
         "h": 128
       },
       "spriteSourceSize": {
-        "x": 5,
-        "y": 17,
-        "w": 118,
-        "h": 94
+        "x": 7,
+        "y": 13,
+        "w": 114,
+        "h": 98
       },
       "rotated": false,
       "trimmed": true
     },
     "uriel-wing-glow-14": {
       "frame": {
-        "x": 122,
-        "y": 2,
-        "w": 118,
-        "h": 94
+        "x": 2,
+        "y": 420,
+        "w": 114,
+        "h": 101
       },
       "sourceSize": {
         "w": 128,
         "h": 128
       },
       "spriteSourceSize": {
-        "x": 5,
-        "y": 17,
-        "w": 118,
-        "h": 94
+        "x": 7,
+        "y": 12,
+        "w": 114,
+        "h": 101
       },
       "rotated": false,
       "trimmed": true
     },
     "uriel-wing-glow-15": {
       "frame": {
-        "x": 122,
-        "y": 290,
-        "w": 118,
-        "h": 94
+        "x": 2,
+        "y": 107,
+        "w": 114,
+        "h": 103
       },
       "sourceSize": {
         "w": 128,
         "h": 128
       },
       "spriteSourceSize": {
-        "x": 5,
-        "y": 17,
-        "w": 118,
-        "h": 94
+        "x": 7,
+        "y": 11,
+        "w": 114,
+        "h": 103
       },
       "rotated": false,
       "trimmed": true
@@ -366,13 +366,13 @@
     },
     "orientation": "radial",
     "size": {
-      "w": 242,
-      "h": 482
+      "w": 234,
+      "h": 825
     },
     "logical": {
       "w": 128,
       "h": 128
     },
-    "uniqueFrames": 10
+    "uniqueFrames": 16
   }
 }

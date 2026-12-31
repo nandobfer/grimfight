@@ -1,9 +1,15 @@
 type Stats = { attackDamage: number; abilityPower: number; maxHealth: number }
+function damage(ad: number, ap: number, life = 0) {
+    const percent = (value: number) => value.toLocaleString("pt-BR") + "%"
+    const ratios =
+        `[error.main:${percent(ad)} AD] + [info.main:${percent(ap)} AP]` + (life ? ` + [success.main:${percent(life)} da vida máxima]` : "")
+    return Object.assign((s: Stats) => (ad * s.attackDamage + ap * s.abilityPower + life * s.maxHealth) / 100, { ratios })
+}
 export const solarDamage = {
-    cut: (s: Stats) => 0.75 * s.attackDamage + 0.25 * s.abilityPower,
-    heat: (s: Stats) => 0.1 * s.attackDamage + 0.12 * s.abilityPower + 0.01 * s.maxHealth,
-    wrath: (s: Stats) => 1.25 * s.attackDamage + 1.5 * s.abilityPower,
-    seal: (s: Stats) => 0.25 * s.attackDamage + 0.3 * s.abilityPower,
+    cut: damage(71.25, 23.75),
+    heat: damage(9.5, 11.4, 0.95),
+    wrath: damage(118.75, 142.5),
+    seal: damage(23.75, 28.5),
 }
 export const heatRadius = (ratio = 1) => 1.5 * ratio
 export const heatPeriod = 500,

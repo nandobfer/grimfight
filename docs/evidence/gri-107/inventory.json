@@ -267,53 +267,53 @@
       "h": 397
     },
     "uriel-cleave": {
-      "rgba": 781176,
-      "png": 67386,
-      "json": 6443,
-      "w": 242,
-      "h": 807
+      "rgba": 790236,
+      "png": 123089,
+      "json": 6449,
+      "w": 243,
+      "h": 813
     },
     "uriel-radiant-heat": {
-      "rgba": 960400,
-      "png": 129248,
+      "rgba": 944780,
+      "png": 175971,
       "json": 6650,
-      "w": 490,
-      "h": 490
+      "w": 487,
+      "h": 485
     },
     "uriel-wing-glow": {
-      "rgba": 466576,
-      "png": 58349,
-      "json": 6524,
-      "w": 242,
-      "h": 482
+      "rgba": 772200,
+      "png": 160854,
+      "json": 6555,
+      "w": 234,
+      "h": 825
     },
     "uriel-light-pillar": {
       "rgba": 960400,
-      "png": 161587,
+      "png": 193635,
       "json": 6651,
       "w": 490,
       "h": 490
     },
     "uriel-celestial-wrath": {
-      "rgba": 960384,
-      "png": 246661,
-      "json": 6746,
-      "w": 246,
-      "h": 976
+      "rgba": 868624,
+      "png": 219848,
+      "json": 6750,
+      "w": 466,
+      "h": 466
     },
     "uriel-consecrated-ground": {
-      "rgba": 982916,
-      "png": 150720,
+      "rgba": 984924,
+      "png": 201452,
       "json": 6844,
       "w": 251,
-      "h": 979
+      "h": 981
     },
     "uriel-ground-end": {
-      "rgba": 725888,
-      "png": 64111,
-      "json": 6561,
-      "w": 848,
-      "h": 214
+      "rgba": 784672,
+      "png": 115636,
+      "json": 6594,
+      "w": 868,
+      "h": 226
     },
     "ki-clone-arrival": {
       "rgba": 258420,
@@ -1107,5 +1107,5 @@
       "h": 164
     }
   },
-  "runtimeRgba": 88848532
+  "runtimeRgba": 89116628
 }

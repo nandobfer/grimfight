@@ -160,16 +160,24 @@ export abstract class CleaveCharacter extends Character {
         this.drawBearCleave(bounds, facing, () => this.hitBearCleave(hit, facing, origin, target), state)
     }
 
+    protected sweepLight(_sprite: Phaser.GameObjects.Sprite): ((progress: number) => void) | undefined {
+        return undefined
+    }
+
     private drawBearCleave(bounds: FandralFlameSlashBounds, facing: Direction, onImpact: () => void, state?: BearSweep) {
         const fx = new BearCleaveFx(this.scene, bounds, facing, this.depth + 8, this.cleaveVisual())
         if (this.reverseSweep()) fx.sprite.setFlipX(true)
         const graphic = fx.sprite
+        const illuminate = this.sweepLight(graphic)
 
         let cleaned = false
         let impacted = state?.impacted ?? false
         const remaining = state?.remaining ?? FANDRAL_FLAME_SLASH_DURATION_MS
         const sample = (timeLeft: number) => Math.cos((Math.PI * timeLeft) / (2 * FANDRAL_FLAME_SLASH_DURATION_MS)) ** 2
-        if (state) fx.sample(sample(remaining))
+        if (state) {
+            fx.sample(sample(remaining))
+            illuminate?.(sample(remaining))
+        }
         const impact = () => {
             if (impacted) return
             impacted = true
@@ -217,6 +225,7 @@ export abstract class CleaveCharacter extends Character {
                 if (state) state.remaining = remaining * (1 - fraction)
                 const progress = state ? sample(state.remaining) : fraction
                 fx.sample(progress)
+                illuminate?.(progress)
 
                 if (progress >= FANDRAL_FLAME_SLASH_IMPACT_PROGRESS) impact()
             },

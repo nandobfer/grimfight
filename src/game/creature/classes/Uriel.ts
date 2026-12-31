@@ -11,6 +11,7 @@ import { consumePeriodicTicks } from "../../tools/PeriodicTicks"
 import { Lifetime } from "../../tools/Lifetime"
 import { urielVisuals } from "../../fx/visual/EffectVisualRegistry"
 import { UrielEffects } from "../../fx/UrielEffects"
+import { UrielLighting } from "../../fx/UrielLighting"
 import { heatPeriod, heatRadius, sealPeriod, sealTicks, slamMs, solarDamage, type SolarArea, type SolarState } from "./UrielRules"
 
 const fresh = (): SolarState => ({ sequence: 0, attacks: 0, heat: 0, seals: [] })
@@ -32,6 +33,18 @@ export class Uriel extends CleaveCharacter {
     constructor(scene: Game, id: string) {
         super(scene, "uriel", id)
         this.mana = 30
+        if (scene.graphicsQuality && !("visualEmitter" in scene)) {
+            const life = new Lifetime().bindTo(this, ["destroy"]).bindTo(scene.events, ["shutdown", "destroy"])
+            const light = new UrielLighting(this)
+            const idle = () => light.idle()
+            const refresh = () => {
+                scene.events.off("postupdate", idle)
+                light.hide()
+                if (scene.state === "idle" && !life.disposed) scene.events.on("postupdate", idle)
+            }
+            life.on(scene.events, "gamestate", refresh).on(this, "died", () => light.hide()).add(refresh)
+            refresh()
+        }
     }
     override reset() {
         super.reset()
@@ -52,10 +65,10 @@ export class Uriel extends CleaveCharacter {
     }
     static override describeAbility(s: CharacterSheet & { sizeRatio?: number }) {
         const r = heatRadius(s.sizeRatio)
-        return `[primary.main:Celestial Cleave] A alabarda varre os inimigos à frente e causa [error.main:${Math.round(solarDamage.cut(s))} de dano físico] ([error.main:75% AD] + [info.main:25% AP]).
-[primary.main:Calor Radiante] A cada ${heatPeriod / 1000}s, as asas incendeiam inimigos a até ${r.toFixed(2)} casas por [info.main:${Math.round(solarDamage.heat(s))} de fogo] ([error.main:10% AD] + [info.main:12% AP] + [success.main:1% da vida máxima]). O alcance cresce com Uriel.
-[primary.main:Ira Celestial] Uriel crava a alabarda no chão e causa [info.main:${Math.round(solarDamage.wrath(s))} de dano sagrado] ([error.main:125% AD] + [info.main:150% AP]) em um raio de ${(2 * r).toFixed(2)} casas.
-[primary.main:Solo Consagrado] A área arde por ${(sealPeriod * sealTicks) / 1000}s, causando [info.main:${Math.round(solarDamage.seal(s))} de fogo] ([error.main:25% AD] + [info.main:30% AP]) a cada ${sealPeriod / 1000}s.`
+        return `[primary.main:Celestial Cleave] A alabarda varre os inimigos à frente e causa [error.main:${Math.round(solarDamage.cut(s))} de dano físico] (${solarDamage.cut.ratios}).
+[primary.main:Calor Radiante] A cada ${(heatPeriod / 1000).toLocaleString("pt-BR")} s, as asas incendeiam inimigos a até ${r.toFixed(2)} casas por [info.main:${Math.round(solarDamage.heat(s))} de fogo] (${solarDamage.heat.ratios}). O alcance cresce com Uriel.
+[primary.main:Ira Celestial] Uriel crava a alabarda no chão e causa [info.main:${Math.round(solarDamage.wrath(s))} de dano sagrado] (${solarDamage.wrath.ratios}) em um raio de ${(2 * r).toFixed(2)} casas.
+[primary.main:Solo Consagrado] A área arde por ${(sealPeriod * sealTicks) / 1000}s, causando [info.main:${Math.round(solarDamage.seal(s))} de fogo] (${solarDamage.seal.ratios}) a cada ${sealPeriod / 1000}s.`
     }
     override getAttackingAnimation() {
         return attackVariantAt(this.solar.attacks++)
@@ -78,6 +91,10 @@ export class Uriel extends CleaveCharacter {
     }
     protected override cleaveVisual() {
         return urielVisuals.cut
+    }
+    protected override sweepLight(sprite: Phaser.GameObjects.Sprite) {
+        this.watch()
+        return this.effects?.lighting.cut(sprite)
     }
     protected override cleaveSound() {
         return "solarContact" as const
@@ -168,7 +185,7 @@ export class Uriel extends CleaveCharacter {
             if (scene.state !== "fighting" || scene.isAdventureReplica) return
             pendingMs += combatDelta(scene, delta)
         })
-        round.on(scene.events, "postupdate", () => {
+        round.on(scene.events, "visualEmitter" in scene ? "adventure-postphysics" : "postupdate", () => {
             const dt = pendingMs
             pendingMs = 0
             if (scene.state !== "fighting" || scene.isAdventureReplica) return

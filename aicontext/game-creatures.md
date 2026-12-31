@@ -374,6 +374,8 @@ Os escudos são desenhados com `Phaser.GameObjects.Graphics` com mistura aditiva
 
 ### Uriel
 
+As proporções exibidas na ficha e o dano nascem da mesma definição em `UrielRules`. Ao continuar uma partida, a conjuração pendente e os solos já criados conservam os danos salvos. A luz pessoal acompanha a ocupação da aura e a preparação; cada solo ilumina sua posição original até a dissolução. `UrielLighting` respeita o orçamento gráfico e reutiliza a luz de exploração do herói na Aventura, preservando a visão do grupo.
+
 `Uriel` compartilha com o urso de Helyna a varredura frontal de `CleaveCharacter`. O corte alterna a direção e resolve um contato básico por vítima. Calor Radiante acompanha o tamanho atual; Ira Celestial captura origem, alcance e danos ao iniciar a preparação. Congelamento ou morte interrompem a preparação. Cada Solo Consagrado permanece independente até seu último pulso, mesmo após a morte do autor. O encerramento da rodada desfaz todas as áreas. `UrielRules` concentra cálculos e validação; `UrielEffects` apresenta a mesma fase na simulação e nas réplicas.
 
 ## Fixes

@@ -906,11 +906,11 @@
       "kind": "character",
       "after": {
         "visual": "spritesheets/characters/uriel.png",
-        "page": "970x313x4",
-        "rgbaBytes": 1214440,
-        "rgbaKiB": 1186,
-        "fileBytes": 380329,
-        "pngBytes": 327694,
+        "page": "980x313x4",
+        "rgbaBytes": 1226960,
+        "rgbaKiB": 1198.2,
+        "fileBytes": 410210,
+        "pngBytes": 357569,
         "playedFrames": 128,
         "namedFrames": 128,
         "uniqueFrames": 84

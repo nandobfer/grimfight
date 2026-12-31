@@ -1,7 +1,7 @@
 import { solarArena } from "../support/solarArena"
 import { expect, it, vi } from "vitest"
 import { pendingCombat, resumeCombat } from "../../src/game/systems/Adventure/Expedition/AdventurePendingCombat"
-import { validSolar, slamMs } from "../../src/game/creature/classes/UrielRules"
+import { validSolar, slamMs, sealPeriod } from "../../src/game/creature/classes/UrielRules"
 import { installAnimationClock } from "../support/phaserAnimationClock"
 
 function sweepArena() {
@@ -19,6 +19,21 @@ function sweepArena() {
     })
     return { ...a, advance: (v: number) => step(v) }
 }
+
+it("honors damage captured by a previous version for a pending slam and subsequent ticks",()=>{
+    const a = solarArena(), b = solarArena()
+    a.fill()
+    a.tick(slamMs-1)
+    const saved = pendingCombat(a.hero, new Map(), 0)
+    Object.assign(saved.solar!.cast!, {holy:125, damage:25})
+    resumeCombat(b.hero, saved, new Map())
+    const hp = b.victim.health
+    b.tick(1)
+    expect(hp-b.victim.health).toBeCloseTo(125)
+    b.tick(sealPeriod)
+    expect(b.damage.mock.calls.map(c=>c[0])).toEqual([125,25])
+    expect(b.victim.health).toBeLessThan(hp-125)
+})
 
 it("keeps the original front plane across a save even when the expanded box reaches behind Uriel", () => {
     const a = sweepArena(), b = sweepArena()

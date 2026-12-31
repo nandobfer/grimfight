@@ -596,6 +596,7 @@ export class AdventureScene extends Game {
             this.audioDirector.exploration.tick(this.combatClock.nowMs)
         }
         this.formation.recruit.draw(this.living)
+        this.events.emit("adventure-postphysics")
         this.replication?.after(this.combatClock.frameDeltaMs)
         this.lighting.sync()
         if (this.view) this.fog.sync(this.view, this.lighting.simplified)

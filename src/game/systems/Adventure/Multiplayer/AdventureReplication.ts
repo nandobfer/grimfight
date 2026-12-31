@@ -140,7 +140,7 @@ export class AdventureReplication {
         this.actors = [...party.map((p) => p.unit), ...game.enemyTeam.getChildren()]
         this.special=new AdventureA10Events(game,this.actors)
         this.solar=new AdventureUrielEffects(this.actors)
-        if(!session.host)game.events.on("postupdate",this.solar.sync)
+        if(!session.host)game.events.on("adventure-postphysics",this.solar.sync)
         this.fire=new AdventureFireAudio(game,session,this.actors)
         this.forest=new AdventureFrostForestAudio(game,session,this.actors)
         this.base = this.actors.length
@@ -726,7 +726,7 @@ export class AdventureReplication {
         this.fire.dispose()
         this.forest.receive()
         this.special.dispose()
-        this.game.events.off("postupdate",this.solar.sync)
+        this.game.events.off("adventure-postphysics",this.solar.sync)
         this.solar.dispose()
         for (const label of this.labels.values()) label.destroy()
         this.session.changed = () => {}

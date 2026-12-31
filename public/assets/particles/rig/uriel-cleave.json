@@ -2,10 +2,10 @@
   "frames": {
     "uriel-cleave-0": {
       "frame": {
-        "x": 2,
-        "y": 312,
-        "w": 118,
-        "h": 99
+        "x": 122,
+        "y": 716,
+        "w": 119,
+        "h": 94
       },
       "sourceSize": {
         "w": 128,
@@ -13,9 +13,9 @@
       },
       "spriteSourceSize": {
         "x": 1,
-        "y": 15,
-        "w": 118,
-        "h": 99
+        "y": 20,
+        "w": 119,
+        "h": 94
       },
       "rotated": false,
       "trimmed": true
@@ -23,8 +23,8 @@
     "uriel-cleave-1": {
       "frame": {
         "x": 122,
-        "y": 513,
-        "w": 118,
+        "y": 518,
+        "w": 119,
         "h": 96
       },
       "sourceSize": {
@@ -34,7 +34,7 @@
       "spriteSourceSize": {
         "x": 1,
         "y": 19,
-        "w": 118,
+        "w": 119,
         "h": 96
       },
       "rotated": false,
@@ -42,8 +42,8 @@
     },
     "uriel-cleave-2": {
       "frame": {
-        "x": 2,
-        "y": 513,
+        "x": 123,
+        "y": 618,
         "w": 118,
         "h": 96
       },
@@ -63,8 +63,8 @@
     "uriel-cleave-3": {
       "frame": {
         "x": 2,
-        "y": 611,
-        "w": 118,
+        "y": 618,
+        "w": 119,
         "h": 96
       },
       "sourceSize": {
@@ -74,7 +74,7 @@
       "spriteSourceSize": {
         "x": 2,
         "y": 16,
-        "w": 118,
+        "w": 119,
         "h": 96
       },
       "rotated": false,
@@ -83,9 +83,9 @@
     "uriel-cleave-4": {
       "frame": {
         "x": 2,
-        "y": 413,
+        "y": 716,
         "w": 118,
-        "h": 98
+        "h": 95
       },
       "sourceSize": {
         "w": 128,
@@ -93,9 +93,9 @@
       },
       "spriteSourceSize": {
         "x": 3,
-        "y": 15,
+        "y": 18,
         "w": 118,
-        "h": 98
+        "h": 95
       },
       "rotated": false,
       "trimmed": true
@@ -103,9 +103,9 @@
     "uriel-cleave-5": {
       "frame": {
         "x": 122,
-        "y": 611,
-        "w": 118,
-        "h": 96
+        "y": 212,
+        "w": 119,
+        "h": 100
       },
       "sourceSize": {
         "w": 128,
@@ -113,19 +113,19 @@
       },
       "spriteSourceSize": {
         "x": 3,
-        "y": 19,
-        "w": 118,
-        "h": 96
+        "y": 15,
+        "w": 119,
+        "h": 100
       },
       "rotated": false,
       "trimmed": true
     },
     "uriel-cleave-6": {
       "frame": {
-        "x": 122,
-        "y": 210,
+        "x": 2,
+        "y": 2,
         "w": 118,
-        "h": 99
+        "h": 104
       },
       "sourceSize": {
         "w": 128,
@@ -133,19 +133,19 @@
       },
       "spriteSourceSize": {
         "x": 4,
-        "y": 17,
+        "y": 12,
         "w": 118,
-        "h": 99
+        "h": 104
       },
       "rotated": false,
       "trimmed": true
     },
     "uriel-cleave-7": {
       "frame": {
-        "x": 2,
-        "y": 2,
-        "w": 118,
-        "h": 103
+        "x": 122,
+        "y": 417,
+        "w": 119,
+        "h": 98
       },
       "sourceSize": {
         "w": 128,
@@ -153,9 +153,9 @@
       },
       "spriteSourceSize": {
         "x": 4,
-        "y": 15,
-        "w": 118,
-        "h": 103
+        "y": 11,
+        "w": 119,
+        "h": 98
       },
       "rotated": false,
       "trimmed": true
@@ -163,49 +163,9 @@
     "uriel-cleave-8": {
       "frame": {
         "x": 2,
-        "y": 709,
-        "w": 117,
-        "h": 96
-      },
-      "sourceSize": {
-        "w": 128,
-        "h": 128
-      },
-      "spriteSourceSize": {
-        "x": 5,
-        "y": 14,
-        "w": 117,
-        "h": 96
-      },
-      "rotated": false,
-      "trimmed": true
-    },
-    "uriel-cleave-9": {
-      "frame": {
-        "x": 121,
-        "y": 107,
+        "y": 417,
         "w": 118,
-        "h": 100
-      },
-      "sourceSize": {
-        "w": 128,
-        "h": 128
-      },
-      "spriteSourceSize": {
-        "x": 5,
-        "y": 12,
-        "w": 118,
-        "h": 100
-      },
-      "rotated": false,
-      "trimmed": true
-    },
-    "uriel-cleave-10": {
-      "frame": {
-        "x": 122,
-        "y": 2,
-        "w": 118,
-        "h": 102
+        "h": 99
       },
       "sourceSize": {
         "w": 128,
@@ -215,6 +175,46 @@
         "x": 5,
         "y": 11,
         "w": 118,
+        "h": 99
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-9": {
+      "frame": {
+        "x": 2,
+        "y": 212,
+        "w": 118,
+        "h": 101
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 11,
+        "w": 118,
+        "h": 101
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-10": {
+      "frame": {
+        "x": 122,
+        "y": 2,
+        "w": 119,
+        "h": 102
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 11,
+        "w": 119,
         "h": 102
       },
       "rotated": false,
@@ -222,10 +222,10 @@
     },
     "uriel-cleave-11": {
       "frame": {
-        "x": 122,
-        "y": 312,
+        "x": 123,
+        "y": 315,
         "w": 118,
-        "h": 98
+        "h": 100
       },
       "sourceSize": {
         "w": 128,
@@ -233,9 +233,9 @@
       },
       "spriteSourceSize": {
         "x": 6,
-        "y": 17,
+        "y": 15,
         "w": 118,
-        "h": 98
+        "h": 100
       },
       "rotated": false,
       "trimmed": true
@@ -243,9 +243,9 @@
     "uriel-cleave-12": {
       "frame": {
         "x": 2,
-        "y": 210,
-        "w": 118,
-        "h": 100
+        "y": 108,
+        "w": 119,
+        "h": 102
       },
       "sourceSize": {
         "w": 128,
@@ -253,37 +253,17 @@
       },
       "spriteSourceSize": {
         "x": 6,
-        "y": 16,
-        "w": 118,
-        "h": 100
+        "y": 14,
+        "w": 119,
+        "h": 102
       },
       "rotated": false,
       "trimmed": true
     },
     "uriel-cleave-13": {
       "frame": {
-        "x": 121,
-        "y": 709,
-        "w": 118,
-        "h": 95
-      },
-      "sourceSize": {
-        "w": 128,
-        "h": 128
-      },
-      "spriteSourceSize": {
-        "x": 7,
-        "y": 14,
-        "w": 118,
-        "h": 95
-      },
-      "rotated": false,
-      "trimmed": true
-    },
-    "uriel-cleave-14": {
-      "frame": {
-        "x": 122,
-        "y": 413,
+        "x": 2,
+        "y": 518,
         "w": 118,
         "h": 98
       },
@@ -300,12 +280,32 @@
       "rotated": false,
       "trimmed": true
     },
-    "uriel-cleave-15": {
+    "uriel-cleave-14": {
       "frame": {
         "x": 2,
-        "y": 107,
-        "w": 117,
-        "h": 101
+        "y": 315,
+        "w": 119,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 12,
+        "w": 119,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-cleave-15": {
+      "frame": {
+        "x": 123,
+        "y": 108,
+        "w": 118,
+        "h": 102
       },
       "sourceSize": {
         "w": 128,
@@ -314,8 +314,8 @@
       "spriteSourceSize": {
         "x": 8,
         "y": 11,
-        "w": 117,
-        "h": 101
+        "w": 118,
+        "h": 102
       },
       "rotated": false,
       "trimmed": true
@@ -366,8 +366,8 @@
     },
     "orientation": "radial",
     "size": {
-      "w": 242,
-      "h": 807
+      "w": 243,
+      "h": 813
     },
     "logical": {
       "w": 128,

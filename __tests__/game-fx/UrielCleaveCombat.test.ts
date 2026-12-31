@@ -3,7 +3,9 @@ import { expect, it, vi } from "vitest"
 import { FANDRAL_FLAME_SLASH_IMPACT_PROGRESS } from "../../src/game/creature/classes/FandralFlameSlash"
 
 it.each(["up", "down", "left", "right"] as const)("lands a single physical sweep facing %s", (dir) => {
-    const { hero, victim, enemy, damage, scene } = solarArena()
+    const { hero, victim, enemy, damage, scene, tick, sprites } = solarArena()
+    const emitLight=vi.fn()
+    Object.assign(scene,{visualEmitter:{emitLight,signature:vi.fn()}})
     hero.facing = dir
     vi.spyOn(hero, "updateFacingDirection").mockImplementation(() => {})
     const side = dir === "up" || dir === "down"
@@ -34,7 +36,13 @@ it.each(["up", "down", "left", "right"] as const)("lands a single physical sweep
     hero.landAttack()
     expect(victim.health).toBe(hp)
     run(FANDRAL_FLAME_SLASH_IMPACT_PROGRESS)
+    tick(1)
+    const cut = sprites.find(s=>s.texture.key==="fx-uriel-cleave")
+    expect(emitLight).toHaveBeenCalledWith(cut,expect.objectContaining({intensity:expect.any(Number)}))
+    const peak=emitLight.mock.calls[0][1].intensity
     run(1)
+    tick(1)
+    expect(emitLight.mock.calls[0][1].intensity).toBeLessThan(peak)
     expect(damage).toHaveBeenCalledOnce()
     expect(other).toHaveBeenCalledOnce()
     expect(damage.mock.calls[0][3]).toBe(true)

@@ -17,6 +17,13 @@ export class DungeonLighting {
     private pipeline?: DungeonLightPipeline
     private max = 0
     private effects = new Map<Sprite, { params: LightParams; start: number }>()
+    private readonly signatures = new WeakMap<Point, LightParams>()
+    signature(owner: Sprite, params?: LightParams) {
+        if (this.signatures.get(owner) === params) return
+        this.lamps.get(owner)?.setColor(params?.color ?? heroLight.color)
+        if (params) this.signatures.set(owner, params)
+        else this.signatures.delete(owner)
+    }
     private lamps = new Map<Point, Light>()
     private sources = new Map<Light, DungeonOcclusion>()
     private masks = new Map<Point, DungeonOcclusion>()
@@ -116,16 +123,17 @@ export class DungeonLighting {
         }
         for (const [p, params] of candidates) {
             const fx = this.effects.get(p as Sprite)
+            const signature = this.signatures.get(p)
             const { radius, intensity } = fx ? emission(params, this.clock - fx.start) : heroLight
             let lamp = this.lamps.get(p)
             if (!lamp) {
-                lamp = acquireDynamicLight(scene, p.x, p.y, radius, params.color, intensity, () => this.lamps.delete(p))
+                lamp = acquireDynamicLight(scene, p.x, p.y, radius, signature?.color ?? params.color, intensity, () => this.lamps.delete(p))
                 if (!lamp) continue
                 this.lamps.set(p, lamp)
             }
             lamp.setPosition(p.x, p.y)
             lamp.radius = Math.min(radius, training.sight)
-            lamp.intensity = intensity
+            lamp.intensity = signature?.intensity ?? intensity
             let mask = sight.sources.get(p)
             if (!mask) {
                 mask = this.mask(p)

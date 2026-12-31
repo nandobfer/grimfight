@@ -4,7 +4,7 @@ import { slamMs, sealPeriod, sealTicks } from "../../src/game/creature/classes/U
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 
 it("keeps the seal on the original tile even after death; last tick precedes expiry", () => {
-    const { hero, fill, tick, damage, victim, addPlayer, scene } = solarArena()
+    const { hero, fill, tick, damage, victim, addPlayer, scene, sprites } = solarArena()
     addPlayer(CharacterRegistry.create("melo", scene, "survivor"))
     fill()
     tick(slamMs - 1)
@@ -17,6 +17,8 @@ it("keeps the seal on the original tile even after death; last tick precedes exp
     victim.x = 240
     hero.takeDamage(100000, victim, "true")
     expect(hero.active).toBe(false)
+    expect(sprites.find(s=>s.texture.key==="fx-uriel-wing-glow")?.active).toBe(false)
+    expect(sprites.find(s=>s.texture.key==="fx-uriel-consecrated-ground")?.active).toBe(true)
     tick(sealPeriod * (sealTicks - 1) - 1)
     expect(hero.solar.seals.length).toBe(1)
     tick(1)

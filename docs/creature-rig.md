@@ -225,6 +225,8 @@ Banguela is the first flying creature: a dragonling that spits fireballs.
 
 ### Animated flames
 
+Uriel uses the `radiance` pose weight for the halo, armor and halberd. Each overlay follows its original bone, while the six wing highlights are painted directly on their feather groups. Keep the attack holds and cast contact independent of these layers. Export the portrait with the atlas.
+
 The atlas only holds pre-rendered frames, so a flame that moves is a flame drawn differently in each
 frame. The engine already has what that needs: a part bound to an `effect` is drawn only while the
 pose gives that effect a value above 0.
