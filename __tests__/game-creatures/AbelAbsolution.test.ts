@@ -1,20 +1,31 @@
 import { it, expect, vi } from "vitest"
-import { arena } from "../support/abel"
+import { duel } from "../support/abel"
 import { absolutionRadius } from "../../src/game/creature/classes/AbelFormulas"
-import { installAnimationClock } from "../support/phaserAnimationClock"
-import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { RNG } from "../../src/game/tools/RNG"
 
+it("o contato que completa a mana leva a uma Absolvição e depois a outro básico", () => {
+    const { a, z, s, until } = duel()
+    a.manaPerSecond = 0
+    a.mana = a.maxMana - a.manaPerAttack
+    const order: string[] = []
+    a.on("cast", () => order.push("Penitência"))
+    a.on("afterAttack", () => order.push("contato"))
+    const main = vi.spyOn(z, "takeDamage"), area = vi.spyOn(s, "takeDamage")
+    until(() => main.mock.calls.length === 3)
+    expect(main.mock.calls.map(call => call[2])).toEqual(["normal","holy","normal"])
+    expect(area).toHaveBeenCalledOnce()
+    expect(order).toEqual(["contato","Penitência","contato","contato"])
+    expect(a.empowered).toBe(false)
+})
+
 it.each([0,1])("rola uma vez, borda +%i, contato somente no principal", offset => {
-    const {a,z,s,overlaps} = arena()
+    const {a,z,s,overlaps,clock} = duel()
     a.empowered = true
     z.health = 0
     a.landAttack()
     expect(a.empowered).toBe(true)
     z.health = 10000
     s.x = z.x + absolutionRadius + offset
-    const manager = a.scene.anims as unknown as FakeAnimationManager
-    const clock = installAnimationClock(a,[...manager.animations.values()].map(v=>({key:v.key,frames:v.frames.length})))
     a.minDamageMultiplier = a.maxDamageMultiplier = 1
     a.health /= 2
     a.critChance = 50

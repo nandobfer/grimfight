@@ -1,10 +1,56 @@
-import { it, expect } from "vitest"
-import { arena } from "../support/abel"
+import { it, expect, vi } from "vitest"
+import { arena, duel } from "../support/abel"
+import { AdventureController } from "../../src/game/systems/Adventure/AdventureController"
 import { AdventureHealthPotion as Potion } from "../../src/game/systems/Adventure/Economy/AdventureHealthPotion"
 import { projectStats } from "../../src/game/systems/Adventure/Economy/AdventureEquipment"
 import { AdventureCompanion } from "../../src/game/systems/Adventure/Party/AdventureCompanion"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 import type { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
+
+it.each(["manual", "automático", "companheiro"])("prioriza Penitência sob ataque contínuo: %s", mode => {
+    const {a,b,z,s,scene,step,until} = duel()
+    const encounter = new AdventureEncounter("run","p")
+    z.x = a.x + 12
+    s.x = a.x + 1000
+    if (mode === "companheiro") {
+        Object.assign(scene, {combatProximity:{queryCircle:()=>[z]}, combatClock:{nowMs:0,frameDeltaMs:16}})
+        const ai = new AdventureCompanion(a,encounter,{geo:[]} as unknown as DungeonNavigation,0)
+        a.control = ai
+        ai.leader = b
+        a.moveLocked = true
+        ai.warn({kind:0,origin:a,points:[a],angle:0,radius:50,length:0,duration:500,remaining:500})
+        a.mana = a.maxMana
+        step()
+        expect(ai.state).toBe("Esquivando")
+        ai.warn()
+        a.moveLocked = false
+    } else {
+        const controller = new AdventureController(a,encounter,[])
+        a.control = controller
+        encounter.submit({encounterId:"run",playerId:"p",sequence:1,moveX:0,moveY:0,aimX:mode==="manual"?1:0,aimY:0})
+        controller.prepare({x:-300,y:-300,width:600,height:600},"abel")
+        z.x += 1000
+        a.mana = a.maxMana
+        step()
+        expect(a.target).toBeUndefined()
+        z.x -= 1000
+    }
+    expect(a.mana).toBe(a.maxMana)
+    const cast = vi.fn()
+    a.on("cast",cast)
+    step()
+    expect(a.target).toBe(z)
+    expect(a.casting).toBe(true)
+    expect(a.mana).toBe(0)
+    const hp = z.health
+    until(() => !a.empowered)
+    expect(z.health).toBeLessThan(hp)
+    until(() => a.mana === a.maxMana)
+    expect(a.attacking).toBe(true)
+    until(() => a.casting)
+    expect(cast).toHaveBeenCalledTimes(2)
+    expect(a.target).toBe(z)
+})
 
 it("o companheiro só consagra com alvo elegível e não atravessa a parede na área", () => {
     const {a,b,z,s} = arena()

@@ -4,6 +4,28 @@
 
 Comparativo montado com quadros dos atlas a partir das mesmas posições locais do jogo. As pranchas `abel-sheet-1x.png`, `abel-sheet-4x.png`, `abel-portrait-4x.png` e `abel-portrait-sizes.png` vêm do exportador. O personagem usa ataque físico corpo a corpo, sem projétil. A esfera e a corrente têm poses próprias nas quatro direções; o clipe de Absolvição atinge o chão no quarto quadro, o ataque comum faz contato no quinto.
 
+## Versão 2 · Penitência durante ataques consecutivos
+
+Antes da correção, o teste de combate contínuo falhou com `mana 80/80; contatos extras: 2`. A decisão de atacar antecede a verificação de mana. Agora Abel conclui a recuperação e deixa a etapa de mana iniciar Penitência antes do próximo golpe, quando a conjuração é permitida.
+
+Com o relógio de animação e `update()` avançando juntos, o teste passou por duas barras naturais contra o mesmo alvo. O teste de sequência registrou básico, Penitência, Absolvição e básico, com um contato por golpe. Na Aventura, o herói esperou um alvo elegível e o companheiro esperou a esquiva terminar. A retomada por `pendingCombat`/`resumeCombat` preservou o impacto já resolvido e disparou uma conjuração após a recuperação.
+
+Execuções individuais com `pnpm exec vitest run <arquivo>`:
+
+| Arquivo | Passaram |
+|---|---:|
+| `__tests__/game-creatures/AbelCombat.test.ts` | 10/10 |
+| `__tests__/game-creatures/AbelAbsolution.test.ts` | 3/3 |
+| `__tests__/game-adventure/AdventureAbel.test.ts` | 5/5 |
+| `__tests__/game-adventure/AdventureAbelPersistence.test.ts` | 5/5 |
+
+Suíte completa, TypeScript, atlas e inventários ficam para o GitHub Actions.
+
+### Conferência pendente na prévia atualizada
+
+1. Na Torre, colocar Abel sozinho contra um inimigo resistente em alcance contínuo. Acompanhar duas barras: fim do golpe, mana consumida, sacrifício, escudo, mangual consagrado e Absolvição. Repetir com velocidade de ataque aumentada e Holy ativo.
+2. Na Aventura, repetir com mira automática, manual e como companheiro. Aproximar o alvo com a barra já cheia e conferir a prioridade. Salvar durante a recuperação com mana cheia e verificar que o impacto não se repete ao retomar.
+
 ## Roteiro da prévia
 
 1. Torre, preparação: adicione Abel no Debug. Confira Holy e Deatheater, o portrait e a descrição. Ao conjurar sem aliados nem itens no nível inicial, partindo de 550 PV, espere 440 PV, 60 AP e 143 de escudo. Adicione Melo e confira a cura de Holy convertida após o sacrifício.

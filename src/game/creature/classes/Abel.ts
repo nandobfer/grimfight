@@ -64,6 +64,12 @@ export class Abel extends Character {
         this.gainShield(value, plot ?? { healer: this, source: "Renúncia" })
         this.devotion.flash("grace")
     }
+    override startAttack() {
+        // Action selection precedes regenMana. Leave this frame free for Penitência after recovery.
+        if (this.resourceType === "mana" && this.maxMana > 0 && this.mana >= this.maxMana &&
+            this.canStartAbility() && (!this.control || this.control.canCast())) return
+        super.startAttack()
+    }
     override canStartAbility() {
         return !this.frozen && !this.manaLocked && !this.attacking && !this.casting && this.active && this.health > 0 && this.scene.state === "fighting"
     }
