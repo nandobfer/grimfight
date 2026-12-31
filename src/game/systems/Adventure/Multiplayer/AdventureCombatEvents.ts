@@ -326,7 +326,11 @@ export class AdventureCombatEvents {
             ...(pack===templePack || regionalCue(event)?{floor:this.game.floor}:{}),
             sentAt: timedSkill(event,step) ? performance.now() : undefined,
             world: this.nextWorld(), summon,victimSummon,occurrence,step,victim: victim >= 0 ? victim : undefined}
-        if (target && LunarArrow.resolving(target, actor, event === "drain") && !isGear(event) && !recipients && !decision && !outcome) {
+        // Gunblade's recipient is the wounded ally, independent of the arrow's victim.
+        const quiverSound = event === "hextechgunblade"
+            ? LunarArrow.resolvingFrom(actor)
+            : target && !isGear(event) && LunarArrow.resolving(target, actor, event === "drain")
+        if (target && quiverSound && !recipients && !decision && !outcome) {
             this.quiver.set(`sound:${index}:${victim}:${victimSummon}:${event}`, packet)
             return
         }

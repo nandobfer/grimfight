@@ -9,6 +9,9 @@ export type LunarKind = "arrow" | "orb" | "arcane"
 export class LunarArrow extends Projectile {
     /** Contact audio and damage notifications are emitted synchronously inside takeDamage. */
     private static contact?: LunarArrow
+    static resolvingFrom(actor: Creature) {
+        return this.contact?.owner === actor
+    }
     static resolving(target: Creature, actor?: Creature, drain = false) {
         const shot = this.contact
         return !!shot && (drain ? shot.owner : shot.victim) === target && (!actor || actor === shot.owner)

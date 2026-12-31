@@ -15,6 +15,9 @@ import { FxSprite } from "../../src/game/fx/FxSprite"
 import { showDamageText } from "../../src/game/ui/DamageNumbers"
 import { EventBus } from "../../src/game/tools/EventBus"
 import { getMaxListeners, setMaxListeners } from "node:events"
+import { Luna } from "../../src/game/creature/classes/Luna"
+import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
+import { gear } from "../../src/game/systems/Audio/ArtifactAudioCatalog"
 
 it.each(["front", "back"] as const)("keeps the %s resource hidden on consecutive dead frames", (stance) => {
     const { scene, u } = setup(stance)
@@ -77,7 +80,12 @@ it("sends the remaining external shield and drops the expired sphere in the next
 })
 
 it("sends overlapping volleys through the fast frame and reconstructs trails locally", () => {
-    const { scene, u, overlaps, t, resolveProjectiles } = setup("middle")
+    const { scene, u, overlaps, t, resolveProjectiles, addPlayer } = setup("middle")
+    const ally = addPlayer(new Luna(scene, "ally"), 120, 100)
+    Object.assign(ally, { frame: { name: "idle" }, visible: true, maxHealth: 1000000, health: 1 })
+    u.equipItem(ItemRegistry.create("hextechgunblade", scene), true)
+    u.refreshStats()
+    u.target = t
     const fx = new Set<Phaser.GameObjects.Sprite>()
     Object.assign(scene, {
         audioDirector: undefined,
@@ -107,7 +115,8 @@ it("sends overlapping volleys through the fast frame and reconstructs trails loc
     const textures = scene.textures
     Object.assign(scene, { textures: { exists: () => true, get: () => ({ has: () => true }) } })
     const targets = new Map()
-    const events = new AdventureCombatEvents(scene, { host: false } as never, [u, t], targets, vi.fn())
+    const actors = [u, t, ally]
+    const events = new AdventureCombatEvents(scene, { host: false } as never, actors, targets, vi.fn())
     // Count both channels, including every control fragment, inside the same one-second window.
     const wire = new AdventureProtocol()
     const received: { kind: string; data?: unknown }[] = []
@@ -122,10 +131,10 @@ it("sends overlapping volleys through the fast frame and reconstructs trails loc
     })
     Object.assign(scene, { children: { list: projectiles } })
     Object.assign(t, { frame: { name: "idle" }, control: {}, visible: true })
-    const publisher = new AdventureCombatEvents(scene, { host: true, send } as never, [u, t], new Map(), vi.fn())
+    const publisher = new AdventureCombatEvents(scene, { host: true, send } as never, actors, new Map(), vi.fn())
     const host = Object.assign(Object.create(AdventureReplication.prototype), {
         game: scene,
-        actors: [u, t],
+        actors,
         party: [{}],
         extras: new Map(),
         combat: publisher,
@@ -149,7 +158,7 @@ it("sends overlapping volleys through the fast frame and reconstructs trails loc
     expect(parts[0].length).toBeLessThanOrEqual(60000)
     const restored = protocol.decode(parts[0], fast)!.data as typeof data
     expect(restored.shots).toHaveLength(shots.length)
-    expect(restored.actors).toHaveLength(2)
+    expect(restored.actors).toHaveLength(actors.length)
     const reliable: string[] = []
     protocol.encode({ v: version, attempt: "1", room: "test", kind, data }, false, (s) => reliable.push(s))
     expect(reliable.length).toBeGreaterThan(1)
@@ -199,8 +208,8 @@ it("sends overlapping volleys through the fast frame and reconstructs trails loc
             emissionOf: (sprite: unknown) => lights.get(sprite),
         },
         audioDirector: {
-            emit: (cue: string, point: { x: number; y: number }, actor: unknown, volley: boolean, victim: unknown) =>
-                scene.events.emit("adventure-action", actor, cue, { x: point.x, y: point.y }, volley, victim),
+            emit: (cue: string, point: { x: number; y: number }, actor: unknown, volley: boolean, victim: unknown, occurrence?: number) =>
+                scene.events.emit("adventure-action", actor, cue, { x: point.x, y: point.y }, volley, victim, occurrence),
         },
     })
     vi.spyOn(t, "onNormalHit").mockImplementation(() => {})
@@ -212,8 +221,14 @@ it("sends overlapping volleys through the fast frame and reconstructs trails loc
         },
     })
     const hp = t.health
-    u.health = 1
+    u.health = u.maxHealth / 2
     u.lifesteal = 1
+    const allyBefore = ally.health
+    const heals = vi.spyOn(ally, "heal")
+    const extras: number[] = []
+    ally.on("healed", (amount: number) => {
+        if (LunarArrow.resolving(t, u)) extras.push(amount)
+    })
     // The Node stub gets one round listener per simultaneous impact FX.
     const limit = getMaxListeners(EventBus)
     const listeners = EventBus.listenerCount("gamestate")
@@ -240,6 +255,15 @@ it("sends overlapping volleys through the fast frame and reconstructs trails loc
         const batch = controls.find((p) => Array.isArray(p.data))!
         expect(batch.data).toEqual(expect.arrayContaining([expect.objectContaining({ event: "holyTouch" })]))
         expect(batch.data).toEqual(expect.arrayContaining([expect.objectContaining({ event: "drain" })]))
+        const sound = Object.keys(gear).indexOf("hextechgunblade")
+        const notices = (batch.data as { sound?: number }[]).filter((row) => row.sound === sound)
+        expect(notices).toEqual([expect.objectContaining({ index: 0, victim: actors.indexOf(ally), occurrence: expect.any(Number) })])
+        expect(controls.filter((p) => !Array.isArray(p.data) && (p.data as { sound?: number }).sound === sound)).toHaveLength(2)
+        expect(extras).toHaveLength(402)
+        expect(extras.every((amount) => amount > 0)).toBe(true)
+        expect(heals).toHaveBeenCalledTimes(projectiles.length)
+        expect(ally.health - allyBefore).toBeCloseTo(heals.mock.calls.reduce((sum, [amount]) => sum + amount, 0))
+        expect(impactFrame.actors[actors.indexOf(ally)]).toMatchObject({ 3: ally.health })
         const holy = hits.mock.results.reduce((total, r, i) => total + (hits.mock.calls[i][5] === "Aljava Celestial" ? r.value : 0), 0)
         expect(holy).toBeGreaterThan(0)
         expect(hp - t.health).toBeCloseTo(hits.mock.results.reduce((total, r) => total + r.value, 0))
@@ -269,6 +293,8 @@ it("sends overlapping volleys through the fast frame and reconstructs trails loc
                     messages: sizes.length,
                     impactFrameChars: sizes.at(-1),
                     holyFx: contacts.filter((s) => s instanceof HolyHit).length,
+                    quiverHeals: extras.length,
+                    quiverHealthRestored: extras.reduce((sum, amount) => sum + amount, 0),
                 },
                 null,
                 2,
