@@ -56,6 +56,7 @@ function compose(u: Creature, items: Item[], projected?: Trait[],progress?:Progr
     }
     // Colossi supplies armor for Quicksilver, whose crit feeds Striker's Flail.
     for (const i of items) i.applyModifier(u)
+    for (const i of items) i.restoreEquipmentStacks?.(u)
     const reborn = projected ? progress?.reborn : u.adventureCombat?.reborn && heroProgress(u).reborn
     if (reborn) u.attributes.setRebirth(reborn)
     u.maxMana = Math.max(1, u.maxMana)

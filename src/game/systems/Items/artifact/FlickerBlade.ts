@@ -19,20 +19,25 @@ export class FlickerBlade extends Item {
         creature.addStatPercent("abilityPower", 30)
         creature.addStatPercent("attackSpeed", 40)
 
-        const add = () => {
-            creature.addStatPercent("attackSpeed", 1)
-            if (this.expedition) creature.attributes.addEquipmentStack(1)
-            else {
-                creature.addStatPercent("attackDamage", 1)
-                creature.addStatPercent("abilityPower", 1)
-            }
+        if (this.expedition?.preview) return
+        this.modifierScope(creature).on(creature, "afterAttack", () => {
+            if (this.expedition) this.expedition.hits++
+            this.addStack(creature)
+        })
+    }
 
-            if (creature.bonusAttackSpeed) creature.bonusAttackSpeed += creature.baseAttackSpeed * 0.01
+    override restoreEquipmentStacks(creature: Creature) {
+        const hits = this.expedition?.hits ?? 0
+        for (let i = 0; i < hits; i++) this.addStack(creature)
+    }
+
+    private addStack(creature: Creature) {
+        creature.addStatPercent("attackSpeed", 1)
+        if (this.expedition) creature.attributes.addEquipmentStack(1)
+        else {
+            creature.addStatPercent("attackDamage", 1)
+            creature.addStatPercent("abilityPower", 1)
         }
-
-
-        for(let i=0;i<(this.expedition?.hits??0);i++)add()
-        if(this.expedition?.preview)return
-        this.modifierScope(creature).on(creature, "afterAttack", ()=>{if(this.expedition)this.expedition.hits++;add()})
+        if (creature.bonusAttackSpeed) creature.bonusAttackSpeed += creature.baseAttackSpeed * 0.01
     }
 }

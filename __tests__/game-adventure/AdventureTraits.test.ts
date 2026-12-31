@@ -16,6 +16,7 @@ import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
 import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
 import { AdventureHealthPotion } from "../../src/game/systems/Adventure/Economy/AdventureHealthPotion"
+import { divineProtection } from "../../src/game/creature/classes/AbelFormulas"
 import { AdventureEquipment, heroProgress, projectStats, stats } from "../../src/game/systems/Adventure/Economy/AdventureEquipment"
 import { composition, synergies, rebuild } from "../../src/game/systems/Adventure/Party/AdventureTraits"
 import type { PlayerTeam } from "../../src/game/creature/character/PlayerTeam"
@@ -103,15 +104,16 @@ it('Clover conserva uma única repetição de Sorcerer ao reequipar e retomar, e
     expect(repeat).toHaveBeenCalledOnce()
 })
 
-it.each([0, 2])("Flicker Blade mantém atributos e previsão da poção após reviver com %i acúmulos prévios", prior => {
+it.each([[0,false],[2,false],[0,true],[2,true]] as const)("Flicker Blade mantém atributos e previsão da poção com %i acúmulos prévios e Gunblade=%s", (prior, gunblade) => {
     const equipped = [{key:"flickerblade", id:"blade"}]
+    if (gunblade) equipped.unshift({key:"hextechgunblade", id:"gun"})
     function setup() {
         const {units, gear, apply} = group("abel", "arthas")
         const [u] = units
         Object.assign(u.team, { damageChart: { plotHealing: vi.fn() } })
         apply()
         gear.sync(u, equipped)
-        const blade = [...u.items][0].expedition!
+        const blade = [...u.items].find(item => item.id === "blade")!.expedition!
         const values = () => [u.attackDamage, u.abilityPower, u.shieldGrant(AdventureHealthPotion.dose(u))]
         return { u, gear, blade, values }
     }
@@ -127,9 +129,13 @@ it.each([0, 2])("Flicker Blade mantém atributos e previsão da poção após re
     expect(blade.hits).toBe(prior + 1)
     const expected = live.values()
     expected.forEach((v,i) => expect(v).toBeGreaterThan(before[i]))
-    const projected = projectStats(u,equipped,{...heroProgress(u), blade:blade.hits})
-    expect(projected.attackDamage).toBeCloseTo(u.attackDamage)
-    expect(projected.abilityPower).toBeCloseTo(u.abilityPower)
+    function checkProjection(run: ReturnType<typeof setup>) {
+        const projected = projectStats(run.u,equipped,{...heroProgress(run.u), blade:run.blade.hits})
+        expect(projected.attackDamage).toBeCloseTo(expected[0])
+        expect(projected.abilityPower).toBeCloseTo(expected[1])
+        expect(divineProtection(AdventureHealthPotion.dose(run.u), projected.abilityPower, run.u.baseAbilityPower)).toBeCloseTo(expected[2])
+    }
+    checkProjection(live)
     const saved = JSON.parse(JSON.stringify({combat:u.adventureCombat!.snapshot(0), hits:blade.hits, hp:u.health}))
     gear.rebuild(u)
     const restored = setup()
@@ -140,6 +146,7 @@ it.each([0, 2])("Flicker Blade mantém atributos e previsão da poção após re
     for (const run of [live,restored]) {
         expect(run.blade.hits).toBe(prior + 1)
         run.values().forEach((v,i) => expect(v).toBeCloseTo(expected[i]))
+        checkProjection(run)
     }
 })
 

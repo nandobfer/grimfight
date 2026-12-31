@@ -212,6 +212,9 @@ export class Item {
     // each augment must override
     applyModifier(_creature: Creature) {}
 
+    /** Replay saved stacks only after all expedition equipment has supplied its stats. */
+    restoreEquipmentStacks?(creature: Creature): void
+
     // each augment must override
     afterApplying(_characters: Creature[]) {}
 

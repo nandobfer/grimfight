@@ -27,6 +27,10 @@ Suíte completa, TypeScript, atlas e inventários ficam para o GitHub Actions.
 - `__tests__/game-adventure/AdventureTraits.test.ts` (13/13): na Aventura, os acúmulos de Flicker Blade usam o subtotal anterior à contribuição de Deatheater. Com zero ou dois acúmulos antes de morrer e mais um após reviver, a reconstrução e a retomada do estado de combate e do contador preservam AD, AP e a previsão de escudo da poção.
 - `__tests__/game-creatures/CharacterDisplayName.test.ts` (7/7): a ficha exibe “Abel, o Flagelante” pela chave `abel`. A localização preserva o título na descrição replicada.
 
+### Segunda revisão · Flicker Blade e Arcane Gunblade
+
+Em `__tests__/game-adventure/AdventureTraits.test.ts`, os dois cenários com Arcane Gunblade falharam antes da correção. Com um acúmulo após reviver, o AD projetado era 158,266 e o efetivo era 158,406. A composição da Aventura agora restaura os acúmulos após os atributos de todos os equipamentos e antes do bônus de Deatheater. O arquivo passou em 15/15 testes. Os casos com e sem Gunblade comparam AD, AP e escudo previsto da poção em combate, na projeção, após reconstruir e após restaurar o estado de combate e o contador.
+
 ### Conferência pendente na prévia atualizada
 
 1. Na Torre, colocar Abel sozinho contra um inimigo resistente em alcance contínuo. Acompanhar duas barras: fim do golpe, mana consumida, sacrifício, escudo, mangual consagrado e Absolvição. Repetir com velocidade de ataque aumentada e Holy ativo.
