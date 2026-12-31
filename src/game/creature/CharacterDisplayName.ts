@@ -4,7 +4,7 @@
  * through these functions. Pure module: no Phaser, no character classes.
  */
 export const CHARACTER_DISPLAY_NAMES: Readonly<Record<string, string>> = Object.freeze({
-    cassio: "Cássio, o Devoto Velado",
+    cassio: "Cássio",
     megumin: "Megamin",
     lalatina: "Lalatrina",
     banguela: "Banguelo",
