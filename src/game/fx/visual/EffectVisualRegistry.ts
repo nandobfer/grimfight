@@ -91,6 +91,7 @@ export const vaniaVisuals = {
 export const lunarVisuals = {
     arrow:new JsonAtlasEffectVisualDefinition("luna-arrow","luna-arrow","light"),
     arcane:new JsonAtlasEffectVisualDefinition("luna-arcane","luna-arcane","light"),
+    trail:new JsonAtlasEffectVisualDefinition("luna-trail","luna-trail","light"),
     orb:new JsonAtlasEffectVisualDefinition("luna-orb","luna-orb","light"),
     eclipse:new JsonAtlasEffectVisualDefinition("luna-eclipse","luna-eclipse","light"),
     blessing:new JsonAtlasEffectVisualDefinition("luna-blessing","luna-blessing","light"),

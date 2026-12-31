@@ -140,3 +140,5 @@ Em paredes e interceptações, o contato sagrado inclui o deslocamento que o Arc
 
 
 LunarArrow representa o tiro de arco, o orbe e as flechas Holy de Luna. LunaQuiver usa tempo de combate e apenas as extras podem mudar de alvo. O contato extra não dispara efeitos de ataque básico.
+
+A Aljava procura substitutos dentro do alcance efetivo de ataque, medido da posição de cada flecha. Se a vítima já saiu do andar ao salvar, a flecha arcana guarda o alvo nulo e refaz a busca na retomada, conservando a fase e o tempo restante. Os segmentos do rastro amostram o caminho após a física e são descartados com a flecha.

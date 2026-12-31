@@ -1,9 +1,10 @@
 import { it, expect, vi } from "vitest"
-import { setup } from "../support/lunaArena"
+import { finishVolley, setup } from "../support/lunaArena"
 import { pendingCombat, resumeCombat } from "../../src/game/systems/Adventure/Expedition/AdventurePendingCombat"
 import { LunaProtection } from "../../src/game/creature/classes/luna/LunaProtection"
 import { AdventureCombat } from "../../src/game/systems/Adventure/AdventureController"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
+import { LunarArrow } from "../../src/game/objects/Projectile/LunarArrow"
 it("resumes the pending attack frame exactly once before drawing a volley", () => {
     const { u, t, lastPlay } = setup("middle")
     class Controller extends AdventureCombat {
@@ -28,7 +29,8 @@ it("resumes the pending attack frame exactly once before drawing a volley", () =
     expect(next.u.quiver!.snapshot(ids).filter((s) => s.kind === "arrow")).toHaveLength(1)
 })
 it("keeps the redirected target and excludes the already consumed primary hit", () => {
-    const { u, t, scene, other, resolveProjectiles } = setup("middle")
+    const arena = setup("middle")
+    const { u, t, scene, other, resolveProjectiles } = arena
     const ids = new Map([
         [t, "t"],
         [other, "other"],
@@ -50,6 +52,25 @@ it("keeps the redirected target and excludes the already consumed primary hit", 
         ]),
     )
     expect(u.quiver!.snapshot(ids)).toEqual(state.lunarShots)
+    finishVolley(arena, state.lunarShots!.length)
+})
+it.each([10, 250, 500])("saves between guard removal and retarget at %i ms", (elapsed) => {
+    const { u, t, scene, enemyTeam } = setup("middle")
+    u.landAttack()
+    scene.events.emit("update", 0, elapsed)
+    const pending = u.quiver!.snapshot(new Map([[t, "guard"]])).filter((s) => s.kind === "arcane")
+    expect(pending.length).toBeGreaterThan(0)
+    t.active = false
+    enemyTeam.remove(t)
+    const state = JSON.parse(JSON.stringify(pendingCombat(u, new Map(), elapsed)))
+    expect(state.lunarShots).toEqual(pending.map((s) => ({ ...s, target: null })))
+    const next = setup("middle")
+    next.t.setPosition(500, 500)
+    vi.mocked(Phaser.Math.RND.frac).mockClear()
+    resumeCombat(next.u, state, new Map([["other", next.other]]))
+    expect(next.u.quiver!.snapshot(new Map([[next.other, "other"]]))).toEqual(pending.map((s) => ({ ...s, target: "other" })))
+    expect(Phaser.Math.RND.frac).not.toHaveBeenCalled()
+    finishVolley(next, pending.length)
 })
 it("restores only the remaining protection without granting shield twice", () => {
     const { u } = setup("front")
@@ -65,8 +86,26 @@ it("restores only the remaining protection without granting shield twice", () =>
     expect(u.shield).toBe(before)
     expect(LunaProtection.live.get(u)?.amount).toBe(before)
 })
+it("does not replay an arcane hit consumed before the guard disappears", () => {
+    const arena = setup("middle")
+    const { u, t, scene, other, overlaps, resolveProjectiles } = arena
+    u.landAttack()
+    resolveProjectiles()
+    scene.events.emit("update", 0, 500)
+    const live = overlaps.filter((o) => !o.destroyed && o.group.contains(t) && o.projectile instanceof LunarArrow)
+    expect(live.length).toBeGreaterThan(1)
+    const before = t.health
+    live[0].callback(live[0].projectile, t)
+    expect(t.health).toBeLessThan(before)
+    t.active = false
+    const state = pendingCombat(u, new Map([[other, "other"]]), 500)
+    scene.events.emit("gamestate")
+    resumeCombat(u, state, new Map([["other", other]]))
+    finishVolley(arena, live.length - 1)
+})
 it.each([0, 250, 500])("resumes after %i ms without additional rolls", (elapsed) => {
-    const { u, t, scene } = setup("middle")
+    const arena = setup("middle")
+    const { u, t, scene } = arena
     const ids = new Map([[t, "t"]])
     u.landAttack()
     scene.events.emit("update", 0, elapsed)
@@ -77,4 +116,5 @@ it.each([0, 250, 500])("resumes after %i ms without additional rolls", (elapsed)
     resumeCombat(u, state, new Map([["t", t]]))
     expect(u.quiver!.snapshot(ids)).toEqual(state.lunarShots)
     expect(Phaser.Math.RND.frac).not.toHaveBeenCalled()
+    finishVolley(arena, state.lunarShots.length - 1, false)
 })

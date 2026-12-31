@@ -11,6 +11,8 @@ function stars(t: number, n: number, r: number) {
 function draw(key: string, t: number) {
     const pulse = Math.sin(2 * Math.PI * t)
     switch (key) {
+        case "trail":
+            return `<path fill="${blue}" opacity=".65" d="M-18 0L18 -3V3Z"/><path fill="${silver}" d="M-18 0L18 -1V1Z"/>`
         case "eclipse":
             return `<path fill="${blue}" opacity=".36" d="M0-47A47 47 0 0 1 0 47Z"/><path fill="${silver}" d="M0-47A47 47 0 0 1 0 47 Q${72 + 10 * pulse} 0 0-47"/><g transform="translate(24 0)">${stars(t, 9, 18)}</g>`
         case "shield":
@@ -35,14 +37,14 @@ function draw(key: string, t: number) {
 export function lunar(key: string): FxRigDefinition {
     const shot = ["arrow", "orb", "arcane"].includes(key),
         loop = shot || key === "shield",
-        size = shot ? 40 : 104
+        size = shot || key === "trail" ? 40 : 104
     return {
         id: "luna-" + key,
         width: size,
         height: size,
         resolution: 2,
         anchor: { x: 0.5, y: 0.5 },
-        orientation: shot || key === "eclipse" ? "right" : "radial",
+        orientation: shot || key === "trail" || key === "eclipse" ? "right" : "radial",
         seed: 265,
         palette: { silver, blue },
         defs: () => "",

@@ -16,7 +16,7 @@ export function salvo(ap: number, ad: number, roll: () => number) {
             wait: 100 + (350 * (i + roll())) / count,
             x: 30 * Math.cos(angle),
             y: -18 - 24 * Math.sin(angle),
-            bend: Math.cos(angle) * 0.85,
+            bend: (i < count / 2 ? 1 : -1) * (0.42 + Math.abs(Math.cos(angle)) * 0.43),
         }
     })
 }
@@ -25,7 +25,7 @@ export function steer(x: number, y: number, bend: number) {
 }
 export type SavedArrow = {
     kind: LunarKind
-    target: string
+    target: string | null
     volley: number
     power: number
     wait: number
@@ -63,6 +63,7 @@ export class LunaQuiver {
             clear()
             events.off("gamestate", clear)
             events.off("update", this.step)
+            events.off("postupdate", this.trails)
             events.off("shutdown", dispose)
             owner.off("died", clear)
             owner.off("destroy", dispose)
@@ -70,12 +71,22 @@ export class LunaQuiver {
         owner.once("destroy", dispose)
         events.once("shutdown", dispose)
     }
+    private trails = () => {
+        for (const shot of this.shots) shot.syncTrail()
+    }
     private track(s: LunarArrow) {
-        if (!this.shots.size) this.owner.scene.events.on("update", this.step)
+        const events = this.owner.scene.events
+        if (!this.shots.size) {
+            events.on("update", this.step)
+            events.on("postupdate", this.trails)
+        }
         this.shots.add(s)
         s.once("destroy", () => {
             this.shots.delete(s)
-            if (!this.shots.size) this.owner.scene?.events.off("update", this.step)
+            if (!this.shots.size) {
+                events.off("update", this.step)
+                events.off("postupdate", this.trails)
+            }
         })
         return s
     }
@@ -94,9 +105,21 @@ export class LunaQuiver {
             this.track(new LunarArrow(u, target, "arcane", power, wait, bend, id)).suspend(start.x, start.y)
         }
     }
-    private valid(s: LunarArrow, v: Creature) {
+    private valid(s: { x: number; y: number }, v: Creature) {
         const u = this.owner
         return v.active && v.canBeTargeted && v.health > 0 && sameEncounter(u, v) && (!u.control || u.control.clearLine(s, v))
+    }
+    private replacement(s: { x: number; y: number }) {
+        let next: Creature | undefined
+        let nearest = this.owner.calculateAttackRange() ** 2
+        for (const v of this.owner.getEnemyTeam().getChildren(true, true)) {
+            const d = (s.x - v.x) ** 2 + (s.y - v.y) ** 2
+            if (d <= nearest && (!next || d < nearest) && this.valid(s, v)) {
+                nearest = d
+                next = v
+            }
+        }
+        return next
     }
     private step = (_time: number, delta: number) => {
         const u = this.owner,
@@ -105,16 +128,7 @@ export class LunaQuiver {
         for (const s of this.shots) {
             if (!s.active) continue
             if (!this.valid(s, s.victim)) {
-                let next: Creature | undefined,
-                    nearest = Infinity
-                if (s.kind === "arcane")
-                    for (const v of u.getEnemyTeam().getChildren(true, true)) {
-                        const d = (s.x - v.x) ** 2 + (s.y - v.y) ** 2
-                        if (d < nearest && this.valid(s, v)) {
-                            nearest = d
-                            next = v
-                        }
-                    }
+                const next = s.kind === "arcane" ? this.replacement(s) : undefined
                 if (!next) {
                     s.destroy()
                     continue
@@ -135,8 +149,9 @@ export class LunaQuiver {
     }
     snapshot(ids: Map<Creature, string>): SavedArrow[] {
         return [...this.shots].flatMap((s) => {
-            const target = ids.get(s.victim)
-            return target && s.active
+            // A removed summon can disappear from the floor before the next targeting step.
+            const target = ids.get(s.victim) ?? null
+            return (target || s.kind === "arcane") && s.active
                 ? [
                       {
                           target,
@@ -159,7 +174,8 @@ export class LunaQuiver {
     restore(rows: SavedArrow[], units: Map<string, Creature>) {
         for (const shot of this.shots) shot.destroy()
         for (const r of rows) {
-            const target = units.get(r.target)
+            let target = r.target === null ? undefined : units.get(r.target)
+            if (r.kind === "arcane" && (!target || !this.valid(r, target))) target = this.replacement(r)
             if (!target) continue
             this.serial = Math.max(this.serial, r.volley)
             const s = this.track(new LunarArrow(this.owner, target, r.kind, r.power, r.wait, r.bend, r.volley))

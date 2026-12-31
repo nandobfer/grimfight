@@ -5,6 +5,31 @@ import { Luna } from "../../src/game/creature/classes/Luna"
 import { showDamageText } from "../../src/game/ui/DamageNumbers"
 import { FxSprite } from "../../src/game/fx/FxSprite"
 import { writeFileSync } from "node:fs"
+it("holds a full bar through a basic attack and plays Eclipse before the next attack", () => {
+    const { u, t, lastPlay, playAnimation } = setup("front")
+    u.startAttack()
+    const basic = lastPlay(u)
+    expect(basic).toContain("attacking")
+    const shield = vi.spyOn(u, "gainShield")
+    const hits = vi.spyOn(t, "takeDamage")
+    for (let i = 0; i < 200 && u.mana < u.maxMana; i++) u.regenMana(100)
+    expect(u.mana).toBe(u.maxMana)
+    expect(lastPlay(u)).toBe(basic)
+    expect(shield).not.toHaveBeenCalled()
+    expect(hits).not.toHaveBeenCalled()
+    playAnimation(u)
+    expect(u.attacking).toBe(false)
+    expect(u.mana).toBe(u.maxMana)
+    expect(shield).not.toHaveBeenCalled()
+    const before = t.health
+    u.withTargetUpdate()
+    u.regenMana(16)
+    expect(lastPlay(u)).toContain("luna_warrior-casting-")
+    expect(u.mana).toBe(0)
+    expect(shield).toHaveBeenCalledTimes(1)
+    expect(t.health).toBeLessThan(before)
+    expect(hits.mock.calls.filter(c => c[5] === "Eclipse de Prata")).toHaveLength(1)
+})
 it.each(["front", "middle", "back"] as const)("basic attack in %s uses the equipped weapon", (stance) => {
     const { u, t, overlaps, resolveProjectiles } = setup(stance)
     const hit = vi.spyOn(t, "takeDamage")

@@ -1,6 +1,7 @@
 import { it, expect, vi } from "vitest"
 import { setup } from "../support/lunaArena"
-import { salvo } from "../../src/game/creature/classes/luna/LunaQuiver"
+import { salvo, steer } from "../../src/game/creature/classes/luna/LunaQuiver"
+import { LunarArrow } from "../../src/game/objects/Projectile/LunarArrow"
 import { ArcanistTrait } from "../../src/game/systems/Traits/ArcanistTrait"
 import { AdventureCombatState } from "../../src/game/systems/Adventure/AdventureCombatState"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
@@ -42,7 +43,41 @@ it.each([
     expect(roll).toHaveBeenCalledTimes(count)
     expect(shots).toHaveLength(count)
     expect(new Set(shots.map((s) => s.bend)).size).toBe(count)
+    for (const { bend } of shots) {
+        expect(Math.abs(steer(160, 0, bend))).toBeGreaterThan(0.2)
+        expect(Math.abs(steer(20, 0, bend))).toBeLessThan(Math.abs(steer(160, 0, bend)))
+    }
     expect(shots.every((s) => s.wait >= 100 && s.wait <= 450 && s.power === 35)).toBe(true)
+})
+it("samples the actual path after physics and reuses the same trail until disposal", () => {
+    const { scene, u, overlaps } = setup("middle")
+    u.addStatValue("abilityPower", -u.abilityPower)
+    const sprites = vi.spyOn(scene.add, "sprite")
+    const before = scene.events.listenerCount("postupdate")
+    u.landAttack()
+    const shot = overlaps.map((o) => o.projectile).find((s): s is LunarArrow => s instanceof LunarArrow && s.kind === "arcane")!
+    scene.events.emit("postupdate")
+    expect(sprites).not.toHaveBeenCalled()
+    scene.events.emit("update", 0, 500)
+    scene.events.emit("postupdate")
+    const links = sprites.mock.results.map((r) => r.value)
+    expect(links).toHaveLength(3)
+    const x = shot.x,
+        y = shot.y
+    scene.events.emit("update", 500, 16)
+    shot.setPosition(x + 12, y + 5).setDepth(8)
+    scene.events.emit("postupdate")
+    expect([links[0].x, links[0].y, links[0].depth]).toEqual([x + 6, y + 2.5, 7])
+    expect(links[0].rotation).toBeCloseTo(Math.atan2(5, 12))
+    expect(links[0].scaleX * links[0].width * 0.9).toBeCloseTo(13)
+    for (let i = 0; i < 10; i++) {
+        shot.setPosition(shot.x + 10, shot.y - 4)
+        scene.events.emit("postupdate")
+    }
+    expect(sprites).toHaveBeenCalledTimes(links.length)
+    scene.events.emit("gamestate")
+    expect(links.every((s) => !s.active)).toBe(true)
+    expect(scene.events.listenerCount("postupdate")).toBe(before)
 })
 it("keeps previous volleys intact while AP grows", () => {
     const { u, t, scene } = setup("middle")

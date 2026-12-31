@@ -161,7 +161,7 @@ export const effects = [
     crossbowFlash,
     silverBoltFlash,
     silverBolt,
-    ...['arrow', 'arcane', 'orb', 'eclipse', 'blessing', 'shield', 'impact'].map(lunar),
+    ...['arrow', 'arcane', 'orb', 'eclipse', 'blessing', 'shield', 'impact', 'trail'].map(lunar),
     holybolt,
     holyHeal,
     holyHit,

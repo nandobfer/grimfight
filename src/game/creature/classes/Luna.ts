@@ -78,6 +78,25 @@ export class Luna extends AlternatingAttackCharacter {
     override gainMana(value: number) {
         if (this.baseMaxMana) super.gainMana(value)
     }
+    private get playingEclipse() {
+        return this.aspect === "front" && this.anims.isPlaying === true && this.anims.currentAnim?.key.startsWith("luna_warrior-casting-")
+    }
+    override idle() {
+        if (!this.playingEclipse) super.idle()
+    }
+    override startAttack() {
+        // Both controllers request a basic attack before regenMana retries a full bar.
+        if (this.playingEclipse) return
+        if (
+            this.aspect === "front" &&
+            !this.manaLocked &&
+            this.mana === this.maxMana &&
+            this.canStartAbility() &&
+            (!this.control || this.control.canCast())
+        )
+            return
+        super.startAttack()
+    }
     override landAttack() {
         if (!this.active || this.scene.state !== "fighting" || !this.target || !this.eligible(this.target)) return
         if (this.aspect === "front") return super.landAttack()
@@ -95,7 +114,12 @@ export class Luna extends AlternatingAttackCharacter {
     override canStartAbility() {
         if (this.casting || this.aspect === "middle") return false
         if (this.aspect === "back") return !!this.recipient()
-        return !!this.target && this.eligible(this.target) && Math.hypot(this.x - this.target.x, this.y - this.target.y) <= radius
+        return (
+            !this.attacking &&
+            !!this.target &&
+            this.eligible(this.target) &&
+            Math.hypot(this.x - this.target.x, this.y - this.target.y) <= radius
+        )
     }
     private protect(t: Creature, value: number) {
         const before = t.shield

@@ -1,5 +1,5 @@
 import { it, expect, vi } from "vitest"
-import { setup } from "../support/lunaArena"
+import { finishVolley, setup } from "../support/lunaArena"
 import { LunarArrow } from "../../src/game/objects/Projectile/LunarArrow"
 it("rolls each holy hit independently from the captured attack damage", () => {
     const { u, t, scene, resolveProjectiles } = setup("middle")
@@ -26,7 +26,7 @@ it("only the primary hit runs attack hooks; adjacent units cannot intercept", ()
     const shots = [...new Set(overlaps.map((o) => o.projectile))].filter((s) => s instanceof LunarArrow)
     expect(shots.length).toBeGreaterThan(1)
     for (const s of shots) {
-        expect(s.width * s.scale * 28 / 40).toBeCloseTo(s.kind === "arrow" ? 24 : 20)
+        expect((s.width * s.scale * 28) / 40).toBeCloseTo(s.kind === "arrow" ? 24 : 20)
         expect(s.body.offset.x + s.body.sourceWidth / 2).toBe(s.width / 2)
         expect((s.body.sourceWidth * s.scale) / 2).toBeCloseTo(2)
         s.onHit(other)
@@ -39,7 +39,8 @@ it("only the primary hit runs attack hooks; adjacent units cannot intercept", ()
     expect(shots.every((s) => !s.active)).toBe(true)
 })
 it.each([10, 500])("redirects after %i ms", (dt) => {
-    const { u, t, other, scene } = setup("middle")
+    const arena = setup("middle")
+    const { u, t, other, scene } = arena
     u.landAttack()
     scene.events.emit("update", 0, dt)
     t.active = false
@@ -47,7 +48,37 @@ it.each([10, 500])("redirects after %i ms", (dt) => {
     const shots = u.quiver!.snapshot(new Map([[other, "next"]]))
     expect(shots.length).toBeGreaterThan(0)
     expect(shots.every((s) => s.kind === "arcane")).toBe(true)
+    finishVolley(arena, shots.length)
+})
+it.each([10, 500])("dissipates without a nearby replacement after %i ms", (dt) => {
+    const { u, t, other, scene } = setup("middle")
+    u.landAttack()
+    scene.events.emit("update", 0, dt)
+    t.active = false
+    other.setPosition(u.x + u.calculateAttackRange() * 2, u.y)
+    scene.events.emit("update", dt, 10)
+    expect(
+        u.quiver!.snapshot(
+            new Map([
+                [other, "far"],
+                [t, "old"],
+            ]),
+        ),
+    ).toEqual([])
+    expect(other.health).toBe(10000)
+})
+it("dissipates when all enemies are gone", () => {
+    const { u, t, other, scene } = setup("middle")
+    u.landAttack()
+    t.active = false
     other.active = false
-    scene.events.emit("update", dt + 10, 10)
-    expect(u.quiver!.snapshot(new Map([[other, "next"]]))).toEqual([])
+    scene.events.emit("update", 0, 10)
+    expect(
+        u.quiver!.snapshot(
+            new Map([
+                [other, "next"],
+                [t, "old"],
+            ]),
+        ),
+    ).toEqual([])
 })
