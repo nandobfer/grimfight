@@ -133,6 +133,7 @@ const encounterCatalogCheck: EncounterCatalogCheck = {
 }
 
 export class Game extends Scene {
+    legionSight?: (point:{x:number;y:number})=>boolean
     audioDirector?: AudioDirector
     dungeonAudio?: DungeonAudio
     version = "v1.1.0"

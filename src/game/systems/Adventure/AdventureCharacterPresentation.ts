@@ -29,6 +29,11 @@ export function resourceLabel(current: number, max: number) {
 // that cannot be inferred by a spectator belong in the reliable snapshot.
 // Ability name and description keep the former character names: older guests render them
 // as received, and this version shows them through `localizeCharacterText`.
+function legionCount(u:Creature){
+    if(u.name!=="maximus")return
+    const legion=(u as import('../../creature/classes/Maximus').Knight).legion
+    return legion?.active?legion.state?.count:undefined
+}
 export function characterDetails(u: Creature) {
     return {
         range: u.calculateAttackRange(),
@@ -37,6 +42,7 @@ export function characterDetails(u: Creature) {
         description: formerCharacterText((u as Character).getAbilityDescription()),
         passive: passiveAbility(u),
         stance: u.stance,
+        legionCount:legionCount(u),
         active: u.casting || (u.name === "maximus" && u.manaLocked),
     }
 }
@@ -45,6 +51,7 @@ export function characterChanged(last: { stats: Stats; hits: Progress; details: 
     if (!last) return true
     const d = last.details
     return (
+        d.legionCount!==legionCount(u)||
         d.stance!==u.stance ||
         (Object.keys(last.stats) as (keyof Stats)[]).some((k) =>
             last.stats[k] !== (k === 'attackSpeed' && u.name === 'reno' ? u.baseAttackSpeed : u[k])) ||

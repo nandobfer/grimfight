@@ -292,3 +292,6 @@ export const adventureLootVisuals = {
     gold: new JsonAtlasEffectVisualDefinition('adventure-loot-beam-gold', 'fx-adventure-loot-beam-gold', 'loot'),
 }
 for (const visual of Object.values(adventureLootVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+for (const id of ['legion-guard','legion-spear','legion-dust','legion-stun'])
+    EffectVisualRegistry.register(id,new JsonAtlasEffectVisualDefinition(id,id,'body'))

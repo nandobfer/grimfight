@@ -148,7 +148,7 @@ Uma recusa assíncrona que devolve o jogador ao menu usa o contexto ativo. `Phas
 
 | Chaves | Confirmação |
 |---|---|
-| `slash`, `steel`, `block` | Execução da espada, contato da espada com metal, Raise Shield ou mitigação integral pela armadura. |
+| `slash`, `steel`, `block` | Execução da espada, contato da espada com metal, mitigação integral pela armadura. |
 | `arrow`, `arrowHit` | Soltura de arco ou salva coletiva e perfuração de corpo. O contato é confirmado dentro do `onHit`, na resolução do dano. `resumeFlight` não dispara. |
 | `fireball`, `fireHit` | Partida do projétil, impacto de fogo ou parede. O dano da habilidade de Megumin exclui impactos adicionais da área. |
 | `explosion` | A conjuração começa no marcador de impacto. A reconjuração do trait permite ouvir a preparação limitada pelo tempo restante do `CombatClock`; o escopo do modificador ou a invalidação do ator cancela a preparação. Só a execução dispara o impacto. |
@@ -246,3 +246,7 @@ Na réplica, a decisão de tocar ou aguardar o quadro considera também a vítim
 Em `play_summary`, `audio_impact_eligible` é a soma de `audio_impact_played` (voz iniciada), `audio_impact_grouped` (representada por uma voz iniciada) e `audio_impact_dropped` (recusa, atraso ou falha). Atribua o grupo inteiro ao intervalo em que o mixer decide seu resultado. Só entram contatos com vítima, canal audível e contexto ativo. Uma expulsão posterior continua no descarte geral. O limite é compartilhado pelos três resultados. Cada impacto excedente incrementa `audioOverflow` até a saturação, independentemente do tamanho do lote.
 
 Compare a soma de reproduzidos e agrupados dividida pela soma de elegíveis, deixando sem estimativa janelas sem denominador. Segmente por implantação, `mode`, `party` e `audio_impact_fps`; confira `audio_impact_samples`. Na Torre entram amostras em combate. Na Aventura só entram intervalos de amostragem com contato elegível, inclusive na réplica. Desktop, offline, bloqueadores, DNT e debug ficam fora. Os dados não contêm chaves de som, identidades, texto livre ou coordenadas. A cobertura mede início da reprodução técnica.
+
+## Legião dos Caídos (GRI-266)
+
+`legiao-maximus` cobre convocação, reforços, lança coletiva, ordem, marcha, esmagamento e dissipação. Cada conjuração agrupa as vozes por ocorrência para cancelamento. A preparação interrompida perde a ocorrência anterior. As camadas de escudo são compostas offline. Procurar o pacote em Debug → Sons.

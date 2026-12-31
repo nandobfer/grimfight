@@ -275,3 +275,7 @@ Cada contato aceito gera um clarão independente. Se o golpe encerrar a rodada, 
 ## Trono Infernal e Necrópole · GRI-187
 
 As famílias `boss-infernal` e `boss-funerary` usam `assets-src/fx/parts/adventure-boss.ts`. Os quadros dão cor e movimento aos avisos. A geometria do golpe, o deslocamento e a resolução de acertos continuam nos sistemas de combate.
+
+## Legião dos Caídos (GRI-266)
+
+`assets-src/fx/legion-guard/legion.fx.ts` declara os quatro atlas da Legião. `legion-spear` aponta para a direita e sua escala acompanha o segmento livre. `legion-dust` usa o fluxo determinístico do exportador para materialização e dissolução. A animação das estrelas segue o tempo de atordoamento.

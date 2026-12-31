@@ -1,3 +1,4 @@
+import { Stun } from "../../objects/StatusEffect/Stun"
 import { Character } from "../../creature/character/Character"
 import { Creature } from "../../creature/Creature"
 import { Freeze } from "../../objects/StatusEffect/Freeze"
@@ -46,7 +47,7 @@ export class WinterTrait extends Trait {
 
         character.tryCrit = (bonus) => {
             let critChanceBonus = bonus
-            if (character.target?.frozen) {
+            if (character.target?.frozen && !Stun.withoutIce(character.target)) {
                 critChanceBonus += values.critChanceBonus
             }
             return originalTryCrit.call(character, critChanceBonus)

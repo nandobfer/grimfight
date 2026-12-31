@@ -1,0 +1,298 @@
+{
+  "frames": {
+    "legion-guard-0": {
+      "frame": {
+        "x": 29,
+        "y": 2,
+        "w": 25,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 13,
+        "w": 25,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-guard-1": {
+      "frame": {
+        "x": 2,
+        "y": 42,
+        "w": 25,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 13,
+        "w": 25,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-guard-2": {
+      "frame": {
+        "x": 83,
+        "y": 2,
+        "w": 25,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 14,
+        "w": 25,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-guard-3": {
+      "frame": {
+        "x": 29,
+        "y": 2,
+        "w": 25,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 14,
+        "w": 25,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-guard-4": {
+      "frame": {
+        "x": 83,
+        "y": 2,
+        "w": 25,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 14,
+        "w": 25,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-guard-5": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 25,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 13,
+        "w": 25,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-guard-6": {
+      "frame": {
+        "x": 83,
+        "y": 42,
+        "w": 25,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 13,
+        "w": 25,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-guard-7": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 25,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 12,
+        "w": 25,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-guard-8": {
+      "frame": {
+        "x": 56,
+        "y": 2,
+        "w": 25,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 12,
+        "w": 25,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-guard-9": {
+      "frame": {
+        "x": 29,
+        "y": 2,
+        "w": 25,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 12,
+        "w": 25,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-guard-10": {
+      "frame": {
+        "x": 29,
+        "y": 42,
+        "w": 25,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 12,
+        "w": 25,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-guard-11": {
+      "frame": {
+        "x": 56,
+        "y": 42,
+        "w": 25,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 12,
+        "w": 25,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "legion-guard-0",
+      "legion-guard-1",
+      "legion-guard-2",
+      "legion-guard-3",
+      "legion-guard-4",
+      "legion-guard-5",
+      "legion-guard-6",
+      "legion-guard-7",
+      "legion-guard-8",
+      "legion-guard-9",
+      "legion-guard-10",
+      "legion-guard-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 24,
+      "loop": true,
+      "phases": [
+        [
+          "start",
+          0
+        ],
+        [
+          "crest",
+          0.5
+        ]
+      ],
+      "duration": 500
+    }
+  },
+  "meta": {
+    "id": "legion-guard",
+    "version": 1,
+    "seed": 266,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 110,
+      "h": 82
+    },
+    "logical": {
+      "w": 64,
+      "h": 64
+    },
+    "uniqueFrames": 8
+  }
+}

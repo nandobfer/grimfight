@@ -177,10 +177,11 @@ Mage é uma personagem jogável registrada como `megumin`. Ela usa `Fireball` no
 
 `castAbility` calcula dano pelo fluxo padrão do `Creature`, aplica dano fire ao alvo e cria `Explosion` para afetar inimigos adjacentes conforme a implementação do FX/sistema. `refreshStats` inicializa mana conforme a regra atual da personagem. A escolha da animação de ataque vem de `AlternatingAttackCharacter`, compartilhada com Melo.
 
-### Knight
-Knight é um personagem jogável registrado como `maximus`. Sua habilidade cria um escudo mágico em si mesmo e trava mana enquanto o escudo existir.
+### Knight — Maximus, o Último Centurião
 
-`castAbility` cria `MagicShieldFx`, chama `gainShield` com a fórmula atual da classe e registra listener de `shield-broken` para destravar mana. O teste desse contrato deve focar no estado de mana e no registro do listener, não no valor do escudo.
+`maximus` mantém Colossi/Noble e o ataque básico corpo a corpo. `FallenLegion` captura a proteção concedida e os reforços por AP sobre a base do nível. A absorção consome primeiro a parcela da Legião. Os pares entram nos marcos da parcela própria. A quebra ordena o avanço na última direção anunciada e trava a mana até a conclusão lógica. A dissolução permite uma nova conjuração.
+
+A formação e as lanças compartilham `Formation` e `Battlefield` com a apresentação. O impacto básico captura os contatos antes do ganho de mana. Cada vítima recebe um dano físico agregado por estocada. Durante a marcha recebe um único empurrão, com esmagamento e atordoamento somente em parede sólida. Legionários não são unidades do time.
 
 ### Melo
 Melo é um personagem jogável registrado como `melo`. Ele usa `Holybolt` no ataque básico e sua habilidade cura aliados priorizando os que têm menor proporção de vida.

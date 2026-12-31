@@ -1,3 +1,4 @@
+import { legionEffects } from "../../assets-src/fx/legion-guard/legion.fx.ts"
 import { slimeSplitSplash } from '../../assets-src/fx/slime-split-splash/slime-split-splash.fx.ts'
 import { explosivePumpkin } from '../../assets-src/fx/explosive-pumpkin/explosive-pumpkin.fx.ts'
 import { bloodDrop } from '../../assets-src/fx/blood-drop/blood-drop.fx.ts'
@@ -187,6 +188,7 @@ export const effects = [
     shadowDeparture, shadowArrival,
     whirlwind,
     spectralShield, spectralImpact,
+    ...legionEffects,
     antonioEgg, antonioHatch, antonioAntling,
     die1, die2, die3, die4, die5, die6,
     smallFlask, largeFlask, smallBurst, largeBurst, maricuriGas,

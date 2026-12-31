@@ -1,3 +1,4 @@
+import { AdventureFallenLegion } from './AdventureFallenLegion'
 import Phaser from "phaser"
 import { wireWarning } from "../../Audio/TempleAbyssAudio"
 import { nativeStrike } from "../../Audio/TempleAbyssAudioCatalog"
@@ -82,6 +83,8 @@ type Frame = {
     doors: number[]
     shots: Shot[]
     techniques?:ReturnType<AdventureCombatEvents["bindings"]>
+    stuns?:[number,number][]
+    legions?:ReturnType<AdventureFallenLegion["capture"]>
     barriers?:ReturnType<AdventureCombatEvents["captureBarriers"]>
     ice?: import("../../Audio/IceLightningAudio").IceFrame[]
     feral?: import("../../Audio/TraitAudio").FeralFrame[]
@@ -102,6 +105,7 @@ export class AdventureReplication {
     private base: number
     private readonly spawnSignature:string
     private targets = new Map<Phaser.GameObjects.Sprite, Point>()
+    private legions=new AdventureFallenLegion()
     private combat: AdventureCombatEvents
     private activated = new Set<number>()
     private observed = new Set<Creature>()
@@ -437,6 +441,8 @@ export class AdventureReplication {
         }
         const frame: Frame = {
             sentAt:performance.now(),floor:this.game.floor,
+            stuns:this.ended?[]:this.legions.captureStuns(this.actors),
+            legions:this.ended?[]:this.legions.capture(this.actors),
             barriers:full && !this.ended ? this.combat.captureBarriers() : undefined,
             fire:this.fire.capture(full?"sync":"update"),
             binds:this.forest.capture(),
@@ -624,6 +630,8 @@ export class AdventureReplication {
                 u.setPosition(x, y)
             } else this.targets.set(u, { x, y })
         }
+        this.legions.applyStuns(!f.end&&f.floor===this.game.floor?f.stuns:undefined,this.actors,this.observed)
+        this.legions.apply(!f.end&&f.floor===this.game.floor?f.legions:undefined,this.actors,this.observed,geo)
         this.combat.apply(f.shots,f.lines)
         this.iceFrame=f.ice??[]
         this.feralFrame=f.feral??[]
@@ -718,6 +726,7 @@ export class AdventureReplication {
         this.combat.dispose()
         this.fire.dispose()
         this.forest.receive()
+        this.legions.dispose()
         this.special.dispose()
         for (const label of this.labels.values()) label.destroy()
         this.session.changed = () => {}

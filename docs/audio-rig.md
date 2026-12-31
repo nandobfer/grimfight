@@ -146,3 +146,7 @@ Veja [contratos e mapa](../aicontext/game-audio.md) e [evidências e roteiro de 
 Com as variáveis acima, rode `pnpm audio:generate progressao-20`. Use o caminho absoluto de `masters` impresso como `SFX_MASTERS` em `pnpm audio:import progressao-20`. Sem argumento, os dois comandos continuam selecionando o piloto. Sem `SFX_MASTERS`, a importação usa `$SFX_SOURCE/masters`. O importador valida os dois formatos antes de copiar os MP3.
 
 A receita da S20 importa os componentes de `piloto-01/forja.py`. Ao criar uma revisão, produza em pasta externa vazia, revise os manifestos gerados ao lado de `masters` e as gravações CC0 antes de incorporar os manifestos. A geração regular compara as saídas com os hashes versionados. [Créditos](../assets-src/audio/packages/progressao-20/guia.txt) · [Escuta e medições](evidence/gri-240/README.md).
+
+## Legião dos Caídos (GRI-266)
+
+A receita `legiao-maximus/forja.py` usa as amostras CC0 conferidas do piloto e as variáveis `SFX_SOURCE` e `SFX_VSCO`. `pnpm audio:import legiao-maximus` renderiza o catálogo e `pnpm audio:check legiao-maximus` confere os arquivos. Os impactos sobrepostos da ordem são misturados antes da codificação.

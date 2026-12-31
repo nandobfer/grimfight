@@ -166,3 +166,7 @@ Pendência aberta: conferência no jogo da composição mista antes e depois da 
 - Barras no `destroy`: um monstro destruído fora da limpeza do grupo mantinha as barras de vida e recurso na cena, e um personagem destruído pelo grupo e depois por `destroy` destruía as barras duas vezes. Agora `destroy` libera as barras uma única vez para toda criatura.
 - Fade das barras no `destroy`: uma criatura que morria e era destruída enquanto as barras esmaeciam (invocação limpa pelo grupo, personagem vendido) deixava o tween de fade chamando os elementos já destruídos até o fim. Agora destruir uma barra ou o badge de nível para o fade em andamento, e um novo fade substitui o anterior.
 - Ouvintes de toques de animação: cada ataque deixava o ouvinte de parada registrado depois de completar, acumulando ouvintes e repetindo a limpeza numa parada posterior. Agora completar ou parar remove os dois ouvintes do toque e a limpeza roda uma vez.
+
+## Legião dos Caídos (GRI-266)
+
+`Knight` acompanha `shield-absorbed` para consumir a proteção própria e reserva `loseShield` para retiradas externas. No cancelamento retira só o saldo restante e informa a concessão cancelada a `UnendingDespair` por `shield-cancelled`. Apenas o esgotamento agregado emite `shield-broken`. A atualização recebe o delta do relógio de combate via `CreatureGroup`.

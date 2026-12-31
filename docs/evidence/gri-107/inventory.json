@@ -469,6 +469,34 @@
       "w": 305,
       "h": 64
     },
+    "legion-guard": {
+      "rgba": 36080,
+      "png": 7164,
+      "json": 4955,
+      "w": 110,
+      "h": 82
+    },
+    "legion-spear": {
+      "rgba": 31232,
+      "png": 2583,
+      "json": 4920,
+      "w": 64,
+      "h": 122
+    },
+    "legion-dust": {
+      "rgba": 68208,
+      "png": 7737,
+      "json": 4939,
+      "w": 147,
+      "h": 116
+    },
+    "legion-stun": {
+      "rgba": 35256,
+      "png": 2935,
+      "json": 4935,
+      "w": 113,
+      "h": 78
+    },
     "antonio-egg": {
       "rgba": 24552,
       "png": 7677,
@@ -1058,5 +1086,5 @@
       "h": 164
     }
   },
-  "runtimeRgba": 83010792
+  "runtimeRgba": 83181568
 }

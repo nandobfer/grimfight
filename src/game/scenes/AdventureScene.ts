@@ -179,6 +179,7 @@ export class AdventureScene extends Game {
             margins: { left: 0, top: 0, right: 0, bottom: 0 },
         })
         this.geometry = new DungeonGeometry(map)
+        this.legionSight=p=>this.living.some(u=>u.active&&this.sight.sees(u,p))
         this.nav = new DungeonNavigation(this.geometry)
         this.sight = new DungeonVisibility(this.geometry, session?.host ?? true)
         this.geometry.interaction.visible = (hero, b) => this.sight.door(hero, b)

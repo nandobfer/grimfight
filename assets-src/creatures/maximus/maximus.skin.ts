@@ -1,6 +1,6 @@
 /**
  * Maximus skin, rig and clips (GRI-48): the shield-bearer tank. Identity: grey plate armour, closed
- * round helm with a visor slit, ivory kite shield, short steel sword, white slash arc, on a broad,
+ * round helm with a visor slit, imperial scutum, short steel sword, white slash arc, on a broad,
  * planted build.
  *
  * The screen-left arm (`L`, the near arm in profile) carries the shield; the sword is a `weapon` bone in the other hand. The shield is bound to the
@@ -113,7 +113,7 @@ function walk(index: number): Pose {
     return layerPoses(walkPose(index, WALK_FRAMES, MAXIMUS_WALK_STYLE), restingGuard, walkGuard)
 }
 
-/** Raise Shield: the shield lifted before the chest, feet braced, the bulwark glow pulsing on it. */
+/** Legião dos Caídos: the shield lifted before the chest, feet braced, the bulwark glow pulsing on it. */
 function bulwark(index: number): Pose {
     const pulse = loopPulse(index, CAST_FRAMES)
     return layerPoses(swordLow, restingBlade, {
@@ -264,12 +264,16 @@ function groundLegs(pose: Pose): Pose {
 // Attacks shift the weight with wide stances: the soles stay flat on the ground.
 for (const name of Object.keys(poses)) if (name.startsWith("atk")) poses[name] = groundLegs(plantFeet(poses[name]))
 for (let index = 0; index < WALK_FRAMES; index++) poses[`walk_${index}`] = walk(index)
-for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = bulwark(index)
+for (let index = 0; index < CAST_FRAMES; index++) poses[`cast_${index}`] = index >= 4 ? layerPoses(poses.atk1_stab, {effects:{thrust:0,bulwark:.32}}) :
+    index === 3 ? bulwark(index) : layerPoses(bulwark(index), {views:{
+        ...frontBack({upperArmR:{rot:38}, lowerArmR:{rot:45},weapon:{rot:22}}),
+        side:{upperArmR:{rot:35},lowerArmR:{rot:65},weapon:{rot:40}},
+    }})
 
 export const MAXIMUS_POSES: PoseLibrary = poses
 
 /**
- * Loop lengths and impact fractions: the thrust lands halfway, the slash at two thirds. Raise Shield
+ * Loop lengths and impact fractions: the thrust lands halfway, the slash at two thirds. Legião dos Caídos
  * keeps the standard loop.
  */
 export const MAXIMUS_CLIPS: readonly ClipDef[] = [
@@ -358,5 +362,5 @@ export const MAXIMUS_SKIN: SkinDef = {
         bulwark: "#ffe9a8",
     },
     clips: MAXIMUS_CLIPS,
-    portrait: { crop: { x: 13, y: 9, size: 38 } },
+    portrait: { crop: { x: 10, y: 3, size: 44 } },
 }
