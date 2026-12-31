@@ -1,3 +1,5 @@
+import { Knight } from '../../../creature/classes/Maximus'
+import { Stun } from '../../../objects/StatusEffect/Stun'
 import {WoodlandBind} from '../../../objects/StatusEffect/WoodlandBind'
 import { rangedActions, restoreRanged } from "./AdventureA09Snapshot"
 import { Reno } from "../../../creature/classes/Reno"
@@ -294,6 +296,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         attack = u.animator.attackSnapshot()
     const ray = u instanceof Yue && u.rayState,
         follow = u instanceof Arthas && u.followUp
+    const stuns:{user:string;remaining:number}[]=[]
     const binds:{user:string;kind:"web"|"root";remaining:number}[]=[]
     const burns: Burn[] = [],
         heals: (Pick<Hot, "value" | "tickRate" | "valueType" | "duration" | "abilityName" | "timeSinceLastTick" | "totalTimePassed"> & {
@@ -308,6 +311,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
             const { value, tickRate, valueType, duration, abilityName, timeSinceLastTick, totalTimePassed } = effect
             heals.push({ user, value, tickRate, valueType, duration, abilityName, timeSinceLastTick, totalTimePassed })
         }
+        if(effect instanceof Stun)stuns.push({user,remaining:effect.duration-effect.totalTimePassed})
         if (effect instanceof Freeze) freezes.push({ user, remaining: effect.duration - effect.totalTimePassed })
         if (effect instanceof Dot) {
             const { duration, tickDamage, tickRate, abilityName, damageType, emitDamageEvents, timeSinceLastTick, totalTimePassed } = effect
@@ -383,7 +387,8 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         pending: attack && control instanceof AdventureCombat && control.pendingTarget ? ids.get(control.pendingTarget) : undefined,
         burns,
         freezes, binds, recovery: Math.max(0, (u.recoverUntil ?? 0) - now),
-        shieldLock: u.manaLocked && u.shield > 0 && (u.name === "maximus" || u.name === "armored_skeleton"),
+        stuns, legion:u instanceof Knight?u.legion.snapshot(ids):undefined,
+        shieldLock: !(u instanceof Knight&&u.legion.active)&&u.manaLocked && u.shield > 0 && (u.name === "maximus" || u.name === "armored_skeleton"),
         hidden: !u.canBeTargeted ? Math.max(0, u.targeting.untargetableUntil - now) : 0,
         companion:
             control instanceof AdventureCompanion
@@ -480,7 +485,12 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
         u.control.crossing = s.companion.crossing
         if (s.companion.leader) u.control.leader = units.get(s.companion.leader)
     }
-    if (s.shieldLock) {
+    for(const stun of s.stuns??[]){
+        const actor=units.get(stun.user)
+        if(actor instanceof Knight)new Stun(u,actor,stun.remaining,true).start()
+    }
+    if(u instanceof Knight&&s.legion)u.legion.restore(s.legion,units)
+    else if (s.shieldLock) {
         u.manaLocked = true
         u.once("shield-broken", () => {
             u.manaLocked = false

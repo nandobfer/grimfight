@@ -471,14 +471,14 @@
       "kind": "character",
       "after": {
         "visual": "spritesheets/characters/maximus-rig.png",
-        "page": "716x253x4",
-        "rgbaBytes": 724592,
-        "rgbaKiB": 707.6,
-        "fileBytes": 245973,
-        "pngBytes": 198431,
+        "page": "642x355x4",
+        "rgbaBytes": 911640,
+        "rgbaKiB": 890.3,
+        "fileBytes": 329759,
+        "pngBytes": 282312,
         "playedFrames": 136,
         "namedFrames": 116,
-        "uniqueFrames": 96
+        "uniqueFrames": 100
       }
     },
     {

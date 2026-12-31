@@ -148,7 +148,7 @@ function validEmission(value: Emission): value is NonNullable<Emission> {
 // actions-12: only the sound index crosses the wire. Changing this order requires a protocol bump.
 const gearCues = Object.keys(gear) as Gear[]
 const regionalCue=(event:Cue)=>sounds[event]?.pack===underworldPack || sounds[event]?.pack===lairPack
-const timedSkill = (event:Cue, step?:number) => sounds[event]?.pack===templePack || sounds[event]?.pack===forestPack || regionalCue(event) ||
+const timedSkill = (event:Cue, step?:number) => sounds[event]?.pack==="legiao-maximus" || sounds[event]?.pack===templePack || sounds[event]?.pack===forestPack || regionalCue(event) ||
     isGear(event) || traitCue(event) || !!arcane(event) || !!iceOwners[event] || (event==="shatter" && step===0)
 
 /** Observe sprites when added to the display list. Some ability effects (e.g.
@@ -295,13 +295,13 @@ export class AdventureCombatEvents {
         if(target && victim<0) return
         if (index<0 || !actor.visible) return
         if(event==="aegisHum" && occurrence)this.barriers.set(occurrence,{index,point})
-        if(occurrence && (scopedCues.has(event)||arcaneScopes.has(event)||heroScopes.has(event)||event==="prowlersclaw"))
+        if(occurrence && (sounds[event].pack==="legiao-maximus"||scopedCues.has(event)||arcaneScopes.has(event)||heroScopes.has(event)||event==="prowlersclaw"))
             this.announced.add(occurrence)
         const recipients=allies?.filter(u=>u.visible && !u.master).map(u=>this.actors.indexOf(u)).filter(i=>i>=0)
         const cue = isGear(event) ? {sound:gearCues.indexOf(event)} : {event}
         const pack = sounds[event].pack
         const packet={action:"action" as const,index,...cue,point,volley,recipients,decision,outcome,
-            ...(pack===templePack || regionalCue(event) || event==="divineFervor"?{floor:this.game.floor}:{}),
+            ...(pack==="legiao-maximus" || pack===templePack || regionalCue(event) || event==="divineFervor"?{floor:this.game.floor}:{}),
             sentAt: timedSkill(event,step) ? performance.now() : undefined,
             world: this.nextWorld(), summon,victimSummon,occurrence,step,victim: victim >= 0 ? victim : undefined}
         if ((event==="flaskPrime" || event==="alchemyPrime") && occurrence) {
@@ -604,6 +604,9 @@ export class AdventureCombatEvents {
                 e={...e,event:gearCues[e.sound]}
             }
             const {event,point}=e
+            if(event&&sounds[event]?.pack==='legiao-maximus'&&(
+                u?.name!=='maximus'||e.floor!==this.game.floor||!e.occurrence||e.summon||
+                (event==='legionThrust'||event==='legionCrush')!==(e.victim!==undefined)))return
             const tech=typeof event==="string" && technique(event)
             if(tech && (u?.name!==tech.hero || sounds[event!].mode==="persistent" ||
                 (["contact","arrival"].includes(tech.phase) || ["shadowOut","silverShot","tempestCast","cleaveCast","frostChain","kiLaunch"].includes(event!)) && e.victim===undefined ||

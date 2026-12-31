@@ -833,6 +833,34 @@
       "w": 134,
       "h": 1188
     },
+    "legion-guard": {
+      "rgba": 18368,
+      "png": 5585,
+      "json": 4953,
+      "w": 56,
+      "h": 82
+    },
+    "legion-spear": {
+      "rgba": 18432,
+      "png": 1685,
+      "json": 4915,
+      "w": 64,
+      "h": 72
+    },
+    "legion-dust": {
+      "rgba": 68208,
+      "png": 7791,
+      "json": 4940,
+      "w": 147,
+      "h": 116
+    },
+    "legion-stun": {
+      "rgba": 35256,
+      "png": 3853,
+      "json": 4935,
+      "w": 113,
+      "h": 78
+    },
     "rodolfo-water-orb": {
       "rgba": 213696,
       "png": 40275,
@@ -1135,5 +1163,5 @@
       "h": 164
     }
   },
-  "runtimeRgba": 90816000
+  "runtimeRgba": 90956264
 }
