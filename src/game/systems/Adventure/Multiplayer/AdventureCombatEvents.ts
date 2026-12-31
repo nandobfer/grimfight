@@ -22,6 +22,7 @@ import { fatal } from "../../Audio/CombatAudioResolver"
 import { combatNow } from "../../CombatClock"
 import { heroScopes, heroGroups, needsRecipient, heroCue } from "../../Audio/HeroAbilityAudioCatalog"
 import { lunarCue } from "../../Audio/LunaAudio"
+import { syncLunarTrail } from "../../../fx/LunarTrail"
 import { scopedCues } from "../../Audio/BestiaryAudio"
 import { arcaneScopes, resolution, type Resolution } from "../../Audio/ArcaneAudio"
 import { arcane, faces } from "../../Audio/ArcaneAudioCatalog"
@@ -189,6 +190,10 @@ export class AdventureCombatEvents {
     private tracked = new Map<Phaser.GameObjects.Sprite, number>()
     private listeners: (() => void)[] = []
     private displayed = new Map<number, Phaser.GameObjects.Sprite>()
+    private lunarFlight = new Set<Phaser.GameObjects.Sprite>()
+    private trails = () => {
+        for (const arrow of this.lunarFlight) if (arrow.active) syncLunarTrail(arrow)
+    }
     private pending = new Map<number, { event: CombatEvent; expires: number }>()
     private world = 0
     private readonly recentFrames = new Map<number,number>()
@@ -765,6 +770,8 @@ export class AdventureCombatEvents {
         return shots
     }
     apply(shots: Shot[], lines: Line[] = []) {
+        const hadFlight = this.lunarFlight.size > 0
+        this.lunarFlight.clear()
         const paths = Array.isArray(lines) ? lines.slice(0, 128).filter(validLine) : []
         while (this.links.length > paths.length) this.links.pop()?.destroy()
         paths.forEach((l, i) => {
@@ -793,7 +800,10 @@ export class AdventureCombatEvents {
             else sprite.setFrame(frame)
             sprite.setRotation(rotation).setScale(sx, sy).setFlip(fx, fy).setOrigin(ox, oy).setDepth(depth).setAlpha(alpha)
             this.targets.set(sprite, { x, y })
+            if (key === "luna-arcane" && alpha === 1) this.lunarFlight.add(sprite)
         }
+        if (!hadFlight && this.lunarFlight.size) this.game.events.on("postupdate", this.trails)
+        if (hadFlight && !this.lunarFlight.size) this.game.events.off("postupdate", this.trails)
         for (const [id, o] of this.displayed)
             if (!seen.has(id)) {
                 this.poison.remove(id)
@@ -803,6 +813,8 @@ export class AdventureCombatEvents {
             }
     }
     dispose() {
+        this.game.events.off("postupdate", this.trails)
+        this.lunarFlight.clear()
         this.publishedPrimes.clear()
         this.announced.clear()
         this.barriers.clear()

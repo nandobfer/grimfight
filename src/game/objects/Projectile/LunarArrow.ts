@@ -1,3 +1,4 @@
+import { syncLunarTrail } from "../../fx/LunarTrail"
 import type { Creature } from "../../creature/Creature"
 import { Projectile } from "./Projectile"
 import { configureShot } from "../../fx/LunarCombatGeometry"
@@ -6,45 +7,8 @@ import { lunarSounds } from "../../systems/Audio/LunaAudio"
 
 export type LunarKind = "arrow" | "orb" | "arcane"
 export class LunarArrow extends Projectile {
-    private trail?: { x: number; y: number; sprite: Phaser.GameObjects.Sprite }[]
-
-    /** Sample the actual path after Arcade moves the arrow. The three links have no physics bodies. */
     syncTrail() {
-        if (this.kind !== "arcane" || this.wait || !this.active) return
-        if (!this.trail) {
-            this.trail = Array.from({ length: 3 }, (_, i) => {
-                const sprite = this.scene.add.sprite(this.x, this.y, "luna-trail", "luna-trail-0")
-                sprite.setVisible(false).setAlpha(0.9 - i * 0.28)
-                this.scene.perRoundFx?.add(sprite)
-                return { x: this.x, y: this.y, sprite }
-            })
-            this.once("destroy", () => {
-                for (const link of this.trail!) link.sprite.destroy()
-                this.trail = undefined
-            })
-        }
-        const links = this.trail
-        let x = this.x,
-            y = this.y
-        for (const link of links) {
-            const dx = x - link.x,
-                dy = y - link.y
-            const length = Math.hypot(dx, dy)
-            const sprite = link.sprite
-            sprite.setVisible(length > 0 && this.visible)
-            if (length) {
-                sprite.setPosition(x - dx / 2, y - dy / 2).setRotation(Math.atan2(dy, dx))
-                sprite.setScale(length / (sprite.width * 0.9), this.scaleY).setDepth(this.depth - 1)
-            }
-            x = link.x
-            y = link.y
-        }
-        if (Math.hypot(this.x - links[0].x, this.y - links[0].y) >= 10) {
-            for (let i = links.length - 1; i >= 0; i--) {
-                links[i].x = i ? links[i - 1].x : this.x
-                links[i].y = i ? links[i - 1].y : this.y
-            }
-        }
+        if (this.kind === "arcane" && !this.wait && this.active) syncLunarTrail(this)
     }
     override destroyOnWallHit = true
     override speed = 420
@@ -83,7 +47,8 @@ export class LunarArrow extends Projectile {
         new FxSprite(this.scene, target.x, target.y, "luna-impact", 1).setScale(0.2)
         if (this.kind !== "arcane") return super.onHit(target)
         this.scene.audioDirector?.emit(lunarSounds.contact, target, this.owner, true, target)
-        const { value, crit } = this.owner.calculateDamage(this.power)
+        const crit = this.owner.tryCrit()
+        const value = this.power * (crit ? Math.max(1, this.owner.critDamageMultiplier) : 1)
         target.takeDamage(value, this.owner, "holy", crit, true, "Aljava Celestial")
         this.destroy()
     }

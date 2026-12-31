@@ -1,5 +1,6 @@
 import { it, expect, vi } from "vitest"
 import { setup } from "../support/lunaArena"
+import Phaser from "phaser"
 import { salvo, steer } from "../../src/game/creature/classes/luna/LunaQuiver"
 import { LunarArrow } from "../../src/game/objects/Projectile/LunarArrow"
 import { ArcanistTrait } from "../../src/game/systems/Traits/ArcanistTrait"
@@ -48,6 +49,35 @@ it.each([
         expect(Math.abs(steer(20, 0, bend))).toBeLessThan(Math.abs(steer(160, 0, bend)))
     }
     expect(shots.every((s) => s.wait >= 100 && s.wait <= 450 && s.power === 35)).toBe(true)
+})
+it.each(["min", "max"])("launches staggered arrows with fixed Holy power at %s damage spread", (edge) => {
+    const { scene, u, t, overlaps, resolveProjectiles } = setup("middle")
+    u.addStatValue("attackDamage", 100 - u.attackDamage)
+    u.addStatValue("abilityPower", 100 - u.abilityPower)
+    t.addStatValue("armor", -t.armor)
+    vi.spyOn(u, "tryCrit").mockReturnValue(false)
+    vi.mocked(Phaser.Math.RND.frac).mockReturnValue(0.5)
+    u.landAttack()
+    resolveProjectiles()
+    const initial = t.health
+    const shots = [...new Set(overlaps.map((o) => o.projectile))].filter(
+        (s): s is LunarArrow => s instanceof LunarArrow && s.kind === "arcane",
+    )
+    const spread = vi.spyOn(Phaser.Math, "FloatBetween").mockImplementation((min, max) => (edge === "min" ? min : max))
+    try {
+        let elapsed = 0
+        for (const [i, at] of [200, 300, 450].entries()) {
+            scene.events.emit("update", at, at - elapsed)
+            elapsed = at
+            expect(shots.filter((s) => s.active && s.body.enable)).toHaveLength(1)
+            expect(shots.filter((s) => s.active && !s.body.enable)).toHaveLength(2 - i)
+            resolveProjectiles()
+            expect(initial - t.health).toBe(35 * (i + 1))
+        }
+        expect(shots.every((s) => !s.active)).toBe(true)
+    } finally {
+        spread.mockRestore()
+    }
 })
 it("samples the actual path after physics and reuses the same trail until disposal", () => {
     const { scene, u, overlaps } = setup("middle")

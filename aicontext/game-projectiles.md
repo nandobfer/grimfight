@@ -139,6 +139,8 @@ O tiro especial de Reno seleciona `iceVisuals.renoLance` na construção de `Ice
 Em paredes e interceptações, o contato sagrado inclui o deslocamento que o Arcade ainda vai aplicar ao sprite no `postUpdate`, preservando o deslocamento original da hitbox. Quando o golpe encerra a rodada, `HolyHit` aguarda a renderização da cena antes da limpeza. A troca de andar continua liberando o efeito mesmo se a renderização for omitida.
 
 
-LunarArrow representa o tiro de arco, o orbe e as flechas Holy de Luna. LunaQuiver usa tempo de combate e apenas as extras podem mudar de alvo. O contato extra não dispara efeitos de ataque básico.
+LunarArrow representa o tiro de arco, o orbe e as flechas Holy de Luna. LunaQuiver usa tempo de combate e apenas as extras podem mudar de alvo. Cada extra aplica o dano capturado com crítico independente, sem a dispersão nem os efeitos do ataque básico.
+
+No cooperativo, AdventureProtocol compacta as posições e os quadros das flechas arcanas e impactos lunares. O convidado reconstrói o rastro a partir do movimento interpolado. Se a mensagem ainda exceder o limite do canal, o quadro leva uma amostra desses visuais distribuída pelas salvas. O anfitrião resolve todos os projéteis, inclusive os que ficaram fora da amostra.
 
 A Aljava procura substitutos dentro do alcance efetivo de ataque, medido da posição de cada flecha. Se a vítima já saiu do andar ao salvar, a flecha arcana guarda o alvo nulo e refaz a busca na retomada, conservando a fase e o tempo restante. Os segmentos do rastro amostram o caminho após a física e são descartados com a flecha.

@@ -7,6 +7,36 @@ import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multipla
 import { AdventureProtocol } from "../../src/game/systems/Adventure/Multiplayer/AdventureProtocol"
 import { version } from "../../src/game/systems/Adventure/Multiplayer/AdventureLobby"
 import { writeFileSync } from "node:fs"
+import { CreatureHud } from "../../src/game/creature/components/CreatureHud"
+import { LunarArrow } from "../../src/game/objects/Projectile/LunarArrow"
+import { EventBus } from "../../src/game/tools/EventBus"
+import { getMaxListeners, setMaxListeners } from "node:events"
+
+it.each(["front", "back"] as const)("keeps the %s resource hidden on consecutive dead frames", (stance) => {
+    const { scene, u } = setup(stance)
+    u.hud = new CreatureHud(u)
+    const visible = vi.spyOn(u.hud["resourceBar"], "setVisible")
+    Object.assign(u, { texture: { has: () => true }, visible: true })
+    const guest = Object.assign(Object.create(AdventureReplication.prototype), {
+        game: scene,
+        actors: [u],
+        party: [{ encounter: { playerId: "guest" } }],
+        session: { host: false, id: "guest" },
+        economy: {},
+        observed: new Set(),
+        targets: new Map(),
+        sight: { geo: { applyDoors: vi.fn() } },
+        reconcile: vi.fn(),
+        combat: { apply: vi.fn(), reconcile: vi.fn() },
+    })
+    for (const alive of [true, false, false]) {
+        visible.mockClear()
+        guest.applyWorld({
+            actors: [[0, 100, 100, alive ? 10 : 0, 0, 0, "idle", 0, alive, -1, false, 0, u.facing, u.maxHealth, u.maxMana, 1]],
+        })
+        expect(visible).toHaveBeenLastCalledWith(alive)
+    }
+})
 
 it("sends the remaining external shield and drops the expired sphere in the next frame", () => {
     const { scene, u, cast, advance } = eclipseArena()
@@ -42,36 +72,120 @@ it("sends the remaining external shield and drops the expired sphere in the next
     expect(after.shots).toEqual([])
 })
 
-it("serializes two overlapping volleys; repeated frames only reposition existing sprites", () => {
-    const { scene, u, overlaps } = setup("middle")
-    u.addStatValue("abilityPower", 500 - u.abilityPower)
+it("sends overlapping volleys through the fast frame and reconstructs trails locally", () => {
+    const { scene, u, overlaps, t, resolveProjectiles } = setup("middle")
+    const fx = new Set<Phaser.GameObjects.Sprite>()
+    Object.assign(scene, {
+        audioDirector: undefined,
+        visualEmitter: undefined,
+        camera: { id: 1 },
+        perRoundFx: { add: (o: Phaser.GameObjects.Sprite) => fx.add(o), getChildren: () => [...fx] },
+    })
+    Object.assign(u, { frame: { name: "idle" } })
+    u.addStatValue("abilityPower", 10000 - u.abilityPower)
+    t.health = 100000
+    t.x = 350
     u.landAttack()
-    scene.events.emit("update", 0, 250)
+    scene.events.emit("update", 0, 50)
     u.landAttack()
-    const projectiles = [...new Set(overlaps.map((o) => o.projectile))]
-    expect(projectiles).toHaveLength(24)
+    scene.events.emit("update", 500, 450)
+    const projectiles = [...new Set(overlaps.map((o) => o.projectile))].filter((s): s is LunarArrow => s instanceof LunarArrow)
+    expect(projectiles).toHaveLength(404)
+    const sprites = vi.spyOn(scene.add, "sprite")
+    for (let i = 0; i < 4; i++) {
+        for (const s of projectiles) s.setPosition(s.x + 12, s.y)
+        scene.events.emit("postupdate")
+    }
+    expect(sprites).toHaveBeenCalledTimes(402 * 3)
+    for (const call of sprites.mock.results) Object.assign(call.value, { texture: { key: "luna-trail" }, frame: { name: "luna-trail-0" } })
     for (const s of projectiles)
         Object.assign(s, { flipX: false, flipY: false, texture: { key: s.sprite }, frame: { name: `${s.sprite}-0` } })
+    const textures = scene.textures
     Object.assign(scene, { textures: { exists: () => true, get: () => ({ has: () => true }) } })
-    Object.assign(scene, { visualEmitter: undefined, camera: { id: 1 }, perRoundFx: { getChildren: () => projectiles } })
     const targets = new Map()
     const events = new AdventureCombatEvents(scene, { host: false } as never, [u], targets, vi.fn())
-    const shots = events.capture(true)
+    for (const shot of projectiles) events["add"](shot)
+    const send = vi.fn()
+    const host = Object.assign(Object.create(AdventureReplication.prototype), {
+        game: scene,
+        actors: [u],
+        party: [{}],
+        extras: new Map(),
+        combat: events,
+        tick: 0,
+        sight: { geo: { doors: [] } },
+        session: { send },
+        economy: {},
+        special: { capture: vi.fn() },
+        forest: { capture: vi.fn() },
+        fire: { capture: vi.fn() },
+    })
+    host.snapshot(false)
+    const [kind, data, fast] = send.mock.calls[0]
+    expect(fast).toBe(true)
+    const shots = data.shots as ReturnType<typeof events.capture>
     expect(shots).toHaveLength(projectiles.length)
     const protocol = new AdventureProtocol()
     const parts: string[] = []
-    protocol.encode({ v: version, attempt: "1", room: "test", kind: "frame", data: shots }, false, (s) => parts.push(s))
-    expect(parts.length).toBeGreaterThan(0)
-    expect(parts.join("").length).toBeLessThan(AdventureProtocol.limit)
-    const restored = parts.map((s) => protocol.decode(s, false)).at(-1)
-    expect(restored?.data).toEqual(shots)
-    const create = vi.spyOn(scene.add, "sprite")
-    events.apply(restored!.data as typeof shots)
-    events.apply(shots)
-    expect(create).toHaveBeenCalledTimes(shots.length)
+    protocol.encode({ v: version, attempt: "1", room: "test", kind, data }, fast, (s) => parts.push(s))
+    expect(parts).toHaveLength(1)
+    expect(parts[0].length).toBeLessThanOrEqual(60000)
+    const restored = protocol.decode(parts[0], fast)!.data as typeof data
+    expect(restored.shots).toHaveLength(shots.length)
+    expect(restored.actors).toHaveLength(1)
+    const reliable: string[] = []
+    protocol.encode({ v: version, attempt: "1", room: "test", kind, data }, false, (s) => reliable.push(s))
+    expect(reliable.length).toBeGreaterThan(1)
+    expect(reliable.map((s) => protocol.decode(s, false)).at(-1)?.data).toEqual(restored)
+    const enlarged = {
+        ...data,
+        shots: Array.from({ length: 6 }, (_, i) => shots.map(([id, ...rest]) => [id + i * shots.length, ...rest])).flat(),
+    }
+    const overflow: string[] = []
+    protocol.encode({ v: version, attempt: "1", room: "test", kind, data: enlarged }, fast, (s) => overflow.push(s))
+    expect(overflow).toHaveLength(1)
+    expect(overflow[0].length).toBeLessThanOrEqual(60000)
+    const sampled = protocol.decode(overflow[0], fast)!.data as typeof enlarged
+    expect(sampled.actors).toEqual(restored.actors)
+    expect(sampled.shots.length).toBeGreaterThan(0)
+    expect(sampled.shots.length).toBeLessThan(enlarged.shots.length)
+    sprites.mockClear()
+    const before = scene.events.listenerCount("postupdate")
+    events.apply(restored.shots)
+    events.apply(restored.shots)
+    expect(sprites).toHaveBeenCalledTimes(shots.length)
     expect(targets.size).toBe(shots.length)
+    scene.events.emit("postupdate")
+    expect(sprites).toHaveBeenCalledTimes(shots.length + 402 * 3)
+    const links = sprites.mock.results.slice(shots.length).map((r) => r.value)
+    for (const sprite of targets.keys()) {
+        sprite.x += 12
+        sprite.setDepth(33)
+    }
+    scene.events.emit("postupdate")
+    expect(links.filter((s) => s.visible)).toHaveLength(402)
+    const first = [...targets.keys()][restored.shots.findIndex((row: unknown[]) => row[1] === "luna-arcane")]
+    expect([links[0].x, links[0].y, links[0].depth]).toEqual([first.x - 6, first.y, first.depth - 1])
+    expect(links[0].scaleX * links[0].width * 0.9).toBeCloseTo(12)
+    expect(sprites).toHaveBeenCalledTimes(shots.length + links.length)
     events.apply([])
     expect(targets.size).toBe(0)
+    expect(links.every((s) => !s.active)).toBe(true)
+    expect(scene.events.listenerCount("postupdate")).toBe(before)
+    const hits = vi.spyOn(t, "takeDamage")
+    Object.assign(scene, { textures })
+    // The Node stub gets one round listener per simultaneous impact FX.
+    const limit = getMaxListeners(EventBus)
+    const listeners = EventBus.listenerCount("gamestate")
+    try {
+        setMaxListeners(limit + projectiles.length, EventBus)
+        resolveProjectiles()
+        EventBus.emit("gamestate", "idle")
+        expect(EventBus.listenerCount("gamestate")).toBeLessThanOrEqual(listeners)
+    } finally {
+        setMaxListeners(limit, EventBus)
+    }
+    expect(hits.mock.calls.filter((c) => c[5] === "Aljava Celestial")).toHaveLength(402)
     if (process.env.LUNA_EVIDENCE)
         writeFileSync(
             "docs/evidence/gri-265/replica.json",
@@ -79,6 +193,9 @@ it("serializes two overlapping volleys; repeated frames only reposition existing
                 {
                     run: process.env.LUNA_EVIDENCE,
                     shots: shots.length,
+                    fast,
+                    trails: links.length,
+                    holyHits: hits.mock.calls.filter((c) => c[5] === "Aljava Celestial").length,
                     bytes: new TextEncoder().encode(parts.join("")).length,
                     parts: parts.length,
                 },

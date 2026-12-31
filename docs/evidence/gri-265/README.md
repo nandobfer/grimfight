@@ -5,7 +5,7 @@ As folhas `*-sheet-1x.png` e `*-sheet-4x.png` mostram as três formas exportadas
 ## Medições isoladas
 
 - `eclipse.json`: duas conjurações com regeneração em combate. Cada entrada registra mana no gatilho e após o gasto, tipo de dano, perda de vida, número enviado ao HUD, total acumulado de instâncias distintas do corte, escudo concedido, tempo de combate decorrido e saldo na expiração. A arena de teste usa um substituto do Phaser.
-- `replica.json`: tamanho em bytes e partes da mensagem contendo os projéteis de duas salvas sobrepostas. O teste serializa e reaplica o quadro sem abrir uma sessão de rede. A medição exclui o restante do estado da expedição.
+- `replica.json`: tamanho e quantidade de mensagens do quadro rápido de duas salvas sobrepostas, segmentos reconstruídos no convidado e impactos Holy no anfitrião. O teste usa `snapshot(false)` com um ator e cenário mínimo, sem abrir uma sessão de rede.
 - Para repetir, defina `LUNA_EVIDENCE` com um identificador novo e execute separadamente `pnpm exec vitest run __tests__/game-creatures/LunaCombat.test.ts` e `pnpm exec vitest run __tests__/game-adventure/AdventureLunaReplication.test.ts`.
 - Ataques conferidos: Guerreira corpo a corpo, Caçadora com flecha física e Sacerdotisa com orbe Holy. As flechas da Aljava têm impacto Holy independente.
 - Mutações detectadas e revertidas: ignorar a faixa confirmada, aceitar um inimigo adjacente, seguir o protegido antes da física e duplicar as flechas na retomada.

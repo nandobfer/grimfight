@@ -1,6 +1,9 @@
 {
-  "run": "gri265-replica-03",
-  "shots": 24,
-  "bytes": 3910,
+  "run": "gri265-fast-03",
+  "shots": 404,
+  "fast": true,
+  "trails": 1206,
+  "holyHits": 402,
+  "bytes": 14806,
   "parts": 1
 }

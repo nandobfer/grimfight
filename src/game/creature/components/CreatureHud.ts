@@ -83,7 +83,7 @@ export class CreatureHud {
     showResource(value: number, max: number) {
         if (this.destroyed) return
         this.resourceBar.setValue(value, max)
-        if(this.owner.name==="luna")this.resourceBar.setVisible(!!max && this.owner.visible)
+        if (this.owner.name === "luna" && !max) this.resourceBar.setVisible(false)
     }
 
     setVisible(visible: boolean) {

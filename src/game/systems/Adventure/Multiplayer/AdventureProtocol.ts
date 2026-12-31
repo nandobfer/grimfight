@@ -135,6 +135,73 @@ export function readLobby(input: unknown, attempt: string, id: string) {
     return lobby
 }
 
+// Only the visual snapshot is quantized. The host retains every projectile and impact.
+const lunarKeys = ["luna-arcane", "luna-impact"]
+function encodeFrame(packet: Packet, limit: number) {
+    const frame = packet.data as { shots?: unknown[] }
+    if (packet.kind !== "frame" || !Array.isArray(frame?.shots)) return JSON.stringify(packet)
+    const lunar: number[][] = []
+    const shots = frame.shots.filter((row) => {
+        if (!Array.isArray(row) || row.length !== 14) return true
+        const [id, key, name, x, y, angle, sx, sy, flipX, flipY, depth, ox, oy, alpha] = row
+        const kind = lunarKeys.indexOf(key)
+        if (kind < 0 || sx !== sy || flipX || flipY || ox !== 0.5 || oy !== 0.5) return true
+        const index = Number(String(name).slice(key.length + 1))
+        if (!Number.isSafeInteger(index) || name !== `${key}-${index}`) return true
+        lunar.push([
+            id,
+            kind,
+            index,
+            Math.round(x * 4),
+            Math.round(y * 4),
+            Math.round(angle * 1000),
+            Math.round(sx * 1000),
+            depth,
+            Math.floor(alpha * 255),
+        ])
+        return false
+    })
+    if (!lunar.length) return JSON.stringify(packet)
+    const serialize = (rows: number[][]) => JSON.stringify({ ...packet, data: { ...frame, shots, lunar: rows } })
+    let text = serialize(lunar)
+    // An unordered frame cannot rely on the preceding frame or on delivery of fragments.
+    // When even compact visuals overflow, reserve the world state and spread samples across volleys.
+    let count = lunar.length
+    while (text.length > limit && count) {
+        count = Math.floor(count / 2)
+        text = serialize(Array.from({ length: count }, (_, i) => lunar[Math.floor((i * lunar.length) / count)]))
+    }
+    return text
+}
+
+function expandFrame(packet: Packet) {
+    const frame = packet.data as { shots?: unknown[]; lunar?: unknown[] }
+    if (packet.kind !== "frame" || !Array.isArray(frame?.shots) || !Array.isArray(frame.lunar)) return
+    for (const row of frame.lunar) {
+        if (!Array.isArray(row) || row.length !== 9 || !row.every(Number.isFinite)) continue
+        const [id, kind, index, x, y, angle, scale, depth, alpha] = row
+        const key = lunarKeys[kind]
+        if (!key || !Number.isSafeInteger(index) || scale <= 0 || alpha < 0 || alpha > 255) continue
+        frame.shots.push([
+            id,
+            key,
+            `${key}-${index}`,
+            x / 4,
+            y / 4,
+            angle / 1000,
+            scale / 1000,
+            scale / 1000,
+            false,
+            false,
+            depth,
+            0.5,
+            0.5,
+            alpha / 255,
+        ])
+    }
+    delete frame.lunar
+}
+
 // Control is ordered, so only one incomplete message can exist per peer. Keep
 // fragments below the interoperable SCTP limit, including UTF-8 expansion.
 export class AdventureProtocol {
@@ -142,8 +209,9 @@ export class AdventureProtocol {
     static readonly limit = 256000
     private partial = ""
     encode(packet: Packet, fast: boolean, emit: (text: string) => void) {
-        const text = JSON.stringify(packet)
-        if (text.length > AdventureProtocol.limit) return
+        const limit = fast ? 60000 : AdventureProtocol.limit
+        const text = encodeFrame(packet, limit)
+        if (text.length > limit) return
         if (fast || text.length <= AdventureProtocol.chunk) return emit(text)
         for (let i = 0; i < text.length; i += AdventureProtocol.chunk) {
             const end = i + AdventureProtocol.chunk
@@ -167,6 +235,9 @@ export class AdventureProtocol {
         } catch {
             return
         }
-        if (m?.v === version && typeof m.kind === "string" && typeof m.room === "string" && typeof m.attempt === "string") return m
+        if (m?.v === version && typeof m.kind === "string" && typeof m.room === "string" && typeof m.attempt === "string") {
+            expandFrame(m)
+            return m
+        }
     }
 }
