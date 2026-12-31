@@ -101,6 +101,31 @@ it("replica a dissipação da morte de Neryssa com um aliado vivo", () => {
     dispose()
 })
 
+it("mostra o restante da explosão quando a vítima viva volta à visão e oculta ao perdê-la", () => {
+    const { host, snapshot, peer, dispose } = replication(),
+        guest = peer()
+    const key = tideVisuals.burst.textureKey
+    host.refill()
+    host.tick(10)
+    host.target.setVisible(false)
+    host.tick()
+    expect(host.target.health).toBeLessThan(host.target.maxHealth)
+    expect(host.target.active).toBe(true)
+    expect(guest.apply(snapshot(), key)).toHaveLength(0)
+
+    host.target.setVisible(true)
+    host.tick(10)
+    const shown = guest.apply(snapshot(), key)
+    expect(shown).toHaveLength(1)
+    expect(guest.apply(snapshot(true), key)[0]).toBe(shown[0])
+
+    host.target.setVisible(false)
+    expect(guest.apply(snapshot(), key)).toHaveLength(0)
+    expect(shown[0].active).toBe(false)
+    guest.dispose()
+    dispose()
+})
+
 it.each([true, false])("preserva a visibilidade no instante do impacto letal da Maré (visível: %s)", (visible) => {
     const { host, snapshot, peer, dispose } = replication(),
         guest = peer()

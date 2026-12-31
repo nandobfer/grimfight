@@ -18,6 +18,10 @@ Em `/?preview=a10`, inicie com Neryssa ou escolha Jacrost e adicione Neryssa em 
 
 ## Verificações
 
+### Revisão 4
+
+Em `AdventureNeryssaMultiplayer.test.ts`, o convidado passou a ver a explosão ao recuperar a visão da vítima viva. A sincronização completa reutilizou o sprite e a perda de visão seguinte o removeu. O caso falhou antes da correção e os sete testes passaram depois, incluindo os impactos letais e a dissipação de morte.
+
 ### Revisão 3
 
 `AdventureNeryssaMultiplayer.test.ts` reproduziu a explosão indevida no quadro de um golpe letal contra um inimigo oculto. Após a correção, os seis testes passaram. Tanto a captura comum quanto a sincronização completa preservaram a visibilidade no instante do golpe, mesmo após mudar a visibilidade do cadáver. A morte visível de Neryssa continuou produzindo uma dissipação para o convidado.

@@ -51,7 +51,7 @@ export class LifeTideImpactFx extends FxSprite {
     get visibleToPeers() {
         if (this.kind === "pearl") return true
         if (this.kind === "death" || !this.unit.active) return this.visibleAtImpact
-        return this.visibleAtImpact && this.unit.visible
+        return this.unit.visible
     }
     private static groups = new WeakMap<Game, { members: Set<LifeTideImpactFx>; dispose: () => void }>()
     constructor(
