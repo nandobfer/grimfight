@@ -8,6 +8,7 @@
 | Helyna | Flecha e cura dupla, urso com fúria ou gato com energia | Curar feridos, defender ou saltar sobre o alvo | Druid, Feral | Rabadon |
 | Chichi | Corpo a corpo e Ki Clone | Proteger, preparar orbes ou canalizar cura | Attacker, Swift | Guinsoo |
 | Melo | Holybolt e Healing Prayer | Curar por fração de vida, inclusive a própria | Sorcerer, Holy, Cleric | Bluebuff |
+| Neryssa | Esfera de água e Maré da Vida | Alternar dano de gelo e escudos por fração de vida na região local | Druid, Sorcerer, Winter | Rod |
 | Jacrost | Snowball e Geada Protetora | Proteger aliados e congelar inimigos no impacto | Winter, Cleric | Shojin |
 | Melisandre | Fireball e Fire Empowerment | Fortalecer aliados locais em combate | Incendiary, Cleric | Nashor |
 | Dranho | Arcane Communion contínua | Canalizar parado, usando AP dos aliados permanentes locais | Arcanist, Cleric | Archangelstaff |
@@ -28,3 +29,7 @@ O anfitrião resolve Destiny e os desempates. `AdventureEconomy.destiny` registr
 `AdventureFloorSnapshot` associa os combatentes por identidade e restaura vínculos antes de `resumeCombat`. O estado temporário pertence ao andar. Fases com impacto guardam o progresso e a indicação de que o impacto já ocorreu. A descida usa o inventário permanente e a formação. A prévia usa uma chave própria de armazenamento.
 
 Veja o [roteiro e as evidências](../docs/evidence/gri-185/README.md).
+
+## Neryssa — Maré da Vida (GRI-262)
+
+`AdventureLifeTide` fixa a área da sala ou do corredor na partida da corrente e consulta o engajamento do inimigo, a percepção individual e a cobertura. A retomada usa os IDs físicos de `AdventurePendingCombat`, preservando posição, tempo do trecho, região, multiplicador e contadores. O lado e a velocidade derivam dos impactos realizados. A ausência de `tides` significa nenhuma corrente pendente.

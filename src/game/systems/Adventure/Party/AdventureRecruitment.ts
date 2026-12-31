@@ -6,7 +6,7 @@ import { ranged } from '../Heroes/AdventureA09'
 import { specialists } from '../Heroes/AdventureA10'
 import { pioneers } from "../AdventureTypes"
 /** Heroes the recruitment offer draws from, in the order its seeded draw depends on. */
-export const recruitable = [...new Set(["arthas", "vania", "yue", "grok", ...melee,...ranged,...specialists,...pioneers] as const)]
+export const recruitable = [...new Set(["arthas", "vania", "yue", "grok", ...melee,...ranged,...specialists.filter(name => name !== "neryssa"),...pioneers,"neryssa"] as const)]
 export const companions = recruitable
 export type Companion = (typeof companions)[number]
 import { capacity } from './PartyLimits'

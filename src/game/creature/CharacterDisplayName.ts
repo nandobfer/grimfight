@@ -4,6 +4,7 @@
  * through these functions. Pure module: no Phaser, no character classes.
  */
 export const CHARACTER_DISPLAY_NAMES: Readonly<Record<string, string>> = Object.freeze({
+    bolor: "Bolor, o Decompositor",
     cassio: "Cássio",
     megumin: "Megamin",
     lalatina: "Lalatrina",
@@ -39,7 +40,8 @@ export function minionSourceName(key: string, source: string): string {
  */
 const RENAMED_TEXT: ReadonlyArray<readonly [former: string, current: string]> = [
     ["Guinsoo's Rage", "Gnu's Rage"],
-    ...Object.entries(CHARACTER_DISPLAY_NAMES).map(([key, name]) => [`${key[0].toUpperCase()}${key.slice(1)}`, name] as const),
+    // Bolor has always had a title. His shorter name in prose is intentional.
+    ...Object.entries(CHARACTER_DISPLAY_NAMES).filter(([key])=>key!=="bolor").map(([key, name]) => [`${key[0].toUpperCase()}${key.slice(1)}`, name] as const),
 ]
 const word = (text: string) => new RegExp(`\\b${text}\\b`, "g")
 const TO_CURRENT = RENAMED_TEXT.map(([former, current]) => [word(former), current] as const)

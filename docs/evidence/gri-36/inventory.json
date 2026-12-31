@@ -317,6 +317,21 @@
       }
     },
     {
+      "creature": "neryssa",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/neryssa.png",
+        "page": "1866x120x4",
+        "rgbaBytes": 895680,
+        "rgbaKiB": 874.7,
+        "fileBytes": 249280,
+        "pngBytes": 201992,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 68
+      }
+    },
+    {
       "creature": "jacrost",
       "kind": "character",
       "after": {
@@ -959,6 +974,21 @@
         "playedFrames": 128,
         "namedFrames": 116,
         "uniqueFrames": 84
+      }
+    },
+    {
+      "creature": "bolor",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/bolor.png",
+        "page": "713x414x4",
+        "rgbaBytes": 1180728,
+        "rgbaKiB": 1153.1,
+        "fileBytes": 419738,
+        "pngBytes": 371326,
+        "playedFrames": 128,
+        "namedFrames": 116,
+        "uniqueFrames": 96
       }
     },
     {

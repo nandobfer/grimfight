@@ -75,6 +75,7 @@ import { restoreEncounter, type EncounterCatalogCheck, type EncounterRestore, ty
 import { ENCOUNTER_CATALOG, ENCOUNTER_CATALOGS, LEGACY_ENCOUNTER_CATALOG, MonsterRegistry } from "../creature/monsters/MonsterRegistry"
 import {ArenaDebugSession,EncounterReplay} from '../systems/Arena/ArenaDebugSession'
 import { RodolfoFxScenario, type FatePreview } from '../systems/Debug/RodolfoFxScenario'
+import { NeryssaScenario, type TideGroup } from '../systems/Debug/NeryssaScenario'
 
 import { isAudibleAugment } from "../systems/Audio/ArtifactAudioCatalog"
 import { AudioDirector } from "../systems/Audio/AudioDirector"
@@ -140,6 +141,24 @@ export class Game extends Scene {
     version = "v1.1.0"
     readonly arenaDebug = new ArenaDebugSession()
     rodolfoDemo?: RodolfoFxScenario
+    tideDemo?: NeryssaScenario
+
+    previewTide(group:TideGroup, bonus:number) {
+        if(this.arenaDebug.changing)return
+        if(this.tideDemo){
+            this.resetFloor()
+            this.tideDemo.play(group,bonus)
+        }else if(!this.arenaDebug.active){
+            this.arenaDebug.apply(this,this.arena.definition,this.manualGameSpeed,false,this.arenaDebug.appearance,true)
+            this.tideDemo=new NeryssaScenario(this,group,bonus)
+        }
+    }
+    closeTidePreview(){
+        if(!this.tideDemo||this.arenaDebug.changing)return
+        this.resetFloor()
+        this.tideDemo=undefined
+        this.applyArena(null)
+    }
 
     previewFate(action: FatePreview, group: boolean) {
         if (this.arenaDebug.changing) return
@@ -262,6 +281,7 @@ export class Game extends Scene {
     combatProximity: CombatProximity<Creature>
     /** Inner limits of the arena walls (where a body can stand), set when the walls are built. */
     arenaBounds: ArenaBounds
+    tideArea?: import('../systems/Adventure/Heroes/AdventureLifeTide').AdventureLifeTide
     /** Time simulated by completed physics steps (avoidance progress check). */
     physicsProgress: PhysicsProgress
     /** Avoidance algorithm; only the debug crowd scenario switches it to `legacy`. */
@@ -503,6 +523,7 @@ export class Game extends Scene {
         if (this.audioDirector?.mixer && audioSession.music)
             this.audioDirector.tower=new TowerMusic(this,this.audioDirector,audioSession.music)
         this.rodolfoDemo?.play()
+        this.tideDemo?.play()
     }
 
     private prepareFloor(fresh: boolean, saved?: ReturnType<RunPersistence["read"]>) {
@@ -612,6 +633,7 @@ export class Game extends Scene {
         this.performanceMonitor?.dispose()
         this.arenaDebug?.dispose()
         if (!this.arenaDebug?.changing) this.rodolfoDemo = undefined
+        if (!this.arenaDebug?.changing) this.tideDemo = undefined
         this.soakSession = undefined
         this.crowdSession = undefined
         this.combatProximity?.clear()
@@ -823,7 +845,7 @@ export class Game extends Scene {
 
     /** The soak script or the crowd scenario owns the run: no manual rounds, rewards or records. */
     isDebugSessionActive() {
-        return Boolean(this.soakSession || this.crowdSession || this.rodolfoDemo)
+        return Boolean(this.soakSession || this.crowdSession || this.rodolfoDemo || this.tideDemo)
     }
 
     private shouldCollideWithArenaWall(_wall: unknown, object: unknown): boolean {

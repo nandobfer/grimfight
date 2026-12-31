@@ -308,6 +308,7 @@ class MaricuriGasCloud {
             const armedByLaunch = this.config.armedByLaunch
             if (armedByLaunch && this.owner.combat.canLandAttack(enemy)) {
                 this.config.armedByLaunch = undefined
+                enemy.onBasicContact(this.owner)
                 this.owner.combat.consumeAttackBonuses(enemy, armedByLaunch)
                 if (this.cleaned || this.scene.state !== "fighting") return
                 if (!this.owner.combat.canLandAttack(enemy)) continue
