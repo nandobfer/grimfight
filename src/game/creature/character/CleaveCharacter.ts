@@ -11,7 +11,15 @@ import {
 import { during } from "../../systems/Audio/CombatAudio"
 import { BearCleaveFx } from "../../fx/BearCleaveFx"
 const HELYNA_BEAR_CLEAVE_SIZE_MULTIPLIER = 0.75
-type BearSweep = { bounds: FandralFlameSlashBounds; facing: Direction; remaining: number; impacted: boolean; origin?: { x: number; y: number } }
+type BearSweep = {
+    bounds: FandralFlameSlashBounds
+    facing: Direction
+    remaining: number
+    impacted: boolean
+    origin?: { x: number; y: number }
+    reversed?: boolean
+    contactMs?: number
+}
 import { tile } from "../../systems/Adventure/Dungeon/DungeonGenerator"
 import { Character } from "./Character"
 import type { Creature, Direction } from "../Creature"
@@ -34,6 +42,9 @@ export abstract class CleaveCharacter extends Character {
     protected reverseSweep() {
         return false
     }
+    protected sweepContactMs(): number | undefined {
+        return undefined
+    }
     protected get frontalSweep() {
         return false
     }
@@ -53,7 +64,10 @@ export abstract class CleaveCharacter extends Character {
             const w = (tile * (horizontal ? 3 : 1)) / 2,
                 h = (tile * (horizontal ? 1 : 3)) / 2
             const bounds = expandFandralFlameSlashBounds({ minX: target.x - w, maxX: target.x + w, minY: target.y - h, maxY: target.y + h })
-            return this.resumeCleave({ bounds, facing: this.facing, remaining: FANDRAL_FLAME_SLASH_DURATION_MS, impacted: false }, target)
+            return this.resumeCleave({
+                bounds, facing: this.facing, remaining: FANDRAL_FLAME_SLASH_DURATION_MS, impacted: false,
+                ...(this.frontalSweep ? { reversed: this.reverseSweep(), contactMs: this.sweepContactMs() } : {}),
+            }, target)
         }
         const targetCell = this.scene.grid.worldToCell(target.x, target.y)
         if (!targetCell) return
@@ -166,14 +180,23 @@ export abstract class CleaveCharacter extends Character {
 
     private drawBearCleave(bounds: FandralFlameSlashBounds, facing: Direction, onImpact: () => void, state?: BearSweep) {
         const fx = new BearCleaveFx(this.scene, bounds, facing, this.depth + 8, this.cleaveVisual())
-        if (this.reverseSweep()) fx.sprite.setFlipX(true)
+        if (state?.reversed ?? this.reverseSweep()) fx.sprite.setFlipX(true)
         const graphic = fx.sprite
         const illuminate = this.sweepLight(graphic)
 
         let cleaned = false
         let impacted = state?.impacted ?? false
         const remaining = state?.remaining ?? FANDRAL_FLAME_SLASH_DURATION_MS
-        const sample = (timeLeft: number) => Math.cos((Math.PI * timeLeft) / (2 * FANDRAL_FLAME_SLASH_DURATION_MS)) ** 2
+        const contact = state ? state.contactMs : this.sweepContactMs()
+        const sample = (timeLeft: number) => {
+            const duration = FANDRAL_FLAME_SLASH_DURATION_MS
+            if (!contact) return Math.cos((Math.PI * timeLeft) / (2 * duration)) ** 2
+            // Compress only the approach; the trail still lasts the full sweep.
+            const elapsed = duration - timeLeft
+            const peak = FANDRAL_FLAME_SLASH_IMPACT_PROGRESS
+            if (elapsed < contact) return peak * (elapsed / contact) ** 2
+            return 1 - (1 - peak) * (timeLeft / (duration - contact)) ** 2
+        }
         if (state) {
             fx.sample(sample(remaining))
             illuminate?.(sample(remaining))
@@ -218,12 +241,12 @@ export abstract class CleaveCharacter extends Character {
             from: 0,
             to: 1,
             duration: Math.max(1, remaining),
-            ease: state ? "Linear" : "Sine.easeInOut",
+            ease: state || contact ? "Linear" : "Sine.easeInOut",
             onUpdate: (activeTween: Phaser.Tweens.Tween) => {
                 if (cleaned) return
                 const fraction = activeTween.getValue() as number
                 if (state) state.remaining = remaining * (1 - fraction)
-                const progress = state ? sample(state.remaining) : fraction
+                const progress = state || contact ? sample(remaining * (1 - fraction)) : fraction
                 fx.sample(progress)
                 illuminate?.(progress)
 

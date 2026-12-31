@@ -1,22 +1,39 @@
 import { Uriel } from "../../../creature/classes/Uriel"
-import { validSolar, sealPeriod, sealTicks, type SolarState } from "../../../creature/classes/UrielRules"
+import { validSolar, type SolarState } from "../../../creature/classes/UrielRules"
 import type { Creature } from "../../../creature/Creature"
-import { UrielEffects } from "../../../fx/UrielEffects"
+import { UrielEffects, type Dissolution } from "../../../fx/UrielEffects"
 
 // The attack sprite already travels through AdventureCombatEvents.capture (perRoundFx).
-type Snapshot = { index: number; state: SolarState; occupants: number }
+type Snapshot = { index: number; state: SolarState; occupants: number; endings?: Dissolution[] }
 class Replica {
     readonly fx: UrielEffects
-    private previous?: SolarState
+    private lastEnding = 0
+    private previous?: Dissolution[]
     constructor(readonly unit: Uriel) {
         this.fx = new UrielEffects(unit)
     }
-    sync({ state, occupants }: Snapshot) {
-        if (this.previous !== state) {
-            for (const seal of this.previous?.seals ?? []) {
-                if (seal.elapsed >= (sealTicks - 1) * sealPeriod && !state.seals.some((s) => s.id === seal.id)) this.fx.end(seal)
+    sync({ state, occupants, endings }: Snapshot) {
+        if (Array.isArray(endings) && endings !== this.previous) {
+            this.previous = endings
+            // Several seals can finish in one step, in reverse creation order.
+            for (const a of [...endings].sort((a, b) => a?.id - b?.id)) {
+                if (
+                    !a ||
+                    !Number.isSafeInteger(a.id) ||
+                    a.id <= this.lastEnding ||
+                    a.id > state.sequence ||
+                    ![a.x, a.y, a.radius, a.elapsed].every(Number.isFinite) ||
+                    a.x < 0 ||
+                    a.y < 0 ||
+                    a.radius <= 0 ||
+                    a.elapsed < 0 ||
+                    state.seals.some((s) => s.id === a.id) ||
+                    state.cast?.id === a.id
+                )
+                    continue
+                this.fx.end(a, a.elapsed)
+                this.lastEnding = a.id
             }
-            this.previous = state
         }
         this.fx.sync(state, occupants)
     }
@@ -31,7 +48,8 @@ export class AdventureUrielEffects {
     capture() {
         const rows: Snapshot[] = []
         this.actors.forEach((u, index) => {
-            if (u instanceof Uriel) rows.push({ index, state: structuredClone(u.solar), occupants: u.occupants })
+            if (u instanceof Uriel)
+                rows.push({ index, state: structuredClone(u.solar), occupants: u.occupants, endings: u.captureDissolutions() })
         })
         return rows.length ? rows : undefined
     }

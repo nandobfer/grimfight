@@ -20,19 +20,51 @@ function sweepArena() {
     return { ...a, advance: (v: number) => step(v) }
 }
 
-it("honors damage captured by a previous version for a pending slam and subsequent ticks",()=>{
-    const a = solarArena(), b = solarArena()
+it("resumes the first trail in its own direction while the return attack is starting", () => {
+    const a = sweepArena(),
+        b = sweepArena()
+    const { hero, scene, victim } = a
+    Object.assign(hero.control!, { beginAttack: () => () => hero.landAttack() })
+    hero.facing = "right"
+    hero.attackSpeed = 1.5
+    const clock = installAnimationClock(
+        hero,
+        ["attacking1", "attacking2"].map((action) => {
+            const key = `${hero.getAnimationTextureName()}-${action}-right`
+            return { key, frames: scene.anims.get(key).frames.length }
+        }),
+    )
+    hero.startAttack()
+    for (let i = 0; i < 70 && hero.attacking; i++) clock.step(10)
+    a.advance(0.94)
+    expect(victim.health).toBeLessThan(victim.maxHealth)
+    hero.startAttack()
+    expect(clock.state.currentAnim?.key).toContain("attacking2")
+    const saved = pendingCombat(hero, new Map([[victim, "target"]]), 0)
+    const flip = vi.fn()
+    const create = vi.mocked(b.scene.add.sprite).getMockImplementation()!
+    vi.mocked(b.scene.add.sprite).mockImplementation((...args) => Object.assign(create(...args), { setFlipX: flip }))
+    resumeCombat(b.hero, saved, new Map([["target", b.victim]]))
+    expect(saved.cleaves?.[0].reversed).toBe(false)
+    expect(flip).not.toHaveBeenCalledWith(true)
+    b.advance(1)
+    expect(b.damage).not.toHaveBeenCalled()
+})
+
+it("honors damage captured by a previous version for a pending slam and subsequent ticks", () => {
+    const a = solarArena(),
+        b = solarArena()
     a.fill()
-    a.tick(slamMs-1)
+    a.tick(slamMs - 1)
     const saved = pendingCombat(a.hero, new Map(), 0)
-    Object.assign(saved.solar!.cast!, {holy:125, damage:25})
+    Object.assign(saved.solar!.cast!, { holy: 125, damage: 25 })
     resumeCombat(b.hero, saved, new Map())
     const hp = b.victim.health
     b.tick(1)
-    expect(hp-b.victim.health).toBeCloseTo(125)
+    expect(hp - b.victim.health).toBeCloseTo(125)
     b.tick(sealPeriod)
-    expect(b.damage.mock.calls.map(c=>c[0])).toEqual([125,25])
-    expect(b.victim.health).toBeLessThan(hp-125)
+    expect(b.damage.mock.calls.map((c) => c[0])).toEqual([125, 25])
+    expect(b.victim.health).toBeLessThan(hp - 125)
 })
 
 it("keeps the original front plane across a save even when the expanded box reaches behind Uriel", () => {

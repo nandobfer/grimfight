@@ -1,17 +1,19 @@
 import type { Uriel } from "../creature/classes/Uriel"
 import { heatPeriod, sealPeriod, slamMs, type SolarArea, type SolarState } from "../creature/classes/UrielRules"
 import { UrielLighting } from "./UrielLighting"
+import { combatNow } from "../systems/CombatClock"
 import { tile } from "../systems/Adventure/Dungeon/DungeonGenerator"
 import { urielVisuals as visuals } from "./visual/EffectVisualRegistry"
 
 type Sprite = Phaser.GameObjects.Sprite
 type Key = keyof typeof visuals
+export type Dissolution = Pick<SolarArea, "id" | "x" | "y" | "radius" | "elapsed">
 /** Both authority and guests sample the same atlas from the simulation snapshot. */
 export class UrielEffects {
     private readonly sprites = new Map<string, Sprite>()
     private readonly frames = new Map<Key, ReturnType<typeof visuals.heat.atlas>>()
     private readonly used = new Set<string>()
-    private readonly endings = new Map<Sprite, number>()
+    private readonly endings = new Map<Sprite, { area: Dissolution; start: number }>()
     readonly lighting: UrielLighting
     constructor(private readonly hero: Uriel) {
         this.lighting = new UrielLighting(hero)
@@ -41,7 +43,7 @@ export class UrielEffects {
             world = u.control || u.scene.isAdventureReplica
         sprite.setScale((r * (world ? tile : grid.cellW)) / 56, (r * (world ? tile : grid.cellH)) / 56)
     }
-    private floor(a: SolarArea) {
+    private floor(a: Dissolution) {
         const u = this.hero
         return u.control || u.scene.isAdventureReplica ? a.y / tile : (u.scene.grid.worldToCell(a.x, a.y)?.row ?? u.depth)
     }
@@ -77,26 +79,45 @@ export class UrielEffects {
             if (s.elapsed < 800)
                 this.size(this.sample("wave", s.elapsed, s.x, s.y, Math.max(-0.2, depth - 2), `wave${s.id}`).setAlpha(0.44), s.radius)
         }
-        for (const [sprite, radius] of this.endings) this.lighting.area(sprite, radius, 0, 1 - (sprite.anims.currentFrame?.progress ?? 0))
+        for (const [sprite, { area }] of this.endings)
+            this.lighting.area(sprite, area.radius * this.cell, 0, 1 - (sprite.anims.currentFrame?.progress ?? 0))
         for (const [id, sprite] of this.sprites)
             if (!this.used.has(id)) {
                 sprite.destroy()
                 this.sprites.delete(id)
             }
     }
-    end(a: SolarArea) {
+    captureDissolutions() {
+        if (!this.endings.size) return
+        const now = combatNow(this.hero.scene)
+        const { clip } = visuals.end.atlas(this.hero.scene.textures)
+        const rows: Dissolution[] = []
+        for (const {
+            area: { id, x, y, radius },
+            start,
+        } of this.endings.values()) {
+            const elapsed = now - start
+            if (elapsed >= 0 && elapsed * clip.fps < 1000 * clip.count) rows.push({ id, x, y, radius, elapsed })
+        }
+        return rows
+    }
+    end(a: Dissolution, age = 0) {
         const visual = visuals.end
+        const { clip } = visual.atlas(this.hero.scene.textures)
+        const startFrame = Math.floor((age * clip.fps) / 1000)
+        if (startFrame >= clip.count) return
         const id = `seal${a.id}`
         const sprite = this.sprites.get(id) ?? this.hero.scene.add.sprite(a.x, a.y, visual.textureKey, visual.firstFrame)
         this.sprites.delete(id)
-        this.endings.set(sprite, a.radius * this.cell)
+        this.endings.set(sprite, { area: a, start: combatNow(this.hero.scene) - age })
         sprite.setAlpha(1)
         const key = visual.createAnimation(sprite)
         this.size(sprite, a.radius)
         sprite.setDepth(this.floor(a) - 2)
         sprite.once("animationcomplete", () => sprite.destroy())
         sprite.once("destroy", () => this.endings.delete(sprite))
-        sprite.play(key)
+        sprite.play({ key, startFrame })
+        if (age > 0) sprite.anims.accumulator = age - (startFrame * 1000) / clip.fps
     }
     dispose() {
         for (const s of this.sprites.values()) s.destroy()
