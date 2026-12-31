@@ -6,6 +6,7 @@ import {
     sanitizeProgress,
     sanitizeStoreItems,
 } from "../../src/game/systems/Run/RunSaveSchema"
+import { STORE_PRD_MAX_MISSES } from "../../src/game/creature/character/StoreReroll"
 
 // Names that "still exist": everything else stands for content removed from the game.
 const catalog: RunCatalog = {
@@ -30,6 +31,33 @@ const unit = (id: string, overrides: Record<string, unknown> = {}) => ({
 })
 
 describe("progress sanitizer", () => {
+    it("treats a missing store PRD counter as zero and keeps every valid value", () => {
+        const saved = { ...defaultProgress(), floor: 4, playerGold: 10, playerLives: 3 }
+        const missing = { ...saved } as Record<string, unknown>
+        delete missing.storePrdMisses
+        expect(sanitizeProgress(missing, catalog)).toMatchObject({
+            value: expect.objectContaining({ storePrdMisses: 0 }),
+            changed: false,
+        })
+        for (let misses = 0; misses <= STORE_PRD_MAX_MISSES; misses++) {
+            const result = sanitizeProgress({ ...saved, storePrdMisses: misses }, catalog)
+            expect(result.changed).toBe(false)
+            expect(result.value.storePrdMisses).toBe(misses)
+        }
+        expect(sanitizeProgress({ ...saved, storePrdMisses: STORE_PRD_MAX_MISSES }, catalog).changed).toBe(false)
+    })
+
+    it("repairs an invalid store PRD counter to zero and reports it", () => {
+        const saved = { ...defaultProgress(), floor: 4, playerGold: 10, playerLives: 3 }
+        for (const invalid of [-1, 1.5, STORE_PRD_MAX_MISSES + 1, 99, "3", null, Number.NaN]) {
+            const result = sanitizeProgress({ ...saved, storePrdMisses: invalid }, catalog)
+            expect(result.changed).toBe(true)
+            expect(result.dropped).toContain("storePrdMisses")
+            expect(result.value.storePrdMisses).toBe(0)
+            expect(sanitizeProgress(result.value, catalog).changed).toBe(false)
+        }
+    })
+
     it("repairs only invalid anvil data and never infers rewards from old augments", () => {
         const saved = { ...defaultProgress(), floor: 10, playerAugments: [augment("anvil", 10)] }
         const registry = { ...catalog, hasAugment: (name: string) => name === "anvil" }

@@ -7,6 +7,7 @@ import {
     type CreatureProfile,
 } from "../CreatureProfile"
 import { characterDisplayName } from "../CharacterDisplayName"
+import { convertedPower } from "../classes/BolorSpores"
 
 export type CharacterPlacement = "front" | "middle" | "back"
 
@@ -16,11 +17,13 @@ export type CharacterPlacement = "front" | "middle" | "back"
  * fresh unit of a given level has, off the board and without a team.
  */
 export interface CharacterSheet extends CreatureComputedStats, CreatureComputedSpeeds {
+    convertedPower?: number
     name: string
     /** Name the player sees (`characterDisplayName`); `name` stays the registry key. */
     displayName: string
     level: number
     abilityName: string
+    baseAbilityPower: number
     baseAttackSpeed: number
     baseCritDamageMultiplier: number
     destinyRolls: number
@@ -35,13 +38,19 @@ export function buildCharacterSheet(name: string, profile: CreatureProfile, leve
     const base: CreatureProfile = { ...profile }
     applyCharacterLevel(base, level)
 
+    const stats = computeCreatureStats(base)
     return {
-        ...computeCreatureStats(base),
+        ...stats,
+        ...(name==="bolor" && {
+            convertedPower:convertedPower(stats.abilityPower),
+            attackDamage:stats.attackDamage+convertedPower(stats.abilityPower), abilityPower:0,
+        }),
         ...computeCreatureSpeeds(base),
         name,
         displayName: characterDisplayName(name),
         level,
         abilityName: base.abilityName,
+        baseAbilityPower: base.baseAbilityPower,
         baseAttackSpeed: base.baseAttackSpeed,
         baseCritDamageMultiplier: base.baseCritDamageMultiplier,
         destinyRolls: DEFAULT_DESTINY_ROLLS,
@@ -73,6 +82,7 @@ export function characterSheetFrom(source: CharacterSheetSource, placement: Char
         shield: source.shield,
         attackSpeed: source.attackSpeed,
         speed: source.speed,
+        baseAbilityPower: source.baseAbilityPower,
         baseAttackSpeed: source.baseAttackSpeed,
         baseCritDamageMultiplier: source.baseCritDamageMultiplier,
         destinyRolls: source.destinyRolls,

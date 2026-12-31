@@ -19,6 +19,12 @@ O nome de registro de cada personagem (`CharacterRegistry`, `CharacterDto.name`,
 ### Mordred
 `Rogue.castAbility` emite a saída do Shadow Step antes de `teleportTo` e a chegada após `takeDamage`, na posição corrigida pela arena. `ShadowStepSmokeFx` mantém as nuvens fixas mesmo com movimento ou morte das unidades. Sem alvo válido, a proteção inicial permanece e nenhum dos dois efeitos começa. O dano e a atualização de direção são síncronos e independentes dos clipes.
 
+### Bolor
+
+Bolor, o Decompositor, é um druida corpo a corpo com Poisoner e Deatheater. Simbiose Fúngica lê continuamente o poder mágico das fontes e o bônus de Druida, incorporando-os ao ataque antes da amplificação física. A ficha mostra o poder já convertido. Cada contato básico confirmado, dado ou recebido, planta um esporo no adversário antes da reação de mana. O vínculo pertence ao par dono e hóspede, sobrevive a recálculos e à morte do dono e termina com o hóspede, a colheita ou a rodada.
+
+Colheita Macabra guarda a mana na ausência de infecções. Quando há hospedeiros, consome o conjunto antes de qualquer reação, cura o dono em conjunto e causa veneno em cada hospedeiro, sem exigir alvo atual. O crescimento visual por hospedeiro é limitado e independe da contagem do combate. A incubação é silenciosa.
+
 ### Antonio
 Antonio é um personagem jogável registrado como `antonio`, um bruiser corpo a corpo ligado às identidades de veneno e feral. Ele usa atlas e portrait do rig.
 
@@ -374,7 +380,6 @@ Os escudos são desenhados com `Phaser.GameObjects.Graphics` com mistura aditiva
 
 ## Fixes
 
-
 ### Luna
 
 A posição confirmada escolhe a Guerreira de lâminas, a Caçadora passiva ou a Sacerdotisa de cajado. O Eclipse protege a conjuradora e atinge o setor frontal; a Bênção cura e protege o aliado mais ferido em proporção. A Aljava captura o poder no ataque e acompanha cada flecha até o contato.
@@ -382,3 +387,7 @@ A posição confirmada escolhe a Guerreira de lâminas, a Caçadora passiva ou a
 Durante o Eclipse, Luna pode continuar se deslocando. Ao virar, ela mantém o quadro atual e a execução única do golpe. A animação de caminhada aguarda o fim da conjuração visual, sem adiar o dano ou o escudo.
 
 O ataque básico da Guerreira é físico. O corte do Eclipse causa dano Holy baseado em AD e concede um escudo próprio baseado em AP. `LunaEclipseShield` registra somente o ganho efetivo de cada conjuração e usa o relógio de combate. A absorção consome primeiro as parcelas com vencimento mais próximo. Ao expirar, cada parcela perde apenas o saldo restante por `loseShield`. A Bênção continua sem prazo. `LunaProtection` mantém uma esfera por destinatário enquanto houver proteção lunar; o fim da animação não determina a duração do escudo.
+
+### Neryssa — Maré da Vida
+
+`Neryssa` alterna ataques e libera uma `LifeTide` por lançamento. `lifeTideImpactCount` compara AP efetivo à base do nível, também disponível em `CharacterSheet`. O total fica fixo; cada chegada recalcula potência, dano ou proteção. O alvo válido permanece durante o voo. A troca por invalidação mantém o lado e o impacto pendente. Morte posterior e congelamento permitem continuar; descarte da rodada ou destruição da dona encerra a corrente.

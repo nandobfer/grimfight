@@ -1,4 +1,5 @@
 import { lunarRig } from "../../assets-src/creatures/luna/luna.skin.ts"
+import { tideRig, tideSkin, tidePoses } from "../../assets-src/creatures/neryssa/neryssa.skin.ts"
 import { dragonRig } from '../../assets-src/creatures/rig/lair.ts'
 import {expeditionRig} from '../../assets-src/creatures/rig/expedition.ts'
 import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog.ts"
@@ -60,6 +61,7 @@ import { NALA_POSES, NALA_RIG, NALA_SKIN } from "../../assets-src/creatures/nala
 import { MARICURI_POSES, MARICURI_RIG, MARICURI_SKIN } from "../../assets-src/creatures/maricuri/maricuri.skin.ts"
 import { EDNO_POSES, EDNO_RIG, EDNO_SKIN } from "../../assets-src/creatures/edno/edno.skin.ts"
 import { LUCIO_POSES, LUCIO_RIG, LUCIO_SKIN } from "../../assets-src/creatures/lucio/lucio.skin.ts"
+import { BOLOR_POSES, BOLOR_RIG, BOLOR_SKIN } from "../../assets-src/creatures/bolor/bolor.skin.ts"
 import { ANTONIO_POSES, ANTONIO_RIG, ANTONIO_SKIN } from "../../assets-src/creatures/antonio/antonio.skin.ts"
 import { SORITA_POSES, SORITA_RIG, SORITA_SKIN } from "../../assets-src/creatures/sorita/sorita.skin.ts"
 import { RODOLFO_POSES, RODOLFO_RIG, RODOLFO_SKIN } from "../../assets-src/creatures/rodolfo/rodolfo.skin.ts"
@@ -137,6 +139,12 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         ...output("iago", RIG_TIMING.standard),
         initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "neryssa", kind: "character", rig: tideRig, skin: tideSkin, poses: tidePoses,
+        skinDir: "assets-src/creatures/neryssa", feet: HUMANOID_FEET, origin: CREATURE_ORIGIN,
+        locomotion: { kind: "flying", minClearance: 1 },
+        ...output("neryssa", RIG_TIMING.standard), initialFrame: INITIAL_FRAME,
     },
     {
         name: "jacrost",
@@ -671,6 +679,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...output("antonio", RIG_TIMING.standard),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "bolor",
+        kind: "character",
+        rig: BOLOR_RIG,
+        skin: BOLOR_SKIN,
+        poses: BOLOR_POSES,
+        skinDir: "assets-src/creatures/bolor",
+        drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW, casting: ATTACK_OVERFLOW },
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...output("bolor", RIG_TIMING.standard),
         initialFrame: INITIAL_FRAME,
     },
     {

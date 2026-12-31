@@ -138,6 +138,7 @@ O tiro especial de Reno seleciona `iceVisuals.renoLance` na construção de `Ice
 
 Em paredes e interceptações, o contato sagrado inclui o deslocamento que o Arcade ainda vai aplicar ao sprite no `postUpdate`, preservando o deslocamento original da hitbox. Quando o golpe encerra a rodada, `HolyHit` aguarda a renderização da cena antes da limpeza. A troca de andar continua liberando o efeito mesmo se a renderização for omitida.
 
+## Luna — Aljava Celestial
 
 LunarArrow representa o tiro de arco, o orbe e as flechas Holy de Luna. LunaQuiver usa tempo de combate e apenas as extras podem mudar de alvo. Cada extra aplica o dano capturado com crítico independente, sem a dispersão nem os efeitos do ataque básico.
 
@@ -148,3 +149,7 @@ No impacto da Aljava, `AdventureCombatEvents` acumula as notificações de dano 
 Cada flecha continua podendo curar pelo efeito da Arcane Gunblade. O anfitrião agrupa apenas os avisos sonoros dessas curas por portadora e aliado beneficiado em cada quadro de estado. As curas dos ataques básicos seguem pelo fluxo individual.
 
 A Aljava procura substitutos dentro do alcance efetivo de ataque, medido da posição de cada flecha. Se a vítima já saiu do andar ao salvar, a flecha arcana guarda o alvo nulo e refaz a busca na retomada, conservando a fase e o tempo restante. Os segmentos do rastro amostram o caminho após a física e são descartados com a flecha.
+
+## Neryssa — Maré da Vida
+
+`WaterOrb` usa a variante de Neryssa no ataque básico. A Maré viaja sem collider: `LifeTideRules` calcula percurso e seleção, `LifeTide` resolve a chegada e o empurrão após a física, e `LifeTideFx` reaproveita sprites ao longo do rastro. O contato identifica vítima e conjuradora. A bolha acompanha o aliado em postupdate.

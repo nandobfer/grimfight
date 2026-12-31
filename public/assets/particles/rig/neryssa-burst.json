@@ -1,0 +1,298 @@
+{
+  "frames": {
+    "neryssa-burst-0": {
+      "frame": {
+        "x": 2,
+        "y": 1132,
+        "w": 54,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 144
+      },
+      "spriteSourceSize": {
+        "x": 46,
+        "y": 45,
+        "w": 54,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-burst-1": {
+      "frame": {
+        "x": 72,
+        "y": 1062,
+        "w": 58,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 144
+      },
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 43,
+        "w": 58,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-burst-2": {
+      "frame": {
+        "x": 2,
+        "y": 1062,
+        "w": 68,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 144
+      },
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 38,
+        "w": 68,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-burst-3": {
+      "frame": {
+        "x": 2,
+        "y": 976,
+        "w": 84,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 144
+      },
+      "spriteSourceSize": {
+        "x": 30,
+        "y": 30,
+        "w": 84,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-burst-4": {
+      "frame": {
+        "x": 2,
+        "y": 876,
+        "w": 98,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 144
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 23,
+        "w": 98,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-burst-5": {
+      "frame": {
+        "x": 2,
+        "y": 766,
+        "w": 108,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 144
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 18,
+        "w": 108,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-burst-6": {
+      "frame": {
+        "x": 2,
+        "y": 648,
+        "w": 116,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 144
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 116,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-burst-7": {
+      "frame": {
+        "x": 2,
+        "y": 524,
+        "w": 122,
+        "h": 122
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 144
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 11,
+        "w": 122,
+        "h": 122
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-burst-8": {
+      "frame": {
+        "x": 2,
+        "y": 396,
+        "w": 126,
+        "h": 126
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 144
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 126,
+        "h": 126
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-burst-9": {
+      "frame": {
+        "x": 2,
+        "y": 266,
+        "w": 128,
+        "h": 128
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 144
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 128,
+        "h": 128
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-burst-10": {
+      "frame": {
+        "x": 2,
+        "y": 134,
+        "w": 130,
+        "h": 130
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 144
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 130,
+        "h": 130
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-burst-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 130,
+        "h": 130
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 144
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 130,
+        "h": 130
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "neryssa-burst-0",
+      "neryssa-burst-1",
+      "neryssa-burst-2",
+      "neryssa-burst-3",
+      "neryssa-burst-4",
+      "neryssa-burst-5",
+      "neryssa-burst-6",
+      "neryssa-burst-7",
+      "neryssa-burst-8",
+      "neryssa-burst-9",
+      "neryssa-burst-10",
+      "neryssa-burst-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 36,
+      "loop": false,
+      "phases": [
+        [
+          "burst",
+          0
+        ],
+        [
+          "foam",
+          0.35
+        ]
+      ],
+      "duration": 333.3333333333333
+    }
+  },
+  "meta": {
+    "id": "neryssa-burst",
+    "version": 1,
+    "seed": 146,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 134,
+      "h": 1188
+    },
+    "logical": {
+      "w": 144,
+      "h": 144
+    },
+    "uniqueFrames": 12
+  }
+}

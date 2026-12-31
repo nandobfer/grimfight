@@ -68,12 +68,12 @@ export abstract class AdventureCombat {
         const u = this.unit
         if (u.rooted && ["mordred","dracula","rukia","fandral"].includes(u.name))return false
         if (!this.ready || u.manaLocked) return false
-        if(u.name==='luna')return u.canStartAbility()
+        if (u.name === "luna" || u.name === "bolor") return u.canStartAbility()
         if(u.name==='dranho')return false
         if(u.name==='helyna'&&u.stance!=='back')return u.resourceType==='mana'&&u.getEnemyTeam().getChildren(true,true).some(t=>this.local(t))
         if(u.name==='melo'||(u.name==='helyna'&&u.stance==='back'))
             return u.team.getChildren(true,true).some(a=>a.health<a.maxHealth&&(a===u||this.local(a)))
-        if(u.name==='jacrost'||u.name==='melisandre'||u.name==='saulo')
+        if(u.name==='neryssa'||u.name==='jacrost'||u.name==='melisandre'||u.name==='saulo')
             return u.getEnemyTeam().getChildren(true,true).some(t=>this.local(t))
         if(u.name==='silvia')return u.getEnemyTeam().getChildren(true,true).some(t=>this.aimed(t)||
             (this.local(t)&&t.target&&t.target!==u&&this.local(t.target)))

@@ -4,6 +4,7 @@ import { guardLimits, permittedGuard } from '../../MonsterAttacks/EnemyGuards'
 import { dungeons } from "../Dungeon/DungeonThemeRegistry"
 import type { Creature } from "../../../creature/Creature"
 import type { summonState } from "../Heroes/AdventureSummons"
+import { validHarvestPose, validSpores } from "../../../creature/classes/BolorSpores"
 import type { Helyna } from "../../../creature/classes/Helyna"
 import { FANDRAL_FLAME_SLASH_DURATION_MS } from "../../../creature/classes/FandralFlameSlash"
 import { frostStrikeClock } from "../../../fx/IceCombatGeometry"
@@ -400,6 +401,16 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 count(shot.volley)&&shot.wait>=0&&shot.wait<=450&&shot.power>=0&&Math.abs(shot.bend)<=1&&
                 (shot.remaining===undefined||(Number.isFinite(shot.remaining)&&shot.remaining>=0)))
         }
+        const tides=a.actions.tides
+        if(tides!==undefined) requireValid(a.name==='neryssa'&&Array.isArray(tides)&&
+            tides.every(t=>t && Number.isSafeInteger(t.id)&&t.id>0 &&
+                Number.isSafeInteger(t.total)&&t.total>=3&&t.total%2===1&&
+                Number.isSafeInteger(t.done)&&t.done>=0&&t.done<t.total&&
+                [t.x,t.y,t.angle,t.elapsed,t.multiplier,t.zone?.x,t.zone?.y,t.zone?.width,t.zone?.height].every(Number.isFinite)&&
+                t.elapsed>=0&&t.multiplier>0&&t.zone.width>0&&t.zone.height>0&&
+                (t.target===undefined||typeof t.target==='string')&&
+                (t.zone.cells===undefined||Array.isArray(t.zone.cells)&&t.zone.cells.every(Number.isSafeInteger)))&&
+            new Set(tides.map(t=>t.id)).size===tides.length)
         if (a.actions.cleaves !== undefined) {
             requireValid(a.name === "helyna" && Array.isArray(a.actions.cleaves))
             for (const { target, bounds, facing, remaining, impacted } of a.actions.cleaves) {
@@ -465,6 +476,12 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     [a.form.remaining, a.form.rake, a.form.energy, a.form.rage].every(Number.isFinite) &&
                     a.form.remaining >= 0,
             )
+        if (a.actions.harvestPose !== undefined)
+            requireValid(owners.get(a.id) === "bolor" && a.name === "bolor" && a.active && a.health > 0 &&
+                !a.actions.attack && validHarvestPose(a.actions.harvestPose))
+        if (a.actions.spores !== undefined)
+            requireValid(owners.get(a.id)==="bolor" && a.name==="bolor" &&
+                validSpores(a.actions.spores,id=>!owners.has(id) && s.actors.some(t=>t.id===id && !t.summon && t.active && t.health>0)))
         if (a.actions.brood)
             requireValid(
                 a.name === "antonio" &&

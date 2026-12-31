@@ -5,6 +5,7 @@ import type { GameRecord } from "../GameRecord"
 import { isSavedItem, itemKey, type SavedItem } from "../Items/SavedItem"
 import { readConfiguration, type RunConfiguration } from "./RunConfiguration"
 import { isItemChoiceFloor, type PendingItemChoices, STARTING_PLAYER_GOLD, STARTING_PLAYER_LIVES } from "./RunProgression"
+import { STORE_PRD_MAX_MISSES } from "../../creature/character/StoreReroll"
 
 /**
  * Pure sanitizers for the run keys read from local storage. Saves written by older versions
@@ -46,6 +47,8 @@ export interface SavedProgress {
     availableItems: SavedItem[]
     claimedItemChoiceFloors: number[]
     pendingItemChoices?: PendingItemChoices
+    /** Consecutive store refreshes without a relevant offer; missing on older saves. */
+    storePrdMisses?: number
     record?: GameRecord
     /** Identity of the run; missing on saves written before it existed. */
     runId?: string
@@ -64,6 +67,7 @@ export function defaultProgress(): SavedProgress {
         enemyAugments: [],
         availableItems: [],
         claimedItemChoiceFloors: [],
+        storePrdMisses: 0,
     }
 }
 
@@ -202,6 +206,16 @@ export function sanitizeProgress(raw: unknown, catalog: RunCatalog): Sanitized<S
             value[field] = input
         } else {
             dropped.push(field)
+            changed = true
+        }
+    }
+
+    if (raw.storePrdMisses !== undefined) {
+        const misses = raw.storePrdMisses
+        if (typeof misses === "number" && Number.isInteger(misses) && misses >= 0 && misses <= STORE_PRD_MAX_MISSES) {
+            value.storePrdMisses = misses
+        } else {
+            dropped.push("storePrdMisses")
             changed = true
         }
     }
