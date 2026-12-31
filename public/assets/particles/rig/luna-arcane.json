@@ -3,9 +3,9 @@
     "luna-arcane-0": {
       "frame": {
         "x": 2,
-        "y": 2,
+        "y": 91,
         "w": 61,
-        "h": 42
+        "h": 41
       },
       "sourceSize": {
         "w": 80,
@@ -13,17 +13,17 @@
       },
       "spriteSourceSize": {
         "x": 11,
-        "y": 19,
+        "y": 23,
         "w": 61,
-        "h": 42
+        "h": 41
       },
       "rotated": false,
       "trimmed": true
     },
     "luna-arcane-1": {
       "frame": {
-        "x": 65,
-        "y": 174,
+        "x": 2,
+        "y": 134,
         "w": 61,
         "h": 40
       },
@@ -42,10 +42,10 @@
     },
     "luna-arcane-2": {
       "frame": {
-        "x": 65,
-        "y": 46,
+        "x": 2,
+        "y": 2,
         "w": 61,
-        "h": 41
+        "h": 43
       },
       "sourceSize": {
         "w": 80,
@@ -53,9 +53,9 @@
       },
       "spriteSourceSize": {
         "x": 11,
-        "y": 22,
+        "y": 18,
         "w": 61,
-        "h": 41
+        "h": 43
       },
       "rotated": false,
       "trimmed": true
@@ -63,9 +63,9 @@
     "luna-arcane-3": {
       "frame": {
         "x": 2,
-        "y": 46,
+        "y": 176,
         "w": 61,
-        "h": 41
+        "h": 39
       },
       "sourceSize": {
         "w": 80,
@@ -73,9 +73,9 @@
       },
       "spriteSourceSize": {
         "x": 11,
-        "y": 22,
+        "y": 25,
         "w": 61,
-        "h": 41
+        "h": 39
       },
       "rotated": false,
       "trimmed": true
@@ -83,9 +83,29 @@
     "luna-arcane-4": {
       "frame": {
         "x": 2,
-        "y": 132,
+        "y": 47,
         "w": 61,
-        "h": 40
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 17,
+        "w": 61,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arcane-5": {
+      "frame": {
+        "x": 65,
+        "y": 91,
+        "w": 61,
+        "h": 41
       },
       "sourceSize": {
         "w": 80,
@@ -95,35 +115,15 @@
         "x": 11,
         "y": 16,
         "w": 61,
-        "h": 40
-      },
-      "rotated": false,
-      "trimmed": true
-    },
-    "luna-arcane-5": {
-      "frame": {
-        "x": 65,
-        "y": 2,
-        "w": 61,
-        "h": 42
-      },
-      "sourceSize": {
-        "w": 80,
-        "h": 80
-      },
-      "spriteSourceSize": {
-        "x": 11,
-        "y": 19,
-        "w": 61,
-        "h": 42
+        "h": 41
       },
       "rotated": false,
       "trimmed": true
     },
     "luna-arcane-6": {
       "frame": {
-        "x": 2,
-        "y": 174,
+        "x": 65,
+        "y": 134,
         "w": 61,
         "h": 40
       },
@@ -142,10 +142,10 @@
     },
     "luna-arcane-7": {
       "frame": {
-        "x": 2,
-        "y": 89,
+        "x": 65,
+        "y": 2,
         "w": 61,
-        "h": 41
+        "h": 43
       },
       "sourceSize": {
         "w": 80,
@@ -153,9 +153,9 @@
       },
       "spriteSourceSize": {
         "x": 11,
-        "y": 17,
+        "y": 19,
         "w": 61,
-        "h": 41
+        "h": 43
       },
       "rotated": false,
       "trimmed": true
@@ -163,9 +163,9 @@
     "luna-arcane-8": {
       "frame": {
         "x": 65,
-        "y": 89,
+        "y": 176,
         "w": 61,
-        "h": 41
+        "h": 39
       },
       "sourceSize": {
         "w": 80,
@@ -173,9 +173,9 @@
       },
       "spriteSourceSize": {
         "x": 11,
-        "y": 17,
+        "y": 16,
         "w": 61,
-        "h": 41
+        "h": 39
       },
       "rotated": false,
       "trimmed": true
@@ -183,9 +183,9 @@
     "luna-arcane-9": {
       "frame": {
         "x": 65,
-        "y": 132,
+        "y": 47,
         "w": 61,
-        "h": 40
+        "h": 42
       },
       "sourceSize": {
         "w": 80,
@@ -193,9 +193,9 @@
       },
       "spriteSourceSize": {
         "x": 11,
-        "y": 24,
+        "y": 21,
         "w": 61,
-        "h": 40
+        "h": 42
       },
       "rotated": false,
       "trimmed": true
@@ -241,7 +241,7 @@
     "orientation": "right",
     "size": {
       "w": 128,
-      "h": 216
+      "h": 217
     },
     "logical": {
       "w": 40,

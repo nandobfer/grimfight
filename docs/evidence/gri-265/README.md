@@ -1,5 +1,17 @@
 # GRI-265 · Luna
 
+## Revisão artística v3
+
+[Comparação 1×](comparison.png) · [Comparação 4×](comparison-4x.png) · [Retratos](portraits.png) · [Ataques](attacks.png) · [Efeitos](fx.png)
+
+![Luna anterior, Luna revisada e Godric](portraits.png)
+
+Na folha de ataques, cada trio mostra preparação, impacto e recuperação, de frente, costas e perfil. As duas últimas linhas mostram a alternância das lâminas.
+
+Linhas: Sacerdotisa anterior (`40c891a0`), nova Sacerdotisa, Caçadora, Guerreira e Godric (`52a00a9b`). Colunas: frente, costas, perfil, caminhada, ataques e conjuração. Compare na mesma escala. As folhas completas abaixo mostram antecipação, impacto e recuperação. Na prévia, confira a tiara, o contraste do cabelo, a empunhadura do cajado, a tensão da corda e o cruzamento das lâminas ao virar.
+
+Na folha de efeitos, cada linha mostra um clipe completo: flecha, flecha arcana, orbe, rastro, Eclipse, escudo, Bênção e impacto. O tamanho das células é uniforme para inspeção; a escala em jogo segue a geometria de combate.
+
 As folhas `*-sheet-1x.png` e `*-sheet-4x.png` mostram as três formas exportadas pelo Creature Rig. `luna-portrait-sizes.png` mostra o retrato da Sacerdotisa nas escalas de uso.
 
 ## Medições isoladas

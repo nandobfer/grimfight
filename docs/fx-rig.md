@@ -278,6 +278,8 @@ As famílias `boss-infernal` e `boss-funerary` usam `assets-src/fx/parts/adventu
 
 ## Luna
 
+As oito chaves usam a seed de camada do compositor para variar reflexos, órbitas e símbolos. O tempo do clipe move esses detalhes; efeitos transitórios atingem um pico e dissipam. A variação fica no atlas, com núcleo, âncora e colisão independentes dos brilhos.
+
 A família luna em assets-src/fx/parts/luna.ts produz os disparos, o impacto, o Eclipse, a Bênção e a proteção. LunarCombatGeometry centraliza o contato.
 
 ## Neryssa — Maré da Vida (GRI-262)

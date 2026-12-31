@@ -651,14 +651,14 @@
       "kind": "character",
       "after": {
         "visual": "spritesheets/characters/luna-rig.png",
-        "page": "938x115x4",
-        "rgbaBytes": 431480,
-        "rgbaKiB": 421.4,
-        "fileBytes": 162585,
-        "pngBytes": 115458,
+        "page": "551x582x4",
+        "rgbaBytes": 1282728,
+        "rgbaKiB": 1252.7,
+        "fileBytes": 510001,
+        "pngBytes": 454387,
         "playedFrames": 136,
-        "namedFrames": 112,
-        "uniqueFrames": 44
+        "namedFrames": 136,
+        "uniqueFrames": 112
       }
     },
     {
@@ -666,14 +666,14 @@
       "kind": "character",
       "after": {
         "visual": "spritesheets/characters/luna_warrior-rig.png",
-        "page": "604x326x4",
-        "rgbaBytes": 787616,
-        "rgbaKiB": 769.2,
-        "fileBytes": 233340,
-        "pngBytes": 186113,
+        "page": "1372x234x4",
+        "rgbaBytes": 1284192,
+        "rgbaKiB": 1254.1,
+        "fileBytes": 473797,
+        "pngBytes": 418178,
         "playedFrames": 136,
-        "namedFrames": 112,
-        "uniqueFrames": 76
+        "namedFrames": 136,
+        "uniqueFrames": 108
       }
     },
     {
@@ -681,14 +681,14 @@
       "kind": "character",
       "after": {
         "visual": "spritesheets/characters/luna_huntress-rig.png",
-        "page": "1061x115x4",
-        "rgbaBytes": 488060,
-        "rgbaKiB": 476.6,
-        "fileBytes": 184603,
-        "pngBytes": 137427,
+        "page": "1527x177x4",
+        "rgbaBytes": 1081116,
+        "rgbaKiB": 1055.8,
+        "fileBytes": 389964,
+        "pngBytes": 334337,
         "playedFrames": 136,
-        "namedFrames": 112,
-        "uniqueFrames": 56
+        "namedFrames": 136,
+        "uniqueFrames": 102
       }
     },
     {

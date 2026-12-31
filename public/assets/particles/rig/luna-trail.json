@@ -3,9 +3,9 @@
     "luna-trail-0": {
       "frame": {
         "x": 2,
-        "y": 44,
+        "y": 42,
         "w": 72,
-        "h": 12
+        "h": 18
       },
       "sourceSize": {
         "w": 80,
@@ -13,9 +13,9 @@
       },
       "spriteSourceSize": {
         "x": 4,
-        "y": 34,
+        "y": 31,
         "w": 72,
-        "h": 12
+        "h": 18
       },
       "rotated": false,
       "trimmed": true
@@ -23,9 +23,9 @@
     "luna-trail-1": {
       "frame": {
         "x": 2,
-        "y": 44,
+        "y": 128,
         "w": 72,
-        "h": 12
+        "h": 14
       },
       "sourceSize": {
         "w": 80,
@@ -33,9 +33,9 @@
       },
       "spriteSourceSize": {
         "x": 4,
-        "y": 34,
+        "y": 33,
         "w": 72,
-        "h": 12
+        "h": 14
       },
       "rotated": false,
       "trimmed": true
@@ -43,9 +43,9 @@
     "luna-trail-2": {
       "frame": {
         "x": 2,
-        "y": 44,
+        "y": 112,
         "w": 72,
-        "h": 12
+        "h": 14
       },
       "sourceSize": {
         "w": 80,
@@ -53,9 +53,9 @@
       },
       "spriteSourceSize": {
         "x": 4,
-        "y": 34,
+        "y": 33,
         "w": 72,
-        "h": 12
+        "h": 14
       },
       "rotated": false,
       "trimmed": true
@@ -63,9 +63,9 @@
     "luna-trail-3": {
       "frame": {
         "x": 2,
-        "y": 44,
+        "y": 80,
         "w": 72,
-        "h": 12
+        "h": 14
       },
       "sourceSize": {
         "w": 80,
@@ -73,9 +73,9 @@
       },
       "spriteSourceSize": {
         "x": 4,
-        "y": 34,
+        "y": 33,
         "w": 72,
-        "h": 12
+        "h": 14
       },
       "rotated": false,
       "trimmed": true
@@ -83,9 +83,9 @@
     "luna-trail-4": {
       "frame": {
         "x": 2,
-        "y": 44,
+        "y": 22,
         "w": 72,
-        "h": 12
+        "h": 18
       },
       "sourceSize": {
         "w": 80,
@@ -93,9 +93,9 @@
       },
       "spriteSourceSize": {
         "x": 4,
-        "y": 34,
+        "y": 31,
         "w": 72,
-        "h": 12
+        "h": 18
       },
       "rotated": false,
       "trimmed": true
@@ -103,9 +103,9 @@
     "luna-trail-5": {
       "frame": {
         "x": 2,
-        "y": 30,
+        "y": 2,
         "w": 72,
-        "h": 12
+        "h": 18
       },
       "sourceSize": {
         "w": 80,
@@ -113,9 +113,9 @@
       },
       "spriteSourceSize": {
         "x": 4,
-        "y": 34,
+        "y": 31,
         "w": 72,
-        "h": 12
+        "h": 18
       },
       "rotated": false,
       "trimmed": true
@@ -123,9 +123,9 @@
     "luna-trail-6": {
       "frame": {
         "x": 2,
-        "y": 16,
+        "y": 160,
         "w": 72,
-        "h": 12
+        "h": 14
       },
       "sourceSize": {
         "w": 80,
@@ -133,9 +133,9 @@
       },
       "spriteSourceSize": {
         "x": 4,
-        "y": 34,
+        "y": 33,
         "w": 72,
-        "h": 12
+        "h": 14
       },
       "rotated": false,
       "trimmed": true
@@ -143,9 +143,9 @@
     "luna-trail-7": {
       "frame": {
         "x": 2,
-        "y": 72,
+        "y": 96,
         "w": 72,
-        "h": 12
+        "h": 14
       },
       "sourceSize": {
         "w": 80,
@@ -153,9 +153,9 @@
       },
       "spriteSourceSize": {
         "x": 4,
-        "y": 34,
+        "y": 33,
         "w": 72,
-        "h": 12
+        "h": 14
       },
       "rotated": false,
       "trimmed": true
@@ -163,9 +163,9 @@
     "luna-trail-8": {
       "frame": {
         "x": 2,
-        "y": 58,
+        "y": 144,
         "w": 72,
-        "h": 12
+        "h": 14
       },
       "sourceSize": {
         "w": 80,
@@ -173,9 +173,9 @@
       },
       "spriteSourceSize": {
         "x": 4,
-        "y": 34,
+        "y": 33,
         "w": 72,
-        "h": 12
+        "h": 14
       },
       "rotated": false,
       "trimmed": true
@@ -183,19 +183,19 @@
     "luna-trail-9": {
       "frame": {
         "x": 2,
-        "y": 2,
-        "w": 72,
-        "h": 12
+        "y": 62,
+        "w": 71,
+        "h": 16
       },
       "sourceSize": {
         "w": 80,
         "h": 80
       },
       "spriteSourceSize": {
-        "x": 4,
-        "y": 34,
-        "w": 72,
-        "h": 12
+        "x": 5,
+        "y": 32,
+        "w": 71,
+        "h": 16
       },
       "rotated": false,
       "trimmed": true
@@ -241,12 +241,12 @@
     "orientation": "right",
     "size": {
       "w": 76,
-      "h": 86
+      "h": 176
     },
     "logical": {
       "w": 40,
       "h": 40
     },
-    "uniqueFrames": 6
+    "uniqueFrames": 10
   }
 }

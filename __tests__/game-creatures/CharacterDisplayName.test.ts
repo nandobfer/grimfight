@@ -30,7 +30,7 @@ const REGISTERED_KEYS = [
     "mordred", "maximus", "laherce", "megumin", "jadis", "lizwan", "zairon", "grok", "statikk", "helyna", "arthas",
     "vania", "banguela", "frank", "reno", "dracula", "rukia", "ymir", "chichi", "lalatina", "melo", "freud", "fandral",
     "rokmora", "ragnaros", "yue", "jacrost", "melisandre", "dranho", "robilton", "silvia", "clover", "saulo", "lucio",
-    "bolor", "nala", "antonio", "maricuri", "rodolfo", "sorita", "iago", "edno", "neryssa",
+    "bolor", "nala", "antonio", "maricuri", "rodolfo", "sorita", "iago", "edno", "neryssa", "luna",
 ]
 
 /** Franchise names the player must no longer see. */
@@ -52,6 +52,7 @@ describe("nome exibido dos personagens", () => {
         }
         expect(characterDisplayName("megumin")).toBe("Megamin")
         expect(characterDisplayName("rokmora")).toBe("Rokmora")
+        expect(characterDisplayName("luna")).toBe("Luna")
         expect(renamedCharacter("skeleton")).toBeUndefined()
         expect(renamedCharacter("toString")).toBeUndefined()
     })

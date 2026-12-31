@@ -12,6 +12,8 @@ The rig is the sole source of creature sprites and portraits. Author vector part
 
 ## Adding a creature
 
+Before drawing, inspect Godric (GRI-268, commit `52a00a9b`): `assets-src/creatures/godric/godric.skin.ts`, `parts.svg` and `docs/evidence/gri-268/`. Before delivery, compare the portrait and the front, back and side views at 1× and 4× in idle, walking, both attacks and casting. Check weapon contact through windup, impact and recovery.
+
 1. Register its class and its stable texture key in the corresponding registry and `src/game/creature/visual/CreatureRigCatalog.ts`. Choose the actual filename stem explicitly. List each transformation under its owner and declare its `formOf`. Summons and split clones reuse their registered species.
 2. Add the skin, parts and poses in `assets-src/creatures/` and an entry in `scripts/creature-rig/creatures.ts`. Reuse the closest anatomy. Keep the same equipment across actions. A character gets a portrait; a monster or transformation does not.
 3. Set the timing profile and record the independent playback contract in `scripts/creature-rig/reference.ts`: ticks, fps and one-based impact for each action. Keep per-unit attack selection independent of geometry. Do not change the sequence of gameplay random draws.
@@ -37,7 +39,7 @@ These rules are set for reading the creature at the real 64x64 scale of the game
 
 - **Perspective:** stylized 3/4 top-down. `down` shows the front, `up` the back and `left` the
   profile. `right` is always the pixel mirror of `left`.
-- **Proportion:** about 3 heads tall, with a large head or hood so the face reads at 1x. The
+- **Proportion:** Godric is the primary artistic reference for new characters. Keep the shoulder line visible around the head, with enough room for the torso, articulated arms and grounded boots. Adapt the anatomy to the character's species, age and personality. The
   feet touch the ground on the shadow center of the standard rig (32, 56). A custom pivot is supported: Jacrost stands at (32, 58), so `JACROST_RIG` is the humanoid
   rig lowered by 2 px, its part art moves with it and its entry declares `JACROST_FEET`.
 - **Silhouette:** one strong shape per creature (Dranho: pointed hood, robe flaring toward the
@@ -121,14 +123,14 @@ These rules are set for reading the creature at the real 64x64 scale of the game
   hips, the head higher and a little forward, long arms), with a narrow skull deep in a tall pointed
   hood, sunken slanted sockets with a green ember and no highlight, a straight row of teeth, long bony
   fingers, and flowing cloth with tattered pointed hems instead of boxy shapes.
-- **Face and maturity (owner feedback, GRI-74):** do not default to a cute face. A big round head,
+- **Face and maturity (owner feedback, GRI-74):** study Godric's brow, eye shapes, cheek shadows and defined jaw. Reject unintended childlike proportions. A big round head,
   big eyes with white highlights, a smiling mouth or blushed cheeks make every character look like a
   child. Before drawing, name the character's inspiration (when it has one) and match its age, build
   and expression to it: adults get adult proportions (a variant of the rig through
   `proportionedHumanoidRig` when the generic one reads childish) and an expression that fits the
   personality (a stern priestess has level brows slanting to the center, narrow eyes and a straight
   mouth). Review the face at 4x in every view and the portrait at the UI sizes before exporting.
-- **Drawing parts:** use curves, gradients and one shade per volume. Review at 4x alongside Melisandre and Lalatina.
+- **Drawing parts:** study Godric's edge highlights, dark contact shadows, layered cloth and metallic gradients. Give gloves a clear grip and articulate sleeves around the elbow.
 - **Effects:** they belong to the creature only when they are part of the pose (hand glow,
   channel halo, gathered bolt). Gameplay FX stay in the game (`src/game/fx`, `Projectile`).
 
@@ -194,6 +196,8 @@ keep working (atlas-wide `meta.framerate`).
 `meta.creature` identifies the entry and `meta.formOf` identifies the owner of a transformation. The preview pairs JSON and PNG by stem.
 
 ## Variations: proportions, weapons and movement (GRI-36)
+
+Follow Godric's approach to custom anatomy: place the weapon grip for each pose, then solve the arms to meet it. Keep the timing contract independent of the pose library.
 
 The humanoid rig is reused for creatures of other builds and weights without touching the
 skeleton or the poses other creatures were exported with.
@@ -268,6 +272,8 @@ is drawn smaller instead and scaled by the game.
 
 ## Portraits
 
+Compare with Godric's portrait at actual UI sizes. Frame the face, shoulders, upper armor and identifying equipment together. Adjust the crop to the individual silhouette.
+
 The export lives in `scripts/creature-rig/portrait.ts` and runs for every `CREATURE_RIGS` entry with
 a `portraitPath` (the character path helpers set it to `portraits/<name>-rig.webp`, the same path the game
 resolves with `characterPortraitPath`). The exporter logs the pose and crop of each portrait.
@@ -315,7 +321,7 @@ Bruto Infernal, Espectro, Arquidemônio e Lich usam peças por espécie em `asse
 
 ## Luna
 
-Luna usa luna.skin.ts com anatomia humanoide e atlas luna, luna_warrior e luna_huntress. O retrato vem da Sacerdotisa.
+Luna usa uma anatomia própria em `luna/luna.skin.ts`, peças comuns em `luna/body.svg` e equipamentos por forma. As mangas ligam ombro, cotovelo e empunhadura. O encaixe da flecha segue a mão que puxa a corda. Ao mudar as lâminas ou poses, atualize as pontas por vista e grave `trailSvg(lunarRig("luna_warrior").poses)` em `luna_warrior/trails.svg` antes da exportação. O retrato vem da Sacerdotisa.
 
 ## Neryssa — Maré da Vida (GRI-262)
 
