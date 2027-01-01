@@ -434,3 +434,7 @@ O corvo mantém a presa enquanto ela estiver válida. Se ela morrer antes do imp
 ### Neryssa — Maré da Vida
 
 `Neryssa` alterna ataques e libera uma `LifeTide` por lançamento. `lifeTideImpactCount` compara AP efetivo à base do nível, também disponível em `CharacterSheet`. O total fica fixo; cada chegada recalcula potência, dano ou proteção. O alvo válido permanece durante o voo. A troca por invalidação mantém o lado e o impacto pendente. Morte posterior e congelamento permitem continuar; descarte da rodada ou destruição da dona encerra a corrente.
+
+### Kirido
+
+O Espadachim Negro combina Swift e Destiny. Instinto de Combate tenta esquivar de cada básico individual antes de qualquer contato e, se falhar, apara seu dano principal. Empunhadura Dupla desembainha Aurora, suspende o ganho de mana e acrescenta um golpe físico independente contra a vítima de Eclipse. Morte, fim de combate e expiração encerram a postura. Congelamento interrompe a sequência.

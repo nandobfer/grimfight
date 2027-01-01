@@ -1,3 +1,4 @@
+import { afterParry } from "../components/BasicAttackDefense"
 import { Game } from "../../scenes/Game"
 import { resolution, windup, type Resolution } from "../../systems/Audio/ArcaneAudio"
 import { during, occurrenceId } from "../../systems/Audio/CombatAudio"
@@ -214,9 +215,11 @@ Ao conjurar [primary.main:${sheet.abilityName}], Robilton canaliza uma estrela r
         }
         const hitTarget = () => {
             if (cleaned) return
+            const defense = target?.active && this.combat.canLandAttack(target) ? target.defendBasicHit?.(this) : undefined
+            if (defense?.kind === "dodge") return cleanup()
             if (target.active && this.active && this.beginBasicHit(target) && !cleaned) {
                 const { value, crit } = this.calculateDamage(this.attackDamage)
-                during(this,{specific:"massHit",victim:target},()=>target.takeDamage(value, this, "normal", crit, true, "Attack", "basic-attack"))
+                during(this,{specific:"massHit",victim:target},()=>target.takeDamage(afterParry(value, defense), this, "normal", crit, true, "Attack", "basic-attack"))
                 this.onHit(target)
                 this.addGravityOrb(target)
                 if(this.gravityOrbs.has(target)) this.scene.audioDirector?.emit("massMark",target,this,false,target)

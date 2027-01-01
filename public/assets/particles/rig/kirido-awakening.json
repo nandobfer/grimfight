@@ -1,0 +1,252 @@
+{
+  "frames": {
+    "kirido-awakening-0": {
+      "frame": {
+        "x": 248,
+        "y": 84,
+        "w": 30,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 33,
+        "w": 30,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-awakening-1": {
+      "frame": {
+        "x": 210,
+        "y": 84,
+        "w": 36,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 30,
+        "y": 30,
+        "w": 36,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-awakening-2": {
+      "frame": {
+        "x": 166,
+        "y": 84,
+        "w": 42,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 27,
+        "w": 42,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-awakening-3": {
+      "frame": {
+        "x": 116,
+        "y": 84,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 24,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-awakening-4": {
+      "frame": {
+        "x": 62,
+        "y": 84,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 22,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-awakening-5": {
+      "frame": {
+        "x": 2,
+        "y": 84,
+        "w": 58,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 19,
+        "w": 58,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-awakening-6": {
+      "frame": {
+        "x": 232,
+        "y": 2,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 16,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-awakening-7": {
+      "frame": {
+        "x": 160,
+        "y": 2,
+        "w": 70,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 13,
+        "w": 70,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-awakening-8": {
+      "frame": {
+        "x": 84,
+        "y": 2,
+        "w": 74,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 11,
+        "w": 74,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-awakening-9": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 80,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 80,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "kirido-awakening-0",
+      "kirido-awakening-1",
+      "kirido-awakening-2",
+      "kirido-awakening-3",
+      "kirido-awakening-4",
+      "kirido-awakening-5",
+      "kirido-awakening-6",
+      "kirido-awakening-7",
+      "kirido-awakening-8",
+      "kirido-awakening-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 36,
+      "loop": false,
+      "phases": [
+        [
+          "flash",
+          0
+        ]
+      ],
+      "duration": 277.77777777777777
+    }
+  },
+  "meta": {
+    "id": "kirido-awakening",
+    "version": 1,
+    "seed": 272,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 298,
+      "h": 144
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 10
+  }
+}

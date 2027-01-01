@@ -56,7 +56,9 @@ import { showDamageText } from "../../../ui/DamageNumbers"
 import { SoritaDiceFx } from "../../../fx/SoritaDiceFx"
 import { ChainLightningFx } from "../../../fx/ChainLightningFx"
 import type { Point } from "../AdventureTypes"
+import {playBlade,validBlade,type BladeCue} from "../../../fx/KiridoFx"
 type Outcome =
+    | BladeCue
     | { kind: "dice"; roll: number; x: number; y: number }
     | { kind: "fate" | "reward" | "summon"; roll?: number; face?: number; variant?: string }
 
@@ -720,6 +722,10 @@ export class AdventureCombatEvents {
         }
         if (e.action === "result" && e.outcome) {
             const o = e.outcome
+            if(o.kind==='blade'){
+                if(u.name==='kirido' && u.visible && u.active && validBlade(o))playBlade(u,o)
+                return
+            }
             if(o.kind==="dice") return
             this.game.events.emit("adventure-result", u, o)
             return

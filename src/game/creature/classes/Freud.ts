@@ -1,3 +1,4 @@
+import { afterParry } from "../components/BasicAttackDefense"
 import { AlternatingAttackCharacter } from "../character/AlternatingAttackCharacter"
 import { SoulKnife } from "../../objects/Projectile/SoulKnife"
 import { Game, GameState } from "../../scenes/Game"
@@ -45,9 +46,11 @@ Passiva - [primary.main:Mente Afiada]: acertos críticos causam [info.main:${Mat
     knife(x: number, y: number) {
         const soulKnife = new SoulKnife(this.scene, x, y, this)
         soulKnife.onHit = (target) => {
+            const defense = target?.active && this.combat.canLandAttack(target) ? target.defendBasicHit?.(this) : undefined
+            if (defense?.kind === "dodge") return soulKnife.destroy()
             if (!this.beginBasicHit(target) || !soulKnife.active) return soulKnife.destroy()
             const { value, crit } = this.calculateDamage(this.attackDamage)
-            target.takeDamage(value, this, "normal", crit, true, "Attack", "basic-attack")
+            target.takeDamage(afterParry(value, defense), this, "normal", crit, true, "Attack", "basic-attack")
 
             if (crit && target.active) {
                 const additionalDamage = this.calculateDamage(this.abilityPower * 0.5, true)

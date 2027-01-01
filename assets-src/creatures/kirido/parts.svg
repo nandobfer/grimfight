@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64">
+<linearGradient id="metal" x2=".8" y2=".3"><stop stop-color="#cbddec"/><stop offset=".45" stop-color="#8294b9"/><stop offset=".62" stop-color="#405070"/><stop offset="1" stop-color="#161829"/></linearGradient>
+<g id="root"><ellipse cx="32" cy="56" rx="15" ry="2.5" opacity=".4"/></g>
+<g id="left"><path d="M23 40h8l-2 15H19v-3l4-3Z" fill="#1a1723" stroke="#414363"/><path d="M22 47l7 1m-9 5h4" stroke="#9396b3"/></g>
+<g id="right"><use xlink:href="#left" transform="translate(64) scale(-1 1)"/></g>
+<g id="coat"><path d="M22 22L32 26 42 21 40 36 49 52 38 49 30 42 24 48 14 50 23 36Z" fill="#121323" stroke="#7076a4"/><path d="M16 49l11-14 6 6 4-6 10 15-16-8Z" fill="#1447a0"/><path d="M22 26L32 30 42 24 39 39 25 39Z" fill="#29243a" stroke="#090814"/><path d="M24 25l6 10 10-10M24 38l16-4" fill="none" stroke="#84615b" stroke-width="2"/><path d="M28 26l4 7 4-7-4 3Z" fill="#76bdff"/><path d="M30 35h5v3h-5Z" fill="url(#metal)"/></g>
+<g id="hair"><path d="M22 24l1-6-3-5 3 1-1-6 5 1 4-6 2 4 7-3-1 5 6 2-4 3 2 6-4-2-1 6Z" fill="#101121" stroke="#515772"/><path d="M24 12l7-6-2 5 9-5-6 8Z" fill="#33364e"/></g>
+<g id="face"><use xlink:href="#hair"/><path d="M24 16l7-5 9 4-1 7-7 5-7-5Z" fill="#bd7255"/><path d="M25 15l10-3 3 4-2 6-5 3-5-4Z" fill="#ffcc9f"/><path d="M25 16l6 2m2 0 6-2" stroke="#251629" stroke-width="1.7"/><path d="M27 19h2m6 0h2" stroke="#34508b"/><path d="M30 23h4" stroke="#863e37"/><path d="M23 12l4-2 13-1 1 11-5-7-5 5 1-5-6 3-2 5Z" fill="#111222"/><path d="M39 7l-7 5 3-1-3 5 6-5Z" fill="#e3edff"/></g>
+<g id="profile"><use xlink:href="#hair"/><path d="M24 14l10-2-1 10-6 4-4-4-2-1 3-3Z" fill="#f7ba91"/><path d="M24 17l5 1" stroke="#261420" stroke-width="2"/><path d="M24 19h2" stroke="#32509e"/><path d="M22 10l11 1 9 4-1 8-9 2 1-8-4 3 1-6-8 2Z" fill="#161529"/><path d="M34 7l-10 7 5-1-1 3Z" fill="#e9efff"/></g>
+<g id="arm"><path d="M38 29l3-3 3 3v10l-3 2-3-2Z" fill="#252338" stroke="#151524"/><path d="M37 32l7 2v5h-6Z" fill="url(#metal)"/><path d="M38 36l6 1" stroke="#c1daf2"/></g>
+<g id="off"><use xlink:href="#arm" transform="translate(-18)"/></g>
+<g id="hand"><path d="M29 36l3-2 3 2v4l-4 1-2-2Z" fill="#34273a" stroke="#110d19"/><path d="M30 37h4m-4 2h3" stroke="#aaa5be"/></g>
+<g id="hilt"><path d="M32 32v12" stroke="#54456a" stroke-width="3"/><path d="M25 31l7 2 7-2-3 4h-8Z" fill="url(#metal)"/><use xlink:href="#hand"/></g>
+<g id="eclipse"><path d="M32 10l3 7-1 15-2 2-3-3V16Z" fill="#100a1c" stroke="#bb80ff" stroke-width="1.4"/><path d="M32 12v18l-2-4Z" fill="#8041b9"/><use xlink:href="#hilt"/><path d="M32 32v3" stroke="#cb86ff" stroke-width="2"/></g>
+<g id="aurora"><path d="M32 10l3 9-1 12-2 3-3-4V19Z" fill="#147df4" fill-opacity=".85" stroke="#64edff"/><path d="M32 12l1 12-2 6Z" fill="white"/><path d="M29 20l5 5-4 4" fill="none" stroke="#7cffff"/><use xlink:href="#hilt"/><path d="M32 32v3" stroke="cyan" stroke-width="2"/></g>
+<g id="front-root"><use xlink:href="#root"/></g>
+<g id="front-left"><use xlink:href="#left"/></g>
+<g id="front-right"><use xlink:href="#right"/></g>
+<g id="front-coat"><use xlink:href="#coat"/></g>
+<g id="front-head"><use xlink:href="#face"/></g>
+<g id="front-arm"><use xlink:href="#arm"/></g>
+<g id="front-off"><use xlink:href="#off"/></g>
+<g id="front-hand"><use xlink:href="#hand"/></g>
+<g id="front-eclipse"><use xlink:href="#eclipse"/></g>
+<g id="front-aurora"><use xlink:href="#aurora"/></g>
+<g id="side-root"><use xlink:href="#root"/></g>
+<g id="side-left"><use xlink:href="#left"/></g>
+<g id="side-right"><use xlink:href="#right"/></g>
+<g id="side-coat"><use xlink:href="#coat"/></g>
+<g id="side-head"><use xlink:href="#profile"/></g>
+<g id="side-arm"><use xlink:href="#arm"/></g>
+<g id="side-off"><use xlink:href="#off"/></g>
+<g id="side-hand"><use xlink:href="#hand"/></g>
+<g id="side-eclipse"><use xlink:href="#eclipse"/></g>
+<g id="side-aurora"><use xlink:href="#aurora"/></g>
+<g id="back-root"><use xlink:href="#root"/></g>
+<g id="back-left"><use xlink:href="#left"/></g>
+<g id="back-right"><use xlink:href="#right"/></g>
+<g id="back-coat"><use xlink:href="#coat"/></g>
+<g id="back-head"><use xlink:href="#hair"/></g>
+<g id="back-arm"><use xlink:href="#arm"/></g>
+<g id="back-off"><use xlink:href="#off"/></g>
+<g id="back-hand"><use xlink:href="#hand"/></g>
+<g id="back-eclipse"><use xlink:href="#eclipse"/></g>
+<g id="back-aurora"><use xlink:href="#aurora"/></g>
+</svg>

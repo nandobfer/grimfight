@@ -186,3 +186,7 @@ Na Aventura, escolha **Trono Infernal** ou **Necrópole** no lobby. Para ver os 
 ### Abel, o Flagelante
 
 Abel integra Holy e Deatheater na Torre e na Aventura. Penitência sacrifica vida e consagra o próximo golpe. Para conferir a composição máxima, use **Debug → 2 Sinergizers · Deatheater** na preparação. [Roteiro e pranchas do rig](docs/evidence/gri-271/README.md).
+
+### Kirido — GRI-272
+
+[Kirido, the Black Swordsman](docs/evidence/gri-272/README.md), is available in Infinite Tower and Adventure as a Destiny / Swift melee hero and companion. He dodges or parries individual basic attacks. Dual Wield draws Aurora for a second physical hit against the same opponent.

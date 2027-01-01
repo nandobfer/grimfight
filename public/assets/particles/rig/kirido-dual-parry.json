@@ -1,0 +1,252 @@
+{
+  "frames": {
+    "kirido-dual-parry-0": {
+      "frame": {
+        "x": 164,
+        "y": 137,
+        "w": 52,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 19,
+        "w": 52,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dual-parry-1": {
+      "frame": {
+        "x": 110,
+        "y": 137,
+        "w": 52,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 19,
+        "w": 52,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dual-parry-2": {
+      "frame": {
+        "x": 113,
+        "y": 77,
+        "w": 52,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 19,
+        "w": 52,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dual-parry-3": {
+      "frame": {
+        "x": 59,
+        "y": 77,
+        "w": 52,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 19,
+        "w": 52,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dual-parry-4": {
+      "frame": {
+        "x": 2,
+        "y": 137,
+        "w": 52,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 19,
+        "w": 52,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dual-parry-5": {
+      "frame": {
+        "x": 56,
+        "y": 137,
+        "w": 52,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 19,
+        "w": 52,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dual-parry-6": {
+      "frame": {
+        "x": 2,
+        "y": 77,
+        "w": 55,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 19,
+        "w": 55,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dual-parry-7": {
+      "frame": {
+        "x": 142,
+        "y": 2,
+        "w": 60,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 16,
+        "w": 60,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dual-parry-8": {
+      "frame": {
+        "x": 74,
+        "y": 2,
+        "w": 66,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 14,
+        "w": 66,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dual-parry-9": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 70,
+        "h": 73
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 11,
+        "w": 70,
+        "h": 73
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "kirido-dual-parry-0",
+      "kirido-dual-parry-1",
+      "kirido-dual-parry-2",
+      "kirido-dual-parry-3",
+      "kirido-dual-parry-4",
+      "kirido-dual-parry-5",
+      "kirido-dual-parry-6",
+      "kirido-dual-parry-7",
+      "kirido-dual-parry-8",
+      "kirido-dual-parry-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 36,
+      "loop": false,
+      "phases": [
+        [
+          "flash",
+          0
+        ]
+      ],
+      "duration": 277.77777777777777
+    }
+  },
+  "meta": {
+    "id": "kirido-dual-parry",
+    "version": 1,
+    "seed": 272,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 218,
+      "h": 197
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 10
+  }
+}

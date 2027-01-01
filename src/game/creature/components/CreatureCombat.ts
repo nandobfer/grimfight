@@ -1,3 +1,4 @@
+import { afterParry } from "./BasicAttackDefense"
 import Phaser from "phaser"
 import { confirmRecovery } from "../../systems/Audio/ArtifactAudio"
 import { attackFrame, confirm, confirmHealing } from "../../systems/Audio/CombatAudio"
@@ -77,14 +78,17 @@ export class CreatureCombat {
         const owner = this.owner
         const victim = target ?? owner.target
         if (!victim) return 0
+        const defense = this.canLandAttack(victim) ? victim.defendBasicHit?.(owner) : undefined
+        if (defense?.kind === "dodge") return 0
         const bonusDamage = this.consumeAttackBonuses(victim)
         if (!this.canLandAttack(victim)) return bonusDamage
 
         const { value: damage, crit: isCrit } = owner.calculateDamage(attackDamage || owner.attackDamage)
 
-        victim.takeDamage(damage, owner, damagetype, isCrit, true, "Attack", "basic-attack")
+        const dealt = afterParry(damage, defense)
+        victim.takeDamage(dealt, owner, damagetype, isCrit, true, "Attack", "basic-attack")
         owner.onHit(victim)
-        return damage + bonusDamage
+        return dealt + bonusDamage
     }
 
     canLandAttack(victim: Creature) {

@@ -105,6 +105,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         guardClear?(guard: Creature, point: {x:number;y:number}): boolean
         /** Whether the unit may gain mana now (regeneration and contact); absent means always. */
         canGainMana?(): boolean
+        validFollowUp?(target: Creature): boolean
         beginAttack(target: Creature): () => void
         clearLine(from: { x: number; y: number }, to: { x: number; y: number }): boolean
         wallContact(body: import('../systems/Adventure/AdventureFlight').FlightBody, victim?: Phaser.Physics.Arcade.Body): import("../systems/Adventure/AdventureFlight").WallContact | undefined
@@ -1076,6 +1077,10 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     /** Custom basic attacks call this at contact, before damage, mana and on-hit effects. */
+    defendBasicHit(_attacker: Creature): import("./components/BasicAttackDefense").BasicAttackDefense | undefined { return undefined }
+    followUpFrame?(): number | undefined
+    followUpHit?(): void
+
     beginBasicHit(target: Creature): boolean {
         this.combat.consumeAttackBonuses(target)
         return this.combat.canLandAttack(target)

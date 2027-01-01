@@ -1,0 +1,252 @@
+{
+  "frames": {
+    "kirido-aurora-slash-0": {
+      "frame": {
+        "x": 120,
+        "y": 162,
+        "w": 62,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 15,
+        "w": 62,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-aurora-slash-1": {
+      "frame": {
+        "x": 2,
+        "y": 162,
+        "w": 57,
+        "h": 65
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 12,
+        "w": 57,
+        "h": 65
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-aurora-slash-2": {
+      "frame": {
+        "x": 51,
+        "y": 84,
+        "w": 52,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 9,
+        "w": 52,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-aurora-slash-3": {
+      "frame": {
+        "x": 125,
+        "y": 2,
+        "w": 47,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 8,
+        "w": 47,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-aurora-slash-4": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 41,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 7,
+        "w": 41,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-aurora-slash-5": {
+      "frame": {
+        "x": 88,
+        "y": 2,
+        "w": 35,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 8,
+        "w": 35,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-aurora-slash-6": {
+      "frame": {
+        "x": 45,
+        "y": 2,
+        "w": 41,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 9,
+        "w": 41,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-aurora-slash-7": {
+      "frame": {
+        "x": 2,
+        "y": 84,
+        "w": 47,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 12,
+        "w": 47,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-aurora-slash-8": {
+      "frame": {
+        "x": 105,
+        "y": 84,
+        "w": 52,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 15,
+        "w": 52,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-aurora-slash-9": {
+      "frame": {
+        "x": 61,
+        "y": 162,
+        "w": 57,
+        "h": 65
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 19,
+        "w": 57,
+        "h": 65
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "kirido-aurora-slash-0",
+      "kirido-aurora-slash-1",
+      "kirido-aurora-slash-2",
+      "kirido-aurora-slash-3",
+      "kirido-aurora-slash-4",
+      "kirido-aurora-slash-5",
+      "kirido-aurora-slash-6",
+      "kirido-aurora-slash-7",
+      "kirido-aurora-slash-8",
+      "kirido-aurora-slash-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 60,
+      "loop": false,
+      "phases": [
+        [
+          "flash",
+          0
+        ]
+      ],
+      "duration": 166.66666666666666
+    }
+  },
+  "meta": {
+    "id": "kirido-aurora-slash",
+    "version": 1,
+    "seed": 272,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 184,
+      "h": 229
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 10
+  }
+}

@@ -112,6 +112,7 @@ export abstract class AdventureCombat {
                 (u.name !== "lizwan" || [...u.target.statusEffects].some((e) => "damageType" in e && e.damageType === "poison")))
         )
     }
+    validFollowUp(target: Creature) { return this.ready && this.eligible(target) }
     beginAttack(target: Creature) {
         if (this.unit.name === "silvano" || this.unit.master?.name === "silvano") this.unit.adventureCombat?.contact(target)
         this.pendingTarget = target

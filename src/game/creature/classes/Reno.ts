@@ -1,3 +1,4 @@
+import { afterParry } from "../components/BasicAttackDefense"
 import { IceShard } from "../../objects/Projectile/IceShard"
 import { sustain } from "../../systems/Audio/IceLightningAudio"
 import { iceVisuals } from "../../fx/visual/EffectVisualRegistry"
@@ -117,6 +118,8 @@ Passive: Your attack speed is locked at [warning.main:${
 
         projectile.onHit = (target) => {
             if (!this.combat.canLandAttack(target)) return
+            const defense = target.defendBasicHit?.(this)
+            if (defense?.kind === "dodge") return
             if (firstContact) {
                 firstContact = false
                 projectile.consumed=true
@@ -126,7 +129,7 @@ Passive: Your attack speed is locked at [warning.main:${
 
             // Check before damage: this hit may itself trigger a split or end the round.
             new RenoFrostImpactFx(projectile.scene, target.x, target.y, projectile.depth + 1)
-            target.takeDamage(damage, this, "cold", isCrit, true, "Attack", "basic-attack")
+            target.takeDamage(afterParry(damage, defense), this, "cold", isCrit, true, "Attack", "basic-attack")
             this.onHit(target)
         }
     }

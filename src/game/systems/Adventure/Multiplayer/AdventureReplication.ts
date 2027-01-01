@@ -73,6 +73,7 @@ type Actor = [
     (ReturnType<Abel["replica"]> | boolean)?,
 ]
 type Frame = {
+    dual?:number[]
     fervor?:[number,FervorState][]
     sentAt?:number
     floor?:number
@@ -465,6 +466,7 @@ export class AdventureReplication {
             bases: full ? this.actors.slice(this.party.length,this.base).map(u => [u.baseMaxHealth,u.baseAttackDamage,u.baseAbilityPower]) : undefined,
             groups: full ? this.economy.expedition?.groups() : undefined,
             risks,
+            dual:actors.flatMap(([i])=>this.actors[i].name==="kirido" && this.actors[i].texture.key==="kirido_dual"?[i]:[]),
             fervor:fervor.length?fervor:undefined,
             special:this.special.capture(),
             solar:this.solar.capture(),
@@ -630,6 +632,10 @@ export class AdventureReplication {
             u.target = this.actors[target]
             u.facing = facing
             u.anims.stop()
+            if(u.name==="kirido"){
+                const texture=alive && hp>0 && Array.isArray(f.dual) && f.dual.includes(i)?"kirido_dual":"kirido"
+                if(u.texture.key!==texture)u.setTexture(texture,frame)
+            }
             if(u.name==="godric"){
                 const phase=replicaFervor(f.fervor,i,alive && hp>0 && f.floor===this.game.floor)
                 u.casting=phase==="prayer"

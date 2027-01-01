@@ -38,3 +38,7 @@ Godric usa os controles de curto alcance do A08, inclusive como companheiro. `Ad
 ### Abel
 
 Herói e companheiro corpo a corpo. Penitência exige alvo elegível e respeita o bloqueio de ações. A pose da conjuração é retomada sem pagar o custo novamente. A carga é independente dos itens. O contato de Absolvição exige alcance e linha livre; a área consulta também as invocações hostis e respeita a geometria a partir do impacto.
+
+### Kirido — GRI-272
+
+Kirido (Duas espadas) participa como herói ou companheiro corpo a corpo. Cada impacto consulta a elegibilidade do controlador; Aurora conserva a vítima inicial. `AdventurePendingCombat` salva a duração restante e a referência da segunda lâmina enquanto pendente, junto do progresso da animação. A ausência de `dual` representa a forma normal em saves antigos. O anfitrião replica a forma nos frames e os gestos e percentuais como resultados transitórios. O convidado só apresenta esses resultados.

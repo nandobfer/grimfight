@@ -1,3 +1,4 @@
+import {dualDuration} from "../../../creature/classes/KiridoCombat"
 import { validSolar } from "../../../creature/classes/UrielRules"
 import { validFervor } from "../../../objects/StatusEffect/FervorState"
 import { validSave } from '../../FallenLegion/FallenLegionRules'
@@ -460,6 +461,11 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     a.actions.orbs.every((o) => inside(o) && Number.isFinite(o.remaining) && (a.name === "banguela" ? o.remaining > 0 : o.remaining >= 0)),
             )
         const { chains, channel, fire, nukes } = a.actions
+        if(a.actions.dual!==undefined){
+            const d=a.actions.dual
+            requireValid(a.name==='kirido' && a.active && a.health>0 && !!d && Number.isFinite(d.remaining) && d.remaining>0 && d.remaining<=dualDuration &&
+                (d.second===undefined || (!!attack && attack.startFrame<6 && d.second!==a.id && validIds.has(d.second))))
+        }
         const { fervorIndex } = a.actions
         if (fervorIndex !== undefined)
             requireValid(!!a.actions.fervor && count(fervorIndex) && fervorIndex <= (fire?.length ?? 0))

@@ -11,6 +11,7 @@ function timing(attacking1: number, attacking2 = attacking1, casting = 7 / 8): C
 export const RIG_TIMING = {
     standard: timing(1 / 2),
     melee: timing(1 / 2, 2 / 3),
+    kirido: timing(.5,.5,.35),
     godric: timing(1 / 2, 2 / 3, .35),
     spellcaster: timing(5 / 6, 5 / 6, 13 / 14),
     skeletonCast: timing(5 / 6),
@@ -24,6 +25,7 @@ export const RIG_TIMING = {
 export type RigTickContract = readonly [number, number, number | null]
 export const RIG_ACTION_ORDER = ["idle", "walking", "attacking1", "attacking2", "casting"] as const
 const profiles: [string[], RigTickContract[]][] = [
+    [["kirido","kirido_dual"], [[4,6,null],[9,10,null],[8,12,5],[8,12,5],[7,20,null]]],
     [["godric","godric_fervor"], [[4,6,null],[9,10,null],[8,10,5],[6,10,5],[7,20,null]]],
     [["dranho", "iago", "jacrost", "neryssa", "rokmora", "yue", "robilton", "melisandre", "saulo", "lucio"], [[4, 6, null], [9, 10, null], [8, 12, 5], [6, 12, 4], [7, 8, null]]],
     [["jadis", "banguela"], [[4, 6, null], [9, 10, null], [18, 18, 16], [18, 18, 16], [13, 14, null]]],
