@@ -136,6 +136,7 @@ export function DebugSounds() {
                 {Object.keys(comparisons).map(group=><Button key={group} size="small" onClick={()=>set(group)}>{group}</Button>)}
                 <Button size="small" onClick={()=>set("herois-09")}>Heróis S09</Button>
                 <Button size="small" onClick={()=>set("uriel-01")}>Uriel</Button>
+                <Button size="small" onClick={()=>set("godric-01")}>Godric</Button>
                 {Object.keys(heroComparisons).map(label=><Button key={label} size="small" onClick={()=>set(`S09: ${label}`)}>{label}</Button>)}
             </Stack>
             <Typography variant="caption" role="status">

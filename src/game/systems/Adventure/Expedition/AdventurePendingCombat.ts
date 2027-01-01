@@ -1,3 +1,5 @@
+import { Knight } from '../../../creature/classes/Maximus'
+import { Stun } from '../../../objects/StatusEffect/Stun'
 import {WoodlandBind} from '../../../objects/StatusEffect/WoodlandBind'
 import { rangedActions, restoreRanged } from "./AdventureA09Snapshot"
 import { Reno } from "../../../creature/classes/Reno"
@@ -15,6 +17,7 @@ import { Yue } from "../../../creature/classes/Yue"
 import { Arthas } from "../../../creature/classes/Arthas"
 import { FrostStrike } from "../../../fx/FrostStrike"
 import { SkeletonArcher } from "../../../creature/monsters/SkeletonArcher"
+import { CassioBolt } from "../../../objects/Projectile/CassioBolt"
 import { Arrow } from "../../../objects/Projectile/Arrow"
 import { Deathbolt } from "../../../objects/Projectile/Deathbolt"
 import { IceShard } from "../../../objects/Projectile/IceShard"
@@ -44,14 +47,18 @@ import { EarthDrill } from "../../../objects/Projectile/EarthDrill"
 import { Hot } from "../../../objects/StatusEffect/Hot"
 import { Saulo } from "../../../creature/classes/Saulo"
 import { Antonio } from "../../../creature/classes/Antonio"
+import { Bolor } from "../../../creature/classes/Bolor"
 import { Chichi } from "../../../creature/classes/Chichi"
 import { WindRazor } from "../../../objects/Projectile/WindRazor"
 import { Silvia } from "../../../creature/classes/Silvia"
 import { Dranho } from "../../../creature/classes/Dranho"
 import { FireEmpowerment } from "../../../objects/StatusEffect/FireEmpowerment"
+import { DivineFervor } from "../../../objects/StatusEffect/DivineFervor"
 import { RodolfoNukeFx } from "../../../fx/RodolfoNukeFx"
 import { Jacrost } from "../../../creature/classes/Jacrost"
 import { Helyna } from "../../../creature/classes/Helyna"
+import { Neryssa } from "../../../creature/classes/Neryssa"
+import { LifeTide } from "../../LifeTide/LifeTide"
 
 export type Flight = {
     owner: string
@@ -71,6 +78,7 @@ export type Flight = {
         | "ice"
         | "lance"
         | "holy"
+        | "cassio"
         | "snow"
         | "water"
         | "drill"
@@ -108,11 +116,14 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
             if (owner && (x || y)) shots.push({ owner, x: shot.x, y: shot.y, angle: Math.atan2(y, x), kind: "orb" })
             continue
         }
-        if (shot instanceof Holybolt || shot instanceof Snowball || shot instanceof WaterOrb || shot instanceof EarthDrill) {
+        if (shot instanceof CassioBolt || shot instanceof Holybolt || shot instanceof Snowball || shot instanceof WaterOrb || shot instanceof EarthDrill) {
             const owner = ids.get(shot.owner)
             if (!owner) continue
             const point = { owner, x: shot.x, y: shot.y, angle: Math.atan2(shot.body.velocity.y, shot.body.velocity.x) }
-            if (shot instanceof Holybolt)
+            if (shot instanceof CassioBolt) {
+                const intended = ids.get(shot.intendedTarget)
+                if (intended) shots.push({...point, kind:"cassio", intended, remaining:shot.flightRemaining})
+            } else if (shot instanceof Holybolt)
                 shots.push({ ...point, kind: "holy", intended: shot.intendedTarget && ids.get(shot.intendedTarget) })
             else if (shot instanceof Snowball) shots.push({ ...point, kind: "snow" })
             else if (shot instanceof WaterOrb) shots.push({ ...point, kind: "water", orb: shot.config, remaining:shot.flightRemaining })
@@ -193,6 +204,10 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
             const shot = new WindRazor(u.scene, x, y, u)
             u.armOrb(shot)
             shot.resumeFlight(angle, x, y)
+            continue
+        } else if (kind === "cassio") {
+            const t = intended && units.get(intended)
+            if (t && t.active && t.team !== u.team && u.name === "cassio") new CassioBolt(u,t).resumeFlight(angle,x,y,remaining)
             continue
         } else if (kind === "holy") {
             const bolt = new Holybolt(u.scene, x, y, u).resumeFlight(angle, x, y)
@@ -291,6 +306,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         attack = u.animator.attackSnapshot()
     const ray = u instanceof Yue && u.rayState,
         follow = u instanceof Arthas && u.followUp
+    const stuns:{user:string;remaining:number}[]=[]
     const binds:{user:string;kind:"web"|"root";remaining:number}[]=[]
     const burns: Burn[] = [],
         heals: (Pick<Hot, "value" | "tickRate" | "valueType" | "duration" | "abilityName" | "timeSinceLastTick" | "totalTimePassed"> & {
@@ -305,6 +321,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
             const { value, tickRate, valueType, duration, abilityName, timeSinceLastTick, totalTimePassed } = effect
             heals.push({ user, value, tickRate, valueType, duration, abilityName, timeSinceLastTick, totalTimePassed })
         }
+        if(effect instanceof Stun)stuns.push({user,remaining:effect.duration-effect.totalTimePassed})
         if (effect instanceof Freeze) freezes.push({ user, remaining: effect.duration - effect.totalTimePassed })
         if (effect instanceof Dot) {
             const { duration, tickDamage, tickRate, abilityName, damageType, emitDamageEvents, timeSinceLastTick, totalTimePassed } = effect
@@ -325,31 +342,38 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
     }
     const step = control?.motion?.step
     const channel = u instanceof Dranho ? u.channel.snapshot() : undefined
-    const fire = [...u.statusEffects].flatMap((e) =>
-        e instanceof FireEmpowerment && e.isActive && ids.has(e.user)
-            ? [
-                  {
-                      user: ids.get(e.user)!,
-                      duration: e.duration,
-                      elapsed: e.totalTimePassed,
-                      speed: e.attackSpeedPercent,
-                      ratio: e.damageApRatio,
-                  },
-              ]
-            : [],
-    )
+    // afterAttack listeners run in application order. Only count fire effects saved here.
+    const fire = []
+    let fervorIndex: number | undefined
+    for (const e of u.statusEffects) {
+        if (e instanceof DivineFervor) fervorIndex = fire.length
+        if (e instanceof FireEmpowerment && e.isActive && ids.has(e.user)) {
+            fire.push({
+                user: ids.get(e.user)!,
+                duration: e.duration,
+                elapsed: e.totalTimePassed,
+                speed: e.attackSpeedPercent,
+                ratio: e.damageApRatio,
+            })
+        }
+    }
     return {
         ranged: rangedActions(u, ids),
         fire,
+        fervorIndex,
+        fervor: DivineFervor.current(u)?.snapshot(),
         chains: u instanceof Silvia ? u.chains(ids) : undefined,
         nukes: u.name === "rodolfo" ? RodolfoNukeFx.snapshot(u) : undefined,
         channel: channel && ids.has(channel.target) ? { target: ids.get(channel.target)!, elapsed: channel.elapsed } : undefined,
         heals,
         gas: u instanceof Saulo ? u.gasState() : undefined,
+        ...(u instanceof Neryssa && { tides: Array.from(u.currents, tide=>tide.snapshot(ids)) }),
         storm: u instanceof Jacrost && u.storm ? { ...u.storm } : undefined,
         solar: u instanceof Uriel ? structuredClone(u.solar) : undefined,
         cleaves: u instanceof Helyna || u instanceof Uriel ? u.pendingCleaves(ids) : undefined,
         brood: u instanceof Antonio ? u.brood(ids) : undefined,
+        spores: u instanceof Bolor ? u.spores(ids) : undefined,
+        harvestPose: u instanceof Bolor ? u.harvestPose() : undefined,
         pumpkins: u instanceof SkeletonPyromancer ? u.pendingPumpkins() : undefined,
         orbs:
             u instanceof Chichi && !u.master
@@ -374,7 +398,8 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         pending: attack && control instanceof AdventureCombat && control.pendingTarget ? ids.get(control.pendingTarget) : undefined,
         burns,
         freezes, binds, recovery: Math.max(0, (u.recoverUntil ?? 0) - now),
-        shieldLock: u.manaLocked && u.shield > 0 && (u.name === "maximus" || u.name === "armored_skeleton"),
+        stuns, legion:u instanceof Knight?u.legion.snapshot(ids):undefined,
+        shieldLock: !(u instanceof Knight&&u.legion.active)&&u.manaLocked && u.shield > 0 && (u.name === "maximus" || u.name === "armored_skeleton"),
         hidden: !u.canBeTargeted ? Math.max(0, u.targeting.untargetableUntil - now) : 0,
         companion:
             control instanceof AdventureCompanion
@@ -397,6 +422,8 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
     }
 }
 export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, units: Map<string, Creature>) {
+    if(u instanceof Neryssa) for(const {target,...state} of s.tides??[])
+        new LifeTide(u,state,target ? units.get(target) : undefined)
     if (u instanceof Vania || u instanceof Frank || u instanceof Reno || u instanceof Statikk) u.attacksCount = s.attacks ?? 0
     if (u instanceof Reno) {
         if (s.attack) u.resumeBow(s.attack.key)
@@ -420,7 +447,13 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
         const t = units.get(s.channel.target)
         if (t?.active) u.channel.resume(t, s.channel.elapsed)
     }
-    for (const f of s.fire ?? []) {
+    const fire = s.fire ?? []
+    // Older snapshots restored every fire effect first.
+    const fervorIndex = s.fervorIndex ?? fire.length
+    for (let i = 0; i <= fire.length; i++) {
+        if (i === fervorIndex && u.name === "godric" && u.active && s.fervor) DivineFervor.apply(u, s.fervor)
+        if (i === fire.length) break
+        const f = fire[i]
         const user = units.get(f.user)
         if (!user || !u.active) continue
         const e = new FireEmpowerment(u, user, f.duration, f.speed, f.ratio)
@@ -429,6 +462,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
     }
     if (u instanceof Saulo && s.gas) u.restoreGas(s.gas)
     if (u instanceof Antonio && s.brood) u.resumeBroodState(s.brood, units)
+    if (u instanceof Bolor) u.resumeSpores(s.spores ?? [],units)
     if (u instanceof SkeletonPyromancer) for (const p of s.pumpkins ?? []) u.plant(p.x, p.y, p.elapsed)
     if (u instanceof Chichi) for (const orb of s.orbs ?? []) u.prepareOrb(orb)
     if (u instanceof Jacrost && u.active && s.storm) u.resumeStorm({ ...s.storm })
@@ -463,7 +497,12 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
         u.control.crossing = s.companion.crossing
         if (s.companion.leader) u.control.leader = units.get(s.companion.leader)
     }
-    if (s.shieldLock) {
+    for(const stun of s.stuns??[]){
+        const actor=units.get(stun.user)
+        if(actor instanceof Knight)new Stun(u,actor,stun.remaining,true).start()
+    }
+    if(u instanceof Knight&&s.legion)u.legion.restore(s.legion,units)
+    else if (s.shieldLock) {
         u.manaLocked = true
         u.once("shield-broken", () => {
             u.manaLocked = false
@@ -504,6 +543,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
             u.control.motion.step!.remaining = remaining
         }
     }
+    if (u instanceof Bolor && s.harvestPose) u.resumeHarvest(s.harvestPose)
     if (s.attack && u.control && !u.frozen && !u.casting) {
         const victim = s.pending && units.get(s.pending)
         u.animator.resumeAttack(s.attack, victim ? u.control.beginAttack(victim) : () => {})

@@ -1,3 +1,4 @@
+import { Stun } from "../../objects/StatusEffect/Stun"
 import { Character } from "../../creature/character/Character"
 import { Creature } from "../../creature/Creature"
 import { Freeze } from "../../objects/StatusEffect/Freeze"
@@ -16,7 +17,7 @@ export class WinterTrait extends Trait {
         [6, { freezeChance: 15, critChanceBonus: 60, descriptionParams: ["15%", "60%"] }],
     ])
 
-    originalTryCrits = new WeakMap<Character, (bonus?: number) => boolean>()
+    originalTryCrits = new WeakMap<Character, Character["tryCrit"]>()
 
     constructor(comp: string[]) {
         super(comp)
@@ -44,12 +45,12 @@ export class WinterTrait extends Trait {
         const originalTryCrit = character.tryCrit
         this.originalTryCrits.set(character, originalTryCrit)
 
-        character.tryCrit = (bonus) => {
+        character.tryCrit = (bonus = 0, victim = character.target) => {
             let critChanceBonus = bonus
-            if (character.target?.frozen) {
+            if (victim?.frozen && !Stun.withoutIce(victim)) {
                 critChanceBonus += values.critChanceBonus
             }
-            return originalTryCrit.call(character, critChanceBonus)
+            return originalTryCrit.call(character, critChanceBonus, victim)
         }
     }
 

@@ -82,6 +82,11 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     adventureCombat?: import('../systems/Adventure/AdventureCombatState').AdventureCombatState
     stance?: import('../systems/Adventure/Heroes/AdventureA08').Stance
     control?: {
+        readonly encounterGroup?: string
+        readonly engaged?: boolean
+        ritesCandidate?(target: Creature): boolean
+        ritesPath?(point: {x:number;y:number}): boolean
+        cancelPendingAttack?(): void
         bossDamage?: import('../tools/RecountLedger').RecountLedger
         warning?:import('../systems/Adventure/Expedition/AdventureStrike').Strike
         approach?(unit:Creature, target:Creature):void
@@ -92,6 +97,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         motion?: import('../systems/Adventure/Heroes/AdventureDisplacement').AdventureDisplacement
         local?(target:Creature):boolean
         decide(): void
+        obstacles?:import("../systems/Adventure/AdventureGeometry").Obstacles
+        legionAim?():{x:number;y:number}|undefined
         canCast(): boolean
         guardClear?(guard: Creature, point: {x:number;y:number}): boolean
         /** Whether the unit may gain mana now (regeneration and contact); absent means always. */
@@ -102,6 +109,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
     facing: Direction = "down"
     target?: Creature
+    priorityTarget?: Creature
     moving: boolean = true
     attacking: boolean = false
     casting = false
@@ -225,14 +233,14 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         if (this.frozen === value) return
         this.frozenState = value
         if (value) {
-            const { x, y } = this
             this.animator.freeze()
             this.emit("frozen")
             this.onFrozen()
             if (this.body) {
                 this.previousMotion = { moves: this.body.moves, immovable: this.body.immovable }
                 this.stopMoving()
-                this.body.reset(x, y)
+                // Interrupting an ability may have returned the sprite to its origin.
+                this.body.reset(this.x, this.y)
                 this.body.moves = false
                 this.body.immovable = true
             }
@@ -623,8 +631,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     // ---- movement ----
 
-    teleportTo(x: number, y: number) {
-        if (this.frozen) return
+    teleportTo(x: number, y: number, restoringPosition = false) {
+        if (this.frozen && !restoringPosition) return
         if(Number.isFinite(this.scene.arenaBounds?.left) && this.scene.state==='fighting') ({x,y}=clampBodyInsideArena(x,y,bodyExtentsOf(this),this.scene.arenaBounds))
         this.setPosition(x, y)
         this.body.reset(x, y) // hard-sync body to sprite
@@ -1048,12 +1056,12 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.onAttackLand("normal")
     }
 
-    tryCrit(bonus = 0) {
+    tryCrit(bonus = 0, _victim?: Creature) {
         return this.combat.tryCrit(bonus)
     }
 
-    calculateDamage(rawValue: number, forceCrit = false) {
-        return this.combat.rollDamage(rawValue, forceCrit)
+    calculateDamage(rawValue: number, forceCrit = false, victim?: Creature) {
+        return this.combat.rollDamage(rawValue, forceCrit, victim)
     }
 
     onAttackLand(damagetype: DamageType, target?: Creature, attackDamage?: number) {
@@ -1065,6 +1073,9 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.combat.consumeAttackBonuses(target)
         return this.combat.canLandAttack(target)
     }
+
+    /** A confirmed primary contact, including blocked and lethal blows, before mana reactions. */
+    onBasicContact(_opponent: Creature) {}
 
     onHit(target = this.target) {
         this.combat.onHit(target)

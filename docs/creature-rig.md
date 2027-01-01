@@ -2,6 +2,12 @@
 
 `assets-src/creatures/uriel/uriel.skin.ts` extends the humanoid rig with six wing joints and a shared two-handed weapon. The same front resting pose supplies the portrait. Regenerate with `pnpm atlas:creatures --only uriel` and compare with `--check`.
 
+**Godric (GRI-268).** `godric` and `godric_fervor` share the same pose library, frame names, pivot and attack timings. Export both after editing the two-handed grip. The lit sword and trails follow the blade bone. Runtime swaps textures on animation start and frame changes without restarting the attack. [Sheets and recordings](evidence/gri-268/README.md).
+
+### Cássio
+
+`assets-src/creatures/cassio/` shares Vania's hand joints, walk and crossbow release. Its own hood, veil, stole, rosary and ceremonial knife are drawn in the three rig views. The casting clip extends the knife arm independently of the bow. The portrait uses the front idle pose. See [GRI-269](evidence/gri-269/README.md).
+
 ### Dragon’s Lair
 
 The kobolds use the expedition skeleton. `rig/lair.ts` extends it for the drake and elder dragon, with independent wing, tail and jaw joints. Leg bones follow the root so breathing does not move the feet. The casting clip drives separate ember layers by frame index. Check the silhouette and floor contact in `PilotAtlases` after exporting.
@@ -316,3 +322,15 @@ anchoring (`src/game/creature/visual/FeetAnchor.ts`).
 ## Trono Infernal e Necrópole · GRI-187
 
 Bruto Infernal, Espectro, Arquidemônio e Lich usam peças por espécie em `assets-src/creatures/` e a anatomia de expedição. Verifique o apoio e a margem dos chifres, da cauda e das almas orbitais em todas as direções após `pnpm atlas:creatures`.
+
+## Neryssa — Maré da Vida (GRI-262)
+
+`assets-src/creatures/neryssa/` usa as juntas superiores do humanoide e acrescenta cabelo, cauda, cajado e pérola. A onda integra a camada de sombra. A vista direita espelha a esquerda. A morte usa a pose de queda comum do jogo com dissipação aquática. O retrato vem da pose frontal.
+
+## Bolor
+
+`assets-src/creatures/bolor` usa a articulação do braço esquerdo como marreta. As poses de golpe e de conjuração admitem margem de desenho. Cabeça, colônia dorsal e tronco usam camadas distintas; o canal `bloom` acende o micélio. Retrato e atlas saem da mesma pele.
+
+## Legião dos Caídos (GRI-266)
+
+Maximus mantém o rig humanoide armado e os ataques originais. No clipe `casting`, a abertura reúne gládio e escudo, a pose intermediária sustenta a guarda e as poses finais apontam a espada. O controlador usa os quadros do atlas por direção. `pnpm atlas:creatures --only maximus --check --sheet docs/evidence/gri-266` confere o retrato e as poses. Ao alterar o rig, exporte também o conjunto completo para atualizar o inventário.

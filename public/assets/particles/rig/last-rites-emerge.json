@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "last-rites-emerge-0": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 71,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 7,
+        "w": 71,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-emerge-1": {
+      "frame": {
+        "x": 75,
+        "y": 2,
+        "w": 68,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 10,
+        "w": 68,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-emerge-2": {
+      "frame": {
+        "x": 145,
+        "y": 2,
+        "w": 64,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 12,
+        "w": 64,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-emerge-3": {
+      "frame": {
+        "x": 211,
+        "y": 2,
+        "w": 61,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 14,
+        "w": 61,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-emerge-4": {
+      "frame": {
+        "x": 274,
+        "y": 2,
+        "w": 58,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 16,
+        "w": 58,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-emerge-5": {
+      "frame": {
+        "x": 2,
+        "y": 75,
+        "w": 55,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 18,
+        "w": 55,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-emerge-6": {
+      "frame": {
+        "x": 59,
+        "y": 75,
+        "w": 52,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 20,
+        "w": 52,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-emerge-7": {
+      "frame": {
+        "x": 113,
+        "y": 75,
+        "w": 49,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 22,
+        "w": 49,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-emerge-8": {
+      "frame": {
+        "x": 164,
+        "y": 75,
+        "w": 46,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 24,
+        "w": 46,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-emerge-9": {
+      "frame": {
+        "x": 212,
+        "y": 75,
+        "w": 42,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 26,
+        "w": 42,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-emerge-10": {
+      "frame": {
+        "x": 256,
+        "y": 75,
+        "w": 40,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 29,
+        "w": 40,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-emerge-11": {
+      "frame": {
+        "x": 298,
+        "y": 75,
+        "w": 36,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 31,
+        "w": 36,
+        "h": 47
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "last-rites-emerge-0",
+      "last-rites-emerge-1",
+      "last-rites-emerge-2",
+      "last-rites-emerge-3",
+      "last-rites-emerge-4",
+      "last-rites-emerge-5",
+      "last-rites-emerge-6",
+      "last-rites-emerge-7",
+      "last-rites-emerge-8",
+      "last-rites-emerge-9",
+      "last-rites-emerge-10",
+      "last-rites-emerge-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 40,
+      "count": 12,
+      "loop": false,
+      "phases": [
+        [
+          "start",
+          0
+        ]
+      ],
+      "duration": 300
+    }
+  },
+  "meta": {
+    "id": "last-rites-emerge",
+    "version": 1,
+    "seed": 269,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 336,
+      "h": 137
+    },
+    "logical": {
+      "w": 112,
+      "h": 112
+    },
+    "uniqueFrames": 12
+  }
+}

@@ -2,6 +2,8 @@
 
 `HeroAbilityAudioCatalog` associa o pacote `uriel-01` ao Arcanjo. O corte compartilha uma ocorrência entre contatos; os pulsos emitem uma voz por área com vítimas e preservam as defesas individuais. A presença de fogo é composta de sons curtos nos pulsos. A retomada continua do próximo pulso, sem reproduzir a cravada anterior.
 
+`godric-01` integra o catálogo de assinaturas de heróis. A conjuração confirmada de `Godric` emite `divineFervor` com o próprio herói como beneficiário. A retomada reconstrói somente a fase visual. O contato usa o perfil de espada e metal; o adicional sagrado mantém o feedback visual sem duplicar o contato sonoro.
+
 ## Temas musicais compartilhados
 
 O mapa `exploration` de `AdventureMusicCatalog` resolve a arena carregada; `bossThemes` resolve a espécie confirmada, inclusive em rotações mistas. `AdventureMusicCatalog` verifica disponibilidade por obra nas duas modalidades. Os arquivos privados ficam em memória até o retorno ao menu. A Torre pode ter música temática sem a S22; nesse caso evita antecipar resultados e preserva a arbitragem dos efeitos de resolução. `ThemeMusicEntry` identifica cada entrada temática da S24 e da S26 e correlaciona apenas execuções públicas de jogo no resumo da cena. `BossStrikeAudio` protege a música pela janela audível de cada preparação sem consumir RNG ou alterar o relógio de combate.
@@ -150,7 +152,7 @@ Uma recusa assíncrona que devolve o jogador ao menu usa o contexto ativo. `Phas
 
 | Chaves | Confirmação |
 |---|---|
-| `slash`, `steel`, `block` | Execução da espada, contato da espada com metal, Raise Shield ou mitigação integral pela armadura. |
+| `slash`, `steel`, `block` | Execução da espada, contato da espada com metal, mitigação integral pela armadura. |
 | `arrow`, `arrowHit` | Soltura de arco ou salva coletiva e perfuração de corpo. O contato é confirmado dentro do `onHit`, na resolução do dano. `resumeFlight` não dispara. |
 | `fireball`, `fireHit` | Partida do projétil, impacto de fogo ou parede. O dano da habilidade de Megumin exclui impactos adicionais da área. |
 | `explosion` | A conjuração começa no marcador de impacto. A reconjuração do trait permite ouvir a preparação limitada pelo tempo restante do `CombatClock`; o escopo do modificador ou a invalidação do ator cancela a preparação. Só a execução dispara o impacto. |
@@ -248,3 +250,11 @@ Na réplica, a decisão de tocar ou aguardar o quadro considera também a vítim
 Em `play_summary`, `audio_impact_eligible` é a soma de `audio_impact_played` (voz iniciada), `audio_impact_grouped` (representada por uma voz iniciada) e `audio_impact_dropped` (recusa, atraso ou falha). Atribua o grupo inteiro ao intervalo em que o mixer decide seu resultado. Só entram contatos com vítima, canal audível e contexto ativo. Uma expulsão posterior continua no descarte geral. O limite é compartilhado pelos três resultados. Cada impacto excedente incrementa `audioOverflow` até a saturação, independentemente do tamanho do lote.
 
 Compare a soma de reproduzidos e agrupados dividida pela soma de elegíveis, deixando sem estimativa janelas sem denominador. Segmente por implantação, `mode`, `party` e `audio_impact_fps`; confira `audio_impact_samples`. Na Torre entram amostras em combate. Na Aventura só entram intervalos de amostragem com contato elegível, inclusive na réplica. Desktop, offline, bloqueadores, DNT e debug ficam fora. Os dados não contêm chaves de som, identidades, texto livre ou coordenadas. A cobertura mede início da reprodução técnica.
+
+## Bolor
+
+O perfil de combate combina martelo e madeira. `PoisonAbilityAudio` envia o hospedeiro como vítima da implantação visível. A colheita tem uma assinatura coletiva centrada no druida e um retorno condicionado à recuperação efetiva. A restauração dos contatos é silenciosa. As variantes de `bolor-263` usam síntese procedural própria.
+
+## Legião dos Caídos (GRI-266)
+
+`legiao-maximus` cobre convocação, reforços, lança coletiva, ordem, marcha, esmagamento e dissipação. Cada conjuração agrupa as vozes por ocorrência para cancelamento. A preparação interrompida perde a ocorrência anterior. As camadas de escudo são compostas offline. Procurar o pacote em Debug → Sons.

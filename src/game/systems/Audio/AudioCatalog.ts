@@ -1,3 +1,4 @@
+import { legionSounds } from "./FallenLegionAudioCatalog.ts"
 import { physicalSounds } from "./PhysicalHeroAudioCatalog.ts"
 import { templeSounds } from "./TempleAbyssAudioCatalog.ts"
 import { explorationSounds } from "./ExplorationAudioCatalog.ts"
@@ -8,7 +9,7 @@ import { traitSounds } from "./TraitSounds.ts"
 import { arcaneSounds } from "./ArcaneAudioCatalog.ts"
 import { forestSounds } from "./FrostForestAudioCatalog.ts"
 import { poisonSounds } from "./PoisonAudioCatalog.ts"
-import { solarSounds, heroSounds, type HeroCue } from "./HeroAbilityAudioCatalog.ts"
+import { abilitySounds as heroSounds, type HeroCue } from "./HeroAbilityAudioCatalog.ts"
 import { fireSounds } from "./FireAudioCatalog.ts"
 import { bestiarySounds } from "./BestiaryAudioCatalog.ts"
 import { commerceSounds } from "./CommerceSounds.ts"
@@ -72,8 +73,8 @@ export const progressionSounds = {
 }
 export const sounds = {
     ...explorationSounds,
-    ...solarSounds as Record<keyof typeof solarSounds,SoundDefinition>,
     ...physicalSounds,
+    ...legionSounds,
     ...artifactSounds,
     ...traitSounds,
     ...forestSounds,
@@ -81,7 +82,7 @@ export const sounds = {
     ...progressionSounds,
     slash: pilot("01-espada", "Corte de espada · Maximus", 0.64),
     steel: pilot("02-aco", "Impacto no aço · Maximus", 0.83),
-    block: pilot("03-escudo", "Bloqueio · Maximus · Raise Shield", 1.07, { priority: 2, groupMs: 150 }),
+    block: pilot("03-escudo", "Bloqueio · Maximus", 1.07, { priority: 2, groupMs: 150 }),
     arrow: pilot("04-disparo", "Disparo · Laherce · Volley of arrows", 0.82),
     arrowHit: pilot("05-flechada", "Flecha no alvo · Laherce", 0.65),
     fireball: pilot("06-bola-de-fogo", "Bola de fogo · Megumin · Fireball", 1.05),

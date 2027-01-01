@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64">
+ <linearGradient id="steel" x2="0.3" y2="1"><stop stop-color="#d9edf2"/><stop offset=".24" stop-color="#707f99"/><stop offset=".65" stop-color="#37354d"/><stop offset="1" stop-color="#171724"/></linearGradient>
+ <linearGradient id="gold" x2="0.15" y2="1"><stop stop-color="#fff6b8"/><stop offset=".5" stop-color="#eaaa39"/><stop offset="1" stop-color="#884319"/></linearGradient>
+ <g id="shade"><ellipse cx="32" cy="56" rx="17" ry="3" opacity=".36"/></g>
+ <g id="boot" transform="translate(0 -2)"><path d="M21 41h10l-1 14-1 2H19v-4l3-3Z" fill="url(#steel)" stroke="#151321"/><path d="M21 48l5 2 4-2m-10 6h8" stroke="#cf994b" fill="none"/></g>
+ <g id="robe">
+  <path d="M22 25Q32 21 42 25L48 51 36 49l-4 4-5-4-11 2Z" fill="#151321" stroke="#733e29"/>
+  <path d="M26 30l-7 19 5-1 3-10 2 12 5 1 6-10 5 8" fill="#2e2b40" stroke="#d39335"/>
+  <path d="M21 27L32 23 43 27 40 39 32 43 24 39Z" fill="url(#steel)" stroke="#15121f"/>
+  <path d="M24 25l4 16-1 7M40 25l-4 16 1 7" stroke="#181320" stroke-width="5"/>
+  <path d="M24 25l4 16-1 7M40 25l-4 16 1 7" stroke="#f1bd52" fill="none"/>
+  <path d="M24 37l8 2 8-2v3l-8 2-8-2" fill="#462527"/><path d="M32 37l3 3-3 3-3-3Z" fill="url(#gold)"/>
+ </g>
+ <g id="cross"><path d="M30 25h4v4h4v3h-4v5l-2 2-2-2v-5h-4v-3h4Z" fill="url(#gold)" stroke="#623023" stroke-width=".65"/><path d="M32 26v10m-5-6h10" stroke="#fffbb1"/></g>
+ <g id="arm"><path d="M17 29h6l1 12-4 3-4-4Z" fill="url(#steel)" stroke="#161325"/><path d="M17 35l6 1m-6 2 6 1" stroke="#af8b54"/></g>
+ <g id="pauldron"><path d="M13 31Q14 22 23 24l3 6-6 4Z" fill="url(#steel)" stroke="#24192a"/><path d="M14 30l6 2 5-3M17 26l5-1" fill="none" stroke="url(#gold)" stroke-width="2"/></g>
+ <g id="plate"><use xlink:href="#pauldron"/><use xlink:href="#pauldron" transform="translate(64) scale(-1 1)"/></g>
+ <g id="front-chest"><use xlink:href="#robe"/><use xlink:href="#plate"/><use xlink:href="#cross"/></g>
+ <g id="side-chest"><use xlink:href="#robe" transform="translate(5) scale(.84 1)"/><use xlink:href="#cross" transform="translate(7) scale(.6 1)"/><use xlink:href="#pauldron" transform="translate(17)"/></g>
+ <g id="back-chest"><use xlink:href="#robe"/><path d="M23 24h18l4 25-13-2-13 2Z" fill="#211d2e" stroke="#e3ac45"/><use xlink:href="#cross"/><use xlink:href="#plate"/></g>
+ <g id="hair"><path d="M22 18L20 12l3 1-1-5 5 1 3-4 6 2 4-1 3 6-2 8-5 3H26Z" fill="#251d25"/><path d="M23 12l8-5-2 4 9-3-3 4" fill="#55404a"/></g>
+ <g id="front-face">
+  <use xlink:href="#hair"/>
+  <path d="M23 17l2-5 7 2 6-2 3 5-1 6-8 4-9-5Z" fill="#bd7551"/>
+  <path d="M26 14l6 2 6-2-2 6-4-1-2 3-5-3Z" fill="#efac75"/>
+  <path d="M23 17l5 5 4-2 4 2 5-5-1 7-7 4-7-2-3-4Z" fill="#35242a"/>
+  <path d="M25 16l6 2m2 0 6-2" stroke="#2b1820" stroke-width="2"/>
+  <path d="M27 18h2m6 0h2" stroke="#fff4ba"/><path d="M31 23h3" stroke="#d58e62"/>
+  <path d="M24 20l3 4m12-4-2 4m-6 1 1 2" stroke="#ad9481"/>
+ </g>
+ <g id="side-face">
+  <use xlink:href="#hair"/><path d="M23 13l10 1v8l-8 2-4-4 2-2Z" fill="#e79c67"/>
+  <path d="M22 21l5 1 6-6 1 7-10 5Z" fill="#39252a"/>
+  <path d="M22 18l7-2" stroke="#211b23" stroke-width="2"/><path d="M24 19h2" stroke="#fffbd5"/>
+  <path d="M32 18l-3 5" stroke="#ad9481"/><ellipse cx="35" cy="18" rx="2" ry="3" fill="#b46e4d"/>
+ </g>
+ <g id="back-face"><use xlink:href="#hair"/><path d="M23 17l3 6 6-2 6 2 3-6" fill="#372b32"/></g>
+ <g id="sword">
+  <path d="M32 3l3 6v20h-6V9Z" fill="#eefaff" stroke="#333552"/>
+  <path d="M32 4l2 6v18h-2Z" fill="#8495ad"/>
+  <path d="M32 11l1 3-1 2-1-2Zm0 7v8" stroke="#976333" fill="none"/>
+  <path d="M32 29v16" stroke="#351f27" stroke-width="4"/>
+  <path d="M22 32l2-5h16l2 5-7-2-3 3-3-3Z M32 43l3 3-3 3-3-3Z" fill="url(#gold)" stroke="#40212a"/>
+  <path d="M32 26l2 3-2 2-2-2Z" fill="#cb3b23"/>
+  <path d="M28 32h7l1 4-6 1-2-2Zm1 6 7-1v5l-6 1Z" fill="url(#steel)" stroke="#14101c"/>
+ </g>
+ <g id="glow"><path d="M32 2l5 8v19H27V10Z" fill="#ffbc18" opacity=".52"/><path d="M32 3l3 7v18h-6V10Z" fill="#fffdda" stroke="#ffcd33"/><path d="M32 8v17" stroke="white" stroke-width="2"/></g>
+ <g id="arc"><path d="M32 3Q-9 6 8 59Q-1 17 32 14Z" fill="#ffb526" opacity=".62"/><path d="M32 4Q-5 9 6 50Q0 12 32 9Z" fill="#fffcc0"/></g>
+ <g id="front-shadow"><use xlink:href="#shade"/></g>
+ <g id="front-left"><use xlink:href="#boot"/></g>
+ <g id="front-right"><use xlink:href="#boot" transform="translate(64) scale(-1 1)"/></g>
+ <g id="front-l"><use xlink:href="#arm"/></g>
+ <g id="front-r"><use xlink:href="#arm" x="24"/></g>
+ <g id="front-blade"><use xlink:href="#sword"/></g>
+ <g id="front-low"><path d="M32 23v12m-6-6h12" stroke="#fff89e" stroke-width="2"/></g>
+ <g id="front-mid"><path d="M32 12v14" stroke="#ffdd33" stroke-width="3"/></g>
+ <g id="front-high"><use xlink:href="#glow"/></g>
+ <g id="front-trail"><use xlink:href="#arc"/></g>
+ <g id="side-shadow"><use xlink:href="#shade"/></g>
+ <g id="side-left"><use xlink:href="#front-left"/></g>
+ <g id="side-right"><use xlink:href="#boot" x="12"/></g>
+ <g id="side-l"><use xlink:href="#arm"/></g>
+ <g id="side-r"><use xlink:href="#front-r"/></g>
+ <g id="side-blade"><use xlink:href="#sword"/></g>
+ <g id="side-low"><use xlink:href="#front-low"/></g>
+ <g id="side-mid"><use xlink:href="#front-mid"/></g>
+ <g id="side-high"><use xlink:href="#glow"/></g>
+ <g id="side-trail"><use xlink:href="#arc" transform="translate(64) scale(-1 1)"/></g>
+ <g id="back-shadow"><use xlink:href="#shade"/></g>
+ <g id="back-left"><use xlink:href="#front-left"/></g>
+ <g id="back-right"><use xlink:href="#front-right"/></g>
+ <g id="back-l"><use xlink:href="#arm"/></g>
+ <g id="back-r"><use xlink:href="#front-r"/></g>
+ <g id="back-blade"><use xlink:href="#sword"/></g>
+ <g id="back-low"><use xlink:href="#front-low"/></g>
+ <g id="back-mid"><use xlink:href="#front-mid"/></g>
+ <g id="back-high"><use xlink:href="#glow"/></g>
+ <g id="back-trail"><use xlink:href="#arc"/></g>
+</svg>

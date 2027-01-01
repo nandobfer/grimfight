@@ -1,5 +1,33 @@
 {
   "inventory": {
+    "bolor-cap": {
+      "rgba": 43904,
+      "png": 8399,
+      "json": 6283,
+      "w": 112,
+      "h": 98
+    },
+    "bolor-burst": {
+      "rgba": 777796,
+      "png": 201617,
+      "json": 6489,
+      "w": 577,
+      "h": 337
+    },
+    "bolor-return": {
+      "rgba": 177840,
+      "png": 16577,
+      "json": 6446,
+      "w": 171,
+      "h": 260
+    },
+    "bolor-pulse": {
+      "rgba": 598820,
+      "png": 134894,
+      "json": 6449,
+      "w": 395,
+      "h": 379
+    },
     "fireball": {
       "rgba": 552904,
       "png": 90159,
@@ -189,6 +217,48 @@
       "w": 312,
       "h": 296
     },
+    "cassio-bolt": {
+      "rgba": 45760,
+      "png": 1975,
+      "json": 3434,
+      "w": 88,
+      "h": 130
+    },
+    "last-rites-mark": {
+      "rgba": 63296,
+      "png": 13807,
+      "json": 7989,
+      "w": 184,
+      "h": 86
+    },
+    "last-rites-vanish": {
+      "rgba": 167904,
+      "png": 42028,
+      "json": 5068,
+      "w": 318,
+      "h": 132
+    },
+    "last-rites-emerge": {
+      "rgba": 184128,
+      "png": 44620,
+      "json": 5067,
+      "w": 336,
+      "h": 137
+    },
+    "last-rites-cross": {
+      "rgba": 359664,
+      "png": 70588,
+      "json": 5036,
+      "w": 236,
+      "h": 381
+    },
+    "last-rites-shatter": {
+      "rgba": 249504,
+      "png": 35392,
+      "json": 5849,
+      "w": 138,
+      "h": 452
+    },
     "holybolt": {
       "rgba": 280120,
       "png": 65812,
@@ -377,6 +447,13 @@
       "json": 9996,
       "w": 450,
       "h": 1484
+    },
+    "divine-fervor": {
+      "rgba": 2300664,
+      "png": 200107,
+      "json": 10711,
+      "w": 771,
+      "h": 746
     },
     "flame-slash": {
       "rgba": 769076,
@@ -805,6 +882,76 @@
       "w": 474,
       "h": 474
     },
+    "neryssa-orb": {
+      "rgba": 153360,
+      "png": 18839,
+      "json": 6364,
+      "w": 71,
+      "h": 540
+    },
+    "neryssa-deep": {
+      "rgba": 768140,
+      "png": 137148,
+      "json": 6448,
+      "w": 193,
+      "h": 995
+    },
+    "neryssa-surf": {
+      "rgba": 768140,
+      "png": 132172,
+      "json": 6448,
+      "w": 193,
+      "h": 995
+    },
+    "neryssa-bubble": {
+      "rgba": 789888,
+      "png": 71452,
+      "json": 5104,
+      "w": 748,
+      "h": 264
+    },
+    "neryssa-pearl": {
+      "rgba": 789888,
+      "png": 71452,
+      "json": 5079,
+      "w": 748,
+      "h": 264
+    },
+    "neryssa-burst": {
+      "rgba": 636768,
+      "png": 88501,
+      "json": 5058,
+      "w": 134,
+      "h": 1188
+    },
+    "legion-guard": {
+      "rgba": 18368,
+      "png": 5585,
+      "json": 4953,
+      "w": 56,
+      "h": 82
+    },
+    "legion-spear": {
+      "rgba": 18432,
+      "png": 1685,
+      "json": 4915,
+      "w": 64,
+      "h": 72
+    },
+    "legion-dust": {
+      "rgba": 68208,
+      "png": 7791,
+      "json": 4940,
+      "w": 147,
+      "h": 116
+    },
+    "legion-stun": {
+      "rgba": 35256,
+      "png": 3853,
+      "json": 4935,
+      "w": 113,
+      "h": 78
+    },
     "rodolfo-water-orb": {
       "rgba": 213696,
       "png": 40275,
@@ -1107,5 +1254,5 @@
       "h": 164
     }
   },
-  "runtimeRgba": 89116628
+  "runtimeRgba": 98132356
 }

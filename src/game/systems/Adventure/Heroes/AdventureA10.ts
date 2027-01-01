@@ -11,6 +11,7 @@ export const a10 = {
     antonio: "Enxame devorador",
     rodolfo: "Magia do destino",
     sorita: "Dados e saque",
+    neryssa: "Marés, escudos e gelo",
 } as const
 export const specialists = Object.keys(a10) as (keyof typeof a10)[]
 export function initialStance(name: string) {

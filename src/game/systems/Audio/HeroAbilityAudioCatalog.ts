@@ -6,6 +6,7 @@ const titles = {
     helyna:"Helyna · Druidism", melo:"Melo · Healing Prayer", lalatina:"Lalatina · Avenging Shield",
     edno:"Edno · Spectral Aegis", silvia:"Silvia · Correntes da Matriarca", dracula:"Dracula · Caça Sangrenta",
     frank:"Frank · Life Drain", zairon:"Zairon · Arise",
+    godric:"Godric · Divine Fervor",
 }
 function sound(hero:keyof typeof titles, phase:string, duration:number, gain=.56, priority=3, signature=false) {
     return {hero, signature, pack:heroPack, title:`${titles[hero]} · ${phase}`, duration, gain, priority,
@@ -54,9 +55,6 @@ export const heroSounds = {
     graveCut:sound("zairon","Dark Slash · contato",.42),
     graveRaise:sound("zairon","Invocação · selo e ossos",.94,.65,2,true),
 }
-export type HeroCue = keyof typeof heroSounds
-for(const [key,s] of Object.entries(heroSounds))
-    s.files = ["a","b","c"].map(v=>`audio/${heroPack}/${key}-${v}.mp3`)
 export const solarPack="uriel-01"
 function solar(title:string,duration:number,gain:number,priority:number,signature=false){
     return {...sound("uriel",title,duration,gain,priority,signature),hero:"uriel",title:`Uriel · ${title}`,pack:solarPack}
@@ -67,10 +65,15 @@ export const solarSounds={
     solarStrike:solar("Cravada",.6,.68,2), solarWave:solar("Ira Celestial",.8,.56,2),
     solarSeal:solar("Solo Consagrado",.94,.19,4), solarAsh:solar("Dissolução",.52,.28,4),
 }
-for(const [key,s] of Object.entries(solarSounds))s.files=["a","b","c"].map(v=>`audio/${solarPack}/${key}-${v}.mp3`)
+export const godricSounds = {
+    divineFervor: {...sound("godric","Sino e coro",1.46,.65,2,true), pack:"godric-01"},
+}
+export const abilitySounds = {...heroSounds,...godricSounds,...solarSounds}
+export type HeroCue = keyof typeof abilitySounds
+for(const [key,s] of Object.entries(abilitySounds))
+    s.files = ["a","b","c"].map(v=>`audio/${s.pack}/${key}-${v}.mp3`)
 export function heroCue(key:string) {
-    if(Object.prototype.hasOwnProperty.call(solarSounds,key))return solarSounds[key as keyof typeof solarSounds]
-    return Object.prototype.hasOwnProperty.call(heroSounds,key) ? heroSounds[key as HeroCue] : undefined
+    return Object.prototype.hasOwnProperty.call(abilitySounds,key) ? abilitySounds[key as HeroCue] : undefined
 }
 export const heroContacts = new Set<string>(["solarContact","bearStrike","holyTouch","shieldClang","aegisBlock","chainsLock","bloodClaw","graveCut"])
 export const heroScopes = new Set<string>(["chainsOut","chainsIn","bloodDash","catLeap","aegisHum","wardAura","smiteAura","guardianAura"])

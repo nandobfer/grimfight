@@ -83,12 +83,22 @@ export const snowVisuals = {
     snowball: new JsonAtlasEffectVisualDefinition("snowball", "fx-snowball", "flight"),
     frost: new JsonAtlasEffectVisualDefinition("protective-frost", "fx-protective-frost", "storm"),
 }
+export const cassioVisuals = {
+    bolt: new JsonAtlasEffectVisualDefinition("cassio-bolt", "fx-cassio-bolt", "flight"),
+    mark: new JsonAtlasEffectVisualDefinition("last-rites-mark", "fx-last-rites-mark", "mark"),
+    vanish: new JsonAtlasEffectVisualDefinition("last-rites-vanish", "fx-last-rites-vanish", "vanish"),
+    emerge: new JsonAtlasEffectVisualDefinition("last-rites-emerge", "fx-last-rites-emerge", "emerge"),
+    cross: new JsonAtlasEffectVisualDefinition("last-rites-cross", "fx-last-rites-cross", "impact"),
+    shatter: new JsonAtlasEffectVisualDefinition("last-rites-shatter", "fx-last-rites-shatter", "burst"),
+}
+for (const visual of Object.values(cassioVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
 export const vaniaVisuals = {
     flash: new JsonAtlasEffectVisualDefinition("crossbow-flash", "fx-crossbow-flash", "release"),
     silverFlash: new JsonAtlasEffectVisualDefinition("silver-bolt-flash", "fx-silver-bolt-flash", "release"),
     bolt: new JsonAtlasEffectVisualDefinition("silver-bolt", "fx-silver-bolt", "flight"),
 }
 export const holyVisuals = {
+    fervor: new JsonAtlasEffectVisualDefinition("divine-fervor","fx-divine-fervor","prayer"),
     bolt: new JsonAtlasEffectVisualDefinition("holybolt", "holybolt", "flight"),
     heal: new JsonAtlasEffectVisualDefinition("holy-heal", "holy_beam", "healing"),
     hit: new JsonAtlasEffectVisualDefinition("holy-hit", "fx-holyhit", "contact"),
@@ -163,6 +173,14 @@ export const urielVisuals = {
 }
 for (const visual of Object.values(urielVisuals)) EffectVisualRegistry.register(visual.textureKey,visual)
 for (const visual of Object.values(ednoVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+export const bolorVisuals = {
+    cap: new JsonAtlasEffectVisualDefinition("bolor-cap","fx-bolor-cap","grow"),
+    burst: new JsonAtlasEffectVisualDefinition("bolor-burst","fx-bolor-burst","burst"),
+    pulse: new JsonAtlasEffectVisualDefinition("bolor-pulse","fx-bolor-pulse","pulse"),
+    return: new JsonAtlasEffectVisualDefinition("bolor-return","fx-bolor-return","return"),
+}
+for(const visual of Object.values(bolorVisuals)) EffectVisualRegistry.register(visual.textureKey,visual)
 
 export const antonioVisuals = {
     egg: new JsonAtlasEffectVisualDefinition('antonio-egg', 'fx-antonio-egg', 'incubation'),
@@ -298,3 +316,13 @@ export const adventureLootVisuals = {
     gold: new JsonAtlasEffectVisualDefinition('adventure-loot-beam-gold', 'fx-adventure-loot-beam-gold', 'loot'),
 }
 for (const visual of Object.values(adventureLootVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
+
+function tideVisual(id:string) {
+    const visual=new JsonAtlasEffectVisualDefinition(`neryssa-${id}`,`fx-neryssa-${id}`,id)
+    EffectVisualRegistry.register(visual.textureKey, visual)
+    return visual
+}
+export const tideVisuals={orb:tideVisual('orb'),deep:tideVisual('deep'),surf:tideVisual('surf'),
+    burst:tideVisual('burst'),bubble:tideVisual('bubble'),pearl:tideVisual('pearl')}
+for (const id of ['legion-guard','legion-spear','legion-dust','legion-stun'])
+    EffectVisualRegistry.register(id,new JsonAtlasEffectVisualDefinition(id,id,'body'))

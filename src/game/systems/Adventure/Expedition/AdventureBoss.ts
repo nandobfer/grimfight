@@ -88,6 +88,8 @@ export type BossOptions = {
 }
 
 export class AdventureBoss extends AdventureCombat {
+    readonly encounterGroup = "boss"
+    readonly engaged = true
     readonly rotation: BossRotation
     private readonly native: boolean
     private readonly summoned: boolean

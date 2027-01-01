@@ -1,5 +1,9 @@
 import { expect, it, vi } from 'vitest'
 import { Game } from '../../src/game/scenes/Game'
+import { CharacterRegistry } from '../../src/game/creature/CharacterRegistry'
+import { MonsterRegistry } from '../../src/game/creature/monsters/MonsterRegistry'
+import { DivineFervor } from '../../src/game/objects/StatusEffect/DivineFervor'
+import { fervor } from '../../src/game/objects/StatusEffect/FervorState'
 import { PlayerTeam } from '../../src/game/creature/character/PlayerTeam'
 import { Knight as Maximus } from '../../src/game/creature/classes/Maximus'
 import { Freud } from '../../src/game/creature/classes/Freud'
@@ -21,7 +25,7 @@ vi.mock('phaser', () => new Proxy({ default: runtime }, {
 }))
 
 function setup() {
-    const { scene, playerTeam, addPlayer } = createCombatArena({ state: 'idle' })
+    const { scene, playerTeam, addPlayer, addEnemy } = createCombatArena({ state: 'idle' })
     const ticks = new Set<() => void>()
     Object.assign(scene.time, { addEvent({ callback }: { callback: () => void }) {
         ticks.add(callback)
@@ -36,8 +40,40 @@ function setup() {
     scene.playerTeam.resetTraits()
     const item = (trait = 'Arcanist') => ItemRegistry.create({ key: 'sinergizer', trait }, scene)
     const active = (name = 'Arcanist') => scene.playerTeam.activeTraits.find(t => t.name === name)
-    return { scene, mage, a, b, item, active, ticks, addPlayer }
+    return { scene, mage, a, b, item, active, ticks, addPlayer, addEnemy }
 }
+
+it("Holy 6 replaces the earlier stages and heals once after repeated recompositions",()=>{
+    const {scene,addPlayer,addEnemy,item,active}=setup()
+    const [godric,melo,lala,grok,iago,chichi,copy]=["godric","melo","lalatina","grok","iago","chichi","godric"]
+        .map((name,i)=>addPlayer(CharacterRegistry.create(name,scene,String(i))))
+    copy.equipItem(item("Holy"))
+    expect(active("Holy")!.activeComp.size).toBe(3)
+    const last=item("Holy")
+    grok.equipItem(item("Holy"))
+    iago.equipItem(item("Holy"))
+    chichi.equipItem(last)
+    expect(active("Holy")!.activeStage).toBe(6)
+    chichi.unequipItem(last)
+    expect(active("Holy")!.activeStage).toBe(4)
+    chichi.equipItem(last)
+    for(let i=0;i<3;i++)scene.playerTeam.resetTraits()
+    expect(active("Holy")!.activeStage).toBe(6)
+    melo.maxHealth=625
+    melo.health=125
+    lala.health=120
+    const heal=vi.spyOn(melo,"heal")
+    scene.state="fighting"
+    const enemy=addEnemy(MonsterRegistry.create("skeleton",scene),32,0)
+    enemy.health=enemy.maxHealth=10000
+    godric.target=enemy
+    for(let i=0;i<200&&!godric.casting;i++)godric.regenMana(100)
+    expect(heal).toHaveBeenCalledOnce()
+    expect(heal.mock.calls[0][0]).toBeCloseTo(100)
+    DivineFervor.current(godric)!.update(fervor.prayer)
+    godric.landAttack()
+    expect(heal).toHaveBeenCalledOnce()
+})
 
 it.each(TraitsRegistry.names())('grants %s once and preserves natural membership', name => {
     const { a, item, active } = setup()
@@ -101,6 +137,36 @@ it('keeps distinct sources and preserves the holder on a refused transfer', () =
     a.unequipItem(druid)
     expect(a.maxHealth).toBe(hp)
     expect(active()!.activeComp.has(a.name)).toBe(true)
+})
+
+it("Holy 6 and Spirit Spear renew Fervor through real mana gain without stacking",()=>{
+    const {scene,addPlayer,addEnemy,item}=setup()
+    const [godric,,, ...extras]=["godric","melo","lalatina","grok","iago","chichi"]
+        .map(name=>addPlayer(CharacterRegistry.create(name,scene,name)))
+    for(const unit of extras)unit.equipItem(item("Holy"))
+    godric.equipItem(ItemRegistry.create("shojin",scene))
+    const base=godric.attackSpeed
+    scene.state="fighting"
+    const enemy=addEnemy(MonsterRegistry.create("skeleton",scene),32,0)
+    enemy.health=enemy.maxHealth=100000
+    godric.target=enemy
+    const casts:number[]=[]
+    let t=0,progress=0,lit=0
+    godric.on("cast",()=>casts.push(t))
+    // Nominal uninterrupted contact; no animation rounding or incoming attacks.
+    for(;t<30000;t+=10){
+        DivineFervor.current(godric)?.update(10)
+        godric.regenMana(10)
+        if(godric.casting)continue
+        if(DivineFervor.current(godric))lit+=10
+        expect(godric.attackSpeed).toBeLessThanOrEqual(base*(1+fervor.speed)+1e-9)
+        progress+=godric.attackSpeed/100
+        if(progress>=1){progress--;godric.landAttack()}
+    }
+    expect(casts.length).toBeGreaterThan(2)
+    expect(casts.some((ms,i)=>i>0&&ms-casts[i-1]<fervor.duration+fervor.prayer)).toBe(true)
+    expect(lit).toBeGreaterThan(0)
+    if(process.env.GODRIC_METRICS)process.stdout.write(JSON.stringify({casts,lit})+"\n")
 })
 
 it.each(['Winter','Destiny','Attacker','Feral','Sorcerer','Deatheater','Holy'])('cleans %s when the granted stage ends', name => {

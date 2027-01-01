@@ -122,6 +122,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         ["fx-soul-knife", "soul-knife"], ["fx-arrow", "arrow"],
         ["fx-crossbow-flash", "crossbow-flash"], ["fx-silver-bolt-flash", "silver-bolt-flash"], ["fx-silver-bolt", "silver-bolt"],
         ["holybolt", "holybolt"], ["holy_beam", "holy-heal"], ["fx-holyhit", "holy-hit"],
+        ["fx-divine-fervor","divine-fervor"],
         ["holy_shield", "holy-shield"], ["fx-holy-shield-aura", "holy-shield-aura"],
         ["holy_swords", "holy-swords"], ["holy_cross", "holy-cross"],
         ["fx-druid-mist", "druid-mist"], ["fx-nature-heal", "nature-heal"], ["fx-rake-bite", "rake-bite"], ["fx-bear-cleave", "bear-cleave"],

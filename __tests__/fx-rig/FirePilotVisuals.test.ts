@@ -84,6 +84,7 @@ it.each(effects)("round trips every $id crop, with deterministic variation and a
             expect(rect.x).toBeLessThan(sourceSize.w * rig.anchor.x - 45)
             expect(rect.x + rect.width).toBeLessThan(sourceSize.w * rig.anchor.x + 35)
         }
+        if (rig.id === "cassio-bolt") expect(pixels[anchor + 3]).toBeGreaterThan(240)
         let energy = 0
         for (let i = 3; i < pixels.length; i += 4) energy += pixels[i]
         return energy
