@@ -97,6 +97,16 @@ export const vaniaVisuals = {
     silverFlash: new JsonAtlasEffectVisualDefinition("silver-bolt-flash", "fx-silver-bolt-flash", "release"),
     bolt: new JsonAtlasEffectVisualDefinition("silver-bolt", "fx-silver-bolt", "flight"),
 }
+export const lunarVisuals = {
+    arrow:new JsonAtlasEffectVisualDefinition("luna-arrow","luna-arrow","light"),
+    arcane:new JsonAtlasEffectVisualDefinition("luna-arcane","luna-arcane","light"),
+    trail:new JsonAtlasEffectVisualDefinition("luna-trail","luna-trail","light"),
+    orb:new JsonAtlasEffectVisualDefinition("luna-orb","luna-orb","light"),
+    eclipse:new JsonAtlasEffectVisualDefinition("luna-eclipse","luna-eclipse","light"),
+    blessing:new JsonAtlasEffectVisualDefinition("luna-blessing","luna-blessing","light"),
+    shield:new JsonAtlasEffectVisualDefinition("luna-shield","luna-shield","light"),
+    impact:new JsonAtlasEffectVisualDefinition("luna-impact","luna-impact","light"),
+}
 export const holyVisuals = {
     fervor: new JsonAtlasEffectVisualDefinition("divine-fervor","fx-divine-fervor","prayer"),
     bolt: new JsonAtlasEffectVisualDefinition("holybolt", "holybolt", "flight"),
@@ -120,7 +130,7 @@ export const natureVisuals = {
     bite: new JsonAtlasEffectVisualDefinition("rake-bite", "fx-rake-bite", "contact"),
     cleave: new JsonAtlasEffectVisualDefinition("bear-cleave", "fx-bear-cleave", "sweep"),
 }
-for (const family of [fireVisuals, iceVisuals, poisonVisuals, lightningVisuals, necromancyVisuals, snowVisuals, vaniaVisuals, holyVisuals, paladinVisuals, natureVisuals]) {
+for (const family of [lunarVisuals, fireVisuals, iceVisuals, poisonVisuals, lightningVisuals, necromancyVisuals, snowVisuals, vaniaVisuals, holyVisuals, paladinVisuals, natureVisuals]) {
     for (const visual of Object.values(family)) EffectVisualRegistry.register(visual.textureKey, visual)
 }
 

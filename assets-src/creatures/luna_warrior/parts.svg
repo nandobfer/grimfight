@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <g id="outfit"><use xlink:href="#armor"/><path fill="url(#steel)" stroke="#111433" d="M21 28l11 7 11-7-4 9-7 3-7-3Zm3 12-5 7 8 2 5-7 5 7 8-2-5-7Z"/><path stroke="#ffcd75" fill="none" d="M22 32l10 5 10-5m-21 14 5 1 3-4m14 3-5 1-3-4"/><use xlink:href="#belt"/></g>
+ <g id="pad"><path fill="url(#steel)" stroke="#191439" d="M24 32l2-7 8-3 6 8-7 6Z"/><path stroke="#fbd680" stroke-width="2" fill="none" d="M25 31l8 3 5-5"/><path stroke="white" d="M27 26l6-2"/></g>
+ <g id="glaive"><path fill="url(#moon)" stroke="#193964" d="M32 20Q10 35 32 50L29 42Q22 35 29 28Z"/><path stroke="#faffff" fill="none" d="M30 23Q14 35 30 47"/><path stroke="#633351" stroke-width="4" d="M23 35h13"/><path stroke="#ffd57c" stroke-width="2" d="M23 35h13"/><path stroke="#fff4ab" fill="#36daff" d="M24 31l4 4-4 4-3-4Z"/></g>
+ <g id="front-shade"><use xlink:href="#shade"/></g>
+ <g id="front-bootL"><use xlink:href="#boot"/></g>
+ <g id="front-bootR"><use xlink:href="#boot" transform="translate(64 0) scale(-1 1)"/></g>
+ <g id="front-mantle"><use xlink:href="#mantle"/></g>
+ <g id="front-locks"><use xlink:href="#locks"/></g>
+ <g id="front-outfit"><use xlink:href="#outfit"/></g>
+ <g id="front-upperL"><use xlink:href="#upper"/></g>
+ <g id="front-upperR"><use xlink:href="#upper"/></g>
+ <g id="front-lowerL"><use xlink:href="#lower"/></g>
+ <g id="front-lowerR"><use xlink:href="#lower"/></g>
+ <g id="front-padL"><use xlink:href="#pad"/></g>
+ <g id="front-padR"><use xlink:href="#pad" transform="translate(64 0) scale(-1 1)"/></g>
+ <g id="front-gloveL"><use xlink:href="#glove"/></g>
+ <g id="front-gloveR"><use xlink:href="#glove"/></g>
+ <g id="front-glaiveL"><use xlink:href="#glaive"/></g>
+ <g id="front-glaiveR"><use xlink:href="#glaive" transform="translate(64 0) scale(-1 1)"/></g>
+ <g id="side-shade"><use xlink:href="#shade"/></g>
+ <g id="side-bootL"><use xlink:href="#boot"/></g>
+ <g id="side-bootR"><use xlink:href="#boot" transform="translate(64 0) scale(-1 1)"/></g>
+ <g id="side-mantle"><use xlink:href="#mantle" transform="translate(10 0) scale(.7 1)"/></g>
+ <g id="side-locks"><use xlink:href="#locks" transform="translate(10 0) scale(.7 1)"/></g>
+ <g id="side-outfit"><use xlink:href="#outfit" transform="translate(10 0) scale(.7 1)"/></g>
+ <g id="side-upperL"><use xlink:href="#upper"/></g>
+ <g id="side-upperR"><use xlink:href="#upper"/></g>
+ <g id="side-lowerL"><use xlink:href="#lower"/></g>
+ <g id="side-lowerR"><use xlink:href="#lower"/></g>
+ <g id="side-padL"><use xlink:href="#pad"/></g>
+ <g id="side-padR"><use xlink:href="#pad" transform="translate(64 0) scale(-1 1)"/></g>
+ <g id="side-gloveL"><use xlink:href="#glove"/></g>
+ <g id="side-gloveR"><use xlink:href="#glove"/></g>
+ <g id="side-glaiveL"><use xlink:href="#glaive" transform="translate(2 3.5) scale(.9375 .9)"/></g>
+ <g id="side-glaiveR"><use xlink:href="#glaive" transform="translate(64 3.5) scale(-1 .9)"/></g>
+ <g id="back-shade"><use xlink:href="#shade"/></g>
+ <g id="back-bootL"><use xlink:href="#boot"/></g>
+ <g id="back-bootR"><use xlink:href="#boot" transform="translate(64 0) scale(-1 1)"/></g>
+ <g id="back-mantle"><use xlink:href="#mantle"/></g>
+ <g id="back-locks"><use xlink:href="#locks"/></g>
+ <g id="back-outfit"><use xlink:href="#outfit"/></g>
+ <g id="back-upperL"><use xlink:href="#upper"/></g>
+ <g id="back-upperR"><use xlink:href="#upper"/></g>
+ <g id="back-lowerL"><use xlink:href="#lower"/></g>
+ <g id="back-lowerR"><use xlink:href="#lower"/></g>
+ <g id="back-padL"><use xlink:href="#pad"/></g>
+ <g id="back-padR"><use xlink:href="#pad" transform="translate(64 0) scale(-1 1)"/></g>
+ <g id="back-gloveL"><use xlink:href="#glove"/></g>
+ <g id="back-gloveR"><use xlink:href="#glove"/></g>
+ <g id="back-glaiveL"><use xlink:href="#glaive" transform=" translate(0 2.1) scale(1 .94)"/></g>
+ <g id="back-glaiveR"><use xlink:href="#glaive" transform="translate(64 0) scale(-1 1) translate(0 2.1) scale(1 .94)"/></g>
+</svg>

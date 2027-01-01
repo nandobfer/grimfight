@@ -41,6 +41,8 @@ import { Fandral } from "../../../creature/classes/Fandral"
 import { IagoWhirlwindFx } from "../../../fx/IagoWhirlwindFx"
 import { DarkCleave } from "../../../objects/Projectile/DarkCleave"
 import { HolyShield } from "../../../objects/Projectile/HolyShield"
+import { Luna } from "../../../creature/classes/Luna"
+import { LunaProtection } from "../../../creature/classes/luna/LunaProtection"
 import { Holybolt } from "../../../objects/Projectile/Holybolt"
 import { Snowball } from "../../../objects/Projectile/Snowball"
 import { WaterOrb } from "../../../objects/Projectile/WaterOrb"
@@ -304,6 +306,11 @@ type Burn = Pick<
     "duration" | "tickDamage" | "tickRate" | "abilityName" | "damageType" | "emitDamageEvents" | "timeSinceLastTick" | "totalTimePassed"
 > & { user: string; item?: string }
 export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: number) {
+    const eclipseShields = u instanceof Luna ? u.eclipseShield.snapshot(now) : undefined
+    const lunarShield = Math.min(u.shield, Math.max(
+        LunaProtection.live.get(u)?.amount ?? 0,
+        eclipseShields?.reduce((total, layer) => total + layer.amount, 0) ?? 0,
+    ))
     const control = u.control,
         attack = u.animator.attackSnapshot()
     const ray = u instanceof Yue && u.rayState,
@@ -360,6 +367,8 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         }
     }
     return {
+        ...(u instanceof Luna && {lunarShots:u.quiver?.snapshot(ids)}),
+        ...(lunarShield > 0 && { lunarShield, eclipseShields }),
         ranged: rangedActions(u, ids),
         fire,
         fervorIndex,
@@ -425,6 +434,13 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
     }
 }
 export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, units: Map<string, Creature>) {
+    LunaProtection.live.get(u)?.destroy()
+    if (u instanceof Luna) u.eclipseShield.restore(s.eclipseShields, s.lunarShield)
+    if (u.active && s.lunarShield) LunaProtection.show(u, s.lunarShield)
+    if (u instanceof Luna && s.lunarShots?.length) {
+        const shots = u.active ? s.lunarShots : s.lunarShots.filter(shot => shot.kind !== "arcane" && shot.wait === 0)
+        if (shots.length) u.ensureQuiver().restore(shots, units)
+    }
     if(u instanceof Neryssa) for(const {target,...state} of s.tides??[])
         new LifeTide(u,state,target ? units.get(target) : undefined)
     if (u instanceof Vania || u instanceof Frank || u instanceof Reno || u instanceof Statikk) u.attacksCount = s.attacks ?? 0

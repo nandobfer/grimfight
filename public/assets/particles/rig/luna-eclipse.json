@@ -1,0 +1,252 @@
+{
+  "frames": {
+    "luna-eclipse-0": {
+      "frame": {
+        "x": 98,
+        "y": 206,
+        "w": 102,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 104,
+        "y": 10,
+        "w": 102,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-eclipse-1": {
+      "frame": {
+        "x": 202,
+        "y": 206,
+        "w": 96,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 104,
+        "y": 10,
+        "w": 96,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-eclipse-2": {
+      "frame": {
+        "x": 396,
+        "y": 206,
+        "w": 94,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 104,
+        "y": 10,
+        "w": 94,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-eclipse-3": {
+      "frame": {
+        "x": 300,
+        "y": 206,
+        "w": 94,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 104,
+        "y": 10,
+        "w": 94,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-eclipse-4": {
+      "frame": {
+        "x": 2,
+        "y": 206,
+        "w": 94,
+        "h": 190
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 104,
+        "y": 9,
+        "w": 94,
+        "h": 190
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-eclipse-5": {
+      "frame": {
+        "x": 388,
+        "y": 2,
+        "w": 94,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 104,
+        "y": 5,
+        "w": 94,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-eclipse-6": {
+      "frame": {
+        "x": 292,
+        "y": 2,
+        "w": 94,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 104,
+        "y": 4,
+        "w": 94,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-eclipse-7": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 95,
+        "h": 202
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 103,
+        "y": 3,
+        "w": 95,
+        "h": 202
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-eclipse-8": {
+      "frame": {
+        "x": 99,
+        "y": 2,
+        "w": 95,
+        "h": 202
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 103,
+        "y": 3,
+        "w": 95,
+        "h": 202
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-eclipse-9": {
+      "frame": {
+        "x": 196,
+        "y": 2,
+        "w": 94,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 104,
+        "y": 4,
+        "w": 94,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "luna-eclipse-0",
+      "luna-eclipse-1",
+      "luna-eclipse-2",
+      "luna-eclipse-3",
+      "luna-eclipse-4",
+      "luna-eclipse-5",
+      "luna-eclipse-6",
+      "luna-eclipse-7",
+      "luna-eclipse-8",
+      "luna-eclipse-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 24,
+      "loop": false,
+      "phases": [
+        [
+          "light",
+          0
+        ]
+      ],
+      "duration": 416.6666666666667
+    }
+  },
+  "meta": {
+    "id": "luna-eclipse",
+    "version": 1,
+    "seed": 265,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 492,
+      "h": 398
+    },
+    "logical": {
+      "w": 104,
+      "h": 104
+    },
+    "uniqueFrames": 10
+  }
+}

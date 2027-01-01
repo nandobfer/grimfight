@@ -1,0 +1,252 @@
+{
+  "frames": {
+    "luna-arrow-0": {
+      "frame": {
+        "x": 65,
+        "y": 2,
+        "w": 61,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 28,
+        "w": 61,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arrow-1": {
+      "frame": {
+        "x": 2,
+        "y": 28,
+        "w": 61,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 28,
+        "w": 61,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arrow-2": {
+      "frame": {
+        "x": 65,
+        "y": 80,
+        "w": 61,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 28,
+        "w": 61,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arrow-3": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 61,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 28,
+        "w": 61,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arrow-4": {
+      "frame": {
+        "x": 65,
+        "y": 28,
+        "w": 61,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 28,
+        "w": 61,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arrow-5": {
+      "frame": {
+        "x": 2,
+        "y": 80,
+        "w": 61,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 28,
+        "w": 61,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arrow-6": {
+      "frame": {
+        "x": 65,
+        "y": 54,
+        "w": 61,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 28,
+        "w": 61,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arrow-7": {
+      "frame": {
+        "x": 2,
+        "y": 106,
+        "w": 61,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 28,
+        "w": 61,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arrow-8": {
+      "frame": {
+        "x": 65,
+        "y": 106,
+        "w": 61,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 28,
+        "w": 61,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arrow-9": {
+      "frame": {
+        "x": 2,
+        "y": 54,
+        "w": 61,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 28,
+        "w": 61,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "luna-arrow-0",
+      "luna-arrow-1",
+      "luna-arrow-2",
+      "luna-arrow-3",
+      "luna-arrow-4",
+      "luna-arrow-5",
+      "luna-arrow-6",
+      "luna-arrow-7",
+      "luna-arrow-8",
+      "luna-arrow-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 12,
+      "loop": true,
+      "phases": [
+        [
+          "light",
+          0
+        ]
+      ],
+      "duration": 833.3333333333334
+    }
+  },
+  "meta": {
+    "id": "luna-arrow",
+    "version": 1,
+    "seed": 265,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 128,
+      "h": 132
+    },
+    "logical": {
+      "w": 40,
+      "h": 40
+    },
+    "uniqueFrames": 10
+  }
+}

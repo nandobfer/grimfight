@@ -71,6 +71,7 @@ for(const key of Object.keys(poisonSounds) as PoisonCue[]){
     searchText.set(key,`${searchText.get(key)} ${role} ${fold(poisonCoverage[owner][0])}`)
 }
 const heroComparisons:Record<string,(keyof typeof sounds)[]>={
+    "Luna":["ready-sword","shieldCast","ready-bow","holyFlight","holyTouch","ready-staff","prayer"],
     "Curas":["bloom","prayer"],"Proteções":["wardGift","aegisRise"],"Formas":["bearForm","catForm"],
     "Correntes":["chainsLock","chainsIn","chainsTaunt"],"Caçada e drenagem":["bloodHunt","lifeDraw"],
     "Invocações":["graveRaise","raiseBones"],

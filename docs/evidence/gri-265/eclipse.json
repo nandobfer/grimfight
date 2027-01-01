@@ -1,0 +1,27 @@
+{
+  "run": "gri265-v2-holy-03",
+  "measurements": [
+    {
+      "mana": 60,
+      "after": 0,
+      "loss": 250,
+      "displayed": 250,
+      "effects": 1,
+      "type": "holy",
+      "shield": 200,
+      "elapsedMs": 3000,
+      "remainingShield": 0
+    },
+    {
+      "mana": 60,
+      "after": 0,
+      "loss": 250,
+      "displayed": 250,
+      "effects": 2,
+      "type": "holy",
+      "shield": 200,
+      "elapsedMs": 3000,
+      "remainingShield": 0
+    }
+  ]
+}

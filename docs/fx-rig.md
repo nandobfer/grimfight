@@ -286,6 +286,14 @@ Cada contato aceito gera um clarão independente. Se o golpe encerrar a rodada, 
 
 As famílias `boss-infernal` e `boss-funerary` usam `assets-src/fx/parts/adventure-boss.ts`. Os quadros dão cor e movimento aos avisos. A geometria do golpe, o deslocamento e a resolução de acertos continuam nos sistemas de combate.
 
+## Luna
+
+As oito chaves usam a seed de camada do compositor para variar reflexos, órbitas e símbolos. O tempo do clipe move esses detalhes; efeitos transitórios atingem um pico e dissipam. A variação fica no atlas, com núcleo, âncora e colisão independentes dos brilhos.
+
+A família luna em assets-src/fx/parts/luna.ts produz os disparos, o impacto, o Eclipse, a Bênção e a proteção. LunarCombatGeometry centraliza o contato.
+
+`luna-eclipse` mostra todo o gume frontal no primeiro quadro, pois o acerto ocorre ao conjurar. Os dois reflexos partem do centro do arco e se afastam em direção às pontas. A seed visual mantém os fragmentos coerentes entre quadros. Preserve a âncora central, a orientação à direita e o raio de referência usado na escala em `Luna.ts`. Para conferir a abertura junto aos rastros das armas, veja `docs/evidence/gri-265/eclipse.gif`.
+
 ## Silvano (GRI-264)
 
 `assets-src/fx/silvano/silvano.fx.ts` define `nature-bolt`, `pack-call`, `pack-fury`, `wild-grief` e `raven-dive`. Patada e Rake reutilizam os efeitos da Helyna. Os loops de fúria são independentes.

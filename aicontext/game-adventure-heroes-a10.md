@@ -30,6 +30,12 @@ O anfitrião resolve Destiny e os desempates. `AdventureEconomy.destiny` registr
 
 Veja o [roteiro e as evidências](../docs/evidence/gri-185/README.md).
 
+## Luna — Sacerdotisa da Lua
+
+Luna inicia como Sacerdotisa. A ficha C alterna as formas fora da luta, inclusive nos companheiros. A recomposição de equipamento mantém a proporção de vida.
+
+O escudo temporário do Eclipse é resolvido pelo anfitrião. `pendingCombat` guarda o saldo e o tempo restante de cada parcela em `eclipseShields`, já incluídos no escudo lunar e no total do ator. `resumeCombat` retoma os vencimentos sem repetir a concessão. Saves antigos com apenas `lunarShield` conservam a proteção sem prazo. Os convidados recebem o total e a esfera nos quadros de replicação.
+
 ## Silvano (GRI-264)
 
 Silvano é selecionável como humano ou companheiro. A postura da ficha escolhe ursos, lobos ou corvos. O vínculo bloqueia a troca durante o combate. A expedição conserva a postura na cadeira ou no registro do companheiro.

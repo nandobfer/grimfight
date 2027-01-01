@@ -57,7 +57,7 @@ export class CreatureAnimator {
     }
 
     walk() {
-        if (this.owner.frozen) return
+        if (this.owner.frozen || !this.owner.canPlayWalkAnimation) return
         this.owner.play(this.keyFor("walking"), true)
     }
 
@@ -152,7 +152,8 @@ export class CreatureAnimator {
             play.detach()
             this.startOneShot(key, play.executeOnFrame, play.callback, play.onCleanup, { key, frameRate: play.frameRate, repeat: 0, startFrame }, false)
         } else {
-            owner.play({ key, startFrame })
+            // A single cast can use a looping rig clip with a per-sprite repeat override.
+            owner.play({ key, startFrame, repeat: owner.anims.repeat })
         }
         if (typeof clock.accumulator === "number" && typeof clock.nextTick === "number") {
             owner.anims.accumulator = clock.accumulator

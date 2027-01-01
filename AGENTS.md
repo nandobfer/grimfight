@@ -144,6 +144,7 @@ Antes de implementar, leia nesta ordem:
 
 ### Rig 2D e atlas de criaturas
 
+- Antes de criar personagens, consulte **Godric, o Bispo da Guerra (GRI-268)**, referência artística principal: `assets-src/creatures/godric/{godric.skin.ts,parts.svg}` e `docs/evidence/gri-268/` (commit `52a00a9b`). Compare em 1× e 4× frente, costas e perfil em repouso, caminhada, ataques, conjuração e retrato. Confira proporção entre cabeça, ombros e corpo, expressão, silhueta, materiais, contraste e articulação das mãos com as armas. Rejeite aparência infantil involuntária, cabeça desproporcional, olhos de boneca e mãos simplificadas. Preserve espécie, idade e personalidade próprias.
 - Se o usuário solicitar criação, alteração ou exportação de criatura animada por rig, pose ou atlas PNG + JSON de criatura, leia obrigatoriamente `docs/creature-rig.md`.
 - As fontes ficam em `assets-src/creatures/` e o motor em `scripts/creature-rig/`; gere o atlas com `pnpm atlas:creatures` (confira com `--check`) e nunca edite o PNG/JSON gerado à mão.
 - O atlas deve manter quadros 64x64, o pivô dos pés, a duração dos loops e o momento de impacto do contrato do rig; o jogo só reproduz quadros pré-renderizados.

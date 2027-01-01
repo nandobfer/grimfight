@@ -568,6 +568,13 @@ export class AdventureReplication {
             if(!u||![value,max,speed].every(Number.isFinite)||!['mana','energy','rage'].includes(type))continue
             if(['front','middle','back'].includes(stance??''))u.stance=stance
             u.speed=speed
+            if(u.name==='luna'){
+                u.onPlacementChange()
+                u.speed=speed
+                u.mana=value
+                u.maxMana=max
+                continue
+            }
             if(u.name!=='helyna')continue
             if(this.game.textures.exists(texture)&&u.texture.key!==texture)u.setTexture(texture)
             if(type==='energy'){u.energy=value;u.maxEnergy=max}

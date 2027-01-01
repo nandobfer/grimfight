@@ -1,0 +1,252 @@
+{
+  "frames": {
+    "luna-impact-0": {
+      "frame": {
+        "x": 289,
+        "y": 293,
+        "w": 36,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 86,
+        "y": 86,
+        "w": 36,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-impact-1": {
+      "frame": {
+        "x": 238,
+        "y": 293,
+        "w": 49,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 79,
+        "y": 79,
+        "w": 49,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-impact-2": {
+      "frame": {
+        "x": 173,
+        "y": 293,
+        "w": 63,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 72,
+        "y": 73,
+        "w": 63,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-impact-3": {
+      "frame": {
+        "x": 94,
+        "y": 293,
+        "w": 77,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 65,
+        "y": 67,
+        "w": 77,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-impact-4": {
+      "frame": {
+        "x": 2,
+        "y": 293,
+        "w": 90,
+        "h": 89
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 59,
+        "y": 61,
+        "w": 90,
+        "h": 89
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-impact-5": {
+      "frame": {
+        "x": 254,
+        "y": 160,
+        "w": 104,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 53,
+        "y": 53,
+        "w": 104,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-impact-6": {
+      "frame": {
+        "x": 135,
+        "y": 160,
+        "w": 117,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 47,
+        "y": 45,
+        "w": 117,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-impact-7": {
+      "frame": {
+        "x": 2,
+        "y": 160,
+        "w": 131,
+        "h": 131
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 38,
+        "w": 131,
+        "h": 131
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-impact-8": {
+      "frame": {
+        "x": 162,
+        "y": 2,
+        "w": 145,
+        "h": 143
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 31,
+        "w": 145,
+        "h": 143
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-impact-9": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 158,
+        "h": 156
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 208
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 24,
+        "w": 158,
+        "h": 156
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "luna-impact-0",
+      "luna-impact-1",
+      "luna-impact-2",
+      "luna-impact-3",
+      "luna-impact-4",
+      "luna-impact-5",
+      "luna-impact-6",
+      "luna-impact-7",
+      "luna-impact-8",
+      "luna-impact-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 24,
+      "loop": false,
+      "phases": [
+        [
+          "light",
+          0
+        ]
+      ],
+      "duration": 416.6666666666667
+    }
+  },
+  "meta": {
+    "id": "luna-impact",
+    "version": 1,
+    "seed": 265,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 360,
+      "h": 384
+    },
+    "logical": {
+      "w": 104,
+      "h": 104
+    },
+    "uniqueFrames": 10
+  }
+}

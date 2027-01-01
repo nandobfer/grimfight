@@ -112,6 +112,12 @@ export class AdventureFloorSnapshot {
                 if (!previous) continue
                 // An absent owner has no live listeners to discard dead or despawned hosts.
                 const actions = { ...previous.actions }
+                if (actions.lunarShots) {
+                    actions.lunarShots = actions.lunarShots.flatMap(shot => {
+                        if (shot.target !== null && units.has(shot.target)) return [shot]
+                        return shot.kind === "arcane" ? [{ ...shot, target: null }] : []
+                    })
+                }
                 if (actions.ranged?.kind === "cassio") {
                     const state = actions.ranged.state
                     if (state.phase === "priority") {

@@ -85,6 +85,10 @@ Swift é uma trait de personagens rápidos, incluindo `robilton`. Quando ativa, 
 
 ## Fixes
 
+## Luna
+
+Luna mantém Druid, Cleric e Arcanist em todos os aspectos. O poder acumulado altera as próximas salvas.
+
 ## Silvano
 
 `Trait` consulta o mestre de cada fera de Silvano ao decidir a participação. Só personagens permanentes determinam o estágio. Druid usa a composição real e Feral avalia a vida de cada beneficiário.

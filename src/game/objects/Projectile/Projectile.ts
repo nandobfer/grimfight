@@ -19,6 +19,8 @@ import { acquireDynamicLight, releaseDynamicLight, shouldAnimateDynamicLights,de
 import { DEFAULT_PROJECTILE_SPEED, flightDistance, PROJECTILE_WALL_LINGER_MS, ProjectileLifecycle, projectileFlightLimitMs, resolveWallPolicy } from "./ProjectileLifecycle"
 
 export interface ProjectileVisualOptions {
+    /** Volleys can own a single round listener and Arcade sweep for all their shots. */
+    managedVolley?: boolean
     flipX?: boolean
     autoPlayVisual?: boolean
     animation?: EffectAnimationConfig
@@ -105,19 +107,21 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
             if (walls) this.colliders.push(walls)
         }
 
-        EventBus.once("gamestate", this.onGameState)
+        if (!visualOptions.managedVolley) {
+            EventBus.once("gamestate", this.onGameState)
+            this.lifecycle.track(() => EventBus.off("gamestate", this.onGameState))
+        }
 
         // Every resource a projectile can hold is released through one idempotent path.
         // Group membership (projectiles / perRoundFx) is not removed here: Phaser groups drop
         // members on their own destroy event, and removing during `Group.clear` would skip siblings.
-        this.lifecycle.track(() => EventBus.off("gamestate", this.onGameState))
         this.lifecycle.track(() => this.releaseColliders())
         this.lifecycle.track(() => this.releaseLight())
         this.lifecycle.track(() => this.stopFade())
 
         // Training shots travel in straight lines. Sweep each completed Arcade step,
         // including substeps in which a thin corner fell between collider checks.
-        if (owner.control && scene.usesBoard === false) {
+        if (!visualOptions.managedVolley && owner.control && scene.usesBoard === false) {
             const world = scene.physics.world
             const sweep = () => {
                 if (!this.active) return

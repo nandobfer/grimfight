@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64">
+ <linearGradient id="steel" x2=".35" y2="1"><stop stop-color="#ecfcff"/><stop offset=".29" stop-color="#91bde6"/><stop offset=".55" stop-color="#48538d"/><stop offset="1" stop-color="#182044"/></linearGradient>
+ <linearGradient id="moon" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#94fbff"/><stop offset="1" stop-color="#387ede"/></linearGradient>
+ <linearGradient id="gold" x2=".2" y2="1"><stop stop-color="#fffabb"/><stop offset=".43" stop-color="#ffc565"/><stop offset="1" stop-color="#984a30"/></linearGradient>
+ <linearGradient id="silk" x2="1" y2=".25"><stop stop-color="#141439"/><stop offset=".38" stop-color="#43499d"/><stop offset=".7" stop-color="#212658"/><stop offset="1" stop-color="#11142f"/></linearGradient>
+ <linearGradient id="silver" x2=".2" y2="1"><stop stop-color="#fffaff"/><stop offset=".42" stop-color="#b8c5ed"/><stop offset="1" stop-color="#575587"/></linearGradient>
+ <g id="shade"><ellipse cx="32" cy="56" rx="17" ry="2.5" opacity=".34"/></g>
+ <g id="boot"><path fill="#181633" d="M28 41h8l-1 15H26v-3l3-3Z"/><path fill="url(#steel)" d="M28 44l4 2 4-2-2 8-4-2Z"/><path stroke="#e9ae65" d="M29 46l3 2 3-2m-8 8h6" fill="none"/></g>
+ <g id="mantle"><path fill="url(#silk)" stroke="#13122e" d="M21 26l11-4 11 4 4 24-9-5-6 7-7-7-9 5Z"/><path fill="none" stroke="#9da5e7" d="M24 31l-6 16 7-5 7 7 7-7 6 5-6-16"/></g>
+ <g id="armor"><path fill="url(#steel)" stroke="#161331" d="M20 27l12-4 12 4-5 10 1 5-8 4-8-4 1-5Z"/><path fill="#21234e" d="M22 26l10 3 10-3-4 11-6 3-6-3Z"/><path fill="none" stroke="#98b7f0" d="M22 30l10 6 10-6m-17 5 7 4 7-4"/><path fill="url(#gold)" d="M28 28q4 7 8 0a4 4 0 1 1-8 0"/></g>
+ <g id="belt"><path fill="#311f43" stroke="#bd7c46" d="M24 38l8 2 8-2v3l-8 2-8-2Z"/><path fill="url(#moon)" stroke="#f5bb62" d="M32 37l3 4-3 4-3-4Z"/></g>
+ <g id="upper"><path fill="url(#silk)" stroke="#141336" d="M29 29h6l-1 10h-4Z"/></g>
+ <g id="lower"><path fill="url(#steel)" stroke="#1e143b" d="M29 29l3 2 3-2-1 10h-4Z"/><path stroke="#ffcb74" fill="none" d="M29 32l3 2 3-2m-5 4h4"/></g>
+ <g id="glove"><path fill="url(#steel)" stroke="#1b1338" d="M29 33l4-1 2 2-1 4h-4l-1-2Z"/><path fill="none" stroke="#ffd781" d="M30 35l4-1"/></g>
+ <g id="locks"><path fill="#4a4578" d="M22 15Q21 31 15 38l9-4-2 9 9-10 5 9 2-7 9 5Q42 29 42 14Z"/><path fill="url(#silver)" d="M22 16l-2 18 5-6-1 10 7-8 5 8-1-9 9 8-3-23Z"/><path fill="#7882b5" d="M28 17l-2 16 5-7 4 7 4-14Z"/></g>
+ <g id="ear"><path fill="#945cac" stroke="#362147" d="M25 18l-10-5 7 9 4 1Z"/><path fill="#ebb8ea" d="M18 15l6 4-2 1Z"/><path stroke="#ffcf62" d="M22 21v4"/></g>
+ <g id="crown"><path fill="url(#silver)" stroke="#333051" d="M21 21l1-10 6-5 7-1 7 5 1 12-5-5-2-5-9 1-2 5Z"/><path fill="#fff" d="M23 13l6-6 6-1-6 3Z"/></g>
+ <g id="front-face"><use xlink:href="#crown"/><use xlink:href="#ear"/><use xlink:href="#ear" transform="translate(64) scale(-1 1)"/>
+  <path fill="#623a87" stroke="#322047" d="M23 16l4-6 10 1 4 5-2 7-7 4-7-4Z"/>
+  <path fill="#ac74bd" d="M24 16l6-3 8 2 1 5-4 4-3 2-5-4Z"/><path fill="#8854a4" d="M32 16l2 5-3 1-4-2 4-1Z"/>
+  <path fill="#281939" d="M24 15l7 2v2l-5-1Zm16 0-7 2v2l5-1Z"/><path fill="#97ffff" d="M25 18l6 .5-1 1.5h-3Zm14 0-6 .5 1 1.5h3Z"/>
+  <path stroke="#512145" d="M30 23h4"/><path stroke="#edabdd" d="M31 21h2"/>
+  <path fill="url(#silver)" d="M22 13l9-6-6 9-1 10 3 5-6-5Zm12-6 8 5 1 16-6 5 3-12-1-6Z"/>
+  <path stroke="#ffcc6e" fill="none" d="M22 11l10 4 10-4"/><path fill="url(#gold)" d="M28 10q4 6 8 0a4 4 0 1 1-8 0"/><path fill="#afffff" d="M32 9l1 2-1 2-1-2Z"/>
+ </g>
+ <g id="side-face"><use xlink:href="#crown"/><path fill="#985faa" d="M23 13h13l-3 10-8 4-2-5-2-1 2-3Z"/><path fill="#c183ca" d="M24 15h7l-3 7-4 2-2-3Z"/><path stroke="#30173e" stroke-width="2" d="M23 18l6-2"/><path stroke="#92ffff" stroke-width="1.6" d="M23 19h4"/><path stroke="#571e52" d="M23 23h3"/>
+  <path fill="url(#silver)" d="M22 13l10-7 9 5 2 15-9-5-4 10-1-16Z"/><path stroke="#ffcf68" stroke-width="2" d="M22 12l9 2"/><use xlink:href="#ear" transform="translate(55) scale(-1 1)"/></g>
+ <g id="back-face"><use xlink:href="#ear"/><use xlink:href="#ear" transform="translate(64) scale(-1 1)"/><use xlink:href="#crown"/><path fill="url(#silver)" d="M22 12l9-5 10 4 2 14-8-5-3 9-3-9-7 5Z"/><path stroke="#f3bf6c" fill="none" d="M22 13l10 5 10-5"/><path fill="#88ebff" d="M32 15l3 3-3 4-3-4Z"/></g>
+</svg>

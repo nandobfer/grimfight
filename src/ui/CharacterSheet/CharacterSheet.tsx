@@ -55,6 +55,8 @@ type Snap = {
     mana: number
     maxMana: number
     abilityPower: number
+    abilityName: string
+    effectivePower: number
     ad: number
     attackSpeed: number
     attackRange: number
@@ -75,6 +77,8 @@ const makeSnap = (character: Character | Preview): Snap => ({
     mana: Math.round(character instanceof Character ? character.getCurrentResourceValue():character.mana),
     maxMana: character instanceof Character ? character.getCurrentResourceMax():character.maxMana,
     abilityPower: Math.round(character.abilityPower),
+    abilityName: character.abilityName,
+    effectivePower: character.abilityPower,
     ad: Math.round(character.attackDamage),
     attackSpeed: +(character instanceof Character ? character.getAttackingSpeed():character.attackSpeed).toFixed(2),
     attackRange: character.attackRange,
@@ -208,9 +212,9 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = (props) => {
                 <Divider />
                 <StatGroup color="info">
                     <SheetData title={"AP"} value={snap.abilityPower} tooltip="Ability power for spells and magic" />
-                    {!(character instanceof Character && character.master?.name==="silvano") && <>
-                    <SheetData title={"Mana"} value={charRef.current.manaPerSecond} tooltip="Mana regenerated per second" suffix="/s" />
-                    <SheetData title={"MP /a"} value={charRef.current.manaPerAttack} tooltip="Mana gained per attack" />
+                    {snap.maxMana > 0 && !(character instanceof Character && character.master?.name === "silvano") && <>
+                        <SheetData title={"Mana"} value={charRef.current.manaPerSecond} tooltip="Mana regenerated per second" suffix="/s" />
+                        <SheetData title={"MP /a"} value={charRef.current.manaPerAttack} tooltip="Mana gained per attack" />
                     </>}
                 </StatGroup>
             </Box>

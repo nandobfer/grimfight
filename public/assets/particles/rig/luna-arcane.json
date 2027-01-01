@@ -1,0 +1,252 @@
+{
+  "frames": {
+    "luna-arcane-0": {
+      "frame": {
+        "x": 2,
+        "y": 91,
+        "w": 61,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 23,
+        "w": 61,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arcane-1": {
+      "frame": {
+        "x": 2,
+        "y": 134,
+        "w": 61,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 16,
+        "w": 61,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arcane-2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 61,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 18,
+        "w": 61,
+        "h": 43
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arcane-3": {
+      "frame": {
+        "x": 2,
+        "y": 176,
+        "w": 61,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 25,
+        "w": 61,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arcane-4": {
+      "frame": {
+        "x": 2,
+        "y": 47,
+        "w": 61,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 17,
+        "w": 61,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arcane-5": {
+      "frame": {
+        "x": 65,
+        "y": 91,
+        "w": 61,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 16,
+        "w": 61,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arcane-6": {
+      "frame": {
+        "x": 65,
+        "y": 134,
+        "w": 61,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 24,
+        "w": 61,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arcane-7": {
+      "frame": {
+        "x": 65,
+        "y": 2,
+        "w": 61,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 19,
+        "w": 61,
+        "h": 43
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arcane-8": {
+      "frame": {
+        "x": 65,
+        "y": 176,
+        "w": 61,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 16,
+        "w": 61,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "luna-arcane-9": {
+      "frame": {
+        "x": 65,
+        "y": 47,
+        "w": 61,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 21,
+        "w": 61,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "luna-arcane-0",
+      "luna-arcane-1",
+      "luna-arcane-2",
+      "luna-arcane-3",
+      "luna-arcane-4",
+      "luna-arcane-5",
+      "luna-arcane-6",
+      "luna-arcane-7",
+      "luna-arcane-8",
+      "luna-arcane-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 12,
+      "loop": true,
+      "phases": [
+        [
+          "light",
+          0
+        ]
+      ],
+      "duration": 833.3333333333334
+    }
+  },
+  "meta": {
+    "id": "luna-arcane",
+    "version": 1,
+    "seed": 265,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 128,
+      "h": 217
+    },
+    "logical": {
+      "w": 40,
+      "h": 40
+    },
+    "uniqueFrames": 10
+  }
+}

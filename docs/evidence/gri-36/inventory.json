@@ -752,6 +752,51 @@
       }
     },
     {
+      "creature": "luna",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/luna-rig.png",
+        "page": "551x582x4",
+        "rgbaBytes": 1282728,
+        "rgbaKiB": 1252.7,
+        "fileBytes": 510001,
+        "pngBytes": 454387,
+        "playedFrames": 136,
+        "namedFrames": 136,
+        "uniqueFrames": 112
+      }
+    },
+    {
+      "creature": "luna_warrior",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/luna_warrior-rig.png",
+        "page": "2042x177x4",
+        "rgbaBytes": 1445736,
+        "rgbaKiB": 1411.9,
+        "fileBytes": 548401,
+        "pngBytes": 492768,
+        "playedFrames": 136,
+        "namedFrames": 136,
+        "uniqueFrames": 116
+      }
+    },
+    {
+      "creature": "luna_huntress",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/luna_huntress-rig.png",
+        "page": "1527x177x4",
+        "rgbaBytes": 1081116,
+        "rgbaKiB": 1055.8,
+        "fileBytes": 389964,
+        "pngBytes": 334337,
+        "playedFrames": 136,
+        "namedFrames": 136,
+        "uniqueFrames": 102
+      }
+    },
+    {
       "creature": "helyna",
       "kind": "character",
       "after": {

@@ -81,6 +81,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     adventureCombat?: import('../systems/Adventure/AdventureCombatState').AdventureCombatState
     stance?: import('../systems/Adventure/Heroes/AdventureA08').Stance
     control?: {
+        readonly encounterId?: string
         readonly encounterGroup?: string
         readonly engaged?: boolean
         ritesCandidate?(target: Creature): boolean
@@ -991,6 +992,11 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.animator.idle()
     }
 
+    /** A moving unit may need to finish an action pose before showing its walk cycle. */
+    get canPlayWalkAnimation(): boolean {
+        return true
+    }
+
     /** Local animation of this sprite, or the shared one registered for its visual. */
     getAnimation(key: string): Phaser.Animations.Animation | undefined {
         return this.animator.get(key)
@@ -1087,6 +1093,11 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
     gainShield(value: number, plot?: HealingPlot) {
         this.combat.gainShield(value, plot)
+    }
+
+    /** Portion of a hit spent on a personal barrier before allied shields. */
+    consumePriorityShield(_amount: number): number {
+        return 0
     }
 
     /**

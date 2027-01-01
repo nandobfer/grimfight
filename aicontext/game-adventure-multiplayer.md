@@ -64,7 +64,13 @@ Após a barreira inicial, cada convidado que retorna confirma a planta individua
 
 O anfitrião replica guardas comuns como extras com identidade `guard:<sala>:<membro>:<serial>`. O convidado associa o guarda ao Necromante desse encontro. Os guardas do Lich usam os extras do chefe. O convidado só reproduz o estado recebido e remove os extras ausentes na reconciliação.
 
-### Abel
+## Luna — Sacerdotisa da Lua
+
+O anfitrião sorteia as salvas de Luna e publica sprites pelo AdventureCombatEvents. A postura vem de forms; pendingCombat preserva espera, curva, alvo, voo e proteção restante.
+
+O catálogo `pilots-8` inclui Luna e Abel. `actions-20` identifica a versão que combina os eventos lunares com o quadro de combate de Abel.
+
+## Abel
 
 O quadro de Abel acrescenta consagração, atributos ofensivos efetivos e poder base do nível ao final da linha do ator. Cada participante posiciona os brilhos pelo quadro visível e pela vida atual. A réplica econômica deixa esses atributos sob controle dos quadros de combate para que a prévia de poção use o mesmo poder do anfitrião. A versão das ações impede conexão com o catálogo anterior.
 

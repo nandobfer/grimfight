@@ -135,6 +135,87 @@ export function readLobby(input: unknown, attempt: string, id: string) {
     return lobby
 }
 
+// Only the visual snapshot is quantized. The host retains every projectile and impact.
+const lunarKeys = ["luna-arcane", "luna-impact", "fx-holyhit"]
+const lunarFrames = ["luna-arcane", "luna-impact", "holy-hit"]
+// Host-only provenance: keep the wire tuple unchanged.
+export const quiverHolyRows = new WeakSet<object>()
+function encodeFrame(packet: Packet, limit: number) {
+    const frame = packet.data as { shots?: unknown[] }
+    if (packet.kind !== "frame" || !Array.isArray(frame?.shots)) return JSON.stringify(packet)
+    const lunar: number[][] = []
+    let holyLight: unknown
+    const shots = frame.shots.filter((row) => {
+        if (!Array.isArray(row) || row.length < 14 || row.length > 15) return true
+        const [id, key, name, x, y, angle, sx, sy, flipX, flipY, depth, ox, oy, alpha, light] = row
+        const kind = lunarKeys.indexOf(key)
+        if (key === "fx-holyhit" ? !quiverHolyRows.has(row) : !!light) return true
+        if (kind < 0 || sx !== sy || flipX || flipY || ox !== 0.5 || oy !== 0.5) return true
+        const prefix = lunarFrames[kind]
+        const index = Number(String(name).slice(prefix.length + 1))
+        if (!Number.isSafeInteger(index) || name !== `${prefix}-${index}`) return true
+        const compact = [
+            id,
+            kind,
+            index,
+            Math.round(x * 4),
+            Math.round(y * 4),
+            Math.round(angle * 1000),
+            Math.round(sx * 1000),
+            depth,
+            Math.floor(alpha * 255),
+        ]
+        // HolyHit shares one light preset; only its age varies between impacts.
+        if (light) {
+            holyLight ??= light.params
+            compact.push(Math.round(light.elapsed))
+        }
+        lunar.push(compact)
+        return false
+    })
+    if (!lunar.length) return JSON.stringify(packet)
+    const serialize = (rows: number[][]) => JSON.stringify({ ...packet, data: { ...frame, shots, lunar: rows, holyLight } })
+    let text = serialize(lunar)
+    // An unordered frame cannot rely on the preceding frame or on delivery of fragments.
+    // When even compact visuals overflow, reserve the world state and spread samples across volleys.
+    let count = lunar.length
+    while (text.length > limit && count) {
+        count = Math.floor(count / 2)
+        text = serialize(Array.from({ length: count }, (_, i) => lunar[Math.floor((i * lunar.length) / count)]))
+    }
+    return text
+}
+
+function expandFrame(packet: Packet) {
+    const frame = packet.data as { shots?: unknown[]; lunar?: unknown[]; holyLight?: unknown }
+    if (packet.kind !== "frame" || !Array.isArray(frame?.shots) || !Array.isArray(frame.lunar)) return
+    for (const row of frame.lunar) {
+        if (!Array.isArray(row) || (row.length !== 9 && row.length !== 10) || !row.every(Number.isFinite)) continue
+        const [id, kind, index, x, y, angle, scale, depth, alpha, elapsed] = row
+        const key = lunarKeys[kind]
+        if (!key || !Number.isSafeInteger(index) || scale <= 0 || alpha < 0 || alpha > 255) continue
+        frame.shots.push([
+            id,
+            key,
+            `${lunarFrames[kind]}-${index}`,
+            x / 4,
+            y / 4,
+            angle / 1000,
+            scale / 1000,
+            scale / 1000,
+            false,
+            false,
+            depth,
+            0.5,
+            0.5,
+            alpha / 255,
+            ...(key === "fx-holyhit" && elapsed !== undefined ? [{ params: frame.holyLight, elapsed }] : []),
+        ])
+    }
+    delete frame.lunar
+    delete frame.holyLight
+}
+
 // Control is ordered, so only one incomplete message can exist per peer. Keep
 // fragments below the interoperable SCTP limit, including UTF-8 expansion.
 export class AdventureProtocol {
@@ -142,8 +223,9 @@ export class AdventureProtocol {
     static readonly limit = 256000
     private partial = ""
     encode(packet: Packet, fast: boolean, emit: (text: string) => void) {
-        const text = JSON.stringify(packet)
-        if (text.length > AdventureProtocol.limit) return
+        const limit = fast ? 60000 : AdventureProtocol.limit
+        const text = encodeFrame(packet, limit)
+        if (text.length > limit) return
         if (fast || text.length <= AdventureProtocol.chunk) return emit(text)
         for (let i = 0; i < text.length; i += AdventureProtocol.chunk) {
             const end = i + AdventureProtocol.chunk
@@ -167,6 +249,9 @@ export class AdventureProtocol {
         } catch {
             return
         }
-        if (m?.v === version && typeof m.kind === "string" && typeof m.room === "string" && typeof m.attempt === "string") return m
+        if (m?.v === version && typeof m.kind === "string" && typeof m.room === "string" && typeof m.attempt === "string") {
+            expandFrame(m)
+            return m
+        }
     }
 }

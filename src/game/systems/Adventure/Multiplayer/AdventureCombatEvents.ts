@@ -21,6 +21,11 @@ import { animal } from "../../Audio/FrostForestAudio"
 import { fatal } from "../../Audio/CombatAudioResolver"
 import { combatNow } from "../../CombatClock"
 import { heroScopes, heroGroups, needsRecipient, heroCue, solarPack } from "../../Audio/HeroAbilityAudioCatalog"
+import { lunarCue } from "../../Audio/LunaAudio"
+import { syncLunarTrail } from "../../../fx/LunarTrail"
+import { LunarArrow } from "../../../objects/Projectile/LunarArrow"
+import { HolyHit } from "../../../fx/HolyHit"
+import { quiverHolyRows } from "./AdventureProtocol"
 import { scopedCues } from "../../Audio/BestiaryAudio"
 import { arcaneScopes, resolution, type Resolution } from "../../Audio/ArcaneAudio"
 import { arcane, faces } from "../../Audio/ArcaneAudioCatalog"
@@ -57,6 +62,7 @@ type Outcome =
 
 type Hit = Parameters<Game["onHitFx"]>[0]
 export const stateFrequency = 20
+const quiverBatchSize = 16
 export const bindingTimeoutMs = 4 * 1000 / stateFrequency
 type Binding={id:number; key:PhysicalCue; owner:number; shot?:number; summon?:string; victim?:number|string}
 const flightTextures:Partial<Record<PhysicalCue,string>>={
@@ -191,6 +197,10 @@ export class AdventureCombatEvents {
     private tracked = new Map<Phaser.GameObjects.Sprite, number>()
     private listeners: (() => void)[] = []
     private displayed = new Map<number, Phaser.GameObjects.Sprite>()
+    private lunarFlight = new Set<Phaser.GameObjects.Sprite>()
+    private trails = () => {
+        for (const arrow of this.lunarFlight) if (arrow.active) syncLunarTrail(arrow)
+    }
     private pending = new Map<number, { event: CombatEvent; expires: number }>()
     private world = 0
     private readonly recentFrames = new Map<number,number>()
@@ -276,6 +286,22 @@ export class AdventureCombatEvents {
         }
         this.tracked.delete(o)
     }
+    // The host resolves every hit. A guest sees the accumulated number and hears
+    // each distinct contact once per target and state frame.
+    private readonly quiver = new Map<string, Omit<CombatEvent, "seq">>()
+    private flushQuiver() {
+        if (!this.quiver.size) return
+        let batch: CombatEvent[] = []
+        for (const event of this.quiver.values()) {
+            batch.push({ ...event, seq: ++this.sequence })
+            if (batch.length === quiverBatchSize) {
+                this.session.send("combat", batch)
+                batch = []
+            }
+        }
+        this.quiver.clear()
+        if (batch.length) this.session.send("combat", batch)
+    }
     private send(event: Omit<CombatEvent, "seq">) {
         const packet = { ...event, seq: ++this.sequence }
         if (event.sound !== undefined && event.occurrence === this.game.audioDirector?.artifacts?.currentOccurrence)
@@ -305,6 +331,14 @@ export class AdventureCombatEvents {
             ...(pack===solarPack || pack==="legiao-maximus" || pack===templePack || regionalCue(event) || event==="divineFervor"?{floor:this.game.floor}:{}),
             sentAt: timedSkill(event,step) ? performance.now() : undefined,
             world: this.nextWorld(), summon,victimSummon,occurrence,step,victim: victim >= 0 ? victim : undefined}
+        // Gunblade's recipient is the wounded ally, independent of the arrow's victim.
+        const quiverSound = event === "hextechgunblade"
+            ? LunarArrow.resolvingFrom(actor)
+            : target && !isGear(event) && LunarArrow.resolving(target, actor, event === "drain")
+        if (target && quiverSound && !recipients && !decision && !outcome) {
+            this.quiver.set(`sound:${index}:${victim}:${victimSummon}:${event}`, packet)
+            return
+        }
         if ((event==="flaskPrime" || event==="alchemyPrime") && occurrence) {
             const links=new WeakSet<object>()
             this.session.send("combat",{...packet,seq:++this.sequence},false,undefined,{record:links})
@@ -531,7 +565,7 @@ export class AdventureCombatEvents {
             if(needsRecipient(key) && e.victim===undefined)return false
             if(key==="divineFervor" && (e.victim!==e.index || e.victimSummon || e.floor!==this.game.floor))return false
             if(key==="graveRaise" && (!e.victimSummon || e.victim!==e.index))return false
-            if(key==="aegisBlock" ? this.actors[e.victim!]?.name!=="edno" : actor.name!==ability.hero || !!e.summon)return false
+            if(key==="aegisBlock" ? this.actors[e.victim!]?.name!=="edno" : (actor.name!==ability.hero && !lunarCue(actor.name,key)) || !!e.summon)return false
         }
         const death=fatal(e.event!)
         if(!this.audible(actor,point,e.event) && !(death && !e.summon && actor.visible && this.game.audioDirector?.canHear(actor,point))) return false
@@ -565,14 +599,25 @@ export class AdventureCombatEvents {
             this.lethal = id && this.lastGear?.occurrence===id ? {hit:this.lastGear,victim:u} : undefined
         }
         const attacker=source?.visible && u.visible ? this.actors.indexOf(source) : -1
-        this.send({action:"impact",index:this.actors.indexOf(u),kind,value,
-            ...(attacker>=0 ? {attacker,world:this.nextWorld()} : {})})
+        const index = this.actors.indexOf(u)
+        const packet = {action:"impact" as const,index,kind,value,
+            ...(attacker>=0 ? {attacker,world:this.nextWorld()} : {})}
+        if (LunarArrow.resolving(u, source)) {
+            const key = `hit:${index}:${attacker}:${kind}`
+            packet.value += this.quiver.get(key)?.value ?? 0
+            this.quiver.set(key, packet)
+        } else this.send(packet)
     }
     private attack = (u: Creature) => this.send({ action: "attack", index: this.actors.indexOf(u), frame: u.frame.name })
     door(index: number) {
         this.send({ action: "door", index, floor:this.game.floor })
     }
     receive(data: unknown) {
+        if (Array.isArray(data)) {
+            if (data.length <= quiverBatchSize) for (const row of data)
+                if (!Array.isArray(row) && (row?.action === "impact" || row?.action === "action")) this.receive(row)
+            return
+        }
         let e = data as CombatEvent
         if (!e || !Number.isSafeInteger(e.index) || !this.seen.accept(e.seq)) return
         if (e.action === "door") {
@@ -743,6 +788,7 @@ export class AdventureCombatEvents {
         for(const id of audio.tracks.keys())if(!live.has(id))audio.stop(id)
     }
     capture(full = false) {
+        this.flushQuiver()
         const shots: Shot[] = full ? [] : this.brief.splice(0)
         for (const o of this.game.perRoundFx.getChildren())
             if (o instanceof Phaser.GameObjects.Sprite && !this.tracked.has(o)) this.tracked.set(o, ++this.next)
@@ -768,6 +814,7 @@ export class AdventureCombatEvents {
                 ]
                 const light = this.emitter?.emissionOf(o)
                 if (light) shot[14] = light
+                if (o instanceof HolyHit && o.fromQuiver) quiverHolyRows.add(shot)
                 const attribution=this.poison.capture(o)
                 if(attribution) shot[15]=attribution
                 if (!full) this.sampled.add(id)
@@ -777,6 +824,8 @@ export class AdventureCombatEvents {
         return shots
     }
     apply(shots: Shot[], lines: Line[] = []) {
+        const hadFlight = this.lunarFlight.size > 0
+        this.lunarFlight.clear()
         const paths = Array.isArray(lines) ? lines.slice(0, 128).filter(validLine) : []
         while (this.links.length > paths.length) this.links.pop()?.destroy()
         paths.forEach((l, i) => {
@@ -805,7 +854,10 @@ export class AdventureCombatEvents {
             else sprite.setFrame(frame)
             sprite.setRotation(rotation).setScale(sx, sy).setFlip(fx, fy).setOrigin(ox, oy).setDepth(depth).setAlpha(alpha)
             this.targets.set(sprite, { x, y })
+            if (key === "luna-arcane" && alpha === 1) this.lunarFlight.add(sprite)
         }
+        if (!hadFlight && this.lunarFlight.size) this.game.events.on("postupdate", this.trails)
+        if (hadFlight && !this.lunarFlight.size) this.game.events.off("postupdate", this.trails)
         for (const [id, o] of this.displayed)
             if (!seen.has(id)) {
                 this.poison.remove(id)
@@ -815,6 +867,9 @@ export class AdventureCombatEvents {
             }
     }
     dispose() {
+        this.quiver.clear()
+        this.game.events.off("postupdate", this.trails)
+        this.lunarFlight.clear()
         this.publishedPrimes.clear()
         this.announced.clear()
         this.barriers.clear()

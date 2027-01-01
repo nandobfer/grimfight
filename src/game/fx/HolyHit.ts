@@ -3,6 +3,8 @@ import type { Game } from "../scenes/Game"
 import { holyVisuals } from "./visual/EffectVisualRegistry"
 
 export class HolyHit extends FxSprite {
+    fromQuiver = false
+
     protected override onLifecycleEnd() {
         // A lethal hit enters idle during the collision, before the scene renders.
         // The floor sweep still owns the sprite if the scene skips that render.

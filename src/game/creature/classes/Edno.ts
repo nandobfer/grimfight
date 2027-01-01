@@ -32,13 +32,16 @@ export class Edno extends Character {
     constructor(scene: Game, id: string) {
         super(scene, "edno", id)
         if(scene.usesBoard===false){
-            // Consume the temporary layer first, regardless of when allies granted shields.
-            const absorb = (amount: number) => { this.aegisShield = Math.max(0, this.aegisShield - amount) }
-            this.on('shield-absorbed', absorb)
-            this.once('destroy', () => this.off('shield-absorbed', absorb))
             this.on('shield-broken',()=>{this.aegisShield=0})
             this.once('destroy',()=>this.dropAegis())
         }
+    }
+
+    override consumePriorityShield(amount: number) {
+        if (this.scene.usesBoard !== false) return 0
+        const used = Math.min(amount, this.aegisShield)
+        this.aegisShield -= used
+        return used
     }
 
     static override describeAbility(sheet: CharacterSheet): string {

@@ -1,3 +1,4 @@
+import { lunarRig } from "../../assets-src/creatures/luna/luna.skin.ts"
 import { tideRig, tideSkin, tidePoses } from "../../assets-src/creatures/neryssa/neryssa.skin.ts"
 import { dragonRig } from '../../assets-src/creatures/rig/lair.ts'
 import {expeditionRig} from '../../assets-src/creatures/rig/expedition.ts'
@@ -459,6 +460,11 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         ...output("ymir", RIG_TIMING.melee),
         initialFrame: INITIAL_FRAME,
     },
+    ...(['luna','luna_warrior','luna_huntress'] as const).map((name):CreatureRigEntry=>({
+        name,kind:'character',...lunarRig(name),skinDir:`assets-src/creatures/${name}`,feet:HUMANOID_FEET,origin:CREATURE_ORIGIN,
+        ...output(name,RIG_TIMING.melee),initialFrame:INITIAL_FRAME,drawMargins:{attacking1:ATTACK_OVERFLOW,attacking2:ATTACK_OVERFLOW,casting:ATTACK_OVERFLOW},
+        ...(name==='luna'?{forms:['luna_warrior','luna_huntress']}:{formOf:'luna'})
+    })),
     {
         name: "helyna",
         kind: "character",

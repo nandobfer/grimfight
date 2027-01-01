@@ -1,0 +1,14 @@
+{
+  "run": "gri265-gunblade-01",
+  "shots": 404,
+  "fast": true,
+  "trails": 1206,
+  "holyHits": 402,
+  "bytes": 14934,
+  "parts": 1,
+  "messages": 13,
+  "impactFrameChars": 27562,
+  "holyFx": 402,
+  "quiverHeals": 402,
+  "quiverHealthRestored": 675.3599999999966
+}

@@ -38,6 +38,7 @@ import { crossbowFlash } from "../../assets-src/fx/crossbow-flash/crossbow-flash
 import { silverBoltFlash } from "../../assets-src/fx/silver-bolt-flash/silver-bolt-flash.fx.ts"
 import { cassioEffects } from "../../assets-src/fx/parts/last-rites.ts"
 import { silverBolt } from "../../assets-src/fx/silver-bolt/silver-bolt.fx.ts"
+import { lunar } from "../../assets-src/fx/parts/luna.ts"
 import { holybolt } from "../../assets-src/fx/holybolt/holybolt.fx.ts"
 import { holyHeal } from "../../assets-src/fx/holy-heal/holy-heal.fx.ts"
 import { holyHit } from "../../assets-src/fx/holy-hit/holy-hit.fx.ts"
@@ -171,6 +172,7 @@ export const effects = [
     silverBoltFlash,
     silverBolt,
     ...cassioEffects,
+    ...['arrow', 'arcane', 'orb', 'eclipse', 'blessing', 'shield', 'impact', 'trail'].map(lunar),
     holybolt,
     holyHeal,
     holyHit,

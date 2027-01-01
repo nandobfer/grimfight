@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <g id="outfit"><path fill="url(#silk)" stroke="#6b80c5" d="M21 27l11-4 11 4-5 12 5 7-8-2-8 5-6-4 5-6Z"/><path stroke="#513248" stroke-width="5" d="M42 26L25 40"/><path stroke="#ffc782" d="M42 24L24 39"/><circle cx="32" cy="32" r="2.8" fill="url(#moon)"/><use xlink:href="#belt"/></g>
+ <g id="pad"><path fill="url(#steel)" stroke="#292042" d="M26 30l3-5h6l3 6-6 2Z"/><path stroke="#f4ba60" d="M27 30l6 2"/></g>
+ <g id="bow"><path fill="url(#steel)" stroke="#7ceaff" d="M38 17Q27 22 31 35Q27 48 38 53L36 47Q31 44 34 35Q31 26 36 23Z"/><path stroke="#fbd481" stroke-width="3" d="M32 31v8"/></g>
+ <g id="string"><path stroke="#b9ffff" fill="none" d="M38 17L48 35 38 53"/></g>
+ <g id="shaft"><path stroke="white" d="M48 35H25"/><path fill="#8fffff" d="M22 35l6-3v6Z"/></g>
+ <g id="front-shade"><use xlink:href="#shade"/></g>
+ <g id="front-bootL"><use xlink:href="#boot"/></g>
+ <g id="front-bootR"><use xlink:href="#boot" transform="translate(64 0) scale(-1 1)"/></g>
+ <g id="front-mantle"><use xlink:href="#mantle"/></g>
+ <g id="front-locks"><use xlink:href="#locks"/></g>
+ <g id="front-outfit"><use xlink:href="#outfit"/></g>
+ <g id="front-upperL"><use xlink:href="#upper"/></g>
+ <g id="front-upperR"><use xlink:href="#upper"/></g>
+ <g id="front-lowerL"><use xlink:href="#lower"/></g>
+ <g id="front-lowerR"><use xlink:href="#lower"/></g>
+ <g id="front-padL"><use xlink:href="#pad"/></g>
+ <g id="front-padR"><use xlink:href="#pad" transform="translate(64 0) scale(-1 1)"/></g>
+ <g id="front-gloveL"><use xlink:href="#glove"/></g>
+ <g id="front-gloveR"><use xlink:href="#glove"/></g>
+ <g id="front-bow"><use xlink:href="#bow"/></g>
+ <g id="front-string"><use xlink:href="#string"/></g>
+ <g id="front-shaft"><use xlink:href="#shaft"/></g>
+ <g id="side-shade"><use xlink:href="#shade"/></g>
+ <g id="side-bootL"><use xlink:href="#boot"/></g>
+ <g id="side-bootR"><use xlink:href="#boot" transform="translate(64 0) scale(-1 1)"/></g>
+ <g id="side-mantle"><use xlink:href="#mantle" transform="translate(10 0) scale(.7 1)"/></g>
+ <g id="side-locks"><use xlink:href="#locks" transform="translate(10 0) scale(.7 1)"/></g>
+ <g id="side-outfit"><use xlink:href="#outfit" transform="translate(10 0) scale(.7 1)"/></g>
+ <g id="side-upperL"><use xlink:href="#upper"/></g>
+ <g id="side-upperR"><use xlink:href="#upper"/></g>
+ <g id="side-lowerL"><use xlink:href="#lower"/></g>
+ <g id="side-lowerR"><use xlink:href="#lower"/></g>
+ <g id="side-padL"><use xlink:href="#pad"/></g>
+ <g id="side-padR"><use xlink:href="#pad" transform="translate(64 0) scale(-1 1)"/></g>
+ <g id="side-gloveL"><use xlink:href="#glove"/></g>
+ <g id="side-gloveR"><use xlink:href="#glove"/></g>
+ <g id="side-bow"><use xlink:href="#bow"/></g>
+ <g id="side-string"><use xlink:href="#string"/></g>
+ <g id="side-shaft"><use xlink:href="#shaft"/></g>
+ <g id="back-shade"><use xlink:href="#shade"/></g>
+ <g id="back-bootL"><use xlink:href="#boot"/></g>
+ <g id="back-bootR"><use xlink:href="#boot" transform="translate(64 0) scale(-1 1)"/></g>
+ <g id="back-mantle"><use xlink:href="#mantle"/></g>
+ <g id="back-locks"><use xlink:href="#locks"/></g>
+ <g id="back-outfit"><use xlink:href="#outfit"/></g>
+ <g id="back-upperL"><use xlink:href="#upper"/></g>
+ <g id="back-upperR"><use xlink:href="#upper"/></g>
+ <g id="back-lowerL"><use xlink:href="#lower"/></g>
+ <g id="back-lowerR"><use xlink:href="#lower"/></g>
+ <g id="back-padL"><use xlink:href="#pad"/></g>
+ <g id="back-padR"><use xlink:href="#pad" transform="translate(64 0) scale(-1 1)"/></g>
+ <g id="back-gloveL"><use xlink:href="#glove"/></g>
+ <g id="back-gloveR"><use xlink:href="#glove"/></g>
+ <g id="back-bow"><use xlink:href="#bow"/></g>
+ <g id="back-string"><use xlink:href="#string"/></g>
+ <g id="back-shaft"><use xlink:href="#shaft"/></g>
+ <g id="front-loose"><path stroke="#b9ffff" d="M38 17V53"/></g>
+ <g id="back-loose"><path stroke="#b9ffff" d="M38 17V53"/></g>
+ <g id="side-loose"><path stroke="#b9ffff" d="M38 17V53"/></g>
+</svg>

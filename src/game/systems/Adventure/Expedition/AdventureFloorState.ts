@@ -29,6 +29,7 @@ import { recruitable } from "../Party/AdventureRecruitment"
 import { bossPattern, legacyBossPlan } from "./AdventureBossPlan"
 import { skeletonSummons } from "../../../creature/monsters/MonsterRoster"
 import type { Flight, pendingCombat } from "./AdventurePendingCombat"
+import { ECLIPSE_SHIELD_DURATION_MS } from "../../../creature/classes/luna/LunaAspects"
 
 export type ActorState = Pick<Creature, "name" | "x" | "y" | "health" | "mana" | "rage" | "energy" | "shield" | "facing" | "active"> & {
     id: string
@@ -405,6 +406,23 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             )
         if (a.combat) requireValid([a.combat.blood ?? 0, a.combat.revival ?? 0].every((v) => Number.isFinite(v) && v >= 0))
         const { gas, storm, heals } = a.actions
+        const { lunarShots, lunarShield } = a.actions
+        if(lunarShield!==undefined)requireValid(Number.isFinite(lunarShield)&&lunarShield>=0)
+        const { eclipseShields } = a.actions
+        if (eclipseShields !== undefined) {
+            requireValid(a.name === "luna" && !!lunarShield && Array.isArray(eclipseShields))
+            for (const layer of eclipseShields) requireValid(
+                Number.isFinite(layer?.amount) && layer.amount > 0 &&
+                Number.isFinite(layer.remainingMs) && layer.remainingMs >= 0 && layer.remainingMs <= ECLIPSE_SHIELD_DURATION_MS,
+            )
+        }
+        if(lunarShots!==undefined){
+            requireValid(a.name==="luna" && Array.isArray(lunarShots))
+            for(const shot of lunarShots)requireValid((shot.target===null ? shot.kind==="arcane" : validIds.has(shot.target))&&["arrow","arcane","orb"].includes(shot.kind)&&
+                [shot.power,shot.angle,shot.wait,shot.bend,shot.x,shot.y,shot.vx,shot.vy].every(Number.isFinite)&&
+                count(shot.volley)&&shot.wait>=0&&shot.wait<=450&&shot.power>=0&&Math.abs(shot.bend)<=1&&
+                (shot.remaining===undefined||(Number.isFinite(shot.remaining)&&shot.remaining>=0)))
+        }
         if (a.actions.solar !== undefined) requireValid(a.name === "uriel" && validSolar(a.actions.solar,inside))
         const tides=a.actions.tides
         if(tides!==undefined) requireValid(a.name==='neryssa'&&Array.isArray(tides)&&
