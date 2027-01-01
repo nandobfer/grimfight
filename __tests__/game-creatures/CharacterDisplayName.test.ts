@@ -48,14 +48,13 @@ describe("nome exibido dos personagens", () => {
         expect(definition.displayName).toBe(name)
         expect(definition.sheet(1).displayName).toBe(name)
         expect(heroDisplayName(key)).toBe(name)
-        expect(definition.describe(1)).not.toContain(`${name}, `)
     })
 
-    it("retira títulos de fichas recebidas de anfitriões antigos sem quebrar a marcação", () => {
-        expect(localizeCharacterText("Abel, o Flagelante e Bolor, o Decompositor")).toBe("Abel e Bolor")
-        expect(localizeCharacterText("[primary.main:Kirido, o Espadachim Negro]")).toBe("[primary.main:Kirido]")
-        expect(localizeCharacterText("[primary.main:Maximus, o Último Centurião], golpeia")).toBe("[primary.main:Maximus] golpeia")
-        expect(localizeCharacterText("Godric, the War Bishop, raises")).toBe("Godric raises")
+    it("preserva títulos nas descrições de habilidades, inclusive no cooperativo", () => {
+        const description = CharacterRegistry.definition("abel").describe(1)
+        expect(description).toContain("[primary.main:Abel, o Flagelante]")
+        expect(localizeCharacterText(description)).toBe(description)
+        expect(localizeCharacterText("Bolor, o Decompositor")).toBe("Bolor, o Decompositor")
     })
 
     it("preserva as chaves dos jogáveis e os nomes das feras invocadas", () => {

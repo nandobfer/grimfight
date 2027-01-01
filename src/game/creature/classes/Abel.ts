@@ -26,7 +26,7 @@ export class Abel extends Character {
     static override describeAbility(sheet: CharacterSheet) {
         const adPercent = Math.round(absolutionScaling.attackDamage * 100)
         const apPercent = Math.round(absolutionScaling.abilityPower * 100)
-        return `[primary.main:${sheet.displayName}] · “Minha carne é penitência. Minha dor é devoção.”
+        return `[primary.main:Abel, o Flagelante] · “Minha carne é penitência. Minha dor é devoção.”
 [primary.main:Martírio] · Fé pelo Sofrimento: cada 1% de vida perdida concede [error.main:1% AD] e [info.main:1% AP]. Renúncia converte toda cura em escudo na luta e durante todo o andar da Aventura. Proteção Divina aumenta cada novo escudo em [info.main:25% por AP base do nível em AP atual], sem limite.
 [primary.main:Penitência] · Sacrifica até [success.main:${Math.round(sheet.maxHealth * .2)} PV (20% da vida máxima)], preservando 1 PV, e recebe esse valor em escudo.
 [primary.main:Absolvição] · O próximo ataque esmaga o chão e causa ${Math.round(absolution(sheet.attackDamage, sheet.abilityPower))} de dano Holy ([error.main:${adPercent}% AD] + [info.main:${apPercent}% AP]) em 1,5 casa ao redor do alvo. Pode causar crítico.`
