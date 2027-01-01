@@ -386,7 +386,9 @@ O rig próprio compartilha rosto, cabelo e anatomia entre as posturas. A Sacerdo
 
 A posição confirmada escolhe a Guerreira de lâminas, a Caçadora passiva ou a Sacerdotisa de cajado. O Eclipse protege a conjuradora e atinge o setor frontal; a Bênção cura e protege o aliado mais ferido em proporção. A Aljava captura o poder no ataque e acompanha cada flecha até o contato.
 
-Durante o Eclipse, Luna pode continuar se deslocando. Ao virar, ela mantém o quadro atual e a execução única do golpe. A animação de caminhada aguarda o fim da conjuração visual, sem adiar o dano ou o escudo.
+O Eclipse e a Bênção aguardam o fim do ataque básico. Dano, cura e escudo são aplicados ao iniciar a conjuração. Luna pode continuar se deslocando e virar mantendo o quadro atual e a execução única do clipe. A caminhada visual e o próximo ataque aguardam o fim do clipe.
+
+A espera de cada flecha da Aljava começa no instante do ataque pelo relógio de combate, inclusive em salvas sobrepostas. A Aventura salva só a espera restante. Se uma Luna ausente perder o alvo porque ele saiu do andar, o salvamento descarta o disparo básico e preserva a flecha arcana sem alvo para redirecionamento na retomada.
 
 O ataque básico da Guerreira é físico. O corte do Eclipse causa dano Holy baseado em AD e concede um escudo próprio baseado em AP. `LunaEclipseShield` registra somente o ganho efetivo de cada conjuração e usa o relógio de combate. A absorção consome primeiro as parcelas com vencimento mais próximo. Ao expirar, cada parcela perde apenas o saldo restante por `loseShield`. A Bênção continua sem prazo. `LunaProtection` mantém uma esfera por destinatário enquanto houver proteção lunar; o fim da animação não determina a duração do escudo.
 

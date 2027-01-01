@@ -6,6 +6,28 @@ import { LunarArrow } from "../../src/game/objects/Projectile/LunarArrow"
 import { ArcanistTrait } from "../../src/game/systems/Traits/ArcanistTrait"
 import { AdventureCombatState } from "../../src/game/systems/Adventure/AdventureCombatState"
 import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
+import { CombatClock } from "../../src/game/systems/CombatClock"
+
+it("starts the second volley clock at attack impact inside the same update", () => {
+    const { scene, u, t } = setup("middle")
+    const clock = (scene.combatClock = new CombatClock())
+    const ids = new Map([[t, "enemy"]])
+    vi.mocked(Phaser.Math.RND.frac).mockReturnValue(0)
+    scene.events.once("update", () => u.landAttack())
+    u.landAttack()
+    const tick = (ms: number) => {
+        clock.advance(ms)
+        scene.events.emit("update", clock.nowMs, ms)
+    }
+    const first = (volley: number) => u.quiver!.snapshot(ids).find(s => s.volley === volley && s.kind === "arcane")!
+    tick(16)
+    expect(first(1).wait).toBe(84)
+    expect(first(2).wait).toBe(100)
+    tick(99)
+    expect(first(2).wait).toBe(1)
+    tick(1)
+    expect(first(2).wait).toBe(0)
+})
 it("Arcanist raises only the next volley; Kraken and Guinsoo advance once", () => {
     const { scene, u, t, resolveProjectiles } = setup("middle")
     for (const key of ["krakenslayer", "guinsoo"]) u.equipItem(ItemRegistry.create(key, scene), true)

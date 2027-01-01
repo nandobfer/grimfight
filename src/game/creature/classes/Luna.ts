@@ -80,20 +80,20 @@ export class Luna extends AlternatingAttackCharacter {
     override gainMana(value: number) {
         if (this.baseMaxMana) super.gainMana(value)
     }
-    private get playingEclipse() {
-        return this.aspect === "front" && this.anims.isPlaying === true && this.anims.currentAnim?.key.startsWith("luna_warrior-casting-")
+    private get playingCast() {
+        return this.anims.isPlaying === true && this.anims.currentAnim?.key.startsWith(`${this.getAnimationTextureName()}-casting-`)
     }
     override get canPlayWalkAnimation() {
-        return !this.playingEclipse
+        return !this.playingCast
     }
     override idle() {
-        if (!this.playingEclipse) super.idle()
+        if (!this.playingCast) super.idle()
     }
     override startAttack() {
         // Both controllers request a basic attack before regenMana retries a full bar.
-        if (this.playingEclipse) return
+        if (this.playingCast) return
         if (
-            this.aspect === "front" &&
+            this.aspect !== "middle" &&
             !this.manaLocked &&
             this.mana === this.maxMana &&
             this.canStartAbility() &&
@@ -117,10 +117,9 @@ export class Luna extends AlternatingAttackCharacter {
         return t.active && t.health > 0 && t.canBeTargeted && sameEncounter(this, t) && (!this.control || this.control.clearLine(this, t))
     }
     override canStartAbility() {
-        if (this.casting || this.aspect === "middle") return false
+        if (this.casting || this.attacking || this.aspect === "middle") return false
         if (this.aspect === "back") return !!this.recipient()
         return (
-            !this.attacking &&
             !!this.target &&
             this.eligible(this.target) &&
             Math.hypot(this.x - this.target.x, this.y - this.target.y) <= radius
@@ -148,7 +147,7 @@ export class Luna extends AlternatingAttackCharacter {
         if (!this.canStartAbility()) return false
         this.casting = true
         try {
-            if (!this.attacking) this.play({ key: `${this.getAnimationTextureName()}-casting-${this.facing}`, repeat: 0 })
+            this.play({ key: `${this.getAnimationTextureName()}-casting-${this.facing}`, repeat: 0 })
             const ap = this.abilityPower * multiplier
             if (this.aspect === "back") {
                 const ally = this.recipient()!

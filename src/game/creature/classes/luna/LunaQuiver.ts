@@ -138,7 +138,7 @@ export class LunaQuiver {
             const angle = steer(s.victim.x - s.x, s.victim.y - s.y, s.bend)
             s.setRotation(angle)
             if (s.wait) {
-                s.wait = Math.max(0, s.wait - dt)
+                s.wait = s.remainingWait(dt)
                 s.setAlpha(1 - (0.6 * s.wait) / 450)
                 if (s.wait) continue
                 s.body.enable = true
@@ -157,7 +157,7 @@ export class LunaQuiver {
                           target,
                           kind: s.kind,
                           volley: s.volley,
-                          wait: s.wait,
+                          wait: s.wait ? s.remainingWait() : 0,
                           bend: s.bend,
                           power: s.power,
                           x: s.x,

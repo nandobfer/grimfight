@@ -4,9 +4,14 @@ import { Projectile } from "./Projectile"
 import { configureShot } from "../../fx/LunarCombatGeometry"
 import { FxSprite } from "../../fx/FxSprite"
 import { lunarSounds } from "../../systems/Audio/LunaAudio"
+import { combatNow } from "../../systems/CombatClock"
 
 export type LunarKind = "arrow" | "orb" | "arcane"
 export class LunarArrow extends Projectile {
+    private readonly launchAt: number
+    remainingWait(fallbackDelta = 0) {
+        return Math.max(0, this.scene.combatClock ? this.launchAt - combatNow(this.scene) : this.wait - fallbackDelta)
+    }
     /** Contact audio and damage notifications are emitted synchronously inside takeDamage. */
     private static contact?: LunarArrow
     static resolvingFrom(actor: Creature) {
@@ -38,6 +43,7 @@ export class LunarArrow extends Projectile {
             flipX: false,
             managedVolley: true,
         })
+        this.launchAt = combatNow(owner.scene) + wait
         configureShot(this, kind)
         if (kind === "orb") this.heroShot = { launch: "holyFlight", contact: "holyTouch" }
     }

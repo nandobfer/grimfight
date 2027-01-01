@@ -123,7 +123,7 @@ function floor(plan: AdventureBossPlan, store: Storage, settings: Parameters<typ
         flow as never,
         [],
     )
-    return { scene, hero, king, group, snapshot, resumed }
+    return { scene, hero, king, group, snapshot, resumed, party, roster, authority }
 }
 
 function storage() {
@@ -151,6 +151,56 @@ function nevascaDrops(target: Creature) {
 }
 
 describe("retomada do chefe procedural", () => {
+    it("salva a Aljava da convidada ausente após a remoção da invocação", () => {
+        const store = storage()
+        try {
+            const plan = planFor("skeleton_necromancer")
+            const a = floor(plan, store)
+            a.group.begin()
+            const guard = MonsterRegistry.create(skeletonSummons[0], a.scene)
+            guard.master = a.king
+            a.scene.enemyTeam.minions.add(guard)
+            guard.reset()
+            guard.teleportTo(center.x + 30, center.y)
+            a.group.adopt(guard)
+            const luna = CharacterRegistry.create("luna", a.scene, "guest")
+            luna.stance = "middle"
+            a.scene.playerTeam.add(luna)
+            luna.refreshStats()
+            luna.setPosition(center.x + 80, center.y)
+            a.authority.players.set("guest", a.roster.seat("luna").wallet)
+            Object.assign(a.party, { humans: [{ seat: "luna", unit: luna, encounter: { playerId: "guest" } }] })
+            luna.target = guard
+            Object.assign(a.scene.projectiles, { add() {}, remove() {} })
+            const rng = runtime.Math.RND
+            try {
+                runtime.Math.RND = { ...rng, frac: () => 0.5 }
+                luna.landAttack()
+            } finally {
+                runtime.Math.RND = rng
+            }
+            a.snapshot.save()
+            const shots = (state: FloorState) => state.actors.find(actor => actor.id === "luna")!.actions.lunarShots!
+            const saved = read(store).floor!
+            expect(shots(saved).some(s => s.kind === "arrow")).toBe(true)
+            const extra = shots(saved).filter(s => s.kind === "arcane")
+            expect(extra.length).toBeGreaterThan(0)
+            expect(extra.every(s => s.target === guard.id && s.wait > 0)).toBe(true)
+            const solo = floor(plan, store)
+            solo.snapshot.resume(saved, () => {})
+            solo.snapshot.resumeActions(saved)
+            expect(solo.group.minions).toHaveLength(1)
+            solo.snapshot.save()
+            expect(shots(read(store).floor!)).toEqual(shots(saved))
+            solo.group.finish()
+            solo.snapshot.save()
+            const next = read(store).floor!
+            expect(next.actors.some(actor => actor.id === guard.id)).toBe(false)
+            expect(shots(next)).toEqual(extra.map(s => ({ ...s, target: null })))
+        } finally {
+            vi.unstubAllGlobals()
+        }
+    })
     it.each(['livre', 'ocupado', 'parede', 'alternativa', 'sem passagem'])('Salto da Fenda preserva o destino anunciado na retomada: %s', obstruction => {
         const {scene,hero} = arena()
         const crawler = MonsterRegistry.create('abyssal_crawler', scene)
