@@ -339,6 +339,10 @@ O corvo usa o contrato de voo do exportador em todas as poses: o corpo fica acim
 
 `assets-src/creatures/bolor` usa a articulação do braço esquerdo como marreta. As poses de golpe e de conjuração admitem margem de desenho. Cabeça, colônia dorsal e tronco usam camadas distintas; o canal `bloom` acende o micélio. Retrato e atlas saem da mesma pele.
 
+### Abel
+
+A corrente liga o punho resolvido pelo esqueleto à esfera, com arco próprio para cada ataque e direção. A altura da esfera reserva espaço para as pontas e o contorno do mangual acima da linha dos pés. Depois de alterar as poses, execute `pnpm exec node scripts/creature-rig/abel-anchors.ts` e `pnpm atlas:creatures`. O primeiro comando calcula as posições locais por quadro para as camadas persistentes; o segundo gera o atlas e o portrait.
+
 ## Legião dos Caídos (GRI-266)
 
 Maximus mantém o rig humanoide armado e os ataques originais. No clipe `casting`, a abertura reúne gládio e escudo, a pose intermediária sustenta a guarda e as poses finais apontam a espada. O controlador usa os quadros do atlas por direção. `pnpm atlas:creatures --only maximus --check --sheet docs/evidence/gri-266` confere o retrato e as poses. Ao alterar o rig, exporte também o conjunto completo para atualizar o inventário.

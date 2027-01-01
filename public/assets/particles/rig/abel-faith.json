@@ -1,0 +1,382 @@
+{
+  "frames": {
+    "abel-faith-0": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 72,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 72,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-faith-1": {
+      "frame": {
+        "x": 76,
+        "y": 2,
+        "w": 72,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 72,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-faith-2": {
+      "frame": {
+        "x": 2,
+        "y": 76,
+        "w": 70,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 70,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-faith-3": {
+      "frame": {
+        "x": 150,
+        "y": 2,
+        "w": 70,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 70,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-faith-4": {
+      "frame": {
+        "x": 74,
+        "y": 76,
+        "w": 68,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 68,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-faith-5": {
+      "frame": {
+        "x": 2,
+        "y": 148,
+        "w": 66,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 66,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-faith-6": {
+      "frame": {
+        "x": 144,
+        "y": 76,
+        "w": 66,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 66,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-faith-7": {
+      "frame": {
+        "x": 70,
+        "y": 148,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-faith-8": {
+      "frame": {
+        "x": 136,
+        "y": 148,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-faith-9": {
+      "frame": {
+        "x": 70,
+        "y": 148,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 8,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-faith-10": {
+      "frame": {
+        "x": 144,
+        "y": 76,
+        "w": 66,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 66,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-faith-11": {
+      "frame": {
+        "x": 2,
+        "y": 148,
+        "w": 66,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 66,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-faith-12": {
+      "frame": {
+        "x": 74,
+        "y": 76,
+        "w": 68,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 68,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-faith-13": {
+      "frame": {
+        "x": 150,
+        "y": 2,
+        "w": 70,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 70,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-faith-14": {
+      "frame": {
+        "x": 2,
+        "y": 76,
+        "w": 70,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 70,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-faith-15": {
+      "frame": {
+        "x": 76,
+        "y": 2,
+        "w": 72,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 80
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 72,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "abel-faith-0",
+      "abel-faith-1",
+      "abel-faith-2",
+      "abel-faith-3",
+      "abel-faith-4",
+      "abel-faith-5",
+      "abel-faith-6",
+      "abel-faith-7",
+      "abel-faith-8",
+      "abel-faith-9",
+      "abel-faith-10",
+      "abel-faith-11",
+      "abel-faith-12",
+      "abel-faith-13",
+      "abel-faith-14",
+      "abel-faith-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 16,
+      "count": 16,
+      "loop": true,
+      "phases": [
+        [
+          "faith",
+          0
+        ],
+        [
+          "release",
+          0.5
+        ]
+      ],
+      "duration": 1000
+    }
+  },
+  "meta": {
+    "id": "abel-faith",
+    "version": 1,
+    "seed": 271,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 222,
+      "h": 216
+    },
+    "logical": {
+      "w": 40,
+      "h": 40
+    },
+    "uniqueFrames": 9
+  }
+}

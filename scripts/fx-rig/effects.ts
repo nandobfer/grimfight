@@ -138,8 +138,10 @@ import {dragonTile} from '../../assets-src/fx/parts/dragon.ts'
 import { pile } from '../../assets-src/fx/adventure-gold-pile/adventure-gold-pile.fx.ts'
 import { silverBeam } from '../../assets-src/fx/adventure-loot-beam-silver/adventure-loot-beam-silver.fx.ts'
 import { goldBeam } from '../../assets-src/fx/adventure-loot-beam-gold/adventure-loot-beam-gold.fx.ts'
+import { abelEffects } from "../../assets-src/fx/parts/abel.ts"
 import { bolorEffects } from "../../assets-src/fx/parts/bolor.ts"
 export const effects = [
+    ...abelEffects,
     ...bolorEffects,
     fireball,
     firehit,

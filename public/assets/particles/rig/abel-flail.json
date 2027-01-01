@@ -1,0 +1,382 @@
+{
+  "frames": {
+    "abel-flail-0": {
+      "frame": {
+        "x": 56,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-flail-1": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-flail-2": {
+      "frame": {
+        "x": 2,
+        "y": 56,
+        "w": 50,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 50,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-flail-3": {
+      "frame": {
+        "x": 110,
+        "y": 2,
+        "w": 50,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 50,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-flail-4": {
+      "frame": {
+        "x": 54,
+        "y": 56,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-flail-5": {
+      "frame": {
+        "x": 104,
+        "y": 56,
+        "w": 46,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 46,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-flail-6": {
+      "frame": {
+        "x": 2,
+        "y": 108,
+        "w": 46,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 46,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-flail-7": {
+      "frame": {
+        "x": 50,
+        "y": 108,
+        "w": 44,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 44,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-flail-8": {
+      "frame": {
+        "x": 96,
+        "y": 108,
+        "w": 44,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 44,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-flail-9": {
+      "frame": {
+        "x": 50,
+        "y": 108,
+        "w": 44,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 44,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-flail-10": {
+      "frame": {
+        "x": 2,
+        "y": 108,
+        "w": 46,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 46,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-flail-11": {
+      "frame": {
+        "x": 104,
+        "y": 56,
+        "w": 46,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 46,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-flail-12": {
+      "frame": {
+        "x": 54,
+        "y": 56,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-flail-13": {
+      "frame": {
+        "x": 110,
+        "y": 2,
+        "w": 50,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 50,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-flail-14": {
+      "frame": {
+        "x": 2,
+        "y": 56,
+        "w": 50,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 50,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-flail-15": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 56,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 52,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "abel-flail-0",
+      "abel-flail-1",
+      "abel-flail-2",
+      "abel-flail-3",
+      "abel-flail-4",
+      "abel-flail-5",
+      "abel-flail-6",
+      "abel-flail-7",
+      "abel-flail-8",
+      "abel-flail-9",
+      "abel-flail-10",
+      "abel-flail-11",
+      "abel-flail-12",
+      "abel-flail-13",
+      "abel-flail-14",
+      "abel-flail-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 16,
+      "count": 16,
+      "loop": true,
+      "phases": [
+        [
+          "flail",
+          0
+        ],
+        [
+          "release",
+          0.5
+        ]
+      ],
+      "duration": 1000
+    }
+  },
+  "meta": {
+    "id": "abel-flail",
+    "version": 1,
+    "seed": 271,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 162,
+      "h": 156
+    },
+    "logical": {
+      "w": 28,
+      "h": 28
+    },
+    "uniqueFrames": 9
+  }
+}

@@ -228,7 +228,8 @@ export class CreatureCombat {
 
         const owner = this.owner
         const before = owner.shield
-        owner.shield = grantedShield(owner.shield, value, owner.maxHealth)
+        value = owner.shieldGrant(value)
+        owner.shield = grantedShield(owner.shield, value, owner.shieldLimit)
         if (plot && owner.shield > before) confirmRecovery(owner,plot)
         owner.hud?.showShield()
 

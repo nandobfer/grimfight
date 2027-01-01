@@ -71,4 +71,12 @@ it("estoque compartilhado, posse, repetição e cura efetiva", () => {
         expect(w.inventory).toHaveLength(hp === 99 ? 1 : 2)
         expect(u.health).toBe(hp ? 100 : 0)
     }
+    const abel = { name:"abel", active:true, health:100, maxHealth:100, shield:0, heal(n:number){ this.shield += n } }
+    const last = { ...drink, id: w.inventory[0].id }
+    const target = { ...access, patient: () => abel }
+    a.run("a", 13, last, target)
+    a.run("a", 14, last, target)
+    expect(abel.health).toBe(abel.maxHealth)
+    expect(abel.shield).toBe(abel.maxHealth * economy.potion.heal)
+    expect(w.inventory).toHaveLength(0)
 })

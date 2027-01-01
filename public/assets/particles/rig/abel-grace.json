@@ -1,0 +1,382 @@
+{
+  "frames": {
+    "abel-grace-0": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 132,
+        "h": 115
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 160
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 24,
+        "w": 132,
+        "h": 115
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-grace-1": {
+      "frame": {
+        "x": 136,
+        "y": 2,
+        "w": 127,
+        "h": 111
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 160
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 26,
+        "w": 127,
+        "h": 111
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-grace-2": {
+      "frame": {
+        "x": 265,
+        "y": 2,
+        "w": 122,
+        "h": 107
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 160
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 28,
+        "w": 122,
+        "h": 107
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-grace-3": {
+      "frame": {
+        "x": 2,
+        "y": 119,
+        "w": 117,
+        "h": 102
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 160
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 30,
+        "w": 117,
+        "h": 102
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-grace-4": {
+      "frame": {
+        "x": 121,
+        "y": 119,
+        "w": 111,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 160
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 32,
+        "w": 111,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-grace-5": {
+      "frame": {
+        "x": 234,
+        "y": 119,
+        "w": 106,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 160
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 34,
+        "w": 106,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-grace-6": {
+      "frame": {
+        "x": 2,
+        "y": 223,
+        "w": 100,
+        "h": 88
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 160
+      },
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 37,
+        "w": 100,
+        "h": 88
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-grace-7": {
+      "frame": {
+        "x": 104,
+        "y": 223,
+        "w": 95,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 160
+      },
+      "spriteSourceSize": {
+        "x": 36,
+        "y": 39,
+        "w": 95,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-grace-8": {
+      "frame": {
+        "x": 201,
+        "y": 223,
+        "w": 88,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 160
+      },
+      "spriteSourceSize": {
+        "x": 39,
+        "y": 41,
+        "w": 88,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-grace-9": {
+      "frame": {
+        "x": 291,
+        "y": 223,
+        "w": 82,
+        "h": 73
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 160
+      },
+      "spriteSourceSize": {
+        "x": 42,
+        "y": 44,
+        "w": 82,
+        "h": 73
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-grace-10": {
+      "frame": {
+        "x": 2,
+        "y": 313,
+        "w": 76,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 160
+      },
+      "spriteSourceSize": {
+        "x": 45,
+        "y": 47,
+        "w": 76,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-grace-11": {
+      "frame": {
+        "x": 80,
+        "y": 313,
+        "w": 69,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 160
+      },
+      "spriteSourceSize": {
+        "x": 48,
+        "y": 50,
+        "w": 69,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-grace-12": {
+      "frame": {
+        "x": 151,
+        "y": 313,
+        "w": 62,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 160
+      },
+      "spriteSourceSize": {
+        "x": 51,
+        "y": 52,
+        "w": 62,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-grace-13": {
+      "frame": {
+        "x": 215,
+        "y": 313,
+        "w": 55,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 160
+      },
+      "spriteSourceSize": {
+        "x": 54,
+        "y": 55,
+        "w": 55,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-grace-14": {
+      "frame": {
+        "x": 272,
+        "y": 313,
+        "w": 48,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 160
+      },
+      "spriteSourceSize": {
+        "x": 57,
+        "y": 59,
+        "w": 48,
+        "h": 43
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-grace-15": {
+      "frame": {
+        "x": 322,
+        "y": 313,
+        "w": 40,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 160,
+        "h": 160
+      },
+      "spriteSourceSize": {
+        "x": 61,
+        "y": 62,
+        "w": 40,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "abel-grace-0",
+      "abel-grace-1",
+      "abel-grace-2",
+      "abel-grace-3",
+      "abel-grace-4",
+      "abel-grace-5",
+      "abel-grace-6",
+      "abel-grace-7",
+      "abel-grace-8",
+      "abel-grace-9",
+      "abel-grace-10",
+      "abel-grace-11",
+      "abel-grace-12",
+      "abel-grace-13",
+      "abel-grace-14",
+      "abel-grace-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 30,
+      "count": 16,
+      "loop": false,
+      "phases": [
+        [
+          "grace",
+          0
+        ],
+        [
+          "release",
+          0.5
+        ]
+      ],
+      "duration": 533.3333333333334
+    }
+  },
+  "meta": {
+    "id": "abel-grace",
+    "version": 1,
+    "seed": 271,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 389,
+      "h": 383
+    },
+    "logical": {
+      "w": 80,
+      "h": 80
+    },
+    "uniqueFrames": 16
+  }
+}

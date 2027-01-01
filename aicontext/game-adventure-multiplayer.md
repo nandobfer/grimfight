@@ -64,6 +64,10 @@ Após a barreira inicial, cada convidado que retorna confirma a planta individua
 
 O anfitrião replica guardas comuns como extras com identidade `guard:<sala>:<membro>:<serial>`. O convidado associa o guarda ao Necromante desse encontro. Os guardas do Lich usam os extras do chefe. O convidado só reproduz o estado recebido e remove os extras ausentes na reconciliação.
 
+### Abel
+
+O quadro de Abel acrescenta consagração, atributos ofensivos efetivos e poder base do nível ao final da linha do ator. Cada participante posiciona os brilhos pelo quadro visível e pela vida atual. A réplica econômica deixa esses atributos sob controle dos quadros de combate para que a prévia de poção use o mesmo poder do anfitrião. A versão das ações impede conexão com o catálogo anterior.
+
 ## Silvano (GRI-264)
 
 `AdventureA10Events` replica a textura, o quadro e a cor de cada fera. A troca de textura funciona mesmo com a mesma identidade. Só o anfitrião repõe feras. `pilots-6` identifica o catálogo com Silvano e os heróis já integrados à `main`.
@@ -79,5 +83,7 @@ O anfitrião replica guardas comuns como extras com identidade `guard:<sala>:<me
 `actions-16`: o quadro de atores inclui a visibilidade de Cássio durante Últimos Ritos. Clientes não reconciliam o teleporte do ritual como movimento contínuo.
 
 `actions-17`: o quadro mantém a visibilidade de Cássio e inclui a fase de Fervor Divino para a réplica de Godric.
+
+`actions-19`: o quadro também carrega os atributos efetivos e a consagração de Abel. O campo opcional do ator é validado conforme o personagem: estado de Abel ou visibilidade de Cássio. A versão anterior da `main` já usa `actions-18` com Silvano.
 
 Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e a profundidade dos soldados. A partir da ordem, cada soldado segue a trajetória anunciada, independentemente da interpolação do general. O pulso mantém profundidade própria vinculada ao general. Entre pacotes, mudanças de visão podem revelar fileiras sem repetir as varreduras das lanças já desenhadas.

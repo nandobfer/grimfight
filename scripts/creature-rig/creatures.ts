@@ -65,6 +65,7 @@ import { MARICURI_POSES, MARICURI_RIG, MARICURI_SKIN } from "../../assets-src/cr
 import { URIEL_RIG, URIEL_SKIN, URIEL_POSES } from "../../assets-src/creatures/uriel/uriel.skin.ts"
 import { EDNO_POSES, EDNO_RIG, EDNO_SKIN } from "../../assets-src/creatures/edno/edno.skin.ts"
 import { LUCIO_POSES, LUCIO_RIG, LUCIO_SKIN } from "../../assets-src/creatures/lucio/lucio.skin.ts"
+import { ABEL_POSES, ABEL_RIG, ABEL_SKIN } from "../../assets-src/creatures/abel/abel.skin.ts"
 import { BOLOR_POSES, BOLOR_RIG, BOLOR_SKIN } from "../../assets-src/creatures/bolor/bolor.skin.ts"
 import { ANTONIO_POSES, ANTONIO_RIG, ANTONIO_SKIN } from "../../assets-src/creatures/antonio/antonio.skin.ts"
 import { SORITA_POSES, SORITA_RIG, SORITA_SKIN } from "../../assets-src/creatures/sorita/sorita.skin.ts"
@@ -737,6 +738,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...output("bolor", RIG_TIMING.standard),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "abel",
+        kind: "character",
+        rig: ABEL_RIG,
+        skin: ABEL_SKIN,
+        poses: ABEL_POSES,
+        skinDir: "assets-src/creatures/abel",
+        drawMargins: { idle: 16, walking: 16, attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW, casting: ATTACK_OVERFLOW },
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...output("abel", RIG_TIMING.standard),
         initialFrame: INITIAL_FRAME,
     },
     {

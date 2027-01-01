@@ -64,6 +64,7 @@ export const CREATURE_RIG_CATALOG: readonly ReturnType<typeof rig>[] = [
     rig("uriel", "character", "uriel"),
     rig("edno", "character", "edno"),
     rig("lucio", "character", "lucio"),
+    rig("abel", "character", "abel"),
     rig("bolor", "character", "bolor"),
     rig("antonio", "character", "antonio"),
     rig("sorita", "character", "sorita"),

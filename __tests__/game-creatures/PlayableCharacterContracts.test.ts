@@ -24,6 +24,7 @@ const characterRegistryPath = join(process.cwd(), "src/game/creature/CharacterRe
 const gameCreaturesContextPath = join(process.cwd(), "aicontext/game-creatures.md")
 
 const helperFiles = new Set([
+    "AbelFormulas.ts",
     "BolorSpores.ts",
     "AntonioAnts.ts",
     "BanguelaOrbs.ts",
@@ -54,6 +55,7 @@ const helperFiles = new Set([
 ])
 
 const characterContracts: CharacterContract[] = [
+    { file: "Abel.ts", className: "Abel", registryName: "abel" },
     { file: "Bolor.ts", className: "Bolor", registryName: "bolor" },
     { file: "Antonio.ts", className: "Antonio", registryName: "antonio" },
     { file: "Archer.ts", className: "Archer", registryName: "laherce" },

@@ -4,18 +4,17 @@ import { DeathSkullFx } from "../../fx/DeathSkullFx"
 import { SoulParticles } from "../../fx/SoulParticles"
 import { Trait } from "./Trait"
 
-type TraitBoosts = "hpMultiplier" | "statsMultiplier"
+function stage(hpMultiplier: number, statsMultiplier: number) {
+    return { hpMultiplier, statsMultiplier, descriptionParams: [hpMultiplier, statsMultiplier].map(n => `${Math.round(n * 100)}%`) }
+}
 
 export class DeathEaterTrait extends Trait {
     name = "Deatheater"
-    description =
-        "When dying for the first time, Death's Feast champions revive with a shield of {0} of their health and gain {1} AD and AP until they die again."
-    stages: Map<number, Record<TraitBoosts, any>> = new Map([
-        [2, { hpMultiplier: 0.3, statsMultiplier: 0.75, descriptionParams: ["30%", "75%"] }],
-        [4, { hpMultiplier: 0.45, statsMultiplier: 1.25, descriptionParams: ["45%", "125%"] }],
-    ])
+    description = "Na primeira morte, retorna com 1 PV, recebe {0} da vida máxima em escudo e ganha {1} de AD e AP base até morrer novamente."
+    stages = new Map([[2, stage(.3, .75)], [4, stage(.45, 1.25)], [6, stage(.6, 1.75)], [8, stage(.75, 2.25)]])
 
-    private dead = new WeakSet<Creature>()
+    private static readonly used = new WeakSet<Creature>()
+    private static readonly risen = new WeakSet<Creature>()
 
     constructor(comp: string[]) {
         super(comp)
@@ -33,11 +32,15 @@ export class DeathEaterTrait extends Trait {
 
         const scope = this.modifierScope(creature)
         const state = creature.adventureCombat
-        const bonus = () => {
-            creature.addStatValue("attackDamage", creature.baseAttackDamage * values.statsMultiplier)
-            creature.addStatValue("abilityPower", creature.baseAbilityPower * values.statsMultiplier)
+        const bonus = () => creature.attributes.setRebirth(values.statsMultiplier)
+        const returnToLife = () => {
+            creature.revive(true)
+            bonus()
+            creature.gainShield(creature.maxHealth * values.hpMultiplier, { healer: creature, source: "Death Eater Trait" })
+            creature.removeFromEnemyTarget(1000)
         }
-        if (state?.reborn) bonus()
+        // Adventure composes traits before items and restores the contribution after them.
+        if (!state && DeathEaterTrait.risen.has(creature)) bonus()
         if (state)
             scope.on(creature, "adventure-revive", () => {
                 if (!state.revival || creature.active || creature.scene.state !== "fighting") return
@@ -46,17 +49,18 @@ export class DeathEaterTrait extends Trait {
                 new SoulParticles(creature.scene, creature.x, creature.y, 0.75)
                 creature.body.enable = true
                 creature.casting = creature.attacking = false
-                creature.revive(true)
                 creature.setVisible(true)
+                returnToLife()
                 creature.scene.audioDirector?.traits?.signal("deathRebirth",creature)
                 creature.hud?.setVisible(true)
                 creature.idle()
-                creature.gainShield(creature.maxHealth * values.hpMultiplier, { healer: creature, source: "Death Eater Trait" })
-                creature.removeFromEnemyTarget(1000)
-                bonus()
             })
 
         const diedHandler = () => {
+            if (state ? state.reborn : DeathEaterTrait.risen.has(creature)) {
+                creature.attributes.setRebirth()
+                DeathEaterTrait.risen.delete(creature)
+            }
             if (state) {
                 state.reborn = false
                 if (state.used) return
@@ -66,8 +70,12 @@ export class DeathEaterTrait extends Trait {
                 new DeathSkullFx(creature.scene, creature.x, creature.y, 0.75)
                 return
             }
-            if (this.dead.has(creature)) return
-            this.dead.add(creature)
+            if (DeathEaterTrait.used.has(creature)) return
+            DeathEaterTrait.used.add(creature)
+            creature.scene.onRoundDispose?.(() => {
+                DeathEaterTrait.used.delete(creature)
+                DeathEaterTrait.risen.delete(creature)
+            })
             const deadX = creature.x
             const deadY = creature.y
             new DeathSkullFx(creature.scene, deadX, deadY, 0.75)
@@ -80,11 +88,8 @@ export class DeathEaterTrait extends Trait {
             revive.delayedCall({ delayedCall: (delayMs, callback) => scene.scheduleRoundCall(delayMs, callback) }, 1000, () => {
                 if (creature?.scene?.state === "fighting") {
                     new SoulParticles(creature.scene, deadX, deadY, 0.75)
-                    creature.gainShield(creature.maxHealth * values.hpMultiplier, { healer: creature, source: "Death Eater Trait" })
-                    creature.revive(true)
-                    creature.removeFromEnemyTarget(1000)
-                    creature.addStatValue("attackDamage", creature.baseAttackDamage * values.statsMultiplier)
-                    creature.addStatValue("abilityPower", creature.baseAbilityPower * values.statsMultiplier)
+                    DeathEaterTrait.risen.add(creature)
+                    returnToLife()
                     creature.teleportTo(deadX, deadY)
                     scene.audioDirector?.traits?.signal("deathRebirth",creature)
                 }
@@ -96,7 +101,10 @@ export class DeathEaterTrait extends Trait {
     }
 
     override cleanup(creature: Creature) {
-        this.dead.delete(creature)
+        if (!creature.isRefreshing && creature.scene?.state !== "fighting") {
+            DeathEaterTrait.used.delete(creature)
+            DeathEaterTrait.risen.delete(creature)
+        }
     }
 
     /** Leaving the composition (or the unit going away) also cancels a pending revive. */

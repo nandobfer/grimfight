@@ -1,3 +1,4 @@
+import { Abel } from "../../../creature/classes/Abel"
 import { AdventureFallenLegion } from './AdventureFallenLegion'
 import Phaser from "phaser"
 import { DivineFervor } from "../../../objects/StatusEffect/DivineFervor"
@@ -69,7 +70,7 @@ type Actor = [
     number?,
     number?,
     number?,
-    boolean?,
+    (ReturnType<Abel["replica"]> | boolean)?,
 ]
 type Frame = {
     fervor?:[number,FervorState][]
@@ -443,7 +444,8 @@ export class AdventureReplication {
                 u.facing,
             ])
             actors[actors.length - 1].push(u.maxHealth, u.maxMana, u.scale)
-            if (u.name === "cassio") actors[actors.length - 1].push(!u.visible && u.active)
+            if (u instanceof Abel) actors[actors.length - 1].push(u.replica())
+            else if (u.name === "cassio") actors[actors.length - 1].push(!u.visible && u.active)
         })
         const risks:NonNullable<Frame['risks']>=[]
         const fervor:NonNullable<Frame["fervor"]>=[]
@@ -579,7 +581,8 @@ export class AdventureReplication {
             if (
                 !Number.isInteger(i) ||
                 !u ||
-                (u.name === "cassio" ? typeof a[16] !== "boolean" : a.length !== 16) ||
+                (a.length === 17) !== (u instanceof Abel || u.name === "cassio") ||
+                (u.name === "cassio" && typeof a[16] !== "boolean") ||
                 ![x, y, hp, shield, mana, rotation].every(Number.isFinite) ||
                 typeof alive !== "boolean" ||
                 typeof frame !== "string" ||
@@ -598,6 +601,7 @@ export class AdventureReplication {
                     !Number.isFinite(scale)
                 )
                     continue
+                if (u instanceof Abel && (!a[16] || typeof a[16] !== "object" || !u.acceptReplica(a[16], alive))) continue
                 u.maxHealth = maxHealth
                 u.maxMana = maxMana
                 if (u.scale !== scale) u.scale = scale

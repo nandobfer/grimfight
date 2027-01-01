@@ -297,10 +297,11 @@ export class AdventureEconomy {
         const remove = () => origin.splice(origin.indexOf(item), 1)
         if (a.op === "drink") {
             if (equipped || item.key !== Potion.key) return "Poção indisponível."
-            const error = Potion.consume(access.patient?.(a.target))
+            const patient = access.patient?.(a.target)
+            const error = Potion.consume(patient)
             if (error) return error
             remove()
-            return ok("Vida recuperada")
+            return ok(patient?.name === "abel" ? "Escudo recebido" : "Vida recuperada")
         }
         if (a.op !== "move" && (item.key === Potion.key || other?.key === Potion.key)) return "Operação incompatível."
         switch (a.op) {
