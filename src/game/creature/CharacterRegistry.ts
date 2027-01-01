@@ -36,6 +36,7 @@ import { Ragnaros } from "./classes/Ragnaros"
 import { Yue } from "./classes/Yue"
 import { Jacrost } from "./classes/Jacrost"
 import { Melisandre } from "./classes/Melisandre"
+import { Kirido } from "./classes/Kirido"
 import { Godric } from "./classes/Godric"
 import { Dranho } from "./classes/Dranho"
 import { Robilton } from "./classes/Robilton"
@@ -167,3 +168,5 @@ CharacterRegistry.register("bolor", Bolor)
 CharacterRegistry.register("neryssa", Neryssa)
 CharacterRegistry.register("godric", Godric)
 CharacterRegistry.register("cassio", Cassio)
+
+CharacterRegistry.register("kirido", Kirido)

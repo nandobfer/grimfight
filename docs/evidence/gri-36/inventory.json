@@ -62,6 +62,36 @@
       }
     },
     {
+      "creature": "kirido",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/kirido-rig.png",
+        "page": "799x543x4",
+        "rgbaBytes": 1735428,
+        "rgbaKiB": 1694.8,
+        "fileBytes": 403351,
+        "pngBytes": 344734,
+        "playedFrames": 144,
+        "namedFrames": 144,
+        "uniqueFrames": 136
+      }
+    },
+    {
+      "creature": "kirido_dual",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/kirido_dual-rig.png",
+        "page": "1476x305x4",
+        "rgbaBytes": 1800720,
+        "rgbaKiB": 1758.5,
+        "fileBytes": 365362,
+        "pngBytes": 306669,
+        "playedFrames": 144,
+        "namedFrames": 144,
+        "uniqueFrames": 136
+      }
+    },
+    {
       "creature": "godric",
       "kind": "character",
       "after": {

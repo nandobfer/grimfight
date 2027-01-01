@@ -152,7 +152,7 @@ A posição considerada é a casa confirmada no tabuleiro (`boardX`/`boardY`), n
 Na ativação, a aura antiga é removida (FX e registro no time), a aura da fileira é criada, adicionada ao time e os stats do grupo são atualizados; o anúncio do FX é agendado para o próximo tick, quando o time já foi montado e posicionado. Ao destruir Lalatina, a aura ativa é removida do time, o anúncio pendente é cancelado, seus FX são encerrados e os aliados restantes recalculam stats para perder o bônus, exceto durante a hidratação do save ou com a cena inativa.
 
 ### Lizwan
-Lizwan é um personagem jogável registrado como `lizwan`. Ele aplica veneno a cada ataque e usa mana para catalisar venenos ativos no alvo atual.
+Lizwan é um personagem jogável registrado como `lizwan`. Ele aplica veneno no contato confirmado do próprio ataque básico e usa mana para catalisar venenos ativos no alvo atual. Esquivas e contatos avulsos de itens, como a investida da Garra do Espreitador, não aplicam esse veneno.
 
 `landAttack` preserva o ataque base, cria `PoisonAttack` e aplica um `Dot` do tipo poison no alvo atual. O status carrega usuário, alvo e nome da habilidade para integração com damage chart e cleanup do sistema de status. O primeiro pulso já está disponível na primeira atualização. A catálise consulta o potencial restante sem gastar as cargas; seu contato vem do mesmo caminho de dano dos pulsos, sem FX extra no cast.
 
@@ -434,3 +434,7 @@ O corvo mantém a presa enquanto ela estiver válida. Se ela morrer antes do imp
 ### Neryssa — Maré da Vida
 
 `Neryssa` alterna ataques e libera uma `LifeTide` por lançamento. `lifeTideImpactCount` compara AP efetivo à base do nível, também disponível em `CharacterSheet`. O total fica fixo; cada chegada recalcula potência, dano ou proteção. O alvo válido permanece durante o voo. A troca por invalidação mantém o lado e o impacto pendente. Morte posterior e congelamento permitem continuar; descarte da rodada ou destruição da dona encerra a corrente.
+
+### Kirido
+
+O Espadachim Negro combina Swift e Destiny. Instinto de Combate tenta esquivar de cada básico individual antes de qualquer contato e, se falhar, apara seu dano principal. Empunhadura Dupla desembainha Aurora, suspende o ganho de mana e acrescenta um golpe físico independente contra a vítima de Eclipse. Morte, fim de combate e expiração encerram a postura. Congelamento interrompe a sequência.

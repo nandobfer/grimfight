@@ -1,3 +1,4 @@
+import {Kirido} from "../../../creature/classes/Kirido"
 import { Knight } from '../../../creature/classes/Maximus'
 import { Stun } from '../../../objects/StatusEffect/Stun'
 import {WoodlandBind} from '../../../objects/StatusEffect/WoodlandBind'
@@ -371,6 +372,9 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         ...(lunarShield > 0 && { lunarShield, eclipseShields }),
         ranged: rangedActions(u, ids),
         fire,
+        dual: u instanceof Kirido && u.active && u.remaining ? {
+            remaining:u.remaining, second:attack && u.secondTarget ? ids.get(u.secondTarget) : undefined,
+        } : undefined,
         fervorIndex,
         fervor: DivineFervor.current(u)?.snapshot(),
         chains: u instanceof Silvia ? u.chains(ids) : undefined,
@@ -564,6 +568,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
     }
     if (u instanceof Abel && s.penance) u.playPenance(s.penance)
     if (u instanceof Bolor && s.harvestPose) u.resumeHarvest(s.harvestPose)
+    if (u instanceof Kirido && s.dual && u.active) u.restoreDual(s.dual.remaining,s.dual.second ? units.get(s.dual.second):undefined)
     if (s.attack && u.control && !u.frozen && !u.casting) {
         const victim = s.pending && units.get(s.pending)
         u.animator.resumeAttack(s.attack, victim ? u.control.beginAttack(victim) : () => {})

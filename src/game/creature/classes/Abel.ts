@@ -1,3 +1,4 @@
+import { afterParry } from "../components/BasicAttackDefense"
 import type { Game } from "../../scenes/Game"
 import { Lifetime } from "../../tools/Lifetime"
 import { AbelFx } from "../../fx/AbelFx"
@@ -119,10 +120,12 @@ export class Abel extends Character {
             (!this.control || this.control.clearLine(main, t))))
         this.empowered = false
         this.devotion.flash("impact", main)
+        const defense = main.defendBasicHit?.(this)
+        if (defense?.kind === "dodge") return
         const survived = this.beginBasicHit(main)
         if (this.scene?.state !== "fighting") return
         const { value, crit } = this.calculateDamage(absolution(this.attackDamage, this.abilityPower))
-        if (survived) main.takeDamage(value, this, "holy", crit, true, "Absolvição", "basic-attack")
+        if (survived) main.takeDamage(afterParry(value, defense), this, "holy", crit, true, "Absolvição", "basic-attack")
         for (const t of others) if (t.active && t.health > 0)
             t.takeDamage(value, this, "holy", crit, true, "Absolvição")
         if (survived) this.onHit(main)

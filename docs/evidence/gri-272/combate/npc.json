@@ -1,0 +1,218 @@
+[
+  [
+    {
+      "event": "start",
+      "t": 0,
+      "mana": 20,
+      "speed": 1.15,
+      "ap": 50
+    },
+    {
+      "type": "normal",
+      "amount": 38.60801263181003,
+      "lost": 38.60801263181202,
+      "source": "Attack",
+      "t": 466.38666666666705
+    },
+    {
+      "event": "attack",
+      "t": 466,
+      "mana": 34.66386666666668,
+      "speed": 1.15,
+      "ap": 50
+    },
+    {
+      "type": "normal",
+      "amount": 39.13065190944959,
+      "lost": 39.130651909450535,
+      "source": "Attack",
+      "t": 1348.6833333333361
+    },
+    {
+      "event": "attack",
+      "t": 1349,
+      "mana": 100,
+      "speed": 1.15,
+      "ap": 50
+    },
+    {
+      "event": "cast",
+      "t": 1809,
+      "mana": 0,
+      "speed": 1.15,
+      "ap": 50
+    },
+    {
+      "event": "on",
+      "t": 1809,
+      "mana": 0,
+      "speed": 1.15,
+      "ap": 50
+    },
+    {
+      "type": "normal",
+      "amount": 33.23772603251297,
+      "lost": 33.23772603251564,
+      "source": "Attack",
+      "t": 2233.6100000000033
+    },
+    {
+      "event": "attack",
+      "t": 2234,
+      "mana": 0,
+      "speed": 1.15,
+      "ap": 50
+    },
+    {
+      "type": "normal",
+      "amount": 50.92026876334746,
+      "lost": 50.92026876335149,
+      "source": "Attack",
+      "t": 2445.300000000004
+    },
+    {
+      "event": "attack",
+      "t": 2445,
+      "mana": 0,
+      "speed": 1.15,
+      "ap": 50
+    },
+    {
+      "type": "normal",
+      "amount": 34.65012111527923,
+      "lost": 34.650121115279035,
+      "source": "Attack",
+      "t": 3096.930000000003
+    },
+    {
+      "event": "attack",
+      "t": 3097,
+      "mana": 0,
+      "speed": 1.15,
+      "ap": 50
+    },
+    {
+      "type": "normal",
+      "amount": 49.155152983848986,
+      "lost": 49.155152983847074,
+      "source": "Attack",
+      "t": 3328.580000000003
+    },
+    {
+      "event": "attack",
+      "t": 3329,
+      "mana": 0,
+      "speed": 1.15,
+      "ap": 50
+    },
+    {
+      "type": "normal",
+      "amount": 37.149110210579586,
+      "lost": 37.14911021057924,
+      "source": "Attack",
+      "t": 3985.210000000002
+    },
+    {
+      "event": "attack",
+      "t": 3985,
+      "mana": 0,
+      "speed": 1.15,
+      "ap": 50
+    },
+    {
+      "type": "normal",
+      "amount": 52.64725190812473,
+      "lost": 52.647251908128965,
+      "source": "Attack",
+      "t": 4201.880000000002
+    },
+    {
+      "event": "attack",
+      "t": 4202,
+      "mana": 0,
+      "speed": 1.15,
+      "ap": 50
+    },
+    {
+      "type": "normal",
+      "amount": 36.55314342299265,
+      "lost": 36.553143422992434,
+      "source": "Attack",
+      "t": 4855.200000000002
+    },
+    {
+      "event": "attack",
+      "t": 4855,
+      "mana": 0,
+      "speed": 1.15,
+      "ap": 50
+    },
+    {
+      "type": "normal",
+      "amount": 51.24326151055557,
+      "lost": 51.24326151054993,
+      "source": "Attack",
+      "t": 5076.830000000001
+    },
+    {
+      "event": "attack",
+      "t": 5077,
+      "mana": 0,
+      "speed": 1.15,
+      "ap": 50
+    },
+    {
+      "type": "normal",
+      "amount": 37.579148605112124,
+      "lost": 37.57914860511664,
+      "source": "Attack",
+      "t": 5750.160000000001
+    },
+    {
+      "event": "attack",
+      "t": 5750,
+      "mana": 0,
+      "speed": 1.15,
+      "ap": 50
+    },
+    {
+      "type": "normal",
+      "amount": 52.372037384758706,
+      "lost": 52.372037384760915,
+      "source": "Attack",
+      "t": 5973.4800000000005
+    },
+    {
+      "event": "attack",
+      "t": 5973,
+      "mana": 0,
+      "speed": 1.15,
+      "ap": 50
+    },
+    {
+      "type": "normal",
+      "amount": 35.20059775094134,
+      "lost": 35.20059775093978,
+      "source": "Attack",
+      "t": 6631.78
+    },
+    {
+      "event": "attack",
+      "t": 6632,
+      "mana": 0,
+      "speed": 1.15,
+      "ap": 50
+    },
+    {
+      "event": "off",
+      "t": 6815,
+      "mana": 0.16660000000000036,
+      "speed": 1.15,
+      "ap": 50
+    }
+  ],
+  true,
+  "skeleton",
+  "attacking2_left_5",
+  "fighting"
+]

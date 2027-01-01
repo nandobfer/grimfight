@@ -121,6 +121,10 @@ it.each(effects)("round trips every $id crop, with deterministic variation and a
         }
         expect(energies[0]).toBeGreaterThan(energies.at(-1)!)
         expect(Math.max(...energies)).toBeGreaterThan(energies[0])
+        if (rig.id.startsWith("kirido-") && (rig.id.endsWith("-slash") || rig.id === "kirido-dodge")) {
+            const variation = await render({ ...rig, seed: rig.seed + 1 })
+            expect(variation.rows[index].rgba).not.toEqual(rows[index].rgba)
+        }
         return
     }
     const diffs = rows.map((row, i) => row.rgba.reduce((sum, value, j) => sum + Math.abs(value - rows[(i + 1) % rows.length].rgba[j]), 0))

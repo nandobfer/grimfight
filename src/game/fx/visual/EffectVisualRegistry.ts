@@ -354,3 +354,7 @@ export const tideVisuals={orb:tideVisual('orb'),deep:tideVisual('deep'),surf:tid
     burst:tideVisual('burst'),bubble:tideVisual('bubble'),pearl:tideVisual('pearl')}
 for (const id of ['legion-guard','legion-spear','legion-dust','legion-stun'])
     EffectVisualRegistry.register(id,new JsonAtlasEffectVisualDefinition(id,id,'body'))
+
+const blade = (name:string)=>new JsonAtlasEffectVisualDefinition(`kirido-${name}`,`fx-kirido-${name}`,'blade')
+export const kiridoVisuals={awakening:blade('awakening'),'eclipse-slash':blade('eclipse-slash'),'aurora-slash':blade('aurora-slash'),parry:blade('parry'),'dual-parry':blade('dual-parry'),dodge:blade('dodge')}
+for(const effect of Object.values(kiridoVisuals)) EffectVisualRegistry.register(effect.textureKey,effect)

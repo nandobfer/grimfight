@@ -32,7 +32,7 @@ export function resourceLabel(current: number, max: number) {
 // as received, and this version shows them through `localizeCharacterText`.
 function abilityActive(u:Creature){
     return u.casting || (u.name==="maximus" && u.manaLocked) ||
-        (u.name==="godric" && u.texture?.key==="godric_fervor")
+        (u.name==="kirido" && u.texture?.key==="kirido_dual") || (u.name==="godric" && u.texture?.key==="godric_fervor")
 }
 
 function legionCount(u:Creature){
@@ -50,6 +50,7 @@ export function characterDetails(u: Creature) {
         description: formerCharacterText((u as Character).getAbilityDescription()),
         ...(u.name === "abel" && { empowered: "empowered" in u && u.empowered === true }),
         ...(u.name==="uriel"?{sizeRatio:u.scale/u.baseScale}:{}),
+        ...(u.name==="kirido" ? {destinyRolls:(u as Character).destinyRolls}:{}),
         passive: passiveAbility(u),
         stance: u.stance,
         legionCount:legionCount(u),
@@ -65,6 +66,7 @@ export function characterChanged(last: { stats: Stats; hits: Progress; details: 
     return (
         d.legionCount!==legionCount(u)||
         (u.name === "maximus" && d.legionCount === undefined && !Object.is(legionPreview.get(d), shieldGrant(u))) ||
+        (u.name==="kirido" && d.destinyRolls!==(u as Character).destinyRolls) ||
         d.stance!==u.stance ||
         (u.name === "abel" && "empowered" in u && d.empowered !== u.empowered) ||
         (u.name==="uriel" && d.sizeRatio!==u.scale/u.baseScale) ||

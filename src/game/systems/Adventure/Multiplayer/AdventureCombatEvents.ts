@@ -56,7 +56,9 @@ import { showDamageText } from "../../../ui/DamageNumbers"
 import { SoritaDiceFx } from "../../../fx/SoritaDiceFx"
 import { ChainLightningFx } from "../../../fx/ChainLightningFx"
 import type { Point } from "../AdventureTypes"
+import {isBladeSprite,playBlade,validBlade,type BladeCue} from "../../../fx/KiridoFx"
 type Outcome =
+    | BladeCue
     | { kind: "dice"; roll: number; x: number; y: number }
     | { kind: "fate" | "reward" | "summon"; roll?: number; face?: number; variant?: string }
 
@@ -720,6 +722,10 @@ export class AdventureCombatEvents {
         }
         if (e.action === "result" && e.outcome) {
             const o = e.outcome
+            if(o.kind==='blade'){
+                if(u.name==='kirido' && u.visible && u.active && validBlade(o))playBlade(u,o)
+                return
+            }
             if(o.kind==="dice") return
             this.game.events.emit("adventure-result", u, o)
             return
@@ -791,7 +797,7 @@ export class AdventureCombatEvents {
         this.flushQuiver()
         const shots: Shot[] = full ? [] : this.brief.splice(0)
         for (const o of this.game.perRoundFx.getChildren())
-            if (o instanceof Phaser.GameObjects.Sprite && !this.tracked.has(o)) this.tracked.set(o, ++this.next)
+            if (o instanceof Phaser.GameObjects.Sprite && !this.tracked.has(o) && !isBladeSprite(o)) this.tracked.set(o, ++this.next)
         for (const [o, id] of this.tracked) {
             if (o instanceof LifeTideImpactFx && !o.visibleToPeers) continue
             if (o.active && o.visible && !(o.cameraFilter & this.game.camera.id) && o.texture && o.frame) {

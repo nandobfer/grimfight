@@ -34,25 +34,24 @@ export class Lizwan extends Character {
     }
 
     override landAttack(): void {
-        super.landAttack()
-
-        if (!this.target) {
-            return
-        }
-
-        new PoisonAttack(this.scene, this.target.x, this.target.y)
+        const target = this.target
+        if (!target || !this.combat.canLandAttack(target)) return
+        let contacted = false
+        this.onAttackLand("normal", target, undefined, () => { contacted = true })
+        if (!contacted || !target.active || target.health <= 0) return
+        new PoisonAttack(this.scene, target.x, target.y)
 
         const poison = new Dot({
             damageType: "poison",
             duration: 10000,
-            target: this.target,
+            target,
             tickDamage: this.abilityPower * 0.05,
             tickRate: 1000,
             user: this,
             abilityName: this.abilityName,
         })
         poison.start()
-        if(this.target?.statusEffects.has(poison)) signal(this,"venom",this.target,this.target)
+        if(target.statusEffects.has(poison)) signal(this,"venom",target,target)
     }
 
     override castAbility(multiplier = 1): boolean | void {

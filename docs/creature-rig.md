@@ -358,3 +358,7 @@ A corrente liga o punho resolvido pelo esqueleto à esfera, com arco próprio pa
 ## Legião dos Caídos (GRI-266)
 
 Maximus mantém o rig humanoide armado e os ataques originais. No clipe `casting`, a abertura reúne gládio e escudo, a pose intermediária sustenta a guarda e as poses finais apontam a espada. O controlador usa os quadros do atlas por direção. `pnpm atlas:creatures --only maximus --check --sheet docs/evidence/gri-266` confere o retrato e as poses. Ao alterar o rig, exporte também o conjunto completo para atualizar o inventário.
+
+### Kirido — GRI-272
+
+`assets-src/creatures/kirido/kirido.skin.ts` compartilha articulações, pés, chaves de quadro e cadência entre `kirido` e `kirido_dual`. Eclipse e Aurora têm articulações próprias. A troca preserva a fase do ataque; a transição e a defesa usam uma camada independente. Somente a forma principal gera o portrait. Veja a [comparação com Godric](evidence/gri-272/rig/comparison.png).

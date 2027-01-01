@@ -14,7 +14,7 @@ it.each(["basic", "splash", "wall", "intercept"])("resolves exactly one first co
     const owner = {
         x: 0,
         y: 0,
-        onAttackLand: vi.fn(),
+        onAttackLand: vi.fn((_type, _target, _damage, onContact: () => void) => onContact()),
         calculateDamage: (value: number) => ({ value, crit: false }),
         getEnemyTeam: () => team,
     }

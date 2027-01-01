@@ -93,12 +93,17 @@ export class CreatureAnimator {
 
     private startOneShot(key: string, executeOnFrame: number, callback: Function, onCleanup: Function | undefined, config: Phaser.Types.Animations.PlayAnimationConfig & { frameRate: number }, ignoreIfPlaying: boolean) {
         const owner = this.owner
+        // startFrame is zero based; impact indices are one based. Turning and
+        // resuming must never replay a contact which has already happened.
+        let previous = typeof config.startFrame === "number" ? config.startFrame + 1 : 0
+        const follow = owner.attacking ? owner.followUpFrame?.() : undefined
         const onUpdate = (animation: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => {
             if (owner.frozen || this.oneShot !== play || animation.key !== key) return
 
-            if (frame.index === executeOnFrame) {
-                callback()
-            }
+            const from = previous
+            previous = frame.index
+            if (follow ? from < executeOnFrame && previous >= executeOnFrame : frame.index === executeOnFrame) callback()
+            if (this.oneShot === play && follow && from < follow && previous >= follow) owner.followUpHit?.()
         }
 
         const detach = () => {

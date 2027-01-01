@@ -1,3 +1,4 @@
+import { afterParry } from "../components/BasicAttackDefense"
 import { Game } from "../../scenes/Game"
 import { AntonioInfestationFx } from "../../fx/AntonioInfestationFx"
 import { AntonioAntlingFx } from "../../fx/AntonioAntlingFx"
@@ -223,10 +224,12 @@ Ativa: morde o alvo, injetando um ovo extra antes de chocar a ninhada. Consome t
 
     override landAttack(): void {
         const target = this.target
+        const defense = target?.active && this.combat.canLandAttack(target) ? target.defendBasicHit?.(this) : undefined
+        if (defense?.kind === "dodge") return
         if (!target?.active || !this.active || !this.beginBasicHit(target)) return
 
         const { value, crit } = this.calculateDamage(this.attackDamage)
-        target.takeDamage(value, this, "normal", crit, true, "Attack", "basic-attack")
+        target.takeDamage(afterParry(value, defense), this, "normal", crit, true, "Attack", "basic-attack")
         this.onHit(target)
 
         this.addEggs(target, calculateAntonioEggsPerHit(crit, this.critDamageMultiplier),true)

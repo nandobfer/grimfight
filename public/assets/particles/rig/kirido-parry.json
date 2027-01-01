@@ -1,0 +1,252 @@
+{
+  "frames": {
+    "kirido-parry-0": {
+      "frame": {
+        "x": 51,
+        "y": 202,
+        "w": 47,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 19,
+        "w": 47,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-parry-1": {
+      "frame": {
+        "x": 104,
+        "y": 142,
+        "w": 47,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 19,
+        "w": 47,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-parry-2": {
+      "frame": {
+        "x": 2,
+        "y": 202,
+        "w": 47,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 19,
+        "w": 47,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-parry-3": {
+      "frame": {
+        "x": 100,
+        "y": 202,
+        "w": 47,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 19,
+        "w": 47,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-parry-4": {
+      "frame": {
+        "x": 54,
+        "y": 142,
+        "w": 48,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 19,
+        "w": 48,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-parry-5": {
+      "frame": {
+        "x": 2,
+        "y": 142,
+        "w": 50,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 19,
+        "w": 50,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-parry-6": {
+      "frame": {
+        "x": 64,
+        "y": 77,
+        "w": 55,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 19,
+        "w": 55,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-parry-7": {
+      "frame": {
+        "x": 2,
+        "y": 77,
+        "w": 60,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 16,
+        "w": 60,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-parry-8": {
+      "frame": {
+        "x": 74,
+        "y": 2,
+        "w": 66,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 14,
+        "w": 66,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-parry-9": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 70,
+        "h": 73
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 11,
+        "w": 70,
+        "h": 73
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "kirido-parry-0",
+      "kirido-parry-1",
+      "kirido-parry-2",
+      "kirido-parry-3",
+      "kirido-parry-4",
+      "kirido-parry-5",
+      "kirido-parry-6",
+      "kirido-parry-7",
+      "kirido-parry-8",
+      "kirido-parry-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 36,
+      "loop": false,
+      "phases": [
+        [
+          "flash",
+          0
+        ]
+      ],
+      "duration": 277.77777777777777
+    }
+  },
+  "meta": {
+    "id": "kirido-parry",
+    "version": 1,
+    "seed": 272,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 153,
+      "h": 262
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 10
+  }
+}

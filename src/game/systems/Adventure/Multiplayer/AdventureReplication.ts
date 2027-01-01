@@ -1,3 +1,4 @@
+import {captureBlades,restoreBlades,type BladeSnapshot} from "../../../fx/KiridoFx"
 import { Abel } from "../../../creature/classes/Abel"
 import { AdventureFallenLegion } from './AdventureFallenLegion'
 import Phaser from "phaser"
@@ -73,6 +74,8 @@ type Actor = [
     (ReturnType<Abel["replica"]> | boolean)?,
 ]
 type Frame = {
+    dual?:number[]
+    blades?:[number,BladeSnapshot][]
     fervor?:[number,FervorState][]
     sentAt?:number
     floor?:number
@@ -465,6 +468,9 @@ export class AdventureReplication {
             bases: full ? this.actors.slice(this.party.length,this.base).map(u => [u.baseMaxHealth,u.baseAttackDamage,u.baseAbilityPower]) : undefined,
             groups: full ? this.economy.expedition?.groups() : undefined,
             risks,
+            dual:actors.flatMap(([i])=>this.actors[i].name==="kirido" && this.actors[i].texture.key==="kirido_dual"?[i]:[]),
+            blades:full && !this.ended ? actors.filter(([i])=>this.actors[i].name==="kirido" && this.actors[i].active)
+                .map(([i])=>[i,captureBlades(this.actors[i])]) : undefined,
             fervor:fervor.length?fervor:undefined,
             special:this.special.capture(),
             solar:this.solar.capture(),
@@ -630,6 +636,10 @@ export class AdventureReplication {
             u.target = this.actors[target]
             u.facing = facing
             u.anims.stop()
+            if(u.name==="kirido"){
+                const texture=alive && hp>0 && Array.isArray(f.dual) && f.dual.includes(i)?"kirido_dual":"kirido"
+                if(u.texture.key!==texture)u.setTexture(texture,frame)
+            }
             if(u.name==="godric"){
                 const phase=replicaFervor(f.fervor,i,alive && hp>0 && f.floor===this.game.floor)
                 u.casting=phase==="prayer"
@@ -671,6 +681,11 @@ export class AdventureReplication {
         this.legions.applyStuns(!f.end&&f.floor===this.game.floor?f.stuns:undefined,this.actors,this.observed)
         this.legions.apply(!f.end&&f.floor===this.game.floor?f.legions:undefined,this.actors,this.observed,geo)
         this.combat.apply(f.shots,f.lines)
+        if(f.full && !f.end && Array.isArray(f.blades))for(const row of f.blades){
+            if(!Array.isArray(row)||!Number.isSafeInteger(row[0]))continue
+            const u=this.actors[row[0]]
+            if(u?.name==='kirido' && u.active && this.observed.has(u))restoreBlades(u,row[1])
+        }
         this.iceFrame=f.ice??[]
         this.feralFrame=f.feral??[]
         this.beamFrame=f.special?.beams

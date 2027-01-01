@@ -1,3 +1,4 @@
+import { swordsman } from "../../assets-src/creatures/kirido/kirido.skin.ts"
 import { lunarRig } from "../../assets-src/creatures/luna/luna.skin.ts"
 import { tideRig, tideSkin, tidePoses } from "../../assets-src/creatures/neryssa/neryssa.skin.ts"
 import { dragonRig } from '../../assets-src/creatures/rig/lair.ts'
@@ -140,6 +141,13 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
             ...(name === "pastor_bear" || name === "pastor_wolf" ? { idle: 12, walking: 12 } : {}),
             attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW, casting: ATTACK_OVERFLOW,
         },
+    })),
+    ...["kirido","kirido_dual"].map((name): CreatureRigEntry => ({
+        name, kind:"character", ...swordsman(name), skinDir:"assets-src/creatures/kirido",
+        ...(name==="kirido"?{forms:["kirido_dual"]}:{formOf:"kirido"}),
+        feet:HUMANOID_FEET, origin:CREATURE_ORIGIN, initialFrame:INITIAL_FRAME,
+        drawMargins:{attacking1:ATTACK_OVERFLOW, attacking2:ATTACK_OVERFLOW, casting:ATTACK_OVERFLOW},
+        ...output(name,RIG_TIMING.kirido),
     })),
     ...["godric","godric_fervor"].map((name): CreatureRigEntry => ({
         name, kind:"character", ...bishop(name), skinDir:"assets-src/creatures/godric",

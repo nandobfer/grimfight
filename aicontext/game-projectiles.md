@@ -169,3 +169,7 @@ A Aljava procura substitutos dentro do alcance efetivo de ataque, medido da posi
 `FallenLegionFx` reaproveita imagens por conjuração. Guarda, lança, partículas e estrelas usam atlas registrados; a geometria lógica controla tanto a posição quanto o alcance da estocada. O fim do clipe não determina o dano.
 
 Desde a conjuração parada, corpo, lança e fragmentos seguem a profundidade dos pés de cada soldado. Na Torre vale a linha da grade da arena, limitada à linha mais próxima nas margens jogáveis. Na Aventura vale a altura no mundo convertida para a mesma escala das criaturas. A oscilação da arte e o deslocamento do general não entram nessa conversão.
+
+### Kirido
+
+Projéteis básicos consultam a defesa individual no contato, pelo `onAttackLand` padrão ou antes de `beginBasicHit` nos contatos personalizados. A esquiva mantém a carga do próximo acerto e respeita o descarte do projétil. Um veneno aplicado por contato só consulta a defesa na colisão; pulsos posteriores ficam fora dela.

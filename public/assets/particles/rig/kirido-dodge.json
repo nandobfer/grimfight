@@ -1,0 +1,252 @@
+{
+  "frames": {
+    "kirido-dodge-0": {
+      "frame": {
+        "x": 2,
+        "y": 363,
+        "w": 41,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 32,
+        "w": 41,
+        "h": 29
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dodge-1": {
+      "frame": {
+        "x": 2,
+        "y": 328,
+        "w": 46,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 30,
+        "w": 46,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dodge-2": {
+      "frame": {
+        "x": 2,
+        "y": 289,
+        "w": 51,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 28,
+        "w": 51,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dodge-3": {
+      "frame": {
+        "x": 2,
+        "y": 84,
+        "w": 55,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 27,
+        "w": 55,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dodge-4": {
+      "frame": {
+        "x": 2,
+        "y": 43,
+        "w": 55,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 27,
+        "w": 55,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dodge-5": {
+      "frame": {
+        "x": 2,
+        "y": 248,
+        "w": 54,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 27,
+        "w": 54,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dodge-6": {
+      "frame": {
+        "x": 2,
+        "y": 125,
+        "w": 55,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 27,
+        "w": 55,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dodge-7": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 55,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 27,
+        "w": 55,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dodge-8": {
+      "frame": {
+        "x": 2,
+        "y": 166,
+        "w": 55,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 27,
+        "w": 55,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "kirido-dodge-9": {
+      "frame": {
+        "x": 2,
+        "y": 207,
+        "w": 55,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 27,
+        "w": 55,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "kirido-dodge-0",
+      "kirido-dodge-1",
+      "kirido-dodge-2",
+      "kirido-dodge-3",
+      "kirido-dodge-4",
+      "kirido-dodge-5",
+      "kirido-dodge-6",
+      "kirido-dodge-7",
+      "kirido-dodge-8",
+      "kirido-dodge-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 36,
+      "loop": false,
+      "phases": [
+        [
+          "flash",
+          0
+        ]
+      ],
+      "duration": 277.77777777777777
+    }
+  },
+  "meta": {
+    "id": "kirido-dodge",
+    "version": 1,
+    "seed": 272,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 59,
+      "h": 394
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 10
+  }
+}

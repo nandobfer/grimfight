@@ -313,3 +313,7 @@ A família luna em assets-src/fx/parts/luna.ts produz os disparos, o impacto, o 
 ## Legião dos Caídos (GRI-266)
 
 `assets-src/fx/legion-guard/legion.fx.ts` declara os quatro atlas da Legião. `legion-spear` aponta para a direita e sua escala acompanha o segmento livre. `legion-dust` usa o fluxo determinístico do exportador para materialização e dissolução. A animação das estrelas segue o tempo de atordoamento.
+
+### Kirido — GRI-272
+
+A família em `assets-src/fx/kirido/` contém `awakening`, `eclipse-slash`, `aurora-slash`, `dodge`, `parry` e `dual-parry` com prefixo `kirido-`. `KiridoFx` orienta os efeitos pelo contato, desenha a reação em uma camada independente e usa deslocamento fixo nos textos defensivos para preservar a sequência aleatória de combate.

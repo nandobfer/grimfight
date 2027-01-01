@@ -212,6 +212,7 @@ it("classifica todo o elenco e as formas sem consultar armadura",()=>{
     }
     expect(profile({name:"helyna",druidForm:"human"}).weapon).toBe("bow")
     expect(profile({name:"cassio"})).toMatchObject({weapon:"crossbow",flight:true})
+    expect(profile({name:"kirido_dual"})).toEqual(profile({name:"kirido"}))
     expect(profile({name:"helyna",druidForm:"cat"},"attacking2").weapon).toBe("bite")
     expect(profile({name:"helyna",druidForm:"bear"}).weapon).toBe("claw")
     expect(profile({name:"zombie"},"attacking2").weapon).toBe("bite")

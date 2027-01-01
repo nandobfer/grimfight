@@ -47,12 +47,14 @@ export class WaterOrb extends Projectile {
             return
         }
 
-        new RodolfoWaterSplashFx(this.scene, target.x, target.y - 12, this.config.splashRadius)
+        const splash = () => new RodolfoWaterSplashFx(this.scene, target.x, target.y - 12, this.config.splashRadius)
         if (this.config.damage === undefined) {
-            super.onHit(target)
+            this.owner.onAttackLand(this.damageType, target, undefined, splash)
+            this.destroy()
             return
         }
 
+        splash()
         const source = this.config.source ?? this.owner.abilityName
         const { value, crit } = this.owner.calculateDamage(this.config.damage)
         target.takeDamage(value, this.owner, "normal", crit, true, source)

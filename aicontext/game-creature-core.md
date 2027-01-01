@@ -178,3 +178,7 @@ CreatureCombat consulta shieldGrant e shieldLimit do destinatário antes de noti
 ## Legião dos Caídos
 
 `Knight` acompanha `shield-absorbed` para consumir a proteção própria e reserva `loseShield` para retiradas externas. No cancelamento retira só o saldo restante e informa a concessão cancelada a `UnendingDespair` por `shield-cancelled`. Apenas o esgotamento agregado emite `shield-broken`. A atualização recebe o delta do relógio de combate via `CreatureGroup`.
+
+### Kirido
+
+`defendBasicHit` decide um contato básico individual antes das cargas armadas. O retorno ausente permite o golpe; esquiva encerra o contato; `afterParry` reduz apenas o dano principal já rolado. Áreas resolvidas diretamente por `takeDamage` continuam fora da defesa, mesmo com origem básica. `CreatureAnimator` aceita um impacto adicional por reprodução: ao virar ou retomar, considera os quadros já atravessados.

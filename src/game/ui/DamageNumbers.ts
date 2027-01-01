@@ -10,6 +10,7 @@ export type DamageTextOpts = {
     type?: DamageType
     // overrides
     duration?: number
+    fixedDrift?: number
     float?: number
     baseScale?: number
 }
@@ -142,7 +143,7 @@ export function showDamageText(scene: Game, x: number, y: number, value: number 
     entry.setAlpha(1)
     entry.setScale(1)
     entry.setRotation(0)
-    entry.setPosition(x + Phaser.Math.Between(-2, 2), y - (scene.usesBoard === false ? 54 : 18))
+    entry.setPosition(x + (opts.fixedDrift === undefined ? Phaser.Math.Between(-2, 2) : 0), y - (scene.usesBoard === false ? 54 : 18))
 
     // Layer tweaks
     front.setBlendMode(isCrit ? Phaser.BlendModes.NORMAL : Phaser.BlendModes.NORMAL)
@@ -150,7 +151,7 @@ export function showDamageText(scene: Game, x: number, y: number, value: number 
     back.setScale(baseScale * 1.1)
 
     // Motion: slight horizontal drift, upward float, and fade
-    const driftX = Phaser.Math.Between(-20, 20)
+    const driftX = opts.fixedDrift ?? Phaser.Math.Between(-20, 20)
     const startY = entry.y
     const endY = startY - float
 

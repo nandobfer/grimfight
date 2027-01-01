@@ -68,6 +68,8 @@ export class PoisonBubble extends Projectile {
     }
 
     override onHit(target: Creature): void {
+        if (this.lifecycle.disposed || this.hasSplashed) return
+        if (this.triggerOnHit && target?.active && target.defendBasicHit?.(this.owner)?.kind === "dodge") return this.destroy(true)
         if (!this.splash()) return
         if (!target?.active) return this.destroy(true)
         if (this.triggerOnHit && !this.owner.beginBasicHit(target)) return this.destroy(true)

@@ -1,3 +1,4 @@
+import { afterParry } from "../components/BasicAttackDefense"
 import { CrossbowMuzzleFlash } from "../../fx/CrossbowMuzzleFlash"
 import { vaniaVisuals } from "../../fx/visual/EffectVisualRegistry"
 import { Arrow } from "../../objects/Projectile/Arrow"
@@ -85,9 +86,11 @@ export class Vania extends Character {
         })
         arrow.light = light
         arrow.onHit = (target) => {
+            const defense = target?.active && this.combat.canLandAttack(target) ? target.defendBasicHit?.(this) : undefined
+            if (defense?.kind === "dodge") return arrow.destroy()
             if (!this.beginBasicHit(target) || !arrow.active) return arrow.destroy()
             const { value, crit } = this.calculateDamage(this.attackDamage + this.abilityPower * 0.7)
-            target.takeDamage(value, this, "true", crit, true, this.abilityName, "basic-attack")
+            target.takeDamage(afterParry(value, defense), this, "true", crit, true, this.abilityName, "basic-attack")
             this.onHit(target)
             arrow.destroy()
         }
