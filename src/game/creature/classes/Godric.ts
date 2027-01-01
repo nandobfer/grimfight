@@ -18,7 +18,7 @@ export class Godric extends Character {
     }
 
     static override describeAbility(sheet:CharacterSheet) {
-        return `Godric, the War Bishop, raises his sword in prayer, consecrating it for [primary.main:${fervor.duration/1000} seconds]. He gains [warning.main:${fervor.speed*100}% attack speed] and his basic attacks deal [info.main:${Math.round(sheet.abilityPower*fervor.ratio)} (${fervor.ratio*100}% AP)] additional holy damage.`
+        return `${sheet.displayName} raises his sword in prayer, consecrating it for [primary.main:${fervor.duration/1000} seconds]. He gains [warning.main:${fervor.speed*100}% attack speed] and his basic attacks deal [info.main:${Math.round(sheet.abilityPower*fervor.ratio)} (${fervor.ratio*100}% AP)] additional holy damage.`
     }
 
     override getAttackingAnimation() {

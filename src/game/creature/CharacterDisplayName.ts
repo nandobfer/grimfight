@@ -7,8 +7,6 @@ export const CHARACTER_DISPLAY_NAMES: Readonly<Record<string, string>> = Object.
     pastor_bear:"Urso Guardião",
     pastor_wolf:"Lobo Predador",
     pastor_raven:"Corvo Agourento",
-    bolor: "Bolor, o Decompositor",
-    abel: "Abel, o Flagelante",
     cassio: "Cássio",
     megumin: "Megamin",
     lalatina: "Lalatrina",
@@ -44,11 +42,18 @@ export function minionSourceName(key: string, source: string): string {
  */
 const RENAMED_TEXT: ReadonlyArray<readonly [former: string, current: string]> = [
     ["Guinsoo's Rage", "Gnu's Rage"],
-    // Titles belong to display names; keep short names in prose and existing titles intact.
-    ...Object.entries(CHARACTER_DISPLAY_NAMES).filter(([key])=>key!=="bolor" && key!=="abel").map(([key, name]) => [`${key[0].toUpperCase()}${key.slice(1)}`, name] as const),
+    ...Object.entries(CHARACTER_DISPLAY_NAMES).map(([key, name]) => [`${key[0].toUpperCase()}${key.slice(1)}`, name] as const),
 ]
 const word = (text: string) => new RegExp(`\\b${text}\\b`, "g")
-const TO_CURRENT = RENAMED_TEXT.map(([former, current]) => [word(former), current] as const)
+const TO_CURRENT = [
+    // Older hosts included titles in ability text. Never add them back to outgoing text.
+    [word("Abel, o Flagelante"), "Abel"],
+    [word("Bolor, o Decompositor"), "Bolor"],
+    [word("Kirido, o Espadachim Negro"), "Kirido"],
+    [/Godric, the War Bishop,/g, "Godric"],
+    [/Maximus, o Último Centurião\],/g, "Maximus]"],
+    ...RENAMED_TEXT.map(([former, current]) => [word(former), current] as const),
+] as const
 const TO_FORMER = RENAMED_TEXT.map(([former, current]) => [word(current), former] as const)
 
 /** Shows replicated text (ability name, ability description) with this version's names. */

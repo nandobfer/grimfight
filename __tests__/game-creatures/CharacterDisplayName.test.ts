@@ -20,7 +20,7 @@ import type { Creature } from "../../src/game/creature/Creature"
 
 /** The text the previous version built: the same sentence with the former names. */
 const previousVersionText = (text: string) =>
-    Object.entries(CHARACTER_DISPLAY_NAMES).reduce((t, [k, name]) => k === "abel" ? t : t.replaceAll(name, k[0].toUpperCase() + k.slice(1)), text.replace("Gnu's Rage", "Guinsoo's Rage"))
+    Object.entries(CHARACTER_DISPLAY_NAMES).reduce((t, [k, name]) => t.replaceAll(name, k[0].toUpperCase() + k.slice(1)), text.replace("Gnu's Rage", "Guinsoo's Rage"))
 
 /** What the character sheet shows of the replicated ability: as received (previous version) or localized (this version). */
 const sheetText = (version: "previous" | "current", details: { ability: string; description: string }) =>
@@ -38,13 +38,24 @@ const REGISTERED_KEYS = [
 const FORMER_NAMES = ["Megumin", "Lalatina", "Banguela", "Arthas", "Ragnaros", "Fandral", "Rukia", "Chichi", "Melisandre", "Jadis", "Statikk", "Guinsoo"]
 
 describe("nome exibido dos personagens", () => {
-    it("exibe apenas Cássio, com acento, na Torre e na Aventura", () => {
-        const definition = CharacterRegistry.definition("cassio")
-        expect(definition.name).toBe("cassio")
-        expect(characterDisplayName("cassio")).toBe("Cássio")
-        expect(definition.displayName).toBe("Cássio")
-        expect(definition.sheet(1).displayName).toBe("Cássio")
-        expect(heroDisplayName("cassio")).toBe("Cássio")
+    it.each([
+        ["cassio", "Cássio"], ["bolor", "Bolor"], ["abel", "Abel"],
+        ["kirido", "Kirido"], ["godric", "Godric"], ["maximus", "Maximus"],
+    ])("exibe %s sem título na Torre e na Aventura", (key, name) => {
+        const definition = CharacterRegistry.definition(key)
+        expect(definition.name).toBe(key)
+        expect(characterDisplayName(key)).toBe(name)
+        expect(definition.displayName).toBe(name)
+        expect(definition.sheet(1).displayName).toBe(name)
+        expect(heroDisplayName(key)).toBe(name)
+        expect(definition.describe(1)).not.toContain(`${name}, `)
+    })
+
+    it("retira títulos de fichas recebidas de anfitriões antigos sem quebrar a marcação", () => {
+        expect(localizeCharacterText("Abel, o Flagelante e Bolor, o Decompositor")).toBe("Abel e Bolor")
+        expect(localizeCharacterText("[primary.main:Kirido, o Espadachim Negro]")).toBe("[primary.main:Kirido]")
+        expect(localizeCharacterText("[primary.main:Maximus, o Último Centurião], golpeia")).toBe("[primary.main:Maximus] golpeia")
+        expect(localizeCharacterText("Godric, the War Bishop, raises")).toBe("Godric raises")
     })
 
     it("preserva as chaves dos jogáveis e os nomes das feras invocadas", () => {
@@ -62,14 +73,13 @@ describe("nome exibido dos personagens", () => {
     it("os renomeados mostram o nome novo e os demais a chave com inicial maiúscula", () => {
         for (const key of REGISTERED_KEYS) {
             const shown = characterDisplayName(key)
+            expect(shown, key).not.toContain(",")
             if (renamedCharacter(key)) expect(shown).toBe(CHARACTER_DISPLAY_NAMES[key])
             else expect(shown).toBe(key[0].toUpperCase() + key.slice(1))
             expect(CharacterRegistry.definition(key).displayName).toBe(shown)
             expect(CharacterRegistry.definition(key).sheet(1).displayName).toBe(shown)
         }
         expect(characterDisplayName("megumin")).toBe("Megamin")
-        expect(characterDisplayName("abel")).toBe("Abel, o Flagelante")
-        expect(localizeCharacterText("Abel, o Flagelante")).toBe("Abel, o Flagelante")
         expect(characterDisplayName("rokmora")).toBe("Rokmora")
         expect(characterDisplayName("luna")).toBe("Luna")
         expect(renamedCharacter("skeleton")).toBeUndefined()
