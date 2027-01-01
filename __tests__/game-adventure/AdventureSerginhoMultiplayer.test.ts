@@ -2,6 +2,51 @@ import {court} from '../support/serginho'
 import {expect,it,vi} from 'vitest'
 import {AdventureA10Events} from '../../src/game/systems/Adventure/Multiplayer/AdventureA10Events'
 import * as fx from '../../src/game/fx/SerginhoFx'
+import {AdventureCombatEvents} from '../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents'
+import {shadowVisuals} from '../../src/game/fx/visual/EffectVisualRegistry'
+
+it('draws suction and transformation only once across generic and summon replication',()=>{
+    const host=court(), guest=court()
+    host.raise().unit.id='summon:1'
+    host.raise().unit.id='summon:2'
+    const setup=({scene,m}:ReturnType<typeof court>,authority:boolean)=>{
+        const active:Phaser.GameObjects.Sprite[]=[]
+        const created:string[]=[]
+        Object.assign(scene,{
+            children:{list:[]},camera:{id:1},
+            perRoundFx:{add:(s:Phaser.GameObjects.Sprite)=>active.push(s),getChildren:()=>active},
+            textures:{exists:()=>true,get:()=>({has:()=>true})},
+            tweens:{add:()=>({remove(){}})},
+            add:{sprite:(x:number,y:number,key:string,frame:string)=>{
+                created.push(key)
+                const sprite=new Phaser.GameObjects.Sprite(scene,x,y,key,frame)
+                return Object.assign(sprite,{texture:{key},frame:{name:frame},rotation:0,
+                    originX:.5,originY:.5,alpha:1,active:true,visible:true,play:()=>sprite,setFrame:()=>sprite,setFlip:()=>sprite})
+            }},
+        })
+        const combat=new AdventureCombatEvents(scene,{host:authority,send:vi.fn()} as never,[m],new Map(),vi.fn())
+        return {combat,special:new AdventureA10Events(scene,[m]),created}
+    }
+    const sender=setup(host,true),receiver=setup(guest,false)
+    const effects=['absorb','transform','crown'].map(name=>shadowVisuals.get(name)!)
+    const clips=effects.map(v=>vi.spyOn(v,'createAnimation').mockReturnValue(v.textureKey))
+    try{
+        expect(host.m.castAbility()).toBe(true)
+        fx.shadowFx(host.m,'crown')
+        const [absorb,transform,crown]=effects.map(v=>v.textureKey)
+        expect(sender.created).toEqual([absorb,absorb,transform,crown])
+        const frame={shots:sender.combat.capture(),special:sender.special.capture()}
+        for(let i=0;i<2;i++){
+            receiver.combat.apply(frame.shots)
+            receiver.special.apply(frame.special)
+        }
+        expect(receiver.created.sort()).toEqual([absorb,absorb,transform,crown].sort())
+        expect(sender.combat.capture(true).map(s=>s[1])).toEqual([crown])
+    }finally{
+        for(const clip of clips)clip.mockRestore()
+        for(const side of [sender,receiver]){side.special.dispose();side.combat.dispose()}
+    }
+})
 
 it('shows each cast once when the live and return frames are lost',()=>{
     const {m,scene,raise}=court()

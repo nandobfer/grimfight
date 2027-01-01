@@ -1,5 +1,9 @@
 # GRI-273 — Serginho, o Monarca das Sombras
 
+## Revisão 3 — 4 testes aprovados
+
+`__tests__/game-adventure/AdventureSerginhoMultiplayer.test.ts` aplica a captura genérica e o estado das sombras no mesmo quadro, com Phaser simulado. Para duas sombras já absorvidas, o convidado criava quatro sucções e duas transformações. Agora cria duas sucções e uma transformação mesmo com repetição do quadro. A coroa continua na captura genérica, inclusive na sincronização completa.
+
 ## Revisão 2 — 5 testes aprovados
 
 - `__tests__/game-adventure/AdventureSerginhoMultiplayer.test.ts`: sem o quadro vivo, a réplica antes omitia ambos os efeitos. Agora recebe sucção e transformação uma vez por conjuração com uma sombra, mesmo com omissão intermediária e perda do quadro de retorno. A reconexão permanece silenciosa.

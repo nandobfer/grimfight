@@ -96,6 +96,8 @@ Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e 
 
 ## Serginho e a Guarda Real (GRI-273)
 
+`AdventureA10Events` é a única fonte da sucção e da transformação no convidado. `AdventureCombatEvents` exclui esses sprites da captura e da aplicação genéricas, inclusive em sincronizações completas.
+
 O anfitrião resolve a extração. A réplica recebe o resultado associado à vítima e ao andar, a forma no quadro de combate, as sombras visíveis em AdventureA10Events e a composição na ficha. As mudanças de rolagens de Destiny invalidam a ficha dos personagens afetados.
 
 Cada quadro da Assimilação identifica a conjuração por dono e sequência. Para cada sombra absorvida, envia ID de invocação, ID permanente, posição e profundidade. O convidado apresenta uma transformação por conjuração e uma sucção por sombra mesmo que tenha perdido o quadro da unidade viva. A sincronização completa registra a ocorrência silenciosamente. O retorno usa o vínculo da sombra com o dono.
