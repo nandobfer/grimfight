@@ -4,6 +4,8 @@ import { LunaProtection } from "../../src/game/creature/classes/luna/LunaProtect
 import { ECLIPSE_SHIELD_DURATION_MS as duration } from "../../src/game/creature/classes/luna/LunaAspects"
 import { AdventureReplication } from "../../src/game/systems/Adventure/Multiplayer/AdventureReplication"
 import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
+import { AdventureFallenLegion } from "../../src/game/systems/Adventure/Multiplayer/AdventureFallenLegion"
+import { AdventureUrielEffects } from "../../src/game/systems/Adventure/Multiplayer/AdventureUrielEffects"
 import { AdventureProtocol } from "../../src/game/systems/Adventure/Multiplayer/AdventureProtocol"
 import { version } from "../../src/game/systems/Adventure/Multiplayer/AdventureLobby"
 import { writeFileSync } from "node:fs"
@@ -27,6 +29,8 @@ it.each(["front", "back"] as const)("keeps the %s resource hidden on consecutive
     const guest = Object.assign(Object.create(AdventureReplication.prototype), {
         game: scene,
         actors: [u],
+        legions: new AdventureFallenLegion(),
+        solar: new AdventureUrielEffects([u]),
         party: [{ encounter: { playerId: "guest" } }],
         session: { host: false, id: "guest" },
         economy: {},
@@ -58,6 +62,8 @@ it("sends the remaining external shield and drops the expired sphere in the next
     const host = Object.assign(Object.create(AdventureReplication.prototype), {
         game: scene,
         actors: [u],
+        legions: new AdventureFallenLegion(),
+        solar: new AdventureUrielEffects([u]),
         party: [{}],
         extras: new Map(),
         combat,
@@ -135,6 +141,8 @@ it("sends overlapping volleys through the fast frame and reconstructs trails loc
     const host = Object.assign(Object.create(AdventureReplication.prototype), {
         game: scene,
         actors,
+        legions: new AdventureFallenLegion(),
+        solar: new AdventureUrielEffects(actors),
         party: [{}],
         extras: new Map(),
         combat: publisher,
