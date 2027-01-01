@@ -142,7 +142,7 @@ Em paredes e interceptações, o contato sagrado inclui o deslocamento que o Arc
 
 LunarArrow representa o tiro de arco, o orbe e as flechas Holy de Luna. LunaQuiver usa tempo de combate e apenas as extras podem mudar de alvo. Cada extra aplica o dano capturado com crítico independente, sem a dispersão nem os efeitos do ataque básico.
 
-Quando Luna morre, a Aljava cancela as flechas extras. A flecha e o orbe básicos já lançados continuam até o contato ou a limpeza do combate. A confirmação de contato escolhe um único som para a flecha arcana: bloqueio ou absorção têm prioridade sobre `holyTouch`.
+Quando Luna morre, a Aljava cancela as flechas extras. A flecha e o orbe básicos já lançados continuam até o contato ou a limpeza do combate, inclusive ao retomar um checkpoint da Aventura com Luna morta. A confirmação de contato escolhe um único som para a flecha arcana: bloqueio ou absorção têm prioridade sobre `holyTouch`.
 
 No cooperativo, AdventureProtocol compacta as posições e os quadros das flechas arcanas e impactos lunares. O convidado reconstrói o rastro a partir do movimento interpolado. Se a mensagem ainda exceder o limite do canal, o quadro leva uma amostra desses visuais distribuída pelas salvas. O anfitrião resolve todos os projéteis, inclusive os que ficaram fora da amostra.
 

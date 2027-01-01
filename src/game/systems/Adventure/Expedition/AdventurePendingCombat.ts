@@ -413,7 +413,10 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
     LunaProtection.live.get(u)?.destroy()
     if (u instanceof Luna) u.eclipseShield.restore(s.eclipseShields, s.lunarShield)
     if (u.active && s.lunarShield) LunaProtection.show(u, s.lunarShield)
-    if(u.active&&u instanceof Luna&&s.lunarShots?.length)u.ensureQuiver().restore(s.lunarShots,units)
+    if (u instanceof Luna && s.lunarShots?.length) {
+        const shots = u.active ? s.lunarShots : s.lunarShots.filter(shot => shot.kind !== "arcane" && shot.wait === 0)
+        if (shots.length) u.ensureQuiver().restore(shots, units)
+    }
     if(u instanceof Neryssa) for(const {target,...state} of s.tides??[])
         new LifeTide(u,state,target ? units.get(target) : undefined)
     if (u instanceof Vania || u instanceof Frank || u instanceof Reno || u instanceof Statikk) u.attacksCount = s.attacks ?? 0

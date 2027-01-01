@@ -6,6 +6,7 @@ import { LunaProtection } from "../../src/game/creature/classes/luna/LunaProtect
 import { AdventureCombat } from "../../src/game/systems/Adventure/AdventureController"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 import { LunarArrow } from "../../src/game/objects/Projectile/LunarArrow"
+import { Luna } from "../../src/game/creature/classes/Luna"
 import { Edno } from "../../src/game/creature/classes/Edno"
 import { EDNO_AEGIS_DURATION_MS } from "../../src/game/creature/classes/EdnoAegis"
 
@@ -50,6 +51,45 @@ it.each([false, true])("spends Aegis before Blessing across a checkpoint (spill:
         expect(hero.shield).toBeCloseTo(left)
         expect(LunaProtection.live.get(hero)?.amount).toBeCloseTo(left)
     }
+})
+it.each(["middle", "back"] as const)("resumes the %s basic shot exactly once after Luna dies", (stance) => {
+    const live = setup(stance)
+    live.addPlayer(new Luna(live.scene, "survivor"), 80, 150)
+    live.u.landAttack()
+    live.u.health = 0
+    live.u.die()
+    const saved = structuredClone(pendingCombat(live.u, new Map([[live.t, "target"]]), 0))
+    expect(saved.lunarShots?.map(s => s.kind)).toEqual([stance === "middle" ? "arrow" : "orb"])
+    const next = setup(stance)
+    next.addPlayer(new Luna(next.scene, "survivor"), 80, 150)
+    next.u.health = 0
+    next.u.active = false
+    const ids = new Map([[next.t, "target"]])
+    const before = next.t.health
+    const damage = vi.spyOn(next.t, "takeDamage")
+    const onHit = vi.spyOn(next.u, "onHit")
+    resumeCombat(next.u, saved, new Map([["target", next.t]]))
+    expect(next.u.quiver?.snapshot(ids)).toEqual(saved.lunarShots)
+    expect(damage).not.toHaveBeenCalled()
+    next.scene.events.emit("update", 500, 500)
+    next.resolveProjectiles()
+    next.resolveProjectiles()
+    expect(next.t.health).toBeLessThan(before)
+    expect(damage).toHaveBeenCalledOnce()
+    expect(onHit).toHaveBeenCalledExactlyOnceWith(next.t)
+    expect(pendingCombat(next.u, ids, 500).lunarShots).toEqual([])
+})
+it.each([0, 500])("discards arcane arrows saved at %i ms when restoring an inactive Luna", (elapsed) => {
+    const { u, t, scene } = setup("middle")
+    u.landAttack()
+    scene.events.emit("update", elapsed, elapsed)
+    const saved = pendingCombat(u, new Map([[t, "target"]]), elapsed)
+    expect(saved.lunarShots?.some(s => s.kind === "arcane" && (s.wait === 0) === (elapsed > 0))).toBe(true)
+    const next = setup("middle")
+    next.u.active = false
+    next.u.health = 0
+    resumeCombat(next.u, saved, new Map([["target", next.t]]))
+    expect(next.u.quiver?.snapshot(new Map([[next.t, "target"]])).map(s => s.kind)).toEqual(["arrow"])
 })
 it("resumes the pending attack frame exactly once before drawing a volley", () => {
     const { u, t, lastPlay } = setup("middle")
