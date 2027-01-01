@@ -395,6 +395,8 @@ Os escudos são desenhados com `Phaser.GameObjects.Graphics` com mistura aditiva
 
 ### Uriel
 
+Na Torre e na Aventura, o perfil de Uriel define a mana máxima de Ira Celestial. A mana inicial é fixa e independe desse limite. Aumentar o limite espaça as conjurações e aumenta a queimadura de Incendiary por conjuração. O dano do corte é independente dos danos da aura, do impacto e do solo.
+
 Nos dois cortes, a entrada na pose de impacto aplica o dano e posiciona o rastro no contato. O tween anima apenas a dissipação. A Aventura salva a orientação e o tempo de contato de cada varredura separadamente. Saves antigos com golpes pendentes conservam a temporização anterior. O anfitrião inclui a posição, o raio, a identidade e a idade de cada dissolução enquanto ela está visível. O convidado entra no quadro correspondente uma única vez, mesmo se perder as últimas atualizações do selo.
 
 As proporções exibidas na ficha e o dano nascem da mesma definição em `UrielRules`. Ao continuar uma partida, a conjuração pendente e os solos já criados conservam os danos salvos. A luz pessoal acompanha a ocupação da aura e a preparação; cada solo ilumina sua posição original até a dissolução. `UrielLighting` respeita o orçamento gráfico e reutiliza a luz de exploração do herói na Aventura, preservando a visão do grupo.
