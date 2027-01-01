@@ -24,7 +24,8 @@ function clip(name: string, width: number, height: number, draw: FxLayer["draw"]
         layers: [
             {
                 id: name,
-                draw,
+                draw: (time, random, palette) =>
+                    `<g opacity="${0.94 + 0.06 * random()}">${draw(time, random, palette)}</g>`,
                 opacity: loop
                     ? 1
                     : [
@@ -46,7 +47,7 @@ export const abelEffects = [
     clip("veil",30,14,t=>`<ellipse rx="13" ry="5" fill="url(#mist)"/><path d="M-12 -1L-6 -2L12 1L6 2Z" fill="#ffae13"/><path d="M-10 -1L10 1" stroke="#fffde5" stroke-width="${1.4+.4*Math.cos(2*Math.PI*t)}"/>`,true),
     clip("links",26,14,t=>`<ellipse rx="11" ry="5" fill="url(#mist)"/>`+
         [-8,-4,0,4,8].map((x,i)=>`<ellipse cx="${x}" rx="2.3" ry="${i%2?1:1.8}" fill="#ff9300" stroke="#fff6aa" stroke-width="${1+.3*Math.sin(2*Math.PI*t+i)}"/>`).join(""),true),
-    clip("grace",80,80,(t,r,p)=>radial(12,()=>`<path transform="translate(${(34-t*29)*(.7+r()*.3)})" fill="${p.ivory}" d="M-4 0L1 -2L4 0L1 2Z"/>`)),
+    clip("grace",80,80,(t,r,p)=>radial(12,()=>`<path transform="translate(${(34-t*29)*(.7+r()*.3)}) scale(${1 + 0.35 * Math.sin(Math.PI*t)})" fill="${p.ivory}" d="M-4 0L1 -2L4 0L1 2Z"/>`)),
     clip("ward",80,80,(t,r,p)=>`<circle r="${22+8*t}" fill="url(#mist)" fill-opacity=".35" stroke="${p.gold}" stroke-width="2"/>`+radial(12,i=>`<g transform="translate(${22+8*t})"><path stroke="${p.ivory}" d="M-4 0h8M2 -3v6"/>${i%2?links(2):""}</g>`)),
     clip("penance",96,96,(t,r,p)=>`<circle r="${8+26*Math.sin(t*Math.PI)}" fill="url(#mist)"/>`+radial(16,i=>i%4===0?`<g transform="rotate(45) translate(0 ${16-14*t})">${links(6)}</g>`:`<ellipse cy="${t*(16+24*r())}" rx="2" ry="4" fill="${p.blood}"/>`)),
     clip("flail",28,28,t=>`<circle r="${12+Math.cos(t*Math.PI*2)}" fill="url(#mist)"/><path stroke="#ffffdb" stroke-width="2" d="M0 -6V6M-4 -2H4"/>`,true),

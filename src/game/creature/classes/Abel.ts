@@ -53,7 +53,7 @@ export class Abel extends Character {
         return true
     }
     private get faith() {
-        return !this.replicatedStats ? martyrdom(this.health, this.maxHealth) : 1
+        return !this.replicatedStats && this.health > 0 ? martyrdom(this.health, this.maxHealth) : 1
     }
     override get attackDamage() { return super.attackDamage * this.faith }
     override get abilityPower() { return super.abilityPower * this.faith }

@@ -1,6 +1,6 @@
 import type { PartDef, Pose, PoseLibrary, RigDef, RigView, SkinDef } from "../../../scripts/creature-rig/types.ts"
 import { solveSkeleton } from "../../../scripts/creature-rig/skeleton.ts"
-import { proportionedHumanoidRig } from "../rig/humanoid.ts"
+import { HUMANOID_FEET, proportionedHumanoidRig } from "../rig/humanoid.ts"
 import {
     DEFAULT_WALK_STYLE,
     frontArms,
@@ -68,7 +68,7 @@ const gait: WalkStyle = {
     stride: 24,
     knee: 30,
     lift: 2,
-    bob: 1,
+    bob: 0,
     pelvisSway: 1,
     armSwing: 10,
     frontArmSwing: 6,
@@ -96,7 +96,9 @@ for (const [id, pose] of Object.entries(poses)) {
             cast_1:[-3,22],cast_2:[35,31],cast_3:[43,39],cast_4:[17,48],
         }
         const swing = id.startsWith("walk_") ? 5*Math.sin(Number(id.slice(5))*2*Math.PI/WALK_FRAMES) : id==="idle_1" ? -3 : 0
-        const [bx,by] = arc[id] ?? [x-(side?17:10)+swing,y+7]
+        const [bx, arcY] = arc[id] ?? [x-(side?17:10)+swing,y+7]
+        // Leave room for the rotated iron spikes and their outline above the planted soles.
+        const by = Math.min(arcY, HUMANOID_FEET.y - 11)
         views[view]={ ...pose.views?.[view], weapon:{x:bx-10,y:by-51,rot:swing*6},
             tether:{x:x-14,y:y-44,rot:Math.atan2(by-y,bx-x)*180/Math.PI,sx:Math.hypot(by-y,bx-x)/28} }
     }

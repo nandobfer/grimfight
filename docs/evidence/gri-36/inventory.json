@@ -1041,11 +1041,11 @@
       "kind": "character",
       "after": {
         "visual": "spritesheets/characters/abel.png",
-        "page": "462x839x4",
-        "rgbaBytes": 1550472,
-        "rgbaKiB": 1514.1,
-        "fileBytes": 408124,
-        "pngBytes": 358842,
+        "page": "538x715x4",
+        "rgbaBytes": 1538680,
+        "rgbaKiB": 1502.6,
+        "fileBytes": 374197,
+        "pngBytes": 324915,
         "playedFrames": 128,
         "namedFrames": 116,
         "uniqueFrames": 100

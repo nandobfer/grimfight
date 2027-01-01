@@ -333,7 +333,7 @@ Bruto Infernal, Espectro, Arquidemônio e Lich usam peças por espécie em `asse
 
 ### Abel
 
-A corrente liga o punho resolvido pelo esqueleto à esfera, com arco próprio para cada ataque e direção. Depois de alterar as poses, execute `pnpm exec node scripts/creature-rig/abel-anchors.ts` e `pnpm atlas:creatures`. O primeiro comando calcula as posições locais por quadro para as camadas persistentes; o segundo gera o atlas e o portrait.
+A corrente liga o punho resolvido pelo esqueleto à esfera, com arco próprio para cada ataque e direção. A altura da esfera reserva espaço para as pontas e o contorno do mangual acima da linha dos pés. Depois de alterar as poses, execute `pnpm exec node scripts/creature-rig/abel-anchors.ts` e `pnpm atlas:creatures`. O primeiro comando calcula as posições locais por quadro para as camadas persistentes; o segundo gera o atlas e o portrait.
 
 ## Legião dos Caídos (GRI-266)
 
