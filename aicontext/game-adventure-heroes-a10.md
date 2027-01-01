@@ -8,6 +8,7 @@
 | Helyna | Flecha e cura dupla, urso com fúria ou gato com energia | Curar feridos, defender ou saltar sobre o alvo | Druid, Feral | Rabadon |
 | Chichi | Corpo a corpo e Ki Clone | Proteger, preparar orbes ou canalizar cura | Attacker, Swift | Guinsoo |
 | Melo | Holybolt e Healing Prayer | Curar por fração de vida, inclusive a própria | Sorcerer, Holy, Cleric | Bluebuff |
+| Neryssa | Esfera de água e Maré da Vida | Alternar dano de gelo e escudos por fração de vida na região local | Druid, Sorcerer, Winter | Rod |
 | Jacrost | Snowball e Geada Protetora | Proteger aliados e congelar inimigos no impacto | Winter, Cleric | Shojin |
 | Melisandre | Fireball e Fire Empowerment | Fortalecer aliados locais em combate | Incendiary, Cleric | Nashor |
 | Dranho | Arcane Communion contínua | Canalizar parado, usando AP dos aliados permanentes locais | Arcanist, Cleric | Archangelstaff |
@@ -48,3 +49,6 @@ Se a presa morrer antes do impacto, o anfitrião repete a seleção com os mesmo
 O Chamado, o início de um ataque e o compromisso do corvo com uma presa iniciam o relógio de combate antes do impacto. O vínculo bloqueia a troca também durante o voo exposto e limpa as fúrias ao sair de combate. O rasante consulta a folga do corpo até a presa e pode seguir um ponto da rota; sem passagem segura entra em recuperação sem acertar.
 
 O registro de consumos do andar distingue assento humano ou NPC, slot da fera e item original. Trocar a espécie ou reinvocar preserva os consumos. O progresso da cópia equipada volta na retomada pelo mesmo identificador, com leitura dos IDs de tentativa antigos dentro da respectiva fera. O convidado recebe o recurso atual, tipo e capacidade e mantém uma barra por invocação até sua remoção.
+## Neryssa — Maré da Vida (GRI-262)
+
+`AdventureLifeTide` fixa a área da sala ou do corredor na partida da corrente e consulta o engajamento do inimigo, a percepção individual e a cobertura. A retomada usa os IDs físicos de `AdventurePendingCombat`, preservando posição, tempo do trecho, região, multiplicador e contadores. O lado e a velocidade derivam dos impactos realizados. A ausência de `tides` significa nenhuma corrente pendente.

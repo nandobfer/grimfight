@@ -1,5 +1,13 @@
 # Game Creatures
 
+### Cássio · Últimos Ritos
+
+O sumiço oculta também os ícones equipados. Ao reaparecer, Cássio libera o bloqueio de mira do ritual. Se Night Edge ativar em seguida, a proteção do item segue seu próprio prazo, inclusive após retorno e retomada da Aventura. A preferência pela vítima sobrevivente acompanha o encontro enquanto o controlador verifica alcance e mira a cada decisão.
+
+O congelamento preserva o retorno ao sincronizar o corpo físico. Na Torre, se a adaga encerrar a batalha, o retorno acontece na transição para preparação. A fragmentação da cruz pode terminar durante a preparação e é descartada ao iniciar outra rodada.
+
+`Cassio` compartilha a execução da Torre e da Aventura. A mana inicial pertence à preparação. `canStartAbility` reserva a vítima antes de gastar mana; `LastRites` compara frações de vida em ordem estável. Sem vítima, a barra permanece cheia. O desaparecimento bloqueia dano e mira mantendo a unidade ativa. A adaga resolve um único golpe Holy crítico elegível, com AD e AP efetivos. Os cortes da cruz são visuais. O retorno revalida o espaço, mantém a formação de preparação e libera o controle. Cada execução possui seu próprio `Lifetime`.
+
 ## Congelamento em combate
 
 O congelamento interrompe o canal de Dranho, as investidas e o retorno de Rukia, o salto e o golpe pendente de Fandral e as preparações de Jacrost, Yue e Robilton. As correntes de Silvia ainda causam dano, mas o puxão e a atração do buraco negro não movem vítimas congeladas. Saulo suspende a corrida, a correção de borda e a emissão de gás. As nuvens existentes, a Blizzard e a onda de Ymir já lançada continuam.
@@ -12,12 +20,22 @@ O nome de registro de cada personagem (`CharacterRegistry`, `CharacterDto.name`,
 
 ## Features
 
+### Godric · Bispo da Guerra
+
+`Godric` é Holy / Attacker, corpo a corpo. Alterna os cortes por instância. A mana cheia aguarda o golpe em curso e um alvo válido; a oração ocupa a próxima oportunidade antes de outro ataque. O cast normal dispara Holy e o sino. `DivineFervor` controla a preparação e a espada consagrada, inclusive na Aventura.
+
 ### Rodolfo — Fate Sorcery
 
 `Rodolfo` seleciona o alvo e resolve `rollDestiny` pelas faixas de `RodolfoDestiny`. Água e terra usam projéteis. A corrente resolve os contatos imediatamente por `ChainLightning.strike`, com pulsos de Rodolfo e acompanhamento visual dos pontos ainda ativos. O Statikk usa os pontos fixos originais. `RodolfoNukeFx` captura o centro na conjuração, consulta as vítimas na detonação e continua após a morte do conjurador enquanto a luta durar. O contador interpolado decide a passagem da preparação para a detonação, inclusive se o sprite se perder. `Game.onHitFx` continua responsável por `FireHit` e `LightningHit`.
 
 ### Mordred
 `Rogue.castAbility` emite a saída do Shadow Step antes de `teleportTo` e a chegada após `takeDamage`, na posição corrigida pela arena. `ShadowStepSmokeFx` mantém as nuvens fixas mesmo com movimento ou morte das unidades. Sem alvo válido, a proteção inicial permanece e nenhum dos dois efeitos começa. O dano e a atualização de direção são síncronos e independentes dos clipes.
+
+### Bolor
+
+Bolor, o Decompositor, é um druida corpo a corpo com Poisoner e Deatheater. Simbiose Fúngica lê continuamente o poder mágico das fontes e o bônus de Druida, incorporando-os ao ataque antes da amplificação física. A ficha mostra o poder já convertido. Cada contato básico confirmado, dado ou recebido, planta um esporo no adversário antes da reação de mana. O vínculo pertence ao par dono e hóspede, sobrevive a recálculos e à morte do dono e termina com o hóspede, a colheita ou a rodada.
+
+Colheita Macabra guarda a mana na ausência de infecções. Quando há hospedeiros, consome o conjunto antes de qualquer reação, cura o dono em conjunto e causa veneno em cada hospedeiro, sem exigir alvo atual. O crescimento visual por hospedeiro é limitado e independe da contagem do combate. A incubação é silenciosa.
 
 ### Antonio
 Antonio é um personagem jogável registrado como `antonio`, um bruiser corpo a corpo ligado às identidades de veneno e feral. Ele usa atlas e portrait do rig.
@@ -177,10 +195,11 @@ Mage é uma personagem jogável registrada como `megumin`. Ela usa `Fireball` no
 
 `castAbility` calcula dano pelo fluxo padrão do `Creature`, aplica dano fire ao alvo e cria `Explosion` para afetar inimigos adjacentes conforme a implementação do FX/sistema. `refreshStats` inicializa mana conforme a regra atual da personagem. A escolha da animação de ataque vem de `AlternatingAttackCharacter`, compartilhada com Melo.
 
-### Knight
-Knight é um personagem jogável registrado como `maximus`. Sua habilidade cria um escudo mágico em si mesmo e trava mana enquanto o escudo existir.
+### Knight — Maximus, o Último Centurião
 
-`castAbility` cria `MagicShieldFx`, chama `gainShield` com a fórmula atual da classe e registra listener de `shield-broken` para destravar mana. O teste desse contrato deve focar no estado de mana e no registro do listener, não no valor do escudo.
+`maximus` mantém Colossi/Noble e o ataque básico corpo a corpo. `FallenLegion` captura a proteção concedida e os reforços por AP sobre a base do nível. A absorção consome primeiro a parcela da Legião. Os pares entram nos marcos da parcela própria. A quebra ordena o avanço na última direção anunciada e trava a mana até a conclusão lógica. A dissolução permite uma nova conjuração.
+
+A formação e as lanças compartilham `Formation` e `Battlefield` com a apresentação. O impacto básico captura os contatos antes do ganho de mana. Cada vítima recebe um dano físico agregado por estocada. Durante a marcha recebe um único empurrão, com esmagamento e atordoamento somente em parede sólida. Legionários não são unidades do time.
 
 ### Melo
 Melo é um personagem jogável registrado como `melo`. Ele usa `Holybolt` no ataque básico e sua habilidade cura aliados priorizando os que têm menor proporção de vida.
@@ -381,3 +400,6 @@ Os escudos são desenhados com `Phaser.GameObjects.Graphics` com mistura aditiva
 `OmenRaven` regenera energia proporcionalmente à sua velocidade de ataque efetiva em relação à base. A velocidade efetiva já inclui as fúrias; o ganho de energia não as multiplica novamente. A barra cheia só inicia um novo rasante em órbita e com alvo válido. A velocidade de ataque não encurta a exposição.
 
 O corvo mantém a presa enquanto ela estiver válida. Se ela morrer antes do impacto, inclusive por reação ao último deslocamento, o mesmo rasante segue para o menor percentual de vida entre os inimigos alcançáveis. Sem substituta, o corvo recupera a carga e cumpre a recuperação e a subida. Perder temporariamente a mira sobre uma presa viva não restitui energia. Um abate pelo próprio rasante conclui o ataque.
+### Neryssa — Maré da Vida
+
+`Neryssa` alterna ataques e libera uma `LifeTide` por lançamento. `lifeTideImpactCount` compara AP efetivo à base do nível, também disponível em `CharacterSheet`. O total fica fixo; cada chegada recalcula potência, dano ou proteção. O alvo válido permanece durante o voo. A troca por invalidação mantém o lado e o impacto pendente. Morte posterior e congelamento permitem continuar; descarte da rodada ou destruição da dona encerra a corrente.

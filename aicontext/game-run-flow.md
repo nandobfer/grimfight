@@ -34,6 +34,7 @@ O áudio da Torre acompanha a largada aceita e o retorno dos callbacks de resolu
 - Na hidratação, a escolha especial exige andar elegível sem resgate e a do augment exige uma bigorna escolhida no andar. As chaves válidas mantêm sua ordem, inclusive em testes de arena, sem novo sorteio. A lista de cards para selecionar um augment continua transitória.
 - `RunProgression.rerollAugment` permite um reroll por posição da oferta vigente. Valida andar, posição e identidade antes do sorteio. Só a instância substituída perde a validade; as demais continuam selecionáveis. O controle dos rerolls é descartado junto com a oferta.
 - Cada run tem uma identidade (`runId`), salva no progresso e no recorde.
+- `storePrdMisses` guarda as atualizações consecutivas da loja sem oferta relevante. É zerado por `startNewRun`, restaurado com o progresso (saves antigos começam em zero), persistido no mesmo lote da loja e nunca avança na restauração, na recuperação de uma loja ausente ou em atualizações recusadas pelas guardas de preparação e saldo.
 - `restore` aplica o progresso salvo; `startNewRun` volta aos valores de run nova.
 
 ### RunPersistence

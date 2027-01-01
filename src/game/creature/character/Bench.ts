@@ -7,6 +7,7 @@ import { CharacterRegistry } from "../CharacterRegistry"
 import { sanitizeBenchDtos, toBenchDto } from "./BenchDto"
 import { Character, CharacterDto } from "./Character"
 import { PlayerTeam } from "./PlayerTeam"
+import { completesCharacterMerge } from "./StoreOfferPolicy"
 
 export class Bench {
     team: PlayerTeam
@@ -220,7 +221,7 @@ export class Bench {
         const matchingCharsInBoard = this.team.getMatchingCharacters(name, level)
         const matchingCharsInBench = this.getMatchingCharacter(name, level, id)
 
-        return { matchingCharsInBench, matchingCharsInBoard, wouldLevelUp: matchingCharsInBench.length + matchingCharsInBoard.length >= 2 }
+        return { matchingCharsInBench, matchingCharsInBoard, wouldLevelUp: completesCharacterMerge(matchingCharsInBoard.length, matchingCharsInBench.length) }
     }
 
     getHighestLevelChar() {

@@ -316,3 +316,30 @@ it("tracks effective movement, range and stacks outside economic panels and dist
     u.baseMaxMana = 0
     expect(abilityState(characterDetails(unit), 0, 1)).toBe("Passiva")
 })
+
+it("publishes Fervor expiry and changes to the Legion count independently", () => {
+    const shared = {
+        baseMaxMana: 100,
+        casting: false,
+        speed: 10,
+        items: [],
+        calculateAttackRange: () => 32,
+        getAbilityDescription: () => "",
+    }
+    const godric = { ...shared, name: "godric", texture: { key: "godric_fervor" } }
+    const maximus = { ...shared, name: "maximus", manaLocked: true, legion: { active: true, state: { count: 4 } } }
+    const godricUnit = godric as unknown as Creature
+    const maximusUnit = maximus as unknown as Creature
+    const godricDetails = characterDetails(godricUnit)
+    const maximusDetails = characterDetails(maximusUnit)
+    expect(godricDetails).toMatchObject({ active: true, legionCount: undefined })
+    expect(maximusDetails).toMatchObject({ active: true, legionCount: 4 })
+    const hits = { arcanist: 0 }
+    const stats = {} as NonNullable<Parameters<typeof characterChanged>[0]>["stats"]
+    godric.texture.key = "godric"
+    maximus.legion.state.count = 6
+    expect(characterChanged({ details: godricDetails, stats, hits }, godricUnit)).toBe(true)
+    expect(characterChanged({ details: maximusDetails, stats, hits }, maximusUnit)).toBe(true)
+    expect(abilityState(characterDetails(godricUnit), 30, 100)).toBe("Carregando")
+    expect(characterDetails(maximusUnit)).toMatchObject({ active: true, legionCount: 6 })
+})

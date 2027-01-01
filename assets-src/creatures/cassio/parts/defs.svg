@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+
+  <radialGradient id="ca-skin" cx="36%" cy="30%" r="78%">
+    <stop offset="0" stop-color="#383747" />
+    <stop offset="0.6" stop-color="#26252e" />
+    <stop offset="1" stop-color="#15141d" />
+  </radialGradient>
+  <linearGradient id="ca-skin-limb" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#7a4a30" />
+    <stop offset="1" stop-color="#3e2014" />
+  </linearGradient>
+  <linearGradient id="ca-hair" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.5" stop-color="#d9dde6" />
+    <stop offset="1" stop-color="#8f96a8" />
+  </linearGradient>
+  <linearGradient id="ca-hair-shade" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#c9ced9" />
+    <stop offset="1" stop-color="#727a8e" />
+  </linearGradient>
+  <linearGradient id="ca-leather" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#4e4e5a" />
+    <stop offset="0.45" stop-color="#2a2a32" />
+    <stop offset="1" stop-color="#121216" />
+  </linearGradient>
+  <linearGradient id="ca-leather-back" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0" stop-color="#40404a" />
+    <stop offset="1" stop-color="#0e0e12" />
+  </linearGradient>
+  <linearGradient id="ca-legging" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#3a3a44" />
+    <stop offset="1" stop-color="#101014" />
+  </linearGradient>
+  <linearGradient id="ca-belt" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#836339" />
+    <stop offset="1" stop-color="#30241e" />
+  </linearGradient>
+  <linearGradient id="ca-wood" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#deb564" />
+    <stop offset="0.55" stop-color="#584022" />
+    <stop offset="1" stop-color="#30241e" />
+  </linearGradient>
+  <linearGradient id="ca-silver" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#ffffff" />
+    <stop offset="0.6" stop-color="#ffd572" />
+    <stop offset="1" stop-color="#a47032" />
+  </linearGradient>
+  <radialGradient id="ca-snap" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="1" />
+    <stop offset="0.5" stop-color="#e6eeff" stop-opacity="0.8" />
+    <stop offset="1" stop-color="#a8c4ff" stop-opacity="0" />
+  </radialGradient>
+
+
+  <g id="ca-crossbow">
+    <path d="M-1 -2.6 L1 -2.6 L1.1 10.4 Q0 11.4 -1.1 10.4 Z" fill="url(#ca-wood)" stroke="#2e110a" stroke-width="0.4" />
+    <path d="M-0.4 -1.8 L-0.4 9.6" stroke="#ffdf86" stroke-width="0.4" opacity="0.8" />
+    <path d="M-5.6 6.2 Q-3 9.4 0 9.6 Q3 9.4 5.6 6.2 L5.2 5.4 Q2.8 8.2 0 8.4 Q-2.8 8.2 -5.2 5.4 Z" fill="url(#ca-wood)" stroke="#2e110a" stroke-width="0.4" />
+    <path d="M-5.4 5.9 L0 3.2 L5.4 5.9" fill="none" stroke="#efe6d2" stroke-width="0.45" />
+    <rect x="-1.3" y="8" width="2.6" height="1.8" rx="0.4" fill="url(#ca-silver)" stroke="#4a5266" stroke-width="0.3" />
+  </g>
+  <g id="ca-bolt">
+    <path d="M-0.3 2.6 L0.3 2.6 L0.3 12 L-0.3 12 Z" fill="#e8edf5" stroke="#5a6478" stroke-width="0.25" />
+    <path d="M-1 12 L0 14.4 L1 12 Z" fill="url(#ca-silver)" stroke="#4a5266" stroke-width="0.25" />
+    <path d="M-0.9 2.6 L0 4.4 L0.9 2.6" fill="#c9d2e2" />
+  </g>
+  <g id="ca-spark">
+    <path d="M0 -3 L0.8 -0.8 L3 0 L0.8 0.8 L0 3 L-0.8 0.8 L-3 0 L-0.8 -0.8 Z" fill="#ffffff" />
+  </g>
+<g id="dagger"><path d="M-2 3 L0 13 L2 3 L0 1Z" fill="#fff6d5"/><path fill="#8e8896" d="M0 13V2L2 3Z"/><path d="M-4 2H4M0 -3V4" stroke="#efbb56" stroke-width="1.6"/></g>
+<g id="beads"><path d="M-2 -1Q2 2 2 -1Q4 6 1 6" fill="none" stroke="#ffcd67" stroke-width="1.4" stroke-dasharray="1 0.6"/><path stroke="#fac553" d="M1 5v4M0 6h3"/></g>
+<g id="stole"><path d="M24 30L28 31L27 46L25 51L24 49L22 51ZM40 30L36 31L37 47L40 52L40 49L42 50Z" fill="#dfcba1"/><path d="M23 46l4 1M37 47l4 -1" stroke="#936633"/><path stroke="#ffd260" stroke-width="1.8" d="M32 32v8M29 35h6"/><path fill="#695035" stroke="#c9994e" d="M20 32L23 29L27 30L24 34ZM44 32L41 29L37 30L40 34Z"/></g>
+<g id="veil"><path fill="#090912" d="M24 18H40L39 28L32 32L25 28Z"/><path fill="#ffdc5b" d="M26 20L31 22L29 23L27 22ZM38 20L33 22L35 23L37 22Z"/><path fill="#35343f" d="M25 25L32 23L39 25L32 31Z"/><path fill="#161621" d="M25 25L32 28L39 25L32 32Z"/></g>
+<g id="hood-f"><path fill="url(#ca-leather)" d="M32 6Q20 10 21 25L19 32L27 29L25 20L32 16L39 20L37 29L45 32L43 25Q44 10 32 6Z"/><path stroke="#d3a553" stroke-width="1.35" fill="none" d="M26 30L24 20L32 15L40 20L38 30"/><path fill="#ffe096" d="M32 11L34 15L32 18L30 15Z"/></g>
+<g id="hood-b"><path fill="url(#ca-leather)" d="M32 6Q20 10 21 25L19 32L27 30L32 35L38 30L45 32L43 25Q44 10 32 6Z"/><path d="M21 30L27 28L32 33L38 28L43 30M32 7L32 24" stroke="#b48c49" fill="none"/></g>
+<g id="hood-s"><path fill="url(#ca-leather)" d="M21 20L25 12L36 7Q43 16 42 30L34 32L30 26L31 21L27 17Z"/><path d="M21 20L27 16L32 21L31 26L35 32" stroke="#d8aa50" stroke-width="1.4" fill="none"/></g>
+</svg>

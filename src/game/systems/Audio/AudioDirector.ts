@@ -7,7 +7,7 @@ import { artifactPack, isGear, targeted } from "./ArtifactAudioCatalog"
 import { TraitAudio } from "./TraitAudio"
 import { traitCue, traitPack, type TraitCue } from "./TraitSounds"
 import type { SynergyMetric } from "./TraitAudioMetrics"
-import { heroCue, heroSounds, heroScopes, type HeroCue } from "./HeroAbilityAudioCatalog"
+import { heroCue, abilitySounds as heroSounds, heroScopes, type HeroCue } from "./HeroAbilityAudioCatalog"
 import type { AbilityMetric } from "./HeroAbilityMetrics"
 import { fireKeys, firePack, fireSounds, signature as fireSignature } from "./FireAudioCatalog"
 import { FireAbilityAudio } from "./FireAbilityAudio"
@@ -561,7 +561,7 @@ export class AudioDirector {
             void mixer.cache.get(this.variants.peek(key))
         }
         const roster: Record<string, Cue[]> = {
-            maximus: ["slash", "steel", "block"],
+            maximus: ["slash", "steel", "block", "legionSteel", "legionRise", "legionRanks", "legionThrust", "legionOrder", "legionMarch", "legionCrush", "legionFade"],
             laherce: ["arrow", "arrowHit"],
             megumin: ["fireball", "fireHit", "explosion"],
             jadis: ["freeze", "shatter","iceShell"],
@@ -909,7 +909,7 @@ export class AudioDirector {
         )
         const group=measured && key.startsWith("hit-") ? `contact-${key.split("-")[1]}-${priority}` : `${key}:${measured}`
         const at = performance.now()
-        const bound=scopedCues.has(key)||arcaneScopes.has(key)||heroScopes.has(key)||key==="prowlersclaw"
+        const bound=def.pack==="legiao-maximus"||scopedCues.has(key)||arcaneScopes.has(key)||heroScopes.has(key)||key==="prowlersclaw"
         const scope=bound?options.occurrence:undefined
         const id=(measured && !primary) || poison?.role==="contact" ? options.occurrence : undefined
         const flightTime=this.scene.isAdventureReplica ? at : combatNow(this.scene,at)
@@ -1041,7 +1041,7 @@ export class AudioDirector {
             }
         }
         const attached = key.startsWith("step") || key.startsWith("ready-") || key==="shadeDash" || key==="lichGuard" ||
-            key==="gelBloom" || key==="plateWard" || (bound && key!=="pumpkinFuse" && !arcaneFlights.has(key))
+            key==="gelBloom" || key==="plateWard" || (bound && (def.pack!=="legiao-maximus"||key==="legionOrder") && key!=="pumpkinFuse" && !arcaneFlights.has(key))
         const source = options.summon ?? actor
         const members = scope===undefined ? undefined : new Map<number, {point?:Point; encounter?:object; detach:()=>void; valid:()=>boolean}>()
         let canceled=false

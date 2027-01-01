@@ -1,3 +1,4 @@
+import { Neryssa } from "./classes/Neryssa"
 import { Game } from "../scenes/Game"
 import { RNG } from "../tools/RNG"
 import { Character, CharacterDto } from "./character/Character"
@@ -15,6 +16,7 @@ import { Necromancer } from "./classes/Necromancer"
 import { Silvano } from "./classes/Silvano"
 import { Helyna } from "./classes/Helyna"
 import { Arthas } from "./classes/Arthas"
+import { Cassio } from "./classes/Cassio"
 import { Vania } from "./classes/Vania"
 import { Banguela } from "./classes/Banguela"
 import { Frank } from "./classes/Frank"
@@ -32,6 +34,7 @@ import { Ragnaros } from "./classes/Ragnaros"
 import { Yue } from "./classes/Yue"
 import { Jacrost } from "./classes/Jacrost"
 import { Melisandre } from "./classes/Melisandre"
+import { Godric } from "./classes/Godric"
 import { Dranho } from "./classes/Dranho"
 import { Robilton } from "./classes/Robilton"
 import { Silvia } from "./classes/Silvia"
@@ -44,6 +47,7 @@ import { Maricuri } from "./classes/Maricuri"
 import { Rodolfo } from "./classes/Rodolfo"
 import { Sorita } from "./classes/Sorita"
 import { Iago } from "./classes/Iago"
+import { Bolor } from "./classes/Bolor"
 import { Edno } from "./classes/Edno"
 import { CreatureVisualRegistry } from "./visual/CreatureVisualRegistry"
 
@@ -153,3 +157,7 @@ CharacterRegistry.register("sorita", Sorita)
 CharacterRegistry.register("iago", Iago)
 CharacterRegistry.register("edno", Edno)
 CharacterRegistry.register("silvano", Silvano)
+CharacterRegistry.register("bolor", Bolor)
+CharacterRegistry.register("neryssa", Neryssa)
+CharacterRegistry.register("godric", Godric)
+CharacterRegistry.register("cassio", Cassio)

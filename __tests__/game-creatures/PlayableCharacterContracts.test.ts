@@ -23,6 +23,7 @@ const characterRegistryPath = join(process.cwd(), "src/game/creature/CharacterRe
 const gameCreaturesContextPath = join(process.cwd(), "aicontext/game-creatures.md")
 
 const helperFiles = new Set([
+    "BolorSpores.ts",
     "AntonioAnts.ts",
     "BanguelaOrbs.ts",
     "CloverDarkCleave.ts",
@@ -34,9 +35,11 @@ const helperFiles = new Set([
     "HelynaForms.ts",
     "IagoDice.ts",
     "LaherceVolley.ts",
+    "LastRites.ts",
     "LucioPoisonBubble.ts",
     "MaricuriAlchemy.ts",
     "NalaSerpents.ts",
+    "NeryssaAbility.ts",
     "RagnarosLavaRetaliation.ts",
     "RobiltonNeutronStar.ts",
     "RodolfoDestiny.ts",
@@ -49,11 +52,13 @@ const helperFiles = new Set([
 ])
 
 const characterContracts: CharacterContract[] = [
+    { file: "Bolor.ts", className: "Bolor", registryName: "bolor" },
     { file: "Antonio.ts", className: "Antonio", registryName: "antonio" },
     { file: "Archer.ts", className: "Archer", registryName: "laherce" },
     { file: "Arthas.ts", className: "Arthas", registryName: "arthas", baseClass: "AlternatingAttackCharacter" },
     { file: "Banguela.ts", className: "Banguela", registryName: "banguela", baseClass: "AlternatingAttackCharacter" },
     { file: "Barbarian.ts", className: "Barbarian", registryName: "grok" },
+    { file: "Cassio.ts", className: "Cassio", registryName: "cassio", docHeading: "Cássio · Últimos Ritos" },
     { file: "Chichi.ts", className: "Chichi", registryName: "chichi" },
     { file: "Clover.ts", className: "Clover", registryName: "clover" },
     { file: "Dracula.ts", className: "Dracula", registryName: "dracula" },
@@ -64,6 +69,7 @@ const characterContracts: CharacterContract[] = [
     { file: "Fandral.ts", className: "Fandral", registryName: "fandral" },
     { file: "Frank.ts", className: "Frank", registryName: "frank" },
     { file: "Freud.ts", className: "Freud", registryName: "freud", baseClass: "AlternatingAttackCharacter" },
+    { file: "Godric.ts", className: "Godric", registryName: "godric" },
     { file: "Jacrost.ts", className: "Jacrost", registryName: "jacrost" },
     { file: "Lalatina.ts", className: "Lalatina", registryName: "lalatina", baseClass: "AlternatingAttackCharacter" },
     { file: "Lizwan.ts", className: "Lizwan", registryName: "lizwan" },
@@ -76,6 +82,7 @@ const characterContracts: CharacterContract[] = [
     { file: "Mordred.ts", className: "Rogue", registryName: "mordred", docHeading: "Rogue" },
     { file: "Nala.ts", className: "Nala", registryName: "nala" },
     { file: "Necromancer.ts", className: "Necromancer", registryName: "zairon" },
+    { file: "Neryssa.ts", className: "Neryssa", registryName: "neryssa", baseClass: "AlternatingAttackCharacter" },
     { file: "Reno.ts", className: "Reno", registryName: "reno" },
     { file: "Rokmora.ts", className: "Rokmora", registryName: "rokmora" },
     { file: "Ragnaros.ts", className: "Ragnaros", registryName: "ragnaros" },

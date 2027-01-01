@@ -73,7 +73,7 @@ describe("movement contracts", () => {
     })
 
     it("re-indexes whenever a unit moves, appears or disappears outside physics", () => {
-        for (const signature of ["teleportTo(x: number, y: number) {", "dashTo(x: number, y: number, onComplete?: Function, speed = 200) {", "pounceToTarget(target: Creature, onComplete?: () => void, followRange?: number) {", "die() {", "revive(deatheater=false) {", "reset() {"]) {
+        for (const signature of ["teleportTo(x:", "dashTo(x: number, y: number, onComplete?: Function, speed = 200) {", "pounceToTarget(target: Creature, onComplete?: () => void, followRange?: number) {", "die() {", "revive(deatheater=false) {", "reset() {"]) {
             expect(methodBody(creature, signature)).toContain("this.markMovedOutsidePhysics()")
         }
         expect(methodBody(creature, "markMovedOutsidePhysics() {")).toContain("combatProximity?.invalidate()")
@@ -91,7 +91,9 @@ describe("movement contracts", () => {
     })
 
     it("keeps the crowd and Rodolfo scenarios isolated like the soak: no manual rounds, rewards or records", () => {
-        expect(methodBody(game, "isDebugSessionActive() {")).toContain("return Boolean(this.soakSession || this.crowdSession || this.rodolfoDemo)")
+        expect(methodBody(game, "isDebugSessionActive() {")).toContain(
+            "return Boolean(this.soakSession || this.crowdSession || this.rodolfoDemo || this.tideDemo)"
+        )
         // victory loot is skipped by the progression itself while a debug session owns the run
         const progression = read("src/game/systems/Run/RunProgression.ts")
         expect(methodBody(progression, "completeFloor(fastVictory: boolean): void {")).toContain("if (!host.isDebugSessionActive())")

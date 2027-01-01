@@ -59,9 +59,9 @@ export class CreatureCombat {
         return RNG.chance() <= this.owner.critChance + bonus
     }
 
-    rollDamage(rawValue: number, forceCrit = false) {
+    rollDamage(rawValue: number, forceCrit = false, victim?: Creature) {
         const owner = this.owner
-        const crit = forceCrit || owner.tryCrit()
+        const crit = forceCrit || (victim ? owner.tryCrit(0, victim) : owner.tryCrit())
         let multiplier = 0
 
         if (crit) {
@@ -154,6 +154,10 @@ export class CreatureCombat {
             }
         } catch (error) {}
 
+        if (origin==="basic-attack" && hit.healthBefore>0 && owner.active && !owner.isInvulnerable) {
+            attacker.onBasicContact?.(owner)
+            owner.onBasicContact?.(attacker)
+        }
         if (resolved.absorbed > 0) {
             owner.shield = resolved.shieldLeft
             owner.emit("shield-absorbed", resolved.absorbed)

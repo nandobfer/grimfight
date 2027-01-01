@@ -1,3 +1,4 @@
+import { tideRig, tideSkin, tidePoses } from "../../assets-src/creatures/neryssa/neryssa.skin.ts"
 import { dragonRig } from '../../assets-src/creatures/rig/lair.ts'
 import {expeditionRig} from '../../assets-src/creatures/rig/expedition.ts'
 import { creatureRig } from "../../src/game/creature/visual/CreatureRigCatalog.ts"
@@ -6,6 +7,7 @@ import { RIG_TIMING } from "./reference.ts"
 import { DEMONIC_POSES, DEMONIC_RIG, DEMONIC_SKIN } from "../../assets-src/creatures/demonic/demonic.skin.ts"
 import { DRANHO_SKIN } from "../../assets-src/creatures/dranho/dranho.skin.ts"
 import { HUMANOID_FEET, HUMANOID_RIG } from "../../assets-src/creatures/rig/humanoid.ts"
+import { bishop } from "../../assets-src/creatures/godric/godric.skin.ts"
 import { HUMANOID_POSES } from "../../assets-src/creatures/rig/poses.ts"
 import { HELYNA_POSES, HELYNA_RIG, HELYNA_SKIN } from "../../assets-src/creatures/helyna/helyna.skin.ts"
 import { DRUID_BEAR_POSES, DRUID_BEAR_RIG, DRUID_BEAR_SKIN } from "../../assets-src/creatures/druid_bear/druid_bear.skin.ts"
@@ -39,6 +41,7 @@ import { FREUD_POSES, FREUD_RIG, FREUD_SKIN } from "../../assets-src/creatures/f
 import { LIZWAN_POSES, LIZWAN_RIG, LIZWAN_SKIN } from "../../assets-src/creatures/lizwan/lizwan.skin.ts"
 import { LAHERCE_POSES, LAHERCE_RIG, LAHERCE_SKIN } from "../../assets-src/creatures/laherce/laherce.skin.ts"
 import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creatures/zairon/zairon.skin.ts"
+import { CASSIO_POSES, CASSIO_RIG, CASSIO_SKIN } from "../../assets-src/creatures/cassio/cassio.skin.ts"
 import { VANIA_POSES, VANIA_RIG, VANIA_SKIN } from "../../assets-src/creatures/vania/vania.skin.ts"
 import { FRANK_POSES, FRANK_RIG, FRANK_SKIN } from "../../assets-src/creatures/frank/frank.skin.ts"
 import { RENO_POSES, RENO_RIG, RENO_SKIN } from "../../assets-src/creatures/reno/reno.skin.ts"
@@ -61,6 +64,7 @@ import { NALA_POSES, NALA_RIG, NALA_SKIN } from "../../assets-src/creatures/nala
 import { MARICURI_POSES, MARICURI_RIG, MARICURI_SKIN } from "../../assets-src/creatures/maricuri/maricuri.skin.ts"
 import { EDNO_POSES, EDNO_RIG, EDNO_SKIN } from "../../assets-src/creatures/edno/edno.skin.ts"
 import { LUCIO_POSES, LUCIO_RIG, LUCIO_SKIN } from "../../assets-src/creatures/lucio/lucio.skin.ts"
+import { BOLOR_POSES, BOLOR_RIG, BOLOR_SKIN } from "../../assets-src/creatures/bolor/bolor.skin.ts"
 import { ANTONIO_POSES, ANTONIO_RIG, ANTONIO_SKIN } from "../../assets-src/creatures/antonio/antonio.skin.ts"
 import { SORITA_POSES, SORITA_RIG, SORITA_SKIN } from "../../assets-src/creatures/sorita/sorita.skin.ts"
 import { RODOLFO_POSES, RODOLFO_RIG, RODOLFO_SKIN } from "../../assets-src/creatures/rodolfo/rodolfo.skin.ts"
@@ -133,7 +137,14 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
             attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW, casting: ATTACK_OVERFLOW,
         },
     })),
-    ...['ice_elemental' , 'glacial_guardian', 'forest_wolf', 'forest_spider', 'ancient_ent', 'infernal_brute', 'wraith', 'archdemon', 'lich', "celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher", "seraph", "devourer", 'kobold_raider', 'drake', 'kobold_bomber', 'elder_dragon'].map((name):CreatureRigEntry=>({name,kind:'monster',drawMargins:{attacking1:ATTACK_OVERFLOW,attacking2:ATTACK_OVERFLOW,casting:ATTACK_OVERFLOW},...(['drake','elder_dragon'].includes(name)?dragonRig(name):expeditionRig(name)),skinDir:'assets-src/creatures/'+name,feet:HUMANOID_FEET,origin:CREATURE_ORIGIN,...output(name,RIG_TIMING.melee),initialFrame:INITIAL_FRAME})),
+    ...["godric","godric_fervor"].map((name): CreatureRigEntry => ({
+        name, kind:"character", ...bishop(name), skinDir:"assets-src/creatures/godric",
+        ...(name==="godric"?{forms:["godric_fervor"]}:{formOf:"godric"}),
+        feet:HUMANOID_FEET, origin:CREATURE_ORIGIN, initialFrame:INITIAL_FRAME,
+        drawMargins:{attacking1:ATTACK_OVERFLOW, attacking2:ATTACK_OVERFLOW, casting:ATTACK_OVERFLOW},
+        ...output(name,RIG_TIMING.godric),
+    })),
+    ...['ice_elemental', 'glacial_guardian', 'forest_wolf', 'forest_spider', 'ancient_ent', 'infernal_brute', 'wraith', 'archdemon', 'lich', "celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher", "seraph", "devourer", 'kobold_raider', 'drake', 'kobold_bomber', 'elder_dragon'].map((name):CreatureRigEntry=>({name,kind:'monster',drawMargins:{attacking1:ATTACK_OVERFLOW,attacking2:ATTACK_OVERFLOW,casting:ATTACK_OVERFLOW},...(['drake','elder_dragon'].includes(name)?dragonRig(name):expeditionRig(name)),skinDir:'assets-src/creatures/'+name,feet:HUMANOID_FEET,origin:CREATURE_ORIGIN,...output(name,RIG_TIMING.melee),initialFrame:INITIAL_FRAME})),
     {
         name: "dranho",
         kind: "character",
@@ -157,6 +168,12 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         ...output("iago", RIG_TIMING.standard),
         initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "neryssa", kind: "character", rig: tideRig, skin: tideSkin, poses: tidePoses,
+        skinDir: "assets-src/creatures/neryssa", feet: HUMANOID_FEET, origin: CREATURE_ORIGIN,
+        locomotion: { kind: "flying", minClearance: 1 },
+        ...output("neryssa", RIG_TIMING.standard), initialFrame: INITIAL_FRAME,
     },
     {
         name: "jacrost",
@@ -309,6 +326,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
 
         ...output("vania", RIG_TIMING.strike),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "cassio",
+        kind: "character",
+        rig: CASSIO_RIG,
+        skin: CASSIO_SKIN,
+        poses: CASSIO_POSES,
+        skinDir: "assets-src/creatures/cassio",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+
+        ...output("cassio", RIG_TIMING.strike),
         initialFrame: INITIAL_FRAME,
     },
     {
@@ -686,6 +716,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet: HUMANOID_FEET,
         origin: CREATURE_ORIGIN,
         ...output("antonio", RIG_TIMING.standard),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "bolor",
+        kind: "character",
+        rig: BOLOR_RIG,
+        skin: BOLOR_SKIN,
+        poses: BOLOR_POSES,
+        skinDir: "assets-src/creatures/bolor",
+        drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW, casting: ATTACK_OVERFLOW },
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+        ...output("bolor", RIG_TIMING.standard),
         initialFrame: INITIAL_FRAME,
     },
     {

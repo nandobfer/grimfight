@@ -1,3 +1,5 @@
+import { tides } from "../../assets-src/fx/parts/neryssa.ts"
+import { legionEffects } from "../../assets-src/fx/legion-guard/legion.fx.ts"
 import { slimeSplitSplash } from '../../assets-src/fx/slime-split-splash/slime-split-splash.fx.ts'
 import { explosivePumpkin } from '../../assets-src/fx/explosive-pumpkin/explosive-pumpkin.fx.ts'
 import { bloodDrop } from '../../assets-src/fx/blood-drop/blood-drop.fx.ts'
@@ -6,6 +8,7 @@ import { feralThreat } from '../../assets-src/fx/feral-threat/feral-threat.fx.ts
 import { boneShard } from '../../assets-src/fx/bone-shard/bone-shard.fx.ts'
 import { bloodPool } from '../../assets-src/fx/blood-pool/blood-pool.fx.ts'
 import { melisandreFireAura } from "../../assets-src/fx/melisandre-fire-aura/melisandre-fire-aura.fx.ts"
+import { divineFervor } from "../../assets-src/fx/divine-fervor/divine-fervor.fx.ts"
 import { fireball } from "../../assets-src/fx/fireball/fireball.fx.ts"
 import { firehit } from "../../assets-src/fx/firehit/firehit.fx.ts"
 import { explosion } from "../../assets-src/fx/explosion/explosion.fx.ts"
@@ -33,6 +36,7 @@ import { freezingNova } from "../../assets-src/fx/freezing-nova/freezing-nova.fx
 import { soulKnife } from "../../assets-src/fx/soul-knife/soul-knife.fx.ts"
 import { crossbowFlash } from "../../assets-src/fx/crossbow-flash/crossbow-flash.fx.ts"
 import { silverBoltFlash } from "../../assets-src/fx/silver-bolt-flash/silver-bolt-flash.fx.ts"
+import { cassioEffects } from "../../assets-src/fx/parts/last-rites.ts"
 import { silverBolt } from "../../assets-src/fx/silver-bolt/silver-bolt.fx.ts"
 import { holybolt } from "../../assets-src/fx/holybolt/holybolt.fx.ts"
 import { holyHeal } from "../../assets-src/fx/holy-heal/holy-heal.fx.ts"
@@ -133,7 +137,9 @@ import {dragonTile} from '../../assets-src/fx/parts/dragon.ts'
 import { pile } from '../../assets-src/fx/adventure-gold-pile/adventure-gold-pile.fx.ts'
 import { silverBeam } from '../../assets-src/fx/adventure-loot-beam-silver/adventure-loot-beam-silver.fx.ts'
 import { goldBeam } from '../../assets-src/fx/adventure-loot-beam-gold/adventure-loot-beam-gold.fx.ts'
+import { bolorEffects } from "../../assets-src/fx/parts/bolor.ts"
 export const effects = [
+    ...bolorEffects,
     fireball,
     firehit,
     explosion,
@@ -161,6 +167,7 @@ export const effects = [
     crossbowFlash,
     silverBoltFlash,
     silverBolt,
+    ...cassioEffects,
     holybolt,
     holyHeal,
     holyHit,
@@ -176,6 +183,7 @@ export const effects = [
     arrival, departure, razor, breeze, source, pulse, receiver,
     flamingOrb,
     melisandreFireAura,
+    divineFervor,
     flameSlash,
     ragnarosLava,
     ragnarosLavaCone,
@@ -197,6 +205,8 @@ export const effects = [
     archer, dragon, chalice, orbitalStar, starFlight, chaliceWave,
     dragonStar, chaliceStar, chargedStar,
     gravityArrow, gravityOrb, neutronCore, accretionRing, neutronTrail, neutronExplosion, blackHole, gravitySpiral,
+    ...tides,
+    ...legionEffects,
     waterOrb, waterOrbLarge, waterSplash, earthDrill, fatePulse, ignition, blast,
     explosivePumpkin,
     deathbolt, drainSource, drainPulse, drainReceiver, soulParticles,

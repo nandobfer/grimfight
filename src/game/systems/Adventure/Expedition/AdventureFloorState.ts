@@ -1,9 +1,12 @@
+import { validFervor } from "../../../objects/StatusEffect/FervorState"
+import { validSave } from '../../FallenLegion/FallenLegionRules'
 import { capacity, humanLimit } from '../Party/PartyLimits'
 import { SLIME_MAX_SPLIT_GENERATIONS } from '../../../creature/monsters/SlimeSplitPolicy'
 import { guardLimits, permittedGuard } from '../../MonsterAttacks/EnemyGuards'
 import { dungeons } from "../Dungeon/DungeonThemeRegistry"
 import type { Creature } from "../../../creature/Creature"
 import type { summonState } from "../Heroes/AdventureSummons"
+import { validHarvestPose, validSpores } from "../../../creature/classes/BolorSpores"
 import type { Helyna } from "../../../creature/classes/Helyna"
 import { FANDRAL_FLAME_SLASH_DURATION_MS } from "../../../creature/classes/FandralFlameSlash"
 import { frostStrikeClock } from "../../../fx/IceCombatGeometry"
@@ -306,6 +309,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 (f.kind !== "cleave" || Number.isFinite(f.multiplier)) &&
                 (f.kind !== "drill" || (Number.isFinite(f.damage) && Number.isFinite(f.remaining) && f.remaining! >= 0)) &&
                 (!f.intended || validIds.has(f.intended)) &&
+                (f.kind !== "cassio" || (!!f.intended && f.intended !== f.owner && s.actors.some(a=>a.id===f.owner && a.name==="cassio"))) &&
                 (!f.orb || Object.entries(f.orb).every(([k, v]) => (k === "source" ? typeof v === "string" : Number.isFinite(v)))) &&
                 (f.remaining === undefined || (Number.isFinite(f.remaining) && f.remaining >= 0)) &&
                 [
@@ -323,6 +327,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     "bubble",
                     "nova",
                     "holy",
+                    "cassio",
                     "snow",
                     "water",
                     "drill",
@@ -331,6 +336,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         ),
     )
     for (const a of s.actors) {
+        if(a.actions.legion!==undefined)requireValid(a.name==='maximus'&&a.active&&!a.actions.shieldLock&&validSave(a.actions.legion,a.shield,validIds))
+        if(a.actions.stuns!==undefined)requireValid(Array.isArray(a.actions.stuns)&&a.actions.stuns.every(v=>v&&Number.isFinite(v.remaining)&&v.remaining>0&&s.actors.some(actor=>actor.id===v.user&&actor.name==='maximus')))
         if (a.actions.attacks !== undefined) requireValid(count(a.actions.attacks))
         if (a.combat?.sniperSpent !== undefined) requireValid(typeof a.combat.sniperSpent === "boolean")
         requireValid(walkable(a) && a.protection >= 0 && Number.isFinite(a.actions.hidden) && a.actions.hidden >= 0)
@@ -397,6 +404,16 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             )
         if (a.combat) requireValid([a.combat.blood ?? 0, a.combat.revival ?? 0].every((v) => Number.isFinite(v) && v >= 0))
         const { gas, storm, heals } = a.actions
+        const tides=a.actions.tides
+        if(tides!==undefined) requireValid(a.name==='neryssa'&&Array.isArray(tides)&&
+            tides.every(t=>t && Number.isSafeInteger(t.id)&&t.id>0 &&
+                Number.isSafeInteger(t.total)&&t.total>=3&&t.total%2===1&&
+                Number.isSafeInteger(t.done)&&t.done>=0&&t.done<t.total&&
+                [t.x,t.y,t.angle,t.elapsed,t.multiplier,t.zone?.x,t.zone?.y,t.zone?.width,t.zone?.height].every(Number.isFinite)&&
+                t.elapsed>=0&&t.multiplier>0&&t.zone.width>0&&t.zone.height>0&&
+                (t.target===undefined||typeof t.target==='string')&&
+                (t.zone.cells===undefined||Array.isArray(t.zone.cells)&&t.zone.cells.every(Number.isSafeInteger)))&&
+            new Set(tides.map(t=>t.id)).size===tides.length)
         if (a.actions.cleaves !== undefined) {
             requireValid(a.name === "helyna" && Array.isArray(a.actions.cleaves))
             for (const { target, bounds, facing, remaining, impacted } of a.actions.cleaves) {
@@ -419,6 +436,12 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     a.actions.orbs.every((o) => inside(o) && Number.isFinite(o.remaining) && (a.name === "banguela" ? o.remaining > 0 : o.remaining >= 0)),
             )
         const { chains, channel, fire, nukes } = a.actions
+        const { fervorIndex } = a.actions
+        if (fervorIndex !== undefined)
+            requireValid(!!a.actions.fervor && count(fervorIndex) && fervorIndex <= (fire?.length ?? 0))
+        if(a.actions.fervor!==undefined)
+            requireValid(a.name==="godric" && validFervor(a.actions.fervor) &&
+                (a.actions.fervor.phase!=="prayer" || !attack))
         if (chains)
             requireValid(
                 a.name === "silvia" &&
@@ -462,6 +485,12 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     [a.form.remaining, a.form.rake, a.form.energy, a.form.rage].every(Number.isFinite) &&
                     a.form.remaining >= 0,
             )
+        if (a.actions.harvestPose !== undefined)
+            requireValid(owners.get(a.id) === "bolor" && a.name === "bolor" && a.active && a.health > 0 &&
+                !a.actions.attack && validHarvestPose(a.actions.harvestPose))
+        if (a.actions.spores !== undefined)
+            requireValid(owners.get(a.id)==="bolor" && a.name==="bolor" &&
+                validSpores(a.actions.spores,id=>!owners.has(id) && s.actors.some(t=>t.id===id && !t.summon && t.active && t.health>0)))
         if (a.actions.brood)
             requireValid(
                 a.name === "antonio" &&

@@ -10,16 +10,16 @@
   </g>
   <g id="mx-f-shin">
     <path d="M25 48.6 L30.2 48.6 L29.8 52.8 L25.4 52.8 Z" fill="url(#mx-steel-limb)" />
-    <ellipse cx="27.6" cy="49" rx="2.2" ry="1.4" fill="url(#mx-steel)" stroke="#4c4e5a" stroke-width="0.4" />
+    <ellipse cx="27.6" cy="49" rx="2.2" ry="1.4" fill="url(#mx-steel)" stroke="#c88b35" stroke-width="0.4" />
   </g>
   <g id="mx-f-upperarm">
     <path d="M19.4 32.6 L23.6 33 L22.4 38 L18 37.4 Z" fill="url(#mx-steel-limb)" />
-    <path d="M26 28.4 Q19.2 27.4 18 32 Q18 34.6 20.4 34.4 Q22.4 32.2 25.6 32.6 Z" fill="url(#mx-steel)" stroke="#4c4e5a" stroke-width="0.4" />
+    <path d="M26 28.4 Q19.2 27.4 18 32 Q18 34.6 20.4 34.4 Q22.4 32.2 25.6 32.6 Z" fill="url(#mx-steel)" stroke="#c88b35" stroke-width="0.4" />
     <path d="M19.2 31.6 Q20.4 29.4 24 29.2" fill="none" stroke="#ffffff" stroke-width="0.5" opacity="0.7" />
   </g>
   <g id="mx-f-forearm">
     <path d="M16.8 36.4 L21.8 37 L20.8 41.2 L16.4 40.6 Z" fill="url(#mx-steel-limb)" />
-    <path d="M16.6 37.4 L21.6 38" stroke="#4c4e5a" stroke-width="0.5" />
+    <path d="M16.6 37.4 L21.6 38" stroke="#c88b35" stroke-width="0.5" />
   </g>
   <g id="mx-f-hand"><circle cx="18" cy="42.2" r="2" fill="url(#mx-iron)" /></g>
 
@@ -32,18 +32,18 @@
 
   <g id="f-pelvis">
     <path d="M24.4 41.6 L39.6 41.6 L40.6 46.2 L35 46.8 L32 45.4 L29 46.8 L23.4 46.2 Z" fill="url(#mx-steel)" />
-    <path d="M32 41.8 L32 45.2" stroke="#4c4e5a" stroke-width="0.5" />
+    <path d="M32 41.8 L32 45.2" stroke="#c88b35" stroke-width="0.5" />
     <rect x="24" y="39.4" width="16" height="2.4" rx="0.8" fill="url(#mx-leather)" />
     <rect x="30.6" y="39.3" width="2.8" height="2.6" rx="0.4" fill="url(#mx-iron)" />
   </g>
 
-  <g id="f-torso">
+  <g id="f-torso"><path d="M25 29L38 29L44 48L39 46L40 50L35 48L29 51L29 48L21 49Z" fill="#8d1027" stroke="#4b1225"/><path d="M27 30L25 46L31 43L33 49L36 31L41 46L37 29Z" fill="#da2532"/>
     <path d="M23.8 29.2 Q32 26.6 40.2 29.2 L40.8 35.6 Q40 40.4 32 40.8 Q24 40.4 23.2 35.6 Z" fill="url(#mx-steel)" />
     <path d="M32 28.2 L32 40.2" stroke="#5b5e6b" stroke-width="0.6" />
     <path d="M25.6 30.4 Q28 29 30.6 29.4" fill="none" stroke="#ffffff" stroke-width="0.7" opacity="0.8" />
-    <path d="M24.6 36.6 Q32 38.8 39.4 36.6" fill="none" stroke="#4c4e5a" stroke-width="0.6" />
+    <path d="M24.6 36.6 Q32 38.8 39.4 36.6" fill="none" stroke="#c88b35" stroke-width="0.6" />
     <path d="M26.6 27.6 Q32 25.6 37.4 27.6 L37 29.6 Q32 28 27 29.6 Z" fill="url(#mx-iron)" />
-  </g>
+  <path d="M22 30Q32 36 42 30M24 35L32 39L40 35" fill="none" stroke="url(#mx-gold)" stroke-width="1.5"/></g>
 
   <g id="f-upperarm-l"><use href="#mx-f-upperarm" /></g>
   <g id="f-forearm-l"><use href="#mx-f-forearm" /></g>
@@ -61,5 +61,6 @@
     <path d="M32 13.6 L32 19" stroke="#5b5e6b" stroke-width="0.7" />
     <path d="M27.4 15.6 Q29 14.2 31 14" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.85" stroke-linecap="round" />
     <path d="M29 25.4 L29 26.6 M32 25.6 L32 26.8 M35 25.4 L35 26.6" stroke="#3a3c47" stroke-width="0.6" stroke-linecap="round" />
-  </g>
+  <path d="M26 21L38 21L36 26L32 28L28 26Z" fill="#a66141"/><path d="M26 21L31 22L32 24L33 22L38 21M29 26H35" fill="none" stroke="#311725" stroke-width="1.3"/><path d="M24 20L27 19L28 27L25 25M40 20L37 19L36 27L39 25" fill="url(#mx-gold)"/><path d="M24 20Q32 16 40 20M32 18V12" fill="none" stroke="url(#mx-gold)" stroke-width="2"/>
+    <g transform=""><path d="M23 15L19 10Q32 -1 45 10L41 15Q32 10 23 15Z" fill="#a10824" stroke="#520f21"/><path d="M22 10Q32 2 42 10L40 12Q32 8 24 12Z" fill="#f33634"/><path d="M26 7L28 11M32 5V10M38 7L36 11" stroke="#ff7953"/></g></g>
 </svg>

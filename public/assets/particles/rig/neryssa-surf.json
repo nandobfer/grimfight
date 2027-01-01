@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "neryssa-surf-0": {
+      "frame": {
+        "x": 2,
+        "y": 680,
+        "w": 189,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 104
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 22,
+        "w": 189,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-surf-1": {
+      "frame": {
+        "x": 2,
+        "y": 361,
+        "w": 189,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 104
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 20,
+        "w": 189,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-surf-2": {
+      "frame": {
+        "x": 2,
+        "y": 223,
+        "w": 189,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 104
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 16,
+        "w": 189,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-surf-3": {
+      "frame": {
+        "x": 2,
+        "y": 150,
+        "w": 189,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 104
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 13,
+        "w": 189,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-surf-4": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 189,
+        "h": 73
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 104
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 12,
+        "w": 189,
+        "h": 73
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-surf-5": {
+      "frame": {
+        "x": 2,
+        "y": 77,
+        "w": 189,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 104
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 13,
+        "w": 189,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-surf-6": {
+      "frame": {
+        "x": 2,
+        "y": 292,
+        "w": 189,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 104
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 16,
+        "w": 189,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-surf-7": {
+      "frame": {
+        "x": 2,
+        "y": 426,
+        "w": 189,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 104
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 20,
+        "w": 189,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-surf-8": {
+      "frame": {
+        "x": 2,
+        "y": 680,
+        "w": 189,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 104
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 22,
+        "w": 189,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-surf-9": {
+      "frame": {
+        "x": 2,
+        "y": 806,
+        "w": 189,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 104
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 22,
+        "w": 189,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-surf-10": {
+      "frame": {
+        "x": 2,
+        "y": 869,
+        "w": 189,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 104
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 22,
+        "w": 189,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-surf-11": {
+      "frame": {
+        "x": 2,
+        "y": 617,
+        "w": 189,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 104
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 22,
+        "w": 189,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-surf-12": {
+      "frame": {
+        "x": 2,
+        "y": 554,
+        "w": 189,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 104
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 22,
+        "w": 189,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-surf-13": {
+      "frame": {
+        "x": 2,
+        "y": 932,
+        "w": 189,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 104
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 22,
+        "w": 189,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-surf-14": {
+      "frame": {
+        "x": 2,
+        "y": 743,
+        "w": 189,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 104
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 22,
+        "w": 189,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "neryssa-surf-15": {
+      "frame": {
+        "x": 2,
+        "y": 491,
+        "w": 189,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 224,
+        "h": 104
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 22,
+        "w": 189,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "neryssa-surf-0",
+      "neryssa-surf-1",
+      "neryssa-surf-2",
+      "neryssa-surf-3",
+      "neryssa-surf-4",
+      "neryssa-surf-5",
+      "neryssa-surf-6",
+      "neryssa-surf-7",
+      "neryssa-surf-8",
+      "neryssa-surf-9",
+      "neryssa-surf-10",
+      "neryssa-surf-11",
+      "neryssa-surf-12",
+      "neryssa-surf-13",
+      "neryssa-surf-14",
+      "neryssa-surf-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 32,
+      "loop": true,
+      "phases": [
+        [
+          "flight",
+          0
+        ]
+      ],
+      "duration": 500
+    }
+  },
+  "meta": {
+    "id": "neryssa-surf",
+    "version": 1,
+    "seed": 262,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.7678571428571429,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 193,
+      "h": 995
+    },
+    "logical": {
+      "w": 112,
+      "h": 52
+    },
+    "uniqueFrames": 15
+  }
+}

@@ -71,11 +71,14 @@ export class AdventureCompanion extends AdventureCombat {
         if (this.state === "Esquivando") this.state = "Acompanhando"
     }
     override canCast() {
+        if (this.unit.name === "cassio" && this.evasion) return false
         return this.state !== "Esquivando" && !(this.evasion && hit(this.evasion.strike, this.unit)) && super.canCast()
     }
     private get anchor(){
         return this.unit.master?.name==="silvano"&&!this.leader?.active?this.unit:this.leader
     }
+    // A warning can start after the cast, while the companion is hidden.
+    ritesCandidate(t: Creature) { return !this.evasion && this.local(t) }
     override local(t: Creature) {
         const leader=this.anchor
         return (
@@ -173,6 +176,7 @@ export class AdventureCompanion extends AdventureCombat {
             let again: Creature | undefined
             for (const t of u.scene.combatProximity.queryCircle(u.x, u.y, training.detection, this.nearby)) {
                 if (!foe(t)) continue
+                if (t === u.priorityTarget) { enemy = t; break }
                 if (saulo && t === this.crossed) {
                     again = t
                     continue

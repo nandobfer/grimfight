@@ -62,6 +62,36 @@
       }
     },
     {
+      "creature": "godric",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/godric-rig.png",
+        "page": "1249x298x4",
+        "rgbaBytes": 1488808,
+        "rgbaKiB": 1453.9,
+        "fileBytes": 459972,
+        "pngBytes": 404302,
+        "playedFrames": 136,
+        "namedFrames": 136,
+        "uniqueFrames": 124
+      }
+    },
+    {
+      "creature": "godric_fervor",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/godric_fervor-rig.png",
+        "page": "1281x301x4",
+        "rgbaBytes": 1542324,
+        "rgbaKiB": 1506.2,
+        "fileBytes": 490568,
+        "pngBytes": 434842,
+        "playedFrames": 136,
+        "namedFrames": 136,
+        "uniqueFrames": 124
+      }
+    },
+    {
       "creature": "ice_elemental",
       "kind": "monster",
       "after": {
@@ -377,6 +407,21 @@
       }
     },
     {
+      "creature": "neryssa",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/neryssa.png",
+        "page": "1866x120x4",
+        "rgbaBytes": 895680,
+        "rgbaKiB": 874.7,
+        "fileBytes": 249280,
+        "pngBytes": 201992,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 68
+      }
+    },
+    {
       "creature": "jacrost",
       "kind": "character",
       "after": {
@@ -486,14 +531,14 @@
       "kind": "character",
       "after": {
         "visual": "spritesheets/characters/maximus-rig.png",
-        "page": "716x253x4",
-        "rgbaBytes": 724592,
-        "rgbaKiB": 707.6,
-        "fileBytes": 245973,
-        "pngBytes": 198431,
+        "page": "642x355x4",
+        "rgbaBytes": 911640,
+        "rgbaKiB": 890.3,
+        "fileBytes": 329759,
+        "pngBytes": 282312,
         "playedFrames": 136,
         "namedFrames": 116,
-        "uniqueFrames": 96
+        "uniqueFrames": 100
       }
     },
     {
@@ -554,6 +599,21 @@
         "playedFrames": 144,
         "namedFrames": 128,
         "uniqueFrames": 112
+      }
+    },
+    {
+      "creature": "cassio",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/cassio-rig.png",
+        "page": "1083x228x4",
+        "rgbaBytes": 987696,
+        "rgbaKiB": 964.5,
+        "fileBytes": 256964,
+        "pngBytes": 205109,
+        "playedFrames": 144,
+        "namedFrames": 128,
+        "uniqueFrames": 124
       }
     },
     {
@@ -1004,6 +1064,21 @@
         "playedFrames": 128,
         "namedFrames": 116,
         "uniqueFrames": 84
+      }
+    },
+    {
+      "creature": "bolor",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/bolor.png",
+        "page": "713x414x4",
+        "rgbaBytes": 1180728,
+        "rgbaKiB": 1153.1,
+        "fileBytes": 419738,
+        "pngBytes": 371326,
+        "playedFrames": 128,
+        "namedFrames": 116,
+        "uniqueFrames": 96
       }
     },
     {

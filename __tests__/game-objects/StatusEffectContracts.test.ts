@@ -98,9 +98,14 @@ describe("Freeze contracts", () => {
 describe("FireEmpowerment contracts", () => {
     it("applies attack speed, adds on-hit damage, and owns cleanup", () => {
         const source = readSource(join(statusDir, "FireEmpowerment.ts"))
+        const enchantment = readSource(join(statusDir, "WeaponEnchantment.ts"))
 
-        expect(source).toContain("export class FireEmpowerment extends StatusEffect")
-        expect(source).toContain("this.target.attackSpeed += this.attackSpeedBonus")
+        expect(source).toContain("export class FireEmpowerment extends WeaponEnchantment")
+        expect(enchantment).toContain("export abstract class WeaponEnchantment extends StatusEffect")
+        expect(source).toContain("this.rebuildBonus()")
+        expect(enchantment).toContain("this.target.attackSpeed += this.bonus")
+        expect(source).toContain("this.removeBonus()")
+        expect(enchantment).toContain("this.target.attackSpeed -= this.bonus")
         expect(source).toContain("this.target.on(\"afterAttack\", this.onAfterAttack)")
         expect(source).toContain("this.user.calculateDamage(this.user.abilityPower * this.damageApRatio)")
         expect(source).toContain("victim.takeDamage(value, this.target, \"fire\", crit, false")

@@ -1,5 +1,7 @@
 # Aventura · heróis A08
 
+Godric usa os controles de curto alcance do A08, inclusive como companheiro. `AdventurePendingCombat` salva a fase do Fervor e seu tempo restante separadamente do ataque e do fogo de Melisandre. A presença da fase indica que o cast já ocorreu. Saves antigos omitem o campo. O convidado recebe o estado do anfitrião por ator e andar; apenas eventos novos reproduzem o sino. O feixe e a auréola passam pelo fluxo comum de sprites.
+
 `Heroes/AdventureA08.ts` fornece as chaves para `pilots` e `companions`. A ordem dos registros anteriores tem precedência. A oferta de recrutamento depende das traits compartilhadas e da prioridade calculada em `AdventureRecruitment`. Uma cópia nunca usa o nome como ID de NPC: o serial identifica dono, inventário e ações salvas. Cada herói usa a classe original do `CharacterRegistry`, o portrait e o rig existentes.
 
 | Herói | Ataque, habilidade e papel no grupo | Traits | Item de referência |
@@ -13,11 +15,13 @@
 | Rukia | Ataques frios, investidas encadeadas e retorno; o congelamento depende de Winter. | Assassin, Winter | Jeweledgauntlet |
 | Ymir | Tanque; congela em reação, recebe escudo por congelamento e propaga uma onda a partir da origem. | Colossi, Winter | Warmog |
 | Lalatina | Suporte; escudo com ricochetes e voto conforme a postura. | Colossi, Holy | Shojin |
+| Godric | Fervor Divino; consagra a própria espada após a oração. | Holy, Attacker | Nashor |
 | Fandral | Salta e aplica golpe e queimadura numa faixa transversal fixa. | Assassin, Druid, Incendiary | Morello |
 | Ragnaros | Tanque passivo; retalia em cone, com recarga e evento de conjuração. Mantém a mana interna para Incendiary. | Colossi, Incendiary | Bramblevest |
 | Clover | Espadão e lâmina perfurante interrompida por cobertura. | Attacker, Sorcerer | Deathblade |
 | Iago | Duelista; Destiny altera críticos e o dado do tornado linear. | Attacker, Destiny | Infinityedge |
 | Edno | Defensor; ergue barreiras frontais contra projéteis hostis. A proteção pessoal pode acabar antes da zona. | Colossi, Destiny | Warmog |
+| Bolor | Converte poder mágico em ataque e consome esporos dos inimigos do andar para se curar. | Druid, Deatheater, Poisoner | Archangelstaff |
 
 ## Contratos
 

@@ -10,6 +10,7 @@ export const a09 = {
     robilton: "Gravidade",
     lucio: "Nova venenosa",
     nala: "Salva de serpentes",
+    cassio: "Execução",
     maricuri: "Alquimia",
 } as const
 export const ranged = Object.keys(a09) as (keyof typeof a09)[]

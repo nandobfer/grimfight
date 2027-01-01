@@ -64,4 +64,18 @@ O anfitrião replica guardas comuns como extras com identidade `guard:<sala>:<me
 
 ## Silvano (GRI-264)
 
-`AdventureA10Events` replica a textura, o quadro e a cor de cada fera. A troca de textura funciona mesmo com a mesma identidade. Só o anfitrião repõe feras. O protocolo do lobby distingue clientes anteriores.
+`AdventureA10Events` replica a textura, o quadro e a cor de cada fera. A troca de textura funciona mesmo com a mesma identidade. Só o anfitrião repõe feras. `pilots-6` identifica o catálogo com Silvano e os heróis já integrados à `main`.
+
+## Neryssa — Maré da Vida (GRI-262)
+
+`AdventureA10Events` leva a posição, direção e lado de cada Maré visível nos quadros da replicação. O convidado cria o rastro pela dupla conjuradora e identificador da corrente e descarta o que sumiu. As bolhas, explosões e a dissipação da morte seguem exclusivamente em `shots` de `AdventureCombatEvents`, com a mesma identidade de sprite em sincronizações privadas e coletivas. Só o anfitrião escolhe alvos, calcula dano, desloca vítimas e concede escudos.
+
+## Legião dos Caídos (GRI-266)
+
+`actions-15`: `AdventureFallenLegion` reconstrói a formação pelo estado compacto de cada ator observado. A réplica amostra os atlas e as estrelas, sem aplicar condições, dano ou deslocamento. Os eventos sonoros viajam no canal de combate com andar, ocorrência, tempo e vítima para os contatos. A visibilidade e a sequência do mundo controlam a reprodução.
+
+`actions-16`: o quadro de atores inclui a visibilidade de Cássio durante Últimos Ritos. Clientes não reconciliam o teleporte do ritual como movimento contínuo.
+
+`actions-17`: o quadro mantém a visibilidade de Cássio e inclui a fase de Fervor Divino para a réplica de Godric.
+
+Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e a profundidade dos soldados. A partir da ordem, cada soldado segue a trajetória anunciada, independentemente da interpolação do general. O pulso mantém profundidade própria vinculada ao general. Entre pacotes, mudanças de visão podem revelar fileiras sem repetir as varreduras das lanças já desenhadas.

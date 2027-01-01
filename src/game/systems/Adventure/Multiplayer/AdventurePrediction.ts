@@ -4,7 +4,16 @@ import type { Point, Rect } from "../AdventureTypes"
 type Step = Point & { sequence: number }
 export class AdventurePrediction {
     private steps: Step[] = []
+    private locked = false
+    get blocked() {
+        return this.locked
+    }
+    set blocked(value: boolean) {
+        if (value) this.reset()
+        this.locked = value
+    }
     push(step: Step) {
+        if (this.locked) return
         this.steps.push(step)
         if (this.steps.length > 60) this.steps.shift()
     }

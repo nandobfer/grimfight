@@ -41,7 +41,9 @@ import type { VisualEmitter } from "../../Graphics/SceneGraphics"
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { FxSprite } from "../../../fx/FxSprite"
-import { fireVisuals, iceVisuals, ednoVisuals } from "../../../fx/visual/EffectVisualRegistry"
+import { LifeTideImpactFx } from "../../../fx/LifeTideFx"
+import { BolorInfestationFx } from "../../../fx/BolorInfestationFx"
+import { fireVisuals, iceVisuals, ednoVisuals, cassioVisuals } from "../../../fx/visual/EffectVisualRegistry"
 import { Projectile } from "../../../objects/Projectile/Projectile"
 import type { AdventureSession } from "./AdventureSession"
 import { Sequence } from "./AdventurePrediction"
@@ -73,6 +75,7 @@ const companionParts = new Set([
         poisonVisuals,
         lightningVisuals,
         vaniaVisuals,
+        cassioVisuals,
         iceVisuals,
         fireVisuals,
     ].flatMap((group) => Object.values(group).map((v) => v.textureKey)),
@@ -146,7 +149,7 @@ function validEmission(value: Emission): value is NonNullable<Emission> {
 // actions-12: only the sound index crosses the wire. Changing this order requires a protocol bump.
 const gearCues = Object.keys(gear) as Gear[]
 const regionalCue=(event:Cue)=>sounds[event]?.pack===underworldPack || sounds[event]?.pack===lairPack
-const timedSkill = (event:Cue, step?:number) => sounds[event]?.pack===templePack || sounds[event]?.pack===forestPack || regionalCue(event) ||
+const timedSkill = (event:Cue, step?:number) => sounds[event]?.pack==="legiao-maximus" || sounds[event]?.pack===templePack || sounds[event]?.pack===forestPack || regionalCue(event) ||
     isGear(event) || traitCue(event) || !!arcane(event) || !!iceOwners[event] || (event==="shatter" && step===0)
 
 /** Observe sprites when added to the display list. Some ability effects (e.g.
@@ -293,13 +296,13 @@ export class AdventureCombatEvents {
         if(target && victim<0) return
         if (index<0 || !actor.visible) return
         if(event==="aegisHum" && occurrence)this.barriers.set(occurrence,{index,point})
-        if(occurrence && (scopedCues.has(event)||arcaneScopes.has(event)||heroScopes.has(event)||event==="prowlersclaw"))
+        if(occurrence && (sounds[event].pack==="legiao-maximus"||scopedCues.has(event)||arcaneScopes.has(event)||heroScopes.has(event)||event==="prowlersclaw"))
             this.announced.add(occurrence)
         const recipients=allies?.filter(u=>u.visible && !u.master).map(u=>this.actors.indexOf(u)).filter(i=>i>=0)
         const cue = isGear(event) ? {sound:gearCues.indexOf(event)} : {event}
         const pack = sounds[event].pack
         const packet={action:"action" as const,index,...cue,point,volley,recipients,decision,outcome,
-            ...(pack===templePack || regionalCue(event)?{floor:this.game.floor}:{}),
+            ...(pack==="legiao-maximus" || pack===templePack || regionalCue(event) || event==="divineFervor"?{floor:this.game.floor}:{}),
             sentAt: timedSkill(event,step) ? performance.now() : undefined,
             world: this.nextWorld(), summon,victimSummon,occurrence,step,victim: victim >= 0 ? victim : undefined}
         if ((event==="flaskPrime" || event==="alchemyPrime") && occurrence) {
@@ -525,6 +528,7 @@ export class AdventureCombatEvents {
             const key=e.event!
             if(heroScopes.has(key) && !e.occurrence)return false
             if(needsRecipient(key) && e.victim===undefined)return false
+            if(key==="divineFervor" && (e.victim!==e.index || e.victimSummon || e.floor!==this.game.floor))return false
             if(key==="graveRaise" && (!e.victimSummon || e.victim!==e.index))return false
             if(key==="aegisBlock" ? this.actors[e.victim!]?.name!=="edno" : actor.name!==ability.hero || !!e.summon)return false
         }
@@ -601,6 +605,9 @@ export class AdventureCombatEvents {
                 e={...e,event:gearCues[e.sound]}
             }
             const {event,point}=e
+            if(event&&sounds[event]?.pack==='legiao-maximus'&&(
+                u?.name!=='maximus'||e.floor!==this.game.floor||!e.occurrence||e.summon||
+                (event==='legionThrust'||event==='legionCrush')!==(e.victim!==undefined)))return
             const tech=typeof event==="string" && technique(event)
             if(tech && (u?.name!==tech.hero || sounds[event!].mode==="persistent" ||
                 (["contact","arrival"].includes(tech.phase) || ["shadowOut","silverShot","tempestCast","cleaveCast","frostChain","kiLaunch"].includes(event!)) && e.victim===undefined ||
@@ -634,9 +641,11 @@ export class AdventureCombatEvents {
             }
             if(e.occurrence && event!=="clawArrival" && this.stopped.has(e.occurrence)) return
             if(spell && (!e.occurrence || e.summon || e.volley || (u && u.name!==spell.owner) || (spell.target && e.victim===undefined))) return
+            if ((event==="sporeHarvest" || event==="sporeHeal") && (e.victim!==e.index || e.victimSummon)) return
+            if (event==="sporePlant" && e.victim===e.index) return
             if(isPoison(event) && (!u || u.name!==poisonSounds[event].owner || !e.occurrence || e.summon || e.volley ||
                 poisonSounds[event].mode==="persistent" ||
-                (["venom","catalysis","snakeCast","snakeBite","eggPlant","hatch","bubbleShot","flaskShot","alchemyShot"].includes(event) && e.victim===undefined))) return
+                (["sporePlant","sporeHeal","sporeHarvest","venom","catalysis","snakeCast","snakeBite","eggPlant","hatch","bubbleShot","flaskShot","alchemyShot"].includes(event) && e.victim===undefined))) return
             if((sounds[event].mode==="persistent" && event!=="aegisHum") || (iceOwners[event] && u && u.name!==iceOwners[event]) ||
                 (signature.has(event) && !e.occurrence) ||
                 (traitCue(event) && (this.session.host || !e.occurrence || e.victim===undefined || e.index<0)) ||
@@ -736,8 +745,10 @@ export class AdventureCombatEvents {
         const shots: Shot[] = full ? [] : this.brief.splice(0)
         for (const o of this.game.perRoundFx.getChildren())
             if (o instanceof Phaser.GameObjects.Sprite && !this.tracked.has(o)) this.tracked.set(o, ++this.next)
-        for (const [o, id] of this.tracked)
+        for (const [o, id] of this.tracked) {
+            if (o instanceof LifeTideImpactFx && !o.visibleToPeers) continue
             if (o.active && o.visible && !(o.cameraFilter & this.game.camera.id) && o.texture && o.frame) {
+                if (!BolorInfestationFx.canCapture(o, this.game.camera.id)) continue
                 const shot: Shot = [
                     id,
                     o.texture.key,
@@ -761,6 +772,7 @@ export class AdventureCombatEvents {
                 if (!full) this.sampled.add(id)
                 shots.push(shot)
             }
+        }
         return shots
     }
     apply(shots: Shot[], lines: Line[] = []) {

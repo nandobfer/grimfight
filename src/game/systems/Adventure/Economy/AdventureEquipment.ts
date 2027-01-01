@@ -3,6 +3,7 @@ import { activate } from "../../Audio/ArtifactAudio"
 import { AdventureCombatState } from "../AdventureCombatState"
 import { AdventureCombatProgress } from "./AdventureCombatProgress"
 import { CreatureAttributes } from "../../../creature/components/CreatureAttributes"
+import { bolorDamage } from "../../../creature/classes/BolorSpores"
 import { CREATURE_PROFILE_KEYS } from "../../../creature/CreatureProfile"
 import type { Item } from "../../Items/Item"
 import { ItemRegistry } from "../../Items/ItemRegistry"
@@ -73,8 +74,8 @@ export function projectStats(u: Creature, list: Copy[], progress: Progress) {
     const attributes = new CreatureAttributes(sheet)
     Object.defineProperties(sheet, {
         attributes: { value: attributes },
-        attackDamage: { get: () => attributes.damage.effective },
-        abilityPower: { get: () => attributes.power.effective },
+        attackDamage: { get: () => u.name==="bolor" ? bolorDamage(attributes) : attributes.damage.effective },
+        abilityPower: { get: () => u.name==="bolor" ? 0 : attributes.power.effective },
     })
     sheet.addStatValue = attributes.addValue.bind(attributes)
     sheet.addStatPercent = attributes.addPercent.bind(attributes)
