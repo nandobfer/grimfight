@@ -44,7 +44,7 @@ for(const mode of ["tower","adventure","npc"])test(mode,async t=>{
         await click(/Iniciar aventura/i)
     }
     await page.waitForFunction(tower=>window.s?.playerTeam && (tower?s.canPrepare():s.combatClock.nowMs>0),tower,{timeout:60000})
-    await page.evaluate(async mode=>{
+    await page.evaluate(async ({mode,capturePoses})=>{
         s.graphicsQuality.setPreset(mode==="tower"?"low":mode==="npc"?"high":"normal")
         window.log=[]
         const units=s.playerTeam.getChildren()
@@ -82,6 +82,42 @@ for(const mode of ["tower","adventure","npc"])test(mode,async t=>{
         u.on("cast",()=>note("cast"))
         u.on("afterAttack",()=>note("attack"))
         if(mode==='tower'){
+            window.transitions=[]
+            const add=s.add.sprite.bind(s.add)
+            s.add.sprite=(x,y,key,...args)=>{
+                const sprite=add(x,y,key,...args)
+                if(key==='kirido'||key==='kirido_dual'){
+                    sprite.once('animationstart',anim=>{
+                        if(!anim.key.includes('-casting-'))return
+                        const sample={key,frames:[],overlap:false}
+                        transitions.push(sample)
+                        const strip=document.createElement('canvas')
+                        strip.width=384;strip.height=128
+                        const render=()=>{
+                            const i=sprite.anims.currentFrame.index
+                            if(![1,4,7].includes(i))return
+                            const c=s.camera,canvas=s.game.canvas
+                            const p=c.matrix.transformPoint(sprite.x-c.scrollX,sprite.y-c.scrollY)
+                            strip.getContext('2d').drawImage(canvas,Math.round(p.x)-64,Math.round(p.y)-88,128,128,(i-1)/3*128,0,128,128)
+                        }
+                        if(capturePoses){
+                            s.game.events.on('postrender',render)
+                            sprite.once('destroy',()=>{
+                                s.game.events.off('postrender',render)
+                                sample.strip=strip.toDataURL()
+                            })
+                        }
+                        const capture=()=>{
+                            if(!sprite.visible||!sprite.alpha)return
+                            if(u.alpha!==0)sample.overlap=true
+                            sample.frames.push(sprite.anims.currentFrame.index)
+                        }
+                        s.events.on('prerender',capture)
+                        sprite.once('destroy',()=>s.events.off('prerender',capture))
+                    })
+                }
+                return sprite
+            }
             const {ItemRegistry}=await import('/src/game/systems/Items/ItemRegistry.ts')
             const {Arrow}=await import('/src/game/objects/Projectile/Arrow.ts')
             for(const item of ['guinsoo','krakenslayer'])u.equipItem(ItemRegistry.create(item,s))
@@ -112,10 +148,22 @@ for(const mode of ["tower","adventure","npc"])test(mode,async t=>{
                 note(lit?"on":"off")
             }
         })
-    },mode)
+    },{mode,capturePoses:!!process.env.KIRIDO_POSES})
     try{
         await page.waitForFunction(()=>log.some(l=>l.event==="off"),null,{timeout:process.env.WEBGL?180000:60000})
         if(tower){
+            await page.waitForFunction(()=>u.alpha>0)
+            const gestures=await page.evaluate(()=>transitions)
+            for(const g of gestures)if(g.strip){
+                require('node:fs').writeFileSync(`${process.env.KIRIDO_POSES}/${g.key}.png`,Buffer.from(g.strip.split(',')[1],'base64'))
+                delete g.strip
+            }
+            console.log(gestures)
+            assert.deepEqual(gestures.map(g=>g.key),['kirido','kirido_dual'])
+            for(const {frames,overlap} of gestures){
+                assert.equal(overlap,false)
+                assert.ok(frames.includes(1)&&frames.some(i=>i>=3&&i<=5)&&frames.includes(7))
+            }
             const shot=await page.evaluate(()=>log.find(l=>l.event==='arrow'))
             assert.equal(shot.turn,4)
             assert.equal(shot.hp,shot.after)

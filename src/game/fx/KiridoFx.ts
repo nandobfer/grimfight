@@ -3,6 +3,10 @@ import {kiridoVisuals} from './visual/EffectVisualRegistry'
 import {showDamageText} from '../ui/DamageNumbers'
 
 type Gesture = keyof typeof kiridoVisuals | 'sheathe'
+// The reliable blade event owns these sprites; perRoundFx only owns their cleanup.
+const bladeSprites = new WeakSet<Phaser.GameObjects.Sprite>()
+export const isBladeSprite = (sprite: Phaser.GameObjects.Sprite) => bladeSprites.has(sprite)
+const transitions = new WeakMap<Creature, Phaser.GameObjects.Sprite>()
 export type BladeCue={kind:'blade';gesture:Gesture;angle:number;percent:number}
 export function kiridoCue(u:Creature,gesture:Gesture,target?:Creature,percent=0){
     const angle=target?Math.atan2(target.y-u.y,target.x-u.x):0
@@ -22,6 +26,7 @@ export function playBlade(u:Creature,{gesture,angle,percent}:BladeCue){
     if(gesture!=='sheathe'){
         const v=kiridoVisuals[gesture],dist=gesture.endsWith('slash')?20:percent?14:0
         const fx=scene.add.sprite(x+Math.cos(angle)*dist*scale,y+Math.sin(angle)*dist*scale,v.textureKey,v.firstFrame)
+        bladeSprites.add(fx)
         scene.perRoundFx.add(fx)
         const key=v.createAnimation(fx)
         fx.setScale(.75*scale).setRotation(gesture==='dodge'?0:angle).setDepth(u.depth+2)
@@ -32,17 +37,42 @@ export function playBlade(u:Creature,{gesture,angle,percent}:BladeCue){
     if(gesture.endsWith('slash'))return
     // Independent silhouette: the actor's animation and Arcade body keep advancing.
     const dodge=gesture==='dodge',transition=gesture==='awakening'||gesture==='sheathe'
+    if (transition) transitions.get(u)?.destroy()
+    else if (transitions.has(u)) return
     const texture=transition?(gesture==='awakening'?'kirido':'kirido_dual'):u.texture.key
     const pose=scene.add.sprite(x,u.y,texture,u.frame.name).setOrigin(u.originX,u.originY).setScale(u.scaleX,u.scaleY).setDepth(u.depth+1)
+    bladeSprites.add(pose)
     scene.perRoundFx.add(pose)
-    if(dodge)pose.setTint(0x6cdfff).setAlpha(.75)
-    if(transition)pose.play({key:`${texture}-casting-${u.facing}`,repeat:0,frameRate:26})
-    else if(percent)pose.setFrame(`attacking1_${u.facing}_2`)
     const remove=()=>pose.destroy()
-    const tween=scene.tweens.add({targets:pose,alpha:0,duration:transition?280:165,delay:transition?100:0,
-        x:x+(dodge?15:0)*scale,onComplete:remove})
-    const follow=()=>{if(!dodge)pose.setPosition(u.x,u.y);pose.setVisible(u.visible)}
+    const follow=()=>{
+        if(!dodge)pose.setPosition(u.x,u.y)
+        pose.setVisible(u.visible && (transition || !transitions.has(u)))
+    }
     scene.events.on('postupdate',follow)
     u.once('destroy',remove);u.once('died',remove)
-    pose.once('destroy',()=>{scene.events.off('postupdate',follow);u.off('destroy',remove);u.off('died',remove);tween.remove()})
+    pose.once('destroy',()=>{scene.events.off('postupdate',follow);u.off('destroy',remove);u.off('died',remove)})
+    if (transition) {
+        // Preserve targeting, visibility checks and the actor's attack clock.
+        const alpha = u.alpha
+        transitions.set(u, pose)
+        u.setAlpha(0)
+        pose.setAlpha(alpha)
+        u.once('disengaged',remove)
+        scene.events.once('shutdown',remove)
+        scene.events.once('gamestate',remove)
+        pose.once('destroy',()=>{
+            transitions.delete(u)
+            if (u.alpha === 0) u.setAlpha(alpha)
+            u.off('disengaged',remove)
+            scene.events.off('shutdown',remove)
+            scene.events.off('gamestate',remove)
+        })
+        pose.once('animationcomplete',remove)
+        pose.play({key:`${texture}-casting-${u.facing}`,repeat:0,frameRate:26})
+        return
+    }
+    if(dodge)pose.setTint(0x6cdfff).setAlpha(.75)
+    else if(percent)pose.setFrame(`attacking1_${u.facing}_2`)
+    const tween=scene.tweens.add({targets:pose,alpha:0,duration:165,x:x+(dodge?15:0)*scale,onComplete:remove})
+    pose.once('destroy',()=>tween.remove())
 }

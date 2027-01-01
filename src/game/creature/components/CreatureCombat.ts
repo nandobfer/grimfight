@@ -74,12 +74,13 @@ export class CreatureCombat {
     }
 
     /** Resolves a landed attack on `target` (default: the current target). */
-    landAttack(damagetype: DamageType, target?: Creature, attackDamage?: number) {
+    landAttack(damagetype: DamageType, target?: Creature, attackDamage?: number, onContact?: () => void) {
         const owner = this.owner
         const victim = target ?? owner.target
         if (!victim) return 0
         const defense = this.canLandAttack(victim) ? victim.defendBasicHit?.(owner) : undefined
         if (defense?.kind === "dodge") return 0
+        onContact?.()
         const bonusDamage = this.consumeAttackBonuses(victim)
         if (!this.canLandAttack(victim)) return bonusDamage
 

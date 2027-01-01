@@ -1,5 +1,14 @@
 # Kirido, o Espadachim Negro — GRI-272
 
+## Revisão 1
+
+- `KiridoDefense.test.ts` e `RodolfoCombatFlow.test.ts`: 15 testes aprovados. Com esquiva, Lizwan não criou efeito ou veneno e a vida permaneceu igual após dois segundos. A bolha e o orbe básicos foram descartados sem respingo. Os controles com aparar e com habilidades mantiveram um impacto visual.
+- `KiridoCoop.browser.test.cjs`: dois cortes de Eclipse e um de Aurora no anfitrião, com exatamente dois e um rastros no convidado, inclusive com envio de snapshot completo. As rolagens ficaram no anfitrião (17 a 0).
+- `KiridoFx.test.ts`: dois testes aprovados, incluindo restauração da opacidade em conclusão, substituição, morte e encerramento da cena.
+- `Kirido.browser.test.cjs` (Torre, Canvas): nos sete quadros do saque e da guarda, o ator permaneceu transparente enquanto a pose estava visível. Recortes do canvas nos quadros 1, 4 e 7: [sacar](torre/kirido.png) e [guardar](torre/kirido_dual.png). Os números de combate cobrem parte da lâmina durante o saque. Para reproduzir, defina `KIRIDO_POSES` com o caminho da pasta de saída.
+
+Os vídeos abaixo registram a implementação anterior à revisão.
+
 ## Reprodução
 
 Inicie `pnpm dev-nolog --port 18272 --host 127.0.0.1`. Com Chromium e `playwright-core` disponíveis, use `PREVIEW_URL=http://127.0.0.1:18272` e execute os três arquivos separadamente com `pnpm exec node`. O primeiro aceita `CHROME` e `KIRIDO_VIDEO` (diretório de saída); os dois últimos usam `CHROME_PATH`. Para o cooperativo local, use `CHROMIUM_GUEST=1 LOCAL_SIGNAL=1` e, para gravar, `ADVENTURE_SHOTS`. Mantenha os diretórios de saída separados para preservar as gravações anteriores.
