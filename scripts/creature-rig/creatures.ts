@@ -39,6 +39,7 @@ import { FREUD_POSES, FREUD_RIG, FREUD_SKIN } from "../../assets-src/creatures/f
 import { LIZWAN_POSES, LIZWAN_RIG, LIZWAN_SKIN } from "../../assets-src/creatures/lizwan/lizwan.skin.ts"
 import { LAHERCE_POSES, LAHERCE_RIG, LAHERCE_SKIN } from "../../assets-src/creatures/laherce/laherce.skin.ts"
 import { ZAIRON_POSES, ZAIRON_RIG, ZAIRON_SKIN } from "../../assets-src/creatures/zairon/zairon.skin.ts"
+import { CASSIO_POSES, CASSIO_RIG, CASSIO_SKIN } from "../../assets-src/creatures/cassio/cassio.skin.ts"
 import { VANIA_POSES, VANIA_RIG, VANIA_SKIN } from "../../assets-src/creatures/vania/vania.skin.ts"
 import { FRANK_POSES, FRANK_RIG, FRANK_SKIN } from "../../assets-src/creatures/frank/frank.skin.ts"
 import { RENO_POSES, RENO_RIG, RENO_SKIN } from "../../assets-src/creatures/reno/reno.skin.ts"
@@ -304,6 +305,19 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
 
         ...output("vania", RIG_TIMING.strike),
+        initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "cassio",
+        kind: "character",
+        rig: CASSIO_RIG,
+        skin: CASSIO_SKIN,
+        poses: CASSIO_POSES,
+        skinDir: "assets-src/creatures/cassio",
+        feet: HUMANOID_FEET,
+        origin: CREATURE_ORIGIN,
+
+        ...output("cassio", RIG_TIMING.strike),
         initialFrame: INITIAL_FRAME,
     },
     {

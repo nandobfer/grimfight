@@ -26,6 +26,8 @@ export class AdventureEnemy extends AdventureCombat {
         return this.group.band !== "far" && (state === "combat" || state === "pursuit" || (tracked && state === "search"))
     }
     readonly behavior = new AdventureEnemyBehavior()
+    get encounterGroup() { return this.group.agents[0]?.spawn.id }
+    get engaged() { return this.behavior.state === "combat" || this.behavior.state === "pursuit" }
     private readonly occupancy = new DungeonOccupancy()
     private readonly rng: RNG
     private next = 0

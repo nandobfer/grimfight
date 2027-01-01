@@ -614,7 +614,7 @@ export class AdventureScene extends Game {
         this.drawMarkers()
         const hero = this.hero
         const visible = this.encounter.phase === "playing" && hero.active && hero.health > 0
-        this.rangeRing.setVisible(visible)
+        this.rangeRing.setVisible(visible && hero.visible)
         if (!visible) return
         this.rangeRing.setPosition(hero.x, hero.y)
         const radius = hero.calculateAttackRange()

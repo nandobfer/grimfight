@@ -1,5 +1,9 @@
 # Game Projectiles
 
+### Virote de Cássio
+
+`CassioBolt` estende `Arrow`, guarda a vítima no lançamento e só aceita contato com ela enquanto vulnerável. O contato é físico e usa o fluxo normal do ataque básico. `configureCassioBolt` compensa a resolução da arte ao centralizar o corpo no núcleo. O save da Aventura associa o voo à vítima por ID e descarta o disparo sem referência válida.
+
 ### Bônus do próximo ataque básico
 
 O projétil comum resolve o bônus em `owner.onAttackLand`. A flecha gravitacional, Silver Bolt, Soul Knife e a bolha básica de Lucio usam `beginBasicHit` na colisão. O disparo perfurante de Reno considera apenas o primeiro acerto válido, mesmo se outro bônus for armado durante o voo. Parede, perda do disparo, Volley, Poison Nova e pulsos de veneno não consomem cargas.

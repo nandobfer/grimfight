@@ -18,7 +18,7 @@ export function DebugRodolfoFx({ game, close }: { game: Game; close: () => void 
     const active = !!game.rodolfoDemo
     return (
         <details open={active}>
-            <summary style={{ cursor: "pointer" }}>Rodolfo — Fate Sorcery</summary>
+            <summary style={{ cursor: "pointer" }}>Rodolfo — Fate Sorcery / Cássio — Últimos Ritos</summary>
             <Box display="flex" flexWrap="wrap" gap={0.5}>
                 {[false, true].map((g) => (
                     <Button key={String(g)} size="small" variant={group === g ? "contained" : "outlined"} onClick={() => setGroup(g)}>
@@ -39,6 +39,8 @@ export function DebugRodolfoFx({ game, close }: { game: Game; close: () => void 
                         </Button>
                     ))}
                     <Button onClick={() => play("all")}>Reproduzir sequência completa</Button>
+                    <Button onClick={() => play("cassio")}>Cássio: Últimos Ritos</Button>
+                    <Button onClick={() => play("cassio-retarget")}>Cássio: troca de vítima</Button>
                 </Box>
                 {active && (
                     <Button

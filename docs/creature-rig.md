@@ -2,6 +2,10 @@
 
 **Godric (GRI-268).** `godric` and `godric_fervor` share the same pose library, frame names, pivot and attack timings. Export both after editing the two-handed grip. The lit sword and trails follow the blade bone. Runtime swaps textures on animation start and frame changes without restarting the attack. [Sheets and recordings](evidence/gri-268/README.md).
 
+### Cássio
+
+`assets-src/creatures/cassio/` shares Vania's hand joints, walk and crossbow release. Its own hood, veil, stole, rosary and ceremonial knife are drawn in the three rig views. The casting clip extends the knife arm independently of the bow. The portrait uses the front idle pose. See [GRI-269](evidence/gri-269/README.md).
+
 ### Dragon’s Lair
 
 The kobolds use the expedition skeleton. `rig/lair.ts` extends it for the drake and elder dragon, with independent wing, tail and jaw joints. Leg bones follow the root so breathing does not move the feet. The casting clip drives separate ember layers by frame index. Check the silhouette and floor contact in `PilotAtlases` after exporting.

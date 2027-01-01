@@ -36,6 +36,7 @@ import { freezingNova } from "../../assets-src/fx/freezing-nova/freezing-nova.fx
 import { soulKnife } from "../../assets-src/fx/soul-knife/soul-knife.fx.ts"
 import { crossbowFlash } from "../../assets-src/fx/crossbow-flash/crossbow-flash.fx.ts"
 import { silverBoltFlash } from "../../assets-src/fx/silver-bolt-flash/silver-bolt-flash.fx.ts"
+import { cassioEffects } from "../../assets-src/fx/parts/last-rites.ts"
 import { silverBolt } from "../../assets-src/fx/silver-bolt/silver-bolt.fx.ts"
 import { holybolt } from "../../assets-src/fx/holybolt/holybolt.fx.ts"
 import { holyHeal } from "../../assets-src/fx/holy-heal/holy-heal.fx.ts"
@@ -165,6 +166,7 @@ export const effects = [
     crossbowFlash,
     silverBoltFlash,
     silverBolt,
+    ...cassioEffects,
     holybolt,
     holyHeal,
     holyHit,

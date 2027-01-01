@@ -26,6 +26,7 @@ export const CREATURE_RIG_CATALOG: readonly ReturnType<typeof rig>[] = [
     rig("mordred", "character", "mordred-rig"),
     rig("dracula", "character", "dracula-rig"),
     rig("laherce", "character", "laherce-rig"),
+    rig("cassio", "character", "cassio-rig"),
     rig("vania", "character", "vania-rig"),
     rig("frank", "character", "frank-rig"),
     rig("megumin", "character", "megumin-rig"),

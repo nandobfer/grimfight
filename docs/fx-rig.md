@@ -2,6 +2,10 @@
 
 **Fervor Divino (GRI-268).** `divine-fervor` reúne a entrada do feixe e o ciclo da auréola. `DivineFervorFx.seek` posiciona o efeito pelo relógio do status, inclusive após retomar a partida. A espada e os rastros ficam no Creature Rig e o contato usa `HolyHit`. [Gravações](evidence/gri-268/README.md).
 
+### Últimos Ritos
+
+`assets-src/fx/parts/last-rites.ts` reúne os seis atlas de Cássio. O virote e a marca têm loop; a marca segue a vítima no `postupdate` e o último descarte remove o listener da cena. A cruz se forma no ponto do golpe. A fragmentação parte desse ponto mesmo se o alvo já caiu. A simulação determina a transição entre fases independentemente dos quadros do atlas.
+
 ### Covil do Dragão
 
 `parts/dragon.ts` usa a linha do tempo do selo `boss-dragon` para sopro, estocada, varredura e explosão. Os atlas levam as cores para Canvas e WebGL. `BossStrikeEffects` orienta e recorta a arte pela geometria já anunciada. O disparo do dano cabe ao controlador do combate. Para conferir no jogo, use as seeds `108` e `133` do Covil pequeno.

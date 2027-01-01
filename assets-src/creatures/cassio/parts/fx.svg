@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+
+  <g id="ca-shadow"><ellipse cx="32" cy="56" rx="12" ry="3.4" fill="#000000" opacity="0.32" /></g>
+
+  <g id="ca-snap-burst">
+    <circle cx="0" cy="0" r="4.2" fill="url(#ca-snap)" />
+    <path d="M-5.4 -1.2 L-2.4 -0.4 M-5.4 1.2 L-2.4 0.4 M5.4 -1.2 L2.4 -0.4 M5.4 1.2 L2.4 0.4" stroke="#ffffff" stroke-width="0.6" stroke-linecap="round" opacity="0.9" />
+  </g>
+
+  <g id="f-shadow"><use href="#ca-shadow" /></g>
+  <g id="b-shadow"><use href="#ca-shadow" /></g>
+  <g id="s-shadow"><use href="#ca-shadow" /></g>
+
+
+  <g id="f-snap"><use href="#ca-snap-burst" transform="translate(19.5 50.5)" /></g>
+  <g id="b-snap"><use href="#ca-snap-burst" transform="translate(19.5 50.5)" /></g>
+  <g id="s-snap"><use href="#ca-snap-burst" transform="translate(29 50.5)" /></g>
+
+  <g id="f-glint"><use href="#ca-spark" transform="translate(19.5 54.5) scale(0.6)" /></g>
+  <g id="b-glint"><use href="#ca-spark" transform="translate(19.5 54.5) scale(0.6)" /></g>
+  <g id="s-glint"><use href="#ca-spark" transform="translate(29 54.5) scale(0.6)" /></g>
+</svg>

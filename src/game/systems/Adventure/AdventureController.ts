@@ -18,7 +18,8 @@ export function velocity(x: number, y: number, speed: number, blocked: boolean) 
 export abstract class AdventureCombat {
     private action = 0
     pendingTarget?: Creature
-    protected cancelPendingAttack() {
+    ritesPath(point: Point) { return clearPath(this.unit, point, this.walls) }
+    cancelPendingAttack() {
         this.action++
         this.pendingTarget = undefined
     }
@@ -69,6 +70,7 @@ export abstract class AdventureCombat {
         if (u.rooted && ["mordred","dracula","rukia","fandral"].includes(u.name))return false
         if (!this.ready || u.manaLocked) return false
         if (u.name==="bolor") return u.canStartAbility()
+        if (u.name === "cassio") return !u.rooted && !u.moveLocked && !this.motion.step
         if(u.name==='dranho')return false
         if(u.name==='helyna'&&u.stance!=='back')return u.resourceType==='mana'&&u.getEnemyTeam().getChildren(true,true).some(t=>this.local(t))
         if(u.name==='melo'||(u.name==='helyna'&&u.stance==='back'))
@@ -191,7 +193,7 @@ export class AdventureController extends AdventureCombat {
         u.setVelocity(v.x, v.y)
         u.moving = !!(v.x || v.y)
         if (u.moving) u.emit("move", u)
-        if(u.casting && u.name==='yue')return
+        if(u.casting && (u.name==='yue' || u.name==='cassio'))return
         const team = u.getEnemyTeam()
         const enemies = team.getChildren(), minions = team.minions?.getChildren()
         let threat: Creature | undefined
@@ -200,7 +202,9 @@ export class AdventureController extends AdventureCombat {
             threat = enemies.find(nearby) ?? minions?.find(nearby)
         }
         const manual = threat ? undefined : selectTarget(enemies, this.aim, u.target, minions)
-        const auto = threat || manual || !this.autonomous ? undefined : nearestTarget(enemies, this.aim, u.target, minions)
+        const preferred = u.priorityTarget
+        const auto = threat || manual || !this.autonomous ? undefined :
+            preferred && autoReachable(preferred, this.aim) ? preferred : nearestTarget(enemies, this.aim, u.target, minions)
         u.target = threat ?? manual ?? auto
         if (u.frozen || u.casting) return
         const aiming = aimX || aimY

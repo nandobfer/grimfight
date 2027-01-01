@@ -83,6 +83,15 @@ export const snowVisuals = {
     snowball: new JsonAtlasEffectVisualDefinition("snowball", "fx-snowball", "flight"),
     frost: new JsonAtlasEffectVisualDefinition("protective-frost", "fx-protective-frost", "storm"),
 }
+export const cassioVisuals = {
+    bolt: new JsonAtlasEffectVisualDefinition("cassio-bolt", "fx-cassio-bolt", "flight"),
+    mark: new JsonAtlasEffectVisualDefinition("last-rites-mark", "fx-last-rites-mark", "mark"),
+    vanish: new JsonAtlasEffectVisualDefinition("last-rites-vanish", "fx-last-rites-vanish", "vanish"),
+    emerge: new JsonAtlasEffectVisualDefinition("last-rites-emerge", "fx-last-rites-emerge", "emerge"),
+    cross: new JsonAtlasEffectVisualDefinition("last-rites-cross", "fx-last-rites-cross", "impact"),
+    shatter: new JsonAtlasEffectVisualDefinition("last-rites-shatter", "fx-last-rites-shatter", "burst"),
+}
+for (const visual of Object.values(cassioVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
 export const vaniaVisuals = {
     flash: new JsonAtlasEffectVisualDefinition("crossbow-flash", "fx-crossbow-flash", "release"),
     silverFlash: new JsonAtlasEffectVisualDefinition("silver-bolt-flash", "fx-silver-bolt-flash", "release"),
