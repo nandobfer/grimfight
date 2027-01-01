@@ -4,6 +4,23 @@
 
 Comparativo montado com quadros dos atlas a partir das mesmas posições locais do jogo. As pranchas `abel-sheet-1x.png`, `abel-sheet-4x.png`, `abel-portrait-4x.png` e `abel-portrait-sizes.png` vêm do exportador. O personagem usa ataque físico corpo a corpo, sem projétil. A esfera e a corrente têm poses próprias nas quatro direções; o clipe de Absolvição atinge o chão no quarto quadro, o ataque comum faz contato no quinto.
 
+## Versão 3 · Dano de Absolvição (D6)
+
+A fórmula e a descrição compartilham os coeficientes de 315% AD e 180% AP. A redução nominal é de 10% para os mesmos atributos. Antes da mudança, o teste falhou nos três casos abaixo. Valores por vítima, sem variação aleatória, crítico ou mitigação:
+
+| AD | AP | Antes | Depois |
+|---:|---:|---:|---:|
+| 35 | 0 | 122,50 | 110,25 |
+| 0 | 50 | 100 | 90 |
+| 42 | 60 | 267 | 240,30 |
+
+Execuções individuais após a mudança:
+
+- `__tests__/game-creatures/AbelFormulas.test.ts` — 5/5, incluindo a redução e a proporcionalidade das contribuições.
+- `__tests__/game-creatures/AbelAbsolution.test.ts` — 7/7, incluindo descrição, impacto com e sem crítico, vida crítica, borda da área, absorção, Lich Bane e retorno ao básico.
+
+Pendente na prévia: conferir vários ciclos na Torre, com e sem itens e após a ressurreição, e na Aventura como herói e companheiro. Comparar a ficha e o impacto contra alvos isolados e agrupados, considerando a variação do dano, críticos e defesas.
+
 ## Versão 2 · Penitência durante ataques consecutivos
 
 Antes da correção, o teste de combate contínuo falhou com `mana 80/80; contatos extras: 2`. A decisão de atacar antecede a verificação de mana. Agora Abel conclui a recuperação e deixa a etapa de mana iniciar Penitência antes do próximo golpe, quando a conjuração é permitida.

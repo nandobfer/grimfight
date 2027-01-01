@@ -1,4 +1,8 @@
 export const absolutionRadius = 1.5 * 64
+export const absolutionScaling = {
+    attackDamage: 3.15,
+    abilityPower: 1.8,
+} as const
 
 export function martyrdom(hp: number, max: number) {
     return max > 0 ? 2 - Math.min(1, Math.max(0, hp / max)) : 1
@@ -13,5 +17,5 @@ export function sacrifice(hp: number, max: number) {
 }
 
 export function absolution(ad: number, ap: number) {
-    return 3.5 * ad + 2 * ap
+    return absolutionScaling.attackDamage * ad + absolutionScaling.abilityPower * ap
 }

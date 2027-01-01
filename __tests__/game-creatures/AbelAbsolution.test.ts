@@ -1,6 +1,6 @@
 import { it, expect, vi } from "vitest"
 import { duel } from "../support/abel"
-import { absolutionRadius } from "../../src/game/creature/classes/AbelFormulas"
+import { absolution, absolutionRadius, absolutionScaling } from "../../src/game/creature/classes/AbelFormulas"
 import { RNG } from "../../src/game/tools/RNG"
 import { LichBane } from "../../src/game/systems/Items/artifact/LichBane"
 
@@ -45,7 +45,22 @@ it("o contato que completa a mana leva a uma Absolvição e depois a outro bási
     expect(a.empowered).toBe(false)
 })
 
-it.each([0,1])("rola uma vez, borda +%i, contato somente no principal", offset => {
+it("a descrição mostra os coeficientes e o dano de Absolvição com Martírio", () => {
+    const { a } = duel()
+    for (const hp of [a.maxHealth, 1]) {
+        a.health = hp
+        const description = a.getAbilityDescription()
+        expect(description).toContain(`${Math.round(absolution(a.attackDamage, a.abilityPower))} de dano Holy`)
+        expect(description).toContain(`[error.main:${absolutionScaling.attackDamage * 100}% AD]`)
+        expect(description).toContain(`[info.main:${absolutionScaling.abilityPower * 100}% AP]`)
+    }
+})
+
+it.each([
+    { offset: 0, crit: true },
+    { offset: 1, crit: true },
+    { offset: 0, crit: false },
+])("rola uma vez, borda +$offset, crítico=$crit, contato somente no principal", ({ offset, crit }) => {
     const {a,z,s,overlaps,clock} = duel()
     a.empowered = true
     z.health = 0
@@ -54,12 +69,12 @@ it.each([0,1])("rola uma vez, borda +%i, contato somente no principal", offset =
     z.health = 10000
     s.x = z.x + absolutionRadius + offset
     a.minDamageMultiplier = a.maxDamageMultiplier = 1
-    a.health /= 2
+    a.health = crit ? a.maxHealth / 2 : 1
     a.critChance = 50
-    const chance = vi.spyOn(RNG,"chance").mockReturnValue(1)
+    const chance = vi.spyOn(RNG,"chance").mockReturnValue(crit ? 1 : 99)
     z.armor = s.armor = 0
     s.shield = 10
-    const expected = (3.5*a.attackDamage + 2*a.abilityPower)*a.critDamageMultiplier
+    const expected = absolution(a.attackDamage, a.abilityPower) * (crit ? a.critDamageMultiplier : 1)
     const roll = vi.spyOn(a, "calculateDamage")
     const primary = vi.spyOn(z,"takeDamage"), secondary = vi.spyOn(s,"takeDamage")
     const hit = vi.spyOn(a,"onHit")
@@ -83,9 +98,9 @@ it.each([0,1])("rola uma vez, borda +%i, contato somente no principal", offset =
     expect(roll).toHaveBeenCalledTimes(1)
     expect(hit).toHaveBeenCalledTimes(1)
     expect(after).toHaveBeenCalledExactlyOnceWith(z)
-    expect(primary).toHaveBeenCalledWith(expected,a,"holy",true,true,"Absolvição","basic-attack")
+    expect(primary).toHaveBeenCalledWith(expected,a,"holy",crit,true,"Absolvição","basic-attack")
     expect(secondary).toHaveBeenCalledTimes(offset ? 0 : 1)
-    if (!offset) expect(secondary).toHaveBeenCalledWith(expected,a,"holy",true,true,"Absolvição")
+    if (!offset) expect(secondary).toHaveBeenCalledWith(expected,a,"holy",crit,true,"Absolvição")
     const remaining = s.health
     chance.mockReturnValue(99)
     expect(strike()).toBeCloseTo(a.attackDamage)
