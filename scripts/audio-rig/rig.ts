@@ -9,7 +9,7 @@ import { traitPack, traitSounds } from "../../src/game/systems/Audio/TraitSounds
 import { arcanePack, arcaneSounds } from "../../src/game/systems/Audio/ArcaneAudioCatalog.ts"
 import { poisonPack } from "../../src/game/systems/Audio/PoisonAudioCatalog.ts"
 import { forge } from "../../assets-src/audio/packages/bolor-263/forja.ts"
-import { heroPack, heroSounds } from "../../src/game/systems/Audio/HeroAbilityAudioCatalog.ts"
+import { heroPack, heroSounds, godricSounds } from "../../src/game/systems/Audio/HeroAbilityAudioCatalog.ts"
 import { firePack } from "../../src/game/systems/Audio/FireAudioCatalog.ts"
 import { bestiaryPack, bestiarySounds } from "../../src/game/systems/Audio/BestiaryAudioCatalog.ts"
 import { createHash } from "node:crypto"
@@ -119,6 +119,7 @@ function render(pack: string, source: string, names: string[], dest: string) {
     else if (pack === bestiaryPack) renderCatalog(pack, bestiarySounds, source, names, dest, run)
     else if (pack === legionPack) renderCatalog(pack, legionSounds, source, names, dest, run)
     else if (pack === heroPack) renderCatalog(pack, heroSounds, source, names, dest, run)
+    else if (pack === "godric-01") renderCatalog(pack, godricSounds, source, names, dest, run)
     else if (mode === "generate") {
         const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
         console.log(output)

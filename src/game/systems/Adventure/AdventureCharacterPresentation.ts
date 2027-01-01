@@ -30,6 +30,11 @@ export function resourceLabel(current: number, max: number) {
 // that cannot be inferred by a spectator belong in the reliable snapshot.
 // Ability name and description keep the former character names: older guests render them
 // as received, and this version shows them through `localizeCharacterText`.
+function abilityActive(u:Creature){
+    return u.casting || (u.name==="maximus" && u.manaLocked) ||
+        (u.name==="godric" && u.texture?.key==="godric_fervor")
+}
+
 function legionCount(u:Creature){
     if(u.name!=="maximus")return
     const legion=(u as import('../../creature/classes/Maximus').Knight).legion
@@ -46,7 +51,7 @@ export function characterDetails(u: Creature) {
         passive: passiveAbility(u),
         stance: u.stance,
         legionCount:legionCount(u),
-        active: u.casting || (u.name === "maximus" && u.manaLocked),
+        active: abilityActive(u),
     }
     if (u.name === "maximus" && details.legionCount === undefined) legionPreview.set(details, shieldGrant(u))
     return details
@@ -63,7 +68,7 @@ export function characterChanged(last: { stats: Stats; hits: Progress; details: 
             last.stats[k] !== (k === 'attackSpeed' && u.name === 'reno' ? u.baseAttackSpeed : u[k])) ||
         d.speed !== u.speed * training.speedFactor ||
         d.range !== u.calculateAttackRange() ||
-        d.active !== (u.casting || (u.name === "maximus" && u.manaLocked)) ||
+        d.active !== abilityActive(u) ||
         last.hits.arcanist !== (u.adventureCombat?.arcane.bonus ?? 0) ||
         [...u.items].some((i) => last.hits[i.id] !== (i.expedition?.hits ?? 0))
     )

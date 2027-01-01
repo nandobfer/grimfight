@@ -9,10 +9,11 @@ type TraitBoosts = "healingFactor" | "manaPerSecond"
 export class HolyTrait extends Trait {
     name = "Holy"
     description =
-        "Holy characters have {0} bonus mana per second. When casting a spell, holy characters heal the lowest health holy ally for {1} of his missing health."
+        "Holy characters gain {0} mana per second. Each cast heals the Holy ally with the lowest health percentage for {1} of their missing health."
     stages: Map<number, Record<TraitBoosts, any>> = new Map([
         [2, { healingFactor: 0.1, manaPerSecond: 3, descriptionParams: ["3", "10%"] }],
         [4, { healingFactor: 0.15, manaPerSecond: 5, descriptionParams: ["5", "15%"] }],
+        [6, { healingFactor: 0.2, manaPerSecond: 7, descriptionParams: ["7", "20%"] }],
     ])
 
     constructor(comp: string[]) {
@@ -30,7 +31,7 @@ export class HolyTrait extends Trait {
 
         const castHandler = () => {
             const holyAllies = character.team.getChildren(true, true).filter((item) =>
-                this.activeComp.has(item.name) && belongsTo(item, this.name, this.comp))
+                item.health>0 && this.activeComp.has(item.name) && belongsTo(item, this.name, this.comp))
             const target = character.team.getLowestHealth(holyAllies)
             if (target) {
                 const missingHealthPercent = target.health / target.maxHealth

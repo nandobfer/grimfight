@@ -72,4 +72,6 @@ O anfitrião replica guardas comuns como extras com identidade `guard:<sala>:<me
 
 `actions-16`: o quadro de atores inclui a visibilidade de Cássio durante Últimos Ritos. Clientes não reconciliam o teleporte do ritual como movimento contínuo.
 
+`actions-17`: o quadro mantém a visibilidade de Cássio e inclui a fase de Fervor Divino para a réplica de Godric.
+
 Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e a profundidade dos soldados. A partir da ordem, cada soldado segue a trajetória anunciada, independentemente da interpolação do general. O pulso mantém profundidade própria vinculada ao general. Entre pacotes, mudanças de visão podem revelar fileiras sem repetir as varreduras das lanças já desenhadas.

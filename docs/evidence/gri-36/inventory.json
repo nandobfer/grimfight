@@ -2,6 +2,36 @@
   "method": "Atlas page RGBA bytes = width × height × 4. Download = PNG + JSON bytes.",
   "creatures": [
     {
+      "creature": "godric",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/godric-rig.png",
+        "page": "1249x298x4",
+        "rgbaBytes": 1488808,
+        "rgbaKiB": 1453.9,
+        "fileBytes": 459972,
+        "pngBytes": 404302,
+        "playedFrames": 136,
+        "namedFrames": 136,
+        "uniqueFrames": 124
+      }
+    },
+    {
+      "creature": "godric_fervor",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/godric_fervor-rig.png",
+        "page": "1281x301x4",
+        "rgbaBytes": 1542324,
+        "rgbaKiB": 1506.2,
+        "fileBytes": 490568,
+        "pngBytes": 434842,
+        "playedFrames": 136,
+        "namedFrames": 136,
+        "uniqueFrames": 124
+      }
+    },
+    {
       "creature": "ice_elemental",
       "kind": "monster",
       "after": {
