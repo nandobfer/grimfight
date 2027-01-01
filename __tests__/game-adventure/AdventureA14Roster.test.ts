@@ -12,8 +12,9 @@ it('cada herói sai numa oferta real por afinidade com um humano',()=>{
             if(offer && offer!==hero && eligible.some(e=>e.name===offer)) seen.add(offer)
         }
     }
-    expect(recruitable).toHaveLength(46)
+    expect(recruitable).toHaveLength(47)
     expect(seen.has("abel")).toBe(true)
+    expect(seen.has("uriel")).toBe(true)
     expect(seen.has("godric")).toBe(true)
     expect(seen.has("cassio")).toBe(true)
     expect(seen).toEqual(new Set(recruitable))

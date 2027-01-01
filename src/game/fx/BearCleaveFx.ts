@@ -12,8 +12,7 @@ export class BearCleaveFx {
     private readonly horizontal: boolean
     private readonly sweep: number
 
-    constructor(scene: Game, bounds: FandralFlameSlashBounds, facing: Direction, depth: number) {
-        const visual = natureVisuals.cleave
+    constructor(scene: Game, bounds: FandralFlameSlashBounds, facing: Direction, depth: number, visual = natureVisuals.cleave) {
         const sprite = (this.sprite = scene.add.sprite(0, 0, visual.textureKey, visual.firstFrame))
         visual.createAnimation(sprite)
         const { animations, meta } = scene.textures.get(visual.textureKey).customData as {

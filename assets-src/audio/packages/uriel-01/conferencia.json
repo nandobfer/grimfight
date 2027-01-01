@@ -1,0 +1,173 @@
+{
+  "mp3": {
+    "solarAsh-a": {
+      "bytes": 11537,
+      "dBTP": -4.95,
+      "duration": 0.52,
+      "onsetMs": 3.15,
+      "tailMs": 13.97
+    },
+    "solarAsh-b": {
+      "bytes": 11537,
+      "dBTP": -5.02,
+      "duration": 0.52,
+      "onsetMs": 3.38,
+      "tailMs": 16.01
+    },
+    "solarAsh-c": {
+      "bytes": 11537,
+      "dBTP": -5.18,
+      "duration": 0.52,
+      "onsetMs": 2.04,
+      "tailMs": 12.68
+    },
+    "solarContact-a": {
+      "bytes": 7358,
+      "dBTP": -5.24,
+      "duration": 0.3,
+      "onsetMs": 2.31,
+      "tailMs": 12.83
+    },
+    "solarContact-b": {
+      "bytes": 7358,
+      "dBTP": -5.23,
+      "duration": 0.3,
+      "onsetMs": 2.93,
+      "tailMs": 13.02
+    },
+    "solarContact-c": {
+      "bytes": 7358,
+      "dBTP": -5.17,
+      "duration": 0.3,
+      "onsetMs": 0.09,
+      "tailMs": 12.61
+    },
+    "solarHeat-a": {
+      "bytes": 10493,
+      "dBTP": -5.09,
+      "duration": 0.46,
+      "onsetMs": 3.74,
+      "tailMs": 7.07
+    },
+    "solarHeat-b": {
+      "bytes": 10493,
+      "dBTP": -5.23,
+      "duration": 0.46,
+      "onsetMs": 6.17,
+      "tailMs": 12.52
+    },
+    "solarHeat-c": {
+      "bytes": 10493,
+      "dBTP": -5.34,
+      "duration": 0.46,
+      "onsetMs": 6.15,
+      "tailMs": 8.96
+    },
+    "solarSeal-a": {
+      "bytes": 19897,
+      "dBTP": -6.79,
+      "duration": 0.94,
+      "onsetMs": 3.61,
+      "tailMs": 9.91
+    },
+    "solarSeal-b": {
+      "bytes": 19897,
+      "dBTP": -5.12,
+      "duration": 0.94,
+      "onsetMs": 6.19,
+      "tailMs": 19.32
+    },
+    "solarSeal-c": {
+      "bytes": 19897,
+      "dBTP": -6.49,
+      "duration": 0.94,
+      "onsetMs": 2.52,
+      "tailMs": 11.63
+    },
+    "solarStrike-a": {
+      "bytes": 13105,
+      "dBTP": -4.87,
+      "duration": 0.6,
+      "onsetMs": 3.56,
+      "tailMs": 65.74
+    },
+    "solarStrike-b": {
+      "bytes": 13105,
+      "dBTP": -5.53,
+      "duration": 0.6,
+      "onsetMs": 2.54,
+      "tailMs": 67.07
+    },
+    "solarStrike-c": {
+      "bytes": 13105,
+      "dBTP": -5.79,
+      "duration": 0.6,
+      "onsetMs": 2.88,
+      "tailMs": 65.78
+    },
+    "solarSwing-a": {
+      "bytes": 8403,
+      "dBTP": -8.17,
+      "duration": 0.36,
+      "onsetMs": 6.05,
+      "tailMs": 17.14
+    },
+    "solarSwing-b": {
+      "bytes": 8403,
+      "dBTP": -8.73,
+      "duration": 0.36,
+      "onsetMs": 6.01,
+      "tailMs": 10.63
+    },
+    "solarSwing-c": {
+      "bytes": 8403,
+      "dBTP": -8.29,
+      "duration": 0.36,
+      "onsetMs": 6.08,
+      "tailMs": 15.83
+    },
+    "solarWave-a": {
+      "bytes": 17284,
+      "dBTP": -5.32,
+      "duration": 0.8,
+      "onsetMs": 2.29,
+      "tailMs": 25.03
+    },
+    "solarWave-b": {
+      "bytes": 17284,
+      "dBTP": -6.02,
+      "duration": 0.8,
+      "onsetMs": 2.99,
+      "tailMs": 25.49
+    },
+    "solarWave-c": {
+      "bytes": 17284,
+      "dBTP": -5.43,
+      "duration": 0.8,
+      "onsetMs": 3.58,
+      "tailMs": 26.49
+    },
+    "solarWings-a": {
+      "bytes": 11537,
+      "dBTP": -7.05,
+      "duration": 0.5,
+      "onsetMs": 6.12,
+      "tailMs": 3.79
+    },
+    "solarWings-b": {
+      "bytes": 11537,
+      "dBTP": -6.03,
+      "duration": 0.5,
+      "onsetMs": 6.15,
+      "tailMs": 0.09
+    },
+    "solarWings-c": {
+      "bytes": 11537,
+      "dBTP": -4.77,
+      "duration": 0.5,
+      "onsetMs": 6.08,
+      "tailMs": 1.2
+    }
+  },
+  "samples": {}
+}

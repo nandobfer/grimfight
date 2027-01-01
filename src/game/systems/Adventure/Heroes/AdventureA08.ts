@@ -12,6 +12,7 @@ export const a08 = {
     ragnaros: "Retaliação",
     clover: "Lâmina perfurante",
     iago: "Tornado",
+    uriel: "Purificação",
     edno: "Barreira",
     abel: "Sacrifício e escudos",
     bolor: "Esporos e regeneração",

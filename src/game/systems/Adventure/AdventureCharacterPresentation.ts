@@ -49,6 +49,7 @@ export function characterDetails(u: Creature) {
         ability: formerCharacterText(u.abilityName),
         description: formerCharacterText((u as Character).getAbilityDescription()),
         ...(u.name === "abel" && { empowered: "empowered" in u && u.empowered === true }),
+        ...(u.name==="uriel"?{sizeRatio:u.scale/u.baseScale}:{}),
         passive: passiveAbility(u),
         stance: u.stance,
         legionCount:legionCount(u),
@@ -66,6 +67,7 @@ export function characterChanged(last: { stats: Stats; hits: Progress; details: 
         (u.name === "maximus" && d.legionCount === undefined && !Object.is(legionPreview.get(d), shieldGrant(u))) ||
         d.stance!==u.stance ||
         (u.name === "abel" && "empowered" in u && d.empowered !== u.empowered) ||
+        (u.name==="uriel" && d.sizeRatio!==u.scale/u.baseScale) ||
         (Object.keys(last.stats) as (keyof Stats)[]).some((k) =>
             last.stats[k] !== (k === 'attackSpeed' && u.name === 'reno' ? u.baseAttackSpeed : u[k])) ||
         d.speed !== u.speed * training.speedFactor ||

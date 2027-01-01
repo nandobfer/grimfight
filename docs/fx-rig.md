@@ -1,5 +1,9 @@
 # FX Rig 2D
 
+`assets-src/fx/uriel/uriel.fx.ts` define os sete atlas solares. `UrielEffects` amostra a fase da simulação após a física. O rastro usa o progresso da varredura compartilhada com Helyna. Veja [as capturas da Torre](evidence/gri-270/README.md).
+
+`UrielLighting` compartilha a luz pessoal entre asas, aura e preparação. A luz do corte acompanha o sprite da varredura. A cravada cria uma fonte fixa por selo; o mesmo sprite toca a dissolução e libera a fonte ao terminar. Os atlas preservam os reflexos, as estrelas e as chamas mesmo sem orçamento de luz. A Aventura usa a luz de exploração existente para o herói e delega corte e solo ao `DungeonLighting` com oclusão. O evento `adventure-postphysics` ocorre em `syncIndicators`, depois da física e antes da coleta de luzes.
+
 **Fervor Divino (GRI-268).** `divine-fervor` reúne a entrada do feixe e o ciclo da auréola. `DivineFervorFx.seek` posiciona o efeito pelo relógio do status, inclusive após retomar a partida. A espada e os rastros ficam no Creature Rig e o contato usa `HolyHit`. [Gravações](evidence/gri-268/README.md).
 
 ### Últimos Ritos

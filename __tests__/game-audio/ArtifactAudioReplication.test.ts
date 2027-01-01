@@ -4,6 +4,7 @@ import {AdventureCombatEvents} from "../../src/game/systems/Adventure/Multiplaye
 import {AudioDirector} from "../../src/game/systems/Audio/AudioDirector"
 import {activate,gearArea} from "../../src/game/systems/Audio/ArtifactAudio"
 import {AdventureReplication} from "../../src/game/systems/Adventure/Multiplayer/AdventureReplication"
+import {AdventureUrielEffects} from "../../src/game/systems/Adventure/Multiplayer/AdventureUrielEffects"
 import {Sequence} from "../../src/game/systems/Adventure/Multiplayer/AdventurePrediction"
 import {AudioMixer} from "../../src/game/systems/Audio/AudioMixer"
 import {EventEmitter} from "node:events"
@@ -37,6 +38,7 @@ it.each(["antes","depois","oculto","restauração","vencido","descarte","expirou
             ready:true,actors,tick:41,base:2,elapsed:1000,extras:new Map(),labels:new Map(),
             economy:{},sight:{geo:{doors:[]},sees:()=>order!=="oculto",changes:[]},
             fire:{capture:vi.fn()},forest:{capture:vi.fn()},special:{capture:vi.fn()},
+            solar:new AdventureUrielEffects(actors),
         })
         authority.after(16)
         expect(send).not.toHaveBeenCalled()
@@ -69,6 +71,7 @@ it.each(["antes","depois","oculto","restauração","vencido","descarte","expirou
             transitions:new Sequence(),frames:new Sequence(),applyWorld:vi.fn(),
             observed:new Set(frame.actors.map(row=>actors[row[0]])),
             fire:{reset:vi.fn()},forest:{receive:vi.fn()},special:{resetSummonAudio:vi.fn()},
+            solar:new AdventureUrielEffects(actors),
             labels:new Map(),defeat:live=>guest.finishRound(live),
         })
         guest.replication=peer
