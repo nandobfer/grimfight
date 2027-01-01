@@ -142,9 +142,11 @@ Em paredes e interceptações, o contato sagrado inclui o deslocamento que o Arc
 
 LunarArrow representa o tiro de arco, o orbe e as flechas Holy de Luna. LunaQuiver usa tempo de combate e apenas as extras podem mudar de alvo. Cada extra aplica o dano capturado com crítico independente, sem a dispersão nem os efeitos do ataque básico.
 
+Quando Luna morre, a Aljava cancela as flechas extras. A flecha e o orbe básicos já lançados continuam até o contato ou a limpeza do combate. A confirmação de contato escolhe um único som para a flecha arcana: bloqueio ou absorção têm prioridade sobre `holyTouch`.
+
 No cooperativo, AdventureProtocol compacta as posições e os quadros das flechas arcanas e impactos lunares. O convidado reconstrói o rastro a partir do movimento interpolado. Se a mensagem ainda exceder o limite do canal, o quadro leva uma amostra desses visuais distribuída pelas salvas. O anfitrião resolve todos os projéteis, inclusive os que ficaram fora da amostra.
 
-No impacto da Aljava, `AdventureCombatEvents` acumula as notificações de dano por alvo, origem e tipo até a próxima captura. O convidado recebe o número acumulado e cada som de contato distinto em lotes de controle, com a sequência atribuída no envio. Os efeitos `HolyHit` entram no orçamento visual dos impactos lunares e compartilham a configuração de luz, preservando o tempo de cada emissão.
+No impacto da Aljava, `AdventureCombatEvents` acumula as notificações de dano por alvo, origem e tipo até a próxima captura. O convidado recebe o número acumulado e cada som de contato distinto em lotes de controle, com a sequência atribuída no envio. Somente os `HolyHit` de origem `lunar-quiver` entram no orçamento visual da salva e compartilham a configuração de luz, preservando o tempo de cada emissão. Os demais impactos sagrados mantêm seus dados completos.
 
 Cada flecha continua podendo curar pelo efeito da Arcane Gunblade. O anfitrião agrupa apenas os avisos sonoros dessas curas por portadora e aliado beneficiado em cada quadro de estado. As curas dos ataques básicos seguem pelo fluxo individual.
 

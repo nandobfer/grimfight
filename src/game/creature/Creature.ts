@@ -1083,6 +1083,11 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.combat.gainShield(value, plot)
     }
 
+    /** Portion of a hit spent on a personal barrier before allied shields. */
+    consumePriorityShield(_amount: number): number {
+        return 0
+    }
+
     /**
      * Removes shield directly (not through damage). Emits `shield-broken` when
      * the shield is fully depleted, matching the normal shield consumption flow.

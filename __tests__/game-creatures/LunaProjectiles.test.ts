@@ -1,6 +1,25 @@
 import { it, expect, vi } from "vitest"
 import { finishVolley, setup } from "../support/lunaArena"
 import { LunarArrow } from "../../src/game/objects/Projectile/LunarArrow"
+import { Luna } from "../../src/game/creature/classes/Luna"
+
+it.each(["middle", "back"] as const)("resolves the launched %s basic attack after Luna dies", (stance) => {
+    const { scene, u, t, addPlayer, resolveProjectiles } = setup(stance)
+    addPlayer(new Luna(scene, "survivor"), 80, 150)
+    const before = t.health
+    const basic = vi.spyOn(u, "onHit")
+    u.landAttack()
+    u.health = 0
+    u.die()
+    expect(u.active).toBe(false)
+    scene.events.emit("update", 500, 500)
+    const ids = new Map([[t, "target"]])
+    expect(u.quiver!.snapshot(ids).map(s => s.kind)).toEqual([stance === "middle" ? "arrow" : "orb"])
+    resolveProjectiles()
+    expect(t.health).toBeLessThan(before)
+    expect(basic).toHaveBeenCalledExactlyOnceWith(t)
+    expect(u.quiver!.snapshot(ids)).toEqual([])
+})
 it("rolls each holy hit independently from the captured attack damage", () => {
     const { u, t, scene, resolveProjectiles } = setup("middle")
     u.addStatValue("attackDamage", 100 - u.attackDamage)

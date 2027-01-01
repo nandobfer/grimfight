@@ -6,6 +6,51 @@ import { LunaProtection } from "../../src/game/creature/classes/luna/LunaProtect
 import { AdventureCombat } from "../../src/game/systems/Adventure/AdventureController"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 import { LunarArrow } from "../../src/game/objects/Projectile/LunarArrow"
+import { Edno } from "../../src/game/creature/classes/Edno"
+import { EDNO_AEGIS_DURATION_MS } from "../../src/game/creature/classes/EdnoAegis"
+
+it.each([false, true])("spends Aegis before Blessing across a checkpoint (spill: %s)", (spill) => {
+    const { scene, addPlayer, t, u } = setup("back")
+    Object.defineProperty(scene, "usesBoard", { value: false })
+    Object.assign(scene, { audioDirector: undefined })
+    const guard = addPlayer(new Edno(scene, "guard"), 120, 100)
+    guard.target = t
+    guard.health = 1
+    for (const hero of [guard, u]) {
+        const start = hero.startCastingAbility.bind(hero)
+        const mana: number[] = []
+        vi.spyOn(hero, "startCastingAbility").mockImplementation(() => {
+            mana.push(hero.mana)
+            return start()
+        })
+        for (let i = 0; i < 200 && !mana.length; i++) hero.regenMana(100)
+        expect(mana).toEqual([hero.maxMana])
+        expect(hero.mana).toBe(0)
+    }
+    const aegis = guard.protection()!.shield
+    const blessing = guard.shield - aegis
+    expect(blessing).toBeGreaterThan(0)
+    expect(LunaProtection.live.get(guard)?.amount).toBe(blessing)
+    const elapsed = EDNO_AEGIS_DURATION_MS / 3
+    scene.events.emit("update", elapsed, elapsed)
+    guard.takeDamage(spill ? aegis + blessing / 2 : aegis / 2, t, "true")
+    const left = spill ? blessing / 2 : blessing
+    const saved = pendingCombat(guard, new Map(), elapsed)
+    expect(saved.aegis?.shield).toBeCloseTo(spill ? 0 : aegis / 2)
+    expect(saved.lunarShield).toBeCloseTo(left)
+    expect(LunaProtection.live.get(guard)?.amount).toBeCloseTo(left)
+    const restored = addPlayer(new Edno(scene, "restored"), 120, 100)
+    restored.shield = guard.shield
+    resumeCombat(restored, saved, new Map())
+    expect(restored.protection()).toEqual(saved.aegis)
+    expect(LunaProtection.live.get(restored)?.amount).toBeCloseTo(left)
+    scene.events.emit("update", EDNO_AEGIS_DURATION_MS, EDNO_AEGIS_DURATION_MS - elapsed)
+    for (const hero of [guard, restored]) {
+        expect(hero.protection()).toBeUndefined()
+        expect(hero.shield).toBeCloseTo(left)
+        expect(LunaProtection.live.get(hero)?.amount).toBeCloseTo(left)
+    }
+})
 it("resumes the pending attack frame exactly once before drawing a volley", () => {
     const { u, t, lastPlay } = setup("middle")
     class Controller extends AdventureCombat {

@@ -24,6 +24,8 @@ import { heroScopes, heroGroups, needsRecipient, heroCue } from "../../Audio/Her
 import { lunarCue } from "../../Audio/LunaAudio"
 import { syncLunarTrail } from "../../../fx/LunarTrail"
 import { LunarArrow } from "../../../objects/Projectile/LunarArrow"
+import { HolyHit } from "../../../fx/HolyHit"
+import { quiverHolyRows } from "./AdventureProtocol"
 import { scopedCues } from "../../Audio/BestiaryAudio"
 import { arcaneScopes, resolution, type Resolution } from "../../Audio/ArcaneAudio"
 import { arcane, faces } from "../../Audio/ArcaneAudioCatalog"
@@ -806,6 +808,7 @@ export class AdventureCombatEvents {
                 ]
                 const light = this.emitter?.emissionOf(o)
                 if (light) shot[14] = light
+                if (o instanceof HolyHit && o.fromQuiver) quiverHolyRows.add(shot)
                 const attribution=this.poison.capture(o)
                 if(attribution) shot[15]=attribution
                 if (!full) this.sampled.add(id)

@@ -249,6 +249,28 @@ it("sends overlapping volleys through the fast frame and reconstructs trails loc
         const impactFrame = received.filter((p) => p.kind === "frame").at(-1)!.data as typeof data
         expect(impactFrame.shots.filter((s) => s[1] === "fx-holyhit" && s[14]?.elapsed === 12)).toHaveLength(402)
         expect(impactFrame.shots.filter((s) => s[1] === "luna-impact")).toHaveLength(404)
+        // Place another hero's Holy hit between sampled positions in an oversized frame.
+        const foreign = new HolyHit(scene, 411.11, 222.22)
+        Object.assign(foreign, {
+            flipX: false, flipY: false, texture: { key: foreign.sprite }, frame: { name: "holy-hit-0" },
+        })
+        publisher["add"](foreign)
+        const captured = publisher.capture()
+        const external = captured.find(s => s[3] === foreign.x)!
+        const mixed = captured.filter(s => s !== external)
+        mixed.splice(1, 0, external)
+        const frames: string[] = []
+        const busy = { shots: mixed, padding: "x".repeat(40000) }
+        wire.encode({ v: version, attempt: "1", room: "test", kind, data: busy }, true, text => frames.push(text))
+        expect(frames).toHaveLength(1)
+        const decoded = wire.decode(frames[0], true)!.data as typeof data
+        expect(decoded.shots.length).toBeLessThan(mixed.length)
+        expect(decoded.shots.find(s => s[0] === external[0])).toEqual(external)
+        Object.assign(scene, { textures: { exists: () => true, get: () => ({ has: () => true }) } })
+        events.apply(decoded.shots)
+        expect([...targets.values()]).toContainEqual({ x: foreign.x, y: foreign.y })
+        events.apply([])
+        Object.assign(scene, { textures })
         const controls = received.filter((p) => p.kind === "combat")
         expect(controls.length).toBeGreaterThan(0)
         expect(controls.length).toBeLessThan(16)
@@ -292,7 +314,7 @@ it("sends overlapping volleys through the fast frame and reconstructs trails loc
                     parts: parts.length,
                     messages: sizes.length,
                     impactFrameChars: sizes.at(-1),
-                    holyFx: contacts.filter((s) => s instanceof HolyHit).length,
+                    holyFx: impactFrame.shots.filter(s => s[1] === "fx-holyhit").length,
                     quiverHeals: extras.length,
                     quiverHealthRestored: extras.reduce((sum, amount) => sum + amount, 0),
                 },

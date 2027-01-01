@@ -392,6 +392,8 @@ A espera de cada flecha da Aljava começa no instante do ataque pelo relógio de
 
 O ataque básico da Guerreira é físico. O corte do Eclipse causa dano Holy baseado em AD e concede um escudo próprio baseado em AP. `LunaEclipseShield` registra somente o ganho efetivo de cada conjuração e usa o relógio de combate. A absorção consome primeiro as parcelas com vencimento mais próximo. Ao expirar, cada parcela perde apenas o saldo restante por `loseShield`. A Bênção continua sem prazo. `LunaProtection` mantém uma esfera por destinatário enquanto houver proteção lunar; o fim da animação não determina a duração do escudo.
 
+Na Aventura, Edno consome a Égide antes da Bênção. `CreatureCombat` informa em `shield-absorbed` o total absorvido e o que restou após a camada prioritária. A esfera lunar e o checkpoint refletem apenas o desconto dessa segunda parcela na Bênção.
+
 ### Neryssa — Maré da Vida
 
 `Neryssa` alterna ataques e libera uma `LifeTide` por lançamento. `lifeTideImpactCount` compara AP efetivo à base do nível, também disponível em `CharacterSheet`. O total fica fixo; cada chegada recalcula potência, dano ou proteção. O alvo válido permanece durante o voo. A troca por invalidação mantém o lado e o impacto pendente. Morte posterior e congelamento permitem continuar; descarte da rodada ou destruição da dona encerra a corrente.

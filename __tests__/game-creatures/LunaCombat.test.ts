@@ -53,8 +53,20 @@ it("heals the lowest fraction at any distance and excludes dead allies", () => {
     ally.maxHealth = 1000
     ally.health = 200
     u.addStatValue("abilityPower", 100 - u.abilityPower)
+    const created = vi.fn((o: unknown) => o)
+    Object.assign(scene.add, { existing: created })
+    const start = u.startCastingAbility.bind(u)
+    const mana: number[] = []
+    vi.spyOn(u, "startCastingAbility").mockImplementation(() => {
+        mana.push(u.mana)
+        return start()
+    })
     for (let i = 0; i < 200 && !ally.shield; i++) u.regenMana(100)
+    expect(mana).toEqual([u.maxMana])
+    expect(u.mana).toBe(0)
     expect([ally.health, ally.shield, u.health, dead.health]).toEqual([400, 150, 100, 0])
+    const blessings = created.mock.calls.map(([o]) => o).filter(o => o instanceof FxSprite && o.sprite === "luna-blessing")
+    expect(blessings).toEqual([expect.objectContaining({ x: ally.x, y: ally.y })])
 })
 it("includes both edges but excludes the rear and beyond the radius", () => {
     expect([inEclipse(0, 160, 0), inEclipse(0, -160, 0), inEclipse(-1, 0, 0), inEclipse(161, 0, 0)]).toEqual([true, true, false, false])

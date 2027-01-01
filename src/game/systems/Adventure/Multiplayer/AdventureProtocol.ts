@@ -138,17 +138,18 @@ export function readLobby(input: unknown, attempt: string, id: string) {
 // Only the visual snapshot is quantized. The host retains every projectile and impact.
 const lunarKeys = ["luna-arcane", "luna-impact", "fx-holyhit"]
 const lunarFrames = ["luna-arcane", "luna-impact", "holy-hit"]
+// Host-only provenance: keep the wire tuple unchanged.
+export const quiverHolyRows = new WeakSet<object>()
 function encodeFrame(packet: Packet, limit: number) {
     const frame = packet.data as { shots?: unknown[] }
     if (packet.kind !== "frame" || !Array.isArray(frame?.shots)) return JSON.stringify(packet)
     const lunar: number[][] = []
-    const hasContact = frame.shots.some((row) => Array.isArray(row) && row[1] === "luna-impact")
     let holyLight: unknown
     const shots = frame.shots.filter((row) => {
         if (!Array.isArray(row) || row.length < 14 || row.length > 15) return true
         const [id, key, name, x, y, angle, sx, sy, flipX, flipY, depth, ox, oy, alpha, light] = row
         const kind = lunarKeys.indexOf(key)
-        if (key === "fx-holyhit" ? !hasContact : !!light) return true
+        if (key === "fx-holyhit" ? !quiverHolyRows.has(row) : !!light) return true
         if (kind < 0 || sx !== sy || flipX || flipY || ox !== 0.5 || oy !== 0.5) return true
         const prefix = lunarFrames[kind]
         const index = Number(String(name).slice(prefix.length + 1))

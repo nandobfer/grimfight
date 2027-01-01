@@ -160,7 +160,8 @@ export class CreatureCombat {
         }
         if (resolved.absorbed > 0) {
             owner.shield = resolved.shieldLeft
-            owner.emit("shield-absorbed", resolved.absorbed)
+            const personal = owner.consumePriorityShield(resolved.absorbed)
+            owner.emit("shield-absorbed", resolved.absorbed, resolved.absorbed - personal)
             if (resolved.shieldBroken) owner.emit("shield-broken")
         }
 
@@ -169,7 +170,8 @@ export class CreatureCombat {
         owner.hud?.showShield()
 
         const hitFxType = origin === "basic-attack" && type === "normal" ? attacker.basicAttackHitFx ?? type : type
-        scene.onHitFx(hitFxType, owner.x, owner.y, owner)
+        const impact = scene.onHitFx(hitFxType, owner.x, owner.y, owner)
+        if (origin === "lunar-quiver" && impact && "fromQuiver" in impact) impact.fromQuiver = true
         const contact = damage>0 && hit.healthBefore>0 && owner.active && !owner.isInvulnerable
         const sounded = scene.audioDirector && contact &&
             confirm(attacker,owner,resolved,crit,origin==="basic-attack",source,hitFxType)

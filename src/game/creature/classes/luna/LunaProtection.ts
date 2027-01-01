@@ -22,8 +22,8 @@ export class LunaProtection extends FxSprite {
         })
     }
     private close = () => this.destroy()
-    absorb = (value: number) => {
-        this.amount -= value
+    absorb = (value: number, remaining = value) => {
+        this.amount -= remaining
         if (this.amount <= 0) this.close()
     }
     private sync = () => {

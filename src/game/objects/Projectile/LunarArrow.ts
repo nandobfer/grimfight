@@ -45,7 +45,7 @@ export class LunarArrow extends Projectile {
         })
         this.launchAt = combatNow(owner.scene) + wait
         configureShot(this, kind)
-        if (kind === "orb") this.heroShot = { launch: "holyFlight", contact: "holyTouch" }
+        if (kind !== "arrow") this.heroShot = { launch: lunarSounds.flight, contact: lunarSounds.contact }
     }
     suspend(x: number, y: number) {
         this.body.enable = false
@@ -64,10 +64,9 @@ export class LunarArrow extends Projectile {
         const previous = LunarArrow.contact
         LunarArrow.contact = this
         try {
-            this.scene.audioDirector?.emit(lunarSounds.contact, target, this.owner, true, target)
             const crit = this.owner.tryCrit()
             const value = this.power * (crit ? Math.max(1, this.owner.critDamageMultiplier) : 1)
-            target.takeDamage(value, this.owner, "holy", crit, true, "Aljava Celestial")
+            target.takeDamage(value, this.owner, "holy", crit, true, "Aljava Celestial", "lunar-quiver")
         } finally {
             LunarArrow.contact = previous
         }

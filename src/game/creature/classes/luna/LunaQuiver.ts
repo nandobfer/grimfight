@@ -56,8 +56,12 @@ export class LunaQuiver {
             this.previous = 0
             for (const s of this.shots) s.destroy()
         }
+        const onDeath = () => {
+            this.previous = 0
+            for (const shot of this.shots) if (shot.kind === "arcane") shot.destroy()
+        }
         events.on("gamestate", clear)
-        owner.on("died", clear)
+        owner.on("died", onDeath)
         const dispose = () => {
             world?.off("worldstep", sweep)
             clear()
@@ -65,7 +69,7 @@ export class LunaQuiver {
             events.off("update", this.step)
             events.off("postupdate", this.trails)
             events.off("shutdown", dispose)
-            owner.off("died", clear)
+            owner.off("died", onDeath)
             owner.off("destroy", dispose)
         }
         owner.once("destroy", dispose)
