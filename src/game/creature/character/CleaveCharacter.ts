@@ -190,14 +190,14 @@ export abstract class CleaveCharacter extends Character {
         const contact = state ? state.contactMs : this.sweepContactMs()
         const sample = (timeLeft: number) => {
             const duration = FANDRAL_FLAME_SLASH_DURATION_MS
-            if (!contact) return Math.cos((Math.PI * timeLeft) / (2 * duration)) ** 2
-            // Compress only the approach; the trail still lasts the full sweep.
+            if (contact === undefined) return Math.cos((Math.PI * timeLeft) / (2 * duration)) ** 2
+            // Positive delays belong to pending sweeps from earlier saves.
             const elapsed = duration - timeLeft
             const peak = FANDRAL_FLAME_SLASH_IMPACT_PROGRESS
             if (elapsed < contact) return peak * (elapsed / contact) ** 2
             return 1 - (1 - peak) * (timeLeft / (duration - contact)) ** 2
         }
-        if (state) {
+        if (state || contact === 0) {
             fx.sample(sample(remaining))
             illuminate?.(sample(remaining))
         }
@@ -241,20 +241,20 @@ export abstract class CleaveCharacter extends Character {
             from: 0,
             to: 1,
             duration: Math.max(1, remaining),
-            ease: state || contact ? "Linear" : "Sine.easeInOut",
+            ease: state || contact !== undefined ? "Linear" : "Sine.easeInOut",
             onUpdate: (activeTween: Phaser.Tweens.Tween) => {
                 if (cleaned) return
                 const fraction = activeTween.getValue() as number
                 if (state) state.remaining = remaining * (1 - fraction)
-                const progress = state || contact ? sample(remaining * (1 - fraction)) : fraction
+                const progress = state || contact !== undefined ? sample(remaining * (1 - fraction)) : fraction
                 fx.sample(progress)
                 illuminate?.(progress)
 
-                if (progress >= FANDRAL_FLAME_SLASH_IMPACT_PROGRESS) impact()
+                if (contact !== 0 && progress >= FANDRAL_FLAME_SLASH_IMPACT_PROGRESS) impact()
             },
             onComplete: () => {
                 if (cleaned) return
-                impact()
+                if (contact !== 0) impact()
                 cleanup()
             },
             onStop: () => cleanup(),
@@ -262,5 +262,6 @@ export abstract class CleaveCharacter extends Character {
 
         this.scene.events.once("gamestate", stopSlash)
         this.scene.events.once("shutdown", stopSlash)
+        if (contact === 0) impact()
     }
 }

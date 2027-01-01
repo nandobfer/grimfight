@@ -67,12 +67,16 @@ it("honors damage captured by a previous version for a pending slam and subseque
     expect(b.victim.health).toBeLessThan(hp - 125)
 })
 
-it("keeps the original front plane across a save even when the expanded box reaches behind Uriel", () => {
+it("keeps the original front plane for a legacy pending hit even when the expanded box reaches behind Uriel", () => {
     const a = sweepArena(), b = sweepArena()
     a.victim.teleportTo(144, 120)
     a.hero.landAttack()
     a.advance(0.01)
     const save = pendingCombat(a.hero, new Map([[a.victim, "target"]]), 0)
+    // Older saves could contain a trail that had not yet reached the target.
+    const sweep = save.cleaves![0]
+    delete sweep.contactMs
+    sweep.impacted = false
     const adjacent = b.enemy(), behind = b.enemy()
     for (const [unit, x, y] of [[b.victim,144,120],[adjacent,136,152],[behind,100,144]] as const) {
         unit.teleportTo(x,y)
@@ -109,18 +113,19 @@ it("restores the fractional frame and lands on the slam pose with the wave", () 
     expect(b.victim.health).toBeLessThan(hp)
 })
 
-it.each([false, true])("resumes a sweep exactly once (already landed: %s)", (landed) => {
+it.each([0.01, 0.99])("resumes the visual tail at %s without replaying the pose hit", (progress) => {
     const a = sweepArena(),
         b = sweepArena()
     a.hero.getAttackingAnimation()
     a.hero.landAttack()
-    a.advance(landed ? 0.99 : 0.01)
+    expect(a.victim.health).toBeLessThan(a.victim.maxHealth)
+    a.advance(progress)
     const save = pendingCombat(a.hero, new Map([[a.victim, "target"]]), 0)
-    expect(save.cleaves?.[0].impacted).toBe(landed)
+    expect(save.cleaves?.[0].impacted).toBe(true)
     const before = b.victim.health
     resumeCombat(b.hero, save, new Map([["target", b.victim]]))
     b.advance(1)
-    expect(b.victim.health < before).toBe(!landed)
+    expect(b.victim.health).toBe(before)
     expect(a.damage.mock.calls.length + b.damage.mock.calls.length).toBe(1)
     expect(b.hero.getAttackingAnimation()).toBe("attacking2")
 })

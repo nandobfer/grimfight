@@ -12,7 +12,6 @@ import { Lifetime } from "../../tools/Lifetime"
 import { urielVisuals } from "../../fx/visual/EffectVisualRegistry"
 import { UrielEffects } from "../../fx/UrielEffects"
 import { UrielLighting } from "../../fx/UrielLighting"
-import { FANDRAL_FLAME_SLASH_DURATION_MS, FANDRAL_FLAME_SLASH_IMPACT_PROGRESS } from "./FandralFlameSlash"
 import { heatPeriod, heatRadius, sealPeriod, sealTicks, slamMs, solarDamage, type SolarArea, type SolarState } from "./UrielRules"
 
 const fresh = (): SolarState => ({ sequence: 0, attacks: 0, heat: 0, seals: [] })
@@ -85,12 +84,8 @@ export class Uriel extends CleaveCharacter {
         return this.solar.attacks % 2 === 0
     }
     protected override sweepContactMs() {
-        // The rig holds the first contact for two frames, the return cut for one.
-        // Phaser emits animationupdate before subtracting the previous frame's tick.
-        const overshoot = Math.max(0, this.anims.accumulator - this.anims.nextTick)
-        const pose = this.anims.msPerFrame * (this.reverseSweep() ? 1 : 2) - overshoot
-        const normalContact = (2 * Math.asin(Math.sqrt(FANDRAL_FLAME_SLASH_IMPACT_PROGRESS)) / Math.PI) * FANDRAL_FLAME_SLASH_DURATION_MS
-        return pose < normalContact * 1.25 ? Math.max(1, pose / 2) : undefined
+        // landAttack already runs on the halberd's contact frame.
+        return 0
     }
     protected override cleaveDamage() {
         return solarDamage.cut(this)

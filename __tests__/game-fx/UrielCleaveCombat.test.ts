@@ -1,13 +1,19 @@
 import { solarArena } from "../support/solarArena"
 import { expect, it, vi } from "vitest"
-import {
-    FANDRAL_FLAME_SLASH_DURATION_MS,
-    FANDRAL_FLAME_SLASH_IMPACT_PROGRESS,
-    getFandralFlameSlashVisualSweepDistance,
-} from "../../src/game/creature/classes/FandralFlameSlash"
+import { FANDRAL_FLAME_SLASH_DURATION_MS, getFandralFlameSlashVisualSweepDistance } from "../../src/game/creature/classes/FandralFlameSlash"
 import { installAnimationClock } from "../support/phaserAnimationClock"
+import { createRequire } from "node:module"
 
-it.each([0.75, 1.5])("hits on the cut and return poses at %s attacks/s", (speed) => {
+const buildCounter = createRequire(import.meta.url)("phaser/src/tweens/builders/NumberTweenBuilder.js") as (
+    parent: { timeScale: number },
+    config: Phaser.Types.Tweens.NumberTweenBuilderConfig,
+) => Phaser.Tweens.Tween
+
+it.each([
+    { speed: 0.75, scale: 1, step: 5 },
+    { speed: 1.5, scale: 1, step: 5 },
+    { speed: 1.5, scale: 2, step: 40 },
+])("hits on both poses at $speed attacks/s, $scale×, $step ms frames", ({ speed, scale, step }) => {
     const { hero, victim, scene, sprites, damage } = solarArena()
     victim.teleportTo(180, 120)
     Object.assign(victim.body!, { x: 172, y: 112, width: 16, height: 16 })
@@ -19,41 +25,45 @@ it.each([0.75, 1.5])("hits on the cut and return poses at %s attacks/s", (speed)
         return { key, frames: scene.anims.get(key).frames.length }
     })
     const clock = installAnimationClock(hero, clips)
-    const sweeps: ((ms: number) => void)[] = []
+    clock.state.timeScale = scale
+    const sweeps = new Set<Phaser.Tweens.Tween>()
     Object.assign(scene.tweens, {
-        addCounter(c: { duration: number; ease: string; onUpdate(t: { getValue(): number }): void }) {
+        remove: (t: Phaser.Tweens.Tween) => sweeps.delete(t),
+        addCounter(c: Phaser.Types.Tweens.NumberTweenBuilderConfig) {
             if (c.duration !== FANDRAL_FLAME_SLASH_DURATION_MS) return { stop: vi.fn() }
-            let elapsed = 0
-            sweeps.push((ms) => {
-                elapsed += ms
-                const t = Math.min(1, elapsed / c.duration)
-                c.onUpdate({ getValue: () => (c.ease === "Linear" ? t : (1 - Math.cos(Math.PI * t)) / 2) })
-            })
-            return { stop: vi.fn() }
+            const tween = buildCounter({ timeScale: scale }, c)
+            tween.reset()
+            sweeps.add(tween)
+            return tween
         },
     })
     for (const [index, action] of actions.entries()) {
         const hp = victim.health
         hero.startAttack()
         expect(clock.state.currentAnim?.key).toBe(clips[index].key)
-        for (let ms = 0; ms < 2000 && hero.attacking; ms += 5) {
-            clock.step(5)
+        for (let ms = 0; ms < 2000 && hero.attacking; ms += step) {
             const before = victim.health
-            sweeps.forEach((step) => step(5))
-            if (victim.health < before) {
-                const frame = clock.state.currentFrame!.index
-                const impact = hero.getAttackAnimationImpactFrame(action)
-                expect(frame).toBeGreaterThanOrEqual(impact)
-                expect(frame).toBeLessThan(impact + (index ? 1 : 2))
+            clock.step(step)
+            const frame = clock.state.currentFrame!.index
+            const impact = hero.getAttackAnimationImpactFrame(action)
+            if (frame === impact && before === hp) {
+                expect(victim.health).toBeLessThan(hp)
+                if (index && scale === 2) expect((ms + step) * scale).toBe(400)
                 const trail = sprites.filter((s) => s.texture.key === "fx-uriel-cleave")[index]
                 expect(trail.x).toBe(victim.x)
                 const span = getFandralFlameSlashVisualSweepDistance("right", scene.grid.cellW, scene.grid.cellH)
                 expect(Math.abs(trail.y - victim.y)).toBeLessThan(span * 0.2)
-            }
+            } else expect(victim.health).toBe(before)
+            const afterPose = victim.health
+            for (const tween of sweeps) tween.update(step)
+            expect(victim.health).toBe(afterPose)
         }
         expect(victim.health).toBeLessThan(hp)
         expect(damage).toHaveBeenCalledTimes(index + 1)
     }
+    for (let ms = 0; ms <= FANDRAL_FLAME_SLASH_DURATION_MS; ms += step * scale) for (const tween of sweeps) tween.update(step)
+    expect(sweeps.size).toBe(0)
+    expect(damage).toHaveBeenCalledTimes(actions.length)
 })
 
 it.each(["up", "down", "left", "right"] as const)("lands a single physical sweep facing %s", (dir) => {
@@ -88,8 +98,7 @@ it.each(["up", "down", "left", "right"] as const)("lands a single physical sweep
     })
     expect(hero.getAttackingAnimation()).toBe("attacking1")
     hero.landAttack()
-    expect(victim.health).toBe(hp)
-    run(FANDRAL_FLAME_SLASH_IMPACT_PROGRESS)
+    expect(victim.health).toBeLessThan(hp)
     tick(1)
     const cut = sprites.find((s) => s.texture.key === "fx-uriel-cleave")
     expect(emitLight).toHaveBeenCalledWith(cut, expect.objectContaining({ intensity: expect.any(Number) }))
