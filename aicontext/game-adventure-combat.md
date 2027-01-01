@@ -1,5 +1,7 @@
 # Confronto individual na Aventura
 
+Uriel pode conjurar além do alcance do ataque básico. O controlador consulta `canStartAbility` e mantém as restrições da partida. A aura consulta a posição atual; impacto e solo testam a linha livre a partir do centro capturado. `AdventurePendingCombat` guarda o progresso da aura, a preparação, as ocorrências de solo e os cortes pendentes. A presença de um solo significa que o impacto já ocorreu. Saves anteriores podem omitir `solar`.
+
 No Covil, `AdventureSpeciesAbility` usa a direção inicial da estocada e do sopro e o centro inicial da carga. A retomada restaura o aviso e a fase do clipe pelo tempo restante. O controlador cancela a preparação na morte ou congelamento. `ExpeditionRuntime` descarta as imagens das áreas encerradas e libera as máscaras ao sair da cena.
 
 `StrikePreparation` acompanha o aviso na Torre e na Aventura. A Égide registra o escudo efetivamente concedido, desconta a absorção e retira o restante no cancelamento ou impacto. O Colapso atrai em passos limitados pelo corpo e pelo caminho livre, preserva a velocidade voluntária e cessa antes do impacto. O controlador de combate fornece o delta de simulação.

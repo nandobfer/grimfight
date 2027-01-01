@@ -1,5 +1,7 @@
 # Aventura A04 · Contratos
 
+O lobby separa clientes anteriores à inclusão de Uriel. `AdventureReplication` envia o estado `solar` do anfitrião. `AdventureUrielEffects` reconcilia as áreas por ator e ocorrência, sem executar combate; o rastro da arma já segue pelo canal de sprites `perRoundFx`. O canal de ações valida o andar, a origem, a vítima e a visibilidade dos sons.
+
 `AdventureLobby.version` inclui a revisão de temas do Covil. O convidado lê a área anunciada pelo anfitrião, inclusive a direção e os centros das marcas. O anfitrião resolve os acertos e materializa o ouro do baú uma vez, inclusive quando os clientes interagem simultaneamente.
 
 Na A13, a versão do lobby separa clientes que conhecem as novas espécies e preparações. O anfitrião resolve o deslocamento e envia as posições, o escudo e o aviso do golpe. O convidado reproduz a área e o impacto sem aplicar força local. Metades `half:<sala>:<membro>:<serial>` referenciam um Slime do grupo original e usam o canal de atores extras.

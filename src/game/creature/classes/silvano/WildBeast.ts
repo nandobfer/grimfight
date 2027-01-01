@@ -2,7 +2,7 @@ import { Character } from "../../character/Character"
 import type { CharacterSheet } from "../../character/CharacterSheet"
 import type { Creature } from "../../Creature"
 import type { Silvano } from "../Silvano"
-import { bearBounds, getCreatureHitBounds } from "../Helyna"
+import { bearBounds, getCreatureHitBounds } from "../../character/CleaveCharacter"
 import {
     doFandralFlameSlashBoundsIntersect,
     expandFandralFlameSlashBoundsForVisualSweep,

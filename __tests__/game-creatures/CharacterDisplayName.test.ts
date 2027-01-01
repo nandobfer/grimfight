@@ -31,7 +31,7 @@ const REGISTERED_KEYS = [
     "mordred", "maximus", "laherce", "megumin", "jadis", "lizwan", "zairon", "grok", "statikk", "helyna", "arthas",
     "vania", "banguela", "frank", "reno", "dracula", "rukia", "ymir", "chichi", "lalatina", "melo", "freud", "fandral",
     "rokmora", "ragnaros", "yue", "jacrost", "melisandre", "dranho", "robilton", "silvia", "clover", "saulo", "lucio",
-    "bolor", "nala", "antonio", "maricuri", "rodolfo", "sorita", "iago", "edno", "neryssa", "godric", "cassio", "silvano",
+    "bolor", "nala", "antonio", "maricuri", "rodolfo", "sorita", "iago", "edno", "neryssa", "godric", "cassio", "silvano", "uriel",
 ]
 
 /** Franchise names the player must no longer see. */

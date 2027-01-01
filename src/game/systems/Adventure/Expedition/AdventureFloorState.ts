@@ -1,3 +1,4 @@
+import { validSolar } from "../../../creature/classes/UrielRules"
 import { validFervor } from "../../../objects/StatusEffect/FervorState"
 import { validSave } from '../../FallenLegion/FallenLegionRules'
 import { capacity, humanLimit } from '../Party/PartyLimits'
@@ -404,6 +405,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             )
         if (a.combat) requireValid([a.combat.blood ?? 0, a.combat.revival ?? 0].every((v) => Number.isFinite(v) && v >= 0))
         const { gas, storm, heals } = a.actions
+        if (a.actions.solar !== undefined) requireValid(a.name === "uriel" && validSolar(a.actions.solar,inside))
         const tides=a.actions.tides
         if(tides!==undefined) requireValid(a.name==='neryssa'&&Array.isArray(tides)&&
             tides.every(t=>t && Number.isSafeInteger(t.id)&&t.id>0 &&
@@ -415,8 +417,12 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 (t.zone.cells===undefined||Array.isArray(t.zone.cells)&&t.zone.cells.every(Number.isSafeInteger)))&&
             new Set(tides.map(t=>t.id)).size===tides.length)
         if (a.actions.cleaves !== undefined) {
-            requireValid(a.name === "helyna" && Array.isArray(a.actions.cleaves))
-            for (const { target, bounds, facing, remaining, impacted } of a.actions.cleaves) {
+            requireValid(["helyna","uriel"].includes(a.name) && Array.isArray(a.actions.cleaves))
+            for (const { target, bounds, facing, remaining, impacted, origin, reversed, contactMs } of a.actions.cleaves) {
+                if (reversed !== undefined) requireValid(a.name === "uriel" && typeof reversed === "boolean")
+                if (contactMs !== undefined) requireValid(a.name === "uriel" && Number.isFinite(contactMs) && contactMs >= 0 &&
+                    contactMs < FANDRAL_FLAME_SLASH_DURATION_MS && (contactMs !== 0 || impacted))
+                if (origin !== undefined) requireValid(a.name === "uriel" && !!origin && inside(origin))
                 requireValid((target === undefined || validIds.has(target)) && ["up", "down", "left", "right"].includes(facing) &&
                     typeof impacted === "boolean" && Number.isFinite(remaining) && remaining >= 0 && remaining <= FANDRAL_FLAME_SLASH_DURATION_MS &&
                     !!bounds && [bounds.minX, bounds.minY, bounds.maxX, bounds.maxY].every(Number.isFinite) &&

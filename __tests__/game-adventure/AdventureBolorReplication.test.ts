@@ -38,8 +38,8 @@ it("só decodifica os pacotes do catálogo e das ações atuais", async () => {
     const receive = (v: string) => decoder.decode(JSON.stringify({ kind: "hello", room: "r", attempt: "a", v, data: "bolor" }), false)
     for (const previous of ["pilots-5", "pilots-4"])
         expect(receive(version.replace("pilots-6", previous))).toBeUndefined()
-    for (const previous of ["actions-16", "actions-15", "actions-14", "actions-13", "actions-12"])
-        expect(receive(version.replace("actions-17", previous))).toBeUndefined()
+    for (const previous of ["actions-17", "actions-16", "actions-15", "actions-14", "actions-13", "actions-12"])
+        expect(receive(version.replace(/actions-\d+$/, previous))).toBeUndefined()
     expect(receive(version)?.data).toBe("bolor")
 })
 it("o receptor valida vítima, visibilidade e autoria dos esporos", async () => {

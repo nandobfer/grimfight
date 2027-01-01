@@ -62,6 +62,7 @@ import { SAULO_POSES, SAULO_RIG, SAULO_SKIN } from "../../assets-src/creatures/s
 import { SILVIA_POSES, SILVIA_RIG, SILVIA_SKIN } from "../../assets-src/creatures/silvia/silvia.skin.ts"
 import { NALA_POSES, NALA_RIG, NALA_SKIN } from "../../assets-src/creatures/nala/nala.skin.ts"
 import { MARICURI_POSES, MARICURI_RIG, MARICURI_SKIN } from "../../assets-src/creatures/maricuri/maricuri.skin.ts"
+import { URIEL_RIG, URIEL_SKIN, URIEL_POSES } from "../../assets-src/creatures/uriel/uriel.skin.ts"
 import { EDNO_POSES, EDNO_RIG, EDNO_SKIN } from "../../assets-src/creatures/edno/edno.skin.ts"
 import { LUCIO_POSES, LUCIO_RIG, LUCIO_SKIN } from "../../assets-src/creatures/lucio/lucio.skin.ts"
 import { BOLOR_POSES, BOLOR_RIG, BOLOR_SKIN } from "../../assets-src/creatures/bolor/bolor.skin.ts"
@@ -681,6 +682,12 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         ...output("maricuri", RIG_TIMING.standard),
         initialFrame: INITIAL_FRAME,
+    },
+    {
+        name: "uriel", kind: "character", rig: URIEL_RIG, skin: URIEL_SKIN, poses: URIEL_POSES,
+        skinDir: "assets-src/creatures/uriel", feet: HUMANOID_FEET, origin: CREATURE_ORIGIN,
+        drawMargins: { attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW, casting: ATTACK_OVERFLOW },
+        ...output("uriel", RIG_TIMING.standard), initialFrame: INITIAL_FRAME,
     },
     {
         name: "edno",

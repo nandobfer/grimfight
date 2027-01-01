@@ -60,7 +60,11 @@ function sweep(direction: "up" | "down" | "left" | "right", edge = false) {
         expect(sprite.active).toBe(false)
     }
     const [bounds] = draw.mock.calls[0]
-    expect(cellToCenter).toHaveBeenCalledTimes(edge ? 2 : 3)
+    const center = edge ? 0 : 2
+    const transverse = edge ? [0, 1] : [1, 2, 3]
+    expect(cellToCenter.mock.calls).toEqual(
+        transverse.map((cell) => direction === "up" || direction === "down" ? [cell, center] : [center, cell]),
+    )
     const area = expandFandralFlameSlashBoundsForVisualSweep(bounds, direction, 60, 40)
     const move = (unit: typeof victim, delta: number) =>
         Object.assign(unit, { body: { x: area.maxX + delta, y: area.maxY, width: 4, height: 4 } })

@@ -1,0 +1,1445 @@
+{
+  "samples": {
+    "empty": {
+      "t": 366.6666666666667,
+      "lights": 1,
+      "sprites": 2,
+      "keys": [
+        "radiant-heat",
+        "wing-glow"
+      ],
+      "occupants": 0
+    },
+    "walking": {
+      "t": 485.0000000000001,
+      "lights": 1,
+      "sprites": 2,
+      "keys": [
+        "radiant-heat",
+        "wing-glow"
+      ],
+      "occupants": 0
+    },
+    "crowd": {
+      "t": 854.9799999999997,
+      "lights": 2,
+      "sprites": 2,
+      "keys": [
+        "radiant-heat",
+        "wing-glow"
+      ],
+      "occupants": 1
+    },
+    "cut1": {
+      "t": 2076.599999999998,
+      "lights": 5,
+      "sprites": 3,
+      "keys": [
+        "radiant-heat",
+        "wing-glow",
+        "cleave"
+      ],
+      "occupants": 3
+    },
+    "cut2": {
+      "t": 3499.886666666666,
+      "lights": 5,
+      "sprites": 3,
+      "keys": [
+        "radiant-heat",
+        "wing-glow",
+        "cleave"
+      ],
+      "occupants": 3
+    },
+    "charge": {
+      "t": 4608.186666666667,
+      "lights": 4,
+      "sprites": 3,
+      "keys": [
+        "radiant-heat",
+        "wing-glow",
+        "light-pillar"
+      ],
+      "occupants": 3
+    },
+    "slam": {
+      "t": 4848.180000000001,
+      "lights": 5,
+      "sprites": 4,
+      "keys": [
+        "radiant-heat",
+        "consecrated-ground",
+        "celestial-wrath",
+        "wing-glow"
+      ],
+      "occupants": 3
+    },
+    "cut3": {
+      "t": 5659.826666666668,
+      "lights": 9,
+      "sprites": 4,
+      "keys": [
+        "radiant-heat",
+        "consecrated-ground",
+        "wing-glow",
+        "cleave"
+      ],
+      "occupants": 3
+    },
+    "ground": {
+      "t": 5798.156666666668,
+      "lights": 5,
+      "sprites": 3,
+      "keys": [
+        "radiant-heat",
+        "consecrated-ground",
+        "wing-glow"
+      ],
+      "occupants": 3
+    },
+    "cut4": {
+      "t": 6904.796666666667,
+      "lights": 9,
+      "sprites": 4,
+      "keys": [
+        "radiant-heat",
+        "consecrated-ground",
+        "wing-glow",
+        "cleave"
+      ],
+      "occupants": 3
+    },
+    "cut5": {
+      "t": 8288.096666666666,
+      "lights": 3,
+      "sprites": 4,
+      "keys": [
+        "radiant-heat",
+        "consecrated-ground",
+        "wing-glow",
+        "cleave"
+      ],
+      "occupants": 3
+    },
+    "away": {
+      "t": 9533.066666666666,
+      "lights": 9,
+      "sprites": 5,
+      "keys": [
+        "radiant-heat",
+        "consecrated-ground",
+        "consecrated-ground",
+        "celestial-wrath",
+        "wing-glow"
+      ],
+      "occupants": 0
+    },
+    "end": {
+      "t": 9809.726666666666,
+      "lights": 6,
+      "sprites": 5,
+      "keys": [
+        "radiant-heat",
+        "ground-end",
+        "consecrated-ground",
+        "celestial-wrath",
+        "wing-glow"
+      ],
+      "occupants": 0
+    }
+  },
+  "id": "gri270-1798760863121",
+  "renderer": 2,
+  "initial": 30,
+  "cell": [
+    70.48,
+    66.48
+  ],
+  "hits": [
+    {
+      "i": 0,
+      "t": 854.9799999999997,
+      "source": "Calor Radiante",
+      "before": 100000,
+      "after": 99986.225,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 2
+    },
+    {
+      "i": 0,
+      "t": 1364.9566666666658,
+      "source": "Calor Radiante",
+      "before": 99986.225,
+      "after": 99972.45000000001,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 2
+    },
+    {
+      "i": 1,
+      "t": 1364.9566666666658,
+      "source": "Calor Radiante",
+      "before": 100000,
+      "after": 99986.225,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 2
+    },
+    {
+      "i": 2,
+      "t": 1364.9566666666658,
+      "source": "Calor Radiante",
+      "before": 100000,
+      "after": 99986.225,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 2
+    },
+    {
+      "i": 0,
+      "t": 1873.2733333333317,
+      "source": "Calor Radiante",
+      "before": 99972.45000000001,
+      "after": 99958.67500000002,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 2
+    },
+    {
+      "i": 1,
+      "t": 1873.2733333333317,
+      "source": "Calor Radiante",
+      "before": 99986.225,
+      "after": 99972.45000000001,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 2
+    },
+    {
+      "i": 2,
+      "t": 1873.2733333333317,
+      "source": "Calor Radiante",
+      "before": 99986.225,
+      "after": 99972.45000000001,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 2
+    },
+    {
+      "i": 0,
+      "t": 2076.599999999998,
+      "source": "Celestial Cleave",
+      "before": 99958.67500000002,
+      "after": 99883.68695993607,
+      "raw": 74.98804006394747,
+      "display": [
+        "75"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 1,
+      "t": 2076.599999999998,
+      "source": "Celestial Cleave",
+      "before": 99972.45000000001,
+      "after": 99930.98261327787,
+      "raw": 41.46738672214115,
+      "display": [
+        "41"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 2,
+      "t": 2076.599999999998,
+      "source": "Celestial Cleave",
+      "before": 99972.45000000001,
+      "after": 99928.30798405028,
+      "raw": 44.142015949736845,
+      "display": [
+        "44"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 0,
+      "t": 2381.5899999999983,
+      "source": "Calor Radiante",
+      "before": 99883.68695993607,
+      "after": 99869.91195993607,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 2
+    },
+    {
+      "i": 1,
+      "t": 2381.5899999999983,
+      "source": "Calor Radiante",
+      "before": 99930.98261327787,
+      "after": 99917.20761327787,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 2
+    },
+    {
+      "i": 2,
+      "t": 2381.5899999999983,
+      "source": "Calor Radiante",
+      "before": 99928.30798405028,
+      "after": 99914.53298405028,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 2
+    },
+    {
+      "i": 0,
+      "t": 2889.9066666666654,
+      "source": "Calor Radiante",
+      "before": 99869.91195993607,
+      "after": 99856.13695993608,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 2
+    },
+    {
+      "i": 1,
+      "t": 2889.9066666666654,
+      "source": "Calor Radiante",
+      "before": 99917.20761327787,
+      "after": 99903.43261327788,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 2
+    },
+    {
+      "i": 2,
+      "t": 2889.9066666666654,
+      "source": "Calor Radiante",
+      "before": 99914.53298405028,
+      "after": 99900.75798405029,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 2
+    },
+    {
+      "i": 0,
+      "t": 3398.2233333333324,
+      "source": "Calor Radiante",
+      "before": 99856.13695993608,
+      "after": 99842.36195993608,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 1,
+      "t": 3398.2233333333324,
+      "source": "Calor Radiante",
+      "before": 99903.43261327788,
+      "after": 99889.65761327789,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 2,
+      "t": 3398.2233333333324,
+      "source": "Calor Radiante",
+      "before": 99900.75798405029,
+      "after": 99886.9829840503,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 0,
+      "t": 3499.886666666666,
+      "source": "Celestial Cleave",
+      "before": 99842.36195993608,
+      "after": 99801.33897915694,
+      "raw": 41.022980779150124,
+      "display": [
+        "41"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 1,
+      "t": 3499.886666666666,
+      "source": "Celestial Cleave",
+      "before": 99889.65761327789,
+      "after": 99849.68508643712,
+      "raw": 39.97252684076849,
+      "display": [
+        "40"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 2,
+      "t": 3499.886666666666,
+      "source": "Celestial Cleave",
+      "before": 99886.9829840503,
+      "after": 99843.95123860158,
+      "raw": 43.03174544871455,
+      "display": [
+        "43"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 0,
+      "t": 3906.5399999999995,
+      "source": "Calor Radiante",
+      "before": 99801.33897915694,
+      "after": 99787.56397915694,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 2
+    },
+    {
+      "i": 1,
+      "t": 3906.5399999999995,
+      "source": "Calor Radiante",
+      "before": 99849.68508643712,
+      "after": 99835.91008643713,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 2
+    },
+    {
+      "i": 2,
+      "t": 3906.5399999999995,
+      "source": "Calor Radiante",
+      "before": 99843.95123860158,
+      "after": 99830.17623860159,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 2
+    },
+    {
+      "i": 0,
+      "t": 4368.193333333334,
+      "source": "Calor Radiante",
+      "before": 99787.56397915694,
+      "after": 99773.78897915695,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 1,
+      "t": 4368.193333333334,
+      "source": "Calor Radiante",
+      "before": 99835.91008643713,
+      "after": 99822.13508643713,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 2,
+      "t": 4368.193333333334,
+      "source": "Calor Radiante",
+      "before": 99830.17623860159,
+      "after": 99816.4012386016,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 0,
+      "t": 4728.183333333334,
+      "source": "Ira Celestial",
+      "before": 99773.78897915695,
+      "after": 99655.03897915695,
+      "raw": 118.75,
+      "display": [
+        "119"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 1,
+      "t": 4728.183333333334,
+      "source": "Ira Celestial",
+      "before": 99822.13508643713,
+      "after": 99703.38508643713,
+      "raw": 118.75,
+      "display": [
+        "119"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 2,
+      "t": 4728.183333333334,
+      "source": "Ira Celestial",
+      "before": 99816.4012386016,
+      "after": 99697.6512386016,
+      "raw": 118.75,
+      "display": [
+        "119"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 0,
+      "t": 4968.176666666668,
+      "source": "Calor Radiante",
+      "before": 99655.03897915695,
+      "after": 99641.26397915695,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 1,
+      "t": 4968.176666666668,
+      "source": "Calor Radiante",
+      "before": 99703.38508643713,
+      "after": 99689.61008643714,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 2,
+      "t": 4968.176666666668,
+      "source": "Calor Radiante",
+      "before": 99697.6512386016,
+      "after": 99683.8762386016,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 0,
+      "t": 5383.166666666668,
+      "source": "Calor Radiante",
+      "before": 99641.26397915695,
+      "after": 99627.48897915696,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 1,
+      "t": 5383.166666666668,
+      "source": "Calor Radiante",
+      "before": 99689.61008643714,
+      "after": 99675.83508643715,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 2,
+      "t": 5383.166666666668,
+      "source": "Calor Radiante",
+      "before": 99683.8762386016,
+      "after": 99670.10123860161,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 0,
+      "t": 5659.826666666668,
+      "source": "Celestial Cleave",
+      "before": 99627.48897915696,
+      "after": 99531.37304664642,
+      "raw": 96.11593251053276,
+      "display": [
+        "96"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 1,
+      "t": 5659.826666666668,
+      "source": "Celestial Cleave",
+      "before": 99675.83508643715,
+      "after": 99642.5462411333,
+      "raw": 33.28884530384088,
+      "display": [
+        "33"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 2,
+      "t": 5659.826666666668,
+      "source": "Celestial Cleave",
+      "before": 99670.10123860161,
+      "after": 99622.711857007,
+      "raw": 47.389381594605965,
+      "display": [
+        "47"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 0,
+      "t": 5659.826666666668,
+      "source": "Solo Consagrado",
+      "before": 99531.37304664642,
+      "after": 99507.62304664642,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 1,
+      "t": 5659.826666666668,
+      "source": "Solo Consagrado",
+      "before": 99642.5462411333,
+      "after": 99618.7962411333,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 2,
+      "t": 5659.826666666668,
+      "source": "Solo Consagrado",
+      "before": 99622.711857007,
+      "after": 99598.961857007,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 0,
+      "t": 5936.486666666668,
+      "source": "Calor Radiante",
+      "before": 99507.62304664642,
+      "after": 99493.84804664642,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 1,
+      "t": 5936.486666666668,
+      "source": "Calor Radiante",
+      "before": 99618.7962411333,
+      "after": 99605.0212411333,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 2,
+      "t": 5936.486666666668,
+      "source": "Calor Radiante",
+      "before": 99598.961857007,
+      "after": 99585.18685700701,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 0,
+      "t": 6351.476666666667,
+      "source": "Calor Radiante",
+      "before": 99493.84804664642,
+      "after": 99480.07304664643,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 1,
+      "t": 6351.476666666667,
+      "source": "Calor Radiante",
+      "before": 99605.0212411333,
+      "after": 99591.24624113331,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 2,
+      "t": 6351.476666666667,
+      "source": "Calor Radiante",
+      "before": 99585.18685700701,
+      "after": 99571.41185700701,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 0,
+      "t": 6766.466666666667,
+      "source": "Solo Consagrado",
+      "before": 99480.07304664643,
+      "after": 99456.32304664643,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 1,
+      "t": 6766.466666666667,
+      "source": "Solo Consagrado",
+      "before": 99591.24624113331,
+      "after": 99567.49624113331,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 2,
+      "t": 6766.466666666667,
+      "source": "Solo Consagrado",
+      "before": 99571.41185700701,
+      "after": 99547.66185700701,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 0,
+      "t": 6904.796666666667,
+      "source": "Celestial Cleave",
+      "before": 99456.32304664643,
+      "after": 99414.82461261711,
+      "raw": 41.4984340293223,
+      "display": [
+        "41"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 1,
+      "t": 6904.796666666667,
+      "source": "Celestial Cleave",
+      "before": 99567.49624113331,
+      "after": 99535.02895104849,
+      "raw": 32.467290084825535,
+      "display": [
+        "32"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 2,
+      "t": 6904.796666666667,
+      "source": "Celestial Cleave",
+      "before": 99547.66185700701,
+      "after": 99514.91477240852,
+      "raw": 32.74708459848625,
+      "display": [
+        "33"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 0,
+      "t": 6904.796666666667,
+      "source": "Calor Radiante",
+      "before": 99414.82461261711,
+      "after": 99401.04961261712,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 1,
+      "t": 6904.796666666667,
+      "source": "Calor Radiante",
+      "before": 99535.02895104849,
+      "after": 99521.2539510485,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 2,
+      "t": 6904.796666666667,
+      "source": "Calor Radiante",
+      "before": 99514.91477240852,
+      "after": 99501.13977240853,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 0,
+      "t": 7458.116666666667,
+      "source": "Calor Radiante",
+      "before": 99401.04961261712,
+      "after": 99387.27461261713,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 1,
+      "t": 7458.116666666667,
+      "source": "Calor Radiante",
+      "before": 99521.2539510485,
+      "after": 99507.4789510485,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 2,
+      "t": 7458.116666666667,
+      "source": "Calor Radiante",
+      "before": 99501.13977240853,
+      "after": 99487.36477240853,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 0,
+      "t": 7734.776666666667,
+      "source": "Solo Consagrado",
+      "before": 99387.27461261713,
+      "after": 99363.52461261713,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 1,
+      "t": 7734.776666666667,
+      "source": "Solo Consagrado",
+      "before": 99507.4789510485,
+      "after": 99483.7289510485,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 2,
+      "t": 7734.776666666667,
+      "source": "Solo Consagrado",
+      "before": 99487.36477240853,
+      "after": 99463.61477240853,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 0,
+      "t": 7873.106666666667,
+      "source": "Calor Radiante",
+      "before": 99363.52461261713,
+      "after": 99349.74961261713,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 1,
+      "t": 7873.106666666667,
+      "source": "Calor Radiante",
+      "before": 99483.7289510485,
+      "after": 99469.9539510485,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 2,
+      "t": 7873.106666666667,
+      "source": "Calor Radiante",
+      "before": 99463.61477240853,
+      "after": 99449.83977240854,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 0,
+      "t": 8288.096666666666,
+      "source": "Celestial Cleave",
+      "before": 99349.74961261713,
+      "after": 99308.29686576239,
+      "raw": 41.45274685475273,
+      "display": [
+        "41"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 1,
+      "t": 8288.096666666666,
+      "source": "Celestial Cleave",
+      "before": 99469.9539510485,
+      "after": 99434.46045699317,
+      "raw": 35.493494055331354,
+      "display": [
+        "35"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 2,
+      "t": 8288.096666666666,
+      "source": "Celestial Cleave",
+      "before": 99449.83977240854,
+      "after": 99416.97111743983,
+      "raw": 32.86865496871395,
+      "display": [
+        "33"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 0,
+      "t": 8426.426666666666,
+      "source": "Calor Radiante",
+      "before": 99308.29686576239,
+      "after": 99294.52186576239,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 1,
+      "t": 8426.426666666666,
+      "source": "Calor Radiante",
+      "before": 99434.46045699317,
+      "after": 99420.68545699317,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 2,
+      "t": 8426.426666666666,
+      "source": "Calor Radiante",
+      "before": 99416.97111743983,
+      "after": 99403.19611743983,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 0,
+      "t": 8703.086666666666,
+      "source": "Solo Consagrado",
+      "before": 99294.52186576239,
+      "after": 99270.77186576239,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 1,
+      "t": 8703.086666666666,
+      "source": "Solo Consagrado",
+      "before": 99420.68545699317,
+      "after": 99396.93545699317,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 2,
+      "t": 8703.086666666666,
+      "source": "Solo Consagrado",
+      "before": 99403.19611743983,
+      "after": 99379.44611743983,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 0,
+      "t": 8979.746666666666,
+      "source": "Calor Radiante",
+      "before": 99270.77186576239,
+      "after": 99256.9968657624,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 1,
+      "t": 8979.746666666666,
+      "source": "Calor Radiante",
+      "before": 99396.93545699317,
+      "after": 99383.16045699318,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 2,
+      "t": 8979.746666666666,
+      "source": "Calor Radiante",
+      "before": 99379.44611743983,
+      "after": 99365.67111743984,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 0,
+      "t": 9394.736666666666,
+      "source": "Calor Radiante",
+      "before": 99256.9968657624,
+      "after": 99243.2218657624,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 1,
+      "t": 9394.736666666666,
+      "source": "Calor Radiante",
+      "before": 99383.16045699318,
+      "after": 99369.38545699319,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 2,
+      "t": 9394.736666666666,
+      "source": "Calor Radiante",
+      "before": 99365.67111743984,
+      "after": 99351.89611743984,
+      "raw": 13.775,
+      "display": [
+        "14"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 0,
+      "t": 9394.736666666666,
+      "source": "Ira Celestial",
+      "before": 99243.2218657624,
+      "after": 99124.4718657624,
+      "raw": 118.75,
+      "display": [
+        "119"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 1,
+      "t": 9394.736666666666,
+      "source": "Ira Celestial",
+      "before": 99369.38545699319,
+      "after": 99250.63545699319,
+      "raw": 118.75,
+      "display": [
+        "119"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 2,
+      "t": 9394.736666666666,
+      "source": "Ira Celestial",
+      "before": 99351.89611743984,
+      "after": 99233.14611743984,
+      "raw": 118.75,
+      "display": [
+        "119"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 0,
+      "t": 9671.396666666666,
+      "source": "Solo Consagrado",
+      "before": 99124.4718657624,
+      "after": 99100.7218657624,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 5
+    },
+    {
+      "i": 1,
+      "t": 9671.396666666666,
+      "source": "Solo Consagrado",
+      "before": 99250.63545699319,
+      "after": 99226.88545699319,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 5
+    },
+    {
+      "i": 2,
+      "t": 9671.396666666666,
+      "source": "Solo Consagrado",
+      "before": 99233.14611743984,
+      "after": 99209.39611743984,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 5
+    },
+    {
+      "i": 0,
+      "t": 10224.716666666665,
+      "source": "Celestial Cleave",
+      "before": 99100.7218657624,
+      "after": 99060.36293857827,
+      "raw": 40.358927184130856,
+      "display": [
+        "40"
+      ],
+      "sprites": 6
+    },
+    {
+      "i": 1,
+      "t": 10224.716666666665,
+      "source": "Celestial Cleave",
+      "before": 99226.88545699319,
+      "after": 99183.20234118616,
+      "raw": 43.6831158070292,
+      "display": [
+        "44"
+      ],
+      "sprites": 6
+    },
+    {
+      "i": 2,
+      "t": 10224.716666666665,
+      "source": "Celestial Cleave",
+      "before": 99209.39611743984,
+      "after": 99161.39455072062,
+      "raw": 48.0015667192141,
+      "display": [
+        "48"
+      ],
+      "sprites": 6
+    },
+    {
+      "i": 0,
+      "t": 10373.049999999997,
+      "source": "Solo Consagrado",
+      "before": 99060.36293857827,
+      "after": 99036.61293857827,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 1,
+      "t": 10373.049999999997,
+      "source": "Solo Consagrado",
+      "before": 99183.20234118616,
+      "after": 99159.45234118616,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 2,
+      "t": 10373.049999999997,
+      "source": "Solo Consagrado",
+      "before": 99161.39455072062,
+      "after": 99137.64455072062,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 4
+    },
+    {
+      "i": 0,
+      "t": 11384.643333333332,
+      "source": "Solo Consagrado",
+      "before": 99036.61293857827,
+      "after": 99012.86293857827,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 1,
+      "t": 11384.643333333332,
+      "source": "Solo Consagrado",
+      "before": 99159.45234118616,
+      "after": 99135.70234118616,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 3
+    },
+    {
+      "i": 2,
+      "t": 11384.643333333332,
+      "source": "Solo Consagrado",
+      "before": 99137.64455072062,
+      "after": 99113.89455072062,
+      "raw": 23.75,
+      "display": [
+        "24"
+      ],
+      "sprites": 3
+    }
+  ],
+  "casts": [
+    {
+      "t": 4248.196666666667,
+      "mana": 0,
+      "area": {
+        "id": 1,
+        "x": 378.59331520278215,
+        "y": 361.1805569289782,
+        "radius": 3,
+        "elapsed": 0,
+        "holy": 118.75,
+        "damage": 23.75
+      },
+      "manaAtTrigger": 100
+    },
+    {
+      "t": 8979.746666666666,
+      "mana": 0,
+      "area": {
+        "id": 2,
+        "x": 378.59331520278215,
+        "y": 361.1805569289782,
+        "radius": 3,
+        "elapsed": 0,
+        "holy": 118.75,
+        "damage": 23.75
+      },
+      "manaAtTrigger": 100
+    }
+  ],
+  "effects": [
+    {
+      "key": "fx-uriel-radiant-heat",
+      "t": 366.6666666666667,
+      "width": 241.6457142857143,
+      "height": 227.93142857142857
+    },
+    {
+      "key": "fx-uriel-wing-glow",
+      "t": 366.6666666666667,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "key": "fx-uriel-cleave",
+      "t": 1974.936666666665,
+      "width": 198.2249999999999,
+      "height": 62.325000000000045
+    },
+    {
+      "key": "fx-uriel-cleave",
+      "t": 3398.2233333333324,
+      "width": 198.2249999999999,
+      "height": 62.325000000000045
+    },
+    {
+      "key": "fx-uriel-light-pillar",
+      "t": 4368.193333333334,
+      "width": 102.4,
+      "height": 204.8
+    },
+    {
+      "key": "fx-uriel-consecrated-ground",
+      "t": 4848.180000000001,
+      "width": 483.2914285714286,
+      "height": 455.86285714285714
+    },
+    {
+      "key": "fx-uriel-celestial-wrath",
+      "t": 4848.180000000001,
+      "width": 483.2914285714286,
+      "height": 455.86285714285714
+    },
+    {
+      "key": "fx-uriel-cleave",
+      "t": 5521.496666666668,
+      "width": 198.2249999999999,
+      "height": 62.325000000000045
+    },
+    {
+      "key": "fx-uriel-cleave",
+      "t": 6766.466666666667,
+      "width": 198.2249999999999,
+      "height": 62.325000000000045
+    },
+    {
+      "key": "fx-uriel-cleave",
+      "t": 8149.766666666666,
+      "width": 198.2249999999999,
+      "height": 62.325000000000045
+    },
+    {
+      "key": "fx-uriel-light-pillar",
+      "t": 9118.076666666666,
+      "width": 102.4,
+      "height": 204.8
+    },
+    {
+      "key": "fx-uriel-consecrated-ground",
+      "t": 9533.066666666666,
+      "width": 483.2914285714286,
+      "height": 455.86285714285714
+    },
+    {
+      "key": "fx-uriel-celestial-wrath",
+      "t": 9533.066666666666,
+      "width": 483.2914285714286,
+      "height": 455.86285714285714
+    },
+    {
+      "key": "fx-uriel-cleave",
+      "t": 10086.386666666665,
+      "width": 198.2249999999999,
+      "height": 62.325000000000045
+    }
+  ],
+  "after": {
+    "lights": 0,
+    "sprites": 0
+  }
+}

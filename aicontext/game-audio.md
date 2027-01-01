@@ -1,5 +1,7 @@
 # Áudio
 
+`HeroAbilityAudioCatalog` associa o pacote `uriel-01` ao Arcanjo. O corte compartilha uma ocorrência entre contatos; os pulsos emitem uma voz por área com vítimas e preservam as defesas individuais. A presença de fogo é composta de sons curtos nos pulsos. A retomada continua do próximo pulso, sem reproduzir a cravada anterior.
+
 `godric-01` integra o catálogo de assinaturas de heróis. A conjuração confirmada de `Godric` emite `divineFervor` com o próprio herói como beneficiário. A retomada reconstrói somente a fase visual. O contato usa o perfil de espada e metal; o adicional sagrado mantém o feedback visual sem duplicar o contato sonoro.
 
 ## Temas musicais compartilhados

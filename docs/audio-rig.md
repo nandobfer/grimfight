@@ -1,5 +1,7 @@
 # Audio Rig · efeitos do Grim Fight
 
+**Uriel.** Em Debug → Sons → Uriel, confira as três variantes de cada fase. `assets-src/audio/packages/uriel-01/forja.py` sintetiza os efeitos originais sem gravações externas. `pnpm audio:check uriel-01` confere os arquivos contra o manifesto.
+
 **Godric · GRI-268.** `pnpm audio:import godric-01` executa a síntese offline de `assets-src/audio/packages/godric-01/forja.py` no ambiente do Audio Rig. Sino grave, parciais metálicos e coro sintetizado, sem amostras externas. Confira `sources.json` e `conferencia.json`. Em Debug → Sons → Godric, compare A/B/C e depois ouça a oração [em combate](evidence/gri-268/README.md).
 
 **S26 · música e avisos.** `BossStrikeAudio` mantém a música atenuada durante o preparo audível do Arquidemônio, Serafim e Dragão Ancião, inclusive nos intervalos entre o aviso e a camada contínua. A prioridade das vozes e os preparos ativos usam uma única redução em `AudioMixer`. Cada aviso libera sua participação ao sair de vista, ser interrompido ou resolver. [Roteiro do Sopro](evidence/gri-261/README.md).

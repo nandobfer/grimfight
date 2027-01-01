@@ -985,12 +985,16 @@ it("bear takes damage to charge the frontal sweep and hits across the front", ()
     const { u, enemy, attack, addEnemy, scene } = battle(3)
     const second = addEnemy(MonsterRegistry.create("skeleton", scene), enemy.x + 56, enemy.y)
     Object.assign(second.body, { x: second.x - 10, y: second.y - 10, width: 20, height: 20 })
+    const outside = addEnemy(MonsterRegistry.create("skeleton", scene), enemy.x + 3 * scene.grid.cellW, enemy.y)
+    Object.assign(outside.body, { x: outside.x - 10, y: outside.y - 10, width: 20, height: 20 })
     const hp = second.health
+    const outsideHp = outside.health
     for (let i = 0; i < 20 && u.rage < u.maxRage; i++) u.takeDamage(u.maxHealth / 10, enemy, "normal")
     expect(u.rage).toBe(u.maxRage)
     attack(u)
     expect(second.health).toBeLessThan(hp)
     expect(enemy.health).toBeLessThan(enemy.maxHealth)
+    expect(outside.health).toBe(outsideHp)
     expect(u.rage).toBe(0)
 })
 it("launches from the staff and deals physical damage on projectile contact", () => {

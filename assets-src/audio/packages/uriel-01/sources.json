@@ -1,0 +1,98 @@
+{
+  "solarAsh-a": {
+    "mp3": "15572bdea1a3c4adc10c0b7a160401def368b3de1958de351145d667104ea5d2",
+    "wav": "d7c5bc13c7bfe41967250268d3ae6297803319fe3344749e175dff665cbdb3d7"
+  },
+  "solarAsh-b": {
+    "mp3": "365bf175021c21335290811964758b3df794e707987822749a7125c18af2c052",
+    "wav": "7dcab0919026389bc1273ebfd0fe3c0cfdd984f855b33a2481d6c2ccc11416d9"
+  },
+  "solarAsh-c": {
+    "mp3": "eea307caa818d9d0e8cab002c636d92ffbc5290242cce4f3395dad8511fac65c",
+    "wav": "9d763801046ab2e6d773db9adf9bbadd0d83b886668534fdd6ecc6ece26c0337"
+  },
+  "solarContact-a": {
+    "mp3": "bd0f280b35e437d94ba60dc349a2c973d8dbaab3b3aa0620cbbe6ad76dd19db4",
+    "wav": "2f5abac56dc79fdc7d5c0a160458f15210da333d80d28acca71c87e5cc4f30c6"
+  },
+  "solarContact-b": {
+    "mp3": "f57b82232021555c4dcf1b9e876cf48e49a89fea9b7ededc32867714bec48959",
+    "wav": "c545b2e442212ce0777f488a62fed4ffaeebe8944cc82da9330a69626903c448"
+  },
+  "solarContact-c": {
+    "mp3": "d4df4b482f2c22f76d4d2422e1b414e920bd1d474f5fc178148f4936af644e99",
+    "wav": "9ae687d51d2330eaef8a20f71cf26b6e2c2ab58c282875631fd0a1e6d2716b2f"
+  },
+  "solarHeat-a": {
+    "mp3": "c840acdba5c286b4862e1bd842ac1f83118c54464acbfec73387a7344b428fe7",
+    "wav": "c9b43e00362d8394bb80ec7c76006c8f08088b8d5972ecadb0ebbf3a496ab3fd"
+  },
+  "solarHeat-b": {
+    "mp3": "d0d7664eae8ab0f1e1c7b47d1dd0a59637dd9f8149a3ae9f41b2e1856f5c1d6b",
+    "wav": "f3f4d9b44847eae20bb4a8d4ccad2b584f993db03eafcdd019288ab422043d8f"
+  },
+  "solarHeat-c": {
+    "mp3": "c2de9d4485d4cf1b7aea700c41d04ad6b49a06f136d3dd322e551d542d6b28ec",
+    "wav": "ad0226852f29998e98f917efbf98e9869348ca3b38263872c3dd257a8535a26c"
+  },
+  "solarSeal-a": {
+    "mp3": "488cf063c0486b3610b71912da457da01bf939a74919cdbec3b7c19828e96f23",
+    "wav": "dca246e2991dc5dfa51d0a60cc9b09d709ee532b21e0e72c3ac9d245ab03b794"
+  },
+  "solarSeal-b": {
+    "mp3": "f2aa2b2061c9dbae9440c63d62a868b6d99213954b14572b5e92fe2e71b1d591",
+    "wav": "f3c1da6ad91e64779abb4449ee7e75a1af2d7839ea2233cdf8d5a4b2c2ec19cb"
+  },
+  "solarSeal-c": {
+    "mp3": "204960cfba30cea13c12fb8468ad7e53b7fa6fcc82744460682236fb5f4706ff",
+    "wav": "b5d23725fc35c0992728986f0092438b31428f2bbb5a7b372c9f09d86bf07d1e"
+  },
+  "solarStrike-a": {
+    "mp3": "2224fdfbcda0fb795b313c6de155fc2f8e1454d6fcdfb1c652df6b247329fcda",
+    "wav": "f4556ebd1f1cf8186c7752ada5026af3c3b5f36646ec8c3db9480c8cd2a40619"
+  },
+  "solarStrike-b": {
+    "mp3": "3929dfdcb549fe9b851d59022d4053d39b1c8dc407a5287708a3092422f1c3bd",
+    "wav": "bb0ec5dfebdab53fba7bdb8f6104da21fa1252df85e7d987f8a7fe369fbef648"
+  },
+  "solarStrike-c": {
+    "mp3": "df52c2a0aa1d194221265e50554558e7df7902bb7e6966d9e73b30285009d423",
+    "wav": "59c93f171e92185a7812a8627f25fba4dcc005827f150e496b5a912f09803677"
+  },
+  "solarSwing-a": {
+    "mp3": "d24fe7dbb506206e0a198684a2b29b32c22e8fa459a391b74213c564bfcd1fa0",
+    "wav": "cd3b9fd6bb23b1c04c5eb0f22c8250c57e999a411869acc48def3c4e67cb048f"
+  },
+  "solarSwing-b": {
+    "mp3": "edf02e4db45e7ffe9243c1aef022aa69198d4a88ed372c7c45c924699a96b62e",
+    "wav": "cfbbef9e31d5ff36351165a6b54f99b7e87d42a4ac9e0d0c799d56eefb0f9757"
+  },
+  "solarSwing-c": {
+    "mp3": "13a8f73e9c7fb1bec815ce36f4afc267aca5799bc57fb7c3daff0164c753773f",
+    "wav": "3c3a893d0e63c2a455d4d7cbf13a49e26e1263eb14e23e4aed070b6ede7cd393"
+  },
+  "solarWave-a": {
+    "mp3": "4ee5296d421093be99d07ac006ae835ae57e16570dee72d358411d1216c42e33",
+    "wav": "f26140ef9e3fc6fb6677447e58431c62e52cf0083815a695aa340aaf78807dcb"
+  },
+  "solarWave-b": {
+    "mp3": "b6e1eebabd2437b54a1f38dffc4dcbc84902764cd39a948ab0429a19f9f77e05",
+    "wav": "1a796601487897e0f7a057bc6e0d497546a2af5866cd28aa84a2e891c1d691a6"
+  },
+  "solarWave-c": {
+    "mp3": "ba39309db96c07ec9b66b04eb606286ebf4aa66aa81758cd897c66ce9c288b87",
+    "wav": "fba103ff2e75fb139a1884f54c63aa1cc35e3b58c4fc5b102af2628d38a81128"
+  },
+  "solarWings-a": {
+    "mp3": "ab2e28b2b5f2634c7f238d1f43b6ed83af1a36c31e8569faf209425d790c63e3",
+    "wav": "23c8c9155e31ebfc67b6ca6046d1f7d1529c6e15ba3d26daef30f6c7b9fea660"
+  },
+  "solarWings-b": {
+    "mp3": "c55a66de63d9cb733d2b600924ebceeb9fdbf45a521124b2bccad17e64443e2e",
+    "wav": "3ac01a32f50434db5c21d5aa1a02171aa3b7d0ae516037aeab74e0feb8cec41d"
+  },
+  "solarWings-c": {
+    "mp3": "4cc656fb2e8d22974ef6e5f536ed3d1621d0d15a24d718d53f1bf5ef59a1ecc7",
+    "wav": "8ba7c6892ddf8ee88381fce70588be36671cfc90995ee56b7204897691373dab"
+  }
+}
