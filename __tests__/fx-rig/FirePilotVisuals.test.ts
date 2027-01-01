@@ -104,6 +104,16 @@ it.each(effects)("round trips every $id crop, with deterministic variation and a
             expect(energies.at(-1)!).toBeGreaterThan(Math.max(...energies.slice(0, -1)))
             return
         }
+        // Uriel's pillar charges up to the slam; the shockwave and dissolution start at full strength.
+        if (rig.id === "uriel-light-pillar") {
+            expect(energies.at(-1)!).toBeGreaterThan(Math.max(...energies.slice(0, -1)))
+            return
+        }
+        if (rig.id === "uriel-celestial-wrath" || rig.id === "uriel-ground-end") {
+            expect(energies[0]).toBeGreaterThan(Math.max(...energies.slice(1)))
+            expect(energies.at(-1)).toBeLessThan(energies[0])
+            return
+        }
         // Pressure peaks before switching to the separate burst atlas.
         if (rig.id === "frozen" || rig.id === "maricuri-flask-small" || rig.id === "maricuri-flask-large" || rig.id === "rodolfo-nuclear-ignition") {
             expect(energies.at(-1)!).toBeGreaterThan(energies[0])

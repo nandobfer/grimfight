@@ -962,6 +962,21 @@
       }
     },
     {
+      "creature": "uriel",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/uriel.png",
+        "page": "986x312x4",
+        "rgbaBytes": 1230528,
+        "rgbaKiB": 1201.7,
+        "fileBytes": 416099,
+        "pngBytes": 363473,
+        "playedFrames": 128,
+        "namedFrames": 128,
+        "uniqueFrames": 84
+      }
+    },
+    {
       "creature": "edno",
       "kind": "character",
       "after": {

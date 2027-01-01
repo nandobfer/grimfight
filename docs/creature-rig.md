@@ -1,5 +1,7 @@
 # 2D creature rig and atlas export
 
+`assets-src/creatures/uriel/uriel.skin.ts` extends the humanoid rig with six wing joints and a shared two-handed weapon. The same front resting pose supplies the portrait. Regenerate with `pnpm atlas:creatures --only uriel` and compare with `--check`.
+
 **Godric (GRI-268).** `godric` and `godric_fervor` share the same pose library, frame names, pivot and attack timings. Export both after editing the two-handed grip. The lit sword and trails follow the blade bone. Runtime swaps textures on animation start and frame changes without restarting the attack. [Sheets and recordings](evidence/gri-268/README.md).
 
 ### Cássio
@@ -228,6 +230,8 @@ ground:
 Banguela is the first flying creature: a dragonling that spits fireballs.
 
 ### Animated flames
+
+Uriel uses the `radiance` pose weight for the halo, armor and halberd. Each overlay follows its original bone, while the six wing highlights are painted directly on their feather groups. Keep the attack holds and cast contact independent of these layers. Export the portrait with the atlas.
 
 The atlas only holds pre-rendered frames, so a flame that moves is a flame drawn differently in each
 frame. The engine already has what that needs: a part bound to an `effect` is drawn only while the

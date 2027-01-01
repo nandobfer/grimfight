@@ -17,6 +17,7 @@ function assign(names:string, weapon?:Weapon, surface:Surface="flesh", flight=fa
     for(const name of names.split(" ")) profiles.set(name,{weapon,surface,flight,death})
 }
 assign("saulo dranho")
+assign("uriel","axe","metal")
 assign("maximus arthas lalatina godric","sword","metal")
 assign("edno","fist","metal")
 assign("clover statikk","sword")

@@ -20,7 +20,7 @@ import { forestPack } from "../../Audio/FrostForestAudioCatalog"
 import { animal } from "../../Audio/FrostForestAudio"
 import { fatal } from "../../Audio/CombatAudioResolver"
 import { combatNow } from "../../CombatClock"
-import { heroScopes, heroGroups, needsRecipient, heroCue } from "../../Audio/HeroAbilityAudioCatalog"
+import { heroScopes, heroGroups, needsRecipient, heroCue, solarPack } from "../../Audio/HeroAbilityAudioCatalog"
 import { scopedCues } from "../../Audio/BestiaryAudio"
 import { arcaneScopes, resolution, type Resolution } from "../../Audio/ArcaneAudio"
 import { arcane, faces } from "../../Audio/ArcaneAudioCatalog"
@@ -302,7 +302,7 @@ export class AdventureCombatEvents {
         const cue = isGear(event) ? {sound:gearCues.indexOf(event)} : {event}
         const pack = sounds[event].pack
         const packet={action:"action" as const,index,...cue,point,volley,recipients,decision,outcome,
-            ...(pack==="legiao-maximus" || pack===templePack || regionalCue(event) || event==="divineFervor"?{floor:this.game.floor}:{}),
+            ...(pack===solarPack || pack==="legiao-maximus" || pack===templePack || regionalCue(event) || event==="divineFervor"?{floor:this.game.floor}:{}),
             sentAt: timedSkill(event,step) ? performance.now() : undefined,
             world: this.nextWorld(), summon,victimSummon,occurrence,step,victim: victim >= 0 ? victim : undefined}
         if ((event==="flaskPrime" || event==="alchemyPrime") && occurrence) {
@@ -525,6 +525,7 @@ export class AdventureCombatEvents {
         const point=e.point!
         const ability=heroCue(e.event!)
         if(ability){
+            if(ability.pack===solarPack && e.floor!==this.game.floor)return false
             const key=e.event!
             if(heroScopes.has(key) && !e.occurrence)return false
             if(needsRecipient(key) && e.victim===undefined)return false

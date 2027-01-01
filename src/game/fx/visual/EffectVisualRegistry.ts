@@ -166,6 +166,12 @@ export const ednoVisuals = {
     shield: new JsonAtlasEffectVisualDefinition('edno-spectral-shield', 'fx-edno-spectral-shield', 'body'),
     impact: new JsonAtlasEffectVisualDefinition('edno-spectral-impact', 'fx-edno-spectral-impact', 'contact'),
 }
+const solar = (name:string,purpose="solar") => new JsonAtlasEffectVisualDefinition(`uriel-${name}`, `fx-uriel-${name}`, purpose)
+export const urielVisuals = {
+    heat:solar("radiant-heat","flow"), wings:solar("wing-glow","flow"), cut:solar("cleave"),
+    pillar:solar("light-pillar"), wave:solar("celestial-wrath"), seal:solar("consecrated-ground","flow"), end:solar("ground-end"),
+}
+for (const visual of Object.values(urielVisuals)) EffectVisualRegistry.register(visual.textureKey,visual)
 for (const visual of Object.values(ednoVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
 
 export const bolorVisuals = {

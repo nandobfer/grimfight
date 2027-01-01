@@ -14,6 +14,7 @@ type CharacterContract = {
 
 /** Intermediate `Character` subclasses shared by several playable classes (src/game/creature/character). */
 const intermediateClasses: Record<string, string> = {
+    CleaveCharacter: "CleaveCharacter.ts",
     AlternatingAttackCharacter: "AlternatingAttackCharacter.ts",
 }
 const characterDir = join(process.cwd(), "src/game/creature/character")
@@ -33,6 +34,7 @@ const helperFiles = new Set([
     "FandralFlameSlash.ts",
     "FrankAttack.ts",
     "HelynaForms.ts",
+    "UrielRules.ts",
     "IagoDice.ts",
     "LaherceVolley.ts",
     "LastRites.ts",
@@ -64,7 +66,8 @@ const characterContracts: CharacterContract[] = [
     { file: "Dracula.ts", className: "Dracula", registryName: "dracula" },
     { file: "Dranho.ts", className: "Dranho", registryName: "dranho" },
     { file: "Edno.ts", className: "Edno", registryName: "edno" },
-    { file: "Helyna.ts", className: "Helyna", registryName: "helyna" },
+    { file: "Helyna.ts", className: "Helyna", registryName: "helyna", baseClass: "CleaveCharacter" },
+    { file: "Uriel.ts", className: "Uriel", registryName: "uriel", baseClass: "CleaveCharacter" },
     { file: "Iago.ts", className: "Iago", registryName: "iago" },
     { file: "Fandral.ts", className: "Fandral", registryName: "fandral" },
     { file: "Frank.ts", className: "Frank", registryName: "frank" },
