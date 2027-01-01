@@ -186,6 +186,7 @@ export class AdventureScene extends Game {
         })
         this.nav = new DungeonNavigation(this.geometry)
         this.sight = new DungeonVisibility(this.geometry, session?.host ?? true)
+        this.legionSight=p=>this.living.some(u=>u.active&&this.sight.sees(u,p))
         this.geometry.interaction.visible = (hero, b) => this.sight.door(hero, b)
         const entry = world(map.room("entrada"))
         this.installPhysicsTiming()
@@ -613,7 +614,7 @@ export class AdventureScene extends Game {
         this.drawMarkers()
         const hero = this.hero
         const visible = this.encounter.phase === "playing" && hero.active && hero.health > 0
-        this.rangeRing.setVisible(visible)
+        this.rangeRing.setVisible(visible && hero.visible)
         if (!visible) return
         this.rangeRing.setPosition(hero.x, hero.y)
         const radius = hero.calculateAttackRange()

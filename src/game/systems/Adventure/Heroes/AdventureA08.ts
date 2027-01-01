@@ -15,6 +15,7 @@ export const a08 = {
     edno: "Barreira",
     abel: "Sacrifício e escudos",
     bolor: "Esporos e regeneração",
+    godric: "Fervor Divino",
 } as const
 export const melee = Object.keys(a08) as (keyof typeof a08)[]
 export const stances = ["front", "middle", "back"] as const

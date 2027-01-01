@@ -1,5 +1,11 @@
 # 2D creature rig and atlas export
 
+**Godric (GRI-268).** `godric` and `godric_fervor` share the same pose library, frame names, pivot and attack timings. Export both after editing the two-handed grip. The lit sword and trails follow the blade bone. Runtime swaps textures on animation start and frame changes without restarting the attack. [Sheets and recordings](evidence/gri-268/README.md).
+
+### Cássio
+
+`assets-src/creatures/cassio/` shares Vania's hand joints, walk and crossbow release. Its own hood, veil, stole, rosary and ceremonial knife are drawn in the three rig views. The casting clip extends the knife arm independently of the bow. The portrait uses the front idle pose. See [GRI-269](evidence/gri-269/README.md).
+
 ### Dragon’s Lair
 
 The kobolds use the expedition skeleton. `rig/lair.ts` extends it for the drake and elder dragon, with independent wing, tail and jaw joints. Leg bones follow the root so breathing does not move the feet. The casting clip drives separate ember layers by frame index. Check the silhouette and floor contact in `PilotAtlases` after exporting.
@@ -324,3 +330,7 @@ Bruto Infernal, Espectro, Arquidemônio e Lich usam peças por espécie em `asse
 ### Abel
 
 A corrente liga o punho resolvido pelo esqueleto à esfera, com arco próprio para cada ataque e direção. Depois de alterar as poses, execute `pnpm exec node scripts/creature-rig/abel-anchors.ts` e `pnpm atlas:creatures`. O primeiro comando calcula as posições locais por quadro para as camadas persistentes; o segundo gera o atlas e o portrait.
+
+## Legião dos Caídos (GRI-266)
+
+Maximus mantém o rig humanoide armado e os ataques originais. No clipe `casting`, a abertura reúne gládio e escudo, a pose intermediária sustenta a guarda e as poses finais apontam a espada. O controlador usa os quadros do atlas por direção. `pnpm atlas:creatures --only maximus --check --sheet docs/evidence/gri-266` confere o retrato e as poses. Ao alterar o rig, exporte também o conjunto completo para atualizar o inventário.

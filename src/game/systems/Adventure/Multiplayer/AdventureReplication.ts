@@ -1,5 +1,8 @@
 import { Abel } from "../../../creature/classes/Abel"
+import { AdventureFallenLegion } from './AdventureFallenLegion'
 import Phaser from "phaser"
+import { DivineFervor } from "../../../objects/StatusEffect/DivineFervor"
+import { replicaFervor, type FervorState } from "../../../objects/StatusEffect/FervorState"
 import { wireWarning } from "../../Audio/TempleAbyssAudio"
 import { nativeStrike } from "../../Audio/TempleAbyssAudioCatalog"
 import { lairCommon } from "../../MonsterAttacks/DragonStrike"
@@ -10,6 +13,7 @@ import type { ExpeditionRuntime } from '../Expedition/ExpeditionRuntime'
 import {AdventureA10Events} from './AdventureA10Events'
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
+import { Character } from "../../../creature/character/Character"
 import { characterDisplayName } from "../../../creature/CharacterDisplayName"
 import { AdventureCombatEvents, stateFrequency, type Shot } from "./AdventureCombatEvents"
 import type { AdventureSession } from "./AdventureSession"
@@ -65,9 +69,10 @@ type Actor = [
     number?,
     number?,
     number?,
-    ReturnType<Abel["replica"]>?,
+    (ReturnType<Abel["replica"]> | boolean)?,
 ]
 type Frame = {
+    fervor?:[number,FervorState][]
     sentAt?:number
     floor?:number
     fire?:unknown
@@ -84,6 +89,8 @@ type Frame = {
     doors: number[]
     shots: Shot[]
     techniques?:ReturnType<AdventureCombatEvents["bindings"]>
+    stuns?:[number,number][]
+    legions?:ReturnType<AdventureFallenLegion["capture"]>
     barriers?:ReturnType<AdventureCombatEvents["captureBarriers"]>
     ice?: import("../../Audio/IceLightningAudio").IceFrame[]
     feral?: import("../../Audio/TraitAudio").FeralFrame[]
@@ -104,6 +111,7 @@ export class AdventureReplication {
     private base: number
     private readonly spawnSignature:string
     private targets = new Map<Phaser.GameObjects.Sprite, Point>()
+    private legions=new AdventureFallenLegion()
     private combat: AdventureCombatEvents
     private activated = new Set<number>()
     private observed = new Set<Creature>()
@@ -115,7 +123,6 @@ export class AdventureReplication {
     private frames = new Sequence()
     private transitions = new Sequence()
     private prediction = new AdventurePrediction()
-    private blocked = false
     private sent = 0
     private dirty = new Set<number>()
     private ready = false
@@ -410,7 +417,7 @@ export class AdventureReplication {
         this.actors.forEach((u, i) => {
             const extra = this.extras.get(i)
             if (extra?.[3] === 'lineage') extra[4] = u.baseScale
-            if (i >= this.party.length && !u.visible && u.active) {
+            if (i >= this.party.length && !u.visible && u.active && u.name !== "cassio") {
                 // Post-update hides all enemies once the last hero dies. Recheck
                 // only the already announced attacker against the final geometry.
                 const victim = this.combat.finalVictim
@@ -427,26 +434,33 @@ export class AdventureReplication {
                 u.rotation,
                 u.active,
                 u.target ? this.actors.indexOf(u.target) : -1,
-                u.rooted || movementBlocked(u),
+                u.rooted || movementBlocked(u) || AdventureFallenLegion.commands(u),
                 this.party[i]?.ack ?? 0,
                 u.facing,
             ])
             actors[actors.length - 1].push(u.maxHealth, u.maxMana, u.scale)
             if (u instanceof Abel) actors[actors.length - 1].push(u.replica())
+            else if (u.name === "cassio") actors[actors.length - 1].push(!u.visible && u.active)
         })
         const risks:NonNullable<Frame['risks']>=[]
+        const fervor:NonNullable<Frame["fervor"]>=[]
         for(const [i] of actors){
             const u=this.actors[i]
+            const state=u.active && u.visible && DivineFervor.current(u)?.snapshot()
+            if(state)fervor.push([i,state])
             if(u.control?.warning||u.webbed||u.rooted)risks.push([i,u.webbed,u.rooted,wireWarning(u.control?.warning)])
         }
         const frame: Frame = {
             sentAt:performance.now(),floor:this.game.floor,
+            stuns:this.ended?[]:this.legions.captureStuns(this.actors),
+            legions:this.ended?[]:this.legions.capture(this.actors),
             barriers:full && !this.ended ? this.combat.captureBarriers() : undefined,
             fire:this.fire.capture(full?"sync":"update"),
             binds:this.forest.capture(),
             bases: full ? this.actors.slice(this.party.length,this.base).map(u => [u.baseMaxHealth,u.baseAttackDamage,u.baseAbilityPower]) : undefined,
             groups: full ? this.economy.expedition?.groups() : undefined,
             risks,
+            fervor:fervor.length?fervor:undefined,
             special:this.special.capture(),
             extras: [...this.extras.values()],
             forms:this.actors.flatMap((u,i)=>u.stance||u.name==='saulo'?[[i,u.texture.key,u.resourceType,u.getCurrentResourceValue(),u.getCurrentResourceMax(),u.speed,u.stance]]:[]),
@@ -561,7 +575,8 @@ export class AdventureReplication {
             if (
                 !Number.isInteger(i) ||
                 !u ||
-                (a.length === 17) !== (u instanceof Abel) ||
+                (a.length === 17) !== (u instanceof Abel || u.name === "cassio") ||
+                (u.name === "cassio" && typeof a[16] !== "boolean") ||
                 ![x, y, hp, shield, mana, rotation].every(Number.isFinite) ||
                 typeof alive !== "boolean" ||
                 typeof frame !== "string" ||
@@ -580,7 +595,7 @@ export class AdventureReplication {
                     !Number.isFinite(scale)
                 )
                     continue
-                if (u instanceof Abel && (!a[16] || !u.acceptReplica(a[16], alive))) continue
+                if (u instanceof Abel && (!a[16] || typeof a[16] !== "object" || !u.acceptReplica(a[16], alive))) continue
                 u.maxHealth = maxHealth
                 u.maxMana = maxMana
                 if (u.scale !== scale) u.scale = scale
@@ -602,6 +617,12 @@ export class AdventureReplication {
             u.target = this.actors[target]
             u.facing = facing
             u.anims.stop()
+            if(u.name==="godric"){
+                const phase=replicaFervor(f.fervor,i,alive && hp>0 && f.floor===this.game.floor)
+                u.casting=phase==="prayer"
+                const texture=phase==="active"?"godric_fervor":"godric"
+                if(u.texture.key!==texture)u.setTexture(texture,frame)
+            }
             u.setFrame(frame).setRotation(rotation)
             u.hud?.showHealth()
             u.hud?.showShield()
@@ -618,18 +639,24 @@ export class AdventureReplication {
                 if (u === this.local.unit) this.prediction.reset()
             }
             u.active = alive
+            if (alive && u.name === "cassio" && u instanceof Character) {
+                u.setPurchaseVisible(!a[16])
+                u.canBeTargeted = !a[16]
+                if (u === this.local.unit && blocked) this.prediction.reset()
+            }
             if(i<this.party.length) this.game.dungeonAudio?.walk(u,x,y,f.full || blocked || f.halt || f.end)
             if (u === this.local.unit) {
-                this.blocked = blocked || u.rooted
-                if (u.rooted) this.prediction.reset()
+                this.prediction.blocked = blocked || u.rooted
                 const p =
-                    f.full || this.blocked || !alive || this.economy.blocked || (u.name==='mordred'&&Math.hypot(u.x-x,u.y-y)>40) ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
+                    f.full || this.prediction.blocked || !alive || this.economy.blocked || ((u.name==='mordred'||u.name==='cassio')&&Math.hypot(u.x-x,u.y-y)>40) ? { x, y } : this.prediction.reconcile({ x, y }, u, ack, u.body, geo)
                 u.body.reset(p.x, p.y)
-            } else if (f.full || blocked || u.name==='mordred' || !alive || Math.hypot(x - u.x, y - u.y) > 128) {
+            } else if (f.full || blocked || u.name==='mordred' || (u.name==="cassio" && Math.hypot(x-u.x,y-u.y)>40) || !alive || Math.hypot(x - u.x, y - u.y) > 128) {
                 this.targets.delete(u)
                 u.setPosition(x, y)
             } else this.targets.set(u, { x, y })
         }
+        this.legions.applyStuns(!f.end&&f.floor===this.game.floor?f.stuns:undefined,this.actors,this.observed)
+        this.legions.apply(!f.end&&f.floor===this.game.floor?f.legions:undefined,this.actors,this.observed,geo)
         this.combat.apply(f.shots,f.lines)
         this.iceFrame=f.ice??[]
         this.feralFrame=f.feral??[]
@@ -647,7 +674,7 @@ export class AdventureReplication {
             const c = local.encounter.command,
                 u = local.unit
             if (!c || !u.active || this.economy.blocked || this.economy.expedition?.view?.ready?.includes(s.id)) return u.stopMoving()
-            const v = velocity(c.moveX, c.moveY, u.speed*(u.webbed ? 0.4 : 1), this.blocked||u.rooted)
+            const v = velocity(c.moveX, c.moveY, u.speed*(u.webbed ? 0.4 : 1), this.prediction.blocked||u.rooted)
             u.setVelocity(v.x, v.y)
             this.prediction.push({ sequence: c.sequence, x: (v.x * delta) / 1000, y: (v.y * delta) / 1000 })
             const input = [c, g.camera.width, g.camera.height, local.epoch]
@@ -668,6 +695,7 @@ export class AdventureReplication {
     }
     after(delta: number) {
         if (!this.session.host && this.ready && !this.ended) {
+            this.legions.redraw(this.sight.revision)
             this.combat.revealAudio(this.audioFrame, this.observed)
             if(this.feralFrame!==undefined){
                 this.game.audioDirector?.traits?.apply(this.feralFrame,this.actors,this.observed,
@@ -682,7 +710,7 @@ export class AdventureReplication {
             }
         }
         if (!this.session.host && this.ready && !this.ended && !this.session.suspended)this.fire.reveal(this.observed)
-        for (const [p, label] of this.labels) label.setVisible(p.unit.active).setPosition(p.unit.x, p.unit.y - 48)
+        for (const [p, label] of this.labels) label.setVisible(p.unit.active && p.unit.visible).setPosition(p.unit.x, p.unit.y - 48)
         if (!this.session.host || !this.ready || this.ended) return
         // Defeat is committed on the next pre-update. Reserve the hit's world
         // number for that reliable frame instead of an empty sight update.
@@ -724,6 +752,7 @@ export class AdventureReplication {
         this.combat.dispose()
         this.fire.dispose()
         this.forest.receive()
+        this.legions.dispose()
         this.special.dispose()
         for (const label of this.labels.values()) label.destroy()
         this.session.changed = () => {}

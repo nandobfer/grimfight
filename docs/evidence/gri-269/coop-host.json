@@ -1,0 +1,119 @@
+{
+  "samples": [
+    {
+      "phase": "visible",
+      "at": 99.99999999999997,
+      "x": 2272,
+      "y": 1184,
+      "mana": 31.000000000000007,
+      "active": true
+    },
+    {
+      "phase": "hidden",
+      "at": 4000.6533333333246,
+      "x": 2281.0566414942928,
+      "y": 438.8645796514618,
+      "mana": 0,
+      "active": true
+    },
+    {
+      "phase": "exposed",
+      "at": 4520.643333333324,
+      "x": 2327.53541473322,
+      "y": 379.0212503810344,
+      "mana": 0,
+      "active": true
+    },
+    {
+      "phase": "visible",
+      "at": 4845.643333333324,
+      "x": 2250.196051750124,
+      "y": 430.4014832534474,
+      "mana": 0,
+      "active": true
+    },
+    {
+      "phase": "hidden",
+      "at": 10400.41333333332,
+      "x": 2250.196051750124,
+      "y": 430.4014832534474,
+      "mana": 0,
+      "active": true
+    },
+    {
+      "phase": "exposed",
+      "at": 10920.373333333318,
+      "x": 2327.53541473322,
+      "y": 379.0212503810344,
+      "mana": 0,
+      "active": true
+    },
+    {
+      "phase": "visible",
+      "at": 11240.373333333318,
+      "x": 2250.196051750124,
+      "y": 430.4014832534474,
+      "mana": 0,
+      "active": true
+    }
+  ],
+  "hits": [
+    {
+      "id": "2CB4D741BC4BEB95:aaaaaaaaaaaaaaaaaaaaaaaa",
+      "source": "Últimos Ritos",
+      "kit": true,
+      "seq": 78,
+      "index": 2,
+      "kind": "holy",
+      "value": 191.19041386826007,
+      "caster": 1,
+      "frame": 257,
+      "x": 2327.53541473322,
+      "y": 445.0212503810344,
+      "rendered": true,
+      "at": 4520.643333333324
+    },
+    {
+      "id": "2CB4D741BC4BEB95:aaaaaaaaaaaaaaaaaaaaaaaa",
+      "source": "Últimos Ritos",
+      "kit": true,
+      "seq": 241,
+      "index": 2,
+      "kind": "holy",
+      "value": 152.0310710708596,
+      "caster": 1,
+      "frame": 506,
+      "x": 2327.53541473322,
+      "y": 445.0212503810344,
+      "rendered": true,
+      "at": 10920.373333333318
+    }
+  ],
+  "startMana": [
+    {
+      "before": 100,
+      "after": 0,
+      "max": 100
+    },
+    {
+      "before": 100,
+      "after": 0,
+      "max": 100
+    }
+  ],
+  "crosses": 2,
+  "losses": [
+    {
+      "victim": "2CB4D741BC4BEB95:enemy:2:0",
+      "before": 49784.20042084037,
+      "after": 49593.01000697211,
+      "frame": 257
+    },
+    {
+      "victim": "2CB4D741BC4BEB95:enemy:2:0",
+      "before": 48910.89203893806,
+      "after": 48758.8609678672,
+      "frame": 506
+    }
+  ]
+}

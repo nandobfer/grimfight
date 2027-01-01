@@ -1,0 +1,210 @@
+{
+  "frames": {
+    "cassio-bolt-0": {
+      "frame": {
+        "x": 2,
+        "y": 114,
+        "w": 84,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 84,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "cassio-bolt-1": {
+      "frame": {
+        "x": 2,
+        "y": 82,
+        "w": 84,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 84,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "cassio-bolt-2": {
+      "frame": {
+        "x": 2,
+        "y": 18,
+        "w": 84,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 84,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "cassio-bolt-3": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 84,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 84,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "cassio-bolt-4": {
+      "frame": {
+        "x": 2,
+        "y": 50,
+        "w": 84,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 84,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "cassio-bolt-5": {
+      "frame": {
+        "x": 2,
+        "y": 98,
+        "w": 84,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 84,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "cassio-bolt-6": {
+      "frame": {
+        "x": 2,
+        "y": 66,
+        "w": 84,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 84,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "cassio-bolt-7": {
+      "frame": {
+        "x": 2,
+        "y": 34,
+        "w": 84,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 13,
+        "w": 84,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "cassio-bolt-0",
+      "cassio-bolt-1",
+      "cassio-bolt-2",
+      "cassio-bolt-3",
+      "cassio-bolt-4",
+      "cassio-bolt-5",
+      "cassio-bolt-6",
+      "cassio-bolt-7"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 40,
+      "count": 8,
+      "loop": true,
+      "phases": [
+        [
+          "start",
+          0
+        ]
+      ],
+      "duration": 200
+    }
+  },
+  "meta": {
+    "id": "cassio-bolt",
+    "version": 1,
+    "seed": 269,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 88,
+      "h": 130
+    },
+    "logical": {
+      "w": 64,
+      "h": 20
+    },
+    "uniqueFrames": 8
+  }
+}

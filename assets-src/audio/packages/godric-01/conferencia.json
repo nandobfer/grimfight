@@ -1,0 +1,26 @@
+{
+  "author": "Grim Fight / Astra",
+  "license": "CC0-1.0",
+  "synthesis": "forja.py",
+  "samples": {},
+  "mp3": {
+    "divineFervor-a": {
+      "duration": 1.46,
+      "fundamental": 119,
+      "dBTP": -2.641237113139317,
+      "edge": 2.1085375919938087e-05
+    },
+    "divineFervor-b": {
+      "duration": 1.46,
+      "fundamental": 113,
+      "dBTP": -2.6432757066391668,
+      "edge": 6.235495675355196e-06
+    },
+    "divineFervor-c": {
+      "duration": 1.46,
+      "fundamental": 126,
+      "dBTP": -2.6427222967095103,
+      "edge": 3.373250365257263e-06
+    }
+  }
+}

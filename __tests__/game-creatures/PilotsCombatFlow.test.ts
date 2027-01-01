@@ -23,7 +23,6 @@ vi.mock("phaser", () => {
 
 import { Game } from "../../src/game/scenes/Game"
 import { Knight } from "../../src/game/creature/classes/Maximus"
-import { MagicShieldFx } from "../../src/game/fx/MagicShieldFx"
 import type { Creature } from "../../src/game/creature/Creature"
 import type { Character } from "../../src/game/creature/character/Character"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
@@ -235,7 +234,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
         expect(poisons()).toHaveLength(1)
     })
 
-    /** A fighting Maximus whose Raise Shield FX are collected and whose mana is read as each cast starts. */
+    /** A fighting Maximus whose Legião dos Caídos FX are collected and whose mana is read as each cast starts. */
     function fightingMaximus(id: string) {
         const add = vi.fn<(object: unknown) => void>()
         const { scene } = createCreatureScene({ state: "fighting" })
@@ -243,7 +242,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
         maximus.calculateStats()
         maximus.refreshStats()
         Object.assign(scene, { add: { existing: add } })
-        const effects = () => add.mock.calls.map(([object]) => object).filter((object): object is MagicShieldFx => object instanceof MagicShieldFx)
+        const effects = () => maximus.legion.state?[maximus.legion.state]:[]
         // Mana when the cast starts, before `startCastingAbility` empties the bar.
         const manaAtCastStart: number[] = []
         const startCasting = maximus.startCastingAbility.bind(maximus)
@@ -254,7 +253,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
         return { maximus, effects, manaAtCastStart }
     }
 
-    it("Maximus casts Raise Shield when his mana fills in a fight: shield and FX at his position, at that moment", () => {
+    it("Maximus casts Legião dos Caídos when his mana fills in a fight: shield and FX at his position, at that moment", () => {
         const { maximus, effects, manaAtCastStart } = fightingMaximus("shield")
         const cast = vi.spyOn(maximus, "castAbility")
         const casts: { at: [number, number]; shieldBefore: number; effects: number }[] = []
@@ -275,11 +274,11 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
         expect(manaAtCastStart).toEqual([maximus.maxMana])
         const [{ at, effects: created }] = casts
         expect(created).toBe(1)
-        expect(effects()[0]).toMatchObject({ x: at[0], y: at[1], sprite: "magic_shield" })
+        expect(effects()[0]).toMatchObject({ x: at[0], y: at[1], phase:"guard",count:2 })
         expect(maximus.shield).toBeGreaterThan(casts[0].shieldBefore)
         expect(maximus.mana).toBe(0)
         expect(maximus.casting).toBe(false)
-        effects()[0].cleanup()
+        maximus.legion.clear()
     })
 
     it("Maximus does not raise his shield one gain short of a full bar, and does on the gain that fills it", () => {
@@ -298,7 +297,7 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
         expect(manaAtCastStart).toEqual([maximus.maxMana])
         expect(maximus.shield).toBeGreaterThan(0)
         expect(effects()).toHaveLength(1)
-        effects()[0].cleanup()
+        maximus.legion.clear()
     })
 })
 

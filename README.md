@@ -1,5 +1,7 @@
 # Grim Fight
 
+**Cássio, o Devoto Velado** — [roteiro e capturas de Últimos Ritos na Torre Infinita e na Aventura](docs/evidence/gri-269/README.md).
+
 As seis músicas do Trono Infernal, Templo Celestial e Covil do Dragão estão em [escuta privada](docs/evidence/gri-261/README.md). Em HTTPS ou localhost, selecione os blocos locais em **Debug → Sons** e feche o painel para ouvir durante a partida.
 
 Para avaliar a música da Floresta Esquecida e da Catedral Congelada, abra **Debug → Sons** por HTTPS ou localhost e selecione os blocos privados das faixas. [Roteiro da Torre e da Aventura](docs/evidence/gri-259/README.md).
@@ -62,9 +64,10 @@ Play solo offline or choose **Convidar amigos** in the lobby to share a temporar
 
 In co-op the group shares sight and exploration. **Esc** opens your menu; hiding the host tab suspends everyone until the host resumes. Stay in the same tab to reconnect within 30 seconds. Fallen players follow a survivor. Only the host can restart. The pause and inspection instructions below apply to solo play.
 
+[Godric, the War Bishop](docs/evidence/gri-268/README.md), joins both modes as a Holy / Attacker melee hero. Divine Fervor briefly consecrates his greatsword, speeding up his swings and adding holy damage based on his current ability power. In the Tower, Holy Sinergizers let distinct recruits unlock the higher Holy tiers.
 **Neryssa, a Guardiã das Marés** (Druid, Sorcerer, Winter) is available in both modes. Maré da Vida alternates between damaging the enemy with the lowest health percentage and shielding the ally with the lowest health percentage. See [playable scenarios and recordings](docs/evidence/gri-262/README.md).
 
-Choose **Jogar → Aventura**, select one of 43 heroes, choose a theme and size and click **Iniciar aventura**. Leave the seed blank for a random layout. Move with **WASD** or the arrow keys and point the mouse at an enemy to choose the target. Every hero attacks the closest enemy in basic range on their own, wherever the mouse points; on touch, release the right stick to let them do it, or aim elsewhere to hold back ([GRI-234](docs/evidence/gri-234/README.md)). Abilities also trigger automatically. Saulo has no basic attack and fights with his trail; Dranho channels while standing still. Approach a door and press **E** or click it. Walls and closed doors block shots and sight.
+Choose **Jogar → Aventura**, select one of 44 heroes, choose a theme and size and click **Iniciar aventura**. Leave the seed blank for a random layout. Move with **WASD** or the arrow keys and point the mouse at an enemy to choose the target. Every hero attacks the closest enemy in basic range on their own, wherever the mouse points; on touch, release the right stick to let them do it, or aim elsewhere to hold back ([GRI-234](docs/evidence/gri-234/README.md)). Abilities also trigger automatically. Saulo has no basic attack and fights with his trail; Dranho channels while standing still. Approach a door and press **E** or click it. Walls and closed doors block shots and sight.
 
 On touch screens, drag anywhere clear on the left to move and on the right to aim. Each stick starts under your thumb and disappears when you lift it. Tap an object in reach or use the action button near your last aim position. [Mobile test route and recordings](docs/evidence/gri-213/README.md).
 

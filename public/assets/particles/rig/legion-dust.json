@@ -1,0 +1,298 @@
+{
+  "frames": {
+    "legion-dust-0": {
+      "frame": {
+        "x": 105,
+        "y": 88,
+        "w": 17,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 24,
+        "w": 17,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-dust-1": {
+      "frame": {
+        "x": 83,
+        "y": 88,
+        "w": 20,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 23,
+        "w": 20,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-dust-2": {
+      "frame": {
+        "x": 59,
+        "y": 88,
+        "w": 22,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 22,
+        "w": 22,
+        "h": 21
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-dust-3": {
+      "frame": {
+        "x": 32,
+        "y": 88,
+        "w": 25,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 20,
+        "w": 25,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-dust-4": {
+      "frame": {
+        "x": 2,
+        "y": 88,
+        "w": 28,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 19,
+        "w": 28,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-dust-5": {
+      "frame": {
+        "x": 115,
+        "y": 49,
+        "w": 30,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 18,
+        "w": 30,
+        "h": 29
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-dust-6": {
+      "frame": {
+        "x": 80,
+        "y": 49,
+        "w": 33,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 17,
+        "w": 33,
+        "h": 31
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-dust-7": {
+      "frame": {
+        "x": 42,
+        "y": 49,
+        "w": 36,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 15,
+        "w": 36,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-dust-8": {
+      "frame": {
+        "x": 2,
+        "y": 49,
+        "w": 38,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 14,
+        "w": 38,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-dust-9": {
+      "frame": {
+        "x": 95,
+        "y": 2,
+        "w": 41,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 13,
+        "w": 41,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-dust-10": {
+      "frame": {
+        "x": 50,
+        "y": 2,
+        "w": 43,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 12,
+        "w": 43,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "legion-dust-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 46,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 10,
+        "w": 46,
+        "h": 45
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "legion-dust-0",
+      "legion-dust-1",
+      "legion-dust-2",
+      "legion-dust-3",
+      "legion-dust-4",
+      "legion-dust-5",
+      "legion-dust-6",
+      "legion-dust-7",
+      "legion-dust-8",
+      "legion-dust-9",
+      "legion-dust-10",
+      "legion-dust-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 24,
+      "loop": false,
+      "phases": [
+        [
+          "start",
+          0
+        ],
+        [
+          "crest",
+          0.5
+        ]
+      ],
+      "duration": 500
+    }
+  },
+  "meta": {
+    "id": "legion-dust",
+    "version": 1,
+    "seed": 266,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 147,
+      "h": 116
+    },
+    "logical": {
+      "w": 64,
+      "h": 64
+    },
+    "uniqueFrames": 12
+  }
+}

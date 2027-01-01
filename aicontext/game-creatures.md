@@ -1,5 +1,13 @@
 # Game Creatures
 
+### Cássio · Últimos Ritos
+
+O sumiço oculta também os ícones equipados. Ao reaparecer, Cássio libera o bloqueio de mira do ritual. Se Night Edge ativar em seguida, a proteção do item segue seu próprio prazo, inclusive após retorno e retomada da Aventura. A preferência pela vítima sobrevivente acompanha o encontro enquanto o controlador verifica alcance e mira a cada decisão.
+
+O congelamento preserva o retorno ao sincronizar o corpo físico. Na Torre, se a adaga encerrar a batalha, o retorno acontece na transição para preparação. A fragmentação da cruz pode terminar durante a preparação e é descartada ao iniciar outra rodada.
+
+`Cassio` compartilha a execução da Torre e da Aventura. A mana inicial pertence à preparação. `canStartAbility` reserva a vítima antes de gastar mana; `LastRites` compara frações de vida em ordem estável. Sem vítima, a barra permanece cheia. O desaparecimento bloqueia dano e mira mantendo a unidade ativa. A adaga resolve um único golpe Holy crítico elegível, com AD e AP efetivos. Os cortes da cruz são visuais. O retorno revalida o espaço, mantém a formação de preparação e libera o controle. Cada execução possui seu próprio `Lifetime`.
+
 ## Congelamento em combate
 
 O congelamento interrompe o canal de Dranho, as investidas e o retorno de Rukia, o salto e o golpe pendente de Fandral e as preparações de Jacrost, Yue e Robilton. As correntes de Silvia ainda causam dano, mas o puxão e a atração do buraco negro não movem vítimas congeladas. Saulo suspende a corrida, a correção de borda e a emissão de gás. As nuvens existentes, a Blizzard e a onda de Ymir já lançada continuam.
@@ -11,6 +19,10 @@ Ragnaros não consome a recarga de retaliação durante o gelo. Helyna suspende 
 O nome de registro de cada personagem (`CharacterRegistry`, `CharacterDto.name`, retrato, atlas, comparações da Aventura e rede) é uma chave interna estável e nunca muda. O texto que o jogador vê passa por `characterDisplayName(key)` (`src/game/creature/CharacterDisplayName.ts`, módulo puro sem Phaser): a tabela `CHARACTER_DISPLAY_NAMES` dá o nome novo dos personagens renomeados na auditoria de PI da Steam e os demais aparecem com a inicial maiúscula. `renamedCharacter(key)` devolve só o nome novo (ou `undefined`) para lugares que também mostram monstros e minions, que continuam como estão. `CharacterDefinition.displayName` e `CharacterSheet.displayName` expõem o mesmo valor. Menus de debug e de prévia continuam mostrando a chave. Textos de habilidade (`describeAbility`) citam o nome exibido, nunca a chave. Na Aventura, o que vai pela rede é a chave, e o cliente que exibe resolve o nome; o nome e a descrição da habilidade replicados para a ficha (`characterDetails`) viajam com os nomes anteriores à renomeação (`formerCharacterText`), que versões antigas exibem como recebem, e esta versão os exibe na ficha e no HUD por `localizeCharacterText`, que troca os nomes anteriores pelos atuais. As seções abaixo usam o nome da classe/chave.
 
 ## Features
+
+### Godric · Bispo da Guerra
+
+`Godric` é Holy / Attacker, corpo a corpo. Alterna os cortes por instância. A mana cheia aguarda o golpe em curso e um alvo válido; a oração ocupa a próxima oportunidade antes de outro ataque. O cast normal dispara Holy e o sino. `DivineFervor` controla a preparação e a espada consagrada, inclusive na Aventura.
 
 ### Rodolfo — Fate Sorcery
 
@@ -183,10 +195,11 @@ Mage é uma personagem jogável registrada como `megumin`. Ela usa `Fireball` no
 
 `castAbility` calcula dano pelo fluxo padrão do `Creature`, aplica dano fire ao alvo e cria `Explosion` para afetar inimigos adjacentes conforme a implementação do FX/sistema. `refreshStats` inicializa mana conforme a regra atual da personagem. A escolha da animação de ataque vem de `AlternatingAttackCharacter`, compartilhada com Melo.
 
-### Knight
-Knight é um personagem jogável registrado como `maximus`. Sua habilidade cria um escudo mágico em si mesmo e trava mana enquanto o escudo existir.
+### Knight — Maximus, o Último Centurião
 
-`castAbility` cria `MagicShieldFx`, chama `gainShield` com a fórmula atual da classe e registra listener de `shield-broken` para destravar mana. O teste desse contrato deve focar no estado de mana e no registro do listener, não no valor do escudo.
+`maximus` mantém Colossi/Noble e o ataque básico corpo a corpo. `FallenLegion` captura a proteção concedida e os reforços por AP sobre a base do nível. A absorção consome primeiro a parcela da Legião. Os pares entram nos marcos da parcela própria. A quebra ordena o avanço na última direção anunciada e trava a mana até a conclusão lógica. A dissolução permite uma nova conjuração.
+
+A formação e as lanças compartilham `Formation` e `Battlefield` com a apresentação. O impacto básico captura os contatos antes do ganho de mana. Cada vítima recebe um dano físico agregado por estocada. Durante a marcha recebe um único empurrão, com esmagamento e atordoamento somente em parede sólida. Legionários não são unidades do time.
 
 ### Melo
 Melo é um personagem jogável registrado como `melo`. Ele usa `Holybolt` no ataque básico e sua habilidade cura aliados priorizando os que têm menor proporção de vida.

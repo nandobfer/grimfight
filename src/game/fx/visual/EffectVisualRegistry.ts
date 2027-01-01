@@ -83,12 +83,22 @@ export const snowVisuals = {
     snowball: new JsonAtlasEffectVisualDefinition("snowball", "fx-snowball", "flight"),
     frost: new JsonAtlasEffectVisualDefinition("protective-frost", "fx-protective-frost", "storm"),
 }
+export const cassioVisuals = {
+    bolt: new JsonAtlasEffectVisualDefinition("cassio-bolt", "fx-cassio-bolt", "flight"),
+    mark: new JsonAtlasEffectVisualDefinition("last-rites-mark", "fx-last-rites-mark", "mark"),
+    vanish: new JsonAtlasEffectVisualDefinition("last-rites-vanish", "fx-last-rites-vanish", "vanish"),
+    emerge: new JsonAtlasEffectVisualDefinition("last-rites-emerge", "fx-last-rites-emerge", "emerge"),
+    cross: new JsonAtlasEffectVisualDefinition("last-rites-cross", "fx-last-rites-cross", "impact"),
+    shatter: new JsonAtlasEffectVisualDefinition("last-rites-shatter", "fx-last-rites-shatter", "burst"),
+}
+for (const visual of Object.values(cassioVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
 export const vaniaVisuals = {
     flash: new JsonAtlasEffectVisualDefinition("crossbow-flash", "fx-crossbow-flash", "release"),
     silverFlash: new JsonAtlasEffectVisualDefinition("silver-bolt-flash", "fx-silver-bolt-flash", "release"),
     bolt: new JsonAtlasEffectVisualDefinition("silver-bolt", "fx-silver-bolt", "flight"),
 }
 export const holyVisuals = {
+    fervor: new JsonAtlasEffectVisualDefinition("divine-fervor","fx-divine-fervor","prayer"),
     bolt: new JsonAtlasEffectVisualDefinition("holybolt", "holybolt", "flight"),
     heal: new JsonAtlasEffectVisualDefinition("holy-heal", "holy_beam", "healing"),
     hit: new JsonAtlasEffectVisualDefinition("holy-hit", "fx-holyhit", "contact"),
@@ -321,3 +331,5 @@ function tideVisual(id:string) {
 }
 export const tideVisuals={orb:tideVisual('orb'),deep:tideVisual('deep'),surf:tideVisual('surf'),
     burst:tideVisual('burst'),bubble:tideVisual('bubble'),pearl:tideVisual('pearl')}
+for (const id of ['legion-guard','legion-spear','legion-dust','legion-stun'])
+    EffectVisualRegistry.register(id,new JsonAtlasEffectVisualDefinition(id,id,'body'))

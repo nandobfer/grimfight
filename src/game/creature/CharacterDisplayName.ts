@@ -6,6 +6,7 @@
 export const CHARACTER_DISPLAY_NAMES: Readonly<Record<string, string>> = Object.freeze({
     bolor: "Bolor, o Decompositor",
     abel: "Abel, o Flagelante",
+    cassio: "Cássio",
     megumin: "Megamin",
     lalatina: "Lalatrina",
     banguela: "Banguelo",

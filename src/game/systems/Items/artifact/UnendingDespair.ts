@@ -51,6 +51,10 @@ export class UnendingDespair extends Item {
         }
 
 
+        scope.on(creature, "shield-cancelled", (value:number)=>{
+            this.shieldValue=Math.max(0,this.shieldValue-value)
+            if(this.expedition)this.expedition.elapsed=this.shieldValue
+        })
         scope.on(creature, "gain-shield", onGainShield)
         scope.on(creature, "shield-broken", onShieldBroken)
     }

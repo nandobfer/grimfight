@@ -1,3 +1,5 @@
+import { validFervor } from "../../../objects/StatusEffect/FervorState"
+import { validSave } from '../../FallenLegion/FallenLegionRules'
 import { capacity, humanLimit } from '../Party/PartyLimits'
 import { SLIME_MAX_SPLIT_GENERATIONS } from '../../../creature/monsters/SlimeSplitPolicy'
 import { guardLimits, permittedGuard } from '../../MonsterAttacks/EnemyGuards'
@@ -292,6 +294,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 (f.kind !== "cleave" || Number.isFinite(f.multiplier)) &&
                 (f.kind !== "drill" || (Number.isFinite(f.damage) && Number.isFinite(f.remaining) && f.remaining! >= 0)) &&
                 (!f.intended || validIds.has(f.intended)) &&
+                (f.kind !== "cassio" || (!!f.intended && f.intended !== f.owner && s.actors.some(a=>a.id===f.owner && a.name==="cassio"))) &&
                 (!f.orb || Object.entries(f.orb).every(([k, v]) => (k === "source" ? typeof v === "string" : Number.isFinite(v)))) &&
                 (f.remaining === undefined || (Number.isFinite(f.remaining) && f.remaining >= 0)) &&
                 [
@@ -309,6 +312,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     "bubble",
                     "nova",
                     "holy",
+                    "cassio",
                     "snow",
                     "water",
                     "drill",
@@ -317,6 +321,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         ),
     )
     for (const a of s.actors) {
+        if(a.actions.legion!==undefined)requireValid(a.name==='maximus'&&a.active&&!a.actions.shieldLock&&validSave(a.actions.legion,a.shield,validIds))
+        if(a.actions.stuns!==undefined)requireValid(Array.isArray(a.actions.stuns)&&a.actions.stuns.every(v=>v&&Number.isFinite(v.remaining)&&v.remaining>0&&s.actors.some(actor=>actor.id===v.user&&actor.name==='maximus')))
         if (a.actions.attacks !== undefined) requireValid(count(a.actions.attacks))
         if (a.combat?.sniperSpent !== undefined) requireValid(typeof a.combat.sniperSpent === "boolean")
         requireValid(walkable(a) && a.protection >= 0 && Number.isFinite(a.actions.hidden) && a.actions.hidden >= 0)
@@ -415,6 +421,12 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     a.actions.orbs.every((o) => inside(o) && Number.isFinite(o.remaining) && (a.name === "banguela" ? o.remaining > 0 : o.remaining >= 0)),
             )
         const { chains, channel, fire, nukes } = a.actions
+        const { fervorIndex } = a.actions
+        if (fervorIndex !== undefined)
+            requireValid(!!a.actions.fervor && count(fervorIndex) && fervorIndex <= (fire?.length ?? 0))
+        if(a.actions.fervor!==undefined)
+            requireValid(a.name==="godric" && validFervor(a.actions.fervor) &&
+                (a.actions.fervor.phase!=="prayer" || !attack))
         if (chains)
             requireValid(
                 a.name === "silvia" &&

@@ -90,14 +90,14 @@ it("Maximus manifesta e absorve; Megumin separa contato de fogo e explosão", ()
     const knight = hero("maximus")
     knight.castAbility()
     knight.takeDamage(1, enemy, "normal")
-    expect(cues()).toEqual(["block", "absorb"])
+    expect(cues()).toEqual(["legionSteel", "legionRise", "absorb"])
     const mage = hero("megumin")
     mage.landAttack()
     resolveProjectiles()
     const before = enemy.health
     mage.castAbility()
     expect(enemy.health).toBeLessThan(before)
-    expect(cues().slice(2)).toEqual(["fireball", "fireHit", "explosion"])
+    expect(cues().slice(3)).toEqual(["fireball", "fireHit", "explosion"])
 })
 
 it("Laherce solta a salva uma vez e libera os ouvintes de todas as flechas após contato", () => {
@@ -211,6 +211,7 @@ it("classifica todo o elenco e as formas sem consultar armadura",()=>{
         expect(!!profile({name}).weapon,name).toBe(!["saulo","dranho"].includes(name))
     }
     expect(profile({name:"helyna",druidForm:"human"}).weapon).toBe("bow")
+    expect(profile({name:"cassio"})).toMatchObject({weapon:"crossbow",flight:true})
     expect(profile({name:"helyna",druidForm:"cat"},"attacking2").weapon).toBe("bite")
     expect(profile({name:"helyna",druidForm:"bear"}).weapon).toBe("claw")
     expect(profile({name:"zombie"},"attacking2").weapon).toBe("bite")
