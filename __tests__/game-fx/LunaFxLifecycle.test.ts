@@ -1,7 +1,20 @@
-import { expect, it } from "vitest"
+import { expect, it, vi } from "vitest"
 import { eclipseArena, setup } from "../support/lunaArena"
+import Phaser from "phaser"
+import { FxSprite } from "../../src/game/fx/FxSprite"
 import { Luna } from "../../src/game/creature/classes/Luna"
 import { ECLIPSE_SHIELD_DURATION_MS as duration } from "../../src/game/creature/classes/luna/LunaAspects"
+
+it("playing the Eclipse atlas leaves the next gameplay draw intact", () => {
+    const { scene, u } = setup("front")
+    const draw = vi.mocked(Phaser.Math.RND.frac)
+    draw.mockClear().mockReturnValueOnce(0.17).mockReturnValueOnce(0.83)
+    expect(Phaser.Math.RND.frac()).toBe(0.17)
+    const fx = new FxSprite(scene, u.x, u.y, "luna-eclipse", 1)
+    fx.destroy()
+    expect(Phaser.Math.RND.frac()).toBe(0.83)
+    expect(draw).toHaveBeenCalledTimes(2)
+})
 it("keeps one sphere for a blessing after both Eclipses expire", () => {
     const { u, scene, cast, advance, addPlayer } = eclipseArena()
     cast()

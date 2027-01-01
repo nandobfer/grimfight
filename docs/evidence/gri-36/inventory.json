@@ -666,14 +666,14 @@
       "kind": "character",
       "after": {
         "visual": "spritesheets/characters/luna_warrior-rig.png",
-        "page": "1372x234x4",
-        "rgbaBytes": 1284192,
-        "rgbaKiB": 1254.1,
-        "fileBytes": 473797,
-        "pngBytes": 418178,
+        "page": "2042x177x4",
+        "rgbaBytes": 1445736,
+        "rgbaKiB": 1411.9,
+        "fileBytes": 548401,
+        "pngBytes": 492768,
         "playedFrames": 136,
         "namedFrames": 136,
-        "uniqueFrames": 108
+        "uniqueFrames": 116
       }
     },
     {

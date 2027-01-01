@@ -2,9 +2,9 @@
   "frames": {
     "luna-eclipse-0": {
       "frame": {
-        "x": 290,
-        "y": 2,
-        "w": 94,
+        "x": 98,
+        "y": 206,
+        "w": 102,
         "h": 188
       },
       "sourceSize": {
@@ -14,7 +14,7 @@
       "spriteSourceSize": {
         "x": 104,
         "y": 10,
-        "w": 94,
+        "w": 102,
         "h": 188
       },
       "rotated": false,
@@ -22,9 +22,9 @@
     },
     "luna-eclipse-1": {
       "frame": {
-        "x": 2,
-        "y": 192,
-        "w": 94,
+        "x": 202,
+        "y": 206,
+        "w": 96,
         "h": 188
       },
       "sourceSize": {
@@ -34,7 +34,7 @@
       "spriteSourceSize": {
         "x": 104,
         "y": 10,
-        "w": 94,
+        "w": 96,
         "h": 188
       },
       "rotated": false,
@@ -42,8 +42,8 @@
     },
     "luna-eclipse-2": {
       "frame": {
-        "x": 194,
-        "y": 2,
+        "x": 396,
+        "y": 206,
         "w": 94,
         "h": 188
       },
@@ -62,8 +62,8 @@
     },
     "luna-eclipse-3": {
       "frame": {
-        "x": 386,
-        "y": 192,
+        "x": 300,
+        "y": 206,
         "w": 94,
         "h": 188
       },
@@ -82,10 +82,10 @@
     },
     "luna-eclipse-4": {
       "frame": {
-        "x": 98,
-        "y": 192,
+        "x": 2,
+        "y": 206,
         "w": 94,
-        "h": 188
+        "h": 190
       },
       "sourceSize": {
         "w": 208,
@@ -93,19 +93,19 @@
       },
       "spriteSourceSize": {
         "x": 104,
-        "y": 10,
+        "y": 9,
         "w": 94,
-        "h": 188
+        "h": 190
       },
       "rotated": false,
       "trimmed": true
     },
     "luna-eclipse-5": {
       "frame": {
-        "x": 98,
+        "x": 388,
         "y": 2,
         "w": 94,
-        "h": 188
+        "h": 198
       },
       "sourceSize": {
         "w": 208,
@@ -113,19 +113,19 @@
       },
       "spriteSourceSize": {
         "x": 104,
-        "y": 10,
+        "y": 5,
         "w": 94,
-        "h": 188
+        "h": 198
       },
       "rotated": false,
       "trimmed": true
     },
     "luna-eclipse-6": {
       "frame": {
-        "x": 290,
-        "y": 192,
+        "x": 292,
+        "y": 2,
         "w": 94,
-        "h": 188
+        "h": 200
       },
       "sourceSize": {
         "w": 208,
@@ -133,59 +133,59 @@
       },
       "spriteSourceSize": {
         "x": 104,
-        "y": 10,
+        "y": 4,
         "w": 94,
-        "h": 188
+        "h": 200
       },
       "rotated": false,
       "trimmed": true
     },
     "luna-eclipse-7": {
       "frame": {
-        "x": 194,
-        "y": 192,
-        "w": 94,
-        "h": 188
+        "x": 2,
+        "y": 2,
+        "w": 95,
+        "h": 202
       },
       "sourceSize": {
         "w": 208,
         "h": 208
       },
       "spriteSourceSize": {
-        "x": 104,
-        "y": 10,
-        "w": 94,
-        "h": 188
+        "x": 103,
+        "y": 3,
+        "w": 95,
+        "h": 202
       },
       "rotated": false,
       "trimmed": true
     },
     "luna-eclipse-8": {
       "frame": {
-        "x": 386,
+        "x": 99,
         "y": 2,
-        "w": 94,
-        "h": 188
+        "w": 95,
+        "h": 202
       },
       "sourceSize": {
         "w": 208,
         "h": 208
       },
       "spriteSourceSize": {
-        "x": 104,
-        "y": 10,
-        "w": 94,
-        "h": 188
+        "x": 103,
+        "y": 3,
+        "w": 95,
+        "h": 202
       },
       "rotated": false,
       "trimmed": true
     },
     "luna-eclipse-9": {
       "frame": {
-        "x": 2,
+        "x": 196,
         "y": 2,
         "w": 94,
-        "h": 188
+        "h": 200
       },
       "sourceSize": {
         "w": 208,
@@ -193,9 +193,9 @@
       },
       "spriteSourceSize": {
         "x": 104,
-        "y": 10,
+        "y": 4,
         "w": 94,
-        "h": 188
+        "h": 200
       },
       "rotated": false,
       "trimmed": true
@@ -240,8 +240,8 @@
     },
     "orientation": "right",
     "size": {
-      "w": 482,
-      "h": 382
+      "w": 492,
+      "h": 398
     },
     "logical": {
       "w": 104,

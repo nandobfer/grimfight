@@ -1,5 +1,7 @@
 # Visuais de criaturas
 
+Na Guerreira de Luna, as poses e fitas de corte pertencem ao Creature Rig. As fitas partem da ponta da arma na antecipação e acompanham o punho durante o impacto e a recuperação. Regenere `luna_warrior/trails.svg` conforme `docs/creature-rig.md` ao editar as poses. O Eclipse combina a abertura das duas armas com o setor frontal do FX Rig, fixado na origem da conjuração. A Aljava usa outro rastro. Veja as comparações animadas em `docs/evidence/gri-265/`.
+
 **Godric, o Bispo da Guerra (GRI-268), é a referência artística principal para criação de personagens.** Consulte o commit `52a00a9b` com `git show 52a00a9b:<caminho>` se os arquivos ainda estiverem em outra branch:
 
 - `assets-src/creatures/godric/godric.skin.ts`

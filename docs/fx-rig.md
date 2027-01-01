@@ -282,6 +282,8 @@ As oito chaves usam a seed de camada do compositor para variar reflexos, órbita
 
 A família luna em assets-src/fx/parts/luna.ts produz os disparos, o impacto, o Eclipse, a Bênção e a proteção. LunarCombatGeometry centraliza o contato.
 
+`luna-eclipse` mostra todo o gume frontal no primeiro quadro, pois o acerto ocorre ao conjurar. Os dois reflexos partem do centro do arco e se afastam em direção às pontas. A seed visual mantém os fragmentos coerentes entre quadros. Preserve a âncora central, a orientação à direita e o raio de referência usado na escala em `Luna.ts`. Para conferir a abertura junto aos rastros das armas, veja `docs/evidence/gri-265/eclipse.gif`.
+
 ## Neryssa — Maré da Vida (GRI-262)
 
 `assets-src/fx/parts/neryssa.ts` registra a esfera, as duas cores de voo, as lascas de gelo, a bolha e o pulso na pérola. O rastro usa amostras da posição da corrente. Os clipes não decidem acerto, dano ou duração da viagem.

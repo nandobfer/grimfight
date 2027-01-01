@@ -323,6 +323,8 @@ Bruto Infernal, Espectro, Arquidemônio e Lich usam peças por espécie em `asse
 
 Luna usa uma anatomia própria em `luna/luna.skin.ts`, peças comuns em `luna/body.svg` e equipamentos por forma. As mangas ligam ombro, cotovelo e empunhadura. O encaixe da flecha segue a mão que puxa a corda. Ao mudar as lâminas ou poses, atualize as pontas por vista e grave `trailSvg(lunarRig("luna_warrior").poses)` em `luna_warrior/trails.svg` antes da exportação. O retrato vem da Sacerdotisa.
 
+Na Guerreira, `strikes` e `profile` descrevem guarda, transferência de peso e empunhaduras. `trails` interpola a translação do punho e a rotação da arma pelo arco curto entre poses. A ponta transformada delimita a fita, que afina e perde a cauda no acompanhamento. O corte descendente e o ascendente usam mãos diferentes; a abertura do Eclipse parte da pose cruzada e usa as duas. Confira a oclusão do braço distante de perfil e dos dois braços de costas. O setor na arena pertence ao FX Rig.
+
 ## Neryssa — Maré da Vida (GRI-262)
 
 `assets-src/creatures/neryssa/` usa as juntas superiores do humanoide e acrescenta cabelo, cauda, cajado e pérola. A onda integra a camada de sombra. A vista direita espelha a esquerda. A morte usa a pose de queda comum do jogo com dissipação aquática. O retrato vem da pose frontal.

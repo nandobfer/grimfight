@@ -33,3 +33,15 @@ As folhas `*-sheet-1x.png` e `*-sheet-4x.png` mostram as três formas exportadas
 6. Na Aventura, alternar pela ficha C como heroína e companheira, inclusive ferida. Pausar e retomar durante uma salva. Em uma partida cooperativa, comparar postura, disparos, impactos e sons nas duas telas.
 
 A aprovação visual e sonora depende da prévia renderizada.
+
+## V4 — cortes da Guerreira
+
+Comparação com `8361c3a3` usando os recortes exportados e os deslocamentos dos JSONs. As animações são montagens dos atlas em velocidade nominal. A cena com esqueletos ilustra a geometria; o teste em partida continua no roteiro acima.
+
+- [Ataques alternados e conjuração](cuts.gif): versão anterior acima e nova abaixo. Frente, costas, esquerda e direita. [Sequência 1×](cuts.png) e [4×](cuts-4x.png): leia três instantes por linha, da esquerda para a direita.
+- [Eclipse em movimento](eclipse.gif): antes à esquerda e depois à direita. Dois esqueletos dentro do setor, um atrás e um além do alcance. [Sobreposição 1×](sector.png) e [4×](sector-4x.png).
+- [Gume isolado](sweep.png) e [ampliação 4×](sweep-4x.png): quadros 1–5 e 6–10, cada bloco com a versão anterior acima da nova.
+
+Em `LunaVisuals.test.ts`, cada um dos dez recortes foi recomposto e comparado ao original. Soma dos canais alfa no início, pico (quarto quadro) e fim: 1.052.317 → 1.472.789 → 55.413. Os dois reflexos avançaram de aproximadamente 0,03 a 1,37 radiano até o sétimo quadro. A composição é offline, recebe o gerador da camada e foi repetida com `Math.random` bloqueado. O runtime continua reproduzindo o atlas sem sorteios adicionais. O gesto não controla o instante de dano.
+
+Na prévia, comparar também em velocidade acelerada e confirmar que os números de dano permanecem legíveis e que o retorno à preparação durante a conjuração libera a guarda.
