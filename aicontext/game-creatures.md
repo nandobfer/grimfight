@@ -438,3 +438,7 @@ O corvo mantém a presa enquanto ela estiver válida. Se ela morrer antes do imp
 ### Kirido
 
 O Espadachim Negro combina Swift e Destiny. Instinto de Combate tenta esquivar de cada básico individual antes de qualquer contato e, se falhar, apara seu dano principal. Empunhadura Dupla desembainha Aurora, suspende o ganho de mana e acrescenta um golpe físico independente contra a vítima de Eclipse. Morte, fim de combate e expiração encerram a postura. Congelamento interrompe a sequência.
+
+## Serginho e a Guarda Real (GRI-273)
+
+Serginho é um duelista corpo a corpo de Destiny e Deatheater. `ShadowArmy` trata cada eliminação elegível pelo próprio herói ou por uma de suas sombras. A melhor rolagem define a qualidade. Chefes exigem o resultado máximo e usam o perfil normal da espécie. `ShadowAssimilation` suspende as sombras vivas e controla os bônus, o saldo do escudo e o retorno pelo relógio de combate.

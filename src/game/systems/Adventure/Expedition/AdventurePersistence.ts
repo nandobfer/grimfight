@@ -15,7 +15,14 @@ import {stances,type Stance} from '../Heroes/AdventureA08'
 /** `experience` is the companion's own progress; `earned` only survives in checkpoints written before GRI-232. */
 export type Recruit = { stance?:Stance; name: Companion; serial: number; owner: Pilot; experience?: Experience; earned?: number; equipped?: Wallet["equipped"] }
 export type Seat = { stance?:Stance; hero: Pilot; token: string; wallet: Wallet }
+import type {RoyalShadow} from '../../../creature/classes/serginho/RoyalGuard'
+import {validGuard} from '../../../creature/classes/serginho/ShadowState'
+import {monsterNames} from '../../../creature/monsters/MonsterRoster'
+export function validRoyal(value:unknown,catalog:Catalog){
+    return validGuard(value,n=>monsterNames.some(k=>k===n),k=>[...catalog.components(),...catalog.completed(),...catalog.artifacts?.()??[]].includes(k))
+}
 export type Save = {
+    guards?:Record<string,RoyalShadow[]>
     goldRemainder?: number
     experience?: Experience
     /** 3 adds the procedural boss of `config.floor` (GRI-226); 1 and 2 keep the theme's fixed boss. */
@@ -116,6 +123,10 @@ export function validate(s: Save, catalog: Catalog) {
         if (!Array.isArray(s.returns)) throw Error("Devoluções inválidas")
         for (const item of s.returns)
             restore({ version: 1, players: [{ playerId: "return", gold: 0, inventory: [], equipped: [item] }] }, catalog, seen)
+    }
+    if(s.guards)for(const [id,g] of Object.entries(s.guards)){
+        const owner=s.seats.find(p=>p.hero===id)?.hero??s.members.find(m=>`npc:${m.serial}`===id)?.name
+        if(owner!=='serginho'||!validRoyal(g,catalog))throw Error('Guarda Real inválida')
     }
     if(s.floor!==undefined)validateFloor(s,catalog,seen)
     if (s.spent !== undefined) {

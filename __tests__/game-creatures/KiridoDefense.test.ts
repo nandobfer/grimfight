@@ -10,6 +10,15 @@ import {PoisonBubble} from '../../src/game/objects/Projectile/PoisonBubble'
 import {Dot} from '../../src/game/objects/StatusEffect/Dot'
 import {ItemRegistry} from '../../src/game/systems/Items/ItemRegistry'
 
+it.each([5,6])('keeps each pair of d4 together across %i attempts',n=>{
+    const {u}=duel()
+    u.destinyRolls=n
+    const dice=vi.spyOn(Phaser.Math,'Between')
+    for(let i=0;i<n;i++)dice.mockReturnValueOnce(i%2?4:1).mockReturnValueOnce(i%2?1:4)
+    expect(u.rollDestiny(4,2)).toBe(5)
+    dice.mockRestore()
+})
+
 it('Prowler’s Claw lands its on-hit strike without applying Lizwan’s basic poison',()=>{
     const {scene,enemy,addPlayer,addEnemy}=duel()
     const lizwan=addPlayer(CharacterRegistry.create('lizwan',scene,'l'))

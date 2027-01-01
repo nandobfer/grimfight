@@ -87,6 +87,7 @@ export class AdventureFloorSnapshot {
                 shield,
                 facing,
                 target: u.target && ids.get(u.target),
+                army:u.army?.snapshot(),
                 actions: pendingCombat(u, ids, now),
                 raised: guardsRaised.get(u),
                 summon: minion || agents.has(u) ? undefined : summonState(u, ids, now),
@@ -102,7 +103,8 @@ export class AdventureFloorSnapshot {
                 } : undefined,
                 minion,
                 items: [...u.items].flatMap((i) =>
-                    i.expedition ? [{ id: i.id, hits: i.expedition.hits, elapsed: i.expedition.elapsed,armed:u.pendingAttackBonuses.has(i.scopeKey)||undefined }] : [],
+                    i.expedition ? [{ id: i.id, hits: i.expedition.hits, elapsed: i.expedition.elapsed,armed:u.pendingAttackBonuses.has(i.scopeKey)||undefined,
+                        ...(u.royalShadow?{spent:!!i.expedition.spent}:{}) }] : [],
                 ),
             })
         }
@@ -186,7 +188,9 @@ export class AdventureFloorSnapshot {
         this.sight.resume(s.memory)
         party.resumeSelection(s.selection)
         const agents = new Map(this.groups.flatMap((g) => g.agents.map((a) => [a.spawn.id, a] as const)))
-        for (const a of s.actors) {
+        // A restored auxiliary needs its shadow caster, which in turn needs the owner's army.
+        const rank=(a:ActorState)=>a.summon?.summoner?2:a.summon?1:0
+        for (const a of [...s.actors].sort((a,b)=>rank(a)-rank(b))) {
             if (a.summon) restoreSummon(a, units)
             const u = units.get(a.id)
             if (!u) continue
@@ -203,8 +207,13 @@ export class AdventureFloorSnapshot {
             if (a.combat && u.adventureCombat) {
                 u.adventureCombat.resume(a.combat, now)
                 restoreItemProgress(u, a.items)
+                if(a.summon?.shadow){
+                    u.refreshStats()
+                    for(const i of u.items)i.restoreEquipmentStacks?.(u)
+                }
                 if (!a.summon||a.summon.beast) this.economy.gear.rebuild(u)
             }
+            if(a.army)u.army?.resume(a.army)
             u.teleportTo(a.x, a.y)
             u.facing = a.facing
             u.health = a.health
@@ -265,5 +274,6 @@ export function restoreItemProgress(u: Creature, items: ActorState["items"]) {
         if (p.armed && i instanceof LichBane) i.arm(u)
         i.expedition.hits = p.hits
         i.expedition.elapsed = p.elapsed
+        if(u.royalShadow)i.expedition.spent='spent' in p&&p.spent===true
     }
 }

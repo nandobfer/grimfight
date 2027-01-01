@@ -202,6 +202,13 @@ export class Slime extends Monster {
         const clone = new Slime(this.scene)
         const position = this.randomPointAround()
         clone.isClone = true
+        clone.bossRoot=this.boss?this:this.bossRoot
+        if(this.master)clone.master=this.master
+        if(this.master?.army){
+            const remove=()=>clone.destroy(true)
+            this.once('destroy',remove)
+            clone.once('destroy',()=>this.off('destroy',remove))
+        }
         clone.inheritEncounterStatsFrom(this)
         this.team.add(clone)
 
@@ -218,6 +225,7 @@ export class Slime extends Monster {
         clone.boardX = this.boardX
         clone.boardY = this.boardY
         clone.target = this.target?.active ? this.target : undefined
+        if(clone.master?.control)this.scene.events.emit("adventure-summon",clone)
         clone.idle()
 
         this.enterSplitSplashState()

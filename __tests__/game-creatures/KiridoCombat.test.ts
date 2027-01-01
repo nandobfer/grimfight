@@ -2,14 +2,14 @@ import {expect,it,vi} from 'vitest'
 import {duel} from '../support/kirido'
 import {instinct,auroraDamage} from '../../src/game/creature/classes/KiridoCombat'
 import {DestinyTrait} from '../../src/game/systems/Traits/DestinyTrait'
-it.each([1,2,3,4])('keeps the highest complete pair at Destiny %i',n=>{
+it.each([1,2,3,4,5,6])('keeps the highest complete pair at Destiny %i',n=>{
     const {u,enemy}=duel(),trait=new DestinyTrait(['kirido'])
     trait.activeStage=n;trait.applyModifier(u)
     u.gainMana(u.maxMana)
-    const values=[...Array(n).fill(9),4,1,2,4,3,4,4,4]
+    const values=[...Array(n).fill(9),4,1,2,4,3,4,4,4,1,2,2,3]
     const dice=vi.spyOn(Phaser.Math,'Between').mockImplementation(()=>values.shift()!)
     try{
-        expect(u.defendBasicHit(enemy)).toEqual({kind:'parry',percent:40+n*10})
+        expect(u.defendBasicHit(enemy)).toEqual({kind:'parry',percent:40+Math.min(4,n)*10})
         expect(dice).toHaveBeenCalledTimes(n*3)
         trait.cleanup(u);expect(u.destinyRolls).toBe(1)
     }finally{dice.mockRestore()}

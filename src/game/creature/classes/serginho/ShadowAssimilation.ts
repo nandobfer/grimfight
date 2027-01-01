@@ -1,0 +1,63 @@
+import type {Serginho} from '../Serginho'
+import {combatNow} from '../../../systems/CombatClock'
+import {duration,grants} from './ShadowRules'
+import {shadowFx} from '../../../fx/SerginhoFx'
+import type {ShadowBinding} from './ShadowBinding'
+
+export class ShadowAssimilation {
+    bonus?:ReturnType<typeof grants>
+    private until=0
+    private speed=0
+    constructor(private readonly owner:Serginho){}
+    get remaining(){return this.bonus?Math.max(0,this.until-combatNow(this.owner.scene)):0}
+    start(live:ShadowBinding[]){
+        const m=this.owner
+        if(!m.active||m.health<=0||!live.length||this.bonus||m.scene.state!=='fighting')return false
+        const b=grants(live.map(s=>s.unit))
+        for(const s of live)s.suspend()
+        const before=m.shield
+        m.gainShield(b.shield,{healer:m,source:m.abilityName})
+        b.shield=m.shield-before
+        this.restore(b,duration)
+        shadowFx(m,'transform')
+        return true
+    }
+    restore(b:ReturnType<typeof grants>,ms:number){
+        this.bonus=b
+        this.until=combatNow(this.owner.scene)+ms
+        this.rebuild()
+        this.paint()
+        this.owner.army.changed()
+    }
+    readonly paint=()=>{
+        const m=this.owner,key=this.bonus?'serginho_assimilated':'serginho'
+        if(m.scene&&m.texture?.key!==key&&m.frame?.name)m.setTexture(key,m.frame.name,false,false)
+    }
+    readonly rebuild=()=>{
+        const b=this.bonus,m=this.owner
+        if(!b)return
+        m.attributes.damage.set(this,{flat:b.ad,percent:0})
+        m.attributes.power.set('assimilation',{flat:b.ap,percent:0})
+        this.speed=m.attackSpeed*b.speed
+        m.attackSpeed+=this.speed
+    }
+    consume(amount:number){
+        if(!this.bonus)return 0
+        const spent=Math.min(amount,this.bonus.shield)
+        this.bonus.shield-=spent
+        return spent
+    }
+    end(returnUnits=true){
+        if(!this.bonus)return
+        const m=this.owner
+        m.attributes.damage.set(this)
+        m.attributes.power.set('assimilation')
+        m.attackSpeed-=this.speed
+        if(m.active)m.loseShield(this.bonus.shield)
+        else m.shield=Math.max(0,m.shield-this.bonus.shield)
+        this.bonus=undefined
+        this.paint()
+        if(returnUnits)for(const s of m.army.field.values())s.returnToField()
+        m.army.changed()
+    }
+}

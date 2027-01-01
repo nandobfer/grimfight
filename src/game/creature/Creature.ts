@@ -129,6 +129,10 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     items = new Set<Item>()
     /** Species reaction after a telegraphed boss strike completes in either mode. */
     onBossStrike?(): void
+    army?: import('./classes/serginho/ShadowArmy').ShadowArmy
+    royalShadow?: import('./classes/serginho/ShadowBinding').ShadowBinding
+    shadowSummoner?: Creature
+    bossRoot?: Creature
     master?: Creature
     /** Temporary clone spawned during combat (e.g. a slime split copy), not part of the encounter. */
     isClone = false
@@ -1180,6 +1184,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
 
         this.team.emit("died", this)
         this.emit("died")
+        this.army?.died()
         this.wipeCheck()
     }
 

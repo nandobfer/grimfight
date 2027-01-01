@@ -1,4 +1,5 @@
 import {kiridoEffects} from "../../assets-src/fx/kirido/kirido.fx.ts"
+import {serginhoEffects} from "../../assets-src/fx/serginho/serginho.fx.ts"
 import { tides } from "../../assets-src/fx/parts/neryssa.ts"
 import { legionEffects } from "../../assets-src/fx/legion-guard/legion.fx.ts"
 import { slimeSplitSplash } from '../../assets-src/fx/slime-split-splash/slime-split-splash.fx.ts'
@@ -188,6 +189,7 @@ export const effects = [
     ...silvanoFx,
     ...urielEffects,
     ...kiridoEffects,
+    ...serginhoEffects,
     arrival, departure, razor, breeze, source, pulse, receiver,
     flamingOrb,
     melisandreFireAura,

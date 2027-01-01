@@ -250,7 +250,11 @@ export class AdventureCharacterSheet extends AdventurePanel {
         if (wide || this.tab === "Habilidade") {
             const yy = wide ? y + h - 118 : top
             this.label(ability, left, yy + 6, 15, gold, wide ? w - side - 44 : width)
-            this.textBox(localizeCharacterText(d.description), rect(left, yy + 24, wide ? w - side - 44 : width, bottom - yy - 24), "abilityPage")
+            const guard=d.guard
+            const lines=guard?['',`Guarda Real: ${guard.count}/${guard.limit}`,...guard.units.map(s=>
+                `#${s.order} ${s.species} · ${s.quality}${s.boss?' (Chefe)':''} · ${s.state} · ${s.ability} · PV ${Math.round(s.hp)} · AD ${Math.round(s.ad)} · AP ${Math.round(s.ap)} · ${s.equipment.map(i=>typeof i==='string'?i:i.trait).join(', ')}`
+            )]:[]
+            this.textBox([localizeCharacterText(d.description),...lines].join('\n'), rect(left, yy + 24, wide ? w - side - 44 : width, bottom - yy - 24), "abilityPage")
         }
     }
     recruit(m: AdventureInventoryPresentation, v: AdventureView, r: Rect, close: () => void) {

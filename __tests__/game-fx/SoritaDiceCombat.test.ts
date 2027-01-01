@@ -57,7 +57,7 @@ it("keeps destiny, immediate hits and new visible feedback across successive man
     const invalid = arena.addEnemy(new Zombie(scene), 110, 100)
     invalid.active = false
     u.target = invalid
-    u.destinyRolls = 2
+    u.destinyRolls = 6
     const begin = u.startCastingAbility.bind(u),
         mana: number[] = []
     u.startCastingAbility = () => {
@@ -71,6 +71,7 @@ it("keeps destiny, immediate hits and new visible feedback across successive man
     const point = vi.spyOn(u, "randomPointAround")
     for (const face of [1, 2, 3, 4, 5, 6]) {
         between.mockClear().mockReturnValueOnce(face).mockReturnValueOnce(1)
+        for(let i=2;i<u.destinyRolls;i++)between.mockReturnValueOnce(1)
         angle.mockClear()
         const before = victim.health,
             offset = numbers.length

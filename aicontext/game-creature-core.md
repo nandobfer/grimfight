@@ -182,3 +182,7 @@ CreatureCombat consulta shieldGrant e shieldLimit do destinatário antes de noti
 ### Kirido
 
 `defendBasicHit` decide um contato básico individual antes das cargas armadas. O retorno ausente permite o golpe; esquiva encerra o contato; `afterParry` reduz apenas o dano principal já rolado. Áreas resolvidas diretamente por `takeDamage` continuam fora da defesa, mesmo com origem básica. `CreatureAnimator` aceita um impacto adicional por reprodução: ao virar ou retomar, considera os quadros já atravessados.
+
+## Serginho e a Guarda Real (GRI-273)
+
+No dano letal, `CreatureCombat` comunica a vítima ao exército do agressor antes de `die` e `kill`. Durante a Assimilação as sombras ficam inativas, sem colisão, e não causam nem recebem dano. O retorno por Deatheater só ocorre na confirmação do revive do dono.

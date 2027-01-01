@@ -68,3 +68,7 @@ As prévias usam chaves distintas da partida comum. As chaves da Torre não part
 ## Trono Infernal e Necrópole
 
 Arquidemônio e Lich são espécies próprias dos novos temas. Os golpes entram no catálogo global e a promoção conserva a referência dos chefes anteriores. O checkpoint registra `raised` por mestre e restaura os guardas antes de associar alvos e projéteis. A validação confere o mestre e os limites de cada espécie.
+
+## Serginho e a Guarda Real (GRI-273)
+
+O snapshot do dono inclui Guarda, candidatas, tentativas e transformação com o tempo restante. Cada invocação identifica a sombra correspondente e seu estado de suspensão e revive. O checkpoint da descida transporta a seleção por assento ou serial de companheiro. A ausência desses campos continua válida em partidas antigas.

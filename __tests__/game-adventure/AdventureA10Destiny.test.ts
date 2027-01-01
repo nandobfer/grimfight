@@ -3,6 +3,7 @@ import { AdventureEconomy } from "../../src/game/systems/Adventure/Economy/Adven
 import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
 import { restore, transfer } from "../../src/game/systems/Adventure/Economy/AdventureInventory"
 import { SORITA_DROP_ROLLS } from "../../src/game/creature/classes/SoritaDice"
+import {maxOfRolls} from '../../src/game/tools/Destiny'
 
 const config = { theme: "dark-dungeon", size: "small", floor: 1, seed: 42 } as const
 const catalog = {
@@ -14,6 +15,15 @@ const catalog = {
 const access = { near: () => true, position: { x: 100, y: 100 }, place: () => ({ x: 90, y: 100 }) }
 const loot = new AdventureLoot(config, catalog)
 const create = () => new AdventureEconomy(loot, new Map(), ["a", "b"])
+
+it.each([5,6])('Sorita recebe um único artefato com o maior de %i resultados',n=>{
+    const economy=create(),values=[...Array(n-1).fill(1),100]
+    const roll=vi.fn(()=>maxOfRolls(n,()=>values.shift()!))
+    expect(economy.destiny('npc:1:king',roll,access)?.item?.key).toBe('dawncore')
+    expect(economy.destiny('npc:1:king',roll,access)).toBeUndefined()
+    expect(roll).toHaveBeenCalledOnce()
+    expect(values).toEqual([])
+})
 
 it("o chefe deixa uma única peça para o grupo, independente do artefato de Sorita", () => {
     const floor = { ...config, seed: 4 }

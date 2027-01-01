@@ -92,6 +92,36 @@
       }
     },
     {
+      "creature": "serginho",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/serginho-rig.png",
+        "page": "1547x301x4",
+        "rgbaBytes": 1862588,
+        "rgbaKiB": 1818.9,
+        "fileBytes": 380524,
+        "pngBytes": 321893,
+        "playedFrames": 144,
+        "namedFrames": 144,
+        "uniqueFrames": 132
+      }
+    },
+    {
+      "creature": "serginho_assimilated",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/serginho_assimilated-rig.png",
+        "page": "1632x301x4",
+        "rgbaBytes": 1964928,
+        "rgbaKiB": 1918.9,
+        "fileBytes": 419004,
+        "pngBytes": 360318,
+        "playedFrames": 144,
+        "namedFrames": 144,
+        "uniqueFrames": 132
+      }
+    },
+    {
       "creature": "godric",
       "kind": "character",
       "after": {

@@ -74,3 +74,7 @@ Antes, uma chave de item que não existia mais interrompia o carregamento do pro
 ## Silvano (GRI-264)
 
 O DTO de Silvano admite `formation` opcional com as casas das feras. `readFormation` verifica a estrutura e `formationFor` reconcilia casas livres. Saves anteriores continuam legíveis; as feras não viram personagens salvos à parte.
+
+## Serginho e a Guarda Real (GRI-273)
+
+A resolução diferida da rodada chama `army.finish()` antes da reconstrução dos times. O DTO opcional `guard` acompanha Serginho na taverna e no tabuleiro. `ShadowPlacement` reserva posições válidas por identidade e procura as vagas restantes perto do dono. A fusão compara as Guardas envolvidas.

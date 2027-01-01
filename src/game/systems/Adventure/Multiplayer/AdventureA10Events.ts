@@ -13,7 +13,10 @@ import type { SkeletonCryomancer } from "../../../creature/monsters/SkeletonCryo
 import { drawStrike } from "../../MonsterAttacks/StrikeEffects"
 import type { Strike } from "../../MonsterAttacks/StrikeGeometry"
 
+import {monsterNames} from '../../../creature/monsters/MonsterRoster'
+import {shadowMark} from '../../../fx/SerginhoFx'
 type Minion = {
+    shadow?:{id:string;quality:string;boss:boolean}
     tint?:number
     id: string
     owner: number
@@ -71,7 +74,7 @@ export class AdventureA10Events {
     }
     readonly minions = new Map<
         string,
-        { unit: Minion; sprite: Phaser.GameObjects.Sprite; bar: Phaser.GameObjects.Rectangle; resourceBar?: Phaser.GameObjects.Rectangle; ring?: Phaser.GameObjects.Graphics }
+        { unit: Minion; sprite: Phaser.GameObjects.Sprite; bar: Phaser.GameObjects.Rectangle; resourceBar?: Phaser.GameObjects.Rectangle; ring?: Phaser.GameObjects.Graphics; mark?:Phaser.GameObjects.Text }
     >()
     private beams = new Map<number, { fx: DranhoArcaneChannelFx; sources: Creature[] }>()
     private mists = new Map<string, RenewingMistChannel>()
@@ -94,7 +97,8 @@ export class AdventureA10Events {
             minions.push({
                 mist: mist?.master ? mist.id : mist && this.actors.indexOf(mist),
                 id: u.id,
-                tint:u.master.name==="silvano"?u.tintTopLeft:undefined,
+                shadow:u.royalShadow?{id:u.royalShadow.data.id,quality:u.royalShadow.data.quality,boss:u.royalShadow.data.boss}:undefined,
+                tint:u.master.name==="silvano"||u.royalShadow?u.tintTopLeft:undefined,
                 name: u.name,
                 owner: this.actors.indexOf(u.master),
                 target: u.target ? this.actors.indexOf(u.target) : -1,
@@ -154,7 +158,10 @@ export class AdventureA10Events {
             if (
                 !m ||
                 !/^summon:\d+$/.test(m.id) ||
-                !this.actors[m.owner] ||
+                !Number.isSafeInteger(m.owner)||!this.actors[m.owner] ||
+                (m.shadow&&(this.actors[m.owner].name!=="serginho"||typeof m.shadow.id!=="string"||!m.shadow.id||
+                    !monsterNames.some(n=>n===m.name)||!["Comum","Elite","Soberana"].includes(m.shadow.quality)||
+                    typeof m.shadow.boss!=="boolean"||(m.shadow.boss&&m.shadow.quality!=="Soberana"))) ||
                 ![m.x, m.y, m.scale, m.alpha, m.depth, m.hp, m.max, m.mana].every(Number.isFinite) ||
                 (m.energy !== undefined && (!Number.isFinite(m.energy) || m.energy < 0)) ||
                 m.max <= 0 ||
@@ -162,6 +169,9 @@ export class AdventureA10Events {
                 !this.game.textures.get(m.texture).has(m.frame)
             )
                 continue
+            const previous=this.minions.get(m.id)?.unit
+            if(previous?.shadow&&(previous.owner!==m.owner||previous.shadow.id!==m.shadow?.id||previous.name!==m.name||
+                previous.shadow.quality!==m.shadow.quality||previous.shadow.boss!==m.shadow.boss))continue
             const entry = this.minions.get(m.id) ?? {
                 sprite: this.game.add.sprite(m.x, m.y, m.texture, m.frame),
                 bar: this.game.add.rectangle(0, 0, 32, 3, 0x56d082).setOrigin(0, 0),
@@ -169,8 +179,12 @@ export class AdventureA10Events {
             }
             if(entry.unit.texture!==m.texture)entry.sprite.setTexture(m.texture,m.frame)
             entry.unit = m
+            if(m.shadow&&this.game.textures.exists('fx-serginho-mark')){
+                entry.mark??=shadowMark(this.game,m.shadow)
+                entry.mark.setPosition(m.x,m.y+5).setDepth(m.depth+2)
+            }
             entry.sprite.setPosition(m.x, m.y).setFrame(m.frame).setScale(m.scale).setDepth(m.depth).setAlpha(m.alpha)
-            if(this.actors[m.owner].name==="silvano")entry.sprite.setTint(m.tint??0xffffff)
+            if(m.shadow||this.actors[m.owner].name==="silvano")entry.sprite.setTint(m.tint??0xffffff)
             else if (m.name !== "chichi") entry.sprite.setTint(0x6645aa)
             if (validWarning(m.warning)) {
                 entry.ring ??= this.game.add.graphics().setDepth(WARNING_DEPTH)
@@ -204,6 +218,7 @@ export class AdventureA10Events {
             if (!live.has(id)) {
                 this.removed.set(id,{owner:m.unit.owner,visible:m.sprite.active && m.sprite.visible,expires:now+200})
                 m.sprite.destroy()
+                m.mark?.destroy()
                 m.bar.destroy()
                 m.resourceBar?.destroy()
                 m.ring?.destroy()

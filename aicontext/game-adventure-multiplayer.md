@@ -93,3 +93,7 @@ O quadro de Abel acrescenta consagração, atributos ofensivos efetivos e poder 
 `actions-19`: o quadro também carrega os atributos efetivos e a consagração de Abel. O campo opcional do ator é validado conforme o personagem: estado de Abel ou visibilidade de Cássio. A versão anterior da `main` já usa `actions-18` com Silvano.
 
 Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e a profundidade dos soldados. A partir da ordem, cada soldado segue a trajetória anunciada, independentemente da interpolação do general. O pulso mantém profundidade própria vinculada ao general. Entre pacotes, mudanças de visão podem revelar fileiras sem repetir as varreduras das lanças já desenhadas.
+
+## Serginho e a Guarda Real (GRI-273)
+
+O anfitrião resolve a extração. A réplica recebe o resultado associado à vítima e ao andar, a forma no quadro de combate, as sombras visíveis em AdventureA10Events e a composição na ficha. As mudanças de rolagens de Destiny invalidam a ficha dos personagens afetados.

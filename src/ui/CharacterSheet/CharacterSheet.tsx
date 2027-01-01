@@ -9,6 +9,7 @@ import { Close } from "@mui/icons-material"
 import { TraitsRegistry } from "../../game/systems/Traits/TraitsRegistry"
 import { TraitList } from "../Traits/TraitList"
 import { CharacterItems } from "./CharacterItems"
+import {RoyalGuardSection} from './RoyalGuardSection'
 import { AbilityTooltip } from "./AbilityTooltip"
 import { Item } from "../../game/systems/Items/Item"
 import { characterDisplayName } from "../../game/creature/CharacterDisplayName"
@@ -47,6 +48,8 @@ export const StatGroup: React.FC<{ children: React.ReactNode; color: string }> =
 )
 
 type Snap = {
+    revision?:number
+    rolls?:number
     level: number
     name: string
     shield: number
@@ -69,6 +72,8 @@ type Snap = {
 }
 
 const makeSnap = (character: Character | Preview): Snap => ({
+    revision:character instanceof Character?character.army?.revision:undefined,
+    rolls:character instanceof Character?character.destinyRolls:undefined,
     level: character.level,
     name: character.name,
     shield: Math.round(character.shield),
@@ -183,6 +188,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = (props) => {
                 <Typography variant="caption">Vínculo: Silvano · {character.resourceType==="energy"?"Energia":"Raiva"} · Itens herdados</Typography>
             )}
             <CharacterItems items={snap.items} />
+            {character instanceof Character&&character.army&&<RoyalGuardSection army={character.army}/>}
             <TraitList traits={traits} />
 
             <AbilityTooltip description={character.getAbilityDescription()} placement="auto">

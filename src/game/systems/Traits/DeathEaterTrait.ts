@@ -35,6 +35,7 @@ export class DeathEaterTrait extends Trait {
         const bonus = () => creature.attributes.setRebirth(values.statsMultiplier)
         const returnToLife = () => {
             creature.revive(true)
+            creature.army?.reborn()
             bonus()
             creature.gainShield(creature.maxHealth * values.hpMultiplier, { healer: creature, source: "Death Eater Trait" })
             creature.removeFromEnemyTarget(1000)
@@ -65,6 +66,7 @@ export class DeathEaterTrait extends Trait {
                 state.reborn = false
                 if (state.used) return
                 state.used = true
+                if(creature.army)creature.army.waiting=true
                 state.revival = creature.scene.combatClock.nowMs + 1000
                 creature.scene.audioDirector?.traits?.signal("deathMark",creature)
                 new DeathSkullFx(creature.scene, creature.x, creature.y, 0.75)
@@ -72,6 +74,7 @@ export class DeathEaterTrait extends Trait {
             }
             if (DeathEaterTrait.used.has(creature)) return
             DeathEaterTrait.used.add(creature)
+            if(creature.army)creature.army.waiting=true
             creature.scene.onRoundDispose?.(() => {
                 DeathEaterTrait.used.delete(creature)
                 DeathEaterTrait.risen.delete(creature)

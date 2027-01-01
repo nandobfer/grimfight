@@ -37,6 +37,7 @@ import { Yue } from "./classes/Yue"
 import { Jacrost } from "./classes/Jacrost"
 import { Melisandre } from "./classes/Melisandre"
 import { Kirido } from "./classes/Kirido"
+import { Serginho } from "./classes/Serginho"
 import { Godric } from "./classes/Godric"
 import { Dranho } from "./classes/Dranho"
 import { Robilton } from "./classes/Robilton"
@@ -170,3 +171,4 @@ CharacterRegistry.register("godric", Godric)
 CharacterRegistry.register("cassio", Cassio)
 
 CharacterRegistry.register("kirido", Kirido)
+CharacterRegistry.register("serginho", Serginho)

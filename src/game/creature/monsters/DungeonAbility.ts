@@ -29,14 +29,14 @@ export class DungeonAbility {
     }
 
     canStart(): boolean {
-        if (this.owner.control) return true
+        if (this.owner.control&&!this.owner.royalShadow) return true
         if (this.runner.active) return false
         this.planned = this.pattern ? this.pattern.prepare() : prepareCommonCast(this.owner, (this.species as { common: CommonAbilityName }).common)
         return !!this.planned
     }
 
     cast(): boolean | void {
-        if (this.owner.control) return
+        if (this.owner.control&&!this.owner.royalShadow) return
         const cast = this.pattern ? this.pattern.take() : this.planned
         this.planned = undefined
         if (!cast) return false

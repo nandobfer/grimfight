@@ -56,8 +56,10 @@ import { showDamageText } from "../../../ui/DamageNumbers"
 import { SoritaDiceFx } from "../../../fx/SoritaDiceFx"
 import { ChainLightningFx } from "../../../fx/ChainLightningFx"
 import type { Point } from "../AdventureTypes"
+import {shadowFx} from "../../../fx/SerginhoFx"
 import {isBladeSprite,playBlade,validBlade,type BladeCue} from "../../../fx/KiridoFx"
 type Outcome =
+    | {kind:"extraction";victim:number;result:string;floor:number}
     | BladeCue
     | { kind: "dice"; roll: number; x: number; y: number }
     | { kind: "fate" | "reward" | "summon"; roll?: number; face?: number; variant?: string }
@@ -593,6 +595,10 @@ export class AdventureCombatEvents {
             if(victim && occurrence) this.action(u,faces[roll-1],{x,y},false,victim,occurrence,undefined,undefined,undefined,outcome)
             return
         }
+        if(outcome.kind==='extraction'){
+            if(!victim||u.name!=='serginho'||!victim.visible||!this.actors.includes(victim))return
+            outcome={...outcome,victim:this.actors.indexOf(victim)}
+        }
         this.send({ action: "result", index: this.actors.indexOf(u), outcome })
     }
     private impact = (u: Creature, kind: Hit, value: number, source?:Creature) => {
@@ -722,6 +728,14 @@ export class AdventureCombatEvents {
         }
         if (e.action === "result" && e.outcome) {
             const o = e.outcome
+            if(o.kind==='extraction'){
+                const v=this.actors[o.victim]
+                if(u.name==='serginho'&&o.floor===this.game.floor&&v?.visible&&v.team===this.game.enemyTeam&&['Falha','Comum','Elite','Soberana'].includes(o.result)){
+                    shadowFx(v,'extract')
+                    if(o.result!=='Falha')shadowFx(v,'rise')
+                }
+                return
+            }
             if(o.kind==='blade'){
                 if(u.name==='kirido' && u.visible && u.active && validBlade(o))playBlade(u,o)
                 return

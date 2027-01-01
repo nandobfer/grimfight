@@ -28,6 +28,7 @@ import type { Catalog } from "../Economy/AdventureLoot"
 import type { Save } from "./AdventurePersistence"
 import { recruitable } from "../Party/AdventureRecruitment"
 import { bossPattern, legacyBossPlan } from "./AdventureBossPlan"
+import {validRoyal} from "./AdventurePersistence"
 import { skeletonSummons } from "../../../creature/monsters/MonsterRoster"
 import type { Flight, pendingCombat } from "./AdventurePendingCombat"
 import { ECLIPSE_SHIELD_DURATION_MS } from "../../../creature/classes/luna/LunaAspects"
@@ -39,6 +40,7 @@ export type ActorState = Pick<Creature, "name" | "x" | "y" | "health" | "mana" |
     target?: string
     protection: number
     actions: ReturnType<typeof pendingCombat>
+    army?:ReturnType<import("../../../creature/classes/serginho/ShadowArmy").ShadowArmy["snapshot"]>
     summon?: ReturnType<typeof summonState>
     form?: ReturnType<Helyna["formState"]>
     ai?: ReturnType<AdventureEnemy["snapshot"]>
@@ -148,9 +150,29 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             Array.isArray(dice) && unique(dice) && dice.every((k) => typeof k === "string" && /^(sorita|npc:\d+):(king|\d+:\d+)$/.test(k)),
         )
     for (const a of s.actors) {
+        const army=a.army
+        if(army)requireValid(owners.get(a.id)==='serginho'&&a.name==='serginho'&&army.waiting===!!a.combat?.revival&&Array.isArray(army.guard)&&Array.isArray(army.candidates)&&
+            validRoyal([...army.guard,...army.candidates],catalog)&&count(army.order)&&typeof army.waiting==='boolean'&&typeof army.engaged==='boolean'&&
+            Array.isArray(army.attempted)&&army.attempted.every(id=>typeof id==='string')&&unique(army.attempted)&&
+            Number.isFinite(army.remaining)&&army.remaining>=0&&army.remaining<=5000&&(!army.bonus?
+                army.remaining===0:[army.bonus.ad,army.bonus.ap,army.bonus.shield,army.bonus.speed].every(n=>Number.isFinite(n)&&n>=0)))
         const m = a.summon
         if (!m) continue
         const clone = owners.get(m.owner) === "chichi"
+        const monarch=owners.get(m.owner)==="serginho"
+        if(m.summoner!==undefined){
+            const caster=s.actors.find(t=>t.id===m.summoner)
+            requireValid(monarch&&!m.shadow&&!!caster?.active&&caster.summon?.owner===m.owner&&!!caster.summon.shadow&&
+                (caster.name==='skeleton_necromancer'&&skeletonSummons.includes(a.name)||caster.name==='lich'&&a.name==='skeleton'))
+        }
+        if(m.shadow){
+            const owner=s.actors.find(o=>o.id===m.owner)?.army
+            const key=`${m.owner}:${m.shadow.id}`
+            requireValid(monarch&&!!owner&&!slots.has(key)&&typeof m.shadow.absorbed==='boolean'&&typeof m.shadow.revived==='boolean'&&
+                (!m.shadow.absorbed||(!a.active&&a.health>0&&!!owner.bonus))&&
+                [...owner.guard,...owner.candidates].some(d=>d.id===m.shadow?.id&&d.species===a.name))
+            slots.add(key)
+        }
         const beast=owners.get(m.owner)==="silvano"
         requireValid(beast===!!m.beast)
         if(m.beast){
@@ -171,7 +193,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         requireValid(
             /^summon:[1-9]\d{0,8}$/.test(a.id) &&
                 !validIds.has(a.id) &&
-                (beast|| (clone
+                (beast|| (monarch && (!!m.shadow||!!m.summoner||a.name==="slime")) || (clone
                     ? a.name === "chichi" && Number.isFinite(m.remaining) && (m.remaining ?? -1) >= 0
                     : owners.get(m.owner) === "zairon" &&
                       [
@@ -294,7 +316,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     typeof a.active === "boolean" &&
                     [a.health, a.mana, a.energy, a.rage, a.shield, a.protection].every(Number.isFinite) &&
                     a.items.every(
-                        (i) => count(i.hits) && Number.isFinite(i.elapsed) && (i.armed === undefined || typeof i.armed === "boolean"),
+                        (i) => count(i.hits) && Number.isFinite(i.elapsed) && (i.armed === undefined || typeof i.armed === "boolean") &&
+                            (!('spent' in i)||typeof i.spent==='boolean'),
                     ),
             ),
     )

@@ -23,3 +23,7 @@ Na Aventura, a mira manual, o ataque automático e os companheiros incluem os mi
 Cada corvo usa a velocidade de ataque de suas próprias réplicas e efeitos ativos para regenerar energia. O ritmo é derivado em combate, inclusive após retomada. O rasante continua sendo uma habilidade e não ativa acúmulos exclusivos de ataques básicos.
 
 Os corvos podem perseguir a mesma presa. Se o primeiro a eliminar, o segundo redireciona a partir da posição atual, mantendo fase, vulnerabilidade e energia regenerada. Trocas sucessivas não repetem gasto, eventos de conjuração nem som inicial. O som das garras e o efeito de impacto pertencem apenas à vítima atingida.
+
+## Serginho e a Guarda Real (GRI-273)
+
+`ShadowBinding` instancia a espécie pelo MonsterRegistry no grupo de minions do jogador. A referência `master` aponta sempre para Serginho. Cada integrante tem identidade e equipamento próprios; cópias herdadas ficam fora das trocas manuais. `RoyalGuard` ordena candidatas e integrantes por força permanente e critérios estáveis de desempate. A capacidade acompanha o poder permanente do dono em relação à base do nível.
