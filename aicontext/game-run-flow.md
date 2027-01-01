@@ -70,3 +70,7 @@ Antes, uma vitória gravava o ouro, as vidas, a loja e o progresso em escritas s
 
 ### Registros válidos apagados por um dado inválido
 Antes, uma chave de item que não existia mais interrompia o carregamento do progresso e o próximo save apagava os augments; um personagem sem `items` era descartado. Agora só a entrada inválida sai.
+
+## Silvano (GRI-264)
+
+O DTO de Silvano admite `formation` opcional com as casas das feras. `readFormation` verifica a estrutura e `formationFor` reconcilia casas livres. Saves anteriores continuam legíveis; as feras não viram personagens salvos à parte.

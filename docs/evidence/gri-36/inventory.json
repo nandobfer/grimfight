@@ -2,6 +2,96 @@
   "method": "Atlas page RGBA bytes = width × height × 4. Download = PNG + JSON bytes.",
   "creatures": [
     {
+      "creature": "silvano",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/silvano-rig.png",
+        "page": "932x280x4",
+        "rgbaBytes": 1043840,
+        "rgbaKiB": 1019.4,
+        "fileBytes": 355977,
+        "pngBytes": 307367,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "pastor_bear",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/pastor_bear-rig.png",
+        "page": "734x367x4",
+        "rgbaBytes": 1077512,
+        "rgbaKiB": 1052.3,
+        "fileBytes": 302663,
+        "pngBytes": 254569,
+        "playedFrames": 136,
+        "namedFrames": 112,
+        "uniqueFrames": 96
+      }
+    },
+    {
+      "creature": "pastor_wolf",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/pastor_wolf-rig.png",
+        "page": "812x280x4",
+        "rgbaBytes": 909440,
+        "rgbaKiB": 888.1,
+        "fileBytes": 248436,
+        "pngBytes": 200329,
+        "playedFrames": 136,
+        "namedFrames": 112,
+        "uniqueFrames": 94
+      }
+    },
+    {
+      "creature": "pastor_raven",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/pastor_raven-rig.png",
+        "page": "1080x229x4",
+        "rgbaBytes": 989280,
+        "rgbaKiB": 966.1,
+        "fileBytes": 197378,
+        "pngBytes": 148703,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 100
+      }
+    },
+    {
+      "creature": "godric",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/godric-rig.png",
+        "page": "1249x298x4",
+        "rgbaBytes": 1488808,
+        "rgbaKiB": 1453.9,
+        "fileBytes": 459972,
+        "pngBytes": 404302,
+        "playedFrames": 136,
+        "namedFrames": 136,
+        "uniqueFrames": 124
+      }
+    },
+    {
+      "creature": "godric_fervor",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/godric_fervor-rig.png",
+        "page": "1281x301x4",
+        "rgbaBytes": 1542324,
+        "rgbaKiB": 1506.2,
+        "fileBytes": 490568,
+        "pngBytes": 434842,
+        "playedFrames": 136,
+        "namedFrames": 136,
+        "uniqueFrames": 124
+      }
+    },
+    {
       "creature": "ice_elemental",
       "kind": "monster",
       "after": {
@@ -441,14 +531,14 @@
       "kind": "character",
       "after": {
         "visual": "spritesheets/characters/maximus-rig.png",
-        "page": "716x253x4",
-        "rgbaBytes": 724592,
-        "rgbaKiB": 707.6,
-        "fileBytes": 245973,
-        "pngBytes": 198431,
+        "page": "642x355x4",
+        "rgbaBytes": 911640,
+        "rgbaKiB": 890.3,
+        "fileBytes": 329759,
+        "pngBytes": 282312,
         "playedFrames": 136,
         "namedFrames": 116,
-        "uniqueFrames": 96
+        "uniqueFrames": 100
       }
     },
     {
@@ -509,6 +599,21 @@
         "playedFrames": 144,
         "namedFrames": 128,
         "uniqueFrames": 112
+      }
+    },
+    {
+      "creature": "cassio",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/cassio-rig.png",
+        "page": "1083x228x4",
+        "rgbaBytes": 987696,
+        "rgbaKiB": 964.5,
+        "fileBytes": 256964,
+        "pngBytes": 205109,
+        "playedFrames": 144,
+        "namedFrames": 128,
+        "uniqueFrames": 124
       }
     },
     {
@@ -959,6 +1064,21 @@
         "playedFrames": 128,
         "namedFrames": 116,
         "uniqueFrames": 80
+      }
+    },
+    {
+      "creature": "uriel",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/uriel.png",
+        "page": "986x312x4",
+        "rgbaBytes": 1230528,
+        "rgbaKiB": 1201.7,
+        "fileBytes": 416099,
+        "pngBytes": 363473,
+        "playedFrames": 128,
+        "namedFrames": 128,
+        "uniqueFrames": 84
       }
     },
     {

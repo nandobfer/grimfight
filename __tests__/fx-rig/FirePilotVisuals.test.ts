@@ -84,6 +84,7 @@ it.each(effects)("round trips every $id crop, with deterministic variation and a
             expect(rect.x).toBeLessThan(sourceSize.w * rig.anchor.x - 45)
             expect(rect.x + rect.width).toBeLessThan(sourceSize.w * rig.anchor.x + 35)
         }
+        if (rig.id === "cassio-bolt") expect(pixels[anchor + 3]).toBeGreaterThan(240)
         let energy = 0
         for (let i = 3; i < pixels.length; i += 4) energy += pixels[i]
         return energy
@@ -101,6 +102,16 @@ it.each(effects)("round trips every $id crop, with deterministic variation and a
         }
         if (rig.id === "fire-ray-tip") {
             expect(energies.at(-1)!).toBeGreaterThan(Math.max(...energies.slice(0, -1)))
+            return
+        }
+        // Uriel's pillar charges up to the slam; the shockwave and dissolution start at full strength.
+        if (rig.id === "uriel-light-pillar") {
+            expect(energies.at(-1)!).toBeGreaterThan(Math.max(...energies.slice(0, -1)))
+            return
+        }
+        if (rig.id === "uriel-celestial-wrath" || rig.id === "uriel-ground-end") {
+            expect(energies[0]).toBeGreaterThan(Math.max(...energies.slice(1)))
+            expect(energies.at(-1)).toBeLessThan(energies[0])
             return
         }
         // Pressure peaks before switching to the separate burst atlas.

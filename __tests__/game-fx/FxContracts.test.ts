@@ -2,7 +2,7 @@ import { it, expect, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { EffectVisualRegistry, arrowVisual, fireVisuals, holyVisuals, lightningVisuals, magicShieldVisual, necromancyVisuals, poisonVisuals, snowVisuals, soulKnifeVisual, vaniaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
-import { natureVisuals, chichiVisuals, ragnarosVisuals, nalaVisuals, shadowStepVisuals, ednoVisuals, antonioVisuals, soritaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { urielVisuals, natureVisuals, chichiVisuals, ragnarosVisuals, nalaVisuals, shadowStepVisuals, ednoVisuals, antonioVisuals, soritaVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { maricuriVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { dranhoVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { rokmoraVisuals, robiltonVisuals, rodolfoVisuals, slimeVisuals, physicalImpactVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
@@ -122,6 +122,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         ["fx-soul-knife", "soul-knife"], ["fx-arrow", "arrow"],
         ["fx-crossbow-flash", "crossbow-flash"], ["fx-silver-bolt-flash", "silver-bolt-flash"], ["fx-silver-bolt", "silver-bolt"],
         ["holybolt", "holybolt"], ["holy_beam", "holy-heal"], ["fx-holyhit", "holy-hit"],
+        ["fx-divine-fervor","divine-fervor"],
         ["holy_shield", "holy-shield"], ["fx-holy-shield-aura", "holy-shield-aura"],
         ["holy_swords", "holy-swords"], ["holy_cross", "holy-cross"],
         ["fx-druid-mist", "druid-mist"], ["fx-nature-heal", "nature-heal"], ["fx-rake-bite", "rake-bite"], ["fx-bear-cleave", "bear-cleave"],
@@ -132,6 +133,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         ...Object.values(silviaVisuals).map(v => [v.textureKey, v.id]),
         ...Object.values(shadowStepVisuals).map(v => [v.textureKey, v.id]),
         [iagoWhirlwindVisual.textureKey, iagoWhirlwindVisual.id],
+        ...Object.values(urielVisuals).map(v => [v.textureKey, v.id]),
         ...Object.values(ednoVisuals).map(v => [v.textureKey, v.id]),
         ...Object.values(antonioVisuals).map(v => [v.textureKey, v.id]),
         ...soritaVisuals.map(v => [v.textureKey, v.id]),
@@ -171,6 +173,7 @@ it.each([
     ...Object.values(silviaVisuals),
     ...Object.values(shadowStepVisuals),
     iagoWhirlwindVisual,
+    ...Object.values(urielVisuals),
     ...Object.values(ednoVisuals),
     ...Object.values(antonioVisuals),
     ...soritaVisuals,

@@ -12,8 +12,10 @@ export const a08 = {
     ragnaros: "Retaliação",
     clover: "Lâmina perfurante",
     iago: "Tornado",
+    uriel: "Purificação",
     edno: "Barreira",
     bolor: "Esporos e regeneração",
+    godric: "Fervor Divino",
 } as const
 export const melee = Object.keys(a08) as (keyof typeof a08)[]
 export const stances = ["front", "middle", "back"] as const

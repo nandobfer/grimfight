@@ -11,6 +11,7 @@ function timing(attacking1: number, attacking2 = attacking1, casting = 7 / 8): C
 export const RIG_TIMING = {
     standard: timing(1 / 2),
     melee: timing(1 / 2, 2 / 3),
+    godric: timing(1 / 2, 2 / 3, .35),
     spellcaster: timing(5 / 6, 5 / 6, 13 / 14),
     skeletonCast: timing(5 / 6),
     shot: timing(8 / 13),
@@ -23,18 +24,19 @@ export const RIG_TIMING = {
 export type RigTickContract = readonly [number, number, number | null]
 export const RIG_ACTION_ORDER = ["idle", "walking", "attacking1", "attacking2", "casting"] as const
 const profiles: [string[], RigTickContract[]][] = [
+    [["godric","godric_fervor"], [[4,6,null],[9,10,null],[8,10,5],[6,10,5],[7,20,null]]],
     [["dranho", "iago", "jacrost", "neryssa", "rokmora", "yue", "robilton", "melisandre", "saulo", "lucio"], [[4, 6, null], [9, 10, null], [8, 12, 5], [6, 12, 4], [7, 8, null]]],
     [["jadis", "banguela"], [[4, 6, null], [9, 10, null], [18, 18, 16], [18, 18, 16], [13, 14, null]]],
     [['ice_elemental', 'glacial_guardian', 'forest_wolf', 'forest_spider', 'ancient_ent', 'infernal_brute', 'wraith', 'archdemon', 'lich', "celestial_sentinel", "solar_construct", "abyssal_crawler", "void_watcher", "seraph", "devourer", 'kobold_raider', 'drake', 'kobold_bomber', 'elder_dragon', 'skeleton_king'], [[4, 6, null], [9, 10, null], [8, 10, 5], [6, 10, 5], [7, 8, null]]],
-    [["zombie", "skeleton", "maximus", "mordred", "dracula", "lizwan", "chichi", "rukia", "ymir", "luna", "luna_warrior", "luna_huntress", "helyna", "druid_bear", "druid_cat", "grok", "skeleton_assassin", "armored_skeleton"], [[4, 6, null], [9, 10, null], [8, 10, 5], [6, 10, 5], [7, 8, null]]],
+    [['silvano', 'pastor_bear', 'pastor_wolf', 'pastor_raven', "zombie", "skeleton", "maximus", "mordred", "dracula", "lizwan", "chichi", "rukia", "ymir", "luna", "luna_warrior", "luna_huntress", "helyna", "druid_bear", "druid_cat", "grok", "skeleton_assassin", "armored_skeleton"], [[4, 6, null], [9, 10, null], [8, 10, 5], [6, 10, 5], [7, 8, null]]],
     [["demonic", "laherce"], [[4, 6, null], [9, 10, null], [13, 13, 9], [13, 13, 9], [7, 8, null]]],
     [["arthas", "lalatina"], [[2, 3, null], [9, 10, null], [10, 12, 7], [10, 12, 7], [7, 8, null]]],
-    [["vania"], [[4, 6, null], [9, 10, null], [8, 9, 6], [8, 9, 6], [7, 8, null]]],
+    [["vania", "cassio"], [[4, 6, null], [9, 10, null], [8, 9, 6], [8, 9, 6], [7, 8, null]]],
     [["frank"], [[4, 6, null], [9, 10, null], [8, 10, 6], [8, 10, 6], [7, 8, null]]],
     [["megumin", "melo"], [[4, 6, null], [9, 10, null], [12, 12, 11], [12, 12, 11], [7, 7.538461538461538, null]]],
     [["zairon"], [[4, 6, null], [9, 10, null], [8, 12, 5], [6, 12, 5], [7, 8, null]]],
     [["reno"], [[4, 6, null], [9, 10, null], [16, 16, 11], [16, 16, 11], [7, 8, null]]],
-    [["ragnaros", "clover", "silvia", "nala", "maricuri", "edno", "antonio", "bolor", "sorita", "rodolfo"], [[2, 3, null], [9, 10, null], [8, 12, 5], [6, 12, 4], [7, 8, null]]],
+    [["ragnaros", "clover", "silvia", "nala", "maricuri", "edno", "uriel", "antonio", "bolor", "sorita", "rodolfo"], [[2, 3, null], [9, 10, null], [8, 12, 5], [6, 12, 4], [7, 8, null]]],
     [["freud", "statikk"], [[2, 3, null], [9, 10, null], [6, 12, 3], [5, 12, 3], [7, 8, null]]],
     [["fandral"], [[6, 9, null], [9, 10, null], [8, 9, 5], [6, 7, 4], [7, 8, null]]],
     [["slime"], [[2, 3, null], [9, 10, null], [8, 9, 5], [6, 7, 4], [7, 8, null]]],

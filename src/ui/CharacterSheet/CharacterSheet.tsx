@@ -72,13 +72,13 @@ const makeSnap = (character: Character | Preview): Snap => ({
     name: character.name,
     health: Math.round(character.health),
     maxHealth: Math.round(character.maxHealth),
-    mana: Math.round(character.mana),
-    maxMana: character.maxMana,
+    mana: Math.round(character instanceof Character ? character.getCurrentResourceValue():character.mana),
+    maxMana: character instanceof Character ? character.getCurrentResourceMax():character.maxMana,
     abilityPower: Math.round(character.abilityPower),
     abilityName: character.abilityName,
     effectivePower: character.abilityPower,
     ad: Math.round(character.attackDamage),
-    attackSpeed: +character.attackSpeed.toFixed(2),
+    attackSpeed: +(character instanceof Character ? character.getAttackingSpeed():character.attackSpeed).toFixed(2),
     attackRange: character.attackRange,
     critChance: character.critChance,
     critDamageMultiplier: character.critDamageMultiplier,
@@ -105,7 +105,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = (props) => {
     const [snap, setSnap] = useState(() => makeSnap(charRef.current))
     const traits = useMemo(() => {
         const grants = new Set(snap.items.flatMap(item => item.grantedTrait ? [item.grantedTrait] : []))
-        const list = TraitsRegistry.compTraits([character.name], grants)
+        const list = TraitsRegistry.compTraits([character instanceof Character && character.master?.name==="silvano" ? character.master.name : character.name], grants)
         for (const trait of list) {
             // Only extend this sheet's roster. The original array belongs to the registry.
             if (grants.has(trait.name) && !trait.comp.includes(character.name)) {
@@ -138,7 +138,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = (props) => {
                     badgeContent={`${character.level}`}
                     slotProps={{ badge: { sx: { bgcolor: levelColor, color: "background.default", fontWeight: "bold" } } }}
                 >
-                    <CharacterAvatar name={character.name} size={45} />
+                    <CharacterAvatar name={character instanceof Character && character.master ? character.master.name:character.name} size={45} />
                 </Badge>
                 <Box sx={{ flexDirection: "column", flex: 1, alignItems: "start" }}>
                     <Box sx={{ justifyContent: "space-between", width: 1 }}>
@@ -177,6 +177,9 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = (props) => {
             </Box>
 
             {props.children}
+            {character instanceof Character && character.master?.name==="silvano" && (
+                <Typography variant="caption">Vínculo: Silvano · {character.resourceType==="energy"?"Energia":"Raiva"} · Itens herdados</Typography>
+            )}
             <CharacterItems items={snap.items} />
             <TraitList traits={traits} />
 
@@ -207,7 +210,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = (props) => {
                 <Divider />
                 <StatGroup color="info">
                     <SheetData title={"AP"} value={snap.abilityPower} tooltip="Ability power for spells and magic" />
-                    {snap.maxMana > 0 && <>
+                    {snap.maxMana > 0 && !(character instanceof Character && character.master?.name === "silvano") && <>
                         <SheetData title={"Mana"} value={charRef.current.manaPerSecond} tooltip="Mana regenerated per second" suffix="/s" />
                         <SheetData title={"MP /a"} value={charRef.current.manaPerAttack} tooltip="Mana gained per attack" />
                     </>}

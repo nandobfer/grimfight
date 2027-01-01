@@ -23,7 +23,7 @@ export class Thiefsgloves extends Item {
 
     override applyModifier(creature: Creature): void {
         creature.critChance += 30
-        if (this.expedition) return
+        if (this.expedition || this.inherited) return
 
         const scope = this.modifierScope(creature)
 
@@ -39,11 +39,17 @@ export class Thiefsgloves extends Item {
             }
         }
 
-        scope.on(this.scene.events, "gamestate", equipRandomItems)
+        // Silvano must finish equipping both replicas before opening shields are dispatched.
+        if (creature.name === "silvano") {
+            scope.on(this.scene.events, "before-fighting", equipRandomItems)
+            scope.on(this.scene.events, "gamestate", (state: GameState) => {
+                if (state === "idle") equipRandomItems(state)
+            })
+        } else scope.on(this.scene.events, "gamestate", equipRandomItems)
     }
 
     override cleanup(creature: Creature): void {
-        if (!this.expedition && !creature.isRefreshing) this.clearItems(creature)
+        if (!this.inherited && !this.expedition && !creature.isRefreshing) this.clearItems(creature)
     }
 
     clearItems(creature: Creature) {

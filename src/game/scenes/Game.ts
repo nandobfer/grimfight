@@ -136,6 +136,7 @@ const encounterCatalogCheck: EncounterCatalogCheck = {
 }
 
 export class Game extends Scene {
+    legionSight?: (point:{x:number;y:number})=>boolean
     audioDirector?: AudioDirector
     dungeonAudio?: DungeonAudio
     version = "v1.1.0"
@@ -865,6 +866,7 @@ export class Game extends Scene {
         this.grid?.showZones?.(state==="idle" && !!this.arenaDebug?.zones)
         // a new phase never sees neighbors indexed during the previous one
         this.combatProximity?.clear()
+        if (state === "fighting") this.events.emit("before-fighting", state)
         this.events.emit("gamestate", this.state)
         EventBus.emit("gamestate", this.state)
 

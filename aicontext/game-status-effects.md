@@ -1,5 +1,7 @@
 # Game Status Effects
 
+`WeaponEnchantment` separa as contribuições de velocidade de `FireEmpowerment` e `DivineFervor`. Na reconstrução de equipamento, desconta apenas os bônus já reconstruídos. O Fervor pessoal alterna oração e efeito ativo na mesma instância; em `afterAttack`, consulta o AP atual de Godric e aplica dano sagrado à vítima viva sem gerar outro ataque. Expirar remove o bônus, a troca visual e os ouvintes. O tempo vem do relógio de combate.
+
 `WoodlandBind` registra teia ou raiz no ledger de condições do alvo. Teia reduz a velocidade e raiz bloqueia o deslocamento. O congelamento usa `Freeze`. A autoridade impede reaplicação durante a janela de recuperação e restaura a duração restante em `AdventurePendingCombat`. O fim da condição limpa seu efeito visual.
 
 Na Torre, `Creature.movementSpeed` aplica a teia (fração de `WEB_SPEED_FACTOR`) e a raiz (zero) à perseguição direta, ao desvio de obstáculos e à corrida do Saulo; o enraizado continua atacando no alcance e conjurando. Habilidades com deslocamento próprio dos monstros das masmorras (Bote, Execução real) não se movem com raiz. `Game.resetFloor` zera a janela de recuperação (`recoverUntil`) para que uma rodada não proteja a seguinte.
@@ -50,3 +52,7 @@ Ao expirar, remove o bônus, desregistra o gatilho e destrói o visual. O fim da
 
 - Conditions sobrepostas: duas conditions no mesmo atributo dividiam um único valor guardado, e a primeira a expirar restaurava o original enquanto a outra ainda estava ativa. O `ConditionLedger` empilha as camadas por atributo.
 - Tick após expirar: Dot e Hot ainda causavam um tick de dano ou cura no mesmo quadro em que expiravam. Agora só fazem tick enquanto ativos.
+
+## Legião dos Caídos
+
+`Stun` aplica imobilização completa pelo mesmo `ConditionLedger` de `Freeze`. Exibe estrelas douradas, sem casca, bônus de Winter ou evento ofensivo de gelo. A última camada libera movimento e ação. Na retomada, só as estrelas continuam.

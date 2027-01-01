@@ -3,6 +3,7 @@ import { canvasToClient } from "../systems/Arena/ArenaProjection"
 import Phaser from "phaser"
 import { Game } from "../scenes/Game"
 import { Character } from "../creature/character/Character"
+import { formationFor } from "../creature/character/BeastPlacement"
 import {
     allowedCellAt,
     BoardGeometry,
@@ -172,8 +173,11 @@ export class Grid {
         const team = this.scene.playerTeam
         const geometry = this.geometry()
         const target = allowedCellAt(geometry, wx, wy)
-        const found = target ? (team.getCreatureInCell(target.col, target.row) as Character | undefined) : undefined
+        const found = target ? ((team.getCreatureInCell(target.col, target.row) ?? team.minions?.getCreatureInCell(target.col,target.row)) as Character | undefined) : undefined
         const occupant = found && found !== character ? found : undefined
+        if(fromBench && target && (occupant?.master || ("name" in character && character.name==="silvano" &&
+            !formationFor(geometry,team.getChildren(true).filter(u=>u!==occupant&&(!occupant||u.master!==occupant)),target))))
+            return {plan:{kind:"reject",reason:"board-full"}}
 
         const plan = planDrop({
             geometry,
@@ -208,6 +212,8 @@ export class Grid {
         }
 
         team.placeAt(character, boardCellToCenter(geometry, plan.cell))
+        for(const u of [character,other])if(u?.master)(u.master as Character).bond?.remember()
+        for(const u of [character,other])u?.bond?.deploy()
         return true
     }
 

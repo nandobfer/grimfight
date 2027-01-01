@@ -1,3 +1,6 @@
+import { validSolar } from "../../../creature/classes/UrielRules"
+import { validFervor } from "../../../objects/StatusEffect/FervorState"
+import { validSave } from '../../FallenLegion/FallenLegionRules'
 import { capacity, humanLimit } from '../Party/PartyLimits'
 import { SLIME_MAX_SPLIT_GENERATIONS } from '../../../creature/monsters/SlimeSplitPolicy'
 import { guardLimits, permittedGuard } from '../../MonsterAttacks/EnemyGuards'
@@ -137,6 +140,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         ...save.members.map((m) => [`npc:${m.serial}`, m.name] as const),
     ])
     const clones = new Set<string>()
+    const slots=new Set<string>()
     const dice = s.economy.dice
     if (dice !== undefined)
         requireValid(
@@ -146,6 +150,19 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         const m = a.summon
         if (!m) continue
         const clone = owners.get(m.owner) === "chichi"
+        const beast=owners.get(m.owner)==="silvano"
+        requireValid(beast===!!m.beast)
+        if(m.beast){
+            const b=m.beast,key=`${m.owner}:${b.slot}`
+            const stance=save.seats.find(u=>u.hero===m.owner)?.stance??save.members.find(u=>`npc:${u.serial}`===m.owner)?.stance??"front"
+            requireValid(!slots.has(key)&&[0,1].includes(b.slot)&&
+                (b.flight?.angle===undefined || Number.isFinite(b.flight.angle)) &&
+                (b.spent===undefined || (Array.isArray(b.spent) && b.spent.every(id=>typeof id==="string" && a.items.some(i=>i.id===id)))) &&
+                a.name===(stance==="front"?"pastor_bear":stance==="middle"?"pastor_wolf":"pastor_raven")&&
+                [b.call,b.remaining,b.energy,b.rage].every(n=>Number.isFinite(n)&&n>=0)&&typeof b.mourning==="boolean"&&
+                (a.name==="pastor_raven"?!!b.flight&&["orbit","approach","dive","recover","rise"].includes(b.flight.phase)&&Number.isFinite(b.flight.time)&&b.flight.time>=0:!b.flight))
+            slots.add(key)
+        }
         if (clone) {
             requireValid(!clones.has(m.owner))
             clones.add(m.owner)
@@ -153,7 +170,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         requireValid(
             /^summon:[1-9]\d{0,8}$/.test(a.id) &&
                 !validIds.has(a.id) &&
-                (clone
+                (beast|| (clone
                     ? a.name === "chichi" && Number.isFinite(m.remaining) && (m.remaining ?? -1) >= 0
                     : owners.get(m.owner) === "zairon" &&
                       [
@@ -164,7 +181,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                           "skeleton_drainer",
                           "skeleton_pyromancer",
                           "skeleton_cryomancer",
-                      ].includes(a.name)) &&
+                      ].includes(a.name))) &&
                 [
                     m.baseScale,
                     m.baseSpeed,
@@ -272,6 +289,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     validIds.has(a.id) &&
                     inside(a) &&
                     (!a.target || validIds.has(a.target)) &&
+                    (a.summon?.beast?.flight?.pursued === undefined || validIds.has(a.summon.beast.flight.pursued)) &&
                     typeof a.active === "boolean" &&
                     [a.health, a.mana, a.energy, a.rage, a.shield, a.protection].every(Number.isFinite) &&
                     a.items.every(
@@ -293,6 +311,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 (f.kind !== "cleave" || Number.isFinite(f.multiplier)) &&
                 (f.kind !== "drill" || (Number.isFinite(f.damage) && Number.isFinite(f.remaining) && f.remaining! >= 0)) &&
                 (!f.intended || validIds.has(f.intended)) &&
+                (f.kind !== "cassio" || (!!f.intended && f.intended !== f.owner && s.actors.some(a=>a.id===f.owner && a.name==="cassio"))) &&
                 (!f.orb || Object.entries(f.orb).every(([k, v]) => (k === "source" ? typeof v === "string" : Number.isFinite(v)))) &&
                 (f.remaining === undefined || (Number.isFinite(f.remaining) && f.remaining >= 0)) &&
                 [
@@ -310,6 +329,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     "bubble",
                     "nova",
                     "holy",
+                    "cassio",
                     "snow",
                     "water",
                     "drill",
@@ -318,6 +338,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         ),
     )
     for (const a of s.actors) {
+        if(a.actions.legion!==undefined)requireValid(a.name==='maximus'&&a.active&&!a.actions.shieldLock&&validSave(a.actions.legion,a.shield,validIds))
+        if(a.actions.stuns!==undefined)requireValid(Array.isArray(a.actions.stuns)&&a.actions.stuns.every(v=>v&&Number.isFinite(v.remaining)&&v.remaining>0&&s.actors.some(actor=>actor.id===v.user&&actor.name==='maximus')))
         if (a.actions.attacks !== undefined) requireValid(count(a.actions.attacks))
         if (a.combat?.sniperSpent !== undefined) requireValid(typeof a.combat.sniperSpent === "boolean")
         requireValid(walkable(a) && a.protection >= 0 && Number.isFinite(a.actions.hidden) && a.actions.hidden >= 0)
@@ -401,6 +423,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 count(shot.volley)&&shot.wait>=0&&shot.wait<=450&&shot.power>=0&&Math.abs(shot.bend)<=1&&
                 (shot.remaining===undefined||(Number.isFinite(shot.remaining)&&shot.remaining>=0)))
         }
+        if (a.actions.solar !== undefined) requireValid(a.name === "uriel" && validSolar(a.actions.solar,inside))
         const tides=a.actions.tides
         if(tides!==undefined) requireValid(a.name==='neryssa'&&Array.isArray(tides)&&
             tides.every(t=>t && Number.isSafeInteger(t.id)&&t.id>0 &&
@@ -412,8 +435,12 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 (t.zone.cells===undefined||Array.isArray(t.zone.cells)&&t.zone.cells.every(Number.isSafeInteger)))&&
             new Set(tides.map(t=>t.id)).size===tides.length)
         if (a.actions.cleaves !== undefined) {
-            requireValid(a.name === "helyna" && Array.isArray(a.actions.cleaves))
-            for (const { target, bounds, facing, remaining, impacted } of a.actions.cleaves) {
+            requireValid(["helyna","uriel"].includes(a.name) && Array.isArray(a.actions.cleaves))
+            for (const { target, bounds, facing, remaining, impacted, origin, reversed, contactMs } of a.actions.cleaves) {
+                if (reversed !== undefined) requireValid(a.name === "uriel" && typeof reversed === "boolean")
+                if (contactMs !== undefined) requireValid(a.name === "uriel" && Number.isFinite(contactMs) && contactMs >= 0 &&
+                    contactMs < FANDRAL_FLAME_SLASH_DURATION_MS && (contactMs !== 0 || impacted))
+                if (origin !== undefined) requireValid(a.name === "uriel" && !!origin && inside(origin))
                 requireValid((target === undefined || validIds.has(target)) && ["up", "down", "left", "right"].includes(facing) &&
                     typeof impacted === "boolean" && Number.isFinite(remaining) && remaining >= 0 && remaining <= FANDRAL_FLAME_SLASH_DURATION_MS &&
                     !!bounds && [bounds.minX, bounds.minY, bounds.maxX, bounds.maxY].every(Number.isFinite) &&
@@ -433,6 +460,12 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     a.actions.orbs.every((o) => inside(o) && Number.isFinite(o.remaining) && (a.name === "banguela" ? o.remaining > 0 : o.remaining >= 0)),
             )
         const { chains, channel, fire, nukes } = a.actions
+        const { fervorIndex } = a.actions
+        if (fervorIndex !== undefined)
+            requireValid(!!a.actions.fervor && count(fervorIndex) && fervorIndex <= (fire?.length ?? 0))
+        if(a.actions.fervor!==undefined)
+            requireValid(a.name==="godric" && validFervor(a.actions.fervor) &&
+                (a.actions.fervor.phase!=="prayer" || !attack))
         if (chains)
             requireValid(
                 a.name === "silvia" &&

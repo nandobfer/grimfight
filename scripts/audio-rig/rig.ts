@@ -1,3 +1,4 @@
+import { legionSounds, legionPack } from "../../src/game/systems/Audio/FallenLegionAudioCatalog.ts"
 import { lairPack } from "../../src/game/systems/Audio/DragonsLairCatalog.ts"
 import { physicalPack } from "../../src/game/systems/Audio/PhysicalHeroAudioCatalog.ts"
 import { templePack } from "../../src/game/systems/Audio/TempleAbyssAudioCatalog.ts"
@@ -8,7 +9,7 @@ import { traitPack, traitSounds } from "../../src/game/systems/Audio/TraitSounds
 import { arcanePack, arcaneSounds } from "../../src/game/systems/Audio/ArcaneAudioCatalog.ts"
 import { poisonPack } from "../../src/game/systems/Audio/PoisonAudioCatalog.ts"
 import { forge } from "../../assets-src/audio/packages/bolor-263/forja.ts"
-import { heroPack, heroSounds } from "../../src/game/systems/Audio/HeroAbilityAudioCatalog.ts"
+import { solarSounds, solarPack, heroPack, heroSounds, godricSounds } from "../../src/game/systems/Audio/HeroAbilityAudioCatalog.ts"
 import { firePack } from "../../src/game/systems/Audio/FireAudioCatalog.ts"
 import { bestiaryPack, bestiarySounds } from "../../src/game/systems/Audio/BestiaryAudioCatalog.ts"
 import { createHash } from "node:crypto"
@@ -16,7 +17,7 @@ import { mkdirSync, readFileSync, readdirSync, copyFileSync, mkdtempSync, rmSync
 import { basename, join } from "node:path"
 import { tmpdir } from "node:os"
 import { execFileSync } from "node:child_process"
-import { audioPaths, sounds } from "../../src/game/systems/Audio/AudioCatalog.ts"
+import { audioPaths, sounds, wildSounds } from "../../src/game/systems/Audio/AudioCatalog.ts"
 import { commerceSounds } from "../../src/game/systems/Audio/CommerceSounds.ts"
 import { icePack, iceSounds } from "../../src/game/systems/Audio/IceLightningSounds.ts"
 import { forestPack } from "../../src/game/systems/Audio/FrostForestAudioCatalog.ts"
@@ -116,7 +117,11 @@ function render(pack: string, source: string, names: string[], dest: string) {
     else if (pack === arcanePack) renderCatalog(pack, arcaneSounds, source, names, dest, run)
     else if (pack === commerce) renderCatalog(pack, commerceSounds, source, names, dest, run)
     else if (pack === bestiaryPack) renderCatalog(pack, bestiarySounds, source, names, dest, run)
+    else if (pack === "alcateia-264") renderCatalog(pack,wildSounds,source,names,dest,run)
+    else if (pack === solarPack) renderCatalog(pack, solarSounds, source, names, dest, run)
+    else if (pack === legionPack) renderCatalog(pack, legionSounds, source, names, dest, run)
     else if (pack === heroPack) renderCatalog(pack, heroSounds, source, names, dest, run)
+    else if (pack === "godric-01") renderCatalog(pack, godricSounds, source, names, dest, run)
     else if (mode === "generate") {
         const output = join(mkdtempSync(join(tmpdir(), "grim-audio-")), "masters")
         console.log(output)

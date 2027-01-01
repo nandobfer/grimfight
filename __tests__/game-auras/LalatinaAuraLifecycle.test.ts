@@ -64,7 +64,8 @@ describe("Lalatina aura sync entry points", () => {
     it("Character dragend syncs the dragged unit after the grid confirmed its board cell", () => {
         const source = readSource("src/game/creature/character/Character.ts")
         const dragEnd = source.slice(source.indexOf('this.inputListeners.on(this, "dragend"'))
-        expectOrder(dragEnd, "this.scene.grid.snapCharacter(", "this.onPlacementChange()")
+        expectOrder(dragEnd, "const grid = this.scene.grid", "grid.snapCharacter(")
+        expectOrder(dragEnd, "grid.snapCharacter(", "this.onPlacementChange()")
         expect(methodBody(readSource("src/game/tools/Grid.ts"), "snapCharacter(")).toContain("team.placeAt(character, ")
     })
 })

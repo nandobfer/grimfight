@@ -1,5 +1,15 @@
 # FX Rig 2D
 
+`assets-src/fx/uriel/uriel.fx.ts` define os sete atlas solares. `UrielEffects` amostra a fase da simulação após a física. O rastro usa o progresso da varredura compartilhada com Helyna. Veja [as capturas da Torre](evidence/gri-270/README.md).
+
+`UrielLighting` compartilha a luz pessoal entre asas, aura e preparação. A luz do corte acompanha o sprite da varredura. A cravada cria uma fonte fixa por selo; o mesmo sprite toca a dissolução e libera a fonte ao terminar. Os atlas preservam os reflexos, as estrelas e as chamas mesmo sem orçamento de luz. A Aventura usa a luz de exploração existente para o herói e delega corte e solo ao `DungeonLighting` com oclusão. O evento `adventure-postphysics` ocorre em `syncIndicators`, depois da física e antes da coleta de luzes.
+
+**Fervor Divino (GRI-268).** `divine-fervor` reúne a entrada do feixe e o ciclo da auréola. `DivineFervorFx.seek` posiciona o efeito pelo relógio do status, inclusive após retomar a partida. A espada e os rastros ficam no Creature Rig e o contato usa `HolyHit`. [Gravações](evidence/gri-268/README.md).
+
+### Últimos Ritos
+
+`assets-src/fx/parts/last-rites.ts` reúne os seis atlas de Cássio. O virote e a marca têm loop; a marca segue a vítima no `postupdate` e o último descarte remove o listener da cena. A cruz se forma no ponto do golpe. A fragmentação parte desse ponto mesmo se o alvo já caiu. A simulação determina a transição entre fases independentemente dos quadros do atlas.
+
 ### Covil do Dragão
 
 `parts/dragon.ts` usa a linha do tempo do selo `boss-dragon` para sopro, estocada, varredura e explosão. Os atlas levam as cores para Canvas e WebGL. `BossStrikeEffects` orienta e recorta a arte pela geometria já anunciada. O disparo do dano cabe ao controlador do combate. Para conferir no jogo, use as seeds `108` e `133` do Covil pequeno.
@@ -284,6 +294,10 @@ A família luna em assets-src/fx/parts/luna.ts produz os disparos, o impacto, o 
 
 `luna-eclipse` mostra todo o gume frontal no primeiro quadro, pois o acerto ocorre ao conjurar. Os dois reflexos partem do centro do arco e se afastam em direção às pontas. A seed visual mantém os fragmentos coerentes entre quadros. Preserve a âncora central, a orientação à direita e o raio de referência usado na escala em `Luna.ts`. Para conferir a abertura junto aos rastros das armas, veja `docs/evidence/gri-265/eclipse.gif`.
 
+## Silvano (GRI-264)
+
+`assets-src/fx/silvano/silvano.fx.ts` define `nature-bolt`, `pack-call`, `pack-fury`, `wild-grief` e `raven-dive`. Patada e Rake reutilizam os efeitos da Helyna. Os loops de fúria são independentes.
+
 ## Neryssa — Maré da Vida (GRI-262)
 
 `assets-src/fx/parts/neryssa.ts` registra a esfera, as duas cores de voo, as lascas de gelo, a bolha e o pulso na pérola. O rastro usa amostras da posição da corrente. Os clipes não decidem acerto, dano ou duração da viagem.
@@ -291,3 +305,7 @@ A família luna em assets-src/fx/parts/luna.ts produz os disparos, o impacto, o 
 ## Colheita Macabra
 
 `assets-src/fx/parts/bolor.ts` define os clipes de cogumelo, ruptura, filamento e pulso. Só o cogumelo fica em loop. O filamento é orientado para a direita e ajustado entre os pontos visíveis no instante da colheita. A contagem e a cura pertencem ao personagem. Os sprites entram em `perRoundFx` para a captura cooperativa.
+
+## Legião dos Caídos (GRI-266)
+
+`assets-src/fx/legion-guard/legion.fx.ts` declara os quatro atlas da Legião. `legion-spear` aponta para a direita e sua escala acompanha o segmento livre. `legion-dust` usa o fluxo determinístico do exportador para materialização e dissolução. A animação das estrelas segue o tempo de atordoamento.

@@ -70,9 +70,16 @@ export class AdventureCombatState {
 
     contact(other: Creature) {
         const u = this.unit
-        if (!u.active || u.health <= 0 || u.scene?.state !== "fighting" || u.master || u.isClone || other === u) return
+        if (!u.active || u.health <= 0 || u.scene?.state !== "fighting" || (u.master && u.master.name!=="silvano") || u.isClone || other === u) return
         const enemies = u.scene.enemyTeam
         if (!enemies || !other.team || (other.team !== enemies && other.team !== enemies.minions)) return
+        if(u.master?.name==="silvano")u.master.adventureCombat?.contact(other)
+        this.engage()
+    }
+
+    /** A committed action can precede the first damage event. */
+    engage() {
+        if (!this.unit.active || this.unit.health <= 0 || this.unit.scene?.state !== "fighting") return
         this.advance()
         if (!this.fighting) this.generation++
         this.lastActivity = this.previous
@@ -89,6 +96,7 @@ export class AdventureCombatState {
         if (expiring) {
             this.deadline = 0
             this.arcane.bonus = this.arcane.hits = this.arcane.elapsed = 0
+            if(this.unit.name==="maximus")this.unit.emit("disengaged")
             this.expire()
         }
     }

@@ -1,5 +1,7 @@
 # Game Traits
 
+Uriel participa de Holy e Incendiary. A preparação aceita publica o evento de conjuração comum. O acerto do corte, o impacto sagrado e os pulsos das áreas não repetem a cura nem a ignição da conjuração.
+
 `TraitAudioMap` deve cobrir cada entrada de `TraitsRegistry`. A composição só soa quando o estágio consolidado muda. Feral comunica entrada, sustentação e recuperação; Sniper usa o consumo da própria proteção; Cleric agrupa beneficiários pela morte sem mestre. Deatheater compartilha a ocorrência entre marca e retorno. A cura interna desse retorno é silenciosa; os demais revives mantêm a confirmação usual. Zairon anuncia apenas a criação beneficiada. Holy depende de cura positiva, Sorcerer da reconjuração confirmada (Megumin conserva a preparação própria) e Incendiary da instalação da queimadura. Winter e Noble usam os fluxos de congelamento e ouro. Os demais bônus numéricos ficam silenciosos. Ver [contrato de áudio](game-audio.md).
 
 Na [Aventura](game-adventure-party.md), `AdventureTraits` projeta e aplica os estágios do registro por nome distinto, incluindo integrantes caídos. O escopo de cada fonte é liberado na recomposição. Noble credita todos os humanos via cena.
@@ -57,7 +59,7 @@ Feral aumenta atributos ofensivos e vida máxima. A aplicação, o dano, a cura 
 Death Eater fixa `DeathSkullFx` no ponto da morte. O agendamento de rodada pertence à trait e sobrevive ao fim da animação. No retorno, `SoulParticles` aparece no mesmo ponto, inclusive em esqueletos elegíveis de Zairon. Cada Cleric usa o mesmo atlas sobre si na morte de um aliado sem mestre. Os bônus são independentes da duração das almas.
 
 ### Holy
-Holy é uma trait de personagens sagrados. Quando ativa, escuta casts e aplica cura ou shield conforme stage atual, removendo listener no cleanup.
+Holy reúne Melo, Lalatrina (`lalatina`) e Godric. Na Torre, Sinergizer permite chegar aos patamares superiores. O maior patamar elegível substitui o anterior, inclusive ao perder integrantes. Cada portador recebe regeneração de mana e, ao conjurar, cura parte da vida faltante do aliado Holy vivo com menor proporção de vida, podendo escolher a si mesmo. O escopo do modificador remove o ouvinte na recomposição. Acertos de Fervor não disparam cura.
 
 ### Noble
 Noble é uma trait de personagens nobres. Quando ativa, escuta kills para conceder bônus temporários e remove listener no cleanup.
@@ -84,6 +86,10 @@ Swift é uma trait de personagens rápidos, incluindo `robilton`. Quando ativa, 
 ## Luna
 
 Luna mantém Druid, Cleric e Arcanist em todos os aspectos. O poder acumulado altera as próximas salvas.
+
+## Silvano
+
+`Trait` consulta o mestre de cada fera de Silvano ao decidir a participação. Só personagens permanentes determinam o estágio. Druid usa a composição real e Feral avalia a vida de cada beneficiário.
 
 ## Neryssa — Maré da Vida
 

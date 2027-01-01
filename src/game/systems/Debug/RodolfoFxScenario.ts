@@ -3,7 +3,7 @@ import { CharacterRegistry } from "../../creature/CharacterRegistry"
 import { MonsterRegistry } from "../../creature/monsters/MonsterRegistry"
 import { RODOLFO_OUTCOMES, RODOLFO_OUTCOME_BANDS, type RodolfoOutcome } from "../../creature/classes/RodolfoDestiny"
 
-export type FatePreview = RodolfoOutcome | "basic" | "all"
+export type FatePreview = RodolfoOutcome | "basic" | "all" | "cassio" | "cassio-retarget"
 
 /** Only instantiated inside the arena's disposable in-memory run. */
 export class RodolfoFxScenario {
@@ -20,7 +20,9 @@ export class RodolfoFxScenario {
         s.clearFloor()
         s.playerTeam.clear(true, true)
         Phaser.Math.RND.sow(["fate-preview"])
-        const hero = CharacterRegistry.create("rodolfo", s, "preview-rodolfo", 384, 460)
+        const rites = action === "cassio" || action === "cassio-retarget"
+        const name = rites ? "cassio" : "rodolfo"
+        const hero = CharacterRegistry.create(name, s, `preview-${name}`, 384, 460)
         s.playerTeam.add(hero)
         const positions = [
             [384, 300],
@@ -29,7 +31,7 @@ export class RodolfoFxScenario {
             [436, 300],
             [483, 241],
         ]
-        const targets = positions.slice(0, group ? positions.length : 1).map(() => {
+        const targets = positions.slice(0, rites ? 3 : group ? positions.length : 1).map(() => {
             const enemy = MonsterRegistry.create("skeleton", s)
             s.enemyTeam.add(enemy)
             return enemy
@@ -42,6 +44,12 @@ export class RodolfoFxScenario {
         })
         hero.teleportTo(384, 460)
         hero.target = targets[0]
+        if (action === "cassio" || action === "cassio-retarget") {
+            targets[1].health *= .6
+            targets[2].health *= .2
+            if (action === "cassio-retarget") hero.once("cast", () => s.scheduleRoundCall(200, () => targets[2].die()))
+            return
+        }
         const spells = action === "all" ? RODOLFO_OUTCOMES : action === "basic" ? [] : [action]
         let index = 0
         const roll = hero.rollDestiny.bind(hero)

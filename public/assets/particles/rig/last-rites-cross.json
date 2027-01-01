@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "last-rites-cross-0": {
+      "frame": {
+        "x": 2,
+        "y": 287,
+        "w": 76,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 10,
+        "w": 76,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-cross-1": {
+      "frame": {
+        "x": 158,
+        "y": 287,
+        "w": 76,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 10,
+        "w": 76,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-cross-2": {
+      "frame": {
+        "x": 80,
+        "y": 287,
+        "w": 76,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 10,
+        "w": 76,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-cross-3": {
+      "frame": {
+        "x": 80,
+        "y": 2,
+        "w": 76,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 9,
+        "w": 76,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-cross-4": {
+      "frame": {
+        "x": 2,
+        "y": 97,
+        "w": 76,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 9,
+        "w": 76,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-cross-5": {
+      "frame": {
+        "x": 158,
+        "y": 97,
+        "w": 76,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 9,
+        "w": 76,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-cross-6": {
+      "frame": {
+        "x": 158,
+        "y": 192,
+        "w": 76,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 9,
+        "w": 76,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-cross-7": {
+      "frame": {
+        "x": 80,
+        "y": 97,
+        "w": 76,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 9,
+        "w": 76,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-cross-8": {
+      "frame": {
+        "x": 158,
+        "y": 2,
+        "w": 76,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 9,
+        "w": 76,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-cross-9": {
+      "frame": {
+        "x": 80,
+        "y": 192,
+        "w": 76,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 9,
+        "w": 76,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-cross-10": {
+      "frame": {
+        "x": 2,
+        "y": 192,
+        "w": 76,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 9,
+        "w": 76,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "last-rites-cross-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 76,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 112
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 9,
+        "w": 76,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "last-rites-cross-0",
+      "last-rites-cross-1",
+      "last-rites-cross-2",
+      "last-rites-cross-3",
+      "last-rites-cross-4",
+      "last-rites-cross-5",
+      "last-rites-cross-6",
+      "last-rites-cross-7",
+      "last-rites-cross-8",
+      "last-rites-cross-9",
+      "last-rites-cross-10",
+      "last-rites-cross-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 40,
+      "count": 12,
+      "loop": false,
+      "phases": [
+        [
+          "start",
+          0
+        ]
+      ],
+      "duration": 300
+    }
+  },
+  "meta": {
+    "id": "last-rites-cross",
+    "version": 1,
+    "seed": 269,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 236,
+      "h": 381
+    },
+    "logical": {
+      "w": 112,
+      "h": 112
+    },
+    "uniqueFrames": 12
+  }
+}

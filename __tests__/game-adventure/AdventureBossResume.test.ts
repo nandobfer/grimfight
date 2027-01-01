@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, onTestFinished, vi } from "vitest"
 const runtime = await vi.hoisted(async () => {
     const { createPhaserRuntimeStub } = await import("../support/phaserRuntimeStub")
     return Object.assign(globalThis, { Phaser: createPhaserRuntimeStub() }).Phaser
@@ -9,6 +9,10 @@ vi.mock("phaser", () => new Proxy({ __esModule: true }, {
 import { createCreatureScene } from "../support/creatureWorld"
 import { permissive } from "../support/phaserRuntimeStub"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
+import { adventure } from "../support/cassioArena"
+import * as damageNumbers from "../../src/game/ui/DamageNumbers"
+import { rites } from "../../src/game/creature/classes/LastRites"
+import { restoreRanged } from "../../src/game/systems/Adventure/Expedition/AdventureA09Snapshot"
 import { CreatureGroup } from "../../src/game/creature/CreatureGroup"
 import { EnemyTeam } from "../../src/game/creature/monsters/EnemyTeam"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
@@ -123,7 +127,7 @@ function floor(plan: AdventureBossPlan, store: Storage, settings: Parameters<typ
         flow as never,
         [],
     )
-    return { scene, hero, king, group, snapshot, resumed, party, roster, authority }
+    return { scene, hero, king, group, snapshot, resumed, roster, party, authority }
 }
 
 function storage() {
@@ -607,6 +611,92 @@ describe("habilidade nativa do chefe", () => {
         }
         return { summon, announce }
     }
+    it.each(["hidden", "exposed", "priority"])("salva sem Cássio após o desaparecimento da vítima em %s", phase => {
+        const store = storage()
+        onTestFinished(() => { vi.unstubAllGlobals() })
+        const plan = planFor("skeleton_necromancer")
+        const a = floor(plan, store)
+        const { summon } = summonedCryomancer(a)
+        // Drive the guest's cast with the combat clock against the floor's actual guard.
+        const { u: guest, scene, charge, frame, t } = adventure()
+        t.setActive(false)
+        Object.assign(scene, { enemyTeam: a.scene.enemyTeam })
+        guest.teleportTo(center.x + 200, center.y)
+        summon.maxHealth = 10000
+        summon.health = 5000
+        charge()
+        expect(guest.ritual?.victim).toBe(summon)
+        if (phase !== "hidden") frame(rites.hidden)
+        if (phase === "priority") frame(rites.exposed)
+        frame(15)
+        const seat = a.roster.seat("cassio")
+        a.authority.players.set("guest", seat.wallet)
+        Object.assign(a.party, { humans: [{ seat: seat.hero, unit: guest, encounter: { playerId: "guest" } }] })
+        a.snapshot.save()
+        const first = read(store)
+        const action = (s: FloorState) => s.actors.find(actor => actor.id === "cassio")!.actions.ranged
+        const original = action(first.floor!)!
+        expect(original).toMatchObject({ kind: "cassio", state: { phase, victim: summon.id } })
+
+        const b = floor(plan, store)
+        b.snapshot.resume(first.floor!, () => {})
+        b.snapshot.resumeActions(first.floor!)
+        b.snapshot.save()
+        const alive = read(store)
+        expect(action(alive.floor!)).toEqual(original)
+        const [guard] = b.group.minions
+        // Phaser drops the scene on destruction; the test sprite only clears active.
+        guard.once("destroy", () => { Object.assign(guard, { scene: undefined }) })
+        b.king.takeDamage(b.king.maxHealth * 10, b.hero, "true")
+        expect(b.group.minions).toHaveLength(0)
+        b.snapshot.save()
+        const next = read(store)
+        expect(next.revision).toBe(alive.revision + 1)
+        expect(next.floor!.actors.some(actor => actor.id === summon.id)).toBe(false)
+        if (phase === "priority") expect(action(next.floor!)).toBeUndefined()
+        else {
+            const pending = action(next.floor!)!
+            expect(pending).toEqual({ ...original, state: { ...original.state, victim: undefined } })
+            expect(pending.state).not.toHaveProperty("victim")
+            if (pending.kind !== "cassio" || pending.state.phase === "priority") throw Error("Ritual ausente")
+            const back = adventure()
+            const { origin, remaining } = pending.state
+            const actor = next.floor!.actors.find(actor => actor.id === "cassio")!
+            back.u.teleportTo(actor.x, actor.y)
+            back.t.teleportTo(origin.x - 100, origin.y)
+            Object.assign(back.t.control!, { encounterGroup: pending.state.group })
+            const hits = vi.spyOn(back.t, "takeDamage")
+            restoreRanged(back.u, pending, new Map())
+            back.frame(remaining - 1)
+            expect(hits).not.toHaveBeenCalled()
+            expect(back.u.ritual?.phase).toBe(phase)
+            const { health, x, y } = back.t
+            const shown = vi.spyOn(damageNumbers, "showDamageText")
+            onTestFinished(() => { shown.mockRestore() })
+            const start = back.fx.length
+            back.frame(1)
+            const crosses = back.fx.slice(start).filter(fx => fx.sprite === "fx-last-rites-cross")
+            if (phase === "hidden") {
+                expect(back.t.health).toBeLessThan(health)
+                expect(shown).toHaveBeenCalledTimes(1)
+                const [, hitX, hitY, amount, options] = shown.mock.calls[0]
+                expect(options?.source).toBe(back.t)
+                expect(options?.type).toBe("holy")
+                expect([hitX, hitY, amount]).toEqual([x, y, Math.round(health - back.t.health)])
+                expect(crosses).toHaveLength(1)
+                expect(crosses[0]).toMatchObject({ x, y: y - 14 })
+                back.frame(rites.exposed)
+            } else {
+                expect(back.t.health).toBe(health)
+                expect(shown).not.toHaveBeenCalled()
+                expect(crosses).toHaveLength(0)
+            }
+            expect(hits).toHaveBeenCalledTimes(phase === "hidden" ? 1 : 0)
+            expect(back.u.ritual).toBeUndefined()
+            expect(back.u).toMatchObject(origin)
+        }
+        expect(next.seats).toEqual(alive.seats)
+    })
     it("a Nevasca anunciada pelo Criomante invocado volta com a mesma área, o tempo restante e um único impacto", () => {
         const store = storage()
         const plan = planFor("skeleton_necromancer")

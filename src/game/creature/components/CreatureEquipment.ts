@@ -89,7 +89,7 @@ export class CreatureEquipment {
 
     /** Player intent: send an equipped item back. Ignored during combat. */
     requestUnequip(item: Item, deposit?: ItemDeposit): boolean {
-        if (!this.owner.scene.canRearrangeItems() || !this.items.has(item)) return false
+        if (item.inherited || !this.owner.scene.canRearrangeItems() || !this.items.has(item)) return false
 
         this.owner.unequipItem(item, false, deposit)
         const audio = this.owner.scene.audioDirector?.commerce
@@ -103,7 +103,7 @@ export class CreatureEquipment {
         const owner = this.owner
         this.items.add(item)
         item.user = owner
-        if (item.expedition) return
+        if (item.expedition || item.inherited) return
 
         owner.off("move", item.syncPosition, item)
         owner.on("move", item.syncPosition, item)
@@ -116,7 +116,7 @@ export class CreatureEquipment {
         this.items.delete(item)
         item.user = undefined
         item.removeFrom(owner)
-        if (item.expedition) return
+        if (item.expedition || item.inherited) return
 
         owner.off("move", item.syncPosition, item)
         this.syncPositions()
@@ -160,6 +160,6 @@ export class CreatureEquipment {
     }
 
     syncPositions() {
-        this.items.forEach((item) => { if (!item.expedition) item.syncPosition(this.owner) })
+        this.items.forEach((item) => { if (!item.expedition && !item.inherited) item.syncPosition(this.owner) })
     }
 }

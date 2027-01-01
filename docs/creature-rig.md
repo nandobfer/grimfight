@@ -1,5 +1,13 @@
 # 2D creature rig and atlas export
 
+`assets-src/creatures/uriel/uriel.skin.ts` extends the humanoid rig with six wing joints and a shared two-handed weapon. The same front resting pose supplies the portrait. Regenerate with `pnpm atlas:creatures --only uriel` and compare with `--check`.
+
+**Godric (GRI-268).** `godric` and `godric_fervor` share the same pose library, frame names, pivot and attack timings. Export both after editing the two-handed grip. The lit sword and trails follow the blade bone. Runtime swaps textures on animation start and frame changes without restarting the attack. [Sheets and recordings](evidence/gri-268/README.md).
+
+### Cássio
+
+`assets-src/creatures/cassio/` shares Vania's hand joints, walk and crossbow release. Its own hood, veil, stole, rosary and ceremonial knife are drawn in the three rig views. The casting clip extends the knife arm independently of the bow. The portrait uses the front idle pose. See [GRI-269](evidence/gri-269/README.md).
+
 ### Dragon’s Lair
 
 The kobolds use the expedition skeleton. `rig/lair.ts` extends it for the drake and elder dragon, with independent wing, tail and jaw joints. Leg bones follow the root so breathing does not move the feet. The casting clip drives separate ember layers by frame index. Check the silhouette and floor contact in `PilotAtlases` after exporting.
@@ -227,6 +235,8 @@ Banguela is the first flying creature: a dragonling that spits fireballs.
 
 ### Animated flames
 
+Uriel uses the `radiance` pose weight for the halo, armor and halberd. Each overlay follows its original bone, while the six wing highlights are painted directly on their feather groups. Keep the attack holds and cast contact independent of these layers. Export the portrait with the atlas.
+
 The atlas only holds pre-rendered frames, so a flame that moves is a flame drawn differently in each
 frame. The engine already has what that needs: a part bound to an `effect` is drawn only while the
 pose gives that effect a value above 0.
@@ -325,6 +335,14 @@ Luna usa uma anatomia própria em `luna/luna.skin.ts`, peças comuns em `luna/bo
 
 Na Guerreira, `strikes` e `profile` descrevem guarda, transferência de peso e empunhaduras. `trails` interpola a translação do punho e a rotação da arma pelo arco curto entre poses. A ponta transformada delimita a fita, que afina e perde a cauda no acompanhamento. O corte descendente e o ascendente usam mãos diferentes; a abertura do Eclipse parte da pose cruzada e usa as duas. Confira a oclusão do braço distante de perfil e dos dois braços de costas. O setor na arena pertence ao FX Rig.
 
+## Silvano (GRI-264)
+
+Os rigs `silvano` e `pastor_raven` usam `assets-src/creatures/rig/expedition.ts`. O recorte do retrato do mestre fica na skin.
+
+O corvo usa o contrato de voo do exportador em todas as poses: o corpo fica acima da linha de contato e a sombra permanece no pivô.
+
+`pastor_bear` e `pastor_wolf` usam o esqueleto quadrúpede da Helyna com peças próprias em `parts/`. O urso reproduz a marcha da transformação e o lobo usa trote, focinho alongado e cauda segmentada. A escala é aplicada nas poses sobre o pivô dos pés. As margens também cobrem o focinho e a cauda durante repouso e caminhada; o quadro lógico e a escala física permanecem os mesmos.
+
 ## Neryssa — Maré da Vida (GRI-262)
 
 `assets-src/creatures/neryssa/` usa as juntas superiores do humanoide e acrescenta cabelo, cauda, cajado e pérola. A onda integra a camada de sombra. A vista direita espelha a esquerda. A morte usa a pose de queda comum do jogo com dissipação aquática. O retrato vem da pose frontal.
@@ -332,3 +350,7 @@ Na Guerreira, `strikes` e `profile` descrevem guarda, transferência de peso e e
 ## Bolor
 
 `assets-src/creatures/bolor` usa a articulação do braço esquerdo como marreta. As poses de golpe e de conjuração admitem margem de desenho. Cabeça, colônia dorsal e tronco usam camadas distintas; o canal `bloom` acende o micélio. Retrato e atlas saem da mesma pele.
+
+## Legião dos Caídos (GRI-266)
+
+Maximus mantém o rig humanoide armado e os ataques originais. No clipe `casting`, a abertura reúne gládio e escudo, a pose intermediária sustenta a guarda e as poses finais apontam a espada. O controlador usa os quadros do atlas por direção. `pnpm atlas:creatures --only maximus --check --sheet docs/evidence/gri-266` confere o retrato e as poses. Ao alterar o rig, exporte também o conjunto completo para atualizar o inventário.

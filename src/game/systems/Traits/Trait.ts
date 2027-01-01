@@ -44,7 +44,8 @@ export class Trait {
     }
 
     tryApply(character: Character) {
-        if (belongsTo(character, this.name, this.comp)) {
+        if (belongsTo(character.master?.name==="silvano"?character.master:character, this.name, this.comp)) {
+            this.previousMembers.add(character)
             this.removeFrom(character)
             this.applyModifier(character)
         }
@@ -76,8 +77,9 @@ export class Trait {
     cleanup(_character: Character) {}
 
     getActiveStage() {
+        this.activeStage = 0
         for (const [stage] of this.stages) {
-            if (this.activeComp.size >= stage) {
+            if (this.activeComp.size >= stage && stage > this.activeStage) {
                 this.activeStage = stage
             }
         }

@@ -1,0 +1,378 @@
+{
+  "frames": {
+    "uriel-consecrated-ground-0": {
+      "frame": {
+        "x": 2,
+        "y": 743,
+        "w": 122,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 122,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-consecrated-ground-1": {
+      "frame": {
+        "x": 123,
+        "y": 498,
+        "w": 121,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 121,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-consecrated-ground-2": {
+      "frame": {
+        "x": 2,
+        "y": 375,
+        "w": 120,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 120,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-consecrated-ground-3": {
+      "frame": {
+        "x": 2,
+        "y": 251,
+        "w": 119,
+        "h": 122
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 3,
+        "w": 119,
+        "h": 122
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-consecrated-ground-4": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 120,
+        "h": 123
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 2,
+        "w": 120,
+        "h": 123
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-consecrated-ground-5": {
+      "frame": {
+        "x": 126,
+        "y": 127,
+        "w": 120,
+        "h": 122
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 3,
+        "w": 120,
+        "h": 122
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-consecrated-ground-6": {
+      "frame": {
+        "x": 124,
+        "y": 2,
+        "w": 118,
+        "h": 123
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 3,
+        "w": 118,
+        "h": 123
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-consecrated-ground-7": {
+      "frame": {
+        "x": 2,
+        "y": 498,
+        "w": 119,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 4,
+        "w": 119,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-consecrated-ground-8": {
+      "frame": {
+        "x": 2,
+        "y": 621,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-consecrated-ground-9": {
+      "frame": {
+        "x": 124,
+        "y": 375,
+        "w": 120,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-consecrated-ground-10": {
+      "frame": {
+        "x": 2,
+        "y": 127,
+        "w": 122,
+        "h": 122
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 122
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-consecrated-ground-11": {
+      "frame": {
+        "x": 123,
+        "y": 251,
+        "w": 122,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 122,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-consecrated-ground-12": {
+      "frame": {
+        "x": 124,
+        "y": 621,
+        "w": 122,
+        "h": 119
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 122,
+        "h": 119
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-consecrated-ground-13": {
+      "frame": {
+        "x": 126,
+        "y": 743,
+        "w": 123,
+        "h": 117
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 4,
+        "w": 123,
+        "h": 117
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-consecrated-ground-14": {
+      "frame": {
+        "x": 127,
+        "y": 863,
+        "w": 122,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 5,
+        "w": 122,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "uriel-consecrated-ground-15": {
+      "frame": {
+        "x": 2,
+        "y": 863,
+        "w": 123,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 5,
+        "w": 123,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "uriel-consecrated-ground-0",
+      "uriel-consecrated-ground-1",
+      "uriel-consecrated-ground-2",
+      "uriel-consecrated-ground-3",
+      "uriel-consecrated-ground-4",
+      "uriel-consecrated-ground-5",
+      "uriel-consecrated-ground-6",
+      "uriel-consecrated-ground-7",
+      "uriel-consecrated-ground-8",
+      "uriel-consecrated-ground-9",
+      "uriel-consecrated-ground-10",
+      "uriel-consecrated-ground-11",
+      "uriel-consecrated-ground-12",
+      "uriel-consecrated-ground-13",
+      "uriel-consecrated-ground-14",
+      "uriel-consecrated-ground-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 16,
+      "fps": 20,
+      "loop": true,
+      "phases": [
+        [
+          "fire",
+          0
+        ]
+      ],
+      "duration": 800
+    }
+  },
+  "meta": {
+    "id": "uriel-consecrated-ground",
+    "version": 1,
+    "seed": 270,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 251,
+      "h": 981
+    },
+    "logical": {
+      "w": 128,
+      "h": 128
+    },
+    "uniqueFrames": 16
+  }
+}

@@ -29,7 +29,7 @@ function setup(name = "maximus") {
 it.each(["animationcomplete", "animationstop"])("keeps protection through %s and unlocks only on depletion", end => {
     const { hero, enemy, effects } = setup()
     enemy.setScale(1.7)
-    for (const [owner, attacker, scale] of [[hero, enemy, .4], [enemy, hero, enemy.scale * .4]] as const) {
+    for (const [owner, attacker, scale] of [[enemy, hero, enemy.scale * .4]] as const) {
         const gain = vi.fn(), broken = vi.fn()
         owner.on("gain-shield", gain)
         owner.on("shield-broken", broken)
@@ -55,7 +55,7 @@ it.each(["animationcomplete", "animationstop"])("keeps protection through %s and
 })
 
 it("does not restore a broken shield or consume a later grant when the first pulse ends", () => {
-    const { hero, enemy, effects } = setup()
+    const { enemy:hero, hero:enemy, effects } = setup()
     hero.castAbility()
     hero.takeDamage(hero.shield * 2, enemy, "physical")
     expect(hero.shield).toBe(0)

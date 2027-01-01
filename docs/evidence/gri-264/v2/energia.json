@@ -1,0 +1,85 @@
+{
+  "id": "gri264-20261231T230145Z",
+  "runs": [
+    {
+      "items": [],
+      "initial": [
+        45,
+        0
+      ],
+      "base": 1,
+      "speed": 1,
+      "call": 0,
+      "grief": false,
+      "stepMs": 20,
+      "energyPerStep": 0.4399999999999977,
+      "charges": [
+        {
+          "now": 2520,
+          "before": 100,
+          "after": 0
+        },
+        {
+          "now": 7080,
+          "before": 100,
+          "after": 0
+        }
+      ],
+      "impacts": [
+        {
+          "at": 2940,
+          "damage": 90,
+          "effects": 1,
+          "recovery": 1060
+        },
+        {
+          "at": 7420,
+          "damage": 90,
+          "effects": 1,
+          "recovery": 1060
+        }
+      ]
+    },
+    {
+      "items": [
+        "bow"
+      ],
+      "initial": [
+        45,
+        0
+      ],
+      "base": 1,
+      "speed": 1.1,
+      "call": 0,
+      "grief": false,
+      "stepMs": 20,
+      "energyPerStep": 0.48400000000000176,
+      "charges": [
+        {
+          "now": 2280,
+          "before": 100,
+          "after": 0
+        },
+        {
+          "now": 6420,
+          "before": 100,
+          "after": 0
+        }
+      ],
+      "impacts": [
+        {
+          "at": 2720,
+          "damage": 90,
+          "effects": 1,
+          "recovery": 1060
+        },
+        {
+          "at": 6820,
+          "damage": 90,
+          "effects": 1,
+          "recovery": 1060
+        }
+      ]
+    }
+  ]
+}

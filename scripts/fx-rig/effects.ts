@@ -1,4 +1,5 @@
 import { tides } from "../../assets-src/fx/parts/neryssa.ts"
+import { legionEffects } from "../../assets-src/fx/legion-guard/legion.fx.ts"
 import { slimeSplitSplash } from '../../assets-src/fx/slime-split-splash/slime-split-splash.fx.ts'
 import { explosivePumpkin } from '../../assets-src/fx/explosive-pumpkin/explosive-pumpkin.fx.ts'
 import { bloodDrop } from '../../assets-src/fx/blood-drop/blood-drop.fx.ts'
@@ -7,6 +8,7 @@ import { feralThreat } from '../../assets-src/fx/feral-threat/feral-threat.fx.ts
 import { boneShard } from '../../assets-src/fx/bone-shard/bone-shard.fx.ts'
 import { bloodPool } from '../../assets-src/fx/blood-pool/blood-pool.fx.ts'
 import { melisandreFireAura } from "../../assets-src/fx/melisandre-fire-aura/melisandre-fire-aura.fx.ts"
+import { divineFervor } from "../../assets-src/fx/divine-fervor/divine-fervor.fx.ts"
 import { fireball } from "../../assets-src/fx/fireball/fireball.fx.ts"
 import { firehit } from "../../assets-src/fx/firehit/firehit.fx.ts"
 import { explosion } from "../../assets-src/fx/explosion/explosion.fx.ts"
@@ -34,6 +36,7 @@ import { freezingNova } from "../../assets-src/fx/freezing-nova/freezing-nova.fx
 import { soulKnife } from "../../assets-src/fx/soul-knife/soul-knife.fx.ts"
 import { crossbowFlash } from "../../assets-src/fx/crossbow-flash/crossbow-flash.fx.ts"
 import { silverBoltFlash } from "../../assets-src/fx/silver-bolt-flash/silver-bolt-flash.fx.ts"
+import { cassioEffects } from "../../assets-src/fx/parts/last-rites.ts"
 import { silverBolt } from "../../assets-src/fx/silver-bolt/silver-bolt.fx.ts"
 import { lunar } from "../../assets-src/fx/parts/luna.ts"
 import { holybolt } from "../../assets-src/fx/holybolt/holybolt.fx.ts"
@@ -47,7 +50,9 @@ import { holyCross } from '../../assets-src/fx/holy-cross/holy-cross.fx.ts'
 import { druidMist } from '../../assets-src/fx/druid-mist/druid-mist.fx.ts'
 import { natureHeal } from '../../assets-src/fx/nature-heal/nature-heal.fx.ts'
 import { rakeBite } from '../../assets-src/fx/rake-bite/rake-bite.fx.ts'
+import { urielEffects } from '../../assets-src/fx/uriel/uriel.fx.ts'
 import { bearCleave } from '../../assets-src/fx/bear-cleave/bear-cleave.fx.ts'
+import {silvanoFx} from '../../assets-src/fx/silvano/silvano.fx.ts'
 import { arrival } from '../../assets-src/fx/ki-clone-arrival/ki-clone-arrival.fx.ts'
 import { departure } from '../../assets-src/fx/ki-clone-departure/ki-clone-departure.fx.ts'
 import { razor } from '../../assets-src/fx/wind-razor/wind-razor.fx.ts'
@@ -164,6 +169,7 @@ export const effects = [
     crossbowFlash,
     silverBoltFlash,
     silverBolt,
+    ...cassioEffects,
     ...['arrow', 'arcane', 'orb', 'eclipse', 'blessing', 'shield', 'impact', 'trail'].map(lunar),
     holybolt,
     holyHeal,
@@ -176,9 +182,12 @@ export const effects = [
     natureHeal,
     rakeBite,
     bearCleave,
+    ...silvanoFx,
+    ...urielEffects,
     arrival, departure, razor, breeze, source, pulse, receiver,
     flamingOrb,
     melisandreFireAura,
+    divineFervor,
     flameSlash,
     ragnarosLava,
     ragnarosLavaCone,
@@ -201,6 +210,7 @@ export const effects = [
     dragonStar, chaliceStar, chargedStar,
     gravityArrow, gravityOrb, neutronCore, accretionRing, neutronTrail, neutronExplosion, blackHole, gravitySpiral,
     ...tides,
+    ...legionEffects,
     waterOrb, waterOrbLarge, waterSplash, earthDrill, fatePulse, ignition, blast,
     explosivePumpkin,
     deathbolt, drainSource, drainPulse, drainReceiver, soulParticles,

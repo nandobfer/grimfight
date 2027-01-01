@@ -1,0 +1,1 @@
+Usar SFX_SOURCE e SFX_VSCO do piloto com pnpm audio:import legiao-maximus e pnpm audio:check legiao-maximus. Amostras CC0 identificadas na conferência.

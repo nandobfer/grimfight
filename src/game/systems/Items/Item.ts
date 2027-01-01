@@ -36,6 +36,7 @@ export class Item {
     name: string
     descriptionLines: string[]
     sprite: Phaser.GameObjects.Image
+    inherited = false
     scene: Game
     user?: Creature
     temporarySource?: "thiefsgloves"
@@ -201,6 +202,15 @@ export class Item {
 
     private hideBorder() {
         this.border.setVisible(false)
+    }
+
+    /** A stationary pointer won't emit pointerout when its equipped icon disappears. */
+    hideEquippedIcon() {
+        this.sprite.setVisible(false)
+        if (!this.border.visible) return
+        this.scene.tweens.killTweensOf(this.border)
+        this.hideBorder()
+        if (!this.hoverSuspended()) this.resetTooltip()
     }
 
     readonly amplifiesAttackDamage: boolean = false

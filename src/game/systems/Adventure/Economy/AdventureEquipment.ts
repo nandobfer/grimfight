@@ -200,7 +200,8 @@ export class AdventureEquipment {
             }
         })
         u.hud?.showHealth()
-        u.hud?.showResource(u.mana, u.maxMana)
+        u.hud?.showResource(u.getCurrentResourceValue(), u.getCurrentResourceMax())
         u.hud?.showShield()
+        ;(u as Character).bond?.sync(this)
     }
 }

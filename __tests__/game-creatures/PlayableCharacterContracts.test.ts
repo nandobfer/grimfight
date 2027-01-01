@@ -14,6 +14,7 @@ type CharacterContract = {
 
 /** Intermediate `Character` subclasses shared by several playable classes (src/game/creature/character). */
 const intermediateClasses: Record<string, string> = {
+    CleaveCharacter: "CleaveCharacter.ts",
     AlternatingAttackCharacter: "AlternatingAttackCharacter.ts",
 }
 const characterDir = join(process.cwd(), "src/game/creature/character")
@@ -33,8 +34,10 @@ const helperFiles = new Set([
     "FandralFlameSlash.ts",
     "FrankAttack.ts",
     "HelynaForms.ts",
+    "UrielRules.ts",
     "IagoDice.ts",
     "LaherceVolley.ts",
+    "LastRites.ts",
     "LucioPoisonBubble.ts",
     "MaricuriAlchemy.ts",
     "NalaSerpents.ts",
@@ -57,16 +60,19 @@ const characterContracts: CharacterContract[] = [
     { file: "Arthas.ts", className: "Arthas", registryName: "arthas", baseClass: "AlternatingAttackCharacter" },
     { file: "Banguela.ts", className: "Banguela", registryName: "banguela", baseClass: "AlternatingAttackCharacter" },
     { file: "Barbarian.ts", className: "Barbarian", registryName: "grok" },
+    { file: "Cassio.ts", className: "Cassio", registryName: "cassio", docHeading: "Cássio · Últimos Ritos" },
     { file: "Chichi.ts", className: "Chichi", registryName: "chichi" },
     { file: "Clover.ts", className: "Clover", registryName: "clover" },
     { file: "Dracula.ts", className: "Dracula", registryName: "dracula" },
     { file: "Dranho.ts", className: "Dranho", registryName: "dranho" },
     { file: "Edno.ts", className: "Edno", registryName: "edno" },
-    { file: "Helyna.ts", className: "Helyna", registryName: "helyna" },
+    { file: "Helyna.ts", className: "Helyna", registryName: "helyna", baseClass: "CleaveCharacter" },
+    { file: "Uriel.ts", className: "Uriel", registryName: "uriel", baseClass: "CleaveCharacter" },
     { file: "Iago.ts", className: "Iago", registryName: "iago" },
     { file: "Fandral.ts", className: "Fandral", registryName: "fandral" },
     { file: "Frank.ts", className: "Frank", registryName: "frank" },
     { file: "Freud.ts", className: "Freud", registryName: "freud", baseClass: "AlternatingAttackCharacter" },
+    { file: "Godric.ts", className: "Godric", registryName: "godric" },
     { file: "Jacrost.ts", className: "Jacrost", registryName: "jacrost" },
     { file: "Lalatina.ts", className: "Lalatina", registryName: "lalatina", baseClass: "AlternatingAttackCharacter" },
     { file: "Lizwan.ts", className: "Lizwan", registryName: "lizwan" },
@@ -89,6 +95,7 @@ const characterContracts: CharacterContract[] = [
     { file: "Rodolfo.ts", className: "Rodolfo", registryName: "rodolfo" },
     { file: "Saulo.ts", className: "Saulo", registryName: "saulo" },
     { file: "Silvia.ts", className: "Silvia", registryName: "silvia" },
+    { file: "Silvano.ts", className: "Silvano", registryName: "silvano" },
     { file: "Sorita.ts", className: "Sorita", registryName: "sorita" },
     { file: "Sorcerer.ts", className: "Sorcerer", registryName: "jadis" },
     { file: "Statikk.ts", className: "Statikk", registryName: "statikk", baseClass: "AlternatingAttackCharacter" },

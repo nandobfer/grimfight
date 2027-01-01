@@ -36,10 +36,10 @@ it("só decodifica os pacotes do catálogo e das ações atuais", async () => {
     const { version } = await import("../../src/game/systems/Adventure/Multiplayer/AdventureLobby")
     const decoder = new AdventureProtocol()
     const receive = (v: string) => decoder.decode(JSON.stringify({ kind: "hello", room: "r", attempt: "a", v, data: "bolor" }), false)
-    expect(receive(version.replace("pilots-5", "pilots-4"))).toBeUndefined()
-    for (const previous of [12, 13, 14]) {
-        expect(receive(version.replace(/actions-\d+$/, `actions-${previous}`))).toBeUndefined()
-    }
+    for (const previous of ["pilots-6", "pilots-5", "pilots-4"])
+        expect(receive(version.replace("pilots-7", previous))).toBeUndefined()
+    for (const previous of ["actions-18", "actions-17", "actions-16", "actions-15", "actions-14", "actions-13", "actions-12"])
+        expect(receive(version.replace(/actions-\d+$/, previous))).toBeUndefined()
     expect(receive(version)?.data).toBe("bolor")
 })
 it("o receptor valida vítima, visibilidade e autoria dos esporos", async () => {

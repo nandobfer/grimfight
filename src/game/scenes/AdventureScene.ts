@@ -186,6 +186,7 @@ export class AdventureScene extends Game {
         })
         this.nav = new DungeonNavigation(this.geometry)
         this.sight = new DungeonVisibility(this.geometry, session?.host ?? true)
+        this.legionSight=p=>this.living.some(u=>u.active&&this.sight.sees(u,p))
         this.geometry.interaction.visible = (hero, b) => this.sight.door(hero, b)
         const entry = world(map.room("entrada"))
         this.installPhysicsTiming()
@@ -226,6 +227,7 @@ export class AdventureScene extends Game {
             this.spawn(u, point.x, point.y)
             if (!freeSpawn(u.body, this.geometry.floor, this.party.map(p => p.unit.body))) throw Error('Entrada ocupada')
             const p = new Participant(u, name as Pilot, encounter, this.sight, m.hero!)
+            if (u.bond) u.bond.seat = p.seat
             this.party.push(p)
             this.living.push(u)
             if (encounter === this.encounter) {
@@ -440,7 +442,7 @@ export class AdventureScene extends Game {
         ai.leader=master
         if(u.name==='chichi'&&master.stance==='back')ai.decide=()=>u.withTargetUpdate()
         u.control=ai
-        if(u.name!=='chichi')u.adventureCombat=new AdventureCombatState(u,()=>{})
+        if(u.name!=='chichi'&&master.name!=="silvano")u.adventureCombat=new AdventureCombatState(u,()=>{})
         u.disableInteractive()
         const remove=()=>u.destroy(true)
         master.once('destroy',remove)
@@ -601,6 +603,7 @@ export class AdventureScene extends Game {
             this.audioDirector.exploration.tick(this.combatClock.nowMs)
         }
         this.formation.recruit.draw(this.living)
+        this.events.emit("adventure-postphysics")
         this.replication?.after(this.combatClock.frameDeltaMs)
         this.lighting.sync()
         if (this.view) this.fog.sync(this.view, this.lighting.simplified)
@@ -613,7 +616,7 @@ export class AdventureScene extends Game {
         this.drawMarkers()
         const hero = this.hero
         const visible = this.encounter.phase === "playing" && hero.active && hero.health > 0
-        this.rangeRing.setVisible(visible)
+        this.rangeRing.setVisible(visible && hero.visible)
         if (!visible) return
         this.rangeRing.setPosition(hero.x, hero.y)
         const radius = hero.calculateAttackRange()
@@ -825,6 +828,7 @@ export class AdventureScene extends Game {
     }
     private advanceCombat = () => {
         if (this.state !== 'fighting') return
+        if(!this.isAdventureReplica)for(const hero of this.playerTeam.getChildren())hero.bond?.explore(this.expedition.phase==="battle",this.economy.gear)
         for (const u of this.playerTeam.getChildren(true)) {
             const state = u.adventureCombat
             if (!state) continue

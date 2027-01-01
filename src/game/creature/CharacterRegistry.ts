@@ -14,8 +14,11 @@ import { Sorcerer } from "./classes/Sorcerer"
 import { Statikk } from "./classes/Statikk"
 import { Necromancer } from "./classes/Necromancer"
 import { Luna } from "./classes/Luna"
+import { Silvano } from "./classes/Silvano"
+import { Uriel } from "./classes/Uriel"
 import { Helyna } from "./classes/Helyna"
 import { Arthas } from "./classes/Arthas"
+import { Cassio } from "./classes/Cassio"
 import { Vania } from "./classes/Vania"
 import { Banguela } from "./classes/Banguela"
 import { Frank } from "./classes/Frank"
@@ -33,6 +36,7 @@ import { Ragnaros } from "./classes/Ragnaros"
 import { Yue } from "./classes/Yue"
 import { Jacrost } from "./classes/Jacrost"
 import { Melisandre } from "./classes/Melisandre"
+import { Godric } from "./classes/Godric"
 import { Dranho } from "./classes/Dranho"
 import { Robilton } from "./classes/Robilton"
 import { Silvia } from "./classes/Silvia"
@@ -155,5 +159,9 @@ CharacterRegistry.register("rodolfo", Rodolfo)
 CharacterRegistry.register("sorita", Sorita)
 CharacterRegistry.register("iago", Iago)
 CharacterRegistry.register("edno", Edno)
+CharacterRegistry.register("silvano", Silvano)
+CharacterRegistry.register("uriel", Uriel)
 CharacterRegistry.register("bolor", Bolor)
 CharacterRegistry.register("neryssa", Neryssa)
+CharacterRegistry.register("godric", Godric)
+CharacterRegistry.register("cassio", Cassio)

@@ -1,5 +1,9 @@
 # Audio Rig · efeitos do Grim Fight
 
+**Uriel.** Em Debug → Sons → Uriel, confira as três variantes de cada fase. `assets-src/audio/packages/uriel-01/forja.py` sintetiza os efeitos originais sem gravações externas. `pnpm audio:check uriel-01` confere os arquivos contra o manifesto.
+
+**Godric · GRI-268.** `pnpm audio:import godric-01` executa a síntese offline de `assets-src/audio/packages/godric-01/forja.py` no ambiente do Audio Rig. Sino grave, parciais metálicos e coro sintetizado, sem amostras externas. Confira `sources.json` e `conferencia.json`. Em Debug → Sons → Godric, compare A/B/C e depois ouça a oração [em combate](evidence/gri-268/README.md).
+
 **S26 · música e avisos.** `BossStrikeAudio` mantém a música atenuada durante o preparo audível do Arquidemônio, Serafim e Dragão Ancião, inclusive nos intervalos entre o aviso e a camada contínua. A prioridade das vozes e os preparos ativos usam uma única redução em `AudioMixer`. Cada aviso libera sua participação ao sair de vista, ser interrompido ou resolver. [Roteiro do Sopro](evidence/gri-261/README.md).
 
 **S17 · Exploração da Aventura.** Em Debug → Sons, procure `exploracao-17` para ouvir as variantes A/B/C. As sequências **Exploração · Sala comum**, **Exploração · Tesouro** e **Exploração · Expedição** incluem as referências do piloto. [Produção offline, leitura de `audio / explorar` e roteiro em jogo](evidence/gri-258/README.md).
@@ -147,6 +151,14 @@ Com as variáveis acima, rode `pnpm audio:generate progressao-20`. Use o caminho
 
 A receita da S20 importa os componentes de `piloto-01/forja.py`. Ao criar uma revisão, produza em pasta externa vazia, revise os manifestos gerados ao lado de `masters` e as gravações CC0 antes de incorporar os manifestos. A geração regular compara as saídas com os hashes versionados. [Créditos](../assets-src/audio/packages/progressao-20/guia.txt) · [Escuta e medições](evidence/gri-240/README.md).
 
+## Silvano (GRI-264)
+
+O pacote `alcateia-264` registra disparo, impacto, Chamado por espécie, Luto, patada, mordida e rasante. A fonte procedural está em `assets-src/audio/packages/alcateia-264/forja.py`.
+
 ## Bolor · efeitos sintetizados
 
 `pnpm audio:generate bolor-263` sintetiza o contato, a eclosão e o retorno de cura em `assets-src/audio/packages/bolor-263/forja.ts`. O gerador usa o executável `ffmpeg` do PATH ou `FFMPEG` (exportação inicial: binário Linux x64 do pacote `@ffmpeg-installer/linux-x64` 4.1.0). Não requer acervo externo. Mede pico com sobreamostragem, início e cauda após decodificar. Confira arquivos e hashes com `pnpm audio:check bolor-263`.
+
+## Legião dos Caídos (GRI-266)
+
+A receita `legiao-maximus/forja.py` usa as amostras CC0 conferidas do piloto e as variáveis `SFX_SOURCE` e `SFX_VSCO`. `pnpm audio:import legiao-maximus` renderiza o catálogo e `pnpm audio:check legiao-maximus` confere os arquivos. Os impactos sobrepostos da ordem são misturados antes da codificação.

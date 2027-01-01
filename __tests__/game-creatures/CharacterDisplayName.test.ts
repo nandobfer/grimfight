@@ -15,6 +15,7 @@ import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { readFileSync } from "node:fs"
 import { CHARACTER_DISPLAY_NAMES, characterDisplayName, localizeCharacterText, minionSourceName, renamedCharacter } from "../../src/game/creature/CharacterDisplayName"
 import { characterDetails } from "../../src/game/systems/Adventure/AdventureCharacterPresentation"
+import { heroDisplayName } from "../../src/game/systems/Adventure/Lobby/AdventureHeroCatalog"
 import type { Creature } from "../../src/game/creature/Creature"
 
 /** The text the previous version built: the same sentence with the former names. */
@@ -30,16 +31,32 @@ const REGISTERED_KEYS = [
     "mordred", "maximus", "laherce", "megumin", "jadis", "lizwan", "zairon", "grok", "statikk", "helyna", "arthas",
     "vania", "banguela", "frank", "reno", "dracula", "rukia", "ymir", "chichi", "lalatina", "melo", "freud", "fandral",
     "rokmora", "ragnaros", "yue", "jacrost", "melisandre", "dranho", "robilton", "silvia", "clover", "saulo", "lucio",
-    "bolor", "nala", "antonio", "maricuri", "rodolfo", "sorita", "iago", "edno", "neryssa", "luna",
+    "bolor", "nala", "antonio", "maricuri", "rodolfo", "sorita", "iago", "edno", "neryssa", "godric", "cassio", "silvano", "uriel", "luna",
 ]
 
 /** Franchise names the player must no longer see. */
 const FORMER_NAMES = ["Megumin", "Lalatina", "Banguela", "Arthas", "Ragnaros", "Fandral", "Rukia", "Chichi", "Melisandre", "Jadis", "Statikk", "Guinsoo"]
 
 describe("nome exibido dos personagens", () => {
-    it("as chaves internas continuam as mesmas e todo nome novo pertence a um personagem registrado", () => {
+    it("exibe apenas Cássio, com acento, na Torre e na Aventura", () => {
+        const definition = CharacterRegistry.definition("cassio")
+        expect(definition.name).toBe("cassio")
+        expect(characterDisplayName("cassio")).toBe("Cássio")
+        expect(definition.displayName).toBe("Cássio")
+        expect(definition.sheet(1).displayName).toBe("Cássio")
+        expect(heroDisplayName("cassio")).toBe("Cássio")
+    })
+
+    it("preserva as chaves dos jogáveis e os nomes das feras invocadas", () => {
         expect([...CharacterRegistry.getAllRegistered()].sort()).toEqual([...REGISTERED_KEYS].sort())
-        for (const key of Object.keys(CHARACTER_DISPLAY_NAMES)) expect(CharacterRegistry.has(key)).toBe(true)
+        const beasts = { pastor_bear: "Urso Guardião", pastor_wolf: "Lobo Predador", pastor_raven: "Corvo Agourento" }
+        for (const [key, name] of Object.entries(beasts)) {
+            expect(characterDisplayName(key)).toBe(name)
+            expect(CharacterRegistry.has(key)).toBe(false)
+        }
+        for (const key of Object.keys(CHARACTER_DISPLAY_NAMES)) {
+            expect(CharacterRegistry.has(key) || Object.prototype.hasOwnProperty.call(beasts, key), key).toBe(true)
+        }
     })
 
     it("os renomeados mostram o nome novo e os demais a chave com inicial maiúscula", () => {

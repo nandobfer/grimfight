@@ -87,6 +87,8 @@ Pendente de conferência visual na prévia: item recusado voltando ao personagem
 ### Thiefsgloves
 Thiefsgloves possui restrição especial de equipamento e gera itens temporários por rodada. Ele escuta mudança de estado da cena para equipar e limpar esses itens, removendo listeners e sprites temporários em cleanup.
 
+Na Torre, as Luvas de Silvano fazem o sorteio em `before-fighting`. Assim as réplicas das feras já estão equipadas e escutando `gamestate` quando os itens de abertura disparam. A limpeza continua na volta a `idle`.
+
 Itens gerados por Thiefsgloves sao marcados como temporarios. Eles nao entram no DTO de personagem nem na lista persistida da bolsa, e saves antigos com itens extras junto da luva carregam apenas a propria luva.
 
 ## Fixes
@@ -94,3 +96,7 @@ Itens gerados por Thiefsgloves sao marcados como temporarios. Eles nao entram no
 - Combinar um componente arrastado de um personagem para outro deixava o componente na origem, com bônus e save duplicados. A transferência agora é planejada antes de consumir, retira cada componente uma única vez e grava apenas o resultado. Mover entre personagens também recalcula a origem, e arrastar, combinar ou desequipar ficou bloqueado durante o combate, inclusive quando a luta começa no meio do gesto.
 
 Toda chave de item requer uma definição em `itemRigs` com categoria idêntica à do registry.
+
+## Silvano
+
+`WildBeast.inherit` conserva uma réplica funcional por mestre, posição e item, sem sprite ou transferência. As luvas espelham os itens temporários sorteados pelo mestre. A mochila, receitas e venda operam sobre os originais.
