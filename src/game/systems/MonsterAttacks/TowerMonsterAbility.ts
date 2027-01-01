@@ -297,6 +297,17 @@ export function prepareCommonCast(owner: Creature, species: CommonAbilityName): 
 
 // ---- bosses ---------------------------------------------------------------------------------
 
+/** Cast only the spell named in the original species profile, without a boss cycle. */
+export function prepareShadowSpell(owner: Creature, pattern: BossPattern): TowerCast | undefined {
+    const kind = pattern.findIndex(attack => attack.name === owner.abilityName)
+    if (kind < 0) return
+    const attack = pattern[kind]
+    const targets = nearestTargets(owner, enemiesOf(owner))
+    if (!targets.length) return
+    const strike = buildTowerStrike(attack, kind, placedBody(owner), targets, arenaOf(owner), 0)
+    if (strike) return { strike, animation: attack.animation, impact: s => resolveSpeciesStrike(owner, attack, s) }
+}
+
 /**
  * The dungeon pattern of a boss in the Tower: each full mana bar casts the next strike of the
  * original pattern, in order, starting again from the first strike every round.
@@ -334,7 +345,7 @@ export class TowerBossPattern {
             const cycle = Math.floor((this.index + attempt) / this.pattern.length)
             const strike = buildTowerStrike(attack, kind, { x: owner.x, y: owner.y, extents: bodyExtentsOf(owner) }, targets, arenaOf(owner), cycle)
             if (!strike) continue
-            const cast: TowerCast = { strike, animation: attack.animation, impact: (s) => this.resolve(attack, s) }
+            const cast: TowerCast = { strike, animation: attack.animation, impact: (s) => resolveSpeciesStrike(owner, attack, s) }
             this.planned = { cast, next: this.index + attempt + 1 }
             return cast
         }
@@ -354,17 +365,16 @@ export class TowerBossPattern {
     get completedCycles() {
         return this.cycles
     }
+}
 
-    private resolve(attack: BossAttack, strike: Strike) {
-        const owner = this.owner
-        owner.onBossStrike?.()
-        if (attack.shape === "strip" && attack.charge && !owner.rooted) {
-            const end = strike.points[0]
-            if (isFreeLanding(end, bodyExtentsOf(owner), attack.freeDestination ? landingWorld(owner) : { ...landingWorld(owner), occupied: [] })) owner.teleportTo(end.x, end.y)
-        }
-        const raw = owner[attack.attribute] * towerStrikeFactor(attack)
-        const kind = attack.shape === "circles" ? attack.control : undefined
-        const control = kind ? (t: Creature) => bind(owner, t, kind) : undefined
-        hitAll(owner, strike, "normal", raw, control, attack.basic ? "basic-attack" : undefined)
+function resolveSpeciesStrike(owner: Creature, attack: BossAttack, strike: Strike) {
+    owner.onBossStrike?.()
+    if (attack.shape === "strip" && attack.charge && !owner.rooted) {
+        const end = strike.points[0]
+        if (isFreeLanding(end, bodyExtentsOf(owner), attack.freeDestination ? landingWorld(owner) : { ...landingWorld(owner), occupied: [] })) owner.teleportTo(end.x, end.y)
     }
+    const raw = owner[attack.attribute] * towerStrikeFactor(attack)
+    const kind = attack.shape === "circles" ? attack.control : undefined
+    const control = kind ? (t: Creature) => bind(owner, t, kind) : undefined
+    hitAll(owner, strike, "normal", raw, control, attack.basic ? "basic-attack" : undefined)
 }

@@ -23,7 +23,7 @@ export class Thiefsgloves extends Item {
 
     override applyModifier(creature: Creature): void {
         creature.critChance += 30
-        if (this.expedition || this.inherited) return
+        if (this.expedition || (this.inherited && !creature.royalShadow)) return
 
         const scope = this.modifierScope(creature)
 
@@ -49,11 +49,15 @@ export class Thiefsgloves extends Item {
     }
 
     override cleanup(creature: Creature): void {
-        if (!this.inherited && !this.expedition && !creature.isRefreshing) this.clearItems(creature)
+        if ((!this.inherited || creature.royalShadow) && !this.expedition && !creature.isRefreshing) this.clearItems(creature)
     }
 
     clearItems(creature: Creature) {
         for (const item of this.items) {
+            if (item.inherited) {
+                creature.equipment.detach(item)
+                continue
+            }
             creature.unequipItem(item, true)
             item.sprite.destroy(true)
         }
@@ -78,8 +82,14 @@ export class Thiefsgloves extends Item {
             excludeList.push(item.key)
         }
 
-        const randomItem = ItemRegistry.randomCompleted(this.scene, excludeList)
+        const randomItem = ItemRegistry.randomCompleted(this.scene, excludeList, !!creature.royalShadow)
         randomItem.temporarySource = "thiefsgloves"
+        if (creature.royalShadow) {
+            randomItem.inherited = true
+            this.items.add(randomItem)
+            creature.equipment.attach(randomItem)
+            return
+        }
         randomItem.removeDragHandlers()
         randomItem.snapToCreature(creature)
         this.items.add(randomItem)

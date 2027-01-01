@@ -162,7 +162,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         const monarch=owners.get(m.owner)==="serginho"
         if(m.summoner!==undefined){
             const caster=s.actors.find(t=>t.id===m.summoner)
-            requireValid(monarch&&!m.shadow&&!!caster?.active&&caster.summon?.owner===m.owner&&!!caster.summon.shadow&&
+            requireValid(monarch&&!m.shadow&&!!caster&&caster.health>0&&caster.summon?.owner===m.owner&&!!caster.summon.shadow&&
+                (caster.active||caster.summon.shadow.absorbed)&&
                 (caster.name==='skeleton_necromancer'&&skeletonSummons.includes(a.name)||caster.name==='lich'&&a.name==='skeleton'))
         }
         if(m.shadow){

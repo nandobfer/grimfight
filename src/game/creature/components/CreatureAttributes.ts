@@ -86,7 +86,16 @@ export class CreatureAttributes {
         this.owner.armorPenetration = 0
     }
 
+    private assimilationSpeed = 0
+
+    setAssimilationSpeed(factor = 0) {
+        const speed = this.owner.attackSpeed - this.assimilationSpeed
+        this.assimilationSpeed = speed * factor
+        this.owner.attackSpeed = speed + this.assimilationSpeed
+    }
+
     calculateSpeeds() {
+        this.assimilationSpeed = 0
         Object.assign(this.owner, computeCreatureSpeeds(this.owner))
     }
 
@@ -142,7 +151,7 @@ export class CreatureAttributes {
     addPercent(stat: AttributeStatus, percent: number) {
         if (stat === "attackDamage") return this.addDamagePercent(percent)
         if (stat === "abilityPower") return this.addPowerPercent(percent)
-        const baseValue = this.owner[stat]
+        const baseValue = this.owner[stat] - (stat === "attackSpeed" ? this.assimilationSpeed : 0)
         this.owner[stat] += (baseValue * percent) / 100
     }
 

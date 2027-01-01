@@ -14,7 +14,7 @@ import { drawStrike } from "../../MonsterAttacks/StrikeEffects"
 import type { Strike } from "../../MonsterAttacks/StrikeGeometry"
 
 import {monsterNames} from '../../../creature/monsters/MonsterRoster'
-import {shadowMark} from '../../../fx/SerginhoFx'
+import {shadowFxAt,shadowMark} from '../../../fx/SerginhoFx'
 type Minion = {
     shadow?:{id:string;quality:string;boss:boolean}
     tint?:number
@@ -54,7 +54,8 @@ type Beam = { owner: number; target: number; sources: number[] }
 type Strand = { start: Point; lateralOffset: number; progress: number }
 type Chain = { id: string; depth: number; left: Strand; right: Strand; end: Point; pull?: number }
 type TideFrame = Point & {owner:number; id:number; angle:number; offensive:boolean}
-type Effects = { minions: Minion[]; beams: Beam[]; chains: Chain[]; tides?:TideFrame[] }
+type Absorbed = {id:string; owner:number; shadow:string; x:number; y:number}
+type Effects = { minions: Minion[]; beams: Beam[]; chains: Chain[]; tides?:TideFrame[]; absorbed?:Absorbed[] }
 
 /** Only presentation objects live on the peer. No secondary combat groups or physics. */
 export class AdventureA10Events {
@@ -80,6 +81,7 @@ export class AdventureA10Events {
     private mists = new Map<string, RenewingMistChannel>()
     private chains = new Map<string, { fx: SilviaChainsFx; strands: Strand[] }>()
     private waves=new Map<string,LifeTideFx>()
+    private absorbed=new Map<string,Absorbed>()
     constructor(
         private game: Game,
         private actors: Creature[],
@@ -90,7 +92,12 @@ export class AdventureA10Events {
         const minions: Minion[] = [],
             beams: Beam[] = [],
             chains: Chain[] = []
-        for (const u of this.game.playerTeam.minions.getChildren(false, true)) {
+        const absorbed:Absorbed[]=[]
+        for (const u of this.game.playerTeam.minions.getChildren()) {
+            if(u.royalShadow?.absorbed && u.master?.visible){
+                absorbed.push({id:u.id,owner:this.actors.indexOf(u.master),shadow:u.royalShadow.data.id,x:u.x,y:u.y})
+            }
+            if(!u.active)continue
             if (!u.master || !u.visible) continue
             const mist = u.name === "chichi" ? (u as Chichi).soothingMist?.target as Creature | undefined : undefined
             const warning = u.name === "skeleton_cryomancer" ? (u as SkeletonCryomancer).blizzard.warning : undefined
@@ -136,10 +143,26 @@ export class AdventureA10Events {
             }
             if (u.name === "silvia") for (const chain of (u as Silvia).visualChains()) chains.push({ ...chain, id: `${owner}:${chain.id}` })
         })
-        return { minions, beams, chains, tides }
+        return { minions, beams, chains, tides, absorbed }
     }
-    apply(state: Effects) {
+    apply(state: Effects, sync=false) {
         if (!state || !Array.isArray(state.minions) || !Array.isArray(state.beams) || !Array.isArray(state.chains)) return
+        // Full frames establish the current state silently. Only edges between live frames play FX.
+        const absorbed=new Map<string,Absorbed>()
+        const transforming=new Set<Creature>()
+        if(Array.isArray(state.absorbed))for(const a of state.absorbed){
+            if(!a||!Number.isSafeInteger(a.owner)||!/^summon:\d+$/.test(a.id)||!Number.isFinite(a.x)||!Number.isFinite(a.y)||
+                typeof a.shadow!=='string'||!a.shadow||absorbed.has(a.id))continue
+            const owner=this.actors[a.owner], prior=this.minions.get(a.id)
+            if(owner?.name!=='serginho'||!owner.visible)continue
+            if(prior&&(prior.unit.owner!==a.owner||prior.unit.shadow?.id!==a.shadow))continue
+            absorbed.set(a.id,a)
+            if(!sync&&prior?.sprite.visible){
+                shadowFxAt(this.game,{...a,visible:true,depth:prior.unit.depth},'absorb',owner)
+                transforming.add(owner)
+            }
+        }
+        for(const owner of transforming)shadowFxAt(this.game,owner,'transform')
         const live = new Set<string>()
         if(Array.isArray(state.tides))for(const t of state.tides){
             if(!t || this.actors[t.owner]?.name!=='neryssa'||!Number.isSafeInteger(t.id)||
@@ -157,6 +180,7 @@ export class AdventureA10Events {
         for (const m of state.minions) {
             if (
                 !m ||
+                absorbed.has(m.id) ||
                 !/^summon:\d+$/.test(m.id) ||
                 !Number.isSafeInteger(m.owner)||!this.actors[m.owner] ||
                 (m.shadow&&(this.actors[m.owner].name!=="serginho"||typeof m.shadow.id!=="string"||!m.shadow.id||
@@ -184,6 +208,9 @@ export class AdventureA10Events {
                 entry.mark.setPosition(m.x,m.y+5).setDepth(m.depth+2)
             }
             entry.sprite.setPosition(m.x, m.y).setFrame(m.frame).setScale(m.scale).setDepth(m.depth).setAlpha(m.alpha)
+            const suspended=this.absorbed.get(m.id)
+            if(!sync&&suspended&&suspended.owner===m.owner&&suspended.shadow===m.shadow?.id)
+                shadowFxAt(this.game,entry.sprite,'return')
             if(m.shadow||this.actors[m.owner].name==="silvano")entry.sprite.setTint(m.tint??0xffffff)
             else if (m.name !== "chichi") entry.sprite.setTint(0x6645aa)
             if (validWarning(m.warning)) {
@@ -224,6 +251,7 @@ export class AdventureA10Events {
                 m.ring?.destroy()
                 this.minions.delete(id)
             }
+        this.absorbed=absorbed
         // A clone may heal another summon later in the same snapshot.
         for (const [id, beam] of this.mists) if (!live.has(id)) {
             beam.destroy()

@@ -97,3 +97,5 @@ Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e 
 ## Serginho e a Guarda Real (GRI-273)
 
 O anfitrião resolve a extração. A réplica recebe o resultado associado à vítima e ao andar, a forma no quadro de combate, as sombras visíveis em AdventureA10Events e a composição na ficha. As mudanças de rolagens de Destiny invalidam a ficha dos personagens afetados.
+
+O quadro também identifica as sombras absorvidas por dono, ID de invocação, ID permanente e posição. Ao comparar quadros consecutivos, o convidado apresenta a sucção de cada sombra visível, a transformação do dono e o retorno das mesmas unidades. A sincronização completa restabelece essas identidades sem repetir os efeitos.

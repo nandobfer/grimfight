@@ -1,5 +1,6 @@
 import {MonsterRegistry} from '../../monsters/MonsterRegistry'
 import {ItemRegistry} from '../../../systems/Items/ItemRegistry'
+import {Thiefsgloves} from '../../../systems/Items/completed/Thiefsgloves'
 import {saveItem} from '../../../systems/Items/SavedItem'
 import {computeCR} from '../../../tools/ChallengeRating'
 import {CREATURE_PROFILE_KEYS,type CreatureBaseStats} from '../../CreatureProfile'
@@ -29,6 +30,7 @@ export class ShadowBinding {
         for(const key of CREATURE_PROFILE_KEYS)if(key!=='abilityName')u[key]=data.base[key]
         if(data.boss)u.baseScale*=1.12
         u.reset()
+        u.royalShadow=this
         for(const [index,i] of data.equipment.entries()){
             const item=ItemRegistry.create(i,u.scene,true)
             item.inherited=true
@@ -36,7 +38,6 @@ export class ShadowBinding {
             if(owner.control)item.expedition={hits:0,elapsed:0,spent:false,preview:false}
             u.equipment.attach(item)
         }
-        u.royalShadow=this
         u.refreshStats()
         u.health=u.maxHealth
         u.setTint(data.boss?0xe3a2ff:data.quality==='Comum'?0x744698:data.quality==='Elite'?0x9254db:0xc170ff)
@@ -46,6 +47,16 @@ export class ShadowBinding {
         data.strength=computeCR({baseMaxHealth:u.maxHealth,baseAttackDamage:u.attackDamage+magicWeight*u.abilityPower,
             baseArmor:u.armor,baseCritChance:u.critChance,baseCritDamageMultiplier:u.critDamageMultiplier,
             baseAttackSpeed:u.attackSpeed,baseSpeed:u.speed,baseAttackRange:u.attackRange})
+        // Mid-round extractions missed the fighting event. Rank permanent gear before drawing.
+        if(u.scene.state==='fighting')for(const item of u.items){
+            if(item instanceof Thiefsgloves&&!item.expedition){
+                item.equipRandomItem(u)
+                item.equipRandomItem(u)
+                u.refreshStats()
+                u.health=u.maxHealth
+                break
+            }
+        }
         if(owner.control)owner.scene.events.emit('adventure-summon',u)
         this.move(point)
         if(u.scene?.textures?.exists?.('fx-serginho-mark')){

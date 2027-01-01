@@ -1,6 +1,6 @@
 import { lairCommon } from '../../systems/MonsterAttacks/DragonStrike'
 import { BOSS_SPECIES, type BossSpecies } from "../../systems/MonsterAttacks/MonsterAttackPatterns"
-import { prepareCommonCast, TowerBossPattern, TowerMonsterAbility, type TowerCast } from "../../systems/MonsterAttacks/TowerMonsterAbility"
+import { prepareCommonCast, prepareShadowSpell, TowerBossPattern, TowerMonsterAbility, type TowerCast } from "../../systems/MonsterAttacks/TowerMonsterAbility"
 import type { CommonAbilityName } from "../../systems/MonsterAttacks/TowerMonsterBalance"
 import { towerBossBalance } from "../../systems/MonsterAttacks/TowerMonsterBalance"
 import type { Monster } from "./Monster"
@@ -31,13 +31,15 @@ export class DungeonAbility {
     canStart(): boolean {
         if (this.owner.control&&!this.owner.royalShadow) return true
         if (this.runner.active) return false
-        this.planned = this.pattern ? this.pattern.prepare() : prepareCommonCast(this.owner, (this.species as { common: CommonAbilityName }).common)
+        this.planned = "common" in this.species ? prepareCommonCast(this.owner, this.species.common)
+            : this.owner.royalShadow ? prepareShadowSpell(this.owner, BOSS_SPECIES[this.species.boss].pattern)
+            : this.pattern?.prepare()
         return !!this.planned
     }
 
     cast(): boolean | void {
         if (this.owner.control&&!this.owner.royalShadow) return
-        const cast = this.pattern ? this.pattern.take() : this.planned
+        const cast = this.pattern && !this.owner.royalShadow ? this.pattern.take() : this.planned
         this.planned = undefined
         if (!cast) return false
         this.runner.start(cast)

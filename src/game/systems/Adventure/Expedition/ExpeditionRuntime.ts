@@ -737,6 +737,7 @@ export class ExpeditionRuntime {
                     for (const ch of this.channels.values()) ch.cancel()
                     this.party.flushExperience()
                     for(const p of this.party.people)p.unit.army?.finish()
+                    for(const n of this.party.npc.values())n.unit.army?.finish()
                     for (const p of this.party.humans) this.raise(p.unit, 1)
                     for (const n of this.party.npc.values()) this.raise(n.unit, 1)
                     this.warning = `Vitória! +30 ouro · Nível ${this.party.experience.progress.level} · Escadaria ao norte`

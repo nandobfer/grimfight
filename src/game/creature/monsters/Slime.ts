@@ -288,12 +288,13 @@ export class Slime extends Monster {
 
         this.splitSplashTimer = this.scene.time.delayedCall(duration, () => {
             this.splitSplashTimer = undefined
-            if (!this.active) return
+            if (!this.active && !this.royalShadow?.absorbed) return
 
             this.isSplitting = false
             this.attackLocked = false
             this.moveLocked = false
             this.manaLocked = false
+            if (this.royalShadow?.absorbed) return
             this.canBeTargeted = true
             if (!this.frozen) this.idle()
         })

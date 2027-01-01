@@ -7,7 +7,6 @@ import type {ShadowBinding} from './ShadowBinding'
 export class ShadowAssimilation {
     bonus?:ReturnType<typeof grants>
     private until=0
-    private speed=0
     constructor(private readonly owner:Serginho){}
     get remaining(){return this.bonus?Math.max(0,this.until-combatNow(this.owner.scene)):0}
     start(live:ShadowBinding[]){
@@ -38,8 +37,7 @@ export class ShadowAssimilation {
         if(!b)return
         m.attributes.damage.set(this,{flat:b.ad,percent:0})
         m.attributes.power.set('assimilation',{flat:b.ap,percent:0})
-        this.speed=m.attackSpeed*b.speed
-        m.attackSpeed+=this.speed
+        m.attributes.setAssimilationSpeed(b.speed)
     }
     consume(amount:number){
         if(!this.bonus)return 0
@@ -52,7 +50,7 @@ export class ShadowAssimilation {
         const m=this.owner
         m.attributes.damage.set(this)
         m.attributes.power.set('assimilation')
-        m.attackSpeed-=this.speed
+        m.attributes.setAssimilationSpeed()
         if(m.active)m.loseShield(this.bonus.shield)
         else m.shield=Math.max(0,m.shield-this.bonus.shield)
         this.bonus=undefined

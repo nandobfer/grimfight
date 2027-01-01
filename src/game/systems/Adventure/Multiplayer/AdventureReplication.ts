@@ -695,7 +695,7 @@ export class AdventureReplication {
         this.iceFrame=f.ice??[]
         this.feralFrame=f.feral??[]
         this.beamFrame=f.special?.beams
-        if(f.special)this.special.apply(f.special)
+        if(f.special)this.special.apply(f.special,f.full||!!f.end||!!f.halt)
         this.solar.apply(f.floor===this.game.floor&&!f.end?f.solar:undefined)
         if(!f.full)this.combat.reconcile(f.techniques,this.special,this.observed)
     }

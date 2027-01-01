@@ -1,4 +1,29 @@
 import {court} from '../support/serginho'
+import {ExpeditionRuntime} from '../../src/game/systems/Adventure/Expedition/ExpeditionRuntime'
+
+it('resolves the NPC guard on the boss kill during assimilation',()=>{
+    const {scene,m,u,raise,foe}=court()
+    raise()
+    m.castAbility()
+    const king=foe('lich')
+    king.id='king'
+    king.takeDamage(1e6,m,'normal')
+    expect(m.army.form.bonus).toBeDefined()
+    expect(m.army.candidates.some(c=>c.boss)).toBe(true)
+    const noop=()=>{}
+    const flow={phase:'battle',resolve:()=>{flow.phase='won';return 'won'}}
+    const runtime=Object.assign(Object.create(ExpeditionRuntime.prototype),{
+        game:scene,flow,channels:new Map(),economy:{authority:{prize:noop},changed:noop},
+        party:{people:[{unit:u}],humans:[{unit:u}],npc:new Map([[1,{unit:m}]]),flushExperience:noop,experience:{progress:{level:1}}},
+        group:{rotation:{carrier:king},alive:()=>false,finish:noop},gate:{activate:noop},boss:{},
+        silence:noop,room:noop,sync:noop,deliver:noop,markers:{clear:noop},effects:{clear:noop},commonEffects:new Map(),
+    })
+    runtime.tick(1)
+    expect(m.army.form.bonus).toBeUndefined()
+    expect(m.army.candidates).toHaveLength(0)
+    expect(m.army.guard[0].species).toBe('lich')
+    expect(m.army.field.size).toBe(0)
+})
 import {expect,it} from 'vitest'
 import {melee} from '../../src/game/systems/Adventure/Heroes/AdventureA08'
 import {AdventureCombatState} from '../../src/game/systems/Adventure/AdventureCombatState'

@@ -1,5 +1,14 @@
 # GRI-273 — Serginho, o Monarca das Sombras
 
+## Revisão 1 — 53 testes aprovados
+
+- `__tests__/game-adventure/AdventureBossResume.test.ts`: gravação, leitura e retomada do necromante absorvido com auxiliar vivo.
+- `__tests__/game-monsters/ShadowSpeciesAbilities.test.ts`: Lich e Guardião Glacial conjuram o golpe do perfil por mana nos dois modos sem avançar a rotação.
+- `__tests__/game-creatures/SerginhoAssimilation.test.ts`: divisão encerrada durante a suspensão e comparação de acertos com Guinsoo com e sem transformação.
+- `__tests__/game-adventure/AdventureSerginhoMultiplayer.test.ts`: duas sucções, uma transformação e dois retornos na réplica; sincronização completa silenciosa. O teste observa chamadas dos efeitos com Phaser simulado.
+- `__tests__/game-adventure/AdventureSerginho.test.ts`: resolução da Guarda de um companheiro assimilado após o último abate.
+- `__tests__/game-items/ShadowEquipment.test.ts`: peças das Luvas na extração, limpeza e nova entrada em combate, sem incorporar o ganho temporário à classificação.
+
 ## Comparação dos atlas
 
 [Escala 1×](comparacao.png) · [Ampliação 4×](comparacao-4x.png)

@@ -46,6 +46,8 @@ import { AdventureExperience } from "../../src/game/systems/Adventure/Expedition
 import { CombatClock } from "../../src/game/systems/CombatClock"
 import { AdventureWarningRelay } from "../../src/game/systems/Adventure/Expedition/AdventureWarningRelay"
 import type { Strike } from "../../src/game/systems/Adventure/Expedition/AdventureStrike"
+import {Serginho} from '../../src/game/creature/classes/Serginho'
+import {capture} from '../../src/game/creature/classes/serginho/ShadowBinding'
 
 const config = { theme: "dark-dungeon", size: "small", seed: 4, floor: 2 } as const
 const catalog = { components: () => ["bow"], completed: () => ["armor"], combinationResultFor: () => null }
@@ -155,6 +157,48 @@ function nevascaDrops(target: Creature) {
 }
 
 describe("retomada do chefe procedural", () => {
+    it('retoma o auxiliar vivo do necromante absorvido pelo mesmo Serginho',()=>{
+        const store=storage()
+        onTestFinished(()=>{vi.unstubAllGlobals()})
+        const plan=planFor('skeleton_necromancer')
+        const setup=()=>{
+            const a=floor(plan,store)
+            const m=new Serginho(a.scene,'hero2')
+            m.stance='middle'
+            a.scene.playerTeam.add(m)
+            m.refreshStats()
+            m.setPosition(center.x+60,center.y)
+            a.authority.players.set('guest',a.roster.seat('serginho').wallet)
+            Object.assign(a.party,{humans:[{seat:'serginho',unit:m,encounter:{playerId:'guest'}}]})
+            return {...a,m}
+        }
+        const a=setup()
+        a.group.begin()
+        const data=capture(a.king,true,'Soberana',1)
+        a.m.army.load([data])
+        const caster=a.m.army.create(data,a.m).unit
+        caster.id='summon:1'
+        caster.target=a.king
+        caster.gainMana(caster.maxMana)
+        const child=a.scene.playerTeam.minions.getChildren().find(u=>u.shadowSummoner===caster)!
+        child.id='summon:2'
+        a.m.castAbility()
+        expect(caster.active).toBe(false)
+        expect(child.active).toBe(true)
+        a.snapshot.save()
+        const saved=read(store).floor!
+        expect(saved.actors.find(u=>u.id===child.id)?.summon?.summoner).toBe(caster.id)
+        const b=setup()
+        b.snapshot.resume(saved,()=>{})
+        const back=b.m.army.field.get(data.id)!
+        expect(back.absorbed).toBe(true)
+        const restored=b.scene.playerTeam.minions.getChildren().find(u=>u.id===child.id)!
+        expect(restored.active).toBe(true)
+        expect(restored.shadowSummoner).toBe(back.unit)
+        b.m.army.form.end()
+        expect(back.unit.active).toBe(true)
+        expect(restored.active).toBe(true)
+    })
     it("salva a Aljava da convidada ausente após a remoção da invocação", () => {
         const store = storage()
         try {

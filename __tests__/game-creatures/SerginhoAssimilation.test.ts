@@ -1,5 +1,39 @@
 import {it,expect} from 'vitest'
 import {court} from '../support/serginho'
+import {ItemRegistry} from '../../src/game/systems/Items/ItemRegistry'
+import {Slime} from '../../src/game/creature/monsters/Slime'
+
+it('keeps exactly the same Guinsoo stacks after repeated transformations',()=>{
+    const run=(transform:boolean)=>{
+        const {m,scene,raise}=court()
+        m.equipItem(ItemRegistry.create('guinsoo',scene))
+        m.refreshStats()
+        raise()
+        const base=m.attackSpeed
+        for(let i=0;i<3;i++){
+            if(transform)expect(m.army.form.start(m.army.live)).toBe(true)
+            m.emit('afterAttack')
+            m.army.form.end()
+        }
+        expect(m.attackSpeed).toBeGreaterThan(base)
+        return m.attackSpeed
+    }
+    expect(run(true)).toBeCloseTo(run(false),10)
+})
+
+it('releases division locks when the splash expires while absorbed',()=>{
+    const {m,raise,frame,scene}=court()
+    const slime=raise('slime').unit as Slime
+    slime.resumeDivision(250)
+    expect(slime.isInvulnerable).toBe(true)
+    m.castAbility()
+    frame(251)
+    expect(slime.active).toBe(false)
+    scene.combatClock.advance(m.army.form.remaining)
+    m.selfUpdate(1)
+    expect(slime.active).toBe(true)
+    expect(slime.isInvulnerable||slime.attackLocked||slime.moveLocked||slime.manaLocked).toBe(false)
+})
 it('refuses lethal casts, blocks damage while suspended and expires by combat time',()=>{
     const {m,raise,enemy,scene}=court()
     const s=raise()

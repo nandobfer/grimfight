@@ -36,7 +36,11 @@ export function monarchCrown(u:Creature){
 }
 
 export function shadowFx(u:Creature,name:string,destination?:Creature){
-    const v=shadowVisuals.get(name),scene=u.scene
+    shadowFxAt(u.scene,u,name,destination)
+}
+
+export function shadowFxAt(scene:Creature['scene'],u:Pick<Creature,'x'|'y'|'depth'|'visible'>,name:string,destination?:Creature){
+    const v=shadowVisuals.get(name)
     if(!v||!scene?.textures?.exists?.(v.textureKey)||!u.visible)return
     const sprite=scene.add.sprite(u.x,u.y-16,v.textureKey,v.firstFrame).setDepth(u.depth+3)
     scene.perRoundFx.add(sprite)

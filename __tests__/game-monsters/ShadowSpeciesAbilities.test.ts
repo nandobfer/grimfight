@@ -1,5 +1,29 @@
 import {court} from '../support/serginho'
-import {expect,it} from 'vitest'
+import {expect,it,vi} from 'vitest'
+import {TowerBossPattern,TowerMonsterAbility} from '../../src/game/systems/MonsterAttacks/TowerMonsterAbility'
+
+it.each(['lich','glacial_guardian'])('%s casts its named spell without a boss rotation in either mode',species=>{
+    const prepare=vi.spyOn(TowerBossPattern.prototype,'prepare')
+    const take=vi.spyOn(TowerBossPattern.prototype,'take')
+    const start=vi.spyOn(TowerMonsterAbility.prototype,'start')
+    try{
+        for(const adventure of [false,true]){
+            const {m,foe,enemy}=court()
+            const boss=foe(species)
+            boss.boss=true
+            boss.takeDamage(1e6,m,'normal')
+            const u=m.army.live[0].unit
+            if(adventure)Object.assign(u,{control:{canCast:()=>true}})
+            u.target=enemy
+            u.gainMana(u.maxMana)
+            expect(u.mana).toBe(0)
+            expect(start.mock.calls.at(-1)?.[0].strike.name).toBe(u.abilityName)
+            start.mockClear()
+        }
+        expect(prepare).not.toHaveBeenCalled()
+        expect(take).not.toHaveBeenCalled()
+    }finally{prepare.mockRestore();take.mockRestore();start.mockRestore()}
+})
 it('binds the necromancer summon to the allied side until its caster dies',()=>{
     const {m,raise,enemy}=court()
     const caster=raise('skeleton_necromancer').unit
