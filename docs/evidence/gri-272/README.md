@@ -1,5 +1,12 @@
 # Kirido, o Espadachim Negro — GRI-272
 
+## Revisão 2
+
+- `KiridoDualWield.test.ts`: a postura expirou no quadro anterior ao impacto. Eclipse revelou o ator, acertou uma vez e Aurora pendente foi descartada. `Kirido.browser.test.cjs` (Torre) verifica a opacidade do ator ao receber cada dano de Kirido. Um corte pode encerrar a pose de transição antes do último quadro.
+- `AdventureKiridoMultiplayer.test.ts` e `KiridoCoop.browser.test.cjs`: o teste de navegador simulou a perda do evento de saque na entrada da replicação, com o convidado sem receber combate até o retorno pelo caminho `sync`. A primeira sincronização completa trouxe o quadro 4. O convidado iniciou o saque nesse quadro e mostrou uma onda ao todo após duas sincronizações. Não houve desconexão física da rede. O teste unitário cobre também eventos atrasados e limpeza de gestos encerrados.
+- `KiridoDefense.test.ts`: a investida da Garra acertou o sobrevivente e executou `onHit` sem aplicar veneno. O ataque básico de Lizwan continuou aplicando veneno no contato permitido e respeitando esquiva.
+- 26 testes Vitest aprovados nesses três arquivos e em `KiridoFx.test.ts`.
+
 ## Revisão 1
 
 - `KiridoDefense.test.ts` e `RodolfoCombatFlow.test.ts`: 15 testes aprovados. Com esquiva, Lizwan não criou efeito ou veneno e a vida permaneceu igual após dois segundos. A bolha e o orbe básicos foram descartados sem respingo. Os controles com aparar e com habilidades mantiveram um impacto visual.

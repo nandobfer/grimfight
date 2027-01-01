@@ -8,6 +8,24 @@ import {poisonVisuals} from '../../src/game/fx/visual/EffectVisualRegistry'
 import {WaterOrb} from '../../src/game/objects/Projectile/WaterOrb'
 import {PoisonBubble} from '../../src/game/objects/Projectile/PoisonBubble'
 import {Dot} from '../../src/game/objects/StatusEffect/Dot'
+import {ItemRegistry} from '../../src/game/systems/Items/ItemRegistry'
+
+it('Prowler’s Claw lands its on-hit strike without applying Lizwan’s basic poison',()=>{
+    const {scene,enemy,addPlayer,addEnemy}=duel()
+    const lizwan=addPlayer(CharacterRegistry.create('lizwan',scene,'l'))
+    const victim=addEnemy(MonsterRegistry.create('skeleton',scene))
+    lizwan.equipItem(ItemRegistry.create('prowlersclaw',scene))
+    vi.spyOn(lizwan,'pounceToTarget').mockImplementation((_target,land)=>{
+        land?.()
+        return ()=>{}
+    })
+    const contact=vi.spyOn(lizwan,'onHit')
+    const hp=enemy.health
+    lizwan.emit('kill',victim)
+    expect(contact).toHaveBeenCalledWith(enemy)
+    expect(enemy.health).toBeLessThan(hp)
+    expect([...enemy.statusEffects].some(effect=>effect instanceof Dot)).toBe(false)
+})
 
 it.each([10,9])('Lizwan applies poison only on a confirmed hit (roll %i)',roll=>{
     const {scene,u,addEnemy,enemyTeam}=duel()

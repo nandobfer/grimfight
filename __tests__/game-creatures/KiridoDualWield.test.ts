@@ -1,5 +1,21 @@
 import {expect,it,vi} from 'vitest'
 import {duel} from '../support/kirido'
+it('reveals Eclipse when Aurora expires one frame before contact',()=>{
+    const {scene,u,enemy,tick}=duel()
+    u.restoreDual(1)
+    u.startAttack()
+    tick(4)
+    scene.combatClock.advance(1)
+    u.selfUpdate(0)
+    expect(u.remaining).toBe(0)
+    expect(u.alpha).toBe(0)
+    const hit=vi.spyOn(enemy,'takeDamage')
+    tick(5)
+    expect(u.alpha).toBe(1)
+    expect(hit).toHaveBeenCalledOnce()
+    tick(7)
+    expect(hit).toHaveBeenCalledOnce()
+})
 it('does not grant starting mana again on combat refresh or extend the stance',()=>{
     const {u,scene}=duel()
     u.gainMana(u.maxMana)

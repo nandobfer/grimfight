@@ -33,9 +33,12 @@ export class Lizwan extends Character {
         )}%] of the remaining poison damage.`
     }
 
-    override onHit(target = this.target): void {
-        super.onHit(target)
-        if (!target?.active || target.health <= 0) return
+    override landAttack(): void {
+        const target = this.target
+        if (!target || !this.combat.canLandAttack(target)) return
+        let contacted = false
+        this.onAttackLand("normal", target, undefined, () => { contacted = true })
+        if (!contacted || !target.active || target.health <= 0) return
         new PoisonAttack(this.scene, target.x, target.y)
 
         const poison = new Dot({

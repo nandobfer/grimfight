@@ -1,6 +1,23 @@
 import {expect,it,vi} from 'vitest'
 import {duel} from '../support/kirido'
-import {validBlade,playBlade,type BladeCue} from '../../src/game/fx/KiridoFx'
+import {validBlade,playBlade,restoreBlades,type BladeCue} from '../../src/game/fx/KiridoFx'
+it('recovers a missed transition once and rejects late events after a complete snapshot',()=>{
+    const {u,scene}=duel()
+    const add=vi.spyOn(scene.add,'sprite')
+    const cue:BladeCue={kind:'blade',gesture:'awakening',angle:0,percent:0,id:2}
+    const phase={cue,fx:0,pose:4,fade:0}
+    restoreBlades(u,{through:2,active:[phase]})
+    expect(u.alpha).toBe(0)
+    expect(add).toHaveBeenCalledOnce()
+    restoreBlades(u,{through:2,active:[phase]})
+    playBlade(u,cue)
+    expect(add).toHaveBeenCalledOnce()
+    restoreBlades(u,{through:3,active:[]})
+    expect(u.alpha).toBe(1)
+    restoreBlades(u,{through:2,active:[phase]})
+    playBlade(u,{...cue,id:3})
+    expect(add).toHaveBeenCalledOnce()
+})
 it('displays the exact approved percentage without simulating a guest hit',()=>{
     const {u}=duel(),roll=vi.spyOn(u,'rollDestiny'),hurt=vi.spyOn(u,'takeDamage')
     const cue:BladeCue={kind:'blade',gesture:'dual-parry',angle:.2,percent:70}

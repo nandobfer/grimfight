@@ -83,8 +83,22 @@ for(const mode of ["tower","adventure","npc"])test(mode,async t=>{
         u.on("afterAttack",()=>note("attack"))
         if(mode==='tower'){
             window.transitions=[]
+            window.hiddenHits=0
+            let interrupted
+            const takeHit=e.takeDamage.bind(e)
+            e.takeDamage=(amount,actor,...args)=>{
+                if(actor===u){
+                    if(u.alpha===0)hiddenHits++
+                    if(interrupted)interrupted.visibleImpact=u.alpha>0
+                }
+                return takeHit(amount,actor,...args)
+            }
             const add=s.add.sprite.bind(s.add)
             s.add.sprite=(x,y,key,...args)=>{
+                if(key==='fx-kirido-eclipse-slash'||key==='fx-kirido-aurora-slash'){
+                    const current=transitions.at(-1)
+                    if(current?.ending && u.alpha>0)interrupted=current
+                }
                 const sprite=add(x,y,key,...args)
                 if(key==='kirido'||key==='kirido_dual'){
                     sprite.once('animationstart',anim=>{
@@ -113,7 +127,11 @@ for(const mode of ["tower","adventure","npc"])test(mode,async t=>{
                             sample.frames.push(sprite.anims.currentFrame.index)
                         }
                         s.events.on('prerender',capture)
-                        sprite.once('destroy',()=>s.events.off('prerender',capture))
+                        sprite.once('destroy',()=>{
+                            s.events.off('prerender',capture)
+                            sample.ending=true
+                            queueMicrotask(()=>{delete sample.ending;interrupted=undefined})
+                        })
                     })
                 }
                 return sprite
@@ -160,9 +178,10 @@ for(const mode of ["tower","adventure","npc"])test(mode,async t=>{
             }
             console.log(gestures)
             assert.deepEqual(gestures.map(g=>g.key),['kirido','kirido_dual'])
-            for(const {frames,overlap} of gestures){
+            assert.equal(await page.evaluate(()=>hiddenHits),0)
+            for(const {frames,overlap,visibleImpact} of gestures){
                 assert.equal(overlap,false)
-                assert.ok(frames.includes(1)&&frames.some(i=>i>=3&&i<=5)&&frames.includes(7))
+                if(!visibleImpact)assert.ok(frames.includes(1)&&frames.some(i=>i>=3&&i<=5)&&frames.includes(7))
             }
             const shot=await page.evaluate(()=>log.find(l=>l.event==='arrow'))
             assert.equal(shot.turn,4)
