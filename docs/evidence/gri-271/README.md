@@ -21,6 +21,12 @@ Execuções individuais após a mudança:
 
 Pendente na prévia: conferir vários ciclos na Torre, com e sem itens e após a ressurreição, e na Aventura como herói e companheiro. Comparar a ficha e o impacto contra alvos isolados e agrupados, considerando a variação do dano, críticos e defesas.
 
+### Revisão da versão 3
+
+- `__tests__/game-adventure/AdventureCryomancerResume.test.ts` (15/15): antes da correção, o ataque seguido do pulso de Archangel’s Staff resultava em 80,28 AP no combate e 80,7495 na projeção. O bônus inicial e os acúmulos de Flicker Blade agora usam apenas a parcela fixa do cajado. O teste compara as duas ordens, salva o andar, lê o checkpoint, restaura o herói e compara o AP, a projeção e o escudo efetivo da próxima poção.
+- `__tests__/game-adventure/AdventureAbel.test.ts` (6/6): eventos de ponteiro no HUD, com desenho e zonas simulados, passam pela seleção de alvo e pela economia da autoridade. O retrato de Abel com vida cheia prevê o escudo e o gesto consome só a poção arrastada.
+- `__tests__/game-creatures/AbelCombat.test.ts` (11/11): com 10 PV, a mana completa dispara Penitência, deixa 1 PV, protege pelos 9 PV sacrificados com o AP atualizado e consagra o mangual.
+
 ## Versão 2 · Penitência durante ataques consecutivos
 
 Antes da correção, o teste de combate contínuo falhou com `mana 80/80; contatos extras: 2`. A decisão de atacar antecede a verificação de mana. Agora Abel conclui a recuperação e deixa a etapa de mana iniciar Penitência antes do próximo golpe, quando a conjuração é permitida.

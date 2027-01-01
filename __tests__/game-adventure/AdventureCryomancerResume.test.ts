@@ -31,6 +31,9 @@ import { EventBus } from "../../src/game/tools/EventBus"
 import { adventureRoom, ROW } from "../support/adventureCryomancerRoom"
 import { Bolor } from "../../src/game/creature/classes/Bolor"
 import { Abel } from "../../src/game/creature/classes/Abel"
+import { INTERVAL_MS, STACK_PERCENT } from "../../src/game/systems/Items/completed/Archangelstaff"
+import { AdventureEquipment, projectStats } from "../../src/game/systems/Adventure/Economy/AdventureEquipment"
+import { AdventureHealthPotion } from "../../src/game/systems/Adventure/Economy/AdventureHealthPotion"
 import { installAnimationClock } from "../support/phaserAnimationClock"
 import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 
@@ -39,14 +42,18 @@ afterEach(() => {
     vi.restoreAllMocks()
 })
 
-const catalog = { components: () => ["bow"], completed: () => ["armor"], combinationResultFor: () => null }
-
 /**
  * A frozen-cathedral floor whose only encounter is one Cryomancer, written and read back through the
  * real checkpoint path: `AdventureFloorSnapshot.save` → `AdventurePersistence.write`/`read` (legacy
  * upgrade and validation included) → `AdventureFloorSnapshot.resume` and `resumeActions`.
  */
-function checkpointFloor(guest = false, role?: "hero" | "npc") {
+function checkpointFloor(guest = false, role?: "hero" | "npc", equipped: {id: string; key: string}[] = []) {
+    const catalog = {
+        components: () => ["bow"],
+        completed: () => equipped.length ? ["armor", "archangelstaff"] : ["armor"],
+        artifacts: () => equipped.length ? ["flickerblade"] : [],
+        combinationResultFor: () => null,
+    }
     let seed = 1
     while (generate({ theme: "frozen-cathedral", size: "small", floor: 1, seed }).treasure) seed++
     const config: Config = { theme: "frozen-cathedral", size: "small", floor: 1, seed }
@@ -69,7 +76,7 @@ function checkpointFloor(guest = false, role?: "hero" | "npc") {
     const roster = new AdventureRoster()
     roster.seat("maximus")
     if (guest) roster.seat("bolor")
-    if (role === "hero") roster.seat("abel")
+    if (role === "hero") roster.seat("abel").wallet.equipped = equipped
     db.write(undefined, roster.snapshot(config, []))
     roster.saved = db.read()
     const economy = new AdventureEconomy(new AdventureLoot(config, catalog), new Map(layout.chests.map((c) => [c.id, c.source])), ["maximus"])
@@ -118,9 +125,11 @@ function checkpointFloor(guest = false, role?: "hero" | "npc") {
             resume: () => {},
         }
         const authority = { players: new Map(human ? [["guest", roster.seat(role ? "abel" : "bolor").wallet]] : []), snapshot: () => economy.snapshot(), loot: { catalog }, goldRemainder: 0 }
+        const gear = new AdventureEquipment(economy.loot)
+        if (abel && equipped.length) gear.sync(abel, roster.seat("abel").wallet.equipped)
         const floor = new AdventureFloorSnapshot(
             config,
-            { formation: party, roster, authority, layout, gear: { consumed: [], rebuild: () => {} } } as never,
+            { formation: party, roster, authority, layout, gear: equipped.length ? gear : { consumed: [], rebuild: () => {} } } as never,
             new DungeonVisibility(room.geo),
             [room.group],
             flow as never,
@@ -159,6 +168,38 @@ function midNevasca(elapsed: number) {
 
 describe("Checkpoint do andar com o Criomante", () => {
     afterEach(() => vi.unstubAllGlobals())
+
+    it("mantém AP e escudo da poção de Abel ao atacar antes ou depois do pulso do cajado", () => {
+        const equipped = [{id:"i1", key:"flickerblade"}, {id:"i2", key:"archangelstaff"}]
+        function simulate(attackFirst: boolean) {
+            const fixture = checkpointFloor(false, "hero", equipped)
+            const live = fixture.open(), u = live.abel!
+            u.adventureCombat!.contact(live.unit)
+            if (attackFirst) u.emit("afterAttack", live.unit)
+            const beforePulse = u.abilityPower
+            u.emit("adventure-combat-time", INTERVAL_MS)
+            expect(u.abilityPower - beforePulse).toBeCloseTo(u.baseAbilityPower * STACK_PERCENT / 100, 8)
+            if (!attackFirst) u.emit("afterAttack", live.unit)
+            const ap = u.abilityPower
+            const shield = u.shieldGrant(AdventureHealthPotion.dose(u))
+            live.floor.save()
+            const next = fixture.reload()
+            next.restoreActions()
+            for (const actor of [u, next.abel!]) {
+                const hits = Object.fromEntries([...actor.items].map(i => [i.id, i.expedition!.hits]))
+                expect(hits).toEqual({i1:1, i2:1})
+                expect(actor.health).toBe(u.health)
+                expect(actor.abilityPower).toBeCloseTo(ap, 8)
+                expect(projectStats(actor, equipped, hits).abilityPower).toBeCloseTo(ap, 8)
+                expect(actor.shieldGrant(AdventureHealthPotion.dose(actor))).toBeCloseTo(shield, 8)
+                const previous = actor.shield
+                expect(AdventureHealthPotion.consume(actor)).toBe("")
+                expect(actor.shield - previous).toBeCloseTo(shield, 8)
+            }
+            return ap
+        }
+        expect(simulate(true)).toBeCloseTo(simulate(false), 8)
+    })
 
     it.each(["hero","npc"] as const)("grava, valida e retoma Penitência de Abel (%s)", role => {
         const fixture = checkpointFloor(false,role)

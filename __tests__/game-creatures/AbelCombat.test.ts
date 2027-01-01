@@ -102,6 +102,18 @@ it("Holy resolve depois de Penitência e converte uma única vez", () => {
     expect(a.shield).toBeCloseTo(a.shieldGrant(cost * (1 + holy.stages.get(2)!.healingFactor)))
 })
 
+it("Penitência com vida insuficiente protege só os PV sacrificados com o AP atualizado", () => {
+    const { a } = arena()
+    a.health = 10
+    const hp = a.health, ap = a.abilityPower, shield = a.shield
+    a.gainMana(a.maxMana)
+    expect(a.mana).toBe(0)
+    expect(a.health).toBe(1)
+    expect(a.abilityPower).toBeGreaterThan(ap)
+    expect(a.shield - shield).toBeCloseTo(a.shieldGrant(hp - 1), 8)
+    expect(a.empowered).toBe(true)
+})
+
 it("sacrifica antes de proteger, sem ferir o escudo anterior", () => {
     const {a} = arena()
     a.shield = 800

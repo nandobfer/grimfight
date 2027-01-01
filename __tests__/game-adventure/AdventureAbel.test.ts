@@ -6,6 +6,86 @@ import { projectStats } from "../../src/game/systems/Adventure/Economy/Adventure
 import { AdventureCompanion } from "../../src/game/systems/Adventure/Party/AdventureCompanion"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
 import type { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
+import { AdventureInventoryHud } from "../../src/game/ui/Adventure/AdventureInventoryHud"
+import { AdventurePanel } from "../../src/game/ui/Adventure/AdventurePanel"
+import { AdventureInventoryPanel } from "../../src/game/ui/Adventure/AdventureInventoryPanel"
+import { EventBus } from "../../src/game/tools/EventBus"
+import { AdventureEconomy, type Action } from "../../src/game/systems/Adventure/Economy/AdventureEconomy"
+import { AdventureLoot } from "../../src/game/systems/Adventure/Economy/AdventureLoot"
+import { potionTarget } from "../../src/game/systems/Adventure/Economy/AdventureItemTargets"
+import type { AdventureEconomyReplication, EconomyView } from "../../src/game/systems/Adventure/Multiplayer/AdventureEconomyReplication"
+import type { AdventureParty } from "../../src/game/systems/Adventure/Party/AdventureParty"
+import { ItemRegistry } from "../../src/game/systems/Items/ItemRegistry"
+
+it("arrasta uma poção ao retrato de Abel com vida cheia e concede o escudo previsto", () => {
+    const { a, scene } = arena()
+    const loot = new AdventureLoot({ theme:"dark-dungeon", size:"small", seed:42, floor:1 }, ItemRegistry)
+    const authority = new AdventureEconomy(loot, new Map(), ["p"])
+    const wallet = authority.players.get("p")!
+    const potion = { id:"p1", key:Potion.key }, spare = { id:"p2", key:Potion.key }
+    wallet.inventory.push(potion, spare)
+    authority.panels.set("p", "bag")
+    const ally = (id?: string) => id === a.id ? a : undefined
+    const party = { view:{ rows:[{id:a.id}] }, ally } as unknown as AdventureParty
+    const submit = vi.fn((action: Action) => authority.run("p", 1, action, {
+        position:a, near:()=>true, place:p=>p, patient:ally,
+    }))
+    const canvas = Object.assign(new EventTarget(), {
+        getBoundingClientRect: () => ({left:0, top:0, width:800, height:600}),
+        setPointerCapture: vi.fn(), hasPointerCapture: () => false,
+    })
+    const display = () => ({
+        visible:true, width:40, add:vi.fn(), each:vi.fn(), destroy:vi.fn(),
+        setVisible(value:boolean) { this.visible = value; return this },
+        setDepth(){return this}, setScrollFactor(){return this}, setDisplaySize(){return this},
+        setOrigin(){return this}, setScale(){return this}, setPosition(){return this},
+        sendToBack:vi.fn(), setAlpha(){return this},
+        setTexture(){return this}, clear(){return this}, lineStyle(){return this}, strokeRoundedRect(){return this},
+    })
+    Object.assign(scene, {
+        game:{ canvas }, cameras:{ main:{ worldView:{x:0,y:0,width:800,height:600} } },
+        scale:{width:800,height:600,on:vi.fn(),off:vi.fn()},
+    })
+    Object.assign(scene.add, {container:display, image:display, graphics:display, text:display})
+    const events = new EventTarget()
+    vi.stubGlobal("window", events)
+    vi.stubGlobal("document", new EventTarget())
+    const tooltip = vi.spyOn(AdventurePanel.prototype,"tooltip").mockImplementation(() => {})
+    const draw = vi.spyOn(AdventureInventoryPanel.prototype,"draw").mockImplementation(() => {})
+    let hud: AdventureInventoryHud | undefined
+    try {
+        hud = new AdventureInventoryHud(scene, { nextSequence:1, submit } as unknown as AdventureEconomyReplication)
+        hud.model.sync({
+            wallet, panel:"bag", targetAt:(x:number,y:number,id?:string)=>potionTarget(scene,party,x,y,id),
+        } as EconomyView)
+        EventBus.emit("adventure-view", {phase:"playing", hp:a.health})
+        expect(hud.opened).toBe(true)
+        hud.zones.push({name:"bag:0",x:0,y:0,width:40,height:40,item:potion})
+        hud.hudAt = x => x >= 600 ? {name:"portrait",ally:a.id,x:600,y:0,width:40,height:40} : undefined
+        const pointer = (type:string, clientX:number) => Object.assign(new Event(type), {
+            clientX, clientY:20, pointerId:1, pointerType:"mouse", button:0, isPrimary:true,
+        })
+        expect(a.health).toBe(a.maxHealth)
+        const before = a.shield, expected = a.shieldGrant(Potion.dose(a))
+        expect(expected).toBeGreaterThan(0)
+        canvas.dispatchEvent(pointer("pointerdown",20))
+        events.dispatchEvent(pointer("pointermove",620))
+        expect(hud.dragging).toBe(true)
+        expect(hud.hint).toBe(`Proteger Abel · +${Math.ceil(expected)} de escudo`)
+        expect(wallet.inventory).toHaveLength(2)
+        expect(a.shield).toBe(before)
+        events.dispatchEvent(pointer("pointerup",620))
+        expect(submit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({op:"drink",id:potion.id,target:a.id}))
+        expect(a.health).toBe(a.maxHealth)
+        expect(a.shield - before).toBeCloseTo(expected)
+        expect(wallet.inventory).toEqual([spare])
+    } finally {
+        hud?.dispose()
+        draw.mockRestore()
+        tooltip.mockRestore()
+        vi.unstubAllGlobals()
+    }
+})
 
 it.each(["manual", "automático", "companheiro"])("prioriza Penitência sob ataque contínuo: %s", mode => {
     const {a,b,z,s,scene,step,until} = duel()

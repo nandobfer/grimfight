@@ -3,11 +3,13 @@ import { Game } from "../../../scenes/Game"
 import { Item } from "../Item"
 import type { ItemMetadata } from "../ItemMetadata"
 
+const AP_PERCENT = 30
+
 export class FlickerBlade extends Item {
     static override readonly metadata: ItemMetadata = {
         key: "flickerblade",
         name: "Flicker Blade",
-        descriptionLines: ["+30% AD", "+30% AP", "+40% AS", "Passive: Gain 1% AS, 1% AD and 1% AP when attacking."],
+        descriptionLines: ["+30% AD", `+${AP_PERCENT}% AP`, "+40% AS", "Passive: Gain 1% AS, 1% AD and 1% AP when attacking."],
     }
 
     constructor(scene: Game, _texture?: string, dataOnly = false) {
@@ -16,7 +18,8 @@ export class FlickerBlade extends Item {
 
     override applyModifier(creature: Creature): void {
         creature.addStatPercent("attackDamage", 30)
-        creature.addStatPercent("abilityPower", 30)
+        if (this.expedition) creature.attributes.addEquipmentPowerPercent(AP_PERCENT)
+        else creature.addStatPercent("abilityPower", AP_PERCENT)
         creature.addStatPercent("attackSpeed", 40)
 
         if (this.expedition?.preview) return

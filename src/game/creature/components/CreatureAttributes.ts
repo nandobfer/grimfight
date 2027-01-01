@@ -14,6 +14,7 @@ export class CreatureAttributes {
     private static readonly rebirth = {}
     private rebirthFactor = 0
     private combatStackFactor = 0
+    private combatPower = 0
 
     /** Flat contribution after item subtotals, before final amplification. */
     setRebirth(factor?: number) {
@@ -28,11 +29,25 @@ export class CreatureAttributes {
         this.addValue("abilityPower", this.owner.baseAbilityPower * factor)
     }
 
+    /** Timed expedition AP is earned after equipment percentages have been applied. */
+    addCombatPower(amount: number) {
+        this.combatPower += amount
+        this.addValue("abilityPower", amount)
+    }
+
+    private get equipmentPower() {
+        return this.power.subtotal - this.combatPower
+    }
+
+    addEquipmentPowerPercent(percent: number) {
+        this.addValue("abilityPower", this.equipmentPower * percent / 100)
+    }
+
     /** Include fixed gear and earlier relative stacks, regardless of combat event order. */
     addEquipmentStack(percent: number) {
         const excluded = this.rebirthFactor + this.combatStackFactor
         const ad = this.damage.subtotal - this.owner.baseAttackDamage * excluded
-        const ap = this.power.subtotal - this.owner.baseAbilityPower * excluded
+        const ap = this.equipmentPower - this.owner.baseAbilityPower * excluded
         this.addValue("attackDamage", ad * percent / 100)
         this.addValue("abilityPower", ap * percent / 100)
     }
@@ -65,6 +80,7 @@ export class CreatureAttributes {
         this.power.reset(abilityPower)
         this.rebirthFactor = 0
         this.combatStackFactor = 0
+        this.combatPower = 0
         this.druidBonus = 0
         Object.assign(this.owner, stats)
         this.owner.armorPenetration = 0
