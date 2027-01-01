@@ -351,6 +351,7 @@ function makeOwner(scene: unknown, enemies: ReturnType<typeof makeEnemy>[] = [])
         attackDamage: 10,
         abilityPower: 10,
         abilityName: "Test",
+        combat: { canLandAttack: vi.fn(() => true) },
         beginBasicHit: vi.fn(() => true),
         onAttackLand: vi.fn(),
         onHit: vi.fn(),

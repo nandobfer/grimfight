@@ -97,6 +97,6 @@ Luna mantém Druid, Cleric e Arcanist em todos os aspectos. O poder acumulado al
 
 Neryssa integra Druid, Sorcerer e Winter. O eco de Sorcerer lança uma corrente independente, com o multiplicador aplicado à potência de cada chegada. Os impactos de gelo disparam os eventos normais de dano de Winter. Jacrost compartilha Winter; Jadis compartilha Winter e Sorcerer.
 
-### Kirido — GRI-272
+### Kirido
 
 Kirido integra Swift e Destiny. `Character.rollDestiny` compara tentativas completas. Na defesa com ambas as armas cada tentativa soma seus próprios dados antes de disputar o melhor resultado. A esquiva tem rolagem independente e dispensa aparar quando bem-sucedida.

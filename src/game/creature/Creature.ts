@@ -1072,8 +1072,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         return this.combat.rollDamage(rawValue, forceCrit, victim)
     }
 
-    onAttackLand(damagetype: DamageType, target?: Creature, attackDamage?: number, onContact?: () => void) {
-        return this.combat.landAttack(damagetype, target, attackDamage, onContact)
+    onAttackLand(...args: Parameters<CreatureCombat["landAttack"]>) {
+        return this.combat.landAttack(...args)
     }
 
     /** Custom basic attacks call this at contact, before damage, mana and on-hit effects. */

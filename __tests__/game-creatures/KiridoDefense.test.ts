@@ -14,7 +14,9 @@ it('Prowler’s Claw lands its on-hit strike without applying Lizwan’s basic p
     const {scene,enemy,addPlayer,addEnemy}=duel()
     const lizwan=addPlayer(CharacterRegistry.create('lizwan',scene,'l'))
     const victim=addEnemy(MonsterRegistry.create('skeleton',scene))
+    scene.isHydratingSavedRun=true
     lizwan.equipItem(ItemRegistry.create('prowlersclaw',scene))
+    scene.isHydratingSavedRun=false
     vi.spyOn(lizwan,'pounceToTarget').mockImplementation((_target,land)=>{
         land?.()
         return ()=>{}

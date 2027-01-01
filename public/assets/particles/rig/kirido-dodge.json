@@ -2,40 +2,40 @@
   "frames": {
     "kirido-dodge-0": {
       "frame": {
-        "x": 58,
-        "y": 166,
-        "w": 54,
-        "h": 39
+        "x": 2,
+        "y": 363,
+        "w": 41,
+        "h": 29
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 11,
-        "y": 27,
-        "w": 54,
-        "h": 39
+        "x": 20,
+        "y": 32,
+        "w": 41,
+        "h": 29
       },
       "rotated": false,
       "trimmed": true
     },
     "kirido-dodge-1": {
       "frame": {
-        "x": 59,
-        "y": 43,
-        "w": 55,
-        "h": 39
+        "x": 2,
+        "y": 328,
+        "w": 46,
+        "h": 33
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 12,
-        "y": 27,
-        "w": 55,
-        "h": 39
+        "x": 17,
+        "y": 30,
+        "w": 46,
+        "h": 33
       },
       "rotated": false,
       "trimmed": true
@@ -43,19 +43,19 @@
     "kirido-dodge-2": {
       "frame": {
         "x": 2,
-        "y": 84,
-        "w": 55,
-        "h": 39
+        "y": 289,
+        "w": 51,
+        "h": 37
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 13,
-        "y": 27,
-        "w": 55,
-        "h": 39
+        "x": 15,
+        "y": 28,
+        "w": 51,
+        "h": 37
       },
       "rotated": false,
       "trimmed": true
@@ -63,7 +63,7 @@
     "kirido-dodge-3": {
       "frame": {
         "x": 2,
-        "y": 43,
+        "y": 84,
         "w": 55,
         "h": 39
       },
@@ -82,8 +82,8 @@
     },
     "kirido-dodge-4": {
       "frame": {
-        "x": 59,
-        "y": 2,
+        "x": 2,
+        "y": 43,
         "w": 55,
         "h": 39
       },
@@ -103,7 +103,7 @@
     "kirido-dodge-5": {
       "frame": {
         "x": 2,
-        "y": 166,
+        "y": 248,
         "w": 54,
         "h": 39
       },
@@ -122,8 +122,8 @@
     },
     "kirido-dodge-6": {
       "frame": {
-        "x": 59,
-        "y": 84,
+        "x": 2,
+        "y": 125,
         "w": 55,
         "h": 39
       },
@@ -163,7 +163,7 @@
     "kirido-dodge-8": {
       "frame": {
         "x": 2,
-        "y": 125,
+        "y": 166,
         "w": 55,
         "h": 39
       },
@@ -182,8 +182,8 @@
     },
     "kirido-dodge-9": {
       "frame": {
-        "x": 59,
-        "y": 125,
+        "x": 2,
+        "y": 207,
         "w": 55,
         "h": 39
       },
@@ -240,8 +240,8 @@
     },
     "orientation": "radial",
     "size": {
-      "w": 116,
-      "h": 207
+      "w": 59,
+      "h": 394
     },
     "logical": {
       "w": 96,

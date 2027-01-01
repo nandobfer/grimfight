@@ -48,6 +48,16 @@ describe("character definitions match fully built units", () => {
         for (const name of names) expect(CharacterRegistry.definition(name).name).toBe(name)
     })
 
+    it("reports Kirido's current Destiny attempts without changing his store offer", () => {
+        const unit = buildUnit("kirido", 1)
+        const offer = CharacterRegistry.definition("kirido").offerDto("offer-id", 1)
+        const attempts = unit.destinyRolls + 1
+        unit.destinyRolls = attempts
+
+        expect(unit.getAbilityDescription()).toContain(`Tentativas por etapa: ${attempts}.`)
+        expect(offer.abilityDescription).not.toBe(unit.getAbilityDescription())
+    })
+
     it.each(names.flatMap((name) => levels.map((level) => [name, level] as const)))("%s at level %i: same offer DTO", (name, level) => {
         const unit = buildUnit(name, level)
 

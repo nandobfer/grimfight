@@ -547,17 +547,17 @@
       "h": 144
     },
     "kirido-eclipse-slash": {
-      "rgba": 168544,
-      "png": 13963,
+      "rgba": 159384,
+      "png": 13381,
       "json": 4364,
-      "w": 184,
+      "w": 174,
       "h": 229
     },
     "kirido-aurora-slash": {
-      "rgba": 168544,
-      "png": 13618,
-      "json": 4343,
-      "w": 184,
+      "rgba": 159384,
+      "png": 12992,
+      "json": 4344,
+      "w": 174,
       "h": 229
     },
     "kirido-parry": {
@@ -575,11 +575,11 @@
       "h": 197
     },
     "kirido-dodge": {
-      "rgba": 96048,
-      "png": 4416,
-      "json": 4200,
-      "w": 116,
-      "h": 207
+      "rgba": 92984,
+      "png": 4916,
+      "json": 4198,
+      "w": 59,
+      "h": 394
     },
     "ki-clone-arrival": {
       "rgba": 258420,
@@ -1450,5 +1450,5 @@
       "h": 164
     }
   },
-  "runtimeRgba": 115978672
+  "runtimeRgba": 115957288
 }

@@ -2,20 +2,20 @@
   "frames": {
     "kirido-eclipse-slash-0": {
       "frame": {
-        "x": 120,
+        "x": 109,
         "y": 162,
-        "w": 62,
-        "h": 60
+        "w": 44,
+        "h": 44
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 14,
-        "y": 21,
-        "w": 62,
-        "h": 60
+        "x": 24,
+        "y": 28,
+        "w": 44,
+        "h": 44
       },
       "rotated": false,
       "trimmed": true
@@ -24,47 +24,47 @@
       "frame": {
         "x": 61,
         "y": 162,
-        "w": 57,
-        "h": 65
+        "w": 46,
+        "h": 54
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 18,
-        "y": 19,
-        "w": 57,
-        "h": 65
+        "x": 24,
+        "y": 24,
+        "w": 46,
+        "h": 54
       },
       "rotated": false,
       "trimmed": true
     },
     "kirido-eclipse-slash-2": {
       "frame": {
-        "x": 51,
+        "x": 104,
         "y": 84,
-        "w": 52,
-        "h": 72
+        "w": 48,
+        "h": 66
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 23,
-        "y": 15,
-        "w": 52,
-        "h": 72
+        "x": 25,
+        "y": 18,
+        "w": 48,
+        "h": 66
       },
       "rotated": false,
       "trimmed": true
     },
     "kirido-eclipse-slash-3": {
       "frame": {
-        "x": 125,
-        "y": 2,
-        "w": 47,
+        "x": 2,
+        "y": 84,
+        "w": 46,
         "h": 76
       },
       "sourceSize": {
@@ -72,9 +72,9 @@
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 28,
+        "x": 29,
         "y": 12,
-        "w": 47,
+        "w": 46,
         "h": 76
       },
       "rotated": false,
@@ -142,8 +142,8 @@
     },
     "kirido-eclipse-slash-7": {
       "frame": {
-        "x": 2,
-        "y": 84,
+        "x": 125,
+        "y": 2,
         "w": 47,
         "h": 76
       },
@@ -162,10 +162,10 @@
     },
     "kirido-eclipse-slash-8": {
       "frame": {
-        "x": 105,
+        "x": 50,
         "y": 84,
         "w": 52,
-        "h": 72
+        "h": 71
       },
       "sourceSize": {
         "w": 96,
@@ -175,7 +175,7 @@
         "x": 23,
         "y": 9,
         "w": 52,
-        "h": 72
+        "h": 71
       },
       "rotated": false,
       "trimmed": true
@@ -240,7 +240,7 @@
     },
     "orientation": "right",
     "size": {
-      "w": 184,
+      "w": 174,
       "h": 229
     },
     "logical": {

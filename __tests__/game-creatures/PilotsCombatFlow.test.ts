@@ -213,9 +213,11 @@ describe("rig atlas pilots in the game (GRI-36)", () => {
     )
 
     it.each(["attacking1", "attacking2"] as const)("Lizwan applies poison only at the %s impact", (action) => {
-        const { scene } = createCreatureScene()
+        const { scene } = createCreatureScene({ state: "fighting" })
         const lizwan = build("lizwan", scene)
         const target = build("zombie", scene)
+        target.calculateStats()
+        target.health = target.maxHealth
         const plays = observePlays(lizwan)
         lizwan.target = target
         vi.spyOn(lizwan, "getAttackingAnimation").mockReturnValue(action)
