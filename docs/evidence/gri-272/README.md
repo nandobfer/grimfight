@@ -1,5 +1,12 @@
 # Kirido, o Espadachim Negro — GRI-272
 
+## Revisão 3
+
+- `AdventureKiridoMultiplayer.test.ts`: o convidado recebeu o saque, terminou a pose e recuperou a transição pelo mesmo ID, com a onda ainda ativa ou já encerrada. Eventos repetidos continuaram descartados.
+- `KiridoCoop.browser.test.cjs`: a primeira sincronização recuperou o saque perdido no quadro 5. O teste avançou a animação do convidado até terminar antes de aplicar a segunda sincronização. A pose voltou no quadro 5, com uma única onda nas duas sincronizações e zero rolagens locais. A divergência foi simulada na replicação, sem queda física da conexão.
+- `KiridoDualWield.test.ts`: com expiração um quadro antes do contato, a guarda pausou durante o impacto de Eclipse e retomou após a renderização. O teste conferiu conclusão, opacidade, retorno da mana e ausência do segundo dano. `Kirido.browser.test.cjs` (Torre) registrou os sete quadros da guarda, sem sobreposição nem golpes ocultos.
+- Passaram 14 testes Vitest e os dois cenários de navegador.
+
 ## Revisão 2
 
 - `KiridoDualWield.test.ts`: a postura expirou no quadro anterior ao impacto. Eclipse revelou o ator, acertou uma vez e Aurora pendente foi descartada. `Kirido.browser.test.cjs` (Torre) verifica a opacidade do ator ao receber cada dano de Kirido. Um corte pode encerrar a pose de transição antes do último quadro.

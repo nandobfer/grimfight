@@ -105,6 +105,7 @@ for(const mode of ["tower","adventure","npc"])test(mode,async t=>{
                         if(!anim.key.includes('-casting-'))return
                         const sample={key,frames:[],overlap:false}
                         transitions.push(sample)
+                        sprite.once('animationcomplete',()=>{sample.completed=true})
                         const strip=document.createElement('canvas')
                         strip.width=384;strip.height=128
                         const render=()=>{
@@ -170,7 +171,7 @@ for(const mode of ["tower","adventure","npc"])test(mode,async t=>{
     try{
         await page.waitForFunction(()=>log.some(l=>l.event==="off"),null,{timeout:process.env.WEBGL?180000:60000})
         if(tower){
-            await page.waitForFunction(()=>u.alpha>0)
+            await page.waitForFunction(()=>u.alpha>0 && transitions.some(g=>g.key==='kirido_dual' && g.completed))
             const gestures=await page.evaluate(()=>transitions)
             for(const g of gestures)if(g.strip){
                 require('node:fs').writeFileSync(`${process.env.KIRIDO_POSES}/${g.key}.png`,Buffer.from(g.strip.split(',')[1],'base64'))

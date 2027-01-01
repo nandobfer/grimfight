@@ -7,6 +7,7 @@ type Gesture = keyof typeof kiridoVisuals | 'sheathe'
 const bladeSprites = new WeakSet<Phaser.GameObjects.Sprite>()
 export const isBladeSprite = (sprite: Phaser.GameObjects.Sprite) => bladeSprites.has(sprite)
 const transitions = new WeakMap<Creature, Phaser.GameObjects.Sprite>()
+const yieldToCut = new WeakMap<Creature, () => void>()
 export type BladeCue={kind:'blade';gesture:Gesture;angle:number;percent:number;id?:number}
 type LiveBlade = {
     cue: BladeCue
@@ -51,7 +52,12 @@ export function restoreBlades(u:Creature,snapshot:BladeSnapshot){
                 const frame=anims.currentAnim?.frames[index-1]
                 if(frame && anims.currentFrame.index<index)anims.setCurrentFrame(frame)
             }
-        }else playBlade(u,cue,phase)
+        }
+        // A paused host may still be mid-transition after the guest finished.
+        // Only recover the missing pose for a known ID, never its one-shot wave.
+        if(cue.id>(sequence.get(u)??0))renderBlade(u,cue,phase)
+        else if(pose && !existing?.pose && (cue.gesture==='awakening'||cue.gesture==='sheathe'))
+            renderBlade(u,cue,{...phase,fx:0},existing)
     }
     for(const [id,entry] of live.get(u)??[]){
         if(present.has(id))continue
@@ -72,17 +78,19 @@ export function validBlade(o:BladeCue){
     if(o.gesture==='parry'||o.gesture==='dual-parry')return o.percent%10===0 && o.percent>=(o.gesture==='parry'?10:20) && o.percent<=(o.gesture==='parry'?40:80)
     return o.percent===0
 }
-export function playBlade(u:Creature,cue:BladeCue,phase?:BladePhase){
-    const {gesture,angle,percent,id}=cue
-    const {scene}=u
+export function playBlade(u:Creature,cue:BladeCue){
+    const {id}=cue
     if(id!==undefined){
         if(id<=(sequence.get(u)??0))return
         sequence.set(u,id)
     }
-    // The impact must reveal the real attack frame even when the stance just expired.
-    if(gesture.endsWith('slash'))transitions.get(u)?.destroy()
+    if(cue.gesture.endsWith('slash'))yieldToCut.get(u)?.()
+    renderBlade(u,cue)
+}
+function renderBlade(u:Creature,cue:BladeCue,phase?:BladePhase,entry:LiveBlade={cue}){
+    const {gesture,angle,percent,id}=cue
+    const {scene}=u
     if(!u.visible||!scene?.textures?.exists?.('fx-kirido-awakening'))return
-    const entry:LiveBlade={cue}
     const register=(layer:'fx'|'pose',sprite:Phaser.GameObjects.Sprite)=>{
         bladeSprites.add(sprite)
         scene.perRoundFx.add(sprite)
@@ -115,10 +123,11 @@ export function playBlade(u:Creature,cue:BladeCue,phase?:BladePhase){
     const texture=transition?(gesture==='awakening'?'kirido':'kirido_dual'):u.texture.key
     const pose=scene.add.sprite(x,u.y,texture,u.frame.name).setOrigin(u.originX,u.originY).setScale(u.scaleX,u.scaleY).setDepth(u.depth+1)
     register('pose',pose)
+    let yielding=false
     const remove=()=>pose.destroy()
     const follow=()=>{
         if(!dodge)pose.setPosition(u.x,u.y)
-        pose.setVisible(u.visible && (transition || !transitions.has(u)))
+        pose.setVisible(!yielding && u.visible && (transition || !transitions.has(u)))
     }
     scene.events.on('postupdate',follow)
     u.once('destroy',remove);u.once('died',remove)
@@ -127,6 +136,20 @@ export function playBlade(u:Creature,cue:BladeCue,phase?:BladePhase){
         // Preserve targeting, visibility checks and the actor's attack clock.
         const alpha = u.alpha
         transitions.set(u, pose)
+        const resume=()=>{
+            yielding=false
+            pose.anims.timeScale=1
+            u.setAlpha(0)
+            follow()
+        }
+        yieldToCut.set(u,gesture==='sheathe'?()=>{
+            if(yielding)return
+            yielding=true
+            pose.anims.timeScale=0
+            pose.setVisible(false)
+            u.setAlpha(alpha)
+            scene.events.once('render',resume)
+        }:remove)
         u.setAlpha(0)
         pose.setAlpha(alpha)
         u.once('disengaged',remove)
@@ -134,6 +157,8 @@ export function playBlade(u:Creature,cue:BladeCue,phase?:BladePhase){
         scene.events.once('gamestate',remove)
         pose.once('destroy',()=>{
             transitions.delete(u)
+            yieldToCut.delete(u)
+            scene.events.off('render',resume)
             if (u.alpha === 0) u.setAlpha(alpha)
             u.off('disengaged',remove)
             scene.events.off('shutdown',remove)

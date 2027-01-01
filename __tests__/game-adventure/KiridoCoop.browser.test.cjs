@@ -26,7 +26,10 @@ test('guest sees both blades, dodge and double parry without local dice',async t
         s.add.sprite=(...args)=>{
             const sprite=add(...args)
             if(args[2]==='kirido')sprite.once('animationstart',(anim,frame)=>{
-                if(anim.key.includes('-casting-'))drawFrames.push(frame.index)
+                if(anim.key.includes('-casting-')){
+                    drawFrames.push(frame.index)
+                    window.draw=sprite
+                }
             })
             return sprite
         }
@@ -38,6 +41,11 @@ test('guest sees both blades, dodge and double parry without local dice',async t
             if(msg.kind==='frame' && msg.data.full && window.lostDraw && !r.ready){
                 window.beforeSync=counts['fx-kirido-awakening']??0
                 window.phase=msg.data.blades?.flatMap(([,b])=>b.active).find(p=>p.cue.gesture==='awakening')?.pose
+            }else if(msg.kind==='frame' && msg.data.full && window.draw?.active && !window.finishedLocally){
+                // Advance only the guest while the host is still on the same frame.
+                for(let i=0;i<10 && draw.active;i++)draw.anims.update(0,40)
+                window.finishedLocally=!draw.active && u.alpha>0
+                r.ready=false
             }
             receive(id,msg,fast)
         }
@@ -65,7 +73,8 @@ test('guest sees both blades, dodge and double parry without local dice',async t
     console.log(sync)
     assert.equal(sync.before,0)
     assert.ok(sync.phase>1)
-    assert.deepEqual(sync.frames,[sync.phase])
+    assert.equal(await b.evaluate(()=>window.finishedLocally),true)
+    assert.deepEqual(sync.frames,[sync.phase,sync.phase])
     assert.equal(sync.waves,1)
     await a.evaluate(()=>s.replication.snapshot(true))
     await b.waitForFunction(()=>u.texture.key==='kirido')
