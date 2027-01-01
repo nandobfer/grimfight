@@ -72,6 +72,13 @@ export class Thiefsgloves extends Item {
         )
     }
 
+    attachShadowPiece(creature: Creature, piece: Item) {
+        piece.temporarySource = "thiefsgloves"
+        piece.inherited = true
+        this.items.add(piece)
+        creature.equipment.attach(piece)
+    }
+
     equipRandomItem(creature: Creature) {
         if (this.items.size === 2) return
 
@@ -83,13 +90,8 @@ export class Thiefsgloves extends Item {
         }
 
         const randomItem = ItemRegistry.randomCompleted(this.scene, excludeList, !!creature.royalShadow)
+        if (creature.royalShadow) return this.attachShadowPiece(creature, randomItem)
         randomItem.temporarySource = "thiefsgloves"
-        if (creature.royalShadow) {
-            randomItem.inherited = true
-            this.items.add(randomItem)
-            creature.equipment.attach(randomItem)
-            return
-        }
         randomItem.removeDragHandlers()
         randomItem.snapToCreature(creature)
         this.items.add(randomItem)

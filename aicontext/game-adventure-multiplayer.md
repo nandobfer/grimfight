@@ -98,4 +98,4 @@ Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e 
 
 O anfitrião resolve a extração. A réplica recebe o resultado associado à vítima e ao andar, a forma no quadro de combate, as sombras visíveis em AdventureA10Events e a composição na ficha. As mudanças de rolagens de Destiny invalidam a ficha dos personagens afetados.
 
-O quadro também identifica as sombras absorvidas por dono, ID de invocação, ID permanente e posição. Ao comparar quadros consecutivos, o convidado apresenta a sucção de cada sombra visível, a transformação do dono e o retorno das mesmas unidades. A sincronização completa restabelece essas identidades sem repetir os efeitos.
+Cada quadro da Assimilação identifica a conjuração por dono e sequência. Para cada sombra absorvida, envia ID de invocação, ID permanente, posição e profundidade. O convidado apresenta uma transformação por conjuração e uma sucção por sombra mesmo que tenha perdido o quadro da unidade viva. A sincronização completa registra a ocorrência silenciosamente. O retorno usa o vínculo da sombra com o dono.

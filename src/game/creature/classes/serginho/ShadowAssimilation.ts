@@ -7,6 +7,8 @@ import type {ShadowBinding} from './ShadowBinding'
 export class ShadowAssimilation {
     bonus?:ReturnType<typeof grants>
     private until=0
+    private sequence=0
+    get occurrence(){return this.sequence}
     constructor(private readonly owner:Serginho){}
     get remaining(){return this.bonus?Math.max(0,this.until-combatNow(this.owner.scene)):0}
     start(live:ShadowBinding[]){
@@ -22,6 +24,7 @@ export class ShadowAssimilation {
         return true
     }
     restore(b:ReturnType<typeof grants>,ms:number){
+        this.sequence++
         this.bonus=b
         this.until=combatNow(this.owner.scene)+ms
         this.rebuild()

@@ -3,6 +3,38 @@ import {expect,it,vi} from 'vitest'
 import {AdventureA10Events} from '../../src/game/systems/Adventure/Multiplayer/AdventureA10Events'
 import * as fx from '../../src/game/fx/SerginhoFx'
 
+it('shows each cast once when the live and return frames are lost',()=>{
+    const {m,scene,raise}=court()
+    const host=new AdventureA10Events(scene,[m])
+    const guest=court()
+    const peer=new AdventureA10Events(guest.scene,[guest.m])
+    peer.apply(host.capture(),true)
+    const a=raise().unit
+    a.id='summon:1'
+    m.castAbility()
+    const show=vi.spyOn(fx,'shadowFxAt').mockImplementation(()=>{})
+    try{
+        const frame=host.capture()
+        peer.apply(frame)
+        expect(show.mock.calls.map(c=>c[2])).toEqual(['absorb','transform'])
+        expect(show.mock.calls[0][1]).toMatchObject({x:a.x,y:a.y,depth:a.depth})
+        expect(show.mock.calls[0][3]).toBe(guest.m)
+        peer.apply({...frame,absorbed:[]})
+        peer.apply(host.capture())
+        expect(show).toHaveBeenCalledTimes(2)
+        m.emit('animationcomplete')
+        m.army.form.end()
+        expect(m.castAbility()).toBe(true)
+        peer.apply(host.capture())
+        expect(show.mock.calls.map(c=>c[2])).toEqual(['absorb','transform','absorb','transform'])
+        const reconnect=new AdventureA10Events(guest.scene,[guest.m])
+        reconnect.apply(host.capture(),true)
+        reconnect.apply(host.capture())
+        expect(show).toHaveBeenCalledTimes(4)
+        reconnect.dispose()
+    }finally{show.mockRestore();peer.dispose()}
+})
+
 it('presents suction and return once per shadow and silently restores a full frame',()=>{
     const {m,scene,raise}=court()
     const a=raise().unit

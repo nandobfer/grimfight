@@ -54,7 +54,7 @@ type Beam = { owner: number; target: number; sources: number[] }
 type Strand = { start: Point; lateralOffset: number; progress: number }
 type Chain = { id: string; depth: number; left: Strand; right: Strand; end: Point; pull?: number }
 type TideFrame = Point & {owner:number; id:number; angle:number; offensive:boolean}
-type Absorbed = {id:string; owner:number; shadow:string; x:number; y:number}
+type Absorbed = {id:string; owner:number; shadow:string; cast:number; x:number; y:number; depth:number}
 type Effects = { minions: Minion[]; beams: Beam[]; chains: Chain[]; tides?:TideFrame[]; absorbed?:Absorbed[] }
 
 /** Only presentation objects live on the peer. No secondary combat groups or physics. */
@@ -82,6 +82,7 @@ export class AdventureA10Events {
     private chains = new Map<string, { fx: SilviaChainsFx; strands: Strand[] }>()
     private waves=new Map<string,LifeTideFx>()
     private absorbed=new Map<string,Absorbed>()
+    private presented=new WeakMap<Creature,{cast:number; shadows:Set<string>}>()
     constructor(
         private game: Game,
         private actors: Creature[],
@@ -95,7 +96,8 @@ export class AdventureA10Events {
         const absorbed:Absorbed[]=[]
         for (const u of this.game.playerTeam.minions.getChildren()) {
             if(u.royalShadow?.absorbed && u.master?.visible){
-                absorbed.push({id:u.id,owner:this.actors.indexOf(u.master),shadow:u.royalShadow.data.id,x:u.x,y:u.y})
+                absorbed.push({id:u.id,owner:this.actors.indexOf(u.master),shadow:u.royalShadow.data.id,
+                    cast:u.royalShadow.owner.army.form.occurrence,x:u.x,y:u.y,depth:u.depth})
             }
             if(!u.active)continue
             if (!u.master || !u.visible) continue
@@ -147,20 +149,26 @@ export class AdventureA10Events {
     }
     apply(state: Effects, sync=false) {
         if (!state || !Array.isArray(state.minions) || !Array.isArray(state.beams) || !Array.isArray(state.chains)) return
-        // Full frames establish the current state silently. Only edges between live frames play FX.
+        // A fast frame can be the first sight of a shadow. Remember the cast across visibility gaps.
         const absorbed=new Map<string,Absorbed>()
         const transforming=new Set<Creature>()
         if(Array.isArray(state.absorbed))for(const a of state.absorbed){
             if(!a||!Number.isSafeInteger(a.owner)||!/^summon:\d+$/.test(a.id)||!Number.isFinite(a.x)||!Number.isFinite(a.y)||
+                !Number.isSafeInteger(a.cast)||a.cast<=0||!Number.isFinite(a.depth)||
                 typeof a.shadow!=='string'||!a.shadow||absorbed.has(a.id))continue
             const owner=this.actors[a.owner], prior=this.minions.get(a.id)
             if(owner?.name!=='serginho'||!owner.visible)continue
             if(prior&&(prior.unit.owner!==a.owner||prior.unit.shadow?.id!==a.shadow))continue
-            absorbed.set(a.id,a)
-            if(!sync&&prior?.sprite.visible){
-                shadowFxAt(this.game,{...a,visible:true,depth:prior.unit.depth},'absorb',owner)
-                transforming.add(owner)
+            let seen=this.presented.get(owner)
+            if(seen&&seen.cast>a.cast)continue
+            if(!seen||seen.cast!==a.cast){
+                seen={cast:a.cast,shadows:new Set()}
+                this.presented.set(owner,seen)
+                if(!sync)transforming.add(owner)
             }
+            absorbed.set(a.id,a)
+            if(!sync&&!seen.shadows.has(a.shadow))shadowFxAt(this.game,{...a,visible:true},'absorb',owner)
+            seen.shadows.add(a.shadow)
         }
         for(const owner of transforming)shadowFxAt(this.game,owner,'transform')
         const live = new Set<string>()

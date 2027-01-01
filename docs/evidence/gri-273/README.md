@@ -1,5 +1,10 @@
 # GRI-273 — Serginho, o Monarca das Sombras
 
+## Revisão 2 — 5 testes aprovados
+
+- `__tests__/game-adventure/AdventureSerginhoMultiplayer.test.ts`: sem o quadro vivo, a réplica antes omitia ambos os efeitos. Agora recebe sucção e transformação uma vez por conjuração com uma sombra, mesmo com omissão intermediária e perda do quadro de retorno. A reconexão permanece silenciosa.
+- `__tests__/game-items/ShadowEquipment.test.ts`: antes havia quatro sorteios até a extração. Agora os dois sorteios da vítima definem o par `deathblade` e `guinsoo` também para a sombra. As cópias são removidas na preparação e a rodada seguinte gera `warmog` e `rabadon`.
+
 ## Revisão 1 — 53 testes aprovados
 
 - `__tests__/game-adventure/AdventureBossResume.test.ts`: gravação, leitura e retomada do necromante absorvido com auxiliar vivo.

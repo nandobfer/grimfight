@@ -53,13 +53,13 @@ export class ShadowArmy {
         if(!result)return
         const data=capture(v,boss,result,++this.order)
         this.candidates.push(data)
-        const shadow=this.create(data,v)
+        const shadow=this.create(data,v,v.items)
         shadowFx(shadow.unit,'rise')
         shadowFx(shadow.unit,boss?'aura':'mark')
         shadowFx(m,'crown')
     }
-    create(data:RoyalShadow,p:{x:number;y:number}){
-        const binding=new ShadowBinding(this.owner,data,p)
+    create(data:RoyalShadow,p:{x:number;y:number},victimItems?:Creature['items']){
+        const binding=new ShadowBinding(this.owner,data,p,victimItems)
         this.field.set(data.id,binding)
         this.changed()
         return binding

@@ -23,7 +23,7 @@ export class ShadowBinding {
     readonly unit
     absorbed=false
     revived=false
-    constructor(readonly owner:Serginho,readonly data:RoyalShadow,point:{x:number;y:number}){
+    constructor(readonly owner:Serginho,readonly data:RoyalShadow,point:{x:number;y:number},victimItems?:Creature['items']){
         const u=this.unit=MonsterRegistry.create(data.species,owner.scene)
         u.master=owner
         owner.team.minions.add(u)
@@ -47,11 +47,16 @@ export class ShadowBinding {
         data.strength=computeCR({baseMaxHealth:u.maxHealth,baseAttackDamage:u.attackDamage+magicWeight*u.abilityPower,
             baseArmor:u.armor,baseCritChance:u.critChance,baseCritDamageMultiplier:u.critDamageMultiplier,
             baseAttackSpeed:u.attackSpeed,baseSpeed:u.speed,baseAttackRange:u.attackRange})
-        // Mid-round extractions missed the fighting event. Rank permanent gear before drawing.
+        // Only a new deployment rolls. The victim's temporary pieces never enter the guard DTO.
         if(u.scene.state==='fighting')for(const item of u.items){
             if(item instanceof Thiefsgloves&&!item.expedition){
-                item.equipRandomItem(u)
-                item.equipRandomItem(u)
+                if(victimItems){
+                    for(const piece of victimItems)if(piece.temporarySource==='thiefsgloves')
+                        item.attachShadowPiece(u,ItemRegistry.create(saveItem(piece),u.scene,true))
+                }else{
+                    item.equipRandomItem(u)
+                    item.equipRandomItem(u)
+                }
                 u.refreshStats()
                 u.health=u.maxHealth
                 break
