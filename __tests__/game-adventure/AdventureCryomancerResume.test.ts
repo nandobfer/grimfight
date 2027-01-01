@@ -51,7 +51,7 @@ function checkpointFloor(guest = false, role?: "hero" | "npc", equipped: {id: st
     const catalog = {
         components: () => ["bow"],
         completed: () => equipped.length ? ["armor", "archangelstaff"] : ["armor"],
-        artifacts: () => equipped.length ? ["flickerblade"] : [],
+        artifacts: () => equipped.filter(i => i.key !== "archangelstaff").map(i => i.key),
         combinationResultFor: () => null,
     }
     let seed = 1
@@ -169,8 +169,9 @@ function midNevasca(elapsed: number) {
 describe("Checkpoint do andar com o Criomante", () => {
     afterEach(() => vi.unstubAllGlobals())
 
-    it("mantém AP e escudo da poção de Abel ao atacar antes ou depois do pulso do cajado", () => {
+    it.each([false, true])("mantém AP e escudo da poção de Abel ao atacar antes ou depois do pulso do cajado, Lich Bane=%s", lichBane => {
         const equipped = [{id:"i1", key:"flickerblade"}, {id:"i2", key:"archangelstaff"}]
+        if (lichBane) equipped.push({id:"i3", key:"lichbane"})
         function simulate(attackFirst: boolean) {
             const fixture = checkpointFloor(false, "hero", equipped)
             const live = fixture.open(), u = live.abel!
@@ -185,9 +186,9 @@ describe("Checkpoint do andar com o Criomante", () => {
             live.floor.save()
             const next = fixture.reload()
             next.restoreActions()
-            for (const actor of [u, next.abel!]) {
+            for (const actor of [next.abel!, u]) {
                 const hits = Object.fromEntries([...actor.items].map(i => [i.id, i.expedition!.hits]))
-                expect(hits).toEqual({i1:1, i2:1})
+                expect(hits).toEqual(lichBane ? {i1:1, i2:1, i3:0} : {i1:1, i2:1})
                 expect(actor.health).toBe(u.health)
                 expect(actor.abilityPower).toBeCloseTo(ap, 8)
                 expect(projectStats(actor, equipped, hits).abilityPower).toBeCloseTo(ap, 8)

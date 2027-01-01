@@ -27,6 +27,10 @@ Pendente na prévia: conferir vários ciclos na Torre, com e sem itens e após a
 - `__tests__/game-adventure/AdventureAbel.test.ts` (6/6): eventos de ponteiro no HUD, com desenho e zonas simulados, passam pela seleção de alvo e pela economia da autoridade. O retrato de Abel com vida cheia prevê o escudo e o gesto consome só a poção arrastada.
 - `__tests__/game-creatures/AbelCombat.test.ts` (11/11): com 10 PV, a mana completa dispara Penitência, deixa 1 PV, protege pelos 9 PV sacrificados com o AP atualizado e consagra o mangual.
 
+### Segunda revisão da versão 3
+
+Com Flicker Blade, Archangel’s Staff e Lich Bane, o checkpoint elevava o AP de 111,792 para 112,398. Os pulsos salvos agora entram após os bônus fixos dos equipamentos. `__tests__/game-adventure/AdventureCryomancerResume.test.ts` passou em 16/16: o AP, a projeção e o escudo efetivamente concedido pela poção coincidem antes e depois da retomada, com e sem Lich Bane, nas duas ordens de ataque e pulso.
+
 ## Versão 2 · Penitência durante ataques consecutivos
 
 Antes da correção, o teste de combate contínuo falhou com `mana 80/80; contatos extras: 2`. A decisão de atacar antecede a verificação de mana. Agora Abel conclui a recuperação e deixa a etapa de mana iniciar Penitência antes do próximo golpe, quando a conjuração é permitida.
