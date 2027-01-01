@@ -2,8 +2,8 @@
   "frames": {
     "uriel-light-pillar-0": {
       "frame": {
-        "x": 124,
-        "y": 246,
+        "x": 2,
+        "y": 124,
         "w": 120,
         "h": 120
       },
@@ -22,8 +22,8 @@
     },
     "uriel-light-pillar-1": {
       "frame": {
-        "x": 124,
-        "y": 368,
+        "x": 2,
+        "y": 246,
         "w": 120,
         "h": 120
       },
@@ -43,7 +43,7 @@
     "uriel-light-pillar-2": {
       "frame": {
         "x": 246,
-        "y": 2,
+        "y": 246,
         "w": 120,
         "h": 120
       },
@@ -62,7 +62,7 @@
     },
     "uriel-light-pillar-3": {
       "frame": {
-        "x": 2,
+        "x": 124,
         "y": 368,
         "w": 120,
         "h": 120
@@ -82,7 +82,7 @@
     },
     "uriel-light-pillar-4": {
       "frame": {
-        "x": 246,
+        "x": 368,
         "y": 124,
         "w": 120,
         "h": 120
@@ -103,7 +103,7 @@
     "uriel-light-pillar-5": {
       "frame": {
         "x": 2,
-        "y": 124,
+        "y": 368,
         "w": 120,
         "h": 120
       },
@@ -122,8 +122,8 @@
     },
     "uriel-light-pillar-6": {
       "frame": {
-        "x": 368,
-        "y": 368,
+        "x": 124,
+        "y": 246,
         "w": 120,
         "h": 120
       },
@@ -142,8 +142,8 @@
     },
     "uriel-light-pillar-7": {
       "frame": {
-        "x": 2,
-        "y": 246,
+        "x": 368,
+        "y": 2,
         "w": 120,
         "h": 120
       },
@@ -162,8 +162,8 @@
     },
     "uriel-light-pillar-8": {
       "frame": {
-        "x": 368,
-        "y": 246,
+        "x": 124,
+        "y": 124,
         "w": 120,
         "h": 120
       },
@@ -182,7 +182,7 @@
     },
     "uriel-light-pillar-9": {
       "frame": {
-        "x": 2,
+        "x": 124,
         "y": 2,
         "w": 120,
         "h": 120
@@ -203,7 +203,7 @@
     "uriel-light-pillar-10": {
       "frame": {
         "x": 368,
-        "y": 2,
+        "y": 368,
         "w": 120,
         "h": 120
       },
@@ -221,26 +221,6 @@
       "trimmed": true
     },
     "uriel-light-pillar-11": {
-      "frame": {
-        "x": 124,
-        "y": 2,
-        "w": 120,
-        "h": 120
-      },
-      "sourceSize": {
-        "w": 128,
-        "h": 128
-      },
-      "spriteSourceSize": {
-        "x": 4,
-        "y": 4,
-        "w": 120,
-        "h": 120
-      },
-      "rotated": false,
-      "trimmed": true
-    },
-    "uriel-light-pillar-12": {
       "frame": {
         "x": 246,
         "y": 368,
@@ -260,10 +240,30 @@
       "rotated": false,
       "trimmed": true
     },
+    "uriel-light-pillar-12": {
+      "frame": {
+        "x": 246,
+        "y": 124,
+        "w": 120,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 4,
+        "w": 120,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
     "uriel-light-pillar-13": {
       "frame": {
-        "x": 368,
-        "y": 124,
+        "x": 246,
+        "y": 2,
         "w": 120,
         "h": 120
       },
@@ -282,8 +282,8 @@
     },
     "uriel-light-pillar-14": {
       "frame": {
-        "x": 124,
-        "y": 124,
+        "x": 368,
+        "y": 246,
         "w": 120,
         "h": 120
       },
@@ -302,8 +302,8 @@
     },
     "uriel-light-pillar-15": {
       "frame": {
-        "x": 246,
-        "y": 246,
+        "x": 2,
+        "y": 2,
         "w": 120,
         "h": 120
       },

@@ -42,7 +42,7 @@
     },
     "uriel-consecrated-ground-2": {
       "frame": {
-        "x": 124,
+        "x": 2,
         "y": 375,
         "w": 120,
         "h": 121
@@ -182,7 +182,7 @@
     },
     "uriel-consecrated-ground-9": {
       "frame": {
-        "x": 2,
+        "x": 124,
         "y": 375,
         "w": 120,
         "h": 121

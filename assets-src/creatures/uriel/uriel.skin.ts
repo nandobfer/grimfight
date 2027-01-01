@@ -15,14 +15,14 @@ export const URIEL_RIG: RigDef = {
 }
 const parts: PartDef[] = []
 function order(view: RigView) {
-    const body = ["body", "head", "halo"]
+    const body = ["boots", "body", "head", "halo"]
     const slots = view === "back" ? ["shadow", "weapon", ...body, ...wings, "embers"] : ["shadow", ...wings, ...body, "weapon", "embers"]
     return slots.flatMap((k) => {
         const id = `${view}-${k}`
         parts.push({
             id,
             view,
-            bone: k === "body" ? "torso" : k === "halo" ? "head" : k === "embers" ? "pelvis" : k,
+            bone: k === "boots" ? "root" : k === "body" ? "torso" : k === "halo" ? "head" : k === "embers" ? "pelvis" : k,
             layer: k === "shadow" ? "shadow" : k === "embers" ? "fx" : "body",
         })
         if (k !== "weapon" && k !== "halo" && k !== "body") return [id]

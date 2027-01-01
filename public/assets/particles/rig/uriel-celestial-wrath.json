@@ -2,8 +2,8 @@
   "frames": {
     "uriel-celestial-wrath-0": {
       "frame": {
-        "x": 118,
-        "y": 234,
+        "x": 350,
+        "y": 350,
         "w": 114,
         "h": 114
       },
@@ -22,8 +22,8 @@
     },
     "uriel-celestial-wrath-1": {
       "frame": {
-        "x": 350,
-        "y": 234,
+        "x": 2,
+        "y": 118,
         "w": 114,
         "h": 114
       },
@@ -42,8 +42,8 @@
     },
     "uriel-celestial-wrath-2": {
       "frame": {
-        "x": 234,
-        "y": 350,
+        "x": 118,
+        "y": 118,
         "w": 114,
         "h": 114
       },
@@ -63,7 +63,7 @@
     "uriel-celestial-wrath-3": {
       "frame": {
         "x": 118,
-        "y": 118,
+        "y": 350,
         "w": 114,
         "h": 114
       },
@@ -82,8 +82,8 @@
     },
     "uriel-celestial-wrath-4": {
       "frame": {
-        "x": 2,
-        "y": 118,
+        "x": 234,
+        "y": 350,
         "w": 114,
         "h": 114
       },
@@ -102,8 +102,8 @@
     },
     "uriel-celestial-wrath-5": {
       "frame": {
-        "x": 234,
-        "y": 118,
+        "x": 2,
+        "y": 234,
         "w": 114,
         "h": 114
       },
@@ -122,8 +122,8 @@
     },
     "uriel-celestial-wrath-6": {
       "frame": {
-        "x": 234,
-        "y": 234,
+        "x": 2,
+        "y": 350,
         "w": 114,
         "h": 114
       },
@@ -142,7 +142,7 @@
     },
     "uriel-celestial-wrath-7": {
       "frame": {
-        "x": 350,
+        "x": 2,
         "y": 2,
         "w": 114,
         "h": 114
@@ -162,26 +162,6 @@
     },
     "uriel-celestial-wrath-8": {
       "frame": {
-        "x": 350,
-        "y": 118,
-        "w": 114,
-        "h": 114
-      },
-      "sourceSize": {
-        "w": 128,
-        "h": 128
-      },
-      "spriteSourceSize": {
-        "x": 7,
-        "y": 7,
-        "w": 114,
-        "h": 114
-      },
-      "rotated": false,
-      "trimmed": true
-    },
-    "uriel-celestial-wrath-9": {
-      "frame": {
         "x": 118,
         "y": 2,
         "w": 114,
@@ -200,9 +180,29 @@
       "rotated": false,
       "trimmed": true
     },
+    "uriel-celestial-wrath-9": {
+      "frame": {
+        "x": 350,
+        "y": 118,
+        "w": 114,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 7,
+        "w": 114,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true
+    },
     "uriel-celestial-wrath-10": {
       "frame": {
-        "x": 234,
+        "x": 350,
         "y": 2,
         "w": 114,
         "h": 114
@@ -222,8 +222,8 @@
     },
     "uriel-celestial-wrath-11": {
       "frame": {
-        "x": 2,
-        "y": 2,
+        "x": 234,
+        "y": 234,
         "w": 114,
         "h": 114
       },
@@ -242,8 +242,8 @@
     },
     "uriel-celestial-wrath-12": {
       "frame": {
-        "x": 2,
-        "y": 234,
+        "x": 234,
+        "y": 2,
         "w": 114,
         "h": 114
       },
@@ -262,8 +262,8 @@
     },
     "uriel-celestial-wrath-13": {
       "frame": {
-        "x": 118,
-        "y": 350,
+        "x": 350,
+        "y": 234,
         "w": 114,
         "h": 114
       },
@@ -282,8 +282,8 @@
     },
     "uriel-celestial-wrath-14": {
       "frame": {
-        "x": 350,
-        "y": 350,
+        "x": 118,
+        "y": 234,
         "w": 114,
         "h": 114
       },
@@ -302,8 +302,8 @@
     },
     "uriel-celestial-wrath-15": {
       "frame": {
-        "x": 2,
-        "y": 350,
+        "x": 234,
+        "y": 118,
         "w": 114,
         "h": 114
       },
