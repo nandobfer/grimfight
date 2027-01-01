@@ -1,9 +1,46 @@
 import { it, expect } from "vitest"
 import { setup } from "../support/lunaArena"
+import { installAnimationClock } from "../support/phaserAnimationClock"
+import type { FakeAnimationManager } from "../support/fakeAnimationManager"
 import { relocateBoardUnit } from "../../src/game/tools/boardRelocation"
 import { PlayerTeam } from "../../src/game/creature/character/PlayerTeam"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { worldToCell, cellToCenter } from "../../src/game/creature/character/BoardPlacement"
+
+it("returns to idle on the same back row when the round ends during Blessing", () => {
+    const { scene, u } = setup("back")
+    scene.state = "idle"
+    u.stance = undefined
+    Object.assign(scene.grid, {
+        worldToCell: () => ({ col: 1, row: 5 }),
+        getBandForRow: () => "back",
+    })
+    relocateBoardUnit(u, 100, 300, { refreshStats: true })
+    const manager = scene.anims as unknown as FakeAnimationManager
+    const clock = installAnimationClock(u, [...manager.animations.values()]
+        .filter(clip => clip.key.startsWith("luna-"))
+        .map(({ key, frames, frameRate, repeat }) => ({ key, frames: frames.length, frameRate, repeat })))
+    scene.state = "fighting"
+    u.health = u.maxHealth / 2
+    for (let i = 0; i < 200 && !u.shield; i++) u.regenMana(100)
+    expect(u.shield).toBeGreaterThan(0)
+    expect(u.mana).toBe(0)
+    const cast = clock.state.currentAnim!
+    clock.step(1000 / cast.frameRate + 0.01)
+    u.idle()
+    expect(clock.state.currentAnim!.key).toContain("luna-casting-")
+    expect(clock.state.isPlaying).toBe(true)
+
+    scene.state = "idle"
+    u.reset()
+    expect(u.aspect).toBe("back")
+    expect(u.boardY).toBe(300)
+    expect(clock.state.currentAnim!.key).toContain("luna-idle-")
+    for (let i = 0; i < cast.frames.length; i++) clock.step(1000 / cast.frameRate + 0.01)
+    expect(clock.state.currentAnim!.key).toContain("luna-idle-")
+    expect(clock.state.isPlaying).toBe(true)
+})
+
 it.each(["click", "drag", "bench", "fusion"])("selects the confirmed aspect via %s", (mode) => {
     const { scene } = setup("back")
     const g = { left: 0, top: 0, cols: 5, rows: 6, cellW: 64, cellH: 64, allowedRowStart: 3 }

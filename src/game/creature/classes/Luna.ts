@@ -81,7 +81,8 @@ export class Luna extends AlternatingAttackCharacter {
         if (this.baseMaxMana) super.gainMana(value)
     }
     private get playingCast() {
-        return this.anims.isPlaying === true && this.anims.currentAnim?.key.startsWith(`${this.getAnimationTextureName()}-casting-`)
+        return this.scene.state === "fighting" && this.anims.isPlaying === true &&
+            this.anims.currentAnim?.key.startsWith(`${this.getAnimationTextureName()}-casting-`)
     }
     override get canPlayWalkAnimation() {
         return !this.playingCast
