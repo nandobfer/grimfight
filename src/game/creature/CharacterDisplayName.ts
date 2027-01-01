@@ -4,6 +4,9 @@
  * through these functions. Pure module: no Phaser, no character classes.
  */
 export const CHARACTER_DISPLAY_NAMES: Readonly<Record<string, string>> = Object.freeze({
+    pastor_bear:"Urso Guardião",
+    pastor_wolf:"Lobo Predador",
+    pastor_raven:"Corvo Agourento",
     bolor: "Bolor, o Decompositor",
     cassio: "Cássio",
     megumin: "Megamin",

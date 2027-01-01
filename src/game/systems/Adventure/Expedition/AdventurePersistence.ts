@@ -6,6 +6,7 @@ import { restore, type Wallet } from "../Economy/AdventureInventory"
 import type { Catalog } from "../Economy/AdventureLoot"
 import { companions, type Companion } from "../Party/AdventureRecruitment"
 import { nonce } from "../Multiplayer/AdventureLobby"
+import { beastItemId } from "../Economy/AdventureCombatProgress"
 import {validateFloor,type FloorState} from './AdventureFloorState'
 import { validBossPlan, type AdventureBossPlan } from './AdventureBossPlan'
 
@@ -46,6 +47,15 @@ export function checkpointSources(s: Save) {
             ids.add(`${item.id}~0`)
             ids.add(`${item.id}~1`)
         }
+    }
+    // Include unequipped sources too: re-equipping on this floor must not rearm a slot.
+    const owners = [
+        ...s.seats.filter(seat => seat.hero === "silvano" || s.floor?.actors.some(a => a.id === seat.hero && a.name === "silvano")).map(seat => seat.hero),
+        ...s.members.filter(m => m.name === "silvano").map(m => `npc:${m.serial}`),
+    ]
+    if (owners.length) for (const source of [...ids]) for (const owner of owners) {
+        ids.add(beastItemId(owner, 0, source))
+        ids.add(beastItemId(owner, 1, source))
     }
     return ids
 }

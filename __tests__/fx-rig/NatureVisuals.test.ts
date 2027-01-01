@@ -31,8 +31,8 @@ it.each(Object.values(natureVisuals))(
         const rigs = effects.filter((r) => r.id === visual.id)
         expect(rigs).toHaveLength(1)
         const [rig] = rigs
-        expect(rig.anchor).toEqual({ x: 0.5, y: 0.5 })
-        expect(rig.clip.loop).toBe(false)
+        expect(rig.anchor).toEqual({ x: visual === natureVisuals.bolt ? 0.7 : 0.5, y: 0.5 })
+        expect(rig.clip.loop).toBe([natureVisuals.bolt, natureVisuals.fury, natureVisuals.grief].includes(visual))
         const random = vi.spyOn(Math, "random").mockImplementation(() => {
             throw Error("ambient RNG")
         })

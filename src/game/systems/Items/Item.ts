@@ -36,6 +36,7 @@ export class Item {
     name: string
     descriptionLines: string[]
     sprite: Phaser.GameObjects.Image
+    inherited = false
     scene: Game
     user?: Creature
     temporarySource?: "thiefsgloves"

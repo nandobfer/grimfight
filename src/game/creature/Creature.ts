@@ -91,6 +91,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         warning?:import('../systems/Adventure/Expedition/AdventureStrike').Strike
         approach?(unit:Creature, target:Creature):void
         canPull?(unit:Creature, point:{x:number;y:number}):boolean
+        flightWaypoint?(goal: Creature): { x: number; y: number } | undefined
+        canDiveTo?(goal: Creature): boolean
         provoke?(unit:Creature):void
         offensive?(unit:Creature):boolean
         destination?: {x:number;y:number}
@@ -1109,7 +1111,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     }
 
     takeDamage(damage: number, attacker: Creature, type: DamageType, crit = false, emit: DamageEvents = true, source = "Attack", origin?: DamageOrigin) {
-        if(this.revivalProtectionUntil>0&&this.scene.combatClock.nowMs<this.revivalProtectionUntil)return 0
+        if(this.isInvulnerable)return 0
         return this.combat.takeDamage(damage, attacker, type, crit, emit, source, origin)
     }
 

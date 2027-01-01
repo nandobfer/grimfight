@@ -227,6 +227,7 @@ export class AdventureScene extends Game {
             this.spawn(u, point.x, point.y)
             if (!freeSpawn(u.body, this.geometry.floor, this.party.map(p => p.unit.body))) throw Error('Entrada ocupada')
             const p = new Participant(u, name as Pilot, encounter, this.sight, m.hero!)
+            if (u.bond) u.bond.seat = p.seat
             this.party.push(p)
             this.living.push(u)
             if (encounter === this.encounter) {
@@ -441,7 +442,7 @@ export class AdventureScene extends Game {
         ai.leader=master
         if(u.name==='chichi'&&master.stance==='back')ai.decide=()=>u.withTargetUpdate()
         u.control=ai
-        if(u.name!=='chichi')u.adventureCombat=new AdventureCombatState(u,()=>{})
+        if(u.name!=='chichi'&&master.name!=="silvano")u.adventureCombat=new AdventureCombatState(u,()=>{})
         u.disableInteractive()
         const remove=()=>u.destroy(true)
         master.once('destroy',remove)
@@ -827,6 +828,7 @@ export class AdventureScene extends Game {
     }
     private advanceCombat = () => {
         if (this.state !== 'fighting') return
+        if(!this.isAdventureReplica)for(const hero of this.playerTeam.getChildren())hero.bond?.explore(this.expedition.phase==="battle",this.economy.gear)
         for (const u of this.playerTeam.getChildren(true)) {
             const state = u.adventureCombat
             if (!state) continue

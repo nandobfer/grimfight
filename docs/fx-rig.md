@@ -286,6 +286,10 @@ Cada contato aceito gera um clarão independente. Se o golpe encerrar a rodada, 
 
 As famílias `boss-infernal` e `boss-funerary` usam `assets-src/fx/parts/adventure-boss.ts`. Os quadros dão cor e movimento aos avisos. A geometria do golpe, o deslocamento e a resolução de acertos continuam nos sistemas de combate.
 
+## Silvano (GRI-264)
+
+`assets-src/fx/silvano/silvano.fx.ts` define `nature-bolt`, `pack-call`, `pack-fury`, `wild-grief` e `raven-dive`. Patada e Rake reutilizam os efeitos da Helyna. Os loops de fúria são independentes.
+
 ## Neryssa — Maré da Vida (GRI-262)
 
 `assets-src/fx/parts/neryssa.ts` registra a esfera, as duas cores de voo, as lascas de gelo, a bolha e o pulso na pérola. O rastro usa amostras da posição da corrente. Os clipes não decidem acerto, dano ou duração da viagem.

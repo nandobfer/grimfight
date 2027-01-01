@@ -26,7 +26,7 @@ export const training = {
     /** Fraction of the attack range under which a ranged enemy backs away from its target. */
     kite: 0.55,
     halfAngle: { ...Object.fromEntries(ranged.map(name=>[name,20])), ...Object.fromEntries([...melee,...specialists].map(name=>[name,55])), statikk:55, rokmora:55, maximus: 55, laherce: 20, megumin: 20,
-        zairon:20,helyna:20,melo:20,jacrost:20,melisandre:20,dranho:20,rodolfo:20,neryssa:20 } as Record<Pilot,number>,
+        silvano:20,zairon:20,helyna:20,melo:20,jacrost:20,melisandre:20,dranho:20,rodolfo:20,neryssa:20 } as Record<Pilot,number>,
     alignment: 0.8,
     margin: 0.05,
 }

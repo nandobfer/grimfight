@@ -19,6 +19,7 @@ import { FrostStrike } from "../../../fx/FrostStrike"
 import { SkeletonArcher } from "../../../creature/monsters/SkeletonArcher"
 import { CassioBolt } from "../../../objects/Projectile/CassioBolt"
 import { Arrow } from "../../../objects/Projectile/Arrow"
+import {NatureBolt} from "../../../objects/Projectile/NatureBolt"
 import { Deathbolt } from "../../../objects/Projectile/Deathbolt"
 import { IceShard } from "../../../objects/Projectile/IceShard"
 import { SkeletonCryomancer } from "../../../creature/monsters/SkeletonCryomancer"
@@ -279,7 +280,7 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
             projectile = shield
         } else if (kind === "fireball") projectile = new Fireball(u.scene, x, y, u)
         else {
-            const arrow = new Arrow(
+            const arrow = u.name==="silvano"?new NatureBolt(u,x,y):new Arrow(
                 u.scene,
                 x,
                 y,

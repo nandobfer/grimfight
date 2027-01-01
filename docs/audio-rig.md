@@ -151,6 +151,10 @@ Com as variáveis acima, rode `pnpm audio:generate progressao-20`. Use o caminho
 
 A receita da S20 importa os componentes de `piloto-01/forja.py`. Ao criar uma revisão, produza em pasta externa vazia, revise os manifestos gerados ao lado de `masters` e as gravações CC0 antes de incorporar os manifestos. A geração regular compara as saídas com os hashes versionados. [Créditos](../assets-src/audio/packages/progressao-20/guia.txt) · [Escuta e medições](evidence/gri-240/README.md).
 
+## Silvano (GRI-264)
+
+O pacote `alcateia-264` registra disparo, impacto, Chamado por espécie, Luto, patada, mordida e rasante. A fonte procedural está em `assets-src/audio/packages/alcateia-264/forja.py`.
+
 ## Bolor · efeitos sintetizados
 
 `pnpm audio:generate bolor-263` sintetiza o contato, a eclosão e o retorno de cura em `assets-src/audio/packages/bolor-263/forja.ts`. O gerador usa o executável `ffmpeg` do PATH ou `FFMPEG` (exportação inicial: binário Linux x64 do pacote `@ffmpeg-installer/linux-x64` 4.1.0). Não requer acervo externo. Mede pico com sobreamostragem, início e cauda após decodificar. Confira arquivos e hashes com `pnpm audio:check bolor-263`.

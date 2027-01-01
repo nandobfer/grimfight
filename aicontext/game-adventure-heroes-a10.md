@@ -30,6 +30,25 @@ O anfitrião resolve Destiny e os desempates. `AdventureEconomy.destiny` registr
 
 Veja o [roteiro e as evidências](../docs/evidence/gri-185/README.md).
 
+## Silvano (GRI-264)
+
+Silvano é selecionável como humano ou companheiro. A postura da ficha escolhe ursos, lobos ou corvos. O vínculo bloqueia a troca durante o combate. A expedição conserva a postura na cadeira ou no registro do companheiro.
+
+O estado salvo de cada fera registra os IDs das réplicas com carga consumida e, para corvos, o ângulo da órbita. A retomada reconstrói o consumo antes de aplicar os itens; saves antigos sem esses campos usam a carga e a posição angular iniciais. O recálculo da composição libera os efeitos dos beneficiários anteriores, inclusive feras. Luto modifica o passo de caminhada e esquiva antes da lentidão da teia. Corvos permanecem expostos até concluir a subida.
+
+O vínculo encerra o Luto ao desengajar mesmo com Silvano caído. Na retomada, após restaurar os relógios de todo o vínculo e a fase da expedição, remove o Luto se o combate já terminou, inclusive em saves do quadro de expiração. Enquanto ativo, o bônus de ataque é recomposto por fonte após o recálculo de equipamentos, inclusive por mudança de isolamento. A barra da fera acompanha seu recurso efetivo. Corvos não participam do desvio entre criaturas, mas continuam nas consultas de área. Durante puxões, o controle externo suspende o avanço e o impacto do rasante.
+
+O voo salva a identidade da presa separada da mira atual. Após reconstruir os atores, a retomada distingue a perda de mira sobre uma presa viva da morte da presa. Em saves anteriores, usa a mira restaurada quando disponível.
+
+Quando uma barreira impede alcançar o ponto da órbita, o controlador de companheiro orienta o corvo pela rota navegável até Silvano. O corvo retoma a órbita assim que a passagem fica livre para o corpo inteiro.
+
+Antes de gastar energia, o corvo escolhe a presa com menor percentual de vida entre as que consegue alcançar com o corpo inteiro, em linha direta ou por rota completa. Se todas estiverem inacessíveis, mantém a carga e continua em órbita.
+
+Se a presa morrer antes do impacto, o anfitrião repete a seleção com os mesmos critérios de visibilidade e passagem, incluindo invocações inimigas. A nova rota parte da posição do corvo. A retomada usa o alvo salvo quando vivo e recupera a perseguição se ele já morreu, sem nova conjuração. Sem alternativa após essa morte, o corvo recupera a carga e permanece exposto até concluir a subida.
+
+O Chamado, o início de um ataque e o compromisso do corvo com uma presa iniciam o relógio de combate antes do impacto. O vínculo bloqueia a troca também durante o voo exposto e limpa as fúrias ao sair de combate. O rasante consulta a folga do corpo até a presa e pode seguir um ponto da rota; sem passagem segura entra em recuperação sem acertar.
+
+O registro de consumos do andar distingue assento humano ou NPC, slot da fera e item original. Trocar a espécie ou reinvocar preserva os consumos. O progresso da cópia equipada volta na retomada pelo mesmo identificador, com leitura dos IDs de tentativa antigos dentro da respectiva fera. O convidado recebe o recurso atual, tipo e capacidade e mantém uma barra por invocação até sua remoção.
 ## Neryssa — Maré da Vida (GRI-262)
 
 `AdventureLifeTide` fixa a área da sala ou do corredor na partida da corrente e consulta o engajamento do inimigo, a percepção individual e a cobertura. A retomada usa os IDs físicos de `AdventurePendingCombat`, preservando posição, tempo do trecho, região, multiplicador e contadores. O lado e a velocidade derivam dos impactos realizados. A ausência de `tides` significa nenhuma corrente pendente.

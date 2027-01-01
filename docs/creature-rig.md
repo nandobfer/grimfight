@@ -323,6 +323,14 @@ anchoring (`src/game/creature/visual/FeetAnchor.ts`).
 
 Bruto Infernal, Espectro, Arquidemônio e Lich usam peças por espécie em `assets-src/creatures/` e a anatomia de expedição. Verifique o apoio e a margem dos chifres, da cauda e das almas orbitais em todas as direções após `pnpm atlas:creatures`.
 
+## Silvano (GRI-264)
+
+Os rigs `silvano` e `pastor_raven` usam `assets-src/creatures/rig/expedition.ts`. O recorte do retrato do mestre fica na skin.
+
+O corvo usa o contrato de voo do exportador em todas as poses: o corpo fica acima da linha de contato e a sombra permanece no pivô.
+
+`pastor_bear` e `pastor_wolf` usam o esqueleto quadrúpede da Helyna com peças próprias em `parts/`. O urso reproduz a marcha da transformação e o lobo usa trote, focinho alongado e cauda segmentada. A escala é aplicada nas poses sobre o pivô dos pés. As margens também cobrem o focinho e a cauda durante repouso e caminhada; o quadro lógico e a escala física permanecem os mesmos.
+
 ## Neryssa — Maré da Vida (GRI-262)
 
 `assets-src/creatures/neryssa/` usa as juntas superiores do humanoide e acrescenta cabelo, cauda, cajado e pérola. A onda integra a camada de sombra. A vista direita espelha a esquerda. A morte usa a pose de queda comum do jogo com dissipação aquática. O retrato vem da pose frontal.

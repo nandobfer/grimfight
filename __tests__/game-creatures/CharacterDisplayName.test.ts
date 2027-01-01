@@ -31,7 +31,7 @@ const REGISTERED_KEYS = [
     "mordred", "maximus", "laherce", "megumin", "jadis", "lizwan", "zairon", "grok", "statikk", "helyna", "arthas",
     "vania", "banguela", "frank", "reno", "dracula", "rukia", "ymir", "chichi", "lalatina", "melo", "freud", "fandral",
     "rokmora", "ragnaros", "yue", "jacrost", "melisandre", "dranho", "robilton", "silvia", "clover", "saulo", "lucio",
-    "bolor", "nala", "antonio", "maricuri", "rodolfo", "sorita", "iago", "edno", "neryssa", "godric", "cassio", "uriel",
+    "bolor", "nala", "antonio", "maricuri", "rodolfo", "sorita", "iago", "edno", "neryssa", "godric", "cassio", "silvano", "uriel",
 ]
 
 /** Franchise names the player must no longer see. */
@@ -47,9 +47,16 @@ describe("nome exibido dos personagens", () => {
         expect(heroDisplayName("cassio")).toBe("Cássio")
     })
 
-    it("as chaves internas continuam as mesmas e todo nome novo pertence a um personagem registrado", () => {
+    it("preserva as chaves dos jogáveis e os nomes das feras invocadas", () => {
         expect([...CharacterRegistry.getAllRegistered()].sort()).toEqual([...REGISTERED_KEYS].sort())
-        for (const key of Object.keys(CHARACTER_DISPLAY_NAMES)) expect(CharacterRegistry.has(key)).toBe(true)
+        const beasts = { pastor_bear: "Urso Guardião", pastor_wolf: "Lobo Predador", pastor_raven: "Corvo Agourento" }
+        for (const [key, name] of Object.entries(beasts)) {
+            expect(characterDisplayName(key)).toBe(name)
+            expect(CharacterRegistry.has(key)).toBe(false)
+        }
+        for (const key of Object.keys(CHARACTER_DISPLAY_NAMES)) {
+            expect(CharacterRegistry.has(key) || Object.prototype.hasOwnProperty.call(beasts, key), key).toBe(true)
+        }
     })
 
     it("os renomeados mostram o nome novo e os demais a chave com inicial maiúscula", () => {

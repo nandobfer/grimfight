@@ -68,9 +68,9 @@ describe("ground rule of a frame", () => {
         expect(groundProblems("idle_down_0", sunk, SIZE, FEET).join()).toMatch(/2px below the feet line/)
     })
 
-    it("Banguela flies and Neryssa hovers; the other rigs use the walking ground rule", () => {
+    it("Banguela and the raven fly, Neryssa hovers, and the other rigs use the walking ground rule", () => {
         const airborne = CREATURE_RIGS.filter((entry) => entry.locomotion?.kind === "flying").map((entry) => entry.name)
-        expect(airborne.sort()).toEqual(["banguela", "neryssa"])
+        expect(airborne.sort()).toEqual(["banguela", "neryssa", "pastor_raven"])
     })
 })
 

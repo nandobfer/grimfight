@@ -251,6 +251,10 @@ Em `play_summary`, `audio_impact_eligible` é a soma de `audio_impact_played` (v
 
 Compare a soma de reproduzidos e agrupados dividida pela soma de elegíveis, deixando sem estimativa janelas sem denominador. Segmente por implantação, `mode`, `party` e `audio_impact_fps`; confira `audio_impact_samples`. Na Torre entram amostras em combate. Na Aventura só entram intervalos de amostragem com contato elegível, inclusive na réplica. Desktop, offline, bloqueadores, DNT e debug ficam fora. Os dados não contêm chaves de som, identidades, texto livre ou coordenadas. A cobertura mede início da reprodução técnica.
 
+## Silvano (GRI-264)
+
+O pacote `alcateia-264` registra disparo, impacto, Chamado por espécie, Luto, patada, mordida e rasante. A fonte procedural está em `assets-src/audio/packages/alcateia-264/forja.py`.
+
 ## Bolor
 
 O perfil de combate combina martelo e madeira. `PoisonAbilityAudio` envia o hospedeiro como vítima da implantação visível. A colheita tem uma assinatura coletiva centrada no druida e um retorno condicionado à recuperação efetiva. A restauração dos contatos é silenciosa. As variantes de `bolor-263` usam síntese procedural própria.

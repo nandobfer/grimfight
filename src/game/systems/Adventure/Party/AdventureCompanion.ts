@@ -74,23 +74,50 @@ export class AdventureCompanion extends AdventureCombat {
         if (this.unit.name === "cassio" && this.evasion) return false
         return this.state !== "Esquivando" && !(this.evasion && hit(this.evasion.strike, this.unit)) && super.canCast()
     }
+    private get anchor(){
+        return this.unit.master?.name==="silvano"&&!this.leader?.active?this.unit:this.leader
+    }
     // A warning can start after the cast, while the companion is hidden.
     ritesCandidate(t: Creature) { return !this.evasion && this.local(t) }
     override local(t: Creature) {
+        const leader=this.anchor
         return (
             this.unit.active &&
-            !!this.leader?.active &&
-            distance(this.leader, t) <= leash &&
+            !!leader?.active &&
+            distance(leader, t) <= leash &&
             reachable(this.unit, t, training.detection, this.walls)
         )
     }
     protected override eligible(t: Creature) {
         return this.local(t) && distance(this.unit, t) <= this.unit.calculateAttackRange()
     }
+    canDiveTo(goal: Creature) {
+        if (this.canPull(this.unit, goal)) return true
+        const body = bodyExtentsOf(this.unit)
+        // A partial path is useful for following, but a dive must reach the actual impact point.
+        return this.nav.clear(goal, goal, body) && this.nav.route(this.unit, goal, body).reached
+    }
+    /** Guide manual flight around a corner without issuing ground movement or attacks. */
+    flightWaypoint(goal: Creature): Point | undefined {
+        const u = this.unit, nav = this.nav, now = u.scene.combatClock.nowMs
+        if (this.canPull(u, goal)) return goal
+        if (this.lastGoal !== goal || this.revision !== nav.geo.revision || now >= this.next) {
+            this.lastGoal = goal
+            this.revision = nav.geo.revision
+            this.next = now + 150
+            this.waypoint = undefined
+            const body = bodyExtentsOf(u)
+            for (const point of nav.route(u, goal, body).path) {
+                if (!nav.clear(u, point, body)) break
+                this.waypoint = point
+            }
+        }
+        return this.waypoint && this.canPull(u, this.waypoint) ? this.waypoint : undefined
+    }
     override decide() {
         if(this.motion.tick())return
         const u = this.unit,
-            l = this.leader,
+            l = this.anchor,
             nav = this.nav,
             now = u.scene.combatClock.nowMs
         if (!u.active || this.encounter.phase !== "playing" || (u.casting&&u.name!=='yue') || u.frozen || u.health <= 0) {
@@ -98,9 +125,11 @@ export class AdventureCompanion extends AdventureCombat {
             return u.stopMoving()
         }
         const danger = this.evasion?.strike
+        // Apply grief to the chosen pace before the controller applies web slowdown.
+        const travel = "travelMultiplier" in u && typeof u.travelMultiplier === "number" ? u.travelMultiplier : 1
         if (this.evasion && danger) {
             if(u.name==='dranho'&&hit(danger,u))u.emit('interrupt-channel')
-            const pace = training.speedFactor * u.speed
+            const pace = training.speedFactor * u.speed * travel
             const speed = pace * (u.webbed ? .4 : 1)
             const inside = hit(danger, u)
             const body = bodyExtentsOf(u)
@@ -257,7 +286,7 @@ export class AdventureCompanion extends AdventureCombat {
         const aim = nav.clear(u, steer, e) ? steer : point
         if (danger && (crosses(danger, u, point) || crosses(danger, u, aim))) return stop()
         const speed = training.speedFactor * (danger ? u.speed : Math.max(u.speed, l.speed * (gap > tile * 2 ? 1.35 : 1)))
-        this.walk(aim, speed, closing && u.attacking)
+        this.walk(aim, speed * travel, closing && u.attacking)
     }
     /** Records on the crossing (saved with it) whether Saulo's last step went by its victim. */
     private contact(victim?: Creature) {

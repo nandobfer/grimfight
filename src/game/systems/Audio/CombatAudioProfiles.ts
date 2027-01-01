@@ -16,6 +16,10 @@ export const profiles = new Map<string, Profile>()
 function assign(names:string, weapon?:Weapon, surface:Surface="flesh", flight=false, death:Profile["death"]="death"){
     for(const name of names.split(" ")) profiles.set(name,{weapon,surface,flight,death})
 }
+assign("pastor_bear","claw")
+assign("pastor_wolf","bite")
+assign("pastor_raven")
+assign("silvano","staff","flesh",true)
 assign("saulo dranho")
 assign("uriel","axe","metal")
 assign("maximus arthas lalatina godric","sword","metal")

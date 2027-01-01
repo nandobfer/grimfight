@@ -17,12 +17,15 @@ import { calculateDefeatConsolationGold, calculateFloorVictoryExtraLives, calcul
 import { relocateBoardUnit } from "../../tools/boardRelocation"
 import { runBatch } from "../../systems/Run/RunPersistence"
 import { isPreparing } from "../../systems/Run/Preparation"
+import {formationFor} from "./BeastPlacement"
 
 export class PlayerTeam extends CreatureGroup {
     damageChart: DamageChart
     store: CharacterStore
     bench: Bench
     activeTraits: Trait[] = []
+    // Bench.isMergeDonor only lasts through the synchronous purchase. The tween can outlive it.
+    private readonly temporaryDonors = new WeakSet<Character>()
 
     constructor(
         scene: Game,
@@ -63,6 +66,7 @@ export class PlayerTeam extends CreatureGroup {
      * which the group also calls when a child is destroyed.
      */
     override remove(child: Character, removeFromScene?: boolean, destroyChild?: boolean): this {
+        child.bond?.clear()
         super.remove(child, removeFromScene, destroyChild)
         this.boardChanged()
         return this
@@ -100,7 +104,11 @@ export class PlayerTeam extends CreatureGroup {
             return this
         }
 
-        if (!this.placeCharacter(child, exact)) {
+        if (this.bench.isMergeDonor?.(child.id)) {
+            // Keep the bench DTO's unset coordinates: occupiedCells ignores them.
+            this.temporaryDonors.add(child)
+        }
+        else if (!this.placeCharacter(child, exact)) {
             throw new Error(`No free board cell for ${child.name}`)
         }
 
@@ -117,12 +125,14 @@ export class PlayerTeam extends CreatureGroup {
         if (!grid) return true
 
         const geometry = grid.geometry()
-        const occupied = occupiedCells(geometry, this.getChildren(), child)
+        const units = this.getChildren(true)
+        const occupied = occupiedCells(geometry, units, child)
 
         const current = confirmedCell(geometry, child.boardX, child.boardY)
         if (exact && (!current || occupied.has(cellKey(current)))) return false
         const cell = current && !occupied.has(cellKey(current)) ? current : findOpenCell(geometry, occupied)
         if (!cell) return false
+        if(child.bond && !formationFor(geometry,units.filter(u=>u!==child&&u.master!==child),cell))return false
 
         this.placeAt(child, cellToCenter(geometry, cell))
         return true
@@ -289,7 +299,7 @@ export class PlayerTeam extends CreatureGroup {
         const grid = this.scene.grid
         if (!grid) return false
 
-        const characters = this.getChildren()
+        const characters = this.getChildren().filter((u) => !this.temporaryDonors.has(u))
         const placements = normalizePlacements(characters, grid.geometry())
         let changed = false
 
@@ -305,6 +315,14 @@ export class PlayerTeam extends CreatureGroup {
             if (placement.moved || offCenter) this.placeAt(character, placement.position)
         })
 
+        for(const u of characters){
+            if(!u.bond)continue
+            if(!u.bond.deploy()){
+                this.remove(u)
+                this.recoverToBench(u)
+                changed=true
+            }
+        }
         return changed
     }
 
@@ -446,7 +464,7 @@ export class PlayerTeam extends CreatureGroup {
             console.error("Error placing bench character:", error)
             // Restore the original link directly (its cell and items never changed) instead of
             // repeating the add/merge/persist flow that just failed.
-            if (occupant) super.add(occupant)
+            if (occupant) {super.add(occupant);occupant.bond?.deploy()}
             this.rollbackEntry(character)
             return false
         }
@@ -496,7 +514,7 @@ export class PlayerTeam extends CreatureGroup {
 
     /** Cancels every board drag in progress (called when combat starts). */
     cancelDrags() {
-        for (const character of this.getChildren()) character.cancelPendingDrag()
+        for (const character of this.getChildren(true)) character.cancelPendingDrag?.()
     }
 
     isBoardFull(): boolean {
@@ -510,7 +528,7 @@ export class PlayerTeam extends CreatureGroup {
         // The previous instances stop acting before the new ones are built: a trait that
         // left the composition must not keep listeners or effects on its former units.
         for (const trait of this.activeTraits) {
-            for (const character of characters) {
+            for (const character of this.getChildren(true)) {
                 if (trait.wasMember(character)) trait.removeFrom(character)
             }
         }
