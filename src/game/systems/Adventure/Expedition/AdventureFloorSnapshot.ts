@@ -1,3 +1,5 @@
+import { OmenRaven, WildBeast } from "../../../creature/classes/silvano/WildBeast"
+import { Silvano } from "../../../creature/classes/Silvano"
 import { LichBane } from '../../Items/artifact/LichBane'
 import { Slime } from '../../../creature/monsters/Slime'
 import { AdventureEnemy } from '../AdventureEnemy'
@@ -191,17 +193,11 @@ export class AdventureFloorSnapshot {
             }
             if (battle && a.id === "king") this.flow.group.restoreOriginal(a.lineage)
             if (a.brood && u instanceof Slime) u.restoreSplit(a.brood.generation,a.brood.scale,a.brood.maxHealth,a.id.startsWith('half:'))
+            if(a.summon?.beast && !u.adventureCombat)this.economy.gear.rebuild(u)
             if (a.combat && u.adventureCombat) {
                 u.adventureCombat.resume(a.combat, now)
-                for (const i of u.items) {
-                    const p = a.items.find((v) => v.id === i.id)
-                    if (p && i.expedition) {
-                        if(p.armed&&i instanceof LichBane)i.arm(u)
-                        i.expedition.hits = p.hits
-                        i.expedition.elapsed = p.elapsed
-                    }
-                }
-                if (!a.summon) this.economy.gear.rebuild(u)
+                restoreItemProgress(u, a.items)
+                if (!a.summon||a.summon.beast) this.economy.gear.rebuild(u)
             }
             u.teleportTo(a.x, a.y)
             u.facing = a.facing
@@ -219,8 +215,9 @@ export class AdventureFloorSnapshot {
                 u.idle()
                 u.hud?.showHealth()
                 u.hud?.showShield()
-                u.hud?.showResource(u.mana, u.maxMana)
+                u.hud?.showResource(u.getCurrentResourceValue(), u.getCurrentResourceMax())
             } else u.anims.stop()
+            if (a.summon?.beast && u instanceof WildBeast) u.resume(a.summon.beast)
         }
         if (battle) this.flow.group.replayMinions()
         for (const a of s.actors) {
@@ -228,9 +225,12 @@ export class AdventureFloorSnapshot {
             if (!u) continue
             const target = a.target ? units.get(a.target) : undefined
             u.target = target?.active ? target : undefined
+            const pursued = a.summon?.beast?.flight?.pursued
+            if (u instanceof OmenRaven) u.resumePursuit(pursued ? units.get(pursued) : undefined)
             if (a.ai) agents.get(a.id)?.resume(a.ai, now)
         }
         this.flow.resume(s.expedition)
+        for (const u of units.values()) if (u instanceof Silvano) u.bond.resumeCombat(battle)
     }
     resumeActions(s: FloorState) {
         const units = this.actors()
@@ -250,5 +250,14 @@ export class AdventureFloorSnapshot {
         for (const g of this.groups) for (const agent of g.agents) agent.resumeActions()
         if(s.expedition.phase==='battle') this.flow.group.boss.replaySpecies()
         launch(s.shots, units)
+    }
+}
+export function restoreItemProgress(u: Creature, items: ActorState["items"]) {
+    for (const i of u.items) {
+        const p = items.find(v => v.id === i.id || (u instanceof WildBeast && u.matchesItem(v.id, i.id)))
+        if (!p || !i.expedition) continue
+        if (p.armed && i instanceof LichBane) i.arm(u)
+        i.expedition.hits = p.hits
+        i.expedition.elapsed = p.elapsed
     }
 }

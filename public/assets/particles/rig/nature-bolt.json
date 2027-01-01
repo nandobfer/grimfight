@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "nature-bolt-0": {
+      "frame": {
+        "x": 2,
+        "y": 182,
+        "w": 67,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 3,
+        "w": 67,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-bolt-1": {
+      "frame": {
+        "x": 2,
+        "y": 218,
+        "w": 67,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 3,
+        "w": 67,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-bolt-2": {
+      "frame": {
+        "x": 2,
+        "y": 38,
+        "w": 67,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 3,
+        "w": 67,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-bolt-3": {
+      "frame": {
+        "x": 2,
+        "y": 110,
+        "w": 67,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 3,
+        "w": 67,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-bolt-4": {
+      "frame": {
+        "x": 2,
+        "y": 38,
+        "w": 67,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 3,
+        "w": 67,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-bolt-5": {
+      "frame": {
+        "x": 2,
+        "y": 218,
+        "w": 67,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 3,
+        "w": 67,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-bolt-6": {
+      "frame": {
+        "x": 2,
+        "y": 182,
+        "w": 67,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 3,
+        "w": 67,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-bolt-7": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 67,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 3,
+        "w": 67,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-bolt-8": {
+      "frame": {
+        "x": 2,
+        "y": 146,
+        "w": 67,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 3,
+        "w": 67,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-bolt-9": {
+      "frame": {
+        "x": 2,
+        "y": 74,
+        "w": 67,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 3,
+        "w": 67,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-bolt-10": {
+      "frame": {
+        "x": 2,
+        "y": 146,
+        "w": 67,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 3,
+        "w": 67,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "nature-bolt-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 67,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 3,
+        "w": 67,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "nature-bolt-0",
+      "nature-bolt-1",
+      "nature-bolt-2",
+      "nature-bolt-3",
+      "nature-bolt-4",
+      "nature-bolt-5",
+      "nature-bolt-6",
+      "nature-bolt-7",
+      "nature-bolt-8",
+      "nature-bolt-9",
+      "nature-bolt-10",
+      "nature-bolt-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 18,
+      "loop": true,
+      "phases": [
+        [
+          "flight",
+          0
+        ]
+      ],
+      "duration": 666.6666666666666
+    }
+  },
+  "meta": {
+    "id": "nature-bolt",
+    "version": 1,
+    "seed": 264,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.7,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 71,
+      "h": 254
+    },
+    "logical": {
+      "w": 80,
+      "h": 40
+    },
+    "uniqueFrames": 7
+  }
+}

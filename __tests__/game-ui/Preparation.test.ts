@@ -125,7 +125,7 @@ function setup() {
         tavern: { getBounds: () => ({ contains: () => false }), onCharacterDragGlow: vi.fn(), hideStoreLabel: vi.fn() },
     }
     const targetAt = vi.fn((x: number): string | undefined => (blocked() ? "block" : x > 50 ? "store" : undefined))
-    const hud = { layout: { guests: [{ size: 32 }] }, root: { add: vi.fn() }, indicate: vi.fn(), hover: vi.fn(), targetAt, returnFigure: vi.fn() }
+    const hud = { layout: { guests: [{ size: 32 }] }, root: { add: vi.fn() }, indicate: vi.fn(), hover: vi.fn(), targetAt, returnFigure: vi.fn(), showReserveHint: vi.fn() }
     const controller = new PreparationDragController(scene as never, hud as never)
     let now = 0
     function event(type: string, x = 180) {
@@ -146,6 +146,18 @@ function setup() {
     return { controller, press, send, settle, tap, scene, blocked, hud, advance }
 }
 describe("real pointer release handlers", () => {
+    it.each(["pointerup", "pointercancel"])("clears Silvano's bench space warning on %s", (end) => {
+        const { scene, send, hud, settle } = setup()
+        scene.playerTeam.bench.getCharacter().name = "silvano"
+        Object.assign(scene.grid, { geometry: () => ({ left: 0, top: 0, cellW: 20, cellH: 20, cols: 5, rows: 5, allowedRowStart: 0 }) })
+        scene.grid.planCharacterDrop.mockReturnValue({ plan: { kind: "reject" } })
+        send("pointermove", 60)
+        expect(hud.showReserveHint).toHaveBeenLastCalledWith(expect.anything(), expect.stringContaining("3 casas"))
+        send(end, 60)
+        expect(hud.showReserveHint).toHaveBeenLastCalledWith()
+        expect(hud.returnFigure).toHaveBeenCalledOnce()
+        expect(settle).not.toHaveBeenCalled()
+    })
     it('only accepts a short release on the same current store action and uncovered canvas', () => {
         const { controller, scene, hud, send, advance } = setup()
         controller.cancel()

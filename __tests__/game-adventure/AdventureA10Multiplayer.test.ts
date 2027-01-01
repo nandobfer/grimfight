@@ -100,6 +100,32 @@ it("o convidado desenha o aviso da Nevasca de um Criomante invocado onde o anfit
     expect(guest.minions.size).toBe(0)
 })
 
+it("a troca de espécie de Silvano substitui a textura mantendo o vínculo do convidado",()=>{
+    const {scene}=createCreatureScene({state:"fighting"})
+    const owner=CharacterRegistry.create("silvano",scene,"hero")
+    const make=()=>({
+        setPosition:vi.fn().mockReturnThis(),setScale:vi.fn().mockReturnThis(),setDepth:vi.fn().mockReturnThis(),
+        setTexture:vi.fn().mockReturnThis(),setFrame:vi.fn().mockReturnThis(),setTint:vi.fn().mockReturnThis(),
+        setAlpha:vi.fn().mockReturnThis(),setOrigin:vi.fn().mockReturnThis(),destroy:vi.fn()
+    })
+    const sprite=vi.fn(make)
+    Object.assign(scene,{textures:{exists:()=>true,get:()=>({has:()=>true})},add:{sprite,rectangle:make}})
+    const peer=new AdventureA10Events(scene,[owner])
+    for(const name of ["pastor_bear","pastor_wolf","pastor_raven"]){
+        peer.apply({minions:[1,2].map(i=>({id:`summon:${i}`,name,texture:name,owner:0,target:-1,frame:"idle_down_0",
+            x:32*i,y:32,scale:1,depth:1,alpha:1,hp:10,max:15,mana:0,tint:0xff5647})),beams:[],chains:[]})
+        expect(peer.minions.size).toBe(2)
+        expect(peer.minions.get("summon:1")?.unit.name).toBe(name)
+    }
+    expect(sprite).toHaveBeenCalledTimes(2)
+    for(const {value} of sprite.mock.results){
+        expect(value.setTexture).toHaveBeenLastCalledWith("pastor_raven","idle_down_0")
+        expect(value.setTint).toHaveBeenCalledWith(0xff5647)
+    }
+    peer.dispose()
+    expect(peer.minions.size).toBe(0)
+    owner.destroy()
+})
 it("o quadro completo recria e remove a invocação pela identidade do andar", () => {
     const { scene } = createCreatureScene({ state: "fighting" })
     const owner = CharacterRegistry.create("zairon", scene, "p")

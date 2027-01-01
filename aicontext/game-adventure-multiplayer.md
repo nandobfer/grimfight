@@ -68,6 +68,10 @@ O anfitrião replica guardas comuns como extras com identidade `guard:<sala>:<me
 
 O quadro de Abel acrescenta consagração, atributos ofensivos efetivos e poder base do nível ao final da linha do ator. Cada participante posiciona os brilhos pelo quadro visível e pela vida atual. A réplica econômica deixa esses atributos sob controle dos quadros de combate para que a prévia de poção use o mesmo poder do anfitrião. A versão das ações impede conexão com o catálogo anterior.
 
+## Silvano (GRI-264)
+
+`AdventureA10Events` replica a textura, o quadro e a cor de cada fera. A troca de textura funciona mesmo com a mesma identidade. Só o anfitrião repõe feras. `pilots-6` identifica o catálogo com Silvano e os heróis já integrados à `main`.
+
 ## Neryssa — Maré da Vida (GRI-262)
 
 `AdventureA10Events` leva a posição, direção e lado de cada Maré visível nos quadros da replicação. O convidado cria o rastro pela dupla conjuradora e identificador da corrente e descarta o que sumiu. As bolhas, explosões e a dissipação da morte seguem exclusivamente em `shots` de `AdventureCombatEvents`, com a mesma identidade de sprite em sincronizações privadas e coletivas. Só o anfitrião escolhe alvos, calcula dano, desloca vítimas e concede escudos.
@@ -80,6 +84,6 @@ O quadro de Abel acrescenta consagração, atributos ofensivos efetivos e poder 
 
 `actions-17`: o quadro mantém a visibilidade de Cássio e inclui a fase de Fervor Divino para a réplica de Godric.
 
-`actions-18`: o quadro também carrega os atributos efetivos, a conjuração e a consagração de Abel. O campo opcional do ator é validado conforme o personagem: estado de Abel ou visibilidade de Cássio.
+`actions-19`: o quadro também carrega os atributos efetivos e a consagração de Abel. O campo opcional do ator é validado conforme o personagem: estado de Abel ou visibilidade de Cássio. A versão anterior da `main` já usa `actions-18` com Silvano.
 
 Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e a profundidade dos soldados. A partir da ordem, cada soldado segue a trajetória anunciada, independentemente da interpolação do general. O pulso mantém profundidade própria vinculada ao general. Entre pacotes, mudanças de visão podem revelar fileiras sem repetir as varreduras das lanças já desenhadas.

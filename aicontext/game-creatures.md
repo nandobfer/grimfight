@@ -407,6 +407,16 @@ O Flagelante é um combatente Holy e Deatheater de alcance corpo a corpo. Martí
 
 Quando a mana completa durante um ataque, Abel termina o golpe e a recuperação. Se puder conjurar, `startAttack()` dá prioridade a Penitência antes do próximo básico. O ciclo normal de mana executa a habilidade no mesmo quadro da decisão. Na Aventura, o controlador do herói ou companheiro também precisa autorizar a conjuração.
 
+### Silvano
+
+`Silvano` é um druida Feral de ataque físico à distância. Cada cópia possui seu próprio `WildBond`. O Chamado renova a fúria das sobreviventes; a morte do mestre ativa Luto até o fim do combate. As fontes coexistem e uma nova morte não duplica o Luto.
+
+A Patada Brutal do Urso Guardião usa a geometria compartilhada de `CleaveCharacter`, com consumo de raiva e dano de habilidade próprios.
+
+`OmenRaven` regenera energia proporcionalmente à sua velocidade de ataque efetiva em relação à base. A velocidade efetiva já inclui as fúrias; o ganho de energia não as multiplica novamente. A barra cheia só inicia um novo rasante em órbita e com alvo válido. A velocidade de ataque não encurta a exposição.
+
+O corvo mantém a presa enquanto ela estiver válida. Se ela morrer antes do impacto, inclusive por reação ao último deslocamento, o mesmo rasante segue para o menor percentual de vida entre os inimigos alcançáveis. Sem substituta, o corvo recupera a carga e cumpre a recuperação e a subida. Perder temporariamente a mira sobre uma presa viva não restitui energia. Um abate pelo próprio rasante conclui o ataque.
+
 ### Neryssa — Maré da Vida
 
 `Neryssa` alterna ataques e libera uma `LifeTide` por lançamento. `lifeTideImpactCount` compara AP efetivo à base do nível, também disponível em `CharacterSheet`. O total fica fixo; cada chegada recalcula potência, dano ou proteção. O alvo válido permanece durante o voo. A troca por invalidação mantém o lado e o impacto pendente. Morte posterior e congelamento permitem continuar; descarte da rodada ou destruição da dona encerra a corrente.

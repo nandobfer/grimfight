@@ -13,6 +13,7 @@ import { Rogue } from "./classes/Mordred"
 import { Sorcerer } from "./classes/Sorcerer"
 import { Statikk } from "./classes/Statikk"
 import { Necromancer } from "./classes/Necromancer"
+import { Silvano } from "./classes/Silvano"
 import { Uriel } from "./classes/Uriel"
 import { Helyna } from "./classes/Helyna"
 import { Arthas } from "./classes/Arthas"
@@ -158,6 +159,7 @@ CharacterRegistry.register("sorita", Sorita)
 CharacterRegistry.register("iago", Iago)
 CharacterRegistry.register("edno", Edno)
 CharacterRegistry.register("abel", Abel)
+CharacterRegistry.register("silvano", Silvano)
 CharacterRegistry.register("uriel", Uriel)
 CharacterRegistry.register("bolor", Bolor)
 CharacterRegistry.register("neryssa", Neryssa)

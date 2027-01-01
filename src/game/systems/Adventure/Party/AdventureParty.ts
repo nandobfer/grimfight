@@ -260,8 +260,10 @@ export class AdventureParty {
         const npc=this.companion(id)
         const u=id===p.unit.id?p.unit:npc?.owner===p.encounter.playerId?npc.unit:undefined
         if(!u?.active||!initialStance(u.name)||u.adventureCombat?.fighting||u.casting||u.attacking||u.frozen||u.resourceType!=='mana')return false
+        if((u as Character).bond?.engaged)return false
         u.stance=u.stance==='middle'?'back':u.stance==='back'?'front':'middle'
         this.recompose()
+        if(this.economy.authority)(u as Character).bond?.explore(false,this.economy.gear)
         return true
     }
     private recompose() {

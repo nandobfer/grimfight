@@ -27,7 +27,7 @@ export function useCharacterSelection(game: Game) {
     function resolve(s: CharacterSelection, name?: string) {
         const team = game.playerTeam
         if (!s) return
-        if (s.source === "board") return team.contains(s.character) ? { character: s.character } : undefined
+        if (s.source === "board") return team.contains(s.character) || (s.character.master?.name==="silvano" && team.minions.contains(s.character)) ? { character: s.character } : undefined
         if (s.source === "store") {
             const item = team.store.items.find((i) => i.character.id === s.offerId && !i.sold)
             return item ? { character: preview(item.character) } : undefined

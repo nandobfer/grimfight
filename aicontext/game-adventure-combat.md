@@ -36,6 +36,10 @@ O Skeleton Cryomancer inimigo conjura a Nevasca por mana, pela mesma implementa�
 - Durante o aviso, `decide` mantém o Criomante parado, com alvo e pose; o grupo se afastar ou o encontro parar cancela a área. Cobertura e paredes protegem a vítima no impacto.
 - O aviso é exposto em `control.warning` (o mesmo objeto, com o tempo restante) e desenhado por `ExpeditionRuntime`; o executor não cria um segundo gráfico. Invocações sem esse controle desenham o próprio aviso; no cooperativo `AdventureA10Events` transporta o aviso das invocações junto da apresentação dos minions.
 
+## Silvano (GRI-264)
+
+Contato das feras envolve Silvano no combate. Urso usa a área frontal da Helyna, lobo aplica sangramento por origem e corvo alterna voo protegido e rasante vulnerável. `AdventureSummons` registra recurso, fúrias, fase e tempo de voo por posição do vínculo.
+
 ## Bolor na Aventura
 
 Se o checkpoint ocorrer durante a pose da Colheita, `actions.harvestPose` conserva o quadro e seu progresso. A retomada mantém a trava até o fim da animação sem repetir conjuração, dano, cura ou áudio. Saves anteriores sem o campo continuam válidos.

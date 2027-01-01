@@ -22,13 +22,14 @@ function sweep(direction: "up" | "down" | "left" | "right", edge = false) {
         inactive = enemy()
     Object.assign(scene, { events: new EventEmitter() })
     inactive.setActive(false)
+    const cellToCenter = vi.fn((col: number, row: number) => ({ x: col * 60, y: row * 40 }))
     Object.assign(scene.grid, {
         cols: 6,
         rows: 5,
         cellW: 60,
         cellH: 40,
         worldToCell: () => ({ col: edge ? 0 : 2, row: edge ? 0 : 2 }),
-        cellToCenter: (col: number, row: number) => ({ x: col * 60, y: row * 40 }),
+        cellToCenter,
     })
     let timer!: Counter
     const stop = vi.fn()
@@ -44,8 +45,7 @@ function sweep(direction: "up" | "down" | "left" | "right", edge = false) {
     vi.spyOn(hero, "updateFacingDirection").mockImplementation(() => {})
     const onHit = vi.spyOn(hero, "onHit").mockImplementation(() => {})
     type Bounds = Parameters<typeof expandFandralFlameSlashBoundsForVisualSweep>[0]
-    const sweep = hero as unknown as { getCleaveBounds(cells: unknown[]): Bounds; drawBearCleave(bounds: Bounds): void }
-    const geometry = vi.spyOn(sweep, "getCleaveBounds")
+    const sweep = hero as unknown as { drawBearCleave(bounds: Bounds): void }
     const draw = vi.spyOn(sweep, "drawBearCleave")
     const sprites: Phaser.GameObjects.Sprite[] = []
     Object.assign(scene, { perRoundFx: { add: (sprite: Phaser.GameObjects.Sprite) => sprites.push(sprite) } })
@@ -59,9 +59,12 @@ function sweep(direction: "up" | "down" | "left" | "right", edge = false) {
         expect(destroyed).toHaveBeenCalledOnce()
         expect(sprite.active).toBe(false)
     }
-    const [cells] = geometry.mock.calls[0]
     const [bounds] = draw.mock.calls[0]
-    expect(cells.length).toBe(edge ? 2 : 3)
+    const center = edge ? 0 : 2
+    const transverse = edge ? [0, 1] : [1, 2, 3]
+    expect(cellToCenter.mock.calls).toEqual(
+        transverse.map((cell) => direction === "up" || direction === "down" ? [cell, center] : [center, cell]),
+    )
     const area = expandFandralFlameSlashBoundsForVisualSweep(bounds, direction, 60, 40)
     const move = (unit: typeof victim, delta: number) =>
         Object.assign(unit, { body: { x: area.maxX + delta, y: area.maxY, width: 4, height: 4 } })

@@ -139,6 +139,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         ...save.members.map((m) => [`npc:${m.serial}`, m.name] as const),
     ])
     const clones = new Set<string>()
+    const slots=new Set<string>()
     const dice = s.economy.dice
     if (dice !== undefined)
         requireValid(
@@ -148,6 +149,19 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         const m = a.summon
         if (!m) continue
         const clone = owners.get(m.owner) === "chichi"
+        const beast=owners.get(m.owner)==="silvano"
+        requireValid(beast===!!m.beast)
+        if(m.beast){
+            const b=m.beast,key=`${m.owner}:${b.slot}`
+            const stance=save.seats.find(u=>u.hero===m.owner)?.stance??save.members.find(u=>`npc:${u.serial}`===m.owner)?.stance??"front"
+            requireValid(!slots.has(key)&&[0,1].includes(b.slot)&&
+                (b.flight?.angle===undefined || Number.isFinite(b.flight.angle)) &&
+                (b.spent===undefined || (Array.isArray(b.spent) && b.spent.every(id=>typeof id==="string" && a.items.some(i=>i.id===id)))) &&
+                a.name===(stance==="front"?"pastor_bear":stance==="middle"?"pastor_wolf":"pastor_raven")&&
+                [b.call,b.remaining,b.energy,b.rage].every(n=>Number.isFinite(n)&&n>=0)&&typeof b.mourning==="boolean"&&
+                (a.name==="pastor_raven"?!!b.flight&&["orbit","approach","dive","recover","rise"].includes(b.flight.phase)&&Number.isFinite(b.flight.time)&&b.flight.time>=0:!b.flight))
+            slots.add(key)
+        }
         if (clone) {
             requireValid(!clones.has(m.owner))
             clones.add(m.owner)
@@ -155,7 +169,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         requireValid(
             /^summon:[1-9]\d{0,8}$/.test(a.id) &&
                 !validIds.has(a.id) &&
-                (clone
+                (beast|| (clone
                     ? a.name === "chichi" && Number.isFinite(m.remaining) && (m.remaining ?? -1) >= 0
                     : owners.get(m.owner) === "zairon" &&
                       [
@@ -166,7 +180,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                           "skeleton_drainer",
                           "skeleton_pyromancer",
                           "skeleton_cryomancer",
-                      ].includes(a.name)) &&
+                      ].includes(a.name))) &&
                 [
                     m.baseScale,
                     m.baseSpeed,
@@ -274,6 +288,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     validIds.has(a.id) &&
                     inside(a) &&
                     (!a.target || validIds.has(a.target)) &&
+                    (a.summon?.beast?.flight?.pursued === undefined || validIds.has(a.summon.beast.flight.pursued)) &&
                     typeof a.active === "boolean" &&
                     [a.health, a.mana, a.energy, a.rage, a.shield, a.protection].every(Number.isFinite) &&
                     a.items.every(

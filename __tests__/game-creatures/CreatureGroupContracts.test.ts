@@ -240,7 +240,7 @@ describe("Character contracts", () => {
         expect(source).toContain("window.addEventListener(\"pointerup\"")
         expect(source).toContain("document.addEventListener")
         expect(source).toContain("this.globalDragCtrl?.abort()")
-        expect(source).toContain("this.scene.grid.snapCharacter")
+        expect(source).toContain("grid.snapCharacter(this, pointer.worldX, pointer.worldY)")
         expect(source).toContain("this.team.saveCurrentCharacters()")
         expect(source).toContain("this.once(\"destroy\"")
     })

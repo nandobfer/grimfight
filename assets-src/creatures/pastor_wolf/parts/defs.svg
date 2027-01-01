@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="wolf-fur" x2="0" y2="1"><stop stop-color="#263853"/><stop offset=".45" stop-color="#536d8c"/><stop offset="1" stop-color="#a5bcc9"/></linearGradient>
+    <linearGradient id="wolf-cream" x2="0" y2="1"><stop stop-color="#92aec4"/><stop offset="1" stop-color="#fff7dc"/></linearGradient>
+  </defs>
+</svg>

@@ -1,0 +1,11 @@
+[["fighting","front",[["pastor_bear",396,367.61930076295187,1983.8511524935784,"rage",true],["pastor_bear",396,464.38069923704813,1983.8511524935784,"rage",true]]],true,["fighting","middle",[["pastor_wolf",242,358.62611844489646,1952.9502668271516,"rage",true],["pastor_wolf",242,473.37388155510354,1952.9502668271516,"rage",true]]],true,["fighting","back",[["pastor_raven",159.5,389.0936427064007,1940.160757205367,"energy",true],["pastor_raven",159.5,442.9063572935994,1963.8392427946328,"energy",true]]],[true,"",[{"slot":0,"spent":[],"call":0,"remaining":0,"mourning":false,"rage":0,"energy":52.330400000000026,"flight":{"phase":"orbit","time":0,"angle":3.974592653589797}},{"slot":1,"spent":[],"call":0,"remaining":0,"mourning":false,"rage":0,"energy":7.330400000000004,"flight":{"phase":"orbit","time":0,"angle":0.8329999999999999}}]]]
+[]
+[
+  'back',
+  [
+    [ 'pastor_raven', 'summon:5', 159.5, 52.69692000000003 ],
+    [ 'pastor_raven', 'summon:6', 159.5, 7.696920000000004 ]
+  ],
+  true,
+  ''
+] []
