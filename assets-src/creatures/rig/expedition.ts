@@ -34,7 +34,7 @@ export function expeditionRig(name:string) {
         for(const j of [2,3]) bones[legs[j]]={rot:(j===2?-1:1)*(attack?65:wave*37),y:wave*2}
         bones.torso.y=wave*2
     }
-    if(name==='silvano') bones.limb3={rot:attack?load*18:wave*3,y:cast?-pulse*6:0}
+    if(name==='silvano') bones.limb3={rot:attack?load*18:wave*3,y:cast?-pulse*6:walk?-2*Math.max(0,wave):0}
     if(name==='lich') bones.souls={rot:i*360/clip.frames.length}
     if(name==='lich'||name==='archdemon') bones.head.y=(bones.head.y??0)+3
     if(name==='seraph'||name==='devourer') for(const j of [2,3]) {

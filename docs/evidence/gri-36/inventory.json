@@ -6,11 +6,11 @@
       "kind": "character",
       "after": {
         "visual": "spritesheets/characters/silvano-rig.png",
-        "page": "672x392x4",
-        "rgbaBytes": 1053696,
-        "rgbaKiB": 1029,
-        "fileBytes": 367852,
-        "pngBytes": 319236,
+        "page": "932x280x4",
+        "rgbaBytes": 1043840,
+        "rgbaKiB": 1019.4,
+        "fileBytes": 355977,
+        "pngBytes": 307367,
         "playedFrames": 136,
         "namedFrames": 116,
         "uniqueFrames": 96
@@ -39,8 +39,8 @@
         "page": "812x280x4",
         "rgbaBytes": 909440,
         "rgbaKiB": 888.1,
-        "fileBytes": 247854,
-        "pngBytes": 199748,
+        "fileBytes": 248436,
+        "pngBytes": 200329,
         "playedFrames": 136,
         "namedFrames": 112,
         "uniqueFrames": 94

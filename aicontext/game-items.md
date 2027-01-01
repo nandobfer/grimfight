@@ -97,6 +97,6 @@ Itens gerados por Thiefsgloves sao marcados como temporarios. Eles nao entram no
 
 Toda chave de item requer uma definição em `itemRigs` com categoria idêntica à do registry.
 
-## Silvano (GRI-264)
+## Silvano
 
 `WildBeast.inherit` conserva uma réplica funcional por mestre, posição e item, sem sprite ou transferência. As luvas espelham os itens temporários sorteados pelo mestre. A mochila, receitas e venda operam sobre os originais.

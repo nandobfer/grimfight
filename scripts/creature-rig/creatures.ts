@@ -129,6 +129,7 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         kind: "character",
         skinDir: `assets-src/creatures/${name}`,
         ...(name === "silvano" ? { forms: ["pastor_bear", "pastor_wolf", "pastor_raven"] } : { formOf: "silvano" }),
+        ...(name === "pastor_raven" ? { locomotion: { kind: "flying" as const, minClearance: 1 } } : {}),
         origin: CREATURE_ORIGIN,
         ...output(name, RIG_TIMING.melee),
         initialFrame: INITIAL_FRAME,

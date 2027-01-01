@@ -142,7 +142,7 @@ O tiro especial de Reno seleciona `iceVisuals.renoLance` na construção de `Ice
 
 Em paredes e interceptações, o contato sagrado inclui o deslocamento que o Arcade ainda vai aplicar ao sprite no `postUpdate`, preservando o deslocamento original da hitbox. Quando o golpe encerra a rodada, `HolyHit` aguarda a renderização da cena antes da limpeza. A troca de andar continua liberando o efeito mesmo se a renderização for omitida.
 
-## Silvano (GRI-264)
+## Silvano
 
 `NatureBolt` especializa `Arrow` para o ataque básico de Silvano. Sai do cajado, usa a colisão física de flecha e tem áudio e atlas próprios. `AdventurePendingCombat` reconstrói o disparo do druida.
 

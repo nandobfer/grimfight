@@ -16,7 +16,7 @@ O summon copia posição de board do master, recebe ajustes opcionais de stats, 
 
 Na Aventura, a mira manual, o ataque automático e os companheiros incluem os minions hostis entre os alvos de ataques básicos. A seleção e a confirmação do golpe respeitam as mesmas regras de visão e alcance dos demais inimigos.
 
-## Silvano (GRI-264)
+## Silvano
 
 `WildBond` cria as feras aliadas em `playerTeam.minions`, com vínculo pelo mestre e posição ordinal. A formação existe desde a preparação. Morte do mestre mantém as feras, enquanto remoção definitiva limpa a dupla. A Aventura usa o evento `adventure-summon` para os controles e a identidade do andar.
 

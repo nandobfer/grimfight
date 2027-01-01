@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <g id="wolf-front-leg"><path d="M24.6 44Q26.3 42 29.7 43.6L29 51.2H25Z" fill="url(#wolf-fur)"/></g>
   <g id="wolf-front-shin"><path d="M25 49.4H29L28.8 54.1H25.4Z" fill="url(#wolf-fur)"/></g>
-  <g id="wolf-front-paw"><path d="M24.6 55.6Q24.6 52.4 27 52.4Q29.5 52.4 29.5 55.6Z" fill="url(#wolf-cream)"/><path d="M26 54.6v.9m1.8-.9v.9" stroke="#344763" stroke-width=".45"/></g>
+  <g id="wolf-front-paw" transform="translate(0 .75)"><path d="M24.6 55.6Q24.6 52.4 27 52.4Q29.5 52.4 29.5 55.6Z" fill="url(#wolf-cream)"/><path d="M26 54.6v.9m1.8-.9v.9" stroke="#344763" stroke-width=".45"/></g>
   <g id="wolf-front-far-upper"><use href="#wolf-front-leg" transform="translate(-1.5 -3)" opacity=".8"/></g>
   <g id="wolf-front-far-lower"><use href="#wolf-front-shin" transform="translate(-1.5 -4)" opacity=".8"/></g>
   <g id="wolf-front-far-paw"><use href="#wolf-front-paw" transform="translate(-1.5 -4.5)" opacity=".8"/></g>

@@ -81,7 +81,7 @@ Swift é uma trait de personagens rápidos, incluindo `robilton`. Quando ativa, 
 
 ## Fixes
 
-## Silvano (GRI-264)
+## Silvano
 
 `Trait` consulta o mestre de cada fera de Silvano ao decidir a participação. Só personagens permanentes determinam o estágio. Druid usa a composição real e Feral avalia a vida de cada beneficiário.
 
