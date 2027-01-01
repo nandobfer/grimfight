@@ -37,14 +37,8 @@ export function pulse<T extends object>(plot:T):T{
     periodicHealing.add(plot)
     return plot
 }
-const rebirth=new WeakSet<Creature>()
-export function rebirthHeal(unit:Creature){
-    rebirth.add(unit)
-    try { unit.heal(1) } finally { rebirth.delete(unit) }
-}
 export function confirmHealing(unit: Creature, plot?:{source:string;healer:Creature}){
     if(!plot && AdventureHealthPotion.drinking.has(unit))return
-    if(!plot && rebirth.delete(unit))return
     if(plot?.source==="Trait: Holy"){
         unit.scene.audioDirector?.traits?.signal("holyMend",plot.healer,unit)
         return

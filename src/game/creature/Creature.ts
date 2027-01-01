@@ -1,5 +1,4 @@
 // src/game/creature/Creature.ts
-import { rebirthHeal } from "../systems/Audio/CombatAudio"
 import { profile as audioProfile } from "../systems/Audio/CombatAudioProfiles"
 import Phaser from "phaser"
 import { Game } from "../scenes/Game"
@@ -1089,6 +1088,9 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.combat.onHit(target)
     }
 
+    get shieldLimit() { return this.maxHealth }
+    shieldGrant(value: number) { return value }
+
     gainShield(value: number, plot?: HealingPlot) {
         this.combat.gainShield(value, plot)
     }
@@ -1149,8 +1151,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.active = true
         this.emit("revived")
         this.markMovedOutsidePhysics()
-        if(deatheater)rebirthHeal(this)
-        else this.heal(1)
+        if (!deatheater && this.name !== "abel") this.heal(1)
         this.updateDepth()
         this.setRotation(0)
         this.resetUi()

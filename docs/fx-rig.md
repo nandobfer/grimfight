@@ -306,6 +306,10 @@ A família luna em assets-src/fx/parts/luna.ts produz os disparos, o impacto, o 
 
 `assets-src/fx/parts/bolor.ts` define os clipes de cogumelo, ruptura, filamento e pulso. Só o cogumelo fica em loop. O filamento é orientado para a direita e ajustado entre os pontos visíveis no instante da colheita. A contagem e a cura pertencem ao personagem. Os sprites entram em `perRoundFx` para a captura cooperativa.
 
+### Abel
+
+`assets-src/fx/parts/abel.ts` gera fragmentos de cura, barreira, sacrifício, retorno, impacto e brilhos persistentes. `AbelFx` usa posições, ângulos e comprimentos exportados por quadro do Creature Rig. A vida perdida acende o tronco, a venda visível e as correntes dos braços, peito e mangual. Apenas a consagração acende a esfera. A explosão tem margem para o contorno e usa o raio de Absolvição, sem colisão própria.
+
 ## Legião dos Caídos (GRI-266)
 
 `assets-src/fx/legion-guard/legion.fx.ts` declara os quatro atlas da Legião. `legion-spear` aponta para a direita e sua escala acompanha o segmento livre. `legion-dust` usa o fluxo determinístico do exportador para materialização e dissolução. A animação das estrelas segue o tempo de atordoamento.

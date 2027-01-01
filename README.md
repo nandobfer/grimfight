@@ -182,3 +182,7 @@ Na Aventura, escolha **Trono Infernal** ou **Necrópole** no lobby. Para ver os 
 
 
 **Luna, a Sacerdotisa da Lua** — na Torre, posicione na frente para usar lâminas, no meio para disparar salvas ou atrás para curar. Na Aventura, abra a ficha C e troque a postura fora de combate.
+
+### Abel, o Flagelante
+
+Abel integra Holy e Deatheater na Torre e na Aventura. Penitência sacrifica vida e consagra o próximo golpe. Para conferir a composição máxima, use **Debug → 2 Sinergizers · Deatheater** na preparação. [Roteiro e pranchas do rig](docs/evidence/gri-271/README.md).

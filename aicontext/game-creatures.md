@@ -415,6 +415,12 @@ O ataque básico da Guerreira é físico. O corte do Eclipse causa dano Holy bas
 
 Na Aventura, Edno consome a Égide antes da Bênção. `CreatureCombat` informa em `shield-absorbed` o total absorvido e o que restou após a camada prioritária. A esfera lunar e o checkpoint refletem apenas o desconto dessa segunda parcela na Bênção.
 
+### Abel
+
+O Flagelante é um combatente Holy e Deatheater de alcance corpo a corpo. Martírio lê vida perdida e amplifica AD e AP depois dos modificadores. Renúncia encaminha a cura integral ao escudo e Proteção Divina calcula cada concessão com o AP daquele instante. Penitência preserva a vida mínima e consagra o mangual. Absolvição substitui o básico, compartilha a rolagem na área e reserva o contato para o alvo principal. O brilho acompanha a pose e a vida real.
+
+Quando a mana completa durante um ataque, Abel termina o golpe e a recuperação. Se puder conjurar, `startAttack()` dá prioridade a Penitência antes do próximo básico. O ciclo normal de mana executa a habilidade no mesmo quadro da decisão. Na Aventura, o controlador do herói ou companheiro também precisa autorizar a conjuração.
+
 ### Silvano
 
 `Silvano` é um druida Feral de ataque físico à distância. Cada cópia possui seu próprio `WildBond`. O Chamado renova a fúria das sobreviventes; a morte do mestre ativa Luto até o fim do combate. As fontes coexistem e uma nova morte não duplica o Luto.

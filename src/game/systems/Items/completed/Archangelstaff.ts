@@ -28,21 +28,25 @@ export class Archangelstaff extends Item {
         super(scene, "item-archangelstaff", dataOnly)
     }
 
+    // Saved pulses, like live ones, arrive after all fixed equipment percentages.
+    override restoreEquipmentStacks(creature: Creature) {
+        if (this.expedition?.hits) this.applyPulses(creature, this.expedition.hits)
+    }
+
+    private applyPulses(creature: Creature, ticks: number) {
+        creature.attributes.addCombatPower((STACK_PERCENT * creature.baseAbilityPower / 100) * ticks)
+    }
+
     override applyModifier(creature: Creature): void {
         creature.addStatValue("abilityPower", (AP_PERCENT * creature.baseAbilityPower) / 100)
         creature.manaPerSecond += (MANA_REGEN_PERCENT * creature.baseManaPerSecond) / 100
-        if (this.expedition?.preview) {
-            creature.addStatValue("abilityPower", (this.expedition.hits * STACK_PERCENT * creature.baseAbilityPower) / 100)
-            return
-        }
+        if (this.expedition?.preview) return
         const scope = this.modifierScope(creature)
         const p = this.expedition
         if (p) {
-            const gain = (STACK_PERCENT * creature.baseAbilityPower) / 100
-            creature.addStatValue('abilityPower', gain * p.hits)
             scope.on(creature, 'adventure-combat-time', (dt: number, expiring = false) => {
                 const ticks = advanceProgress(p, dt, INTERVAL_MS, expiring)
-                if (ticks) creature.addStatValue('abilityPower', gain * ticks)
+                if (ticks) this.applyPulses(creature, ticks)
             })
             return
         }

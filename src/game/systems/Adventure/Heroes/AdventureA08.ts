@@ -14,6 +14,7 @@ export const a08 = {
     iago: "Tornado",
     uriel: "Purificação",
     edno: "Barreira",
+    abel: "Sacrifício e escudos",
     bolor: "Esporos e regeneração",
     godric: "Fervor Divino",
 } as const

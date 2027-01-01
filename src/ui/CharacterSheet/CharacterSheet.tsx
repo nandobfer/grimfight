@@ -49,6 +49,7 @@ export const StatGroup: React.FC<{ children: React.ReactNode; color: string }> =
 type Snap = {
     level: number
     name: string
+    shield: number
     health: number
     maxHealth: number
     mana: number
@@ -70,6 +71,7 @@ type Snap = {
 const makeSnap = (character: Character | Preview): Snap => ({
     level: character.level,
     name: character.name,
+    shield: Math.round(character.shield),
     health: Math.round(character.health),
     maxHealth: Math.round(character.maxHealth),
     mana: Math.round(character instanceof Character ? character.getCurrentResourceValue():character.mana),
@@ -152,7 +154,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = (props) => {
                             color={characterHealthPercent > 45 ? "success" : characterHealthPercent > 20 ? "warning" : "error"}
                         />
                         <Typography sx={{ position: "absolute", fontSize: 12, fontWeight: "bold" }}>
-                            {snap.health} / {snap.maxHealth}
+                            {snap.health} / {snap.maxHealth}{snap.shield > 0 && ` · Escudo: ${snap.shield}`}
                         </Typography>
                     </Box>
                     <Box

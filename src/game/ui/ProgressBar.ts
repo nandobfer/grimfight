@@ -114,6 +114,7 @@ export class ProgressBar extends UiElement {
         const rightW = Math.min(shieldW, rightSpace)
         const backW = Math.max(0, shieldW - rightW)
 
+        // Keep the lower part of the life bar readable beneath overlapping protection.
         this.shieldGfx.fillStyle(0xffffff, 1)
 
         // 1) forward segment (from currentHP to the right)
@@ -126,7 +127,7 @@ export class ProgressBar extends UiElement {
             const startX = Math.max(0, curW - backW)
             const drawW = Math.min(backW, curW) // cap to available
             if (drawW > 0) {
-                this.shieldGfx.fillRect(startX, 0, drawW, h)
+                this.shieldGfx.fillRect(startX, 0, drawW, Math.ceil(h / 2))
             }
         }
     }

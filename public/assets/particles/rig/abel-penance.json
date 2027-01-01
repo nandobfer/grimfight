@@ -1,0 +1,382 @@
+{
+  "frames": {
+    "abel-penance-0": {
+      "frame": {
+        "x": 138,
+        "y": 149,
+        "w": 132,
+        "h": 132
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 30,
+        "y": 30,
+        "w": 132,
+        "h": 132
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-penance-1": {
+      "frame": {
+        "x": 402,
+        "y": 149,
+        "w": 128,
+        "h": 128
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 32,
+        "w": 128,
+        "h": 128
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-penance-2": {
+      "frame": {
+        "x": 250,
+        "y": 285,
+        "w": 126,
+        "h": 126
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 33,
+        "w": 126,
+        "h": 126
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-penance-3": {
+      "frame": {
+        "x": 378,
+        "y": 285,
+        "w": 124,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 34,
+        "y": 34,
+        "w": 124,
+        "h": 124
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-penance-4": {
+      "frame": {
+        "x": 2,
+        "y": 415,
+        "w": 122,
+        "h": 122
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 35,
+        "w": 122,
+        "h": 122
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-penance-5": {
+      "frame": {
+        "x": 358,
+        "y": 415,
+        "w": 118,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 37,
+        "w": 118,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-penance-6": {
+      "frame": {
+        "x": 272,
+        "y": 149,
+        "w": 128,
+        "h": 128
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 32,
+        "w": 128,
+        "h": 128
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-penance-7": {
+      "frame": {
+        "x": 399,
+        "y": 2,
+        "w": 134,
+        "h": 134
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 29,
+        "w": 134,
+        "h": 134
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-penance-8": {
+      "frame": {
+        "x": 261,
+        "y": 2,
+        "w": 136,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 28,
+        "w": 136,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-penance-9": {
+      "frame": {
+        "x": 2,
+        "y": 149,
+        "w": 134,
+        "h": 134
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 29,
+        "w": 134,
+        "h": 134
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-penance-10": {
+      "frame": {
+        "x": 2,
+        "y": 285,
+        "w": 128,
+        "h": 128
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 32,
+        "w": 128,
+        "h": 128
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-penance-11": {
+      "frame": {
+        "x": 238,
+        "y": 415,
+        "w": 118,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 37,
+        "w": 118,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-penance-12": {
+      "frame": {
+        "x": 126,
+        "y": 415,
+        "w": 110,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 44,
+        "y": 36,
+        "w": 110,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-penance-13": {
+      "frame": {
+        "x": 132,
+        "y": 285,
+        "w": 116,
+        "h": 128
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 42,
+        "y": 32,
+        "w": 116,
+        "h": 128
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-penance-14": {
+      "frame": {
+        "x": 135,
+        "y": 2,
+        "w": 124,
+        "h": 137
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 38,
+        "y": 28,
+        "w": 124,
+        "h": 137
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "abel-penance-15": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 131,
+        "h": 145
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 35,
+        "y": 24,
+        "w": 131,
+        "h": 145
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "abel-penance-0",
+      "abel-penance-1",
+      "abel-penance-2",
+      "abel-penance-3",
+      "abel-penance-4",
+      "abel-penance-5",
+      "abel-penance-6",
+      "abel-penance-7",
+      "abel-penance-8",
+      "abel-penance-9",
+      "abel-penance-10",
+      "abel-penance-11",
+      "abel-penance-12",
+      "abel-penance-13",
+      "abel-penance-14",
+      "abel-penance-15"
+    ]
+  },
+  "clips": {
+    "play": {
+      "fps": 30,
+      "count": 16,
+      "loop": false,
+      "phases": [
+        [
+          "penance",
+          0
+        ],
+        [
+          "release",
+          0.5
+        ]
+      ],
+      "duration": 533.3333333333334
+    }
+  },
+  "meta": {
+    "id": "abel-penance",
+    "version": 1,
+    "seed": 271,
+    "resolution": 2,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 535,
+      "h": 539
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 16
+  }
+}

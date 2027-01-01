@@ -34,3 +34,7 @@ Godric usa os controles de curto alcance do A08, inclusive como companheiro. `Ad
 - Rukia mantém a mana bloqueada nos impactos e no retorno até concluir ou interromper a cadeia. Ymir salva o clipe da Nova separado da onda, inclusive quando aguarda o ataque básico. Na retomada, só o clipe em curso ou pendente bloqueia o controle.
 - Em Edno, o dano consome primeiro a proteção pessoal da Égide. O saldo temporário acompanha a barreira no save; ao expirar, os escudos de outras fontes permanecem. Trocas de postura de Lalatina atualizam a formação sem invalidar ofertas abertas.
 - `?preview=a08` usa o espaço de armazenamento da prévia. No painel de grupo o anfitrião prepara sala ou corredor, adiciona e retira companheiros e completa recursos. Em solo, trocar de herói inicia uma tentativa nova na mesma configuração. O painel de expedição permite preparar equipamentos e entrar na antessala.
+
+### Abel
+
+Herói e companheiro corpo a corpo. Penitência exige alvo elegível e respeita o bloqueio de ações. A pose da conjuração é retomada sem pagar o custo novamente. A carga é independente dos itens. O contato de Absolvição exige alcance e linha livre; a área consulta também as invocações hostis e respeita a geometria a partir do impacto.

@@ -8,6 +8,7 @@ export const CHARACTER_DISPLAY_NAMES: Readonly<Record<string, string>> = Object.
     pastor_wolf:"Lobo Predador",
     pastor_raven:"Corvo Agourento",
     bolor: "Bolor, o Decompositor",
+    abel: "Abel, o Flagelante",
     cassio: "Cássio",
     megumin: "Megamin",
     lalatina: "Lalatrina",
@@ -43,8 +44,8 @@ export function minionSourceName(key: string, source: string): string {
  */
 const RENAMED_TEXT: ReadonlyArray<readonly [former: string, current: string]> = [
     ["Guinsoo's Rage", "Gnu's Rage"],
-    // Bolor has always had a title. His shorter name in prose is intentional.
-    ...Object.entries(CHARACTER_DISPLAY_NAMES).filter(([key])=>key!=="bolor").map(([key, name]) => [`${key[0].toUpperCase()}${key.slice(1)}`, name] as const),
+    // Titles belong to display names; keep short names in prose and existing titles intact.
+    ...Object.entries(CHARACTER_DISPLAY_NAMES).filter(([key])=>key!=="bolor" && key!=="abel").map(([key, name]) => [`${key[0].toUpperCase()}${key.slice(1)}`, name] as const),
 ]
 const word = (text: string) => new RegExp(`\\b${text}\\b`, "g")
 const TO_CURRENT = RENAMED_TEXT.map(([former, current]) => [word(former), current] as const)

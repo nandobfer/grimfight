@@ -332,6 +332,19 @@ export const adventureLootVisuals = {
 }
 for (const visual of Object.values(adventureLootVisuals)) EffectVisualRegistry.register(visual.textureKey, visual)
 
+export const abelVisuals = {
+    veil: new JsonAtlasEffectVisualDefinition("abel-veil","fx-abel-veil","veil"),
+    links: new JsonAtlasEffectVisualDefinition("abel-links","fx-abel-links","links"),
+    faith: new JsonAtlasEffectVisualDefinition("abel-faith","fx-abel-faith","faith"),
+    grace: new JsonAtlasEffectVisualDefinition("abel-grace","fx-abel-grace","grace"),
+    ward: new JsonAtlasEffectVisualDefinition("abel-ward","fx-abel-ward","ward"),
+    rise: new JsonAtlasEffectVisualDefinition("abel-rise","fx-abel-rise","rise"),
+    impact: new JsonAtlasEffectVisualDefinition("abel-impact","fx-abel-impact","impact"),
+    penance: new JsonAtlasEffectVisualDefinition("abel-penance","fx-abel-penance","penance"),
+    flail: new JsonAtlasEffectVisualDefinition("abel-flail","fx-abel-flail","flail"),
+}
+for (const v of Object.values(abelVisuals)) EffectVisualRegistry.register(v.textureKey, v)
+
 function tideVisual(id:string) {
     const visual=new JsonAtlasEffectVisualDefinition(`neryssa-${id}`,`fx-neryssa-${id}`,id)
     EffectVisualRegistry.register(visual.textureKey, visual)

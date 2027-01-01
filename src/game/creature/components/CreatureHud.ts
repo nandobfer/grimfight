@@ -49,7 +49,7 @@ export class CreatureHud {
         const { maxHealth, shield, health } = this.owner
         this.healthBar.reset()
         this.healthBar.redrawBg()
-        this.healthBar.setValue(maxHealth, maxHealth)
+        this.healthBar.setValue(health, maxHealth)
         this.healthBar.setShield(shield, health, maxHealth)
         this.resourceBar.reset()
         this.resourceBar.setColor(RESOURCE_BAR_COLORS[resource.type])

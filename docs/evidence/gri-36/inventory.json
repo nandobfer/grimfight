@@ -1142,6 +1142,21 @@
       }
     },
     {
+      "creature": "abel",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/abel.png",
+        "page": "538x715x4",
+        "rgbaBytes": 1538680,
+        "rgbaKiB": 1502.6,
+        "fileBytes": 374197,
+        "pngBytes": 324915,
+        "playedFrames": 128,
+        "namedFrames": 116,
+        "uniqueFrames": 100
+      }
+    },
+    {
       "creature": "sorita",
       "kind": "character",
       "after": {

@@ -68,7 +68,11 @@ O anfitrião replica guardas comuns como extras com identidade `guard:<sala>:<me
 
 O anfitrião sorteia as salvas de Luna e publica sprites pelo AdventureCombatEvents. A postura vem de forms; pendingCombat preserva espera, curva, alvo, voo e proteção restante.
 
-O catálogo `pilots-7` inclui Luna e os heróis já integrados à `main`. `actions-19` identifica a versão que combina os eventos de Luna com os demais fluxos de combate.
+O catálogo `pilots-8` inclui Luna e Abel. `actions-20` identifica a versão que combina os eventos lunares com o quadro de combate de Abel.
+
+## Abel
+
+O quadro de Abel acrescenta consagração, atributos ofensivos efetivos e poder base do nível ao final da linha do ator. Cada participante posiciona os brilhos pelo quadro visível e pela vida atual. A réplica econômica deixa esses atributos sob controle dos quadros de combate para que a prévia de poção use o mesmo poder do anfitrião. A versão das ações impede conexão com o catálogo anterior.
 
 ## Silvano (GRI-264)
 
@@ -85,5 +89,7 @@ O catálogo `pilots-7` inclui Luna e os heróis já integrados à `main`. `actio
 `actions-16`: o quadro de atores inclui a visibilidade de Cássio durante Últimos Ritos. Clientes não reconciliam o teleporte do ritual como movimento contínuo.
 
 `actions-17`: o quadro mantém a visibilidade de Cássio e inclui a fase de Fervor Divino para a réplica de Godric.
+
+`actions-19`: o quadro também carrega os atributos efetivos e a consagração de Abel. O campo opcional do ator é validado conforme o personagem: estado de Abel ou visibilidade de Cássio. A versão anterior da `main` já usa `actions-18` com Silvano.
 
 Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e a profundidade dos soldados. A partir da ordem, cada soldado segue a trajetória anunciada, independentemente da interpolação do general. O pulso mantém profundidade própria vinculada ao general. Entre pacotes, mudanças de visão podem revelar fileiras sem repetir as varreduras das lanças já desenhadas.

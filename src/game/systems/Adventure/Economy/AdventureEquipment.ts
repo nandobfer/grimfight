@@ -3,6 +3,7 @@ import { activate } from "../../Audio/ArtifactAudio"
 import { AdventureCombatState } from "../AdventureCombatState"
 import { AdventureCombatProgress } from "./AdventureCombatProgress"
 import { CreatureAttributes } from "../../../creature/components/CreatureAttributes"
+import { martyrdom } from "../../../creature/classes/AbelFormulas"
 import { bolorDamage } from "../../../creature/classes/BolorSpores"
 import { CREATURE_PROFILE_KEYS } from "../../../creature/CreatureProfile"
 import type { Item } from "../../Items/Item"
@@ -49,16 +50,15 @@ function compose(u: Creature, items: Item[], projected?: Trait[],progress?:Progr
             }
         }
         if(progress?.protection)u.addStatValue('armor',progress.protection)
-        if(progress?.reborn){
-            u.addStatValue('attackDamage',u.baseAttackDamage*progress.reborn)
-            u.addStatValue('abilityPower',u.baseAbilityPower*progress.reborn)
-        }
     } else {
         (u as Character).reapplyTraits?.()
         u.applyAuras?.()
     }
     // Colossi supplies armor for Quicksilver, whose crit feeds Striker's Flail.
     for (const i of items) i.applyModifier(u)
+    for (const i of items) i.restoreEquipmentStacks?.(u)
+    const reborn = projected ? progress?.reborn : u.adventureCombat?.reborn && heroProgress(u).reborn
+    if (reborn) u.attributes.setRebirth(reborn)
     u.maxMana = u.name==="luna" && !u.baseMaxMana ? 0 : Math.max(1, u.maxMana)
 }
 function make(u: Creature, i: Copy, preview: boolean, hits = 0) {
@@ -92,7 +92,13 @@ export function projectStats(u: Creature, list: Copy[], progress: Progress) {
     if(progress.blood)sheet.addStatValue('attackDamage',progress.blood)
     sheet.addStatValue("abilityPower", progress.arcanist ?? 0)
     if(sheet.name==='reno')sheet.addStatPercent('attackDamage',100*(sheet.attackSpeed/sheet.baseAttackSpeed-1))
-    return stats(sheet)
+    const projected = stats(sheet)
+    if (u.name === "abel") {
+        const factor = martyrdom(scaledHealth(u.health, u.maxHealth, sheet.maxHealth), sheet.maxHealth)
+        projected.attackDamage *= factor
+        projected.abilityPower *= factor
+    }
+    return projected
 }
 export function heroProgress(u:Creature):Progress{
     const t=(u as Character).team?.activeTraits?.find(t=>t.name==='Deatheater')
