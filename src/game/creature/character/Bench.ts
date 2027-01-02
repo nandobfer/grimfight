@@ -3,6 +3,8 @@ import { EventBus } from "../../tools/EventBus"
 import { RNG } from "../../tools/RNG"
 import { readRunKey, repairRunWrite, requestRunWrite, runBatch } from "../../systems/Run/RunPersistence"
 import { isPreparing } from "../../systems/Run/Preparation"
+import {selectGuard} from "../classes/serginho/RoyalGuard"
+import {capacity} from "../classes/serginho/ShadowRules"
 import { CharacterRegistry } from "../CharacterRegistry"
 import { sanitizeBenchDtos, toBenchDto } from "./BenchDto"
 import { Character, CharacterDto } from "./Character"
@@ -116,7 +118,12 @@ export class Bench {
                 const donors = [...matchingCharsInBench.slice(0, 2), dto]
                 donors.forEach((donor) => this.remove(donor.id))
                 // The merged unit only exists as data until it is summoned.
-                return this.add(CharacterRegistry.definition(name).offerDto(RNG.uuid(), dto.level + 1))
+                const next:CharacterDto=CharacterRegistry.definition(name).offerDto(RNG.uuid(), dto.level + 1)
+                if(name==='serginho'){
+                    const sheet=CharacterRegistry.definition(name).sheet(next.level)
+                    next.guard=selectGuard(donors.flatMap(d=>d.guard??[]),[],capacity(sheet.abilityPower,sheet.baseAbilityPower))
+                }
+                return this.add(next)
             }
         }
         return dto

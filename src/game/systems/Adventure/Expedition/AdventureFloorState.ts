@@ -5,6 +5,9 @@ import { validSave } from '../../FallenLegion/FallenLegionRules'
 import { capacity, humanLimit } from '../Party/PartyLimits'
 import { SLIME_MAX_SPLIT_GENERATIONS } from '../../../creature/monsters/SlimeSplitPolicy'
 import { guardLimits, permittedGuard } from '../../MonsterAttacks/EnemyGuards'
+import { BOSS_SPECIES, isBossSpecies } from '../../MonsterAttacks/MonsterAttackPatterns'
+import { towerCommonAbilities } from '../../MonsterAttacks/TowerMonsterBalance'
+import { usesAreaStrike } from '../../MonsterAttacks/UnderworldStrike'
 import { dungeons } from "../Dungeon/DungeonThemeRegistry"
 import type { Creature } from "../../../creature/Creature"
 import type { summonState } from "../Heroes/AdventureSummons"
@@ -28,6 +31,7 @@ import type { Catalog } from "../Economy/AdventureLoot"
 import type { Save } from "./AdventurePersistence"
 import { recruitable } from "../Party/AdventureRecruitment"
 import { bossPattern, legacyBossPlan } from "./AdventureBossPlan"
+import {validRoyal} from "./AdventurePersistence"
 import { skeletonSummons } from "../../../creature/monsters/MonsterRoster"
 import type { Flight, pendingCombat } from "./AdventurePendingCombat"
 import { ECLIPSE_SHIELD_DURATION_MS } from "../../../creature/classes/luna/LunaAspects"
@@ -39,6 +43,7 @@ export type ActorState = Pick<Creature, "name" | "x" | "y" | "health" | "mana" |
     target?: string
     protection: number
     actions: ReturnType<typeof pendingCombat>
+    army?:ReturnType<import("../../../creature/classes/serginho/ShadowArmy").ShadowArmy["snapshot"]>
     summon?: ReturnType<typeof summonState>
     form?: ReturnType<Helyna["formState"]>
     ai?: ReturnType<AdventureEnemy["snapshot"]>
@@ -148,9 +153,32 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             Array.isArray(dice) && unique(dice) && dice.every((k) => typeof k === "string" && /^(sorita|npc:\d+):(king|\d+:\d+)$/.test(k)),
         )
     for (const a of s.actors) {
+        const army=a.army
+        if(army)requireValid(owners.get(a.id)==='serginho'&&a.name==='serginho'&&army.waiting===!!a.combat?.revival&&Array.isArray(army.guard)&&Array.isArray(army.candidates)&&
+            validRoyal([...army.guard,...army.candidates],catalog)&&count(army.order)&&typeof army.waiting==='boolean'&&typeof army.engaged==='boolean'&&
+            Array.isArray(army.attempted)&&army.attempted.every(id=>typeof id==='string')&&unique(army.attempted)&&
+            Number.isFinite(army.remaining)&&army.remaining>=0&&army.remaining<=5000&&(!army.bonus?
+                army.remaining===0:[army.bonus.ad,army.bonus.ap,army.bonus.shield,army.bonus.speed].every(n=>Number.isFinite(n)&&n>=0)))
         const m = a.summon
         if (!m) continue
         const clone = owners.get(m.owner) === "chichi"
+        const monarch=owners.get(m.owner)==="serginho"
+        if(m.summoner!==undefined){
+            const caster=s.actors.find(t=>t.id===m.summoner)
+            const half=caster?.name==='slime'&&a.name==='slime'&&!!a.brood&&a.brood.generation>0&&!!caster.brood
+            requireValid(monarch&&!m.shadow&&!!caster&&caster.summon?.owner===m.owner&&!!caster.summon.shadow&&
+                (half||caster.health>0&&(caster.active||caster.summon.shadow.absorbed)&&
+                (caster.name==='skeleton_necromancer'&&skeletonSummons.includes(a.name)||caster.name==='lich'&&a.name==='skeleton')))
+        }
+        if(m.shadow){
+            const owner=s.actors.find(o=>o.id===m.owner)?.army
+            const key=`${m.owner}:${m.shadow.id}`
+            requireValid(monarch&&!!owner&&!slots.has(key)&&typeof m.shadow.absorbed==='boolean'&&typeof m.shadow.revived==='boolean'&&
+                (m.shadow.pendingReturn===undefined||m.shadow.pendingReturn===true&&m.shadow.absorbed&&!owner.bonus)&&
+                (!m.shadow.absorbed||(!a.active&&a.health>0&&(!!owner.bonus||m.shadow.pendingReturn===true)))&&
+                [...owner.guard,...owner.candidates].some(d=>d.id===m.shadow?.id&&d.species===a.name))
+            slots.add(key)
+        }
         const beast=owners.get(m.owner)==="silvano"
         requireValid(beast===!!m.beast)
         if(m.beast){
@@ -171,7 +199,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         requireValid(
             /^summon:[1-9]\d{0,8}$/.test(a.id) &&
                 !validIds.has(a.id) &&
-                (beast|| (clone
+                (beast|| (monarch && (!!m.shadow||!!m.summoner||a.name==="slime")) || (clone
                     ? a.name === "chichi" && Number.isFinite(m.remaining) && (m.remaining ?? -1) >= 0
                     : owners.get(m.owner) === "zairon" &&
                       [
@@ -212,8 +240,10 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             requireValid(!!state && count(state.generation) && state.generation <= SLIME_MAX_SPLIT_GENERATIONS &&
                 (state.remaining === undefined || (state.generation > 0 && Number.isFinite(state.remaining) && state.remaining > 0)) &&
                 [state.scale,state.maxHealth].every(v => Number.isFinite(v) && v > 0) &&
-                enemies.some(e=>e.name==='slime' && e.id===(half?.[1] ?? a.id)) && a.name==='slime' &&
-                !a.lineage && !a.minion && !a.summon && !!a.ai && !!a.bases)
+                a.name==='slime' && !a.lineage && !a.minion &&
+                (a.summon ? (!!a.summon.shadow||!!a.summon.summoner)&&state.generation>0&&
+                    state.scale===a.summon.baseScale&&state.maxHealth===a.summon.maxHealth&&!a.ai&&!a.bases :
+                    enemies.some(e=>e.name==='slime' && e.id===(half?.[1] ?? a.id)) && !!a.ai && !!a.bases))
             if (half) {
                 requireValid(!!state && state.generation > 0 && Number(half[2]) < 2**SLIME_MAX_SPLIT_GENERATIONS)
                 validIds.add(a.id)
@@ -223,7 +253,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         if (a.raised !== undefined) {
             const limits = guardLimits(a.name)
             requireValid(!!limits && count(a.raised) && a.raised <= limits.total &&
-                (a.name === 'lich' ? a.id === 'king' : enemies.some(e=>e.id===a.id && e.name===a.name)))
+                (a.name === 'lich' ? a.id === 'king'||!!a.summon?.shadow&&owners.get(a.summon.owner)==='serginho'
+                    : enemies.some(e=>e.id===a.id && e.name===a.name)))
         }
         const guard = /^guard:(\d+:\d+):([1-9]\d*)$/.exec(a.id)
         if (guard) {
@@ -294,7 +325,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     typeof a.active === "boolean" &&
                     [a.health, a.mana, a.energy, a.rage, a.shield, a.protection].every(Number.isFinite) &&
                     a.items.every(
-                        (i) => count(i.hits) && Number.isFinite(i.elapsed) && (i.armed === undefined || typeof i.armed === "boolean"),
+                        (i) => count(i.hits) && Number.isFinite(i.elapsed) && (i.armed === undefined || typeof i.armed === "boolean") &&
+                            (!('spent' in i)||typeof i.spent==='boolean'),
                     ),
             ),
     )
@@ -352,6 +384,30 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 [attack.frameRate,attack.impact,attack.accumulator,attack.nextTick].every(Number.isFinite) && attack.frameRate > 0)
         }
         if(a.actions.recovery!==undefined)requireValid(Number.isFinite(a.actions.recovery)&&a.actions.recovery>=0)
+        if (a.actions.shadowCast !== undefined) {
+            const {strike: w, raw} = a.actions.shadowCast
+            const shadow = a.summon?.shadow
+            const army = s.actors.find(o => o.id === a.summon?.owner)?.army
+            const source = army && [...army.guard, ...army.candidates].find(d => d.id === shadow?.id)
+            const attack = isBossSpecies(a.name) ? BOSS_SPECIES[a.name].pattern[w.kind] : undefined
+            const leap = a.name === 'forest_wolf' || a.name === 'abyssal_crawler'
+            const point = (p: {x:number;y:number}) => Number.isFinite(p.x) && Number.isFinite(p.y)
+            // Strips and parallel lanes may extend past the map. Only a landing moves the actor.
+            requireValid(!!shadow && !!source && a.health > 0 && (a.active || shadow.absorbed) &&
+                count(w.kind) && w.name === source.ability && inside(w.origin) && !w.regions &&
+                [w.angle,w.radius,w.length,w.duration,w.remaining].every(Number.isFinite) &&
+                w.radius > 0 && w.length >= 0 && w.remaining > 0 && w.remaining <= w.duration &&
+                Array.isArray(w.points) && w.points.length > 0 && w.points.every(point) &&
+                (leap ? !!w.landing && inside(w.landing) : w.landing === undefined) &&
+                (attack ? attack.name === w.name && attack.shape === w.shape && attack.preparation === w.preparation :
+                    Object.hasOwn(towerCommonAbilities,a.name) && w.kind === 0 && !w.preparation &&
+                    w.points.length === 1 && ['strip','cone','circles'].includes(w.shape ?? '')) &&
+                (attack?.shape === 'strip' && attack.layout ?
+                    Array.isArray(w.lanes) && w.lanes.length > 0 && w.lanes.every(l => !l.lanes && !l.regions &&
+                        l.shape === 'strip' && point(l.origin) && l.points.length === 1 && point(l.points[0]) &&
+                        [l.angle,l.length,l.radius].every(Number.isFinite)) : !w.lanes) &&
+                (attack || usesAreaStrike(a.name) ? raw === undefined : raw !== undefined && Number.isFinite(raw) && raw >= 0))
+        }
         // Boss strikes carry their own control, so a root or web can come from any theme's boss.
         if(a.actions.binds)requireValid(a.actions.binds.every(b=>(save.config.theme==='forgotten-forest'||b.user==='king'||b.user.startsWith('king:'))&&validIds.has(b.user)&&['web','root'].includes(b.kind)&&Number.isFinite(b.remaining)&&b.remaining>0))
         for (const w of [a.ai?.warning, a.actions.blizzard]) {

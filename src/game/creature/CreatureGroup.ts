@@ -118,7 +118,7 @@ export class CreatureGroup extends Phaser.GameObjects.Group {
     }
 
     isWiped() {
-        return this.getChildren(true, true).length === 0
+        return this.getChildren(true, true).length === 0 && !this.getChildren().some(u=>u.army?.waiting)
     }
 
     addAugment(augment: Augment) {

@@ -4,7 +4,7 @@ import { Monster } from "./Monster"
 
 /** A monster of the dungeons that also fights in the Tower with its mana ability. */
 export abstract class DungeonMonster extends Monster {
-    protected dungeon?: DungeonAbility
+    readonly dungeon: DungeonAbility
 
     constructor(scene: Game, texture: string, species: DungeonSpecies) {
         super(scene, texture)

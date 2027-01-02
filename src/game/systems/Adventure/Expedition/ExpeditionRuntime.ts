@@ -642,6 +642,11 @@ export class ExpeditionRuntime {
                 })),
                 this.party.experience.snapshot(),
             )
+            const armies=[...this.party.humans.map(p=>[p.seat,p.unit] as const),...[...this.party.npc].map(([i,n])=>[`npc:${i}`,n.unit] as const)]
+            for(const [id,u] of armies)if(u.army){
+                u.army.select()
+                ;(saved.guards??={})[id]=structuredClone(u.army.guard)
+            }
             saved.returns = this.economy.authority!.pendingReturns()
             saved.goldRemainder = this.economy.authority!.goldRemainder
             // The entry checkpoint already names the next boss, avoiding the species just faced.
@@ -731,6 +736,8 @@ export class ExpeditionRuntime {
                     this.economy.authority.prize(this.center)
                     for (const ch of this.channels.values()) ch.cancel()
                     this.party.flushExperience()
+                    for(const p of this.party.people)p.unit.army?.finish()
+                    for(const n of this.party.npc.values())n.unit.army?.finish()
                     for (const p of this.party.humans) this.raise(p.unit, 1)
                     for (const n of this.party.npc.values()) this.raise(n.unit, 1)
                     this.warning = `Vitória! +30 ouro · Nível ${this.party.experience.progress.level} · Escadaria ao norte`

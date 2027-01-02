@@ -15,7 +15,9 @@ import { STORE_PRD_MAX_MISSES } from "../../creature/character/StoreReroll"
  */
 
 /** Which saved names still exist in the game. */
+import {validGuard} from "../../creature/classes/serginho/ShadowState"
 export interface RunCatalog {
+    hasMonster?(key:string):boolean
     hasItem(key: string): boolean
     hasTrait(name: string): boolean
     hasAugment(name: string): boolean
@@ -314,6 +316,7 @@ export function sanitizeCharacterDto(raw: unknown, catalog: RunCatalog): Sanitiz
 
     return {
         value: { id: raw.id, name: raw.name, level, boardX, boardY, items: items.value, baseCritDamageMultiplier, abilityDescription,
+            ...(raw.name==="serginho" && validGuard(raw.guard,n=>!!catalog.hasMonster?.(n),k=>catalog.hasItem(k))?{guard:raw.guard}:{}),
             ...(raw.name==="silvano"?{formation:readFormation(raw.formation)}:{}) },
         changed,
         dropped,

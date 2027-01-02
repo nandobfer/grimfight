@@ -74,6 +74,7 @@ type Actor = [
     (ReturnType<Abel["replica"]> | boolean)?,
 ]
 type Frame = {
+    assimilated?:number[]
     dual?:number[]
     blades?:[number,BladeSnapshot][]
     fervor?:[number,FervorState][]
@@ -468,6 +469,7 @@ export class AdventureReplication {
             bases: full ? this.actors.slice(this.party.length,this.base).map(u => [u.baseMaxHealth,u.baseAttackDamage,u.baseAbilityPower]) : undefined,
             groups: full ? this.economy.expedition?.groups() : undefined,
             risks,
+            assimilated:actors.flatMap(([i])=>this.actors[i].army?.form.bonus?[i]:[]),
             dual:actors.flatMap(([i])=>this.actors[i].name==="kirido" && this.actors[i].texture.key==="kirido_dual"?[i]:[]),
             blades:full && !this.ended ? actors.filter(([i])=>this.actors[i].name==="kirido" && this.actors[i].active)
                 .map(([i])=>[i,captureBlades(this.actors[i])]) : undefined,
@@ -636,6 +638,10 @@ export class AdventureReplication {
             u.target = this.actors[target]
             u.facing = facing
             u.anims.stop()
+            if(u.name==='serginho'){
+                const texture=alive&&hp>0&&f.floor===this.game.floor&&Array.isArray(f.assimilated)&&f.assimilated.includes(i)?'serginho_assimilated':'serginho'
+                if(u.texture.key!==texture)u.setTexture(texture,u.frame.name,false,false)
+            }
             if(u.name==="kirido"){
                 const texture=alive && hp>0 && Array.isArray(f.dual) && f.dual.includes(i)?"kirido_dual":"kirido"
                 if(u.texture.key!==texture)u.setTexture(texture,frame)
@@ -689,7 +695,7 @@ export class AdventureReplication {
         this.iceFrame=f.ice??[]
         this.feralFrame=f.feral??[]
         this.beamFrame=f.special?.beams
-        if(f.special)this.special.apply(f.special)
+        if(f.special)this.special.apply(f.special,f.full||!!f.end||!!f.halt)
         this.solar.apply(f.floor===this.game.floor&&!f.end?f.solar:undefined)
         if(!f.full)this.combat.reconcile(f.techniques,this.special,this.observed)
     }

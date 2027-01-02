@@ -33,8 +33,9 @@ it("rolls Destiny only at full mana, seals it through damage and retires each gr
     const e = addPlayer(new Edno(scene, "guard"))
     const enemy = addEnemy(new Skeleton(scene, "skeleton"))
     e.target = enemy
-    e.destinyRolls = 2
+    e.destinyRolls = 5
     const rolls = vi.spyOn(Phaser.Math, "Between").mockReturnValueOnce(1).mockReturnValueOnce(EDNO_DIE_FACES)
+    for(let i=2;i<e.destinyRolls;i++)rolls.mockReturnValueOnce(1)
     const starts: number[] = []
     const start = e.startCastingAbility.bind(e)
     vi.spyOn(e, "startCastingAbility").mockImplementation(() => {
@@ -52,10 +53,7 @@ it("rolls Destiny only at full mana, seals it through damage and retires each gr
     expect(starts).toEqual([])
     e.gainMana(e.maxMana)
     expect(starts).toEqual([e.maxMana])
-    expect(rolls.mock.calls).toEqual([
-        [1, EDNO_DIE_FACES],
-        [1, EDNO_DIE_FACES],
-    ])
+    expect(rolls.mock.calls).toEqual(Array(e.destinyRolls).fill([1,EDNO_DIE_FACES]))
     expect(e.shield).toBeCloseTo(previous + ednoShieldGrant(e.maxHealth, EDNO_DIE_FACES))
     const initial = e.shield
     e.takeDamage(initial / 4, enemy, "normal")

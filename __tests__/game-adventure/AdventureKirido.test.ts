@@ -5,11 +5,11 @@ import {AdventureController} from '../../src/game/systems/Adventure/AdventureCon
 import {AdventureEncounter} from '../../src/game/systems/Adventure/AdventureEncounter'
 import {characterDetails} from '../../src/game/systems/Adventure/AdventureCharacterPresentation'
 it('activates only Swift and Destiny and updates the published character sheet',()=>{
-    const {u}=duel(),traits=composition(['kirido','iago','sorita','rodolfo','edno','vania']).filter(t=>t.comp.includes('kirido'))
+    const {u}=duel(),traits=composition(['kirido','iago','sorita','rodolfo','edno','vania','serginho']).filter(t=>t.comp.includes('kirido'))
     expect(traits.map(t=>t.name).sort()).toEqual(['Destiny','Swift'])
     const destiny=traits.find(t=>t.name==='Destiny')!
     const normal=characterDetails(u)
-    destiny.applyModifier(u);expect(characterDetails(u).destinyRolls).toBe(4)
+    destiny.applyModifier(u);expect(characterDetails(u).destinyRolls).toBe(6)
     expect(characterDetails(u).description).not.toBe(normal.description)
     destiny.cleanup(u);expect(characterDetails(u).description).toBe(normal.description)
 })
