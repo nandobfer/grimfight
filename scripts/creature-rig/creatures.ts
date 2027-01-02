@@ -144,6 +144,32 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
             attacking1: ATTACK_OVERFLOW, attacking2: ATTACK_OVERFLOW, casting: ATTACK_OVERFLOW,
         },
     })),
+    ...['filomena','filomena_huntress','filomena_predator','filomena_queen'].map((name,i,all):CreatureRigEntry=>{
+        const {rig,skin,poses}=expeditionRig('forest_spider')
+        rig.name=skin.name=name
+        skin.sources=[name+'.svg']
+        if(!i)skin.portrait={crop:{x:16,y:23,size:32}}
+        for(const view of ['front','side','back'] as const){
+            const order=[...skin.drawOrder[view]]
+            order.splice(order.indexOf(view+'-head'),1)
+            order.splice(view==='back'?1:order.length,0,view+'-head')
+            skin.drawOrder={...skin.drawOrder,[view]:order}
+        }
+        for(const [action,pose] of Object.entries(poses)){
+            const beat=Number(action.slice(-1))
+            const rise=action.startsWith('casting')?Math.sin(beat*Math.PI/7):0
+            if(pose.bones){
+                pose.bones.torso.sx=1+.045*Math.sin(beat*Math.PI/2)
+                // One of the low feet stays planted while the other raises during casting.
+                pose.bones.limb6.rot=(pose.bones.limb6.rot??0)+rise*24
+                if(i<3&&action.startsWith('attacking')&&beat===4)
+                    pose.views={...pose.views,front:{torso:{y:-2}}}
+            }
+        }
+        return {name,kind:'character',rig,skin,poses,skinDir:'assets-src/creatures/filomena',
+            ...(i?{formOf:'filomena'}:{forms:all.slice(1)}),feet:HUMANOID_FEET,origin:CREATURE_ORIGIN,
+            initialFrame:INITIAL_FRAME,drawMargins:{idle:12,walking:12,attacking1:18,attacking2:18,casting:18},...output(name,RIG_TIMING.melee)}
+    }),
     ...["kirido","kirido_dual"].map((name): CreatureRigEntry => ({
         name, kind:"character", ...swordsman(name), skinDir:"assets-src/creatures/kirido",
         ...(name==="kirido"?{forms:["kirido_dual"]}:{formOf:"kirido"}),

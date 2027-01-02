@@ -98,6 +98,14 @@ O quadro de Abel acrescenta consagração, atributos ofensivos efetivos e poder 
 
 Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e a profundidade dos soldados. A partir da ordem, cada soldado segue a trajetória anunciada, independentemente da interpolação do general. O pulso mantém profundidade própria vinculada ao general. Entre pacotes, mudanças de visão podem revelar fileiras sem repetir as varreduras das lanças já desenhadas.
 
+### Filomena (GRI-275)
+
+O protocolo que inclui Filomena no catálogo e replica a seda exige versões compatíveis desde a negociação do convite. Clientes anteriores recebem a mensagem de incompatibilidade antes de entrar no lobby.
+
+A réplica reconstrói a trama a partir da origem e do tempo restante, mesmo em duelo. A geometria é local e respeita a visão do piso. Uma mudança de origem substitui a estrutura anterior. Os pulsos pendentes têm uma camada independente.
+
+`AdventureSilk` projeta os pontos e o tempo da conexão para os atores do quadro. O indicador segue a observação da réplica mesmo com a cena em `idle`. A mochila compara equipamentos com os pontos da mesma atualização econômica dos atributos. Pulsos visíveis no impacto exigem ambas as pontas observadas, inclusive quando uma delas acabou de morrer. A réplica anima esses pulsos até o fim mesmo quando os fios expiram antes da captura. A sincronização completa descarta pulsos anteriores. Os sprites dos projéteis e metamorfoses usam o fluxo de efeitos de combate.
+
 ## Serginho e a Guarda Real (GRI-273)
 
 O anfitrião transmite a mana vigente e a vida e posição atuais de cada sombra. Durante o clipe de retorno, `returnPoint` preserva o ponto do efeito mesmo quando a sombra já caminhou antes da captura. Quadros antigos sem o campo continuam usando a posição do sprite.

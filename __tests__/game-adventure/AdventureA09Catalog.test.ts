@@ -18,7 +18,7 @@ import { memberships } from "../../src/game/systems/Adventure/Party/AdventureTra
 import { AdventureLobby } from "../../src/game/systems/Adventure/Multiplayer/AdventureLobby"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { passiveAbility } from "../../src/game/systems/Adventure/AdventureCharacterPresentation"
-it("covers all thirteen kits", () => expect(ranged).toHaveLength(13))
+it("covers all fourteen kits", () => expect(ranged).toHaveLength(14))
 it.each(ranged)("%s: seleção, reserva, sinergia, mira e recurso", (name) => {
     const lobby = new AdventureLobby()
     lobby.add("guest")

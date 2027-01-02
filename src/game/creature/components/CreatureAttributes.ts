@@ -15,6 +15,20 @@ export class CreatureAttributes {
     private rebirthFactor = 0
     private combatStackFactor = 0
     private combatPower = 0
+    private evolutionHealth=0
+    private evolutionDamage=0
+    private evolutionPower=0
+
+    setEvolution(factor:number,power:number){
+        const u=this.owner
+        this.evolutionDamage=u.baseAttackDamage*factor
+        this.evolutionPower=u.baseAbilityPower*power
+        this.damage.set(this,factor?{flat:this.evolutionDamage,percent:0}:undefined)
+        this.power.set("evolution",power?{flat:this.evolutionPower,percent:0}:undefined)
+        const health=u.baseMaxHealth*factor
+        u.maxHealth+=health-this.evolutionHealth
+        this.evolutionHealth=health
+    }
 
     /** Flat contribution after item subtotals, before final amplification. */
     setRebirth(factor?: number) {
@@ -36,7 +50,7 @@ export class CreatureAttributes {
     }
 
     private get equipmentPower() {
-        return this.power.subtotal - this.combatPower
+        return this.power.subtotal - this.combatPower - this.evolutionPower
     }
 
     addEquipmentPowerPercent(percent: number) {
@@ -46,7 +60,7 @@ export class CreatureAttributes {
     /** Include fixed gear and earlier relative stacks, regardless of combat event order. */
     addEquipmentStack(percent: number) {
         const excluded = this.rebirthFactor + this.combatStackFactor
-        const ad = this.damage.subtotal - this.owner.baseAttackDamage * excluded
+        const ad = this.damage.subtotal - this.owner.baseAttackDamage * excluded - this.evolutionDamage
         const ap = this.equipmentPower - this.owner.baseAbilityPower * excluded
         this.addValue("attackDamage", ad * percent / 100)
         this.addValue("abilityPower", ap * percent / 100)
@@ -81,6 +95,7 @@ export class CreatureAttributes {
         this.rebirthFactor = 0
         this.combatStackFactor = 0
         this.combatPower = 0
+        this.evolutionDamage=this.evolutionHealth=this.evolutionPower=0
         this.druidBonus = 0
         Object.assign(this.owner, stats)
         this.owner.armorPenetration = 0

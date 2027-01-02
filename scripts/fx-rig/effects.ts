@@ -1,4 +1,5 @@
 import {remuloEffects} from "../../assets-src/fx/remulo/remulo.fx.ts"
+import {silkEffects} from "../../assets-src/fx/filomena/filomena.fx.ts"
 import {kiridoEffects} from "../../assets-src/fx/kirido/kirido.fx.ts"
 import {serginhoEffects} from "../../assets-src/fx/serginho/serginho.fx.ts"
 import { tides } from "../../assets-src/fx/parts/neryssa.ts"
@@ -192,6 +193,7 @@ export const effects = [
     ...kiridoEffects,
     ...remuloEffects,
     ...serginhoEffects,
+    ...silkEffects,
     arrival, departure, razor, breeze, source, pulse, receiver,
     flamingOrb,
     melisandreFireAura,

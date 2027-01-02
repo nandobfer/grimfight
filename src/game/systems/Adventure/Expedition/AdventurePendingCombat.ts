@@ -22,6 +22,12 @@ import { Arthas } from "../../../creature/classes/Arthas"
 import { FrostStrike } from "../../../fx/FrostStrike"
 import { SkeletonArcher } from "../../../creature/monsters/SkeletonArcher"
 import { CassioBolt } from "../../../objects/Projectile/CassioBolt"
+import {FilomenaProjectile} from "../../../objects/Projectile/FilomenaProjectile"
+import {FilomenaPoison} from "../../../objects/StatusEffect/FilomenaPoison"
+import {SilkRoot} from "../../../objects/StatusEffect/SilkRoot"
+import {Filomena} from "../../../creature/classes/Filomena"
+import {FilomenaWeb} from "../../../creature/classes/filomena/FilomenaWeb"
+import {groupOf} from "../../../creature/classes/LastRites"
 import { Arrow } from "../../../objects/Projectile/Arrow"
 import {NatureBolt} from "../../../objects/Projectile/NatureBolt"
 import { Deathbolt } from "../../../objects/Projectile/Deathbolt"
@@ -91,6 +97,7 @@ export type Flight = {
         | "holy"
         | "cassio"
         | "gel"
+        | "silk"
         | "snow"
         | "water"
         | "drill"
@@ -126,6 +133,13 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
             const owner = ids.get(shot.owner.master),
                 { x, y } = shot.body.velocity
             if (owner && (x || y)) shots.push({ owner,memoryId:replayIds.get(shot.owner.master), x: shot.x, y: shot.y, angle: Math.atan2(y, x), kind: "orb" })
+            continue
+        }
+        if(shot instanceof FilomenaProjectile){
+            const owner=ids.get(shot.owner),intended=ids.get(shot.intendedTarget)
+            if(owner&&intended&&shot.intendedTarget.active&&(velocity.x||velocity.y))
+                shots.push({owner,intended,x:shot.x,y:shot.y,angle:Math.atan2(velocity.y,velocity.x),
+                    kind:"silk",damage:shot.power,remaining:shot.flightRemaining})
             continue
         }
         if (shot instanceof GelatinOrb || shot instanceof CassioBolt || shot instanceof Holybolt || shot instanceof Snowball || shot instanceof WaterOrb || shot instanceof EarthDrill) {
@@ -222,6 +236,11 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
             const t=intended && units.get(intended)
             if(t && t.active && t.team!==u.team && u.name==="remulo")new GelatinOrb(u,t).resumeFlight(angle,x,y,remaining)
             continue
+        } else if(kind==="silk"){
+            const t=intended&&units.get(intended)
+            if(t&&t.active&&u instanceof Filomena&&t.team!==u.team)
+                new FilomenaProjectile(u,t,damage).resumeFlight(angle,x,y,remaining)
+            continue
         } else if (kind === "cassio") {
             const t = intended && units.get(intended)
             if (t && t.active && t.team !== u.team && u.name === "cassio") new CassioBolt(u,t).resumeFlight(angle,x,y,remaining)
@@ -317,7 +336,7 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
 type Burn = Pick<
     Dot,
     "duration" | "tickDamage" | "tickRate" | "abilityName" | "damageType" | "emitDamageEvents" | "timeSinceLastTick" | "totalTimePassed"
-> & { user: string; item?: string }
+> & { user: string; item?: string; silk?:boolean; derived?:boolean }
 function pendingActor(u: Creature, ids: Map<Creature, string>, now: number) {
     const source=replayActors.get(u)??u
     const eclipseShields = u instanceof Luna ? u.eclipseShield.snapshot(now) : undefined
@@ -330,6 +349,7 @@ function pendingActor(u: Creature, ids: Map<Creature, string>, now: number) {
     const ray = u instanceof Yue && u.rayState,
         follow = u instanceof Arthas && u.followUp
     const stuns:{user:string;remaining:number}[]=[]
+    const roots:{user:string;remaining:number}[]=[]
     const binds:{user:string;kind:"web"|"root";remaining:number}[]=[]
     const burns: Burn[] = [],
         heals: (Pick<Hot, "value" | "tickRate" | "valueType" | "duration" | "abilityName" | "timeSinceLastTick" | "totalTimePassed"> & {
@@ -345,11 +365,14 @@ function pendingActor(u: Creature, ids: Map<Creature, string>, now: number) {
             heals.push({ user, value, tickRate, valueType, duration, abilityName, timeSinceLastTick, totalTimePassed })
         }
         if(effect instanceof Stun)stuns.push({user,remaining:effect.duration-effect.totalTimePassed})
+        if(effect instanceof SilkRoot)roots.push({user,remaining:effect.duration-effect.totalTimePassed})
         if (effect instanceof Freeze) freezes.push({ user, remaining: effect.duration - effect.totalTimePassed })
         if (effect instanceof Dot) {
             const { duration, tickDamage, tickRate, abilityName, damageType, emitDamageEvents, timeSinceLastTick, totalTimePassed } = effect
             const item = [...effect.user.items].find((i) => "burns" in i && i.burns instanceof WeakMap && i.burns.get(u) === effect)?.id
             burns.push({
+                derived:effect.derived||undefined,
+                silk:effect instanceof FilomenaPoison||undefined,
                 user,
                 item,
                 duration,
@@ -384,6 +407,16 @@ function pendingActor(u: Creature, ids: Map<Creature, string>, now: number) {
         ...(u instanceof Luna && {lunarShots:u.quiver?.snapshot(ids)}),
         ...(lunarShield > 0 && { lunarShield, eclipseShields }),
         ranged: rangedActions(u, ids),
+        ...(roots.length?{roots}:{}),
+        ...(u instanceof Filomena?{silk:{
+            points:u.evolution.points,
+            web:u.web?.remaining&&u.web.members.size?{
+                remaining:u.web.remaining,radial:u.web.radial,
+                ...(u.web.radial?{origin:u.web.origin}:{}),
+                group:groupOf([...u.web.members][0]),
+                members:[...u.web.members].flatMap(t=>ids.get(t)??[]),
+            }:undefined,
+        }}:{}),
         fire,
         dual: u instanceof Kirido && u.active && u.remaining ? {
             remaining:u.remaining, second:attack && u.secondTarget ? ids.get(u.secondTarget) : undefined,
@@ -589,6 +622,21 @@ function resumeActor(u: Creature, s: ReturnType<typeof pendingActor>, units: Map
         const user = units.get(f.user)
         if (user) new Freeze(u, user, f.remaining, undefined, true).start()
     }
+    for(const root of s.roots??[]){
+        const user=units.get(root.user)
+        if(user instanceof Filomena&&u.active)new SilkRoot(user,u,root.remaining).start()
+    }
+    if(u instanceof Filomena&&s.silk?.web&&u.active){
+        const {members,group,remaining,radial}=s.silk.web
+        const targets=members.flatMap(id=>{
+            const t=units.get(id)
+            return t&&t.active&&t.health>0&&u.getEnemyTeam().getChildren(true,true).includes(t)&&
+                (!radial||groupOf(t)===group)?[t]:[]
+        })
+        u.web?.destroy()
+        if(targets.length)u.web=new FilomenaWeb(u,targets,remaining,radial,s.silk.web.origin)
+        else u.web=undefined
+    }
     for (const b of s.burns) {
         const user = units.get(b.user)
         if (!user) continue
@@ -596,7 +644,8 @@ function resumeActor(u: Creature, s: ReturnType<typeof pendingActor>, units: Map
             user.beginDrain(u, b)
             continue
         }
-        const effect = new Dot({ ...b, user, target: u })
+        const effect = b.silk?new FilomenaPoison(user,u,b.tickDamage,b.duration):new Dot({ ...b, user, target: u })
+        effect.derived=!!b.derived
         const item = [...user.items].find((i) => i.id === b.item)
         if (item && "burns" in item && item.burns instanceof WeakMap) item.burns.set(u, effect)
         effect.start()

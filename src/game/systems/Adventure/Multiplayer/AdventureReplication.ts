@@ -75,6 +75,7 @@ type Actor = [
     (ReturnType<Abel["replica"]> | boolean)?,
 ]
 type Frame = {
+    silk?:SilkFrame[]
     assimilated?:number[]
     dual?:number[]
     blades?:[number,BladeSnapshot][]
@@ -113,7 +114,9 @@ type Frame = {
 }
 const frequency = { command: 30, state: stateFrequency }
 
+import {AdventureSilk,type SilkFrame} from "./AdventureSilk"
 export class AdventureReplication {
+    private readonly silk=new AdventureSilk()
     private fire:AdventureFireAudio
     private forest:AdventureFrostForestAudio
     readonly special:AdventureA10Events
@@ -155,6 +158,7 @@ export class AdventureReplication {
         private economy: import("./AdventureEconomyReplication").AdventureEconomyReplication,
     ) {
         this.actors = [...party.map((p) => p.unit), ...game.enemyTeam.getChildren()]
+        if(session.host)game.events.on("silk-pulse",this.silk.pulse)
         this.special=new AdventureA10Events(game,this.actors, point =>
             this.party.some(({unit}) => unit.active && unit.health > 0 && sight.sees(unit, point)))
         this.solar=new AdventureUrielEffects(this.actors)
@@ -473,6 +477,7 @@ export class AdventureReplication {
             bases: full ? this.actors.slice(this.party.length,this.base).map(u => [u.baseMaxHealth,u.baseAttackDamage,u.baseAbilityPower]) : undefined,
             groups: full ? this.economy.expedition?.groups() : undefined,
             risks,
+            silk:this.ended?undefined:this.silk.capture(this.actors,actors.map(row=>row[0]),full),
             assimilated:actors.flatMap(([i])=>this.actors[i].army?.form.bonus?[i]:[]),
             dual:actors.flatMap(([i])=>this.actors[i].name==="kirido" && this.actors[i].texture.key==="kirido_dual"?[i]:[]),
             blades:full && !this.ended ? actors.filter(([i])=>this.actors[i].name==="kirido" && this.actors[i].active)
@@ -698,6 +703,7 @@ export class AdventureReplication {
                 u.setPosition(x, y)
             } else this.targets.set(u, { x, y })
         }
+        this.silk.apply(this.actors,this.observed,!f.end&&f.floor===this.game.floor?f.silk:undefined,!!f.full)
         this.legions.applyStuns(!f.end&&f.floor===this.game.floor?f.stuns:undefined,this.actors,this.observed)
         this.legions.apply(!f.end&&f.floor===this.game.floor?f.legions:undefined,this.actors,this.observed,geo)
         this.combat.apply(f.shots,f.lines)
@@ -798,6 +804,7 @@ export class AdventureReplication {
         if (this.session.host) this.snapshot(true, undefined, true)
     }
     dispose() {
+        this.game.events.off("silk-pulse",this.silk.pulse)
         this.combat.dispose()
         this.fire.dispose()
         this.forest.receive()

@@ -62,6 +62,66 @@
       }
     },
     {
+      "creature": "filomena",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/filomena-rig.png",
+        "page": "633x224x4",
+        "rgbaBytes": 567168,
+        "rgbaKiB": 553.9,
+        "fileBytes": 245122,
+        "pngBytes": 195583,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 104
+      }
+    },
+    {
+      "creature": "filomena_huntress",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/filomena_huntress-rig.png",
+        "page": "450x475x4",
+        "rgbaBytes": 855000,
+        "rgbaKiB": 835,
+        "fileBytes": 351745,
+        "pngBytes": 302255,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 104
+      }
+    },
+    {
+      "creature": "filomena_predator",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/filomena_predator-rig.png",
+        "page": "514x528x4",
+        "rgbaBytes": 1085568,
+        "rgbaKiB": 1060.1,
+        "fileBytes": 420448,
+        "pngBytes": 370958,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 104
+      }
+    },
+    {
+      "creature": "filomena_queen",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/filomena_queen-rig.png",
+        "page": "410x999x4",
+        "rgbaBytes": 1638360,
+        "rgbaKiB": 1600,
+        "fileBytes": 592136,
+        "pngBytes": 542652,
+        "playedFrames": 136,
+        "namedFrames": 116,
+        "uniqueFrames": 102
+      }
+    },
+    {
       "creature": "kirido",
       "kind": "character",
       "after": {
@@ -1251,14 +1311,14 @@
       "kind": "character",
       "after": {
         "visual": "spritesheets/characters/remulo-rig.png",
-        "page": "1366x1325x4",
-        "rgbaBytes": 7239800,
-        "rgbaKiB": 7070.1,
-        "fileBytes": 2381839,
-        "pngBytes": 2078918,
+        "page": "1273x1513x4",
+        "rgbaBytes": 7704196,
+        "rgbaKiB": 7523.6,
+        "fileBytes": 2556021,
+        "pngBytes": 2236262,
         "playedFrames": 128,
-        "namedFrames": 860,
-        "uniqueFrames": 765
+        "namedFrames": 908,
+        "uniqueFrames": 813
       }
     },
     {

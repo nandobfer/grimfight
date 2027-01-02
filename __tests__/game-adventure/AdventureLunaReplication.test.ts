@@ -6,6 +6,7 @@ import { AdventureReplication } from "../../src/game/systems/Adventure/Multiplay
 import { AdventureCombatEvents } from "../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents"
 import { AdventureFallenLegion } from "../../src/game/systems/Adventure/Multiplayer/AdventureFallenLegion"
 import { AdventureUrielEffects } from "../../src/game/systems/Adventure/Multiplayer/AdventureUrielEffects"
+import { AdventureSilk } from "../../src/game/systems/Adventure/Multiplayer/AdventureSilk"
 import { AdventureProtocol } from "../../src/game/systems/Adventure/Multiplayer/AdventureProtocol"
 import { version } from "../../src/game/systems/Adventure/Multiplayer/AdventureLobby"
 import { writeFileSync } from "node:fs"
@@ -30,6 +31,7 @@ it.each(["front", "back"] as const)("keeps the %s resource hidden on consecutive
         game: scene,
         actors: [u],
         legions: new AdventureFallenLegion(),
+        silk: new AdventureSilk(),
         solar: new AdventureUrielEffects([u]),
         party: [{ encounter: { playerId: "guest" } }],
         session: { host: false, id: "guest" },
@@ -63,6 +65,7 @@ it("sends the remaining external shield and drops the expired sphere in the next
         game: scene,
         actors: [u],
         legions: new AdventureFallenLegion(),
+        silk: new AdventureSilk(),
         solar: new AdventureUrielEffects([u]),
         party: [{}],
         extras: new Map(),
@@ -142,6 +145,7 @@ it("sends overlapping volleys through the fast frame and reconstructs trails loc
         game: scene,
         actors,
         legions: new AdventureFallenLegion(),
+        silk: new AdventureSilk(),
         solar: new AdventureUrielEffects(actors),
         party: [{}],
         extras: new Map(),

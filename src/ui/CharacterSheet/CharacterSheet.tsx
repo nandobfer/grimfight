@@ -61,6 +61,8 @@ type Snap = {
     abilityPower: number
     abilityName: string
     effectivePower: number
+    evolution?:number
+    destinyRolls?:number
     ad: number
     attackSpeed: number
     attackRange: number
@@ -86,6 +88,8 @@ const makeSnap = (character: Character | Preview): Snap => ({
     abilityPower: Math.round(character.abilityPower),
     abilityName: character.abilityName,
     effectivePower: character.abilityPower,
+    destinyRolls:character instanceof Character?character.destinyRolls:undefined,
+    evolution: "evolution" in character ? (character as import("../../game/creature/classes/Filomena").Filomena).evolution.points : undefined,
     ad: Math.round(character.attackDamage),
     attackSpeed: +(character instanceof Character ? character.getAttackingSpeed():character.attackSpeed).toFixed(2),
     attackRange: character.attackRange,

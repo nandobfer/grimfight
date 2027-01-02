@@ -1,0 +1,252 @@
+{
+  "frames": {
+    "filomena-dart-0": {
+      "frame": {
+        "x": 35,
+        "y": 30,
+        "w": 31,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 18,
+        "w": 31,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-dart-1": {
+      "frame": {
+        "x": 35,
+        "y": 2,
+        "w": 31,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 18,
+        "w": 31,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-dart-2": {
+      "frame": {
+        "x": 2,
+        "y": 30,
+        "w": 31,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 18,
+        "w": 31,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-dart-3": {
+      "frame": {
+        "x": 2,
+        "y": 16,
+        "w": 31,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 18,
+        "w": 31,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-dart-4": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 31,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 18,
+        "w": 31,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-dart-5": {
+      "frame": {
+        "x": 35,
+        "y": 16,
+        "w": 31,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 18,
+        "w": 31,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-dart-6": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 31,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 18,
+        "w": 31,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-dart-7": {
+      "frame": {
+        "x": 2,
+        "y": 16,
+        "w": 31,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 18,
+        "w": 31,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-dart-8": {
+      "frame": {
+        "x": 2,
+        "y": 30,
+        "w": 31,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 18,
+        "w": 31,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-dart-9": {
+      "frame": {
+        "x": 35,
+        "y": 2,
+        "w": 31,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 18,
+        "w": 31,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "filomena-dart-0",
+      "filomena-dart-1",
+      "filomena-dart-2",
+      "filomena-dart-3",
+      "filomena-dart-4",
+      "filomena-dart-5",
+      "filomena-dart-6",
+      "filomena-dart-7",
+      "filomena-dart-8",
+      "filomena-dart-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 24,
+      "loop": true,
+      "phases": [
+        [
+          "flash",
+          0
+        ]
+      ],
+      "duration": 416.6666666666667
+    }
+  },
+  "meta": {
+    "id": "filomena-dart",
+    "version": 1,
+    "seed": 275,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 68,
+      "h": 44
+    },
+    "logical": {
+      "w": 48,
+      "h": 48
+    },
+    "uniqueFrames": 6
+  }
+}

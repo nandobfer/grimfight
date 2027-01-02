@@ -99,16 +99,17 @@ it("não suga a ruptura após a detonação da abóbora",()=>{
 it("classifica o elenco inteiro uma vez",()=>{
     expect([...active,...passive,...attributesOnly].sort()).toEqual(CharacterRegistry.getAllRegistered().sort())
 })
-it("assimila e salva os atributos de Serginho sem copiar sua Guarda Real",()=>{
+it.each(["serginho","filomena"])("assimila e salva os atributos de %s sem copiar seu sistema próprio",name=>{
     const {scene,add}=battle()
     Object.assign(scene,{combatClock:{nowMs:1}})
     const remulo=add("remulo") as Remulo
-    const serginho=add("serginho")
+    const donor=add(name)
     vi.spyOn(remulo,"rollDestiny").mockReturnValue(20)
     const before=remulo.maxHealth
-    serginho.health=0
-    serginho.die()
-    expect(remulo.maxHealth).toBeCloseTo(before+serginho.maxHealth)
+    const donorHealth=donor.maxHealth
+    donor.health=0
+    donor.die()
+    expect(remulo.maxHealth).toBeCloseTo(before+donorHealth)
     expect(validMemory(remulo.captureMemory())).toBe(true)
     expect(remulo.castAbility()).toBe(true)
     expect(remulo.memory.busy).toBe(false)

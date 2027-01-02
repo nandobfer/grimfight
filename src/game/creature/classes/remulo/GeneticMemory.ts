@@ -2,8 +2,8 @@ import type {Creature} from "../../Creature"
 import type {Character} from "../../character/Character"
 
 export const passive = ["grok","statikk","vania","frank","reno","freud","rokmora","ragnaros","dranho","iago","remulo"]
-// Assimilação Sombria depends on Serginho's own royal guard and shadow state.
-export const attributesOnly = ["serginho"]
+// These abilities depend on a separate royal guard or a persistent evolution state.
+export const attributesOnly = ["serginho","filomena"]
 export const active = [
     "laherce","megumin","jadis","banguela","clover","lucio","nala","maricuri","ymir","uriel",
     "mordred","dracula","rukia","fandral","cassio","arthas","silvia","melo","jacrost","melisandre",

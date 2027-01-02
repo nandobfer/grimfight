@@ -103,7 +103,7 @@ export class AdventureCombatState {
             this.deadline = 0
             this.lastHostileGroup=undefined
             this.arcane.bonus = this.arcane.hits = this.arcane.elapsed = 0
-            if(this.unit.name==="maximus" || this.unit.name==="kirido" || this.unit.name==="remulo")this.unit.emit("disengaged")
+            if(this.unit.name==="maximus" || this.unit.name==="kirido" || this.unit.name==="remulo" || this.unit.name==="filomena")this.unit.emit("disengaged")
             this.expire()
         }
     }

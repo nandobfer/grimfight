@@ -175,3 +175,7 @@ Desde a conjuração parada, corpo, lança e fragmentos seguem a profundidade do
 ### Kirido
 
 Projéteis básicos consultam a defesa individual no contato, pelo `onAttackLand` padrão ou antes de `beginBasicHit` nos contatos personalizados. A esquiva mantém a carga do próximo acerto e respeita o descarte do projétil. Um veneno aplicado por contato só consulta a defesa na colisão; pulsos posteriores ficam fora dela.
+
+### Filomena
+
+`FilomenaProjectile` especializa Arrow. Preserva a vítima do lançamento antes de aplicar contato; o dardo segue o básico e o cuspe carrega a potência da conjuração. `configureSilk` converte o raio de mundo e posiciona o círculo no núcleo do atlas.

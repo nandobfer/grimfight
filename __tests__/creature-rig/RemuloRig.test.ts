@@ -7,7 +7,8 @@ it("inclui os gestos de todos os doadores nas quatro direções",()=>{
     for(const facing of ["up","right","down","left"]){
         expect(frames[`idle_${facing}_0`].sourceSize).toEqual({w:64,h:64})
         for(const donor of [...active,...passive.filter(n=>n!=="remulo"),...attributesOnly,
-            "druid_bear","druid_cat","luna_warrior","luna_huntress","serginho_assimilated"]){
+            "druid_bear","druid_cat","luna_warrior","luna_huntress","serginho_assimilated",
+            "filomena_huntress","filomena_predator","filomena_queen"]){
             for(let phase=0;phase<3;phase++){
                 const key=`gel_${donor}_${facing}_${phase}`
                 expect(frames[key],key).toBeDefined()

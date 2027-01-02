@@ -20,6 +20,7 @@ export class CreatureHud {
     private readonly resourceBar: ProgressBar
     private destroyed = false
     private readonly normalDepth: number
+    get labelY(){return this.owner.y+this.healthBar.offsetY-3}
 
     constructor(private readonly owner: Creature) {
         this.healthBar = new ProgressBar(owner, { color: HEALTH_BAR_COLOR, offsetY: -50, interpolateColor: true })

@@ -148,7 +148,7 @@ describe("Destiny trait stages", () => {
     const trait = () => new DestinyTrait(["rodolfo"])
 
     it("starts counting from two units and scales the roll count", () => {
-        expect([...trait().stages.keys()]).toEqual([2, 3, 4, 5, 6])
+        expect([...trait().stages.keys()]).toEqual([2, 3, 4, 5, 6, 7, 8])
         expect(trait().stages.get(2)?.rolls).toBe(2)
         expect(trait().stages.get(3)?.rolls).toBe(3)
         expect(trait().stages.get(4)?.rolls).toBe(4)

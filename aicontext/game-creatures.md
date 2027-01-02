@@ -12,7 +12,7 @@ Cada acerto básico de Remulo em um inimigo sobrevivente planta esporos por mem�
 
 `Remulo` guarda uma entrada por aliado real derrotado. `GeneticMemory` classifica as ativas e fixa o fim da fila no início da conjuração. Uma morte posterior concede atributos imediatamente e entra na próxima fila. `Replay` mantém o estado particular de cada doador e delega a execução à habilidade original quando possível. O contexto usa um proxy sobre o combatente, com campos locais explícitos; ao mudar uma ativa, confira seus inicializadores de instância, pré-requisitos e ações pendentes em `Replay` e `AdventurePendingCombat`. Passivas e a própria sequência de Remulo ficam fora da fila.
 
-Serginho concede atributos e sua silhueta ao Grande Assimilador. Sua Guarda Real e a transformação vinculada a ela pertencem ao Monarca das Sombras.
+Serginho e Filomena concedem atributos e suas silhuetas ao Grande Assimilador. A Guarda Real e a transformação vinculada a ela pertencem ao Monarca das Sombras; a evolução e a teia vinculada a ela pertencem a Filomena.
 
 ### Cássio · Últimos Ritos
 
@@ -454,6 +454,12 @@ O corvo mantém a presa enquanto ela estiver válida. Se ela morrer antes do imp
 ### Neryssa — Maré da Vida
 
 `Neryssa` alterna ataques e libera uma `LifeTide` por lançamento. `lifeTideImpactCount` compara AP efetivo à base do nível, também disponível em `CharacterSheet`. O total fica fixo; cada chegada recalcula potência, dano ou proteção. O alvo válido permanece durante o voo. A troca por invalidação mantém o lado e o impacto pendente. Morte posterior e congelamento permitem continuar; descarte da rodada ou destruição da dona encerra a corrente.
+
+### Filomena
+
+A Catedral mantém o vínculo até em duelo. A seda ambiental se fixa ao piso na conjuração e usa a duração restante para abrir e dissolver. O perfil gráfico regula os detalhes. Apenas os vínculos entre vítimas distintas transmitem dano. Se o impacto eliminar todo o grupo, o efeito de abertura controla o descarte da trama. Quando o último abate encerra a rodada da Torre imediatamente, só a abertura no piso continua em `idle`, até terminar, iniciar outra rodada ou encerrar a cena.
+
+Evolução Adaptativa usa o melhor dado de Destiny por lançamento físico e premia abates próprios. A transformação troca a textura no quadro corrente e recompõe contribuições sobre o perfil permanente. Tear da Perdição passa de projétil a área e rede. Cada impacto original distribui veneno entre sobreviventes distintos, inclusive quando a vítima original morre. A morte da autora encerra os fios; a rodada ou o desengajamento individual remove a evolução.
 
 ### Kirido
 

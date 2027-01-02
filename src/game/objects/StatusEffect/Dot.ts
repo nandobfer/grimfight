@@ -1,4 +1,5 @@
 import type { DamageType } from "../../ui/DamageNumbers"
+import {DamageLinks} from "../../creature/components/DamageLinks"
 import { during } from "../../systems/Audio/CombatAudio"
 import { calculateRemainingDotDamage } from "./DotDamage"
 import { StatusEffect, type StatusEffectParams } from "./StatusEffect"
@@ -13,6 +14,11 @@ export interface DotParams extends StatusEffectParams {
 }
 
 export class Dot extends StatusEffect {
+    derived = DamageLinks.derived
+    override resetDuration(){
+        this.derived=DamageLinks.derived
+        super.resetDuration()
+    }
     tickDamage: number
     damageType: DamageType
     tickRate: number
@@ -35,9 +41,12 @@ export class Dot extends StatusEffect {
 
     tick() {
         const { value: damage, crit } = this.user.calculateDamage(this.tickDamage)
-        during(this.user,{silent:true},()=>this.target.takeDamage(damage, this.user, this.damageType, crit, this.emitDamageEvents, this.abilityName))
-
-        this.onTick?.(damage)
+        const previous=DamageLinks.derived
+        DamageLinks.derived ||= this.derived
+        try {
+            during(this.user,{silent:true},()=>this.target.takeDamage(damage, this.user, this.damageType, crit, this.emitDamageEvents, this.abilityName))
+            this.onTick?.(damage)
+        } finally { DamageLinks.derived=previous }
     }
 
     getRemainingRawDamage(): number {
