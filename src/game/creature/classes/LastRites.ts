@@ -95,12 +95,19 @@ export function destination(u: Creature, centre: Point, victim?: Creature) {
         xs.add(bounds.left+ext.left).add(bounds.right-ext.right)
         ys.add(bounds.top+ext.top).add(bounds.bottom-ext.bottom)
     }
-    for (const {t,e} of occupied) {
-        const x1=t.x-e.left-ext.right, x2=t.x+e.right+ext.left
-        const y1=t.y-e.top-ext.bottom, y2=t.y+e.bottom+ext.top
-        if (x2<left || x1>right || y2<top || y1>bottom) continue
-        xs.add(x1).add(x2)
-        ys.add(y1).add(y2)
+    const addEdges = (x1:number, y1:number, x2:number, y2:number) => {
+        if (x2+ext.left<left || x1-ext.right>right || y2+ext.top<top || y1-ext.bottom>bottom) return
+        xs.add(x1-ext.right).add(x2+ext.left)
+        ys.add(y1-ext.bottom).add(y2+ext.top)
+    }
+    for (const {t,e} of occupied) addEdges(t.x-e.left,t.y-e.top,t.x+e.right,t.y+e.bottom)
+    const walls = u.control?.obstacles
+    if (walls) {
+        // Include walls touched by the body even when its anchor is outside the wall.
+        const nearby = "nearby" in walls
+            ? walls.nearby({x:left-ext.left,y:top-ext.top}, {x:right+ext.right,y:bottom+ext.bottom})
+            : walls
+        for (const w of nearby) addEdges(w.x,w.y,w.x+w.width,w.y+w.height)
     }
     let best: Point | undefined
     let bestTurn = Infinity

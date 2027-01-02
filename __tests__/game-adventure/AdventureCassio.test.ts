@@ -11,7 +11,7 @@ vi.mock(
             { get: (o, k) => (k === "default" ? runtime : k in o ? Reflect.get(o, k) : Reflect.get(runtime, k)), has: () => true },
         ),
 )
-import { adventure, riteCases } from '../support/cassioArena'
+import { adventure, atlasBody, riteCases } from '../support/cassioArena'
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { destination, eligibleVictim, markVictim, rites } from "../../src/game/creature/classes/LastRites"
 import { AdventureBoss } from "../../src/game/systems/Adventure/Expedition/AdventureBoss"
@@ -21,6 +21,38 @@ import { AdventureCompanion, leash } from "../../src/game/systems/Adventure/Part
 import type { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
 import { Cassio } from "../../src/game/creature/classes/Cassio"
 riteCases(adventure)
+it.each([false,true])("lands between rays in a wall-bounded opening (indexed=%s)",indexed=>{
+    const {u,t,scene,addPlayer,charge,frame,walls,encounter}=adventure()
+    scene.arenaBounds={left:0,top:0,right:262,bottom:192}
+    const origin={x:35,y:50}
+    atlasBody(u)
+    u.teleportTo(origin.x,origin.y)
+    t.setScale(3)
+    atlasBody(t)
+    t.teleportTo(166,144)
+    const blocker=addPlayer(MonsterRegistry.create("skeleton",scene),32,116)
+    atlasBody(blocker)
+    blocker.moveLocked=blocker.attackLocked=blocker.manaLocked=true
+    walls.push({x:0,y:0,width:20,height:2},{x:0,y:67,width:20,height:32})
+    if(indexed) u.control=new AdventureController(u,encounter,{
+        nearby:(a,b)=>walls.filter(w=>w.x+w.width>=Math.min(a.x,b.x) && w.x<=Math.max(a.x,b.x)
+            && w.y+w.height>=Math.min(a.y,b.y) && w.y<=Math.max(a.y,b.y))
+    })
+    charge()
+    t.facing="right"
+    const hp=t.health
+    frame(rites.hidden)
+    expect(u).not.toMatchObject(origin)
+    expect(u.x).toBeGreaterThanOrEqual(32)
+    expect(u.x).toBeLessThanOrEqual(38)
+    expect(u.y).toBeGreaterThanOrEqual(50)
+    expect(u.y).toBeLessThanOrEqual(51)
+    expect(u.control?.clearLine(u,t)).toBe(true)
+    expect(u.control?.ritesPath?.(origin)).toBe(true)
+    expect(t.health).toBeLessThan(hp)
+    frame(rites.exposed)
+    expect(u).toMatchObject(origin)
+})
 it("retains a distant survivor for auto attack and yields to manual aim",()=>{
     const {scene,u,t,addEnemy,encounter,control,charge,frame}=adventure()
     const far=addEnemy(MonsterRegistry.create("skeleton",scene),460,100)

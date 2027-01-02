@@ -51,7 +51,7 @@ export function adventure() {
     return {...a,control,encounter,walls}
 }
 
-function atlasBody(unit: Creature) {
+export function atlasBody(unit: Creature) {
     const atlas = committedAtlasJson(`${unit.name}-atlas-data`) as {frames: Record<string,{sourceSize:{w:number;h:number}}>}
     const {w,h} = atlas.frames.idle_down_0.sourceSize
     expect([w,h]).toEqual([64,64])
