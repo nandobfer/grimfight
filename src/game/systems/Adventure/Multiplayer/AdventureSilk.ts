@@ -1,6 +1,7 @@
 import type {Creature} from "../../../creature/Creature"
 import {Filomena} from "../../../creature/classes/Filomena"
 import {FilomenaWeb} from "../../../creature/classes/filomena/FilomenaWeb"
+import {FilomenaWebFx} from "../../../fx/FilomenaWebFx"
 import {evolution} from "../../../creature/classes/filomena/FilomenaRules"
 
 type Thread=[number,number]
@@ -39,6 +40,7 @@ export class AdventureSilk {
             const row=Array.isArray(rows)&&observed.has(u)?rows.find(r=>r&&actors[r.owner]===u):undefined
             if(!row||!Number.isSafeInteger(row.points)||row.points<0){
                 u.replicaObserved=false
+                u.clearReplicaPulses()
                 u.web?.destroy()
                 u.web=undefined
                 continue
@@ -69,11 +71,15 @@ export class AdventureSilk {
                 web?.destroy()
                 u.web=active?new FilomenaWeb(u,[...members],row.remaining,row.radial===true):undefined
             }
-            if(!full&&Array.isArray(row.pulses))for(const edge of row.pulses){
+            // A hit can arrive after the web has expired. Keep only its visual until it finishes.
+            if(full)u.clearReplicaPulses()
+            else if(Array.isArray(row.pulses))for(const edge of row.pulses){
                 if(!Array.isArray(edge))continue
                 const from=actors[edge[0]],to=actors[edge[1]]
-                if(observed.has(from)&&observed.has(to)&&from!==to&&from.team!==u.team&&to.team!==u.team)
-                    u.web?.fx.pulse(from,to)
+                if(observed.has(from)&&observed.has(to)&&from!==to&&from.team!==u.team&&to.team!==u.team){
+                    u.replicaPulses??=new FilomenaWebFx(u,new Set(),false)
+                    u.replicaPulses.pulse(from,to)
+                }
             }
         }
     }

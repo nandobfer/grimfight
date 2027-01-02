@@ -2,8 +2,10 @@ import type {Creature} from "../creature/Creature"
 import {combatNow} from "../systems/CombatClock"
 import {silkFx} from "./FilomenaFx"
 
+const pulseDuration=220
+
 export class FilomenaWebFx {
-    private readonly lines?:Phaser.GameObjects.Graphics
+    private lines?:Phaser.GameObjects.Graphics
     private readonly marks=new Map<Creature,ReturnType<typeof silkFx>>()
     private readonly pulses:{from:Creature;to:Creature;start:number}[]=[]
     private dirty=true
@@ -22,6 +24,10 @@ export class FilomenaWebFx {
         const replica=this.owner.scene.isAdventureReplica
         if(this.lines&&(from.visible||replica&&!from.active)&&(to.visible||replica&&!to.active))
             this.pulses.push({from,to,start:combatNow(this.owner.scene)})
+    }
+    get hasPendingPulses(){
+        const last=this.pulses[this.pulses.length-1]
+        return !!last&&combatNow(this.owner.scene)-last.start<pulseDuration
     }
     remove(t:Creature){
         this.marks.get(t)?.destroy()
@@ -54,7 +60,7 @@ export class FilomenaWebFx {
             previous=t
         }
         for(let i=this.pulses.length-1;i>=0;i--){
-            const {from,to,start}=this.pulses[i],p=(now-start)/220
+            const {from,to,start}=this.pulses[i],p=(now-start)/pulseDuration
             if(p>=1||(from.active&&!from.visible)||(to.active&&!to.visible)){this.pulses.splice(i,1);continue}
             const x=from.x+(to.x-from.x)*p,h=y(from)+(y(to)-y(from))*p
             g.lineStyle(1,0xcdff82,.75).lineBetween(from.x,y(from),to.x,y(to))
@@ -64,6 +70,7 @@ export class FilomenaWebFx {
     destroy(){
         this.events.off("postupdate",this.draw)
         this.lines?.destroy()
+        this.lines=undefined
         for(const fx of this.marks.values())fx?.destroy()
         this.marks.clear()
         this.positions.clear()

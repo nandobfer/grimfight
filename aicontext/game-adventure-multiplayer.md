@@ -96,4 +96,4 @@ Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e 
 
 ### Filomena (GRI-275)
 
-`AdventureSilk` projeta os pontos e o tempo da conexão para os atores do quadro. O indicador segue a observação da réplica mesmo com a cena em `idle`. A mochila compara equipamentos com os pontos da mesma atualização econômica dos atributos. Pulsos visíveis no impacto exigem ambas as pontas observadas, inclusive quando uma delas acabou de morrer. A sincronização completa não reproduz pulsos anteriores. Os sprites dos projéteis e metamorfoses usam o fluxo de efeitos de combate.
+`AdventureSilk` projeta os pontos e o tempo da conexão para os atores do quadro. O indicador segue a observação da réplica mesmo com a cena em `idle`. A mochila compara equipamentos com os pontos da mesma atualização econômica dos atributos. Pulsos visíveis no impacto exigem ambas as pontas observadas, inclusive quando uma delas acabou de morrer. A réplica anima esses pulsos até o fim mesmo quando os fios expiram antes da captura. A sincronização completa descarta pulsos anteriores. Os sprites dos projéteis e metamorfoses usam o fluxo de efeitos de combate.

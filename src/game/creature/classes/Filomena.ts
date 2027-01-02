@@ -9,6 +9,7 @@ import {SilkRoot} from "../../objects/StatusEffect/SilkRoot"
 import {expireSilk} from "../../objects/StatusEffect/SilkEffects"
 import {FilomenaPoison} from "../../objects/StatusEffect/FilomenaPoison"
 import {silkFx} from "../../fx/FilomenaFx"
+import {FilomenaWebFx} from "../../fx/FilomenaWebFx"
 import {eligibleVictim} from "./LastRites"
 import {FilomenaWeb} from "./filomena/FilomenaWeb"
 import {FilomenaEvolution} from "./filomena/FilomenaEvolution"
@@ -23,6 +24,7 @@ export class Filomena extends Character {
     web?:FilomenaWeb
     private indicator?:Phaser.GameObjects.Text
     replicaObserved=false
+    replicaPulses?:FilomenaWebFx
     constructor(scene:Game,id:string){
         super(scene, "filomena", id)
         this.on("kill",this.killPoints)
@@ -46,8 +48,13 @@ export class Filomena extends Character {
     private readonly endWeb=()=>{this.web?.destroy();this.web=undefined}
     private readonly clearEvolution=()=>{
         this.endWeb()
+        this.clearReplicaPulses()
         expireSilk(this)
         if(this.evolution.points&&this.scene&&!this.scene.isAdventureReplica)this.setPoints(0)
+    }
+    clearReplicaPulses(){
+        this.replicaPulses?.destroy()
+        this.replicaPulses=undefined
     }
     private readonly killPoints=()=>this.gain(10)
     private gain(points:number){
@@ -70,6 +77,7 @@ export class Filomena extends Character {
         if(this.frame?.name&&this.texture?.key!==key)this.setTexture(key,this.frame.name,false,false)
     }
     private readonly display=()=>{
+        if(this.replicaPulses&&!this.replicaPulses.hasPendingPulses)this.clearReplicaPulses()
         if(this.web&&!this.web.remaining){
             this.web.destroy(true)
             this.web=undefined

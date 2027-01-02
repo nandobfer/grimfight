@@ -1,6 +1,7 @@
 import {it,expect,vi} from "vitest"
 import {nest} from "../support/filomena"
 const {AdventureSilk}=await import("../../src/game/systems/Adventure/Multiplayer/AdventureSilk")
+const {FilomenaWebFx}=await import("../../src/game/fx/FilomenaWebFx")
 const {preview,heroProgress,stats}=await import("../../src/game/systems/Adventure/Economy/AdventureEquipment")
 it("exibe o indicador do convidado em idle somente com dados observados",()=>{
     const a=nest(),b=nest(),wire=new AdventureSilk()
@@ -35,7 +36,7 @@ it("colete preserva bônus da Rainha e AP excedente na mochila local e remota",(
     }
     expect(b.u.evolution.points).toBe(0)
 })
-it("apresenta o pulso letal observado mesmo após remover a vítima da rede",()=>{
+it.each([false,true])("apresenta o pulso letal observado; Catedral expirou antes da captura: %s",expired=>{
     const a=nest(),b=nest(),wire=new AdventureSilk()
     const actors=[a.u,a.enemy,a.add()],guests=[b.u,b.enemy,b.add()]
     Object.defineProperty(b.scene,"isAdventureReplica",{value:true})
@@ -45,23 +46,44 @@ it("apresenta o pulso letal observado mesmo após remover a vítima da rede",()=
     Object.assign(b.scene.add,{graphics:()=>graphics})
     a.u.setPoints(100)
     a.u.castAbility()
+    const baseline=b.scene.events.listenerCount("postupdate")
     const apply=(full:boolean)=>wire.apply(guests,new Set(guests),wire.capture(actors,[0,1,2],full),full)
     apply(true)
-    const fx=b.u.web!.fx,pulse=vi.spyOn(fx,"pulse")
+    const pulse=vi.spyOn(FilomenaWebFx.prototype,"pulse")
+    if(expired)a.scene.combatClock.advance(a.u.web!.remaining-1)
     a.scene.events.on("silk-pulse",wire.pulse)
     actors[2].health=1
     a.enemy.takeDamage(100,a.u,"true")
     a.scene.events.off("silk-pulse",wire.pulse)
+    pulse.mockClear()
+    if(expired){
+        a.scene.combatClock.advance(2)
+        a.scene.events.emit("postupdate")
+        expect(a.u.web).toBeUndefined()
+    }
     expect(actors[2].active).toBe(false)
     guests[2].active=guests[2].visible=false
     apply(false)
-    expect(b.u.web!.members.has(guests[2])).toBe(false)
+    if(expired)expect(b.u.web).toBeUndefined()
+    else expect(b.u.web!.members.has(guests[2])).toBe(false)
     expect(pulse).toHaveBeenCalledWith(b.enemy,guests[2])
     b.scene.events.emit("postupdate")
     expect(graphics.fillCircle).toHaveBeenCalledOnce()
+    if(expired){
+        apply(false)
+        b.scene.combatClock.advance(50)
+        b.scene.events.emit("postupdate")
+        const x=graphics.fillCircle.mock.calls[1][0]
+        expect(x).toBeGreaterThan(b.enemy.x)
+        expect(x).toBeLessThan(guests[2].x)
+        b.scene.combatClock.advance(500)
+        b.scene.events.emit("postupdate")
+        expect(b.scene.events.listenerCount("postupdate")).toBe(baseline)
+        expect(graphics.fillCircle).toHaveBeenCalledTimes(2)
+    }
     apply(true)
     b.scene.events.emit("postupdate")
-    expect(graphics.fillCircle).toHaveBeenCalledOnce()
+    expect(graphics.fillCircle).toHaveBeenCalledTimes(expired?2:1)
     expect(pulse).toHaveBeenCalledOnce()
 })
 it("filtra membros e pulsos; reconexão só reconstrói estado",()=>{
@@ -79,7 +101,7 @@ it("filtra membros e pulsos; reconexão só reconstrói estado",()=>{
     const observed=new Set(guests.slice(0,3))
     wire.apply(guests,observed,full,true)
     expect(b.u.evolution.points).toBe(110)
-    const pulse=vi.spyOn(b.u.web!.fx,"pulse")
+    const pulse=vi.spyOn(FilomenaWebFx.prototype,"pulse")
     const delta=wire.capture(actors,[0,1,2],false)!
     expect(delta[0].pulses).toEqual([[1,2]])
     wire.apply(guests,observed,delta,false)
