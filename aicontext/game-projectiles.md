@@ -1,5 +1,7 @@
 # Game Projectiles
 
+`GelatinOrb` conserva o alvo do lançamento, mesmo se o atacante mudar de alvo em voo. A geometria deriva do centro lógico do atlas. `Projectile.fireAtAngle` registra disparos inimigos em `CombatThreatRegistry`; a captura destrói o projétil antes do impacto e a trajetória até Belzebu é apenas visual. O primeiro contato com a parede encerra o registro. Uma flecha cravada termina de desaparecer sem influenciar a escolha do grupo de Belzebu.
+
 ### Virote de Cássio
 
 `CassioBolt` estende `Arrow`, guarda a vítima no lançamento e só aceita contato com ela enquanto vulnerável. O contato é físico e usa o fluxo normal do ataque básico. `configureCassioBolt` compensa a resolução da arte ao centralizar o corpo no núcleo. O save da Aventura associa o voo à vítima por ID e descarta o disparo sem referência válida.

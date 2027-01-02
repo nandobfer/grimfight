@@ -300,6 +300,9 @@ ${human}`
         if (this.druidForm !== "bear") return
         if (this.health / this.maxHealth > HELYNA_FRENZIED_REGENERATION_HEALTH_THRESHOLD) return
         if (!this.spendResource(HELYNA_FRENZIED_REGENERATION_RAGE_COST)) return
+        this.regenerateBear(multiplier)
+    }
+    private regenerateBear(multiplier:number){
 
         new Hot({
             abilityName: bearAbilitySource,
@@ -317,6 +320,10 @@ ${human}`
         if (!this.target?.active || !this.isInAttackRange()) return
         if (this.rakeCooldownMs > 0) return
         if (!this.spendResource(HELYNA_RAKE_ENERGY_COST)) return
+        this.rakeTarget(multiplier)
+    }
+    private rakeTarget(multiplier:number){
+        if(!this.target?.active)return
 
         new RakeBiteFx(this.target)
         this.scene.audioDirector?.emit("rakeBite",this.target,this,false,this.target)

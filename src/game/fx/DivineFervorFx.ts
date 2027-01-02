@@ -28,6 +28,7 @@ export class DivineFervorFx {
 
     private readonly paint=()=>{
         const u=this.actor
+        if(u.name==="remulo")return
         const key=this.lit?"godric_fervor":"godric"
         if(u.texture?.key!==key && u.frame?.name)u.setTexture(key,u.frame.name)
     }

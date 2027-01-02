@@ -48,6 +48,7 @@ export const StatGroup: React.FC<{ children: React.ReactNode; color: string }> =
 )
 
 type Snap = {
+    memory?:string
     revision?:number
     rolls?:number
     level: number
@@ -74,6 +75,7 @@ type Snap = {
 }
 
 const makeSnap = (character: Character | Preview): Snap => ({
+    memory: character.name==="remulo"?character.getAbilityDescription():undefined,
     revision:character instanceof Character?character.army?.revision:undefined,
     rolls:character instanceof Character?character.destinyRolls:undefined,
     level: character.level,

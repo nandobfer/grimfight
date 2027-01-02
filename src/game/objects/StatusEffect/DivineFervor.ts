@@ -15,7 +15,7 @@ export class DivineFervor extends WeaponEnchantment {
     }
 
     static current(owner:Creature) {
-        if (owner.name==="godric") for(const effect of owner.statusEffects)
+        if (owner.name==="godric"||owner.name==="remulo") for(const effect of owner.statusEffects)
             if(effect instanceof DivineFervor)return effect
     }
 
@@ -29,7 +29,7 @@ export class DivineFervor extends WeaponEnchantment {
             effect.empowered=false
             owner.casting=true
             owner.stopMoving()
-            owner.play({key:`godric-casting-${owner.facing}`,repeat:0,startFrame:Math.floor(effect.totalTimePassed*7/fervor.prayer)})
+            owner.play({key:`${owner.name}-casting-${owner.facing}`,repeat:0,startFrame:Math.floor(effect.totalTimePassed*7/fervor.prayer)})
         }
         effect.sync()
         return effect

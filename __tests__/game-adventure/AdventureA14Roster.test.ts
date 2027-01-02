@@ -2,6 +2,7 @@ import {it,expect} from 'vitest'
 import './partyTraitsSupport'
 import { recruitable, draw, candidates } from '../../src/game/systems/Adventure/Party/AdventureRecruitment'
 import { memberships } from '../../src/game/systems/Adventure/Party/AdventureTraits'
+import { pilots } from '../../src/game/systems/Adventure/AdventureTypes'
 
 it('cada herói sai numa oferta real por afinidade com um humano',()=>{
     const seen = new Set<string>()
@@ -12,7 +13,8 @@ it('cada herói sai numa oferta real por afinidade com um humano',()=>{
             if(offer && offer!==hero && eligible.some(e=>e.name===offer)) seen.add(offer)
         }
     }
-    expect(recruitable).toHaveLength(52)
+    expect(new Set(recruitable)).toEqual(new Set(pilots))
+    expect(seen.has("remulo")).toBe(true)
     expect(seen.has("filomena")).toBe(true)
     expect(seen.has("serginho")).toBe(true)
     expect(recruitable).toContain("kirido")

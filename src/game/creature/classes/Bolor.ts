@@ -52,7 +52,8 @@ export class Bolor extends Character {
 
 Bolor dedicou a vida ao estudo da decomposição. Quando morreu, a colônia que cultivava tomou seu corpo. Ainda existe um druida ali dentro, ou os fungos apenas aprenderam a imitá-lo?`
     }
-    private readonly clear = () => {
+    private readonly clear = () => this.releaseSpores()
+    private releaseSpores(){
         for (const c of this.colonies.values()) c.life.dispose()
         this.round?.dispose()
         this.round = undefined

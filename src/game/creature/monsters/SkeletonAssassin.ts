@@ -2,6 +2,7 @@
 
 import { Game } from "../../scenes/Game"
 import { during } from "../../systems/Audio/CombatAudio"
+import { CombatThreatRegistry } from "../../systems/CombatThreats/CombatThreatRegistry"
 import { Skeleton } from "./Skeleton"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 
@@ -40,7 +41,8 @@ export class SkeletonAssassin extends Skeleton {
         if (target) {
             const position = target.randomPointAround()
             this.scene.audioDirector?.emit("shadeDash",this,this)
-            this.dashTo(position.x, position.y, () => this.arrive(target))
+            const dash=this.dashTo(position.x, position.y, () => this.arrive(target))
+            if(dash)dash.add(CombatThreatRegistry.of(this.scene).track(this,this,()=>dash.dispose()))
             this.target = target
         }
 

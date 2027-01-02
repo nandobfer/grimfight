@@ -1307,6 +1307,21 @@
       }
     },
     {
+      "creature": "remulo",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/remulo-rig.png",
+        "page": "1273x1513x4",
+        "rgbaBytes": 7704196,
+        "rgbaKiB": 7523.6,
+        "fileBytes": 2556021,
+        "pngBytes": 2236262,
+        "playedFrames": 128,
+        "namedFrames": 908,
+        "uniqueFrames": 813
+      }
+    },
+    {
       "creature": "slime",
       "kind": "monster",
       "after": {

@@ -1,3 +1,4 @@
+import {abilityCasters} from "./AbilityCaster"
 import { afterParry } from "./BasicAttackDefense"
 import Phaser from "phaser"
 import { confirmRecovery } from "../../systems/Audio/ArtifactAudio"
@@ -90,6 +91,7 @@ export class CreatureCombat {
         const dealt = afterParry(damage, defense)
         victim.takeDamage(dealt, owner, damagetype, isCrit, true, "Attack", "basic-attack")
         owner.onHit(victim)
+        owner.onBasicAttackLanded?.(victim)
         return dealt + bonusDamage
     }
 
@@ -133,6 +135,7 @@ export class CreatureCombat {
     takeDamage(damage: number, attacker: Creature, incomingType: DamageType, crit = false, emit: DamageEvents = true, source = "Attack", origin?: DamageOrigin) {
         if(this.owner.royalShadow?.absorbed||attacker.royalShadow?.absorbed)return 0
         if (this.isOutOfBattle()) return 0
+        attacker=abilityCasters.get(attacker)??attacker
 
         const owner = this.owner
         const scene = owner.scene
@@ -217,6 +220,8 @@ export class CreatureCombat {
     }
 
     heal(value: number, plot?: HealingPlot) {
+        const healer=plot&&abilityCasters.get(plot.healer)
+        if(plot&&healer)plot={...plot,healer}
         const owner = this.owner
         if (!owner.active || this.isOutOfBattle()) return
 
@@ -236,6 +241,8 @@ export class CreatureCombat {
     }
 
     gainShield(value: number, plot?: HealingPlot) {
+        const healer=plot&&abilityCasters.get(plot.healer)
+        if(plot&&healer)plot={...plot,healer}
         if (this.isOutOfBattle()) return
 
         const owner = this.owner

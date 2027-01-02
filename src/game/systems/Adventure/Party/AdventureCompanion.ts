@@ -78,7 +78,8 @@ export class AdventureCompanion extends AdventureCombat {
         return this.state !== "Esquivando" && !(this.evasion && hit(this.evasion.strike, this.unit)) && super.canCast()
     }
     private get anchor(){
-        return (this.unit.master?.name==="silvano"||this.unit.royalShadow)&&!this.leader?.active?this.unit:this.leader
+        const independent=this.unit.master?.name==="silvano"||this.unit.name==="remulo"||!!this.unit.royalShadow
+        return independent&&!this.leader?.active?this.unit:this.leader
     }
     // A warning can start after the cast, while the companion is hidden.
     ritesCandidate(t: Creature) { return !this.evasion && this.local(t) }

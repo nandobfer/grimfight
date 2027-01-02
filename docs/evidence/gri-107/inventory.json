@@ -581,6 +581,27 @@
       "w": 59,
       "h": 394
     },
+    "remulo-orb": {
+      "rgba": 13200,
+      "png": 1665,
+      "json": 4855,
+      "w": 50,
+      "h": 66
+    },
+    "remulo-splash": {
+      "rgba": 83316,
+      "png": 9371,
+      "json": 4932,
+      "w": 159,
+      "h": 131
+    },
+    "remulo-vortex": {
+      "rgba": 49728,
+      "png": 9944,
+      "json": 4905,
+      "w": 112,
+      "h": 111
+    },
     "serginho-extract": {
       "rgba": 191580,
       "png": 30486,
@@ -1583,5 +1604,5 @@
       "h": 164
     }
   },
-  "runtimeRgba": 119140596
+  "runtimeRgba": 119286840
 }

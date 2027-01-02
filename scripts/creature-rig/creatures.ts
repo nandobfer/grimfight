@@ -1,3 +1,4 @@
+import {remuloSkin,remuloPoses,remuloRig} from "../../assets-src/creatures/remulo/remulo.skin.ts"
 import { swordsman } from "../../assets-src/creatures/kirido/kirido.skin.ts"
 import { monarch } from "../../assets-src/creatures/serginho/serginho.skin.ts"
 import { lunarRig } from "../../assets-src/creatures/luna/luna.skin.ts"
@@ -824,6 +825,11 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         origin: CREATURE_ORIGIN,
         ...output("rodolfo", RIG_TIMING.standard),
         initialFrame: INITIAL_FRAME,
+    },
+    {
+        name:"remulo",kind:"character",rig:remuloRig,skin:remuloSkin,poses:remuloPoses,
+        skinDir:"assets-src/creatures/remulo",feet:SLIME_FEET,origin:CREATURE_ORIGIN,
+        ...output("remulo",RIG_TIMING.standard),initialFrame:INITIAL_FRAME,
     },
     {
         name: "slime",

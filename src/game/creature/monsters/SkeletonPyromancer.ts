@@ -1,3 +1,4 @@
+import {CombatThreatRegistry} from "../../systems/CombatThreats/CombatThreatRegistry"
 import { attackVariantAt } from "../AttackVariant"
 import { ExplosivePumpkinFx } from "../../fx/ExplosivePumpkinFx"
 import { during, occurrenceId } from "../../systems/Audio/CombatAudio"
@@ -69,6 +70,7 @@ export class SkeletonPyromancer extends Skeleton {
             })
         }
         pumpkin.onExplode = () => {
+            untrack()
             if (!this.scene) return
             director?.cancelCue?.(id)
             director?.emit("pumpkinBlast",pumpkin,this)
@@ -84,6 +86,8 @@ export class SkeletonPyromancer extends Skeleton {
             }
         }
 
-        if (elapsed) pumpkin.advanceFuse(elapsed)
+        const untrack=CombatThreatRegistry.of(this.scene).track(this,pumpkin,()=>pumpkin.cleanup())
+        if(pumpkin.active)pumpkin.once("destroy",untrack)
+        if (elapsed && pumpkin.active) pumpkin.advanceFuse(elapsed)
     }
 }

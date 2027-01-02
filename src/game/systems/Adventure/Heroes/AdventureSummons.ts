@@ -1,5 +1,7 @@
 import type { Creature } from "../../../creature/Creature"
 import { Chichi } from "../../../creature/classes/Chichi"
+import { Remulo } from "../../../creature/classes/Remulo"
+import {replayIds} from "../../../creature/components/AbilityCaster"
 import { Necromancer } from "../../../creature/classes/Necromancer"
 import { Summon } from "../../Summon"
 import { Slime } from "../../../creature/monsters/Slime"
@@ -13,11 +15,13 @@ export function summonState(u: Creature, ids: Map<Creature, string>, now: number
     if (!owner) return
     return {
         owner,
+        memoryId:master&&replayIds.get(master),
         summoner:u.shadowSummoner&&ids.get(u.shadowSummoner),
         shadow:u.royalShadow?{id:u.royalShadow.data.id,absorbed:u.royalShadow.absorbed,revived:u.royalShadow.revived,
             pendingReturn:u.royalShadow.absorbed&&!master.army?.form.bonus||undefined}:undefined,
         beast:u instanceof WildBeast?u.snapshot(ids):undefined,
-        remaining: master instanceof Chichi ? Math.max(0, master.cloneUntil - now) : undefined,
+        remaining: master instanceof Chichi ? Math.max(0, master.cloneUntil - now) :
+            master instanceof Remulo&&u instanceof Chichi&&"cloneUntil" in master?Math.max(0,Number(master.cloneUntil)-now):undefined,
         baseScale: u.baseScale,
         baseSpeed: u.baseSpeed,
         baseMaxHealth: u.baseMaxHealth,
@@ -63,7 +67,9 @@ export function restoreSummon(a: ActorState, units: Map<string, Creature>) {
         return
     }
     const u =
-        owner instanceof Chichi ? owner.invoke(s.remaining, a) : Summon.summon(a.name, master, { scale: s.baseScale, speed: s.baseSpeed }, a)
+        owner instanceof Chichi ? owner.invoke(s.remaining, a) :
+        owner instanceof Remulo&&a.name==="chichi"?owner.resumeClone(s.remaining!,a,s.memoryId):
+        Summon.summon(a.name, master, { scale: s.baseScale, speed: s.baseSpeed }, a)
     if (!u) return
     if (owner instanceof Necromancer && !(u instanceof Chichi)) {
         u.baseMaxHealth = s.baseMaxHealth

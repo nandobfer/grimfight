@@ -65,6 +65,10 @@ function lowestOpaqueRow(png: Awaited<ReturnType<typeof decodePng>>, frame: Comm
 
 describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s rig atlas (committed PNG + JSON)", (_name, entry) => {
     const atlas = readAtlas(entry)
+    // Gelatinous overlays are sampled from the donor's casting clip, independently of Remulo's animations.
+    const donors = new Map(entry.name === "remulo"
+        ? CREATURE_RIGS.filter((donor) => donor.kind === "character" && donor !== entry).map((donor) => [donor.name, readAtlas(donor)] as const)
+        : [])
 
     it("has the five standard actions in the four directions, all frames present", () => {
         const expected = actions.flatMap((action) => directions.map((direction) => `${action}_${direction}`)).sort()
@@ -84,6 +88,21 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         for (const [name, frame] of Object.entries(atlas.frames)) {
             expect(frame.sourceSize, name).toEqual({ w: 64, h: 64 })
             const trim = frame.spriteSourceSize!
+            const memory = entry.name === "remulo" && /^gel_(.+)_(up|left|down|right)_([012])$/.exec(name)
+            if (memory) {
+                const [, donorName, direction, phase] = memory
+                const donor = donors.get(donorName)
+                assert(donor, `Unknown donor for ${name}`)
+                const clip = donor.animations[`casting_${direction}`]
+                const sample = donor.frames[clip[Math.round(Number(phase) / 2 * (clip.length - 1))]]
+                // Tinting can remove translucent pixels, but may not move or extend the drawing.
+                const bounds = sample.spriteSourceSize!
+                expect(trim.x, name).toBeGreaterThanOrEqual(bounds.x)
+                expect(trim.y, name).toBeGreaterThanOrEqual(bounds.y)
+                expect(trim.x + trim.w, name).toBeLessThanOrEqual(bounds.x + bounds.w)
+                expect(trim.y + trim.h, name).toBeLessThanOrEqual(bounds.y + bounds.h)
+                continue
+            }
             const animation = name.replace(/_\d+$/, "") as keyof typeof atlas.clips
             const { action } = parseJsonAtlasAnimationName(animation)
             const margin = entry.drawMargins?.[action as keyof NonNullable<CreatureRigEntry["drawMargins"]>] ?? 0
@@ -133,16 +152,19 @@ describe.each(CREATURE_RIGS.map((entry) => [entry.name, entry] as const))("%s ri
         const groundRows = new Set<number>()
         for (const [name, frames] of Object.entries(atlas.animations)) {
             if (!name.startsWith("idle") && !name.startsWith("casting")) continue
-            for (const frameName of new Set(frames)) groundRows.add(lowestOpaqueRow(png, atlas.frames[frameName]))
+            // Remulo springs upward and lands within its cast. Its idle and both ends of the cast stay grounded.
+            const grounded = entry.name === "remulo" && name.startsWith("casting") ? [frames[0], frames.at(-1)!] : frames
+            for (const frameName of new Set(grounded)) groundRows.add(lowestOpaqueRow(png, atlas.frames[frameName]))
         }
         expect(groundRows.size).toBe(1)
         const [groundRow] = groundRows
         expect(Math.abs(groundRow - atlas.meta.feet.y)).toBeLessThanOrEqual(1)
     })
 
-    it.runIf(!entry.locomotion)("never drops the body below the ground line in any frame", async () => {
+    it.runIf(!entry.locomotion)("never drops the body below the ground line", async () => {
         const png = await decodePng(entry)
         for (const [name, frame] of Object.entries(atlas.frames)) {
+            if (entry.name === "remulo" && name.startsWith("gel_")) continue // bounds checked against the donor above
             expect(lowestOpaqueRow(png, frame), name).toBeLessThanOrEqual(atlas.meta.feet.y + 1)
         }
     })

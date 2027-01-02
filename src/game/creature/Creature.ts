@@ -673,6 +673,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         })
         function cancel() { tween.stop() }
         life.add(cancel)
+        return life
     }
 
     pounceToTarget(target: Creature, onComplete?: () => void, followRange?: number) {
@@ -1094,6 +1095,9 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     /** A confirmed primary contact, including blocked and lethal blows, before mana reactions. */
     onBasicContact(_opponent: Creature) {}
 
+    /** Attacker only, after the primary basic hit has resolved. */
+    onBasicAttackLanded?(victim: Creature): void
+
     onHit(target = this.target) {
         this.combat.onHit(target)
     }
@@ -1167,8 +1171,13 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.resetUi()
     }
 
+    prepareAssimilation(_ally:Creature): (()=>void)|undefined {return undefined}
+
     die() {
         if (this.active && this.health <= 0) this.scene.audioDirector?.emit(audioProfile(this).death,this,this,false,this)
+        const recipients = this.active && !this.master && !this.isClone && this.scene.playerTeam===this.team && this.scene.state==="fighting"
+            ? this.team.getChildren(true,true).filter(u=>u!==this && u.name==="remulo" && !u.master && !u.isClone) : []
+        const grants = recipients.map(u=>u.prepareAssimilation(this))
         const pose = deathPose(this.facing)
         this.facing = pose.facing
         this.setRotation(pose.rotation)
@@ -1183,7 +1192,9 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.onDieFx()
         this.hud?.fadeOut()
 
-        this.team.emit("died", this)
+        if (recipients.length) this.team.emit("died", this, (unit:Creature)=>!!grants[recipients.indexOf(unit)])
+        else this.team.emit("died", this)
+        for(const grant of grants)grant?.()
         this.emit("died")
         this.army?.died()
         this.wipeCheck()

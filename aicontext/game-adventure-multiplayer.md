@@ -1,5 +1,9 @@
 # Aventura A04 · Contratos
 
+O anfitrião decide as assimilações e interceptações. A réplica lê o quadro de metamorfose do ator, o vórtice e as sucções com origem, duração, tempo decorrido e identificador crescente por Remulo. Repetir um quadro não deve reiniciar a trajetória nem registrar um vórtice lógico no convidado.
+
+O campo opcional `essences` identifica a aquisição separadamente da sucção de Belzebu. Inclui o doador, a forma, a origem, o tempo decorrido e a espera da legenda. Cada réplica aceita apenas identificadores novos por Remulo. O salvamento conserva apresentações pendentes sem sortear novamente ou executar a habilidade.
+
 O lobby separa clientes anteriores à inclusão de Uriel. `AdventureReplication` envia o estado `solar` do anfitrião. `AdventureUrielEffects` reconcilia as áreas por ator e ocorrência, sem executar combate; o rastro da arma já segue pelo canal de sprites `perRoundFx`. O canal de ações valida o andar, a origem, a vítima e a visibilidade dos sons.
 
 `AdventureLobby.version` inclui a revisão de temas do Covil. O convidado lê a área anunciada pelo anfitrião, inclusive a direção e os centros das marcas. O anfitrião resolve os acertos e materializa o ouro do baú uma vez, inclusive quando os clientes interagem simultaneamente.

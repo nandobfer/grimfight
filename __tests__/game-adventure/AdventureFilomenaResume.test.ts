@@ -3,6 +3,8 @@ import {nest} from "../support/filomena"
 import type {Creature} from "../../src/game/creature/Creature"
 import {FilomenaPoison} from "../../src/game/objects/StatusEffect/FilomenaPoison"
 import {FilomenaProjectile} from "../../src/game/objects/Projectile/FilomenaProjectile"
+import {GelatinOrb} from "../../src/game/objects/Projectile/GelatinOrb"
+import {CharacterRegistry} from "../../src/game/creature/CharacterRegistry"
 const {pendingCombat,resumeCombat,flights,launch}=await import("../../src/game/systems/Adventure/Expedition/AdventurePendingCombat")
 
 it("retoma rede, raiz e veneno parcial sem novo impacto",()=>{
@@ -49,16 +51,21 @@ it("restaura a Catedral de uma vítima no piso original mesmo após caminhar",()
     expect(b.u.web?.origin.x).toBe(b.u.x)
     expect(hit).not.toHaveBeenCalled()
 })
-it("restaura o projétil sem rolar novamente",()=>{
-    const {u,scene,enemy}=nest()
-    const ids=new Map<Creature,string>([[u,"f"],[enemy,"a"]])
+it("restaura o dardo e o orbe no mesmo checkpoint sem rolar novamente",()=>{
+    const {u,scene,enemy,addPlayer}=nest()
+    const remulo=addPlayer(CharacterRegistry.create("remulo",scene,"r"))
+    const ids=new Map<Creature,string>([[u,"f"],[enemy,"a"],[remulo,"r"]])
     const dart=new FilomenaProjectile(u,enemy,90)
     dart.fire(enemy)
-    Object.assign(scene,{projectiles:{add:vi.fn(),getChildren:()=>[dart]}})
+    const orb=new GelatinOrb(remulo,enemy)
+    orb.fire(enemy)
+    Object.assign(scene,{projectiles:{add:vi.fn(),getChildren:()=>[dart,orb]}})
     const saved=flights(ids,scene)
-    expect(saved[0]).toMatchObject({kind:"silk",damage:90,intended:"a"})
+    expect(saved).toMatchObject([{kind:"silk",damage:90,intended:"a"},{kind:"gel",owner:"r",intended:"a"}])
     const roll=vi.spyOn(u,"rollDestiny"),resume=vi.spyOn(FilomenaProjectile.prototype,"resumeFlight")
-    launch(saved,new Map<string,Creature>([["f",u],["a",enemy]]))
+    const resumeOrb=vi.spyOn(GelatinOrb.prototype,"resumeFlight")
+    launch(saved,new Map([...ids].map(([unit,id])=>[id,unit])))
     expect(resume).toHaveBeenCalledOnce()
+    expect(resumeOrb).toHaveBeenCalledOnce()
     expect(roll).not.toHaveBeenCalled()
 })

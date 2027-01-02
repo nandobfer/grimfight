@@ -1,5 +1,7 @@
 import type { Creature } from "../../../creature/Creature"
+import {abilityCasters} from "../../../creature/components/AbilityCaster"
 import type { Neryssa } from "../../../creature/classes/Neryssa"
+import type { Remulo } from "../../../creature/classes/Remulo"
 import { LifeTideFx } from "../../../fx/LifeTideFx"
 import type { Game } from "../../../scenes/Game"
 import { DranhoArcaneChannelFx } from "../../../fx/DranhoArcaneChannelFx"
@@ -53,7 +55,7 @@ const validWarning = (w: Strike | undefined): w is Strike =>
 type Beam = { owner: number; target: number; sources: number[] }
 type Strand = { start: Point; lateralOffset: number; progress: number }
 type Chain = { id: string; depth: number; left: Strand; right: Strand; end: Point; pull?: number }
-type TideFrame = Point & {owner:number; id:number; angle:number; offensive:boolean}
+type TideFrame = Point & {owner:number; id:number; angle:number; offensive:boolean;slot?:number}
 type Absorbed = {id:string; owner:number; shadow:string; cast:number; x:number; y:number; depth:number}
 type Transformation = {owner:number;cast:number;visualOnly?:{x:number;y:number;depth:number}}
 type Effects = { minions: Minion[]; beams: Beam[]; chains: Chain[]; tides?:TideFrame[]; absorbed?:Absorbed[]; transformations?:Transformation[]; crowns?:[number,number][] }
@@ -115,7 +117,7 @@ export class AdventureA10Events {
                     returnCast:u.royalShadow.returnEffect?.cast,returnPoint:u.royalShadow.returnEffect}:undefined,
                 tint:u.master.name==="silvano"||u.royalShadow?u.tintTopLeft:undefined,
                 name: u.name,
-                owner: this.actors.indexOf(u.master),
+                owner: this.actors.indexOf(abilityCasters.get(u.master)??u.master),
                 target: u.target ? this.actors.indexOf(u.target) : -1,
                 texture: u.texture.key,
                 frame: u.frame.name,
@@ -135,6 +137,15 @@ export class AdventureA10Events {
             })
         }
         this.actors.forEach((u, owner) => {
+            if(u.name==="remulo"&&u.visible)for(const {actor,name,slot} of (u as Remulo).visibleReplays()){
+                if(name==="silvia")for(const chain of (actor as Silvia).visualChains())
+                    chains.push({...chain,id:`${owner}:${slot}:${chain.id}`})
+                if(name==="neryssa")for(const {state,offensive,target} of (actor as Neryssa).currents){
+                    if(!(this.seesTide?.(state)??target?.visible))continue
+                    const {x,y,angle,id}=state
+                    tides.push({owner,slot,id,x,y,angle,offensive})
+                }
+            }
             const form=u.army?.form
             if(u.army&&u.visible&&u.active&&!form?.bonus&&u.army.field.size)crowns.push([owner,u.army.field.size])
             if(form?.bonus&&u.visible){
@@ -203,9 +214,9 @@ export class AdventureA10Events {
         if(!sync)for(const {target,fresh} of casts.values())if(fresh)shadowFxAt(this.game,target,'transform')
         const live = new Set<string>()
         if(Array.isArray(state.tides))for(const t of state.tides){
-            if(!t || this.actors[t.owner]?.name!=='neryssa'||!Number.isSafeInteger(t.id)||
+            if(!t || !(this.actors[t.owner]?.name==='neryssa'||(this.actors[t.owner]?.name==="remulo"&&Number.isSafeInteger(t.slot)))||!Number.isSafeInteger(t.id)||
                 ![t.x,t.y,t.angle].every(Number.isFinite)||typeof t.offensive!=='boolean')continue
-            const key=`${t.owner}:${t.id}`
+            const key=`${t.owner}:${t.slot??""}:${t.id}`
             live.add(key)
             const fx=this.waves.get(key)??new LifeTideFx(this.game)
             this.waves.set(key,fx)

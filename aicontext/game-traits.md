@@ -1,5 +1,7 @@
 # Game Traits
 
+Cleric inclui Remulo e tem um terceiro patamar. O efeito de morte informa a Remulo a contribuição de vida, AD e AP antes dos multiplicadores finais. O Grande Assimilador acrescenta sua parcela depois dos ouvintes da equipe, usando a melhor rolagem de Destiny. Sorcerer não reinicia a sequência.
+
 Uriel participa de Holy e Incendiary. A preparação aceita publica o evento de conjuração comum. O acerto do corte, o impacto sagrado e os pulsos das áreas não repetem a cura nem a ignição da conjuração.
 
 `TraitAudioMap` deve cobrir cada entrada de `TraitsRegistry`. A composição só soa quando o estágio consolidado muda. Feral comunica entrada, sustentação e recuperação; Sniper usa o consumo da própria proteção; Cleric agrupa beneficiários pela morte sem mestre. Deatheater compartilha a ocorrência entre marca e retorno. O retorno atribui a vida diretamente; os demais revives mantêm a confirmação usual. Zairon anuncia apenas a criação beneficiada. Holy depende de cura positiva, Sorcerer da reconjuração confirmada (Megumin conserva a preparação própria) e Incendiary da instalação da queimadura. Winter e Noble usam os fluxos de congelamento e ouro. Os demais bônus numéricos ficam silenciosos. Ver [contrato de áudio](game-audio.md).

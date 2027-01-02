@@ -1,3 +1,6 @@
+import {validMemory,hasActive,replayFields} from "../../../creature/classes/remulo/GeneticMemory"
+import {validEssence} from "../../../fx/RemuloAssimilationFx"
+import {vortexMs} from "../../CombatThreats/CombatThreatRegistry"
 import {dualDuration} from "../../../creature/classes/KiridoCombat"
 import { validSolar } from "../../../creature/classes/UrielRules"
 import { validFervor } from "../../../objects/StatusEffect/FervorState"
@@ -161,7 +164,9 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 army.remaining===0:[army.bonus.ad,army.bonus.ap,army.bonus.shield,army.bonus.speed].every(n=>Number.isFinite(n)&&n>=0)))
         const m = a.summon
         if (!m) continue
-        const clone = owners.get(m.owner) === "chichi"
+        const learned=owners.get(m.owner)==="remulo"?s.actors.find(t=>t.id===m.owner)?.actions.memory?.entries:undefined
+        if(m.memoryId!==undefined)requireValid(!!learned?.some(e=>e.id===m.memoryId&&e.name===(a.name==="chichi"?"chichi":"zairon")))
+        const clone = owners.get(m.owner) === "chichi" || (a.name==="chichi"&&!!learned?.some(e=>e.name==="chichi"))
         const monarch=owners.get(m.owner)==="serginho"
         if(m.summoner!==undefined){
             const caster=s.actors.find(t=>t.id===m.summoner)
@@ -193,15 +198,16 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             slots.add(key)
         }
         if (clone) {
-            requireValid(!clones.has(m.owner))
-            clones.add(m.owner)
+            const key=m.memoryId?JSON.stringify([m.owner,m.memoryId]):m.owner
+            requireValid(!clones.has(key))
+            clones.add(key)
         }
         requireValid(
             /^summon:[1-9]\d{0,8}$/.test(a.id) &&
                 !validIds.has(a.id) &&
                 (beast|| (monarch && (!!m.shadow||!!m.summoner||a.name==="slime")) || (clone
                     ? a.name === "chichi" && Number.isFinite(m.remaining) && (m.remaining ?? -1) >= 0
-                    : owners.get(m.owner) === "zairon" &&
+                    : (owners.get(m.owner) === "zairon"||learned?.some(e=>e.name==="zairon")) &&
                       [
                           "skeleton",
                           "skeleton_archer",
@@ -334,6 +340,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         s.shots.every(
             (f) =>
                 validIds.has(f.owner) &&
+                (f.memoryId===undefined||((f.kind==="orb"||f.kind==="fireball")&&s.actors.some(a=>a.id===f.owner&&
+                    a.actions.memory?.entries.some(m=>m.id===f.memoryId&&(m.name==="banguela"||(m.name==="chichi"&&f.kind==="orb"))))))&&
                 inside(f) &&
                 Number.isFinite(f.angle) &&
                 (f.velocity === undefined || (Number.isFinite(f.velocity?.x) && Number.isFinite(f.velocity?.y))) &&
@@ -344,6 +352,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 (f.kind !== "cleave" || Number.isFinite(f.multiplier)) &&
                 (f.kind !== "drill" || (Number.isFinite(f.damage) && Number.isFinite(f.remaining) && f.remaining! >= 0)) &&
                 (!f.intended || validIds.has(f.intended)) &&
+                (f.kind !== "gel" || (!!f.intended && validIds.has(f.intended) && f.intended!==f.owner && s.actors.some(a=>a.id===f.owner && a.name==="remulo"))) &&
                 (f.kind!=="silk" || (!!f.intended&&f.intended!==f.owner&&s.actors.some(a=>a.id===f.owner&&a.name==="filomena")&&
                     (f.damage===undefined||Number.isFinite(f.damage)&&f.damage>=0))) &&
                 (f.kind !== "cassio" || (!!f.intended && f.intended !== f.owner && s.actors.some(a=>a.id===f.owner && a.name==="cassio"))) &&
@@ -365,6 +374,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     "nova",
                     "holy",
                     "cassio",
+                    "gel",
                     "silk",
                     "snow",
                     "water",
@@ -374,10 +384,21 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         ),
     )
     for (const a of s.actors) {
+        if(a.actions.memory!==undefined){
+            const {cleric,vortex,vortexGroup,pulls}=a.actions.memory
+            const souls=a.actions.memory.essences
+            if(souls!==undefined)requireValid(Array.isArray(souls)&&souls.every(validEssence))
+            requireValid(vortexGroup==null||typeof vortexGroup==="string"&&vortexGroup.length>0)
+            if(pulls!==undefined)requireValid(Array.isArray(pulls)&&pulls.every(p=>p&&count(p.id)&&[p.x,p.y,p.elapsed,p.duration].every(Number.isFinite)&&p.elapsed>=0&&p.duration>=200&&p.duration<=450))
+            requireValid(a.name==="remulo"&&validMemory(a.actions.memory)&&Number.isFinite(vortex)&&vortex>=0&&vortex<=vortexMs&&
+                !!cleric&&[cleric.hp,cleric.ad,cleric.ap].every(v=>Number.isFinite(v)&&v>=0))
+        }
         if(a.actions.legion!==undefined)requireValid(a.name==='maximus'&&a.active&&!a.actions.shieldLock&&validSave(a.actions.legion,a.shield,validIds))
-        if(a.actions.stuns!==undefined)requireValid(Array.isArray(a.actions.stuns)&&a.actions.stuns.every(v=>v&&Number.isFinite(v.remaining)&&v.remaining>0&&s.actors.some(actor=>actor.id===v.user&&actor.name==='maximus')))
+        if(a.actions.stuns!==undefined)requireValid(Array.isArray(a.actions.stuns)&&a.actions.stuns.every(v=>v&&Number.isFinite(v.remaining)&&v.remaining>0&&s.actors.some(actor=>actor.id===v.user&&(actor.name==='maximus'||actor.actions.memory?.entries.some(m=>m.name==="maximus")))))
         if (a.actions.attacks !== undefined) requireValid(count(a.actions.attacks))
         if (a.combat?.sniperSpent !== undefined) requireValid(typeof a.combat.sniperSpent === "boolean")
+        if (a.combat?.contactGroup !== undefined)
+            requireValid(a.name==="remulo" && typeof a.combat.contactGroup==="string" && a.combat.contactGroup.length>0)
         requireValid(walkable(a) && a.protection >= 0 && Number.isFinite(a.actions.hidden) && a.actions.hidden >= 0)
         if(a.id==='king') {
             requireValid(a.name===plan.monster)
@@ -431,6 +452,26 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             requireValid(
                 count(a.combat.generation) && Number.isFinite(a.combat.remaining) && Object.values(a.combat.arcane).every(Number.isFinite),
             )
+        validateActions(a)
+        const rows=a.actions.replays
+        if(rows!==undefined){
+            requireValid(a.name==="remulo"&&!!a.actions.memory&&Array.isArray(rows)&&unique(rows.map(r=>r.id)))
+            for(const {id,action} of rows){
+                const m=a.actions.memory!.entries.find(e=>e.id===id)
+                if(!m||!hasActive(m))throw Error("Unknown replay")
+                requireValid(Object.keys(action).every(key=>replayFields[m.name]?.includes(key)))
+                if(action.legion)requireValid(a.active&&validSave(action.legion,a.shield,validIds))
+                if(action.ray)requireValid(validIds.has(action.ray.target!))
+                if(action.empowered!==undefined)requireValid(typeof action.empowered==="boolean")
+                if(action.casts!==undefined)requireValid(count(action.casts))
+                // Only the physical actor owns the basic attack and its pending Aurora.
+                validateActions({...a,name:m.name,actions:{burns:[],freezes:[],...action}})
+            }
+        }
+    }
+    function validateActions(a:Omit<ActorState,"actions">&{
+        actions:Partial<ActorState["actions"]>&Pick<ActorState["actions"],"burns"|"freezes">
+    }){
         if (a.actions.storms)
             requireValid(
                 a.actions.storms.every(
@@ -533,6 +574,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     a.actions.orbs.every((o) => inside(o) && Number.isFinite(o.remaining) && (a.name === "banguela" ? o.remaining > 0 : o.remaining >= 0)),
             )
         const { chains, channel, fire, nukes } = a.actions
+        if(a.actions.aurora!==undefined)requireValid(a.name==="remulo"&&!!attack&&attack.startFrame>=attack.impact-1&&attack.startFrame<6&&
+            a.actions.aurora!==a.id&&validIds.has(a.actions.aurora)&&!!a.actions.memory?.entries.some(m=>m.dual))
         if(a.actions.dual!==undefined){
             const d=a.actions.dual
             requireValid(a.name==='kirido' && a.active && a.health>0 && !!d && Number.isFinite(d.remaining) && d.remaining>0 && d.remaining<=dualDuration &&
@@ -542,7 +585,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         if (fervorIndex !== undefined)
             requireValid(!!a.actions.fervor && count(fervorIndex) && fervorIndex <= (fire?.length ?? 0))
         if(a.actions.fervor!==undefined)
-            requireValid(a.name==="godric" && validFervor(a.actions.fervor) &&
+            requireValid((a.name==="godric"||a.name==="remulo") && validFervor(a.actions.fervor) &&
                 (a.actions.fervor.phase!=="prayer" || !attack))
         if (chains)
             requireValid(

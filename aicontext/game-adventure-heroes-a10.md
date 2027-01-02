@@ -1,5 +1,7 @@
 # Aventura · suportes, invocações e transformações (A10)
 
+Remulo usa ataque à distância. Humanos são identificados na assimilação pelo assento da expedição, companheiros pelo ID persistente. A forma copiada usa a postura do doador. O controlador real continua responsável por mira e obstáculos; as investidas reproduzidas verificam ocupação contra o corpo de Remulo.
+
 `Heroes/AdventureA10.ts` alimenta seleção, mira e recrutamento. Os humanos e os NPCs usam `CharacterRegistry` e os rigs da Torre. A ficha C alterna posturas fora do confronto, sob controle do humano ou do recrutador. Helyna começa humana e Chichi em proteção. A postura sobrevive à descida.
 
 | Herói | Ataque e habilidade | Prioridade do companheiro | Traits | Item de referência |

@@ -70,7 +70,7 @@ function loadDefs(entry: CreatureRigEntry): string {
     return defs
 }
 
-async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatureAtlas> {
+async function buildCreatureAtlas(entry: CreatureRigEntry, donors:BuiltCreatureAtlas[]=[]): Promise<BuiltCreatureAtlas> {
     const { rig, skin } = entry
     if (rig.frameSize !== RIG_FRAME_SIZE) throw new Error(`${entry.name}: frames must be ${RIG_FRAME_SIZE}px like the creature body`)
 
@@ -130,9 +130,26 @@ async function buildCreatureAtlas(entry: CreatureRigEntry): Promise<BuiltCreatur
     // Nothing is written when a flying creature touches down in any frame.
     if (flightIssues.length) throw new Error(`${entry.name}: frames off the ground rule:\n- ${flightIssues.join("\n- ")}`)
 
+    // Three gestures per facing, sampled from the real rigs (including weapon overflow).
+    const memories:RenderedFrame[]=[]
+    for(const donor of donors)for(const dir of RIG_DIRECTIONS){
+        const clip=donor.json.animations[`casting_${dir}`]
+        for(const [i,phase] of [0,.5,1].entries()){
+            const original=donor.rendered.find(f=>f.name===clip[Math.round(phase*(clip.length-1))])!
+            const pixels=original.pixels.slice()
+            for(let p=0;p<pixels.length;p+=4){
+                const light=(pixels[p]+2*pixels[p+1]+pixels[p+2])/1020
+                pixels[p]=190*light**3
+                pixels[p+1]=36+219*Math.sqrt(light)
+                pixels[p+2]=72+183*Math.sqrt(light)
+                pixels[p+3]*=.68+.31*light
+            }
+            memories.push({...original,pixels,name:`gel_${donor.entry.name}_${dir}_${i}`})
+        }
+    }
     const frames: { name: string; trim: Rect; hash: string }[] = []
     const unique = new Map<string, { item: PackItem; pixels: Uint8Array }>()
-    for (const frame of rendered) {
+    for (const frame of [...rendered,...memories]) {
         const areaTrim = trimRect(frame.pixels, frame.size, frame.size)
         const cropped = cropRgba(frame.pixels, frame.size, areaTrim)
         // Source-frame coordinates: an overflowing frame starts at negative offsets.
@@ -402,7 +419,14 @@ async function main() {
     if (entries.length === 0) throw new Error(`No rigged creature named "${only}"`)
 
     const atlases: BuiltCreatureAtlas[] = []
-    for (const entry of entries) atlases.push(await buildCreatureAtlas(entry))
+    for (const entry of entries) if(entry.name!=="remulo") atlases.push(await buildCreatureAtlas(entry))
+    const remulo=entries.find(e=>e.name==="remulo")
+    if(remulo){
+        const donors:BuiltCreatureAtlas[]=[]
+        for(const e of CREATURE_RIGS)if(e.kind==="character"&&e!==remulo)
+            donors.push(atlases.find(a=>a.entry===e)??await buildCreatureAtlas(e))
+        atlases.splice(entries.indexOf(remulo),0,await buildCreatureAtlas(remulo,donors))
+    }
 
     const pngs = new Map<string, Buffer>()
     for (const atlas of atlases) pngs.set(atlas.entry.name, await encodePng(atlas))

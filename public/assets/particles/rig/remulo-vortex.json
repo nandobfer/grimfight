@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "remulo-vortex-0": {
+      "frame": {
+        "x": 58,
+        "y": 2,
+        "w": 52,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 5,
+        "w": 52,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-vortex-1": {
+      "frame": {
+        "x": 2,
+        "y": 57,
+        "w": 53,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 10,
+        "w": 53,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-vortex-2": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 54,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 54,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-vortex-3": {
+      "frame": {
+        "x": 57,
+        "y": 57,
+        "w": 53,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 2,
+        "w": 53,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-vortex-4": {
+      "frame": {
+        "x": 58,
+        "y": 2,
+        "w": 52,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 5,
+        "w": 52,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-vortex-5": {
+      "frame": {
+        "x": 2,
+        "y": 57,
+        "w": 53,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 10,
+        "w": 53,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-vortex-6": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 54,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 54,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-vortex-7": {
+      "frame": {
+        "x": 57,
+        "y": 57,
+        "w": 53,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 2,
+        "w": 53,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-vortex-8": {
+      "frame": {
+        "x": 58,
+        "y": 2,
+        "w": 52,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 5,
+        "w": 52,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-vortex-9": {
+      "frame": {
+        "x": 2,
+        "y": 57,
+        "w": 53,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 10,
+        "w": 53,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-vortex-10": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 54,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 54,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-vortex-11": {
+      "frame": {
+        "x": 57,
+        "y": 57,
+        "w": 53,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 2,
+        "w": 53,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "remulo-vortex-0",
+      "remulo-vortex-1",
+      "remulo-vortex-2",
+      "remulo-vortex-3",
+      "remulo-vortex-4",
+      "remulo-vortex-5",
+      "remulo-vortex-6",
+      "remulo-vortex-7",
+      "remulo-vortex-8",
+      "remulo-vortex-9",
+      "remulo-vortex-10",
+      "remulo-vortex-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 24,
+      "loop": true,
+      "phases": [
+        [
+          "flow",
+          0
+        ]
+      ],
+      "duration": 500
+    }
+  },
+  "meta": {
+    "id": "remulo-vortex",
+    "version": 1,
+    "seed": 274,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 112,
+      "h": 111
+    },
+    "logical": {
+      "w": 64,
+      "h": 64
+    },
+    "uniqueFrames": 4
+  }
+}

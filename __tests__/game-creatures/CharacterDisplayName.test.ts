@@ -29,7 +29,7 @@ const sheetText = (version: "previous" | "current", details: { ability: string; 
 // Saves, records, portraits and the Adventure network key characters by these names: they must never change.
 const REGISTERED_KEYS = [
     "mordred", "maximus", "laherce", "megumin", "jadis", "lizwan", "zairon", "grok", "statikk", "helyna", "arthas",
-    "vania", "banguela", "frank", "reno", "dracula", "rukia", "ymir", "chichi", "lalatina", "melo", "freud", "fandral",
+    "vania", "banguela", "frank", "reno", "remulo", "dracula", "rukia", "ymir", "chichi", "lalatina", "melo", "freud", "fandral",
     "rokmora", "ragnaros", "yue", "jacrost", "melisandre", "dranho", "robilton", "silvia", "clover", "saulo", "lucio",
     "abel", "bolor", "nala", "antonio", "maricuri", "rodolfo", "sorita", "iago", "edno", "neryssa", "godric", "cassio", "silvano", "uriel", "luna", "kirido", "serginho", "filomena",
 ]
@@ -118,7 +118,10 @@ describe("nome exibido dos personagens", () => {
         for (const key of REGISTERED_KEYS) {
             const definition = CharacterRegistry.definition(key)
             const current = [definition.profile.abilityName, definition.describe(1)]
-            const unit = { name: key, abilityName: current[0], getAbilityDescription: () => current[1], abilitySheet: () => ({ evolution: 0 }), baseMaxMana: 1, speed: 1, calculateAttackRange: () => 1 } as unknown as Creature
+            const unit = { name: key, abilityName: current[0], getAbilityDescription: () => current[1],
+                abilitySheet: () => ({ evolution: 0 }), baseMaxMana: 1, speed: 1, calculateAttackRange: () => 1,
+                ...(key === "remulo" ? { devouring: false, memory: { busy: false } } : {}),
+            } as unknown as Creature
             // host on this version: details as this version replicates them
             const fromCurrentHost = characterDetails(unit)
             // host on the previous version: it sent its own text as is

@@ -6,6 +6,7 @@ import { BONE_BURST_PARTICLES, burstParticles } from "../../fx/Blood"
 import { Monster } from "./Monster"
 import type { CreatureProfileOverrides } from "../CreatureProfile"
 import { skeletonSummons } from "./MonsterRoster"
+import { CombatThreatRegistry } from "../../systems/CombatThreats/CombatThreatRegistry"
 
 export class Skeleton extends Monster {
     static override readonly profile: CreatureProfileOverrides = {
@@ -58,9 +59,11 @@ export class Skeleton extends Monster {
             }
         })
 
-        const damage = this.calculateDamage(this.abilityPower - 10)
         const target = this.target
-        during(this,{victim:target,specific:"boneSlam"},()=>target.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName))
+        if (!CombatThreatRegistry.of(this.scene).intercept(this, target)) {
+            const damage = this.calculateDamage(this.abilityPower - 10)
+            during(this,{victim:target,specific:"boneSlam"},()=>target.takeDamage(damage.value, this, "normal", damage.crit, true, this.abilityName))
+        }
 
         this.casting = false
     }

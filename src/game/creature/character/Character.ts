@@ -74,6 +74,8 @@ export class Character extends Creature {
 
     /** How many fate rolls an effect makes, keeping the highest. Raised by the Destiny trait. */
     destinyRolls = 1
+    /** Stable across Adventure reconnections, unlike the physical encounter id. */
+    adventureSeat?:string
 
     abilityDescription: string = ""
 

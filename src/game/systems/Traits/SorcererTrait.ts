@@ -27,6 +27,7 @@ export class SorcererTrait extends Trait {
         // The extra cast belongs to the application that scheduled it: removing the trait
         // (reset, composition change, unit destroyed) cancels a cast still pending.
         const castHandler = () => {
+            if(character.name==="remulo")return
             // Also bound to the battle: any battle ending cancels it (scheduleRoundCall).
             const scene = character.scene
             if (!scene) return

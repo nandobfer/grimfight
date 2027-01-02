@@ -602,7 +602,7 @@ describe("death and round end", () => {
         arena.flushTimers()
 
         expect(skeleton.active).toBe(false)
-        expect(teamDied).toHaveBeenCalledWith(skeleton)
+        expect(teamDied.mock.calls).toEqual([[skeleton]])
         expect(died).toHaveBeenCalledTimes(1)
         expect(killed).toHaveBeenCalledWith(skeleton)
         expect(arena.scene.state).toBe("idle")

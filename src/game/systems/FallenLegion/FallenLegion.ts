@@ -119,10 +119,10 @@ export class FallenLegion {
             this.audio.stop()
         }
     }
-    private absorb = (amount: number) => {
+    private absorb = (totalAbsorbed: number, remaining = totalAbsorbed) => {
         const s = this.state
-        if (s?.phase !== "guard") return
-        s.left = Math.min(this.u.shield, Math.max(0, s.left - amount))
+        if (s?.phase !== "guard" || remaining <= 0) return
+        s.left = Math.min(this.u.shield, Math.max(0, s.left - remaining))
         const total = s.base + 2 * stage(s.left, s.initial)
         while (total > s.count) {
             s.count += 2
@@ -261,7 +261,7 @@ export class FallenLegion {
         const guardPose = Math.min(3, Math.floor(s.age / FallenLegion.poseMs))
         if (!u.attacking || guardPose === 3) this.showDuringRecovery = false
         const posing = s.phase === "order" || (s.phase === "guard" && (!u.moving || s.age < 200))
-        if (!u.frozen && (!u.attacking || this.showDuringRecovery) && posing) {
+        if (u.name!=="remulo" && !u.frozen && (!u.attacking || this.showDuringRecovery) && posing) {
             if (!u.attacking) u.facing = facingFromAngle(s.angle)
             const key = u.animator.keyFor("casting"),
                 frames = u.animator.get(key)?.frames

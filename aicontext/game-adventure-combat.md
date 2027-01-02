@@ -1,5 +1,9 @@
 # Confronto individual na Aventura
 
+Remulo liga o repertório à atividade individual de `AdventureCombatState`. `disengaged` limpa a fila, os bônus e Belzebu. As ações opcionais `memory` e `replays` guardam parcelas, ordem, fase e ações específicas por doador. `AdventureFloorSnapshot` recompõe primeiro os atributos e depois retoma os efeitos com as referências das entidades disponíveis. Saves sem esses campos continuam válidos.
+
+`CombatThreatRegistry.joinAllyFight` consulta o grupo hostil do aliado antes da limpeza da morte. Um participante local desse grupo pode estabelecer o primeiro contato de Remulo, respeitando um vínculo vigente com outro confronto. O companheiro Remulo sem líder ativo usa a própria posição para determinar o alcance local. A apresentação das essências não renova o combate.
+
 Uriel pode conjurar além do alcance do ataque básico. O controlador consulta `canStartAbility` e mantém as restrições da partida. A aura consulta a posição atual; impacto e solo testam a linha livre a partir do centro capturado. `AdventurePendingCombat` guarda o progresso da aura, a preparação, as ocorrências de solo e os cortes pendentes. A presença de um solo significa que o impacto já ocorreu. Saves anteriores podem omitir `solar`.
 
 No Covil, `AdventureSpeciesAbility` usa a direção inicial da estocada e do sopro e o centro inicial da carga. A retomada restaura o aviso e a fase do clipe pelo tempo restante. O controlador cancela a preparação na morte ou congelamento. `ExpeditionRuntime` descarta as imagens das áreas encerradas e libera as máscaras ao sair da cena.

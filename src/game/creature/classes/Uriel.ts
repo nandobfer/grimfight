@@ -172,7 +172,8 @@ export class Uriel extends CleaveCharacter {
     override newTarget() {
         if (!this.casting) super.newTarget()
     }
-    private interrupt = () => {
+    private interrupt = () => this.interruptWrath()
+    private interruptWrath() {
         if (!this.solar.cast) return
         this.solar.cast = undefined
         this.casting = this.moveLocked = false
@@ -244,7 +245,7 @@ export class Uriel extends CleaveCharacter {
     private advance(dt: number) {
         if (dt <= 0) return
         const state = this.solar
-        if (this.active && this.health > 0) {
+        if (this.name==="uriel" && this.active && this.health > 0) {
             const heat = consumePeriodicTicks(state.heat, dt, heatPeriod)
             state.heat = heat.remainderMs
             for (let n = 0; n < heat.ticks && this.round && this.active; n++)
