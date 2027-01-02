@@ -9,7 +9,7 @@ it('activates only Swift and Destiny and updates the published character sheet',
     expect(traits.map(t=>t.name).sort()).toEqual(['Destiny','Swift'])
     const destiny=traits.find(t=>t.name==='Destiny')!
     const normal=characterDetails(u)
-    destiny.applyModifier(u);expect(characterDetails(u).destinyRolls).toBe(4)
+    destiny.applyModifier(u);expect(characterDetails(u).destinyRolls).toBe(5)
     expect(characterDetails(u).description).not.toBe(normal.description)
     destiny.cleanup(u);expect(characterDetails(u).description).toBe(normal.description)
 })

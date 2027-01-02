@@ -437,6 +437,10 @@ O corvo mantém a presa enquanto ela estiver válida. Se ela morrer antes do imp
 
 `Neryssa` alterna ataques e libera uma `LifeTide` por lançamento. `lifeTideImpactCount` compara AP efetivo à base do nível, também disponível em `CharacterSheet`. O total fica fixo; cada chegada recalcula potência, dano ou proteção. O alvo válido permanece durante o voo. A troca por invalidação mantém o lado e o impacto pendente. Morte posterior e congelamento permitem continuar; descarte da rodada ou destruição da dona encerra a corrente.
 
+### Filomena
+
+Evolução Adaptativa usa o melhor dado de Destiny por lançamento físico e premia abates próprios. A transformação troca a textura no quadro corrente e recompõe contribuições sobre o perfil permanente. Tear da Perdição passa de projétil a área e rede. Cada impacto original distribui veneno entre sobreviventes distintos, inclusive quando a vítima original morre. A morte da autora encerra os fios; a rodada ou o desengajamento individual remove a evolução.
+
 ### Kirido
 
 O Espadachim Negro combina Swift e Destiny. Instinto de Combate tenta esquivar de cada básico individual antes de qualquer contato e, se falhar, apara seu dano principal. Empunhadura Dupla desembainha Aurora, suspende o ganho de mana e acrescenta um golpe físico independente contra a vítima de Eclipse. Morte, fim de combate e expiração encerram a postura. Congelamento interrompe a sequência.

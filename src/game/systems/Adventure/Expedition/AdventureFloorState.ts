@@ -312,6 +312,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 (f.kind !== "cleave" || Number.isFinite(f.multiplier)) &&
                 (f.kind !== "drill" || (Number.isFinite(f.damage) && Number.isFinite(f.remaining) && f.remaining! >= 0)) &&
                 (!f.intended || validIds.has(f.intended)) &&
+                (f.kind!=="silk" || (!!f.intended&&f.intended!==f.owner&&s.actors.some(a=>a.id===f.owner&&a.name==="filomena")&&
+                    (f.damage===undefined||Number.isFinite(f.damage)&&f.damage>=0))) &&
                 (f.kind !== "cassio" || (!!f.intended && f.intended !== f.owner && s.actors.some(a=>a.id===f.owner && a.name==="cassio"))) &&
                 (!f.orb || Object.entries(f.orb).every(([k, v]) => (k === "source" ? typeof v === "string" : Number.isFinite(v)))) &&
                 (f.remaining === undefined || (Number.isFinite(f.remaining) && f.remaining >= 0)) &&
@@ -331,6 +333,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     "nova",
                     "holy",
                     "cassio",
+                    "silk",
                     "snow",
                     "water",
                     "drill",
@@ -386,6 +389,18 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             )
         if (a.actions.ranged) requireValid(validActions(a.actions.ranged, a.name, validIds, inside))
         const { attack, freezes, burns, ray, follow } = a.actions
+        const {silk,roots}=a.actions
+        if(silk!==undefined){
+            requireValid(a.name==="filomena"&&!!silk&&count(silk.points))
+            const web=silk.web
+            if(web!==undefined)requireValid(!!web&&a.active&&typeof web.radial==="boolean"&&
+                (web.radial?typeof web.group==="string"&&!!web.group:web.group===undefined||typeof web.group==="string")&&Number.isFinite(web.remaining)&&
+                web.remaining>0&&web.remaining<=(web.radial?5000:4000)&&Array.isArray(web.members)&&
+                (web.radial||web.members.length<=4)&&unique(web.members)&&web.members.every(id=>id!==a.id&&validIds.has(id)))
+        }
+        const weaver=(id:string)=>s.actors.some(o=>o.id===id&&o.name==="filomena")
+        if(roots!==undefined)requireValid(Array.isArray(roots)&&roots.every(r=>weaver(r.user)&&
+            Number.isFinite(r.remaining)&&r.remaining>0&&r.remaining<=2000))
         const { step, lava, aegis, slash, waves, winds } = a.actions
         const cast = a.actions.novaCast
         if (cast)
@@ -650,6 +665,10 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 burns.every(
                     (b) =>
                         [b.tickRate, b.tickDamage, b.duration, b.totalTimePassed, b.timeSinceLastTick].every(Number.isFinite) &&
+                        (b.derived===undefined||typeof b.derived==="boolean")&&
+                        (b.silk===undefined||b.silk===true&&weaver(b.user)&&b.damageType==="poison"&&b.tickRate===1000&&
+                            [3000,5000].includes(b.duration)&&b.tickDamage>=0&&b.totalTimePassed>=0&&b.totalTimePassed<b.duration&&
+                            b.timeSinceLastTick>=0&&b.timeSinceLastTick<1000)&&
                         b.tickRate > 0,
                 ),
         )

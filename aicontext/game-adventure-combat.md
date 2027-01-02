@@ -49,3 +49,7 @@ Bolor usa o básico corpo a corpo também como companheiro. Enquanto houver hosp
 ## Legião dos Caídos (GRI-266)
 
 A ordem da Legião fixa origem e direção e impede novos ataques. Imobilização antes da saída suspende a ordem. Depois da saída a marcha é autônoma. A varredura consulta os obstáculos atuais e todos os grupos hostis. O empurrão é atômico no contato: não existe deslocamento pendente entre quadros. Portas fechadas e canais de abismo bloqueiam sem esmagamento.
+
+### Filomena (GRI-275)
+
+A evolução de Filomena acompanha o relógio individual de combate. O desengajamento encerra rede e seda, remove as contribuições e preserva a fração de vida. O estado opcional `actions.silk` guarda pontos e rede; raízes, pulsos e voos voltam pelas ações pendentes. A Catedral usa `groupOf` do alvo principal e respeita cobertura.

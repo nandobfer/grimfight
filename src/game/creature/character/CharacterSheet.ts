@@ -17,6 +17,7 @@ export type CharacterPlacement = "front" | "middle" | "back"
  * fresh unit of a given level has, off the board and without a team.
  */
 export interface CharacterSheet extends CreatureComputedStats, CreatureComputedSpeeds {
+    evolution?: number
     convertedPower?: number
     name: string
     /** Name the player sees (`characterDisplayName`); `name` stays the registry key. */

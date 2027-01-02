@@ -1,3 +1,4 @@
+import {silkEffects} from "../../assets-src/fx/filomena/filomena.fx.ts"
 import {kiridoEffects} from "../../assets-src/fx/kirido/kirido.fx.ts"
 import { tides } from "../../assets-src/fx/parts/neryssa.ts"
 import { legionEffects } from "../../assets-src/fx/legion-guard/legion.fx.ts"
@@ -187,6 +188,7 @@ export const effects = [
     bearCleave,
     ...silvanoFx,
     ...urielEffects,
+    ...silkEffects,
     ...kiridoEffects,
     arrival, departure, razor, breeze, source, pulse, receiver,
     flamingOrb,

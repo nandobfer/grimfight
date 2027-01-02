@@ -56,3 +56,7 @@ Ao expirar, remove o bônus, desregistra o gatilho e destrói o visual. O fim da
 ## Legião dos Caídos
 
 `Stun` aplica imobilização completa pelo mesmo `ConditionLedger` de `Freeze`. Exibe estrelas douradas, sem casca, bônus de Winter ou evento ofensivo de gelo. A última camada libera movimento e ação. Na retomada, só as estrelas continuam.
+
+### Filomena (GRI-275)
+
+`SilkRoot` restringe apenas deslocamento pelo registro de condições. `FilomenaPoison` renova por autora, aguarda o primeiro intervalo e inclui o pulso final. `SilkEffects` encerra os efeitos da autora no fim do confronto. `Dot.derived` conserva a origem de queimaduras geradas por transmissões.

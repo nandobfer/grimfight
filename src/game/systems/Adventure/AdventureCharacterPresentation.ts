@@ -50,7 +50,8 @@ export function characterDetails(u: Creature) {
         description: formerCharacterText((u as Character).getAbilityDescription()),
         ...(u.name === "abel" && { empowered: "empowered" in u && u.empowered === true }),
         ...(u.name==="uriel"?{sizeRatio:u.scale/u.baseScale}:{}),
-        ...(u.name==="kirido" ? {destinyRolls:(u as Character).destinyRolls}:{}),
+        ...(u.name==="kirido"||u.name==="filomena" ? {destinyRolls:(u as Character).destinyRolls}:{}),
+        ...(u.name==="filomena"?{points:(u as Character).abilitySheet().evolution}:{}),
         passive: passiveAbility(u),
         stance: u.stance,
         legionCount:legionCount(u),
@@ -66,7 +67,8 @@ export function characterChanged(last: { stats: Stats; hits: Progress; details: 
     return (
         d.legionCount!==legionCount(u)||
         (u.name === "maximus" && d.legionCount === undefined && !Object.is(legionPreview.get(d), shieldGrant(u))) ||
-        (u.name==="kirido" && d.destinyRolls!==(u as Character).destinyRolls) ||
+        ((u.name==="kirido"||u.name==="filomena") && d.destinyRolls!==(u as Character).destinyRolls) ||
+        (u.name==="filomena" && d.points!==(u as Character).abilitySheet().evolution) ||
         d.stance!==u.stance ||
         (u.name === "abel" && "empowered" in u && d.empowered !== u.empowered) ||
         (u.name==="uriel" && d.sizeRatio!==u.scale/u.baseScale) ||

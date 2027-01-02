@@ -100,3 +100,7 @@ Neryssa integra Druid, Sorcerer e Winter. O eco de Sorcerer lança uma corrente 
 ### Kirido
 
 Kirido integra Swift e Destiny. `Character.rollDestiny` compara tentativas completas. Na defesa com ambas as armas cada tentativa soma seus próprios dados antes de disputar o melhor resultado. A esquiva tem rolagem independente e dispensa aparar quando bem-sucedida.
+
+### Filomena (GRI-275)
+
+Filomena pertence a Destiny e Poisoner. Destiny compara tentativas completas, inclusive somas de dados; a composição conta espécies distintas. O choque de Poisoner é uma reação derivada para DamageLinks, inclusive quando a origem é uma transmissão.

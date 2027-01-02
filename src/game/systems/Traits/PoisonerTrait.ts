@@ -2,6 +2,7 @@ import { Character } from "../../creature/character/Character"
 import { Creature } from "../../creature/Creature"
 import { DamageType } from "../../ui/DamageNumbers"
 import { Trait } from "./Trait"
+import { DamageLinks } from "../../creature/components/DamageLinks"
 
 type TraitBoosts = "damageMultiplier"
 
@@ -18,6 +19,7 @@ export class PoisonerTrait extends Trait {
         [2, { damageMultiplier: 0.2, descriptionParams: ["20%"] }],
         [4, { damageMultiplier: 0.4, descriptionParams: ["40%"] }],
         [6, { damageMultiplier: 0.6, descriptionParams: ["60%"] }],
+        [8, { damageMultiplier: 0.8, descriptionParams: ["80%"] }],
     ])
 
     constructor(comp: string[]) {
@@ -35,7 +37,7 @@ export class PoisonerTrait extends Trait {
             if (damageType !== "poison") return
 
             const extraDamage = damage * values.damageMultiplier
-            target.takeDamage(extraDamage, character, "true", false, false, nervousSystemShockSource)
+            DamageLinks.reaction(()=>target.takeDamage(extraDamage, character, "true", false, false, nervousSystemShockSource))
         }
 
 

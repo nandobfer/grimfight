@@ -10,6 +10,7 @@ export const a09 = {
     robilton: "Gravidade",
     lucio: "Nova venenosa",
     nala: "Salva de serpentes",
+    filomena: "Tear da Perdição",
     cassio: "Execução",
     maricuri: "Alquimia",
 } as const

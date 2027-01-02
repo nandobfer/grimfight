@@ -93,3 +93,7 @@ O quadro de Abel acrescenta consagração, atributos ofensivos efetivos e poder 
 `actions-19`: o quadro também carrega os atributos efetivos e a consagração de Abel. O campo opcional do ator é validado conforme o personagem: estado de Abel ou visibilidade de Cássio. A versão anterior da `main` já usa `actions-18` com Silvano.
 
 Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e a profundidade dos soldados. A partir da ordem, cada soldado segue a trajetória anunciada, independentemente da interpolação do general. O pulso mantém profundidade própria vinculada ao general. Entre pacotes, mudanças de visão podem revelar fileiras sem repetir as varreduras das lanças já desenhadas.
+
+### Filomena (GRI-275)
+
+`AdventureSilk` projeta os pontos e o tempo da conexão para os atores do quadro. Cada ponta precisa estar no conjunto observado. A réplica só desenha; a sincronização completa não reproduz pulsos anteriores. Os sprites dos projéteis e metamorfoses usam o fluxo de efeitos de combate.

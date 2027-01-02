@@ -1,0 +1,252 @@
+{
+  "frames": {
+    "filomena-mark-0": {
+      "frame": {
+        "x": 38,
+        "y": 2,
+        "w": 16,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 38,
+        "w": 16,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-mark-1": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 38,
+        "w": 16,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-mark-2": {
+      "frame": {
+        "x": 20,
+        "y": 24,
+        "w": 16,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 38,
+        "w": 16,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-mark-3": {
+      "frame": {
+        "x": 38,
+        "y": 24,
+        "w": 16,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 38,
+        "w": 16,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-mark-4": {
+      "frame": {
+        "x": 2,
+        "y": 24,
+        "w": 16,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 38,
+        "w": 16,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-mark-5": {
+      "frame": {
+        "x": 20,
+        "y": 2,
+        "w": 16,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 38,
+        "w": 16,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-mark-6": {
+      "frame": {
+        "x": 2,
+        "y": 24,
+        "w": 16,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 38,
+        "w": 16,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-mark-7": {
+      "frame": {
+        "x": 38,
+        "y": 24,
+        "w": 16,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 38,
+        "w": 16,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-mark-8": {
+      "frame": {
+        "x": 20,
+        "y": 24,
+        "w": 16,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 38,
+        "w": 16,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-mark-9": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 16,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 40,
+        "y": 38,
+        "w": 16,
+        "h": 20
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "filomena-mark-0",
+      "filomena-mark-1",
+      "filomena-mark-2",
+      "filomena-mark-3",
+      "filomena-mark-4",
+      "filomena-mark-5",
+      "filomena-mark-6",
+      "filomena-mark-7",
+      "filomena-mark-8",
+      "filomena-mark-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 24,
+      "loop": true,
+      "phases": [
+        [
+          "flash",
+          0
+        ]
+      ],
+      "duration": 416.6666666666667
+    }
+  },
+  "meta": {
+    "id": "filomena-mark",
+    "version": 1,
+    "seed": 275,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 56,
+      "h": 46
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 6
+  }
+}

@@ -18,6 +18,7 @@ import type { ActorState, FloorState } from "./AdventureFloorState"
 import { AdventurePersistence, checkpointSources } from "./AdventurePersistence"
 import { flights, launch, pendingCombat, resumeCombat } from "./AdventurePendingCombat"
 
+import {Filomena} from "../../../creature/classes/Filomena"
 export class AdventureFloorSnapshot {
     private db?: AdventurePersistence
     constructor(
@@ -112,6 +113,11 @@ export class AdventureFloorSnapshot {
                 if (!previous) continue
                 // An absent owner has no live listeners to discard dead or despawned hosts.
                 const actions = { ...previous.actions }
+                if(actions.silk?.web){
+                    const web=actions.silk.web
+                    const members=web.members.filter(id=>units.get(id)?.active)
+                    actions.silk={...actions.silk,web:members.length?{...web,members}:undefined}
+                }
                 if (actions.lunarShots) {
                     actions.lunarShots = actions.lunarShots.flatMap(shot => {
                         if (shot.target !== null && units.has(shot.target)) return [shot]
@@ -191,6 +197,7 @@ export class AdventureFloorSnapshot {
             const u = units.get(a.id)
             if (!u) continue
             if (a.raised !== undefined) guardsRaised.set(u,a.raised)
+            if(u instanceof Filomena)u.setPoints(a.actions.silk?.points??0)
             if (a.bases) {
                 u.baseMaxHealth = a.bases.baseMaxHealth
                 u.baseAbilityPower = a.bases.baseAbilityPower
