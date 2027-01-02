@@ -8,11 +8,25 @@ import {validMemory} from "../../src/game/creature/classes/remulo/GeneticMemory"
 import {CombatThreatRegistry} from "../../src/game/systems/CombatThreats/CombatThreatRegistry"
 import {AdventureScene} from "../../src/game/scenes/AdventureScene"
 import {Skeleton} from "../../src/game/creature/monsters/Skeleton"
+import {SkeletonAssassin} from "../../src/game/creature/monsters/SkeletonAssassin"
+import {AdventureDisplacement} from "../../src/game/systems/Adventure/Heroes/AdventureDisplacement"
 import {Arrow} from "../../src/game/objects/Projectile/Arrow"
 import type {Chichi} from "../../src/game/creature/classes/Chichi"
 import type {AdventureCompanion} from "../../src/game/systems/Adventure/Party/AdventureCompanion"
 import {auroraFrame,dualDuration} from "../../src/game/creature/classes/KiridoCombat"
 import type {Creature} from "../../src/game/creature/Creature"
+import {EDNO_AEGIS_DURATION_MS} from "../../src/game/creature/classes/EdnoAegis"
+import {AdventurePersistence,AdventureRoster} from "../../src/game/systems/Adventure/Expedition/AdventurePersistence"
+import {AdventureEconomy} from "../../src/game/systems/Adventure/Economy/AdventureEconomy"
+import {AdventureLoot} from "../../src/game/systems/Adventure/Economy/AdventureLoot"
+import {generate,world} from "../../src/game/systems/Adventure/Dungeon/DungeonGenerator"
+import {economyLayout} from "../../src/game/systems/Adventure/Dungeon/DungeonEconomyLayout"
+import {DungeonGeometry} from "../../src/game/systems/Adventure/Dungeon/DungeonGeometry"
+import {DungeonVisibility} from "../../src/game/systems/Adventure/Dungeon/DungeonVisibility"
+import {AdventureReplication,Participant} from "../../src/game/systems/Adventure/Multiplayer/AdventureReplication"
+import {AdventureEncounter} from "../../src/game/systems/Adventure/AdventureEncounter"
+import {version} from "../../src/game/systems/Adventure/Multiplayer/AdventureLobby"
+import type {AdventureSession} from "../../src/game/systems/Adventure/Multiplayer/AdventureSession"
 
 function setup(){
     const {add,u,scene,enemy,addEnemy,overlaps,tweens}=battle()
@@ -23,6 +37,109 @@ function setup(){
     r.adventureCombat=new AdventureCombatState(r,()=>{})
     return {u,r,scene,clock,enemy,addEnemy,overlaps,tweens,combat:r.adventureCombat}
 }
+it("retoma Shadow Strike no registro de ameaças e cancela a investida ao abrir Belzebu",()=>{
+    const {scene,r,u,addEnemy,combat}=setup()
+    const assassin=addEnemy(new SkeletonAssassin(scene),40,0)
+    const motion=new AdventureDisplacement(assassin,[])
+    Object.assign(assassin,{control:{motion,destination:{x:16,y:0},encounterGroup:"A",engaged:true}})
+    assassin.target=u
+    r.target=assassin
+    combat.contact(assassin)
+    const ids=new Map<Creature,string>([[assassin,"assassin"],[u,"godric"]])
+    assassin.castAbility()
+    const saved=pendingCombat(assassin,ids,1)
+    expect(saved.step?.target).toBe("godric")
+    motion.stop()
+    resumeCombat(assassin,saved,new Map<string,Creature>([["assassin",assassin],["godric",u]]))
+    expect(motion.step?.remaining).toBe(saved.step!.remaining)
+    expect(r.castAbility()).toBe(true)
+    expect(motion.step).toBeUndefined()
+    expect(assassin.casting).toBe(false)
+    expect(r.suctionState()).toHaveLength(1)
+    r.emit("disengaged")
+})
+it("descarta os efeitos no quadro de morte e ignora os mesmos ids ao reviver",()=>{
+    function peer(host:boolean){
+        const {scene,r,u,enemy}=setup()
+        Object.defineProperty(scene,"isAdventureReplica",{value:!host})
+        Object.assign(scene,{children:{list:[]},camera:{id:1},perRoundFx:{getChildren:()=>[]},enemyTeam:{getChildren:()=>[]}})
+        const sight={geo:{doors:[],applyDoors:vi.fn(),nearby:()=>[]},changes:[],explored:[],sees:()=>true} as never
+        const party=[r,u].map((unit,i)=>{
+            Object.assign(unit,{texture:{has:()=>true},frame:{name:"idle_down_0"},rotation:0,scale:1})
+            const hero=i?"godric":"remulo"
+            return new Participant(unit,hero,new AdventureEncounter("run",i?"guest":"host"),sight,hero)
+        })
+        const send=vi.fn()
+        const session={host,id:host?"host":"guest",suspended:false,send,lobby:{find:()=>({slot:1})}} as unknown as AdventureSession
+        const replication=new AdventureReplication(session,scene,party,sight,vi.fn(),vi.fn(),vi.fn(),vi.fn(),vi.fn(),{sync:vi.fn()} as never)
+        return {r,u,session,send,replication,scene,enemy}
+    }
+    const host=peer(true),guest=peer(false)
+    const packet={room:"r",attempt:"run",v:version}
+    host.send.mockImplementation((kind,data,fast)=>{
+        if(kind==="frame")guest.session.onPacket!("host",{...packet,kind,data},fast)
+    })
+    const count=()=>guest.scene.events.listenerCount("postupdate")
+    const before=count()
+    host.r.adventureCombat!.engage()
+    host.r.prepareAssimilation(host.u)!()
+    host.r.target=host.enemy
+    Object.assign(host.enemy,{control:{encounterGroup:"A",engaged:true},team:host.scene.enemyTeam})
+    expect(host.r.castAbility()).toBe(true)
+    host.r.emit("suction",120,40)
+    host.session.onPacket!("host",{...packet,kind:"sync"},false)
+    expect(guest.r.suctionState()).toHaveLength(1)
+    expect(guest.r.assimilationState()).toHaveLength(1)
+    expect(guest.r.devouring).toBe(true)
+    host.r.active=false
+    host.r.health=0
+    host.replication.after(1000)
+    expect(guest.r.active).toBe(false)
+    expect(guest.r.devouring).toBe(false)
+    expect(guest.r.suctionState()).toEqual([])
+    expect(guest.r.assimilationState()).toEqual([])
+    expect(count()).toBe(before)
+    host.r.active=true
+    host.r.health=10
+    host.replication.after(1000)
+    expect(guest.r.active).toBe(true)
+    expect(guest.r.suctionState()).toEqual([])
+    expect(guest.r.assimilationState()).toEqual([])
+    guest.replication.dispose()
+    host.replication.dispose()
+})
+it("Égide assimilada consome só seu saldo e preserva escudo aliado na expiração",()=>{
+    const {r,combat,enemy,clock,scene}=setup()
+    Object.assign(scene,{audioDirector:undefined})
+    combat.engage()
+    r.target=enemy
+    r.memory.entries.push({id:"npc:1",name:"edno",visual:"edno",placement:"front",hp:0,ad:0,ap:0,roll:1,casts:0})
+    r.gainShield(100)
+    const ally=r.shield
+    r.castAbility()
+    Object.assign(clock,{frameDeltaMs:r.memory.wait})
+    r.selfUpdate(r.memory.wait)
+    const grant=r.shield-ally
+    expect(grant).toBeGreaterThan(0)
+    r.takeDamage(grant/2,enemy,"true")
+    expect(r.shield).toBeGreaterThan(ally)
+    expect(r.shield).toBeLessThan(ally+grant)
+    const saved=pendingCombat(r,new Map<Creature,string>([[r,"remulo"]]),clock.nowMs)
+    expect(saved.replays?.[0].action.aegis?.shield).toBeCloseTo(r.shield-ally)
+    Object.assign(clock,{frameDeltaMs:EDNO_AEGIS_DURATION_MS})
+    scene.events.emit("update",clock.nowMs,EDNO_AEGIS_DURATION_MS)
+    expect(r.shield).toBeCloseTo(ally)
+    const b=setup()
+    Object.assign(b.scene,{audioDirector:undefined})
+    b.r.restoreMemory(saved.memory!)
+    b.r.shield=ally+saved.replays![0].action.aegis!.shield
+    resumeCombat(b.r,saved,new Map<string,Creature>([["remulo",b.r]]))
+    Object.assign(b.clock,{frameDeltaMs:EDNO_AEGIS_DURATION_MS})
+    b.scene.events.emit("update",b.clock.nowMs,EDNO_AEGIS_DURATION_MS)
+    expect(b.r.shield).toBeCloseTo(ally)
+    b.r.emit("disengaged")
+    r.emit("disengaged")
+})
 it("não reinicia uma sucção repetida na réplica e não abre interceptação local",()=>{
     const host=setup(),guest=setup()
     Object.defineProperty(guest.scene,"isAdventureReplica",{value:true})
@@ -243,24 +360,53 @@ it("a IA do clone de retaguarda trata Remulo como último sobrevivente",()=>{
     expect(r.health).toBeGreaterThan(health)
     r.emit("disengaged")
 })
-it("retoma entre Eclipse e Aurora sem repetir o primeiro contato",()=>{
+function checkpoint(actions:ReturnType<typeof pendingCombat>,king:ReturnType<typeof pendingCombat>){
+    const config={theme:"dark-dungeon",size:"small",seed:4,floor:1} as const
+    const catalog={components:()=>["bow"],completed:()=>["armor"],combinationResultFor:()=>null}
+    const map=generate(config),layout=economyLayout(map,config),geo=new DungeonGeometry(map)
+    const economy=new AdventureEconomy(new AdventureLoot(config,catalog),new Map(layout.chests.map(c=>[c.id,c.source])),["remulo"])
+    const roster=new AdventureRoster()
+    roster.seat("remulo").wallet=economy.players.get("remulo")!
+    const save=roster.snapshot(config,[])
+    const base={...world(map.room("entrada")),health:70,mana:1,energy:2,rage:3,shield:0,facing:"down" as const,items:[],protection:0}
+    save.version=2
+    save.goldRemainder=0
+    save.generator=2
+    save.floor={
+        doors:geo.doors.map(d=>d.elapsed),memory:new DungeonVisibility(geo).snapshot(),encounters:[],layout,shots:[],
+        actors:[{...base,id:"king",name:"skeleton_king",active:true,actions:king},
+            {...base,id:"remulo",name:"remulo",active:true,actions}],
+        economy:economy.snapshot(),selection:{revision:1,serial:0,roll:0,offer:undefined,lastOffer:undefined},
+        expedition:{phase:"battle",channels:[],revision:0,group:undefined,vote:undefined,
+            boss:{index:0,enraged:false,cooldown:100,strike:undefined,damage:0}},
+    }
+    let raw:string|null=null
+    const store={getItem:()=>raw,setItem:(_:string,value:string)=>{raw=value},removeItem:()=>{raw=null}}
+    new AdventurePersistence(catalog,store).write(undefined,save)
+    return new AdventurePersistence(catalog,store).read()!.floor!.actors.find(a=>a.name==="remulo")!.actions
+}
+it("grava Banguelo e retoma entre Eclipse e Aurora sem repetir o primeiro contato",()=>{
     const a=setup()
     a.r.memory.entries.push({id:"npc:1",name:"kirido",visual:"kirido",placement:"front",hp:0,ad:0,ap:0,roll:1,casts:0,dual:dualDuration})
     a.r.restoreReplay("npc:1")
+    a.r.memory.entries.push({id:"npc:2",name:"banguela",visual:"banguela",placement:"back",hp:0,ad:0,ap:0,roll:1,casts:0})
+    a.r.restoreReplay("npc:2")
     a.r.target=a.enemy
+    Object.assign(a.r,{anims:{get:()=>undefined}})
     a.r.startAttack()
     const key=a.r.animator.keyFor("attacking1")
     const index=a.r.animator.impactFrame("attacking1")
     Object.assign(a.r,{anims:{currentAnim:{key},currentFrame:{index},accumulator:0,nextTick:1}})
     a.r.emit("animationupdate",{key},{index})
-    const ids=new Map<Creature,string>([[a.r,"player"],[a.enemy,"enemy"]])
-    const save=JSON.parse(JSON.stringify(pendingCombat(a.r,ids,1)))
-    expect(save.aurora).toBe("enemy")
+    const ids=new Map<Creature,string>([[a.r,"remulo"],[a.enemy,"king"]])
+    const save=checkpoint(pendingCombat(a.r,ids,1),pendingCombat(a.enemy,ids,1))
+    expect(save.aurora).toBe("king")
+    expect(save.replays).toContainEqual({id:"npc:2",action:{orbs:[]}})
     const b=setup()
     Object.assign(b.r,{anims:{get:()=>undefined},control:{validFollowUp:()=>true}})
-    b.r.restoreMemory(save.memory)
+    b.r.restoreMemory(save.memory!)
     const hits=vi.spyOn(b.r,"onAttackLand")
-    resumeCombat(b.r,save,new Map<string,Creature>([["player",b.r],["enemy",b.enemy]]))
+    resumeCombat(b.r,save,new Map<string,Creature>([["remulo",b.r],["king",b.enemy]]))
     b.r.emit("animationupdate",{key},{index})
     expect(hits).not.toHaveBeenCalled()
     b.r.emit("animationupdate",{key},{index:auroraFrame})

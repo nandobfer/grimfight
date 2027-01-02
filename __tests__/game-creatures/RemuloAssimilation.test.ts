@@ -13,6 +13,50 @@ import {SkeletonCryomancer} from "../../src/game/creature/monsters/SkeletonCryom
 import {SkeletonPyromancer} from "../../src/game/creature/monsters/SkeletonPyromancer"
 import {ExplosivePumpkinFx} from "../../src/game/fx/ExplosivePumpkinFx"
 import {ExplosivePumpkinTiming} from "../../src/game/fx/ExplosivePumpkinTiming"
+import {SkeletonAssassin} from "../../src/game/creature/monsters/SkeletonAssassin"
+import {AdventureDisplacement} from "../../src/game/systems/Adventure/Heroes/AdventureDisplacement"
+import {AdventureCombatState} from "../../src/game/systems/Adventure/AdventureCombatState"
+
+it.each([false,true].flatMap(adventure=>[false,true].map(open=>({adventure,open}))))(
+    "intercepta Shadow Strike contra o aliado: aventura $adventure, vórtice já aberto $open",({adventure,open})=>{
+        const {scene,u,add,addEnemy,tweens}=battle()
+        const clock={nowMs:1,frameDeltaMs:500}
+        Object.assign(scene,{combatClock:clock,events:new EventEmitter(),audioDirector:undefined,
+            combatProximity:{queryCircle:()=>[],invalidate:vi.fn()},arenaBounds:undefined})
+        const r=add("remulo") as Remulo
+        const assassin=addEnemy(new SkeletonAssassin(scene),40,0)
+        const motion=new AdventureDisplacement(assassin,[])
+        assassin.target=u
+        vi.spyOn(assassin,"getFartestEnemy").mockReturnValue(u)
+        vi.spyOn(u,"randomPointAround").mockReturnValue({x:16,y:0})
+        if(adventure){
+            Object.defineProperty(scene,"usesBoard",{value:false})
+            Object.assign(assassin,{control:{motion,destination:{x:16,y:0},clearLine:()=>true,local:()=>true,encounterGroup:"A",engaged:true}})
+            r.target=assassin
+            r.adventureCombat=new AdventureCombatState(r,()=>{})
+            r.adventureCombat.contact(assassin)
+        }
+        const damage=vi.spyOn(u,"takeDamage")
+        const dash=()=>tweens.filter(t=>t.config.targets===assassin&&t.config.x===16).at(-1)
+        const finish=()=>adventure?motion.tick():(dash()?.config.onComplete as (()=>void)|undefined)?.()
+        if(open)expect(r.castAbility()).toBe(true)
+        assassin.castAbility()
+        if(!open){
+            expect(adventure?!!motion.step:!!dash()).toBe(true)
+            expect(r.castAbility()).toBe(true)
+        }
+        expect(r.suctionState()).toHaveLength(1)
+        expect(assassin.casting).toBe(false)
+        expect(motion.step).toBeUndefined()
+        if(!adventure&&dash())expect(dash()?.stopped).toBe(true)
+        clock.nowMs+=vortexMs
+        finish()
+        expect(damage).not.toHaveBeenCalled()
+        assassin.castAbility()
+        finish()
+        expect(damage).toHaveBeenCalledOnce()
+        r.emit("disengaged")
+    })
 
 it("absorve Slam contra outro aliado, preserva o básico e libera o próximo Slam",()=>{
     const {u,scene,enemy,add}=battle()

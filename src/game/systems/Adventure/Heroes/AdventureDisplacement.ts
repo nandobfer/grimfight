@@ -1,4 +1,5 @@
 import { occurrenceId } from "../../Audio/CombatAudio"
+import { CombatThreatRegistry } from "../../CombatThreats/CombatThreatRegistry"
 import type { Creature } from "../../../creature/Creature"
 import { bodyExtentsOf } from "../../Movement/ArenaBounds"
 import { entryFraction, type Obstacles } from "../AdventureGeometry"
@@ -42,6 +43,7 @@ export class AdventureDisplacement {
     private stopSound?:import("../../Audio/PhysicalHeroAudio").MotionSound
     step?: Step
     private leap?: "pending" | number
+    private releaseStrike?: () => void
     constructor(
         private u: Creature,
         private walls: Obstacles,
@@ -73,9 +75,17 @@ export class AdventureDisplacement {
             original,
             remaining: Math.max(90, Math.min((distance(u, end) * 1000) / speed, u.name === "rukia" ? 180 : 220)),
         }
+        // Restored Shadow Strikes enter through start() as well. Capture may stop the step synchronously.
+        if(u.name==="skeleton_assassin"){
+            this.releaseStrike?.()
+            const release=CombatThreatRegistry.of(u.scene).track(u,u,this.stop)
+            if(this.step)this.releaseStrike=release
+        }
     }
     stop = () => {
         if (!this.step) return
+        this.releaseStrike?.()
+        this.releaseStrike=undefined
         this.stopSound?.()
         this.stopSound=undefined
         if(typeof this.leap==="number")this.u.scene?.audioDirector?.cancelCue?.(this.leap)

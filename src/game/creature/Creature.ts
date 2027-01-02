@@ -669,6 +669,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         })
         function cancel() { tween.stop() }
         life.add(cancel)
+        return life
     }
 
     pounceToTarget(target: Creature, onComplete?: () => void, followRange?: number) {

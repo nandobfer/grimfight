@@ -654,9 +654,11 @@ export class AdventureReplication {
                 if(u.texture.key!==texture)u.setTexture(texture,frame)
             }
             if(u instanceof Remulo){
-                u.replicaVortex(alive&&hp>0&&Array.isArray(f.vortices)&&f.vortices.includes(i))
-                if(alive&&hp>0)u.replicaSuction(f.suction?.[i]??[])
-                if(alive&&hp>0)u.replicaAssimilation(f.essences?.[i]??[])
+                if(alive&&hp>0){
+                    u.replicaVortex(Array.isArray(f.vortices)&&f.vortices.includes(i))
+                    u.replicaSuction(f.suction?.[i]??[])
+                    u.replicaAssimilation(f.essences?.[i]??[])
+                }else u.clearReplicaEffects()
             }
             u.setFrame(frame).setRotation(rotation)
             u.hud?.showHealth()

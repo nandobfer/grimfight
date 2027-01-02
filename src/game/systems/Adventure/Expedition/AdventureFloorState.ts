@@ -405,12 +405,14 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                 if(action.ray)requireValid(validIds.has(action.ray.target!))
                 if(action.empowered!==undefined)requireValid(typeof action.empowered==="boolean")
                 if(action.casts!==undefined)requireValid(count(action.casts))
-                validateActions({...a,name:m.name,actions:{...a.actions,companion:undefined,
-                    fervor:undefined,fervorIndex:undefined,...action,storms:action.storms??[]}})
+                // Only the physical actor owns the basic attack and its pending Aurora.
+                validateActions({...a,name:m.name,actions:{burns:[],freezes:[],...action}})
             }
         }
     }
-    function validateActions(a:ActorState){
+    function validateActions(a:Omit<ActorState,"actions">&{
+        actions:Partial<ActorState["actions"]>&Pick<ActorState["actions"],"burns"|"freezes">
+    }){
         if (a.actions.storms)
             requireValid(
                 a.actions.storms.every(

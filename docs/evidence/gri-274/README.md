@@ -50,6 +50,13 @@ Na terceira revisão, os mesmos dois arquivos passaram em 63 casos. Antes das co
 
 Na quarta revisão, `AdventureRemuloResume` passou nos 15 casos. Com dois disparos de `Arrow`, o teste aciona o callback de colisão da parede registrado na física simulada. Antes da correção, a flecha cravada mantinha a prioridade de A. Agora seu corpo e colisões ficam desativados, o fade continua e Belzebu absorve a flecha de B. Sem colisão, o disparo em voo de A mantém a prioridade.
 
+### Plano v2 — revisão adversarial 1
+
+- `__tests__/game-adventure/AdventureRemuloResume.test.ts` (18/18): o checkpoint de Aurora com `orbs: []` de Banguelo falhava na validação do doador. Agora passa por `AdventurePersistence.write` e `read`, sem repetir Eclipse e com um único segundo contato. A Égide copiada registrava o escudo inicial após dano parcial; agora a expiração preserva o escudo aliado, inclusive após retomada. A réplica mantinha a sucção após a morte; o quadro de morte agora limpa vórtice, sucções, essências e acompanhamento. Reapresentar os mesmos IDs após reviver não recria os efeitos. Também foi verificada a captura de Shadow Strike retomado.
+- `__tests__/game-creatures/RemuloAssimilation.test.ts` (20/20): antes da correção, nenhuma das quatro combinações de modo e ordem de abertura produziu sucção. Agora Belzebu cancela a investida contra outro aliado antes do impacto na Torre e na Aventura, inclusive quando o golpe já estava em curso. Fora da janela, a próxima investida acerta normalmente.
+
+Os testes usam o Phaser simulado de `support/godric`, que carrega `Game` antes dos módulos da Aventura. A replicação usa dois pares locais em memória; a aparência em jogo renderizado e a conexão real continuam pendentes.
+
 O suporte `godric` inicializa a cena com Phaser simulado antes dos registries dependentes. Os 40 casos parametrizados verificam entrada na sequência, captura de estado, identidade e descarte. O aviso de listeners simultâneos aparece na salva de Lucio; a contagem do EventBus volta ao valor inicial em cada caso. Abel e Kirido foram exercitados juntos em duas conjurações. A retomada de Jacrost preservou a fase anterior ao impacto sem nova conjuração.
 
 Ao remover em conjunto a restrição de alvo, a conversão do raio, a sincronização de escala e profundidade e o cancelamento lógico, seis testes falharam. Após restaurar o código, os 13 passaram. `pnpm atlas:creatures --check`, `pnpm atlas:fx --check` e `pnpm check:assets` passaram.

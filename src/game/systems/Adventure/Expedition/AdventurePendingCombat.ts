@@ -609,7 +609,7 @@ function resumeActor(u: Creature, s: ReturnType<typeof pendingActor>, units: Map
             original = units.get(s.step.original ?? "")
         if (target?.active && original) {
             u.control.motion.start(target, end, count, original,false,true)
-            u.control.motion.step!.remaining = remaining
+            if(u.control.motion.step)u.control.motion.step.remaining = remaining
         }
     }
     if (u instanceof Abel && s.penance) u.playPenance(s.penance)

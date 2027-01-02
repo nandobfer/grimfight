@@ -237,6 +237,15 @@ export class Remulo extends Character {
         for(const r of this.effects.values())if(r.attack())replaced=true
         if(!replaced)new GelatinOrb(this,this.target).fire(this.target)
     }
+    override consumePriorityShield(amount:number){
+        let remaining=amount
+        for(const [memory,replay] of this.effects){
+            if(memory.name!=="edno")continue
+            remaining-=replay.actor.consumePriorityShield(remaining)
+            if(remaining<=0)break
+        }
+        return amount-remaining
+    }
     private replay(m:Memory){
         let replay=this.effects.get(m)
         if(!replay)this.effects.set(m,replay=new Replay(this,m))
@@ -313,6 +322,9 @@ export class Remulo extends Character {
         if(String(this.frame?.name).startsWith("gel_"))this.idle()
     }
     get devouring(){return !!this.vortex}
+    clearReplicaEffects(){
+        if(this.scene.isAdventureReplica&&this.following)this.hideVortex()
+    }
     replicaVortex(active:boolean){
         if(!this.scene.isAdventureReplica||this.devouring===active)return
         if(active)this.showVortex(0)

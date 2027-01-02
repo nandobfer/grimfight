@@ -76,6 +76,7 @@ export class Replay {
         }
         replayIds.set(this.actor,memory.id)
         switch(memory.name){
+            case "edno":state.consumePriorityShield=prototype.consumePriorityShield;break
             case "lalatina":state.aura=undefined;break
             case "luna":
                 state.eclipseShield=new LunaEclipseShield(this.actor as Luna)
