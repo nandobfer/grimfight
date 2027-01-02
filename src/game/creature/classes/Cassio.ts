@@ -85,7 +85,7 @@ export class Cassio extends Character {
                 this.setPurchaseVisible(true)
                 if (e.phase === "exposed" && (scene.state === "fighting" || (scene.usesBoard && scene.roundFlow.isEnding))) {
                     const home = destination(this,e.origin)
-                    if (home) this.teleportTo(home.x,home.y,true)
+                    if (home && (home.x !== this.x || home.y !== this.y)) this.teleportTo(home.x,home.y,true)
                 }
             }
         }
@@ -148,8 +148,8 @@ export class Cassio extends Character {
         e.victim = this.target = victim
         e.phase = "exposed"
         e.impact = position(victim)
-        this.teleportTo(p.x,p.y)
-        this.facing = Math.abs(p.x-victim.x)>Math.abs(p.y-victim.y) ? p.x>victim.x?"left":"right" : p.y>victim.y?"up":"down"
+        if (p) this.teleportTo(p.x,p.y)
+        this.facing = Math.abs(this.x-victim.x)>Math.abs(this.y-victim.y) ? this.x>victim.x?"left":"right" : this.y>victim.y?"up":"down"
         new LastRitesFx(this,"emerge")
         this.showImpact(e)
         this.schedule(e,rites.exposed)

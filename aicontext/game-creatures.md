@@ -2,6 +2,8 @@
 
 ### Cássio · Últimos Ritos
 
+No impacto, a marca tem prioridade enquanto a vítima permanecer elegível. Só a perda de elegibilidade permite nova seleção. A chegada tenta as costas e depois o entorno, calculando o contato direcional com as extensões atuais de ambos os corpos Arcade. Se o espaço estiver ocupado, Cássio reaparece onde está e aplica a mesma adaga, com a cruz na vítima. A exposição e o retorno seguro seguem o ciclo normal. O medidor contabiliza a adaga e o disparo de Echo Tempest na conjuração por fontes independentes.
+
 O sumiço oculta também os ícones equipados. Ao reaparecer, Cássio libera o bloqueio de mira do ritual. Se Night Edge ativar em seguida, a proteção do item segue seu próprio prazo, inclusive após retorno e retomada da Aventura. A preferência pela vítima sobrevivente acompanha o encontro enquanto o controlador verifica alcance e mira a cada decisão.
 
 O congelamento preserva o retorno ao sincronizar o corpo físico. Na Torre, se a adaga encerrar a batalha, o retorno acontece na transição para preparação. A fragmentação da cruz pode terminar durante a preparação e é descartada ao iniciar outra rodada.

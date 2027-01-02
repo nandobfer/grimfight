@@ -20,7 +20,7 @@
 
 O andar delimita contadores e ações transitórias. Progresso de itens continua sob `AdventureCombatState`. Posições de mundo substituem o tabuleiro; distância de Sniper usa a laje no instante do dano. `AdventureFlight` compara a entrada no corpo e na parede, priorizando cobertura em empate. A arte mantém os atlas da Torre.
 
-Últimos Ritos revalida a chegada junto com a vítima. Se o corpo não passar, tenta os demais inimigos do encontro por fração de vida crescente. O companheiro aguarda o fim do aviso do chefe para conjurar e cancela o salto se houver aviso no instante da chegada.
+Últimos Ritos revalida a vítima e o grupo antes de procurar uma chegada segura. Se a passagem permitir visão mas impedir o corpo, ou se o entorno estiver ocupado, a adaga atinge a vítima marcada sem deslocar Cássio. Se a vítima perder elegibilidade, inclusive por perda de visão, a seleção volta a procurar a menor fração de vida no mesmo encontro. Sem vítima válida, o golpe é cancelado. O companheiro aguarda o fim do aviso do chefe para conjurar e cancela o golpe se houver aviso no instante da chegada.
 
 O snapshot de Cássio separa o sumiço anterior ao golpe da exposição posterior: só o primeiro pode resolver dano. Guarda a origem, grupo, vítima, ponto de impacto e tempo restante. Após o retorno, guarda a preferência pela vítima por identificador e grupo, independentemente do alvo atual. A retomada revalida o vínculo sem repetir o golpe. Na rede o anfitrião envia a ocultação no registro do ator; a réplica acompanha as posições e os quadros dos efeitos sem decidir o resultado.
 
