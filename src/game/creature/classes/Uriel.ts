@@ -22,7 +22,7 @@ export class Uriel extends CleaveCharacter {
         baseAttackDamage: 40,
         baseAttackSpeed: 0.75,
         baseAttackRange: 1,
-        baseMaxMana: 100,
+        baseMaxMana: 150,
         baseManaPerSecond: 10,
         abilityName: "Ira Celestial",
     }
