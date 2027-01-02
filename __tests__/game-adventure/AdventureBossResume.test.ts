@@ -193,6 +193,7 @@ describe("retomada do chefe procedural", () => {
         const data=capture(MonsterRegistry.create(species,a.scene),species!=='forest_spider','Soberana',1)
         a.m.army.load([data])
         let caster=a.m.army.create(data,a.m).unit
+        if(species==='forest_spider')caster.teleportTo(a.king.x+24,a.king.y)
         caster.target=a.king
         caster.health*=.6
         expect(caster.maxMana).toBeGreaterThan(0)
@@ -215,17 +216,44 @@ describe("retomada do chefe procedural", () => {
             resumed.snapshot.resume(mid,()=>{})
             resumed.snapshot.resumeActions(mid)
             const shadow=resumed.m.army.field.get(data.id)!.unit
-            Object.assign(resumed.scene,{combatProximity:permissive({queryCircle:()=>[resumed.king],queryAvoidanceNeighbors:()=>[]})})
             if(species==='forest_spider'){
                 expect(shadow.active).toBe(false)
                 expect(shadow.casting).toBe(false)
                 resumed.snapshot.save()
                 expect(read(store).floor!.actors.find(u=>u.id===caster.id)?.actions.shadowCast?.strike).toEqual(warning)
-                resumed.m.army.form.end()
+                for(const game of [a,resumed]){
+                    const spider=game.m.army.field.get(data.id)!.unit
+                    Object.assign(game.scene,{combatProximity:permissive({queryCircle:()=>[game.king],queryAvoidanceNeighbors:()=>[]})})
+                    game.m.army.form.end()
+                    expect(Math.hypot(spider.x-game.king.x,spider.y-game.king.y)).toBeLessThan(spider.calculateAttackRange())
+                    const attack=vi.spyOn(spider,'startAttack')
+                    const velocity=vi.spyOn(spider,'setVelocity')
+                    const damage=vi.spyOn(game.king,'takeDamage')
+                    const advance=(ms:number)=>{
+                        game.scene.combatClock.advance(ms)
+                        spider.update(0,ms)
+                    }
+                    advance(warning.remaining-1)
+                    expect(attack).not.toHaveBeenCalled()
+                    expect(velocity.mock.calls.some(([x,y])=>!!x||!!y)).toBe(false)
+                    expect(spider.casting).toBe(true)
+                    expect(spider.mana).toBe(0)
+                    expect(damage).not.toHaveBeenCalled()
+                    advance(1)
+                    expect(attack).not.toHaveBeenCalled()
+                    expect(velocity.mock.calls.some(([x,y])=>!!x||!!y)).toBe(false)
+                    expect(game.king.webbed).toBe(true)
+                    expect(spider.casting).toBe(false)
+                    advance(1)
+                    expect(damage).toHaveBeenCalledOnce()
+                }
+                return
             }
+            Object.assign(resumed.scene,{combatProximity:permissive({queryCircle:()=>[resumed.king],queryAvoidanceNeighbors:()=>[]})})
             expect(shadow.casting).toBe(true)
             expect(shadow.mana).toBe(0)
-            const impact=shadow instanceof Lich ? vi.spyOn(shadow,'onBossStrike') : vi.spyOn(resumed.king,'takeDamage')
+            if(!(shadow instanceof Lich))throw Error('Lich ausente')
+            const impact=vi.spyOn(shadow,'onBossStrike')
             const step=(ms:number)=>{
                 resumed.scene.combatClock.advance(ms)
                 shadow.update(0,ms)
@@ -236,10 +264,6 @@ describe("retomada do chefe procedural", () => {
             expect(impact).toHaveBeenCalledOnce()
             step(1)
             expect(impact).toHaveBeenCalledOnce()
-            if(species==='forest_spider'){
-                expect(resumed.king.webbed).toBe(true)
-                return
-            }
             expect(guardsRaised.get(shadow)).toBe(1)
             a=resumed
             caster=shadow

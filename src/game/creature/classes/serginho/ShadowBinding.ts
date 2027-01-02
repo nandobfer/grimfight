@@ -10,7 +10,7 @@ import type {Quality} from './ShadowRules'
 import type {Serginho} from '../Serginho'
 import {findSpawnPoint,resolveSpawn} from '../../../systems/Movement/Spawn'
 import {shadowFx,shadowMark} from '../../../fx/SerginhoFx'
-import type {DungeonAbility,ShadowCast} from '../../monsters/DungeonAbility'
+import {DungeonAbility,type ShadowCast} from '../../monsters/DungeonAbility'
 
 const magicWeight=.5
 type ShadowSuspension=Readonly<{x:number;y:number;health:number}>
@@ -24,7 +24,7 @@ export function capture(v:Creature,boss:boolean,quality:Quality,order:number):Ro
 export class ShadowBinding {
     readonly unit
     private suspended?:ShadowSuspension
-    /** A checkpoint loaded during suspension must not start an invisible cast. */
+    /** Both live and restored shadows hold the announcement until they return. */
     pendingCast?:{ability:DungeonAbility;saved:ShadowCast}
     get suspension(){return this.suspended}
     get absorbed(){return !!this.suspended}
@@ -114,6 +114,14 @@ export class ShadowBinding {
         u.target=undefined
         u.attacking=u.casting=false
         this.restoreSuspension({x,y,health})
+        if('dungeon' in u && u.dungeon instanceof DungeonAbility){
+            const saved=u.dungeon.runner.shadowCheckpoint()
+            if(saved){
+                // Release the live warning while inactive, preserving any preparation shield.
+                u.dungeon.runner.cancel()
+                u.dungeon.resumeShadow(saved)
+            }
+        }
     }
     private readonly retryReturn=()=>{
         this.returnToField()
