@@ -2,6 +2,8 @@
 
 ### Cássio · Últimos Ritos
 
+No impacto, a marca tem prioridade enquanto a vítima permanecer elegível. Só a perda de elegibilidade permite nova seleção. A chegada tenta as costas e depois o entorno, calculando o contato direcional com as extensões atuais de ambos os corpos Arcade. Se o espaço estiver ocupado, Cássio reaparece onde está e aplica a mesma adaga, com a cruz na vítima. A exposição e o retorno seguro seguem o ciclo normal. O medidor contabiliza a adaga e o disparo de Echo Tempest na conjuração por fontes independentes.
+
 O sumiço oculta também os ícones equipados. Ao reaparecer, Cássio libera o bloqueio de mira do ritual. Se Night Edge ativar em seguida, a proteção do item segue seu próprio prazo, inclusive após retorno e retomada da Aventura. A preferência pela vítima sobrevivente acompanha o encontro enquanto o controlador verifica alcance e mira a cada decisão.
 
 O congelamento preserva o retorno ao sincronizar o corpo físico. Na Torre, se a adaga encerrar a batalha, o retorno acontece na transição para preparação. A fragmentação da cruz pode terminar durante a preparação e é descartada ao iniciar outra rodada.
@@ -15,6 +17,8 @@ O congelamento interrompe o canal de Dranho, as investidas e o retorno de Rukia,
 Ragnaros não consome a recarga de retaliação durante o gelo. Helyna suspende as habilidades animais e, se a transformação terminar durante o congelamento em combate, volta à forma humana após a liberação.
 
 ## Nome exibido e chave interna
+
+Na Torre e na Aventura, o campo de nome do personagem exibe apenas o nome próprio (por exemplo, **Bolor** e **Abel**). As descrições das habilidades podem incluir títulos, como **Abel, o Flagelante**, inclusive no cooperativo. Recordes já gravados preservam o texto original.
 
 O nome de registro de cada personagem (`CharacterRegistry`, `CharacterDto.name`, retrato, atlas, comparações da Aventura e rede) é uma chave interna estável e nunca muda. O texto que o jogador vê passa por `characterDisplayName(key)` (`src/game/creature/CharacterDisplayName.ts`, módulo puro sem Phaser): a tabela `CHARACTER_DISPLAY_NAMES` dá o nome novo dos personagens renomeados na auditoria de PI da Steam e os demais aparecem com a inicial maiúscula. `renamedCharacter(key)` devolve só o nome novo (ou `undefined`) para lugares que também mostram monstros e minions, que continuam como estão. `CharacterDefinition.displayName` e `CharacterSheet.displayName` expõem o mesmo valor. Menus de debug e de prévia continuam mostrando a chave. Textos de habilidade (`describeAbility`) citam o nome exibido, nunca a chave. Na Aventura, o que vai pela rede é a chave, e o cliente que exibe resolve o nome; o nome e a descrição da habilidade replicados para a ficha (`characterDetails`) viajam com os nomes anteriores à renomeação (`formerCharacterText`), que versões antigas exibem como recebem, e esta versão os exibe na ficha e no HUD por `localizeCharacterText`, que troca os nomes anteriores pelos atuais. As seções abaixo usam o nome da classe/chave.
 
@@ -392,6 +396,8 @@ Enquanto a égide existir, a mana de Edno fica travada, limitando novos casts a 
 Os escudos são desenhados com `Phaser.GameObjects.Graphics` com mistura aditiva e alpha translúcido, com aro dourado e gema central. Como efeito persistente, a égide vive por sua própria duração e permanece ativa mesmo se Edno morrer, dissipando apenas ao expirar ou quando a rodada sai de combate. Gráficos, hitbox, colliders e listeners de `update` e `gamestate` limpam ao terminar a duração ou quando a rodada sai de combate, sem desfazer a égide na morte do personagem. As fórmulas puras do número de escudos e do valor do escudo temporário ficam em `src/game/creature/classes/EdnoAegis.ts` para manter a regra testável sem instanciar Phaser.
 
 ### Uriel
+
+Na Torre e na Aventura, o perfil de Uriel define a mana máxima de Ira Celestial. A mana inicial é fixa e independe desse limite. Aumentar o limite espaça as conjurações e aumenta a queimadura de Incendiary por conjuração. O dano do corte é independente dos danos da aura, do impacto e do solo.
 
 Nos dois cortes, a entrada na pose de impacto aplica o dano e posiciona o rastro no contato. O tween anima apenas a dissipação. A Aventura salva a orientação e o tempo de contato de cada varredura separadamente. Saves antigos com golpes pendentes conservam a temporização anterior. O anfitrião inclui a posição, o raio, a identidade e a idade de cada dissolução enquanto ela está visível. O convidado entra no quadro correspondente uma única vez, mesmo se perder as últimas atualizações do selo.
 

@@ -11,14 +11,48 @@ vi.mock(
             { get: (o, k) => (k === "default" ? runtime : k in o ? Reflect.get(o, k) : Reflect.get(runtime, k)), has: () => true },
         ),
 )
-import { adventure } from '../support/cassioArena'
+import { adventure, atlasBody, riteCases } from '../support/cassioArena'
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { destination, eligibleVictim, markVictim, rites } from "../../src/game/creature/classes/LastRites"
 import { AdventureBoss } from "../../src/game/systems/Adventure/Expedition/AdventureBoss"
+import { AdventureController } from "../../src/game/systems/Adventure/AdventureController"
 import { CombatClock } from "../../src/game/systems/CombatClock"
 import { AdventureCompanion, leash } from "../../src/game/systems/Adventure/Party/AdventureCompanion"
 import type { DungeonNavigation } from "../../src/game/systems/Adventure/Dungeon/DungeonNavigation"
 import { Cassio } from "../../src/game/creature/classes/Cassio"
+riteCases(adventure)
+it.each([false,true])("lands between rays in a wall-bounded opening (indexed=%s)",indexed=>{
+    const {u,t,scene,addPlayer,charge,frame,walls,encounter}=adventure()
+    scene.arenaBounds={left:0,top:0,right:262,bottom:192}
+    const origin={x:35,y:50}
+    atlasBody(u)
+    u.teleportTo(origin.x,origin.y)
+    t.setScale(3)
+    atlasBody(t)
+    t.teleportTo(166,144)
+    const blocker=addPlayer(MonsterRegistry.create("skeleton",scene),32,116)
+    atlasBody(blocker)
+    blocker.moveLocked=blocker.attackLocked=blocker.manaLocked=true
+    walls.push({x:0,y:0,width:20,height:2},{x:0,y:67,width:20,height:32})
+    if(indexed) u.control=new AdventureController(u,encounter,{
+        nearby:(a,b)=>walls.filter(w=>w.x+w.width>=Math.min(a.x,b.x) && w.x<=Math.max(a.x,b.x)
+            && w.y+w.height>=Math.min(a.y,b.y) && w.y<=Math.max(a.y,b.y))
+    })
+    charge()
+    t.facing="right"
+    const hp=t.health
+    frame(rites.hidden)
+    expect(u).not.toMatchObject(origin)
+    expect(u.x).toBeGreaterThanOrEqual(32)
+    expect(u.x).toBeLessThanOrEqual(38)
+    expect(u.y).toBeGreaterThanOrEqual(50)
+    expect(u.y).toBeLessThanOrEqual(51)
+    expect(u.control?.clearLine(u,t)).toBe(true)
+    expect(u.control?.ritesPath?.(origin)).toBe(true)
+    expect(t.health).toBeLessThan(hp)
+    frame(rites.exposed)
+    expect(u).toMatchObject(origin)
+})
 it("retains a distant survivor for auto attack and yields to manual aim",()=>{
     const {scene,u,t,addEnemy,encounter,control,charge,frame}=adventure()
     const far=addEnemy(MonsterRegistry.create("skeleton",scene),460,100)
@@ -74,6 +108,28 @@ it("ignores weaker opponents from another pack and includes summoned minions",()
     minion.setVisible(false)
     expect(markVictim(u)).toBe(t)
 })
+it("reselects a summoned survivor in the original group after the mark dies",()=>{
+    const {u,t,scene,enemyTeam,addEnemy,charge,frame,encounter,walls}=adventure()
+    charge()
+    const other=addEnemy(MonsterRegistry.create("skeleton",scene),110,220)
+    other.control=Object.assign(new AdventureController(other,encounter,walls),{encounterGroup:"other",engaged:true})
+    other.health=1
+    const master=addEnemy(MonsterRegistry.create("skeleton",scene),350,100)
+    master.control=Object.assign(new AdventureController(master,encounter,walls),{encounterGroup:"pack",engaged:true})
+    const minion=MonsterRegistry.create("skeleton",scene)
+    enemyTeam.minions.add(minion)
+    minion.master=master
+    minion.refreshStats()
+    minion.teleportTo(220,100)
+    minion.maxHealth=10000
+    minion.health=5000
+    t.die()
+    frame(rites.hidden)
+    expect(u.ritual?.victim).toBe(minion)
+    expect(minion.health).toBeLessThan(5000)
+    expect(other.health).toBe(1)
+    frame(rites.exposed)
+})
 it("rechecks the door before going in",()=>{
     const {u,t,charge,frame,walls}=adventure()
     charge()
@@ -83,7 +139,7 @@ it("rechecks the door before going in",()=>{
     expect(t.health).toBe(t.maxHealth)
     expect(u.x).toBe(100)
 })
-it("retargets within the encounter when a visible slit blocks the body",()=>{
+it("keeps the visible mark when a slit blocks the body",()=>{
     const {scene,u,t,charge,frame,walls,addEnemy}=adventure()
     const open=addEnemy(MonsterRegistry.create("skeleton",scene),100,240)
     open.control=t.control
@@ -97,9 +153,10 @@ it("retargets within the encounter when a visible slit blocks the body",()=>{
     expect(destination(u,t,t)).toBeUndefined()
     const before=t.health
     frame(rites.hidden)
-    expect(u.ritual?.victim).toBe(open)
-    expect(t.health).toBe(before)
-    expect(open.health).toBeLessThan(open.maxHealth)
+    expect(u.ritual?.victim).toBe(t)
+    expect(u.x).toBe(100)
+    expect(t.health).toBeLessThan(before)
+    expect(open.health).toBe(open.maxHealth)
 })
 it("a companion respects a warning both before casting and during disappearance",()=>{
     const {scene,u,t,addPlayer,walls,encounter,frame}=adventure()
