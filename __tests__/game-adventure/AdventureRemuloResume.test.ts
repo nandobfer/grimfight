@@ -8,19 +8,20 @@ import {validMemory} from "../../src/game/creature/classes/remulo/GeneticMemory"
 import {CombatThreatRegistry} from "../../src/game/systems/CombatThreats/CombatThreatRegistry"
 import {AdventureScene} from "../../src/game/scenes/AdventureScene"
 import {Skeleton} from "../../src/game/creature/monsters/Skeleton"
+import {Arrow} from "../../src/game/objects/Projectile/Arrow"
 import type {Chichi} from "../../src/game/creature/classes/Chichi"
 import type {AdventureCompanion} from "../../src/game/systems/Adventure/Party/AdventureCompanion"
 import {auroraFrame,dualDuration} from "../../src/game/creature/classes/KiridoCombat"
 import type {Creature} from "../../src/game/creature/Creature"
 
 function setup(){
-    const {add,u,scene,enemy,addEnemy}=battle()
+    const {add,u,scene,enemy,addEnemy,overlaps,tweens}=battle()
     const clock={nowMs:1}
     Object.assign(scene,{combatClock:clock,events:new EventEmitter()})
     Object.defineProperty(scene,"usesBoard",{value:false})
     const r=add("remulo") as Remulo
     r.adventureCombat=new AdventureCombatState(r,()=>{})
-    return {u,r,scene,clock,enemy,addEnemy,combat:r.adventureCombat}
+    return {u,r,scene,clock,enemy,addEnemy,overlaps,tweens,combat:r.adventureCombat}
 }
 it("não reinicia uma sucção repetida na réplica e não abre interceptação local",()=>{
     const host=setup(),guest=setup()
@@ -121,6 +122,41 @@ it.each([false,true])("reavalia o grupo derrotado antes do desengajamento, amea�
     expect(cancelB).toHaveBeenCalledTimes(pending?0:1)
     expect(cancelA).toHaveBeenCalledTimes(pending?1:0)
     expect(registry.intercept(b,b)).toBe(!pending)
+})
+it.each([true,false])("Belzebu distingue a flecha cravada da ameaça em voo (parede: %s)",wall=>{
+    const {r,scene,combat,enemy:a,addEnemy,overlaps,tweens}=setup()
+    const b=addEnemy(new Skeleton(scene),20,0)
+    const point={x:24,y:0}
+    const wallContact=vi.fn(()=>({position:point,impact:point}))
+    Object.assign(scene,{audioDirector:undefined,walls:{},perRoundFx:{add:vi.fn()}})
+    Object.assign(a,{control:{encounterGroup:"A",engaged:true,wallContact},target:r})
+    Object.assign(b,{control:{encounterGroup:"B",engaged:true},target:r})
+    Object.assign(r,{control:{local:()=>true}})
+    combat.contact(a)
+    const first=new Arrow(scene,a.x,a.y,a).fire(r)
+    const destroyed=vi.fn()
+    first.once("destroy",destroyed)
+    if(wall){
+        Object.assign(first.body,{prevFrame:{x:a.x,y:a.y}})
+        Object.assign(first,{anims:{stop:vi.fn()}})
+        const collision=overlaps.find(o=>o.projectile===first&&o.group===scene.walls)!
+        collision.callback(first,{body:{}})
+        expect(wallContact).toHaveBeenCalled()
+        expect(collision.destroyed).toBe(true)
+        expect(first.body.enable).toBe(false)
+    }
+    a.health=0
+    a.active=false
+    r.target=undefined
+    const second=new Arrow(scene,b.x,b.y,b).fire(r)
+    expect(r.castAbility()).toBe(true)
+    expect(r.captureMemory().vortexGroup).toBe(wall?"B":"A")
+    expect(second.active).toBe(!wall)
+    expect(destroyed).toHaveBeenCalledTimes(wall?0:1)
+    if(wall)expect(tweens.find(t=>t.config.targets===first&&t.config.alpha===0)?.stopped).toBe(false)
+    first.destroy()
+    second.destroy()
+    r.emit("disengaged")
 })
 it("retoma o grupo do mestre antes de abrir Belzebu e descarta o vínculo ao desengajar",()=>{
     const a=setup()

@@ -18,7 +18,7 @@ Cada arquivo foi executado isoladamente com `pnpm exec vitest run`:
 | --- | ---: |
 | `__tests__/game-creatures/RemuloAssimilation.test.ts` | 15 |
 | `__tests__/game-creatures/RemuloReplays.test.ts` | 50 |
-| `__tests__/game-adventure/AdventureRemuloResume.test.ts` | 13 |
+| `__tests__/game-adventure/AdventureRemuloResume.test.ts` | 15 |
 | `__tests__/game-adventure/AdventureA14Roster.test.ts` | 1 |
 | `__tests__/creature-rig/RemuloRig.test.ts` | 2 |
 
@@ -27,6 +27,8 @@ Na primeira revisão, os três primeiros arquivos passaram novamente (70 casos).
 Na segunda revisão, apenas `RemuloReplays` e `AdventureRemuloResume` foram executados (60 casos aprovados). Antes da correção, o orbe não plantava o primeiro esporo após a morte de Bolor sem colônias e Belzebu escolhia B nas ordens B e B→A. Agora o impacto permite a Colheita com dano e cura. Sem mira e com contato em A, o vórtice protege contra A nas ordens B, B→A e A→B, mesmo com B mais perto. O vínculo pelo mestre sobrevive à retomada e expira ao desengajar.
 
 Na terceira revisão, os mesmos dois arquivos passaram em 63 casos. Antes das correções, um corte de Rukia plantava um esporo e Belzebu mantinha A mesmo após a última morte sem ameaça pendente. Agora o corte causa dano sem plantar, o orbe continua plantando e o vórtice absorve o disparo de B antes do desengajamento. Se A ainda tiver um disparo em voo, a prioridade continua com A.
+
+Na quarta revisão, `AdventureRemuloResume` passou nos 15 casos. Com dois disparos de `Arrow`, o teste aciona o callback de colisão da parede registrado na física simulada. Antes da correção, a flecha cravada mantinha a prioridade de A. Agora seu corpo e colisões ficam desativados, o fade continua e Belzebu absorve a flecha de B. Sem colisão, o disparo em voo de A mantém a prioridade.
 
 O suporte `godric` inicializa a cena com Phaser simulado antes dos registries dependentes. Os 40 casos parametrizados verificam entrada na sequência, captura de estado, identidade e descarte. O aviso de listeners simultâneos aparece na salva de Lucio; a contagem do EventBus volta ao valor inicial em cada caso. Abel e Kirido foram exercitados juntos em duas conjurações. A retomada de Jacrost preservou a fase anterior ao impacto sem nova conjuração.
 

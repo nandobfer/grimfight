@@ -1,6 +1,6 @@
 # Game Projectiles
 
-`GelatinOrb` conserva o alvo do lançamento, mesmo se o atacante mudar de alvo em voo. A geometria deriva do centro lógico do atlas. `Projectile.fireAtAngle` registra disparos inimigos em `CombatThreatRegistry`; a captura destrói o projétil antes do impacto e a trajetória até Belzebu é apenas visual.
+`GelatinOrb` conserva o alvo do lançamento, mesmo se o atacante mudar de alvo em voo. A geometria deriva do centro lógico do atlas. `Projectile.fireAtAngle` registra disparos inimigos em `CombatThreatRegistry`; a captura destrói o projétil antes do impacto e a trajetória até Belzebu é apenas visual. O primeiro contato com a parede encerra o registro. Uma flecha cravada termina de desaparecer sem influenciar a escolha do grupo de Belzebu.
 
 ### Virote de Cássio
 

@@ -57,6 +57,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
     alreadyOverlaped = new Set<Creature>()
     protected readonly lifecycle: ProjectileLifecycle
+    private untrackThreat?: () => void
     private readonly onGameState = () => this.destroy()
     private stopArcaneFlight?:()=>void
     protected lightTween?: Phaser.Tweens.Tween
@@ -215,9 +216,11 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
         this.scene.physics.velocityFromRotation(angle, this.speed, this.body.velocity)
         this.lifecycle.armFlight(projectileFlightLimitMs(this.speed, this.maxFlightDistance()))
-        if(this.scene.enemyTeam && (this.owner.master??this.owner).team===this.scene.enemyTeam){
-            this.lifecycle.track(CombatThreatRegistry.of(this.scene).track(this.owner,this,()=>this.destroy()))
+        if(!this.untrackThreat && this.scene.enemyTeam && (this.owner.master??this.owner).team===this.scene.enemyTeam){
+            const untrack=CombatThreatRegistry.of(this.scene).track(this.owner,this,()=>this.destroy())
+            this.lifecycle.track(untrack)
             if(!this.active)return this
+            this.untrackThreat=untrack
         }
         this.audioWeapon=this.launchCue==="arrow" && this.owner.name!=="vania"?"bow":profile(this.owner).weapon??"staff"
         const shot=this.techniqueShot
@@ -262,6 +265,9 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
     onHitWall(wall?: WallContact) {
         if (!this.lifecycle.claimWallHit()) return
+        // The flight ends here even when the sprite lingers in the wall.
+        this.untrackThreat?.()
+        this.untrackThreat=undefined
         this.stopArcaneFlight?.()
         this.stopArcaneFlight=undefined
         this.stopFlightSound?.()
