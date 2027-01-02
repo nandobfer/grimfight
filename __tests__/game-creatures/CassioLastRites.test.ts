@@ -11,12 +11,66 @@ vi.mock(
             { get: (o, k) => (k === "default" ? runtime : k in o ? Reflect.get(o, k) : Reflect.get(runtime, k)), has: () => true },
         ),
 )
-import { setup } from '../support/cassioArena'
+import { setup, riteCases, observeRites } from '../support/cassioArena'
 import { rites } from '../../src/game/creature/classes/LastRites'
 import { MonsterRegistry } from '../../src/game/creature/monsters/MonsterRegistry'
 import { Cassio } from "../../src/game/creature/classes/Cassio"
 import { Nightedge } from "../../src/game/systems/Items/completed/Nightedge"
 import { LastRitesFx } from "../../src/game/fx/LastRitesFx"
+riteCases(setup)
+it.each(["up","down","left","right"] as const)("contacts the asymmetric back of a victim facing %s",facing=>{
+    const {u,t,charge,frame}=setup()
+    charge()
+    u.setOrigin(.4,.6).setScale(1.25)
+    t.setOrigin(.6,.7).setScale(3)
+    Object.assign(u.body,{sourceWidth:48,sourceHeight:52,offset:{x:4,y:6}})
+    Object.assign(t.body,{sourceWidth:56,sourceHeight:58,offset:{x:2,y:3}})
+    t.facing=facing
+    frame(rites.hidden)
+    const x=u.x-t.x, y=u.y-t.y
+    const distances={
+        up: [0,(58+3-64*.7)*3+(64*.6-6)*1.25],
+        down: [0,-((64*.7-3)*3+(52+6-64*.6)*1.25)],
+        left: [(56+2-64*.6)*3+(64*.4-4)*1.25,0],
+        right: [-((64*.6-2)*3+(48+4-64*.4)*1.25),0]
+    }
+    expect(x).toBeCloseTo(distances[facing][0])
+    expect(y).toBeCloseTo(distances[facing][1])
+    frame(rites.exposed)
+})
+it("reselects after lethal Echo Tempest without a second cast",()=>{
+    const a=setup()
+    const {scene,u,t,addEnemy,charge,frame}=a
+    const {total}=observeRites(a,true)
+    const next=addEnemy(MonsterRegistry.create("skeleton",scene),500,100)
+    next.maxHealth=next.health=5000
+    next.moveLocked=true
+    t.health=1
+    const cast=vi.fn()
+    u.on("cast",cast)
+    charge()
+    expect(t.active).toBe(false)
+    const echo=total("Echo Tempest")
+    expect(echo).toBeGreaterThan(0)
+    frame(rites.hidden)
+    expect(u.ritual?.victim).toBe(next)
+    expect(next.health).toBeLessThan(next.maxHealth)
+    expect(total(u.abilityName)).toBeCloseTo(next.maxHealth-next.health)
+    frame(rites.exposed)
+    expect(cast).toHaveBeenCalledOnce()
+    expect(total("Echo Tempest")).toBe(echo)
+})
+it.each(["died","interrupt-channel","idle"])("cancels pending damage on %s",reason=>{
+    const {scene,u,t,charge,frame}=setup()
+    charge()
+    if(reason==="idle") scene.changeState("idle")
+    else if(reason==="died") u.die()
+    else u.emit(reason)
+    expect(u.ritual).toBeUndefined()
+    expect(u.casting).toBe(false)
+    frame(rites.hidden+rites.exposed)
+    expect(t.health).toBe(t.maxHealth)
+})
 it("two natural casts, exact boundaries and independent hits",()=>{
     const {u,t,charge,frame,fx}=setup()
     const start=vi.spyOn(u,"canStartAbility"), calls:number[]=[]

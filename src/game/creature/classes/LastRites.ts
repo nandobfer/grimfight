@@ -1,5 +1,6 @@
 import type { Creature } from "../Creature"
 import { bodyExtentsOf } from "../../systems/Movement/ArenaBounds"
+import { contactDistance } from "../../systems/MonsterAttacks/TowerStrikePlacement"
 
 export const rites = { hidden: 500, exposed: 300, initialMana: 30, ad: 3, ap: 1.5 }
 export type Point = { x: number; y: number }
@@ -15,7 +16,7 @@ export function eligibleVictim(u: Creature, t: Creature) {
     if (u.scene.usesBoard !== false) return true
     return !!(t.visible && u.control?.clearLine(u,t) && u.control.ritesCandidate?.(t) !== false)
 }
-export function markVictim(u: Creature, bound?: string) {
+export function markVictim(u: Creature, bound?: string, marked?: Creature) {
     const enemies = u.getEnemyTeam().getChildren(true,true)
     const adventure = u.scene.usesBoard === false
     const eligible = enemies.filter(t => eligibleVictim(u,t))
@@ -34,20 +35,17 @@ export function markVictim(u: Creature, bound?: string) {
     let victim: Creature | undefined
     for (const t of eligible) {
         if (adventure && groupOf(t) !== group) continue
+        if (t === marked) return t
         if (!victim || t.health * victim.maxHealth < victim.health * t.maxHealth) victim = t
     }
     return victim
 }
 
-/** Keep the mark first, then try the lowest health fractions in stable team order. */
+/** Only losing eligibility releases the mark. A blocked landing still allows the dagger. */
 export function strikeDestination(u: Creature, marked?: Creature, group?: string) {
-    const candidates = u.getEnemyTeam().getChildren(true,true)
-        .filter(t => (u.scene.usesBoard !== false || groupOf(t) === group) && eligibleVictim(u,t))
-    candidates.sort((a,b) => a === marked ? -1 : b === marked ? 1 : a.health*b.maxHealth - b.health*a.maxHealth)
-    for (const victim of candidates) {
-        const point = destination(u,victim,victim)
-        if (point) return { victim, point }
-    }
+    if (u.scene.usesBoard === false && !group) return
+    const victim = markVictim(u,group,marked)
+    if (victim) return { victim, point: destination(u,victim,victim) }
 }
 
 /** Search in world coordinates; never change the preparation cell. */
@@ -69,10 +67,17 @@ export function destination(u: Creature, centre: Point, victim?: Creature) {
     }
     if (!victim && safe(centre)) return centre
     const angle = victim ? {up:Math.PI/2,down:-Math.PI/2,left:0,right:Math.PI}[victim.facing] : Math.atan2(u.y-centre.y,u.x-centre.x)
-    const limit = victim ? 82 : Math.max(96,Math.hypot(u.x-centre.x,u.y-centre.y))
-    for (let r=victim ? 42 : 4; r<=limit; r+=4) {
-        for (const i of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8]) {
-            const a = angle + i*Math.PI/8
+    const goal = victim && bodyExtentsOf(victim)
+    const directions = [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8].map(i => {
+        const a = angle + i*Math.PI/8
+        return { a, contact: goal ? contactDistance(a,ext,goal,0) : 0 }
+    })
+    // Search just outside the perimeter, up to half a caster's width farther out.
+    // Returning instead searches from the original position towards the current one.
+    const limit = goal ? (ext.left+ext.right)/2 : Math.max(96,Math.hypot(u.x-centre.x,u.y-centre.y))
+    for (let extra=goal ? 0 : 4; extra<=limit; extra+=4) {
+        for (const {a,contact} of directions) {
+            const r = contact + extra
             const p = {x:centre.x+r*Math.cos(a),y:centre.y+r*Math.sin(a)}
             if (safe(p)) return p
         }

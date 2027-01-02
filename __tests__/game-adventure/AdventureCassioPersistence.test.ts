@@ -11,7 +11,7 @@ vi.mock(
             { get: (o, k) => (k === "default" ? runtime : k in o ? Reflect.get(o, k) : Reflect.get(runtime, k)), has: () => true },
         ),
 )
-import { adventure } from '../support/cassioArena'
+import { adventure, observeRites } from '../support/cassioArena'
 import { rangedActions, restoreRanged } from "../../src/game/systems/Adventure/Expedition/AdventureA09Snapshot"
 import { validActions } from "../../src/game/systems/Adventure/Expedition/AdventureA09Validation"
 import { rites } from "../../src/game/creature/classes/LastRites"
@@ -94,6 +94,46 @@ it.each(["exposed","returned"])("preserves Night Edge before and after restoring
         tick(1)
         expect(arena.u.canBeTargeted).toBe(true)
     }
+})
+it.each(["hidden","exposed"])("resumes blocked %s without another Echo Tempest",phase=>{
+    function room(){
+        const a=adventure()
+        const meter=observeRites(a,true)
+        a.walls.push({x:150,y:0,width:15,height:98},{x:150,y:102,width:15,height:400})
+        return {...a,...meter}
+    }
+    const a=room()
+    a.charge()
+    expect(a.total("Echo Tempest")).toBeGreaterThan(0)
+    if(phase==="exposed") a.frame(rites.hidden)
+    a.frame(15)
+    const action=structuredClone(rangedActions(a.u,new Map([[a.t,"foe"]])))!
+    const b=room()
+    const cast=vi.fn()
+    b.u.on("cast",cast)
+    b.t.health=a.t.health
+    const hp=b.t.health
+    restoreRanged(b.u,action,new Map([["foe",b.t]]))
+    expect(b.u.ritual?.victim).toBe(b.t)
+    expect(b.u.ritual?.group).toBe("pack")
+    expect(b.u.ritual?.impact).toEqual(a.u.ritual?.impact)
+    expect(b.u.remainingRite).toBeCloseTo(a.u.remainingRite)
+    const remaining=b.u.remainingRite
+    b.frame(remaining-1)
+    expect(b.t.health).toBe(hp)
+    b.frame(1)
+    if(phase==="hidden"){
+        expect(b.t.health).toBeLessThan(hp)
+        expect(b.u).toMatchObject({x:100,y:100,visible:true,casting:true})
+        expect(b.u.ritual?.impact).toEqual({x:b.t.x,y:b.t.y})
+        expect(b.labels.at(-1)?.layers.map(l=>l.text)).toEqual(Array(2).fill(String(Math.round(hp-b.t.health))))
+        b.frame(rites.exposed)
+    } else expect(b.t.health).toBe(hp)
+    expect(b.total(b.u.abilityName)).toBeCloseTo(hp-b.t.health)
+    expect(b.total("Echo Tempest")).toBe(0)
+    expect(cast).not.toHaveBeenCalled()
+    expect(b.u.priorityTarget).toBe(b.t)
+    expect(b.u).toMatchObject({x:100,y:100,visible:true,casting:false})
 })
 it.each(["hidden","exposed"])("resumes %s without republishing or replaying damage",phase=>{
     const a=adventure()
