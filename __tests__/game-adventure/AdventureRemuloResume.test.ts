@@ -108,6 +108,46 @@ it("descarta os efeitos no quadro de morte e ignora os mesmos ids ao reviver",()
     guest.replication.dispose()
     host.replication.dispose()
 })
+it.each(["maximus","edno"])("Legião recebe só o excedente da Égide, começando por %s",first=>{
+    const {r,combat,enemy,clock,scene}=setup()
+    Object.assign(scene,{audioDirector:undefined})
+    combat.engage()
+    r.target=enemy
+    const order=[first,first==="maximus"?"edno":"maximus"]
+    for(const name of order){
+        r.memory.entries.push({id:name,name,visual:name,placement:"front",hp:0,ad:0,ap:0,roll:1,casts:0})
+    }
+    expect(r.castAbility()).toBe(true)
+    for(const name of order){
+        const dt=r.memory.wait
+        clock.nowMs+=dt
+        Object.assign(clock,{frameDeltaMs:dt})
+        r.selfUpdate(dt)
+        expect(r.memory.current?.name).toBe(name)
+    }
+    const ids=new Map<Creature,string>([[r,"remulo"]])
+    const layers=()=>{
+        const rows=pendingCombat(r,ids,clock.nowMs).replays!
+        return {legion:rows.find(row=>row.id==="maximus")!.action.legion!,
+            aegis:rows.find(row=>row.id==="edno")!.action.aegis!.shield}
+    }
+    const {legion,aegis}=layers()
+    expect(legion.phase).toBe("guard")
+    expect(legion.left).toBeGreaterThan(0)
+    expect(aegis).toBeGreaterThan(0)
+    r.takeDamage(Math.floor(aegis/2),enemy,"true")
+    const after=layers()
+    expect(after.aegis).toBeLessThan(aegis)
+    expect(after.legion).toMatchObject({left:legion.left,count:legion.count,phase:"guard"})
+    const excess=Math.ceil(legion.left/2)
+    r.takeDamage(after.aegis+excess,enemy,"true")
+    const last=layers()
+    expect(last.aegis).toBe(0)
+    expect(last.legion.left).toBeCloseTo(legion.left-excess)
+    expect(last.legion.phase).toBe("guard")
+    expect(r.shield).toBeCloseTo(last.legion.left)
+    r.emit("disengaged")
+})
 it("Égide assimilada consome só seu saldo e preserva escudo aliado na expiração",()=>{
     const {r,combat,enemy,clock,scene}=setup()
     Object.assign(scene,{audioDirector:undefined})

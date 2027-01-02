@@ -119,10 +119,10 @@ export class FallenLegion {
             this.audio.stop()
         }
     }
-    private absorb = (amount: number) => {
+    private absorb = (totalAbsorbed: number, remaining = totalAbsorbed) => {
         const s = this.state
-        if (s?.phase !== "guard") return
-        s.left = Math.min(this.u.shield, Math.max(0, s.left - amount))
+        if (s?.phase !== "guard" || remaining <= 0) return
+        s.left = Math.min(this.u.shield, Math.max(0, s.left - remaining))
         const total = s.base + 2 * stage(s.left, s.initial)
         while (total > s.count) {
             s.count += 2

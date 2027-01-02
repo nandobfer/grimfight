@@ -57,6 +57,10 @@ Na quarta revisão, `AdventureRemuloResume` passou nos 15 casos. Com dois dispar
 
 Os testes usam o Phaser simulado de `support/godric`, que carrega `Game` antes dos módulos da Aventura. A replicação usa dois pares locais em memória; a aparência em jogo renderizado e a conexão real continuam pendentes.
 
+### Plano v2 — revisão adversarial 2
+
+F5: antes da correção, nas ordens Maximus → Edno e Edno → Maximus, um golpe inteiramente absorvido pela Égide esgotou também o saldo de 90 da Legião, elevou a formação de 2 para 8 e disparou a ordem de investida. Após a correção, o primeiro golpe preservou o saldo, a formação e a guarda. O segundo esgotou a Égide e debitou da Legião somente o excedente. `__tests__/game-adventure/AdventureRemuloResume.test.ts`: 20/20.
+
 O suporte `godric` inicializa a cena com Phaser simulado antes dos registries dependentes. Os 40 casos parametrizados verificam entrada na sequência, captura de estado, identidade e descarte. O aviso de listeners simultâneos aparece na salva de Lucio; a contagem do EventBus volta ao valor inicial em cada caso. Abel e Kirido foram exercitados juntos em duas conjurações. A retomada de Jacrost preservou a fase anterior ao impacto sem nova conjuração.
 
 Ao remover em conjunto a restrição de alvo, a conversão do raio, a sincronização de escala e profundidade e o cancelamento lógico, seis testes falharam. Após restaurar o código, os 13 passaram. `pnpm atlas:creatures --check`, `pnpm atlas:fx --check` e `pnpm check:assets` passaram.
