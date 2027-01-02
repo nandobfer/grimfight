@@ -256,13 +256,26 @@ describe("retomada do chefe procedural", () => {
             a.scene.combatClock.advance(300)
             a.snapshot.save()
             const saved=read(store).floor!
+            const legacy=saved.actors.find(u=>u.army)!
+            expect(legacy.mana).toBe(0)
+            legacy.mana=a.m.maxMana
             const b=setup()
             b.snapshot.resume(saved,()=>{})
+            expect(b.m.mana).toBe(0)
+            b.m.gainMana(b.m.maxMana)
+            expect(b.m.mana).toBe(0)
             expect(b.m.army.field.size).toBe(0)
             expect(b.m.army.form.remaining).toBe(a.m.army.form.remaining)
             expect(b.m.army.form.bonus).toEqual(a.m.army.form.bonus)
             for(const k of ['attackDamage','abilityPower','attackSpeed','shield'] as const)
                 expect(b.m[k]).toBeCloseTo(a.m[k])
+            b.m.army.form.end()
+            b.m.mana=b.m.maxMana/2
+            b.snapshot.save()
+            const c=setup()
+            c.snapshot.resume(read(store).floor!,()=>{})
+            expect(c.m.mana).toBe(b.m.mana)
+            expect(c.m.army.form.bonus).toBeUndefined()
             return
         }
         const data=capture(a.king,true,'Soberana',1)
@@ -273,11 +286,18 @@ describe("retomada do chefe procedural", () => {
         caster.gainMana(caster.maxMana)
         const child=a.scene.playerTeam.minions.getChildren().find(u=>u.shadowSummoner===caster)!
         child.id='summon:2'
-        a.m.castAbility()
+        caster.health=9
+        const original=[caster.x,caster.y,caster.health]
+        a.m.gainMana(a.m.maxMana)
+        a.m.teleportTo(center.x-90,center.y)
+        caster.setPosition(center.x,center.y)
+        caster.health=caster.maxHealth
         expect(caster.active).toBe(false)
         expect(child.active).toBe(true)
         a.snapshot.save()
         const saved=read(store).floor!
+        const suspended=saved.actors.find(u=>u.id===caster.id)!
+        expect([suspended.x,suspended.y,suspended.health]).toEqual(original)
         expect(saved.actors.find(u=>u.id===child.id)?.summon?.summoner).toBe(caster.id)
         const b=setup()
         b.snapshot.resume(saved,()=>{})
@@ -288,6 +308,7 @@ describe("retomada do chefe procedural", () => {
         expect(restored.shadowSummoner).toBe(back.unit)
         b.m.army.form.end()
         expect(back.unit.active).toBe(true)
+        expect([back.unit.x,back.unit.y,back.unit.health]).toEqual(original)
         expect(restored.active).toBe(true)
     })
     it("salva a Aljava da convidada ausente após a remoção da invocação", () => {

@@ -76,6 +76,7 @@ export function spawnPoint(x: number, y: number, e: BodyExtents, b: ArenaBounds,
     const origin = clampBodyInsideArena(x, y, e, b)
     if (!obstacles.length) return origin
     const blocked = obstacles.map((o) => ({ left: o.left - e.right, right: o.right + e.left, top: o.top - e.bottom, bottom: o.bottom + e.top }))
+    if (!blocked.some(o => origin.x > o.left && origin.x < o.right && origin.y > o.top && origin.y < o.bottom)) return origin
     let best: typeof origin | null = null,
         distance = Infinity
     for (const px of [origin.x, ...blocked.flatMap((o) => [o.left, o.right])]) {

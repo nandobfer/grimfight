@@ -96,6 +96,8 @@ Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e 
 
 ## Serginho e a Guarda Real (GRI-273)
 
+O anfitrião transmite a mana vigente e a vida e posição atuais de cada sombra. Durante o clipe de retorno, `returnPoint` preserva o ponto do efeito mesmo quando a sombra já caminhou antes da captura. Quadros antigos sem o campo continuam usando a posição do sprite.
+
 O resultado da extração referencia o índice da vítima e o quadro. Dentro da janela de replicação, o convidado aguarda o cadastro da criatura (inclusive metades do Slime) e confirma o time inimigo e a visibilidade antes de apresentar a extração e o surgimento. A sincronização completa descarta pendências. O retorno é identificado por dono, conjuração e sombra durante o clipe, inclusive se Deatheater interromper a Assimilação antes da primeira captura. A transição de absorvida para ativa cobre a perda do quadro do clipe. Esses efeitos ficam fora da captura genérica. A coroa persistente usa a contagem enviada para cada dono visível, inclusive na sincronização completa, sem criar combatentes no convidado.
 
 `transformations` registra cada conjuração mesmo quando `absorbed` está vazio. A réplica só apresenta uma sucção vinculada à ocorrência do mesmo dono e sequência. Se o dono morrer antes da captura, a posição do clipe ainda ativo permite concluir a apresentação sem recriar unidades.

@@ -16,7 +16,7 @@ import type { Strike } from "../../MonsterAttacks/StrikeGeometry"
 import {monsterNames} from '../../../creature/monsters/MonsterRoster'
 import {peerCrownSize,shadowFxAt,shadowMark} from '../../../fx/SerginhoFx'
 type Minion = {
-    shadow?:{id:string;quality:string;boss:boolean;returnCast?:number}
+    shadow?:{id:string;quality:string;boss:boolean;returnCast?:number;returnPoint?:{x:number;y:number;depth:number}}
     tint?:number
     id: string
     owner: number
@@ -99,9 +99,10 @@ export class AdventureA10Events {
         const transformations:Transformation[]=[]
         const crowns:[number,number][]=[]
         for (const u of this.game.playerTeam.minions.getChildren()) {
-            if(u.royalShadow?.absorbed && u.master?.visible && u.royalShadow.owner.army.form.bonus){
+            if(u.royalShadow?.suspension && u.master?.visible && u.royalShadow.owner.army.form.bonus){
+                const {x,y}=u.royalShadow.suspension
                 absorbed.push({id:u.id,owner:this.actors.indexOf(u.master),shadow:u.royalShadow.data.id,
-                    cast:u.royalShadow.owner.army.form.occurrence,x:u.x,y:u.y,depth:u.depth})
+                    cast:u.royalShadow.owner.army.form.occurrence,x,y,depth:u.depth})
             }
             if(!u.active)continue
             if (!u.master || !u.visible) continue
@@ -111,7 +112,7 @@ export class AdventureA10Events {
                 mist: mist?.master ? mist.id : mist && this.actors.indexOf(mist),
                 id: u.id,
                 shadow:u.royalShadow?{id:u.royalShadow.data.id,quality:u.royalShadow.data.quality,boss:u.royalShadow.data.boss,
-                    returnCast:u.royalShadow.returnCast}:undefined,
+                    returnCast:u.royalShadow.returnEffect?.cast,returnPoint:u.royalShadow.returnEffect}:undefined,
                 tint:u.master.name==="silvano"||u.royalShadow?u.tintTopLeft:undefined,
                 name: u.name,
                 owner: this.actors.indexOf(u.master),
@@ -257,7 +258,9 @@ export class AdventureA10Events {
                 }
                 if(seen.cast===cast&&!seen.shadows.has(m.shadow.id)){
                     seen.shadows.add(m.shadow.id)
-                    if(!sync)shadowFxAt(this.game,entry.sprite,'return')
+                    const point=m.shadow.returnPoint
+                    if(!sync)shadowFxAt(this.game,point&&[point.x,point.y,point.depth].every(Number.isFinite)
+                        ?{...point,visible:entry.sprite.visible}:entry.sprite,'return')
                 }
             }
             if(m.shadow||this.actors[m.owner].name==="silvano")entry.sprite.setTint(m.tint??0xffffff)

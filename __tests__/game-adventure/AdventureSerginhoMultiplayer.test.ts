@@ -73,6 +73,8 @@ it('returns a shadow once when Deatheater interrupts the cast before the first s
     trait.applyModifier(host.m)
     const shadow=host.raise().unit
     shadow.id='summon:1'
+    shadow.teleportTo(90,130)
+    shadow.health=8
     const sender=setup(host,true),receiver=setup(guest,false)
     const names=['absorb','transform','return']
     const clips=names.map(k=>vi.spyOn(shadowVisuals.get(k)!,'createAnimation').mockReturnValue(k))
@@ -80,12 +82,16 @@ it('returns a shadow once when Deatheater interrupts the cast before the first s
     try{
         host.m.gainMana(host.m.maxMana)
         expect(shadow.active).toBe(false)
+        host.m.teleportTo(230,270)
         vi.spyOn(host.m,'onDieFx').mockImplementation(()=>{})
         host.m.takeDamage(1e6,host.enemy,'normal')
         expect(host.m.army.waiting).toBe(true)
         expect(shadow.active).toBe(true)
+        expect([shadow.x,shadow.y,shadow.health]).toEqual([90,130,8])
+        shadow.teleportTo(97,132)
         guest.m.active=guest.m.visible=false
         const frame=sender.special.capture()
+        expect(frame.minions[0]).toMatchObject({x:97,y:132,hp:8,shadow:{returnPoint:{x:90,y:130}}})
         receiver.combat.apply(sender.combat.capture())
         receiver.special.apply(frame)
         receiver.special.apply(sender.special.capture())
@@ -94,6 +100,7 @@ it('returns a shadow once when Deatheater interrupts the cast before the first s
         synced.apply(sender.special.capture())
         synced.dispose()
         expect(receiver.created.filter(k=>k.startsWith('fx-serginho-'))).toEqual(names.map(k=>`fx-serginho-${k}`))
+        expect(receiver.active.find(s=>s.texture.key==='fx-serginho-return')).toMatchObject({x:90,y:114})
     }finally{
         skull.mockRestore()
         for(const clip of clips)clip.mockRestore()

@@ -58,8 +58,8 @@ export class ShadowArmy {
         shadowFx(shadow.unit,boss?'aura':'mark')
         shadowFx(m,'crown')
     }
-    create(data:RoyalShadow,p:{x:number;y:number},victimItems?:Creature['items']){
-        const binding=new ShadowBinding(this.owner,data,p,victimItems)
+    create(data:RoyalShadow,p:{x:number;y:number},victimItems?:Creature['items'],suspended?:ShadowBinding['suspension']){
+        const binding=new ShadowBinding(this.owner,data,p,victimItems,suspended)
         this.field.set(data.id,binding)
         this.changed()
         return binding

@@ -171,7 +171,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             const owner=s.actors.find(o=>o.id===m.owner)?.army
             const key=`${m.owner}:${m.shadow.id}`
             requireValid(monarch&&!!owner&&!slots.has(key)&&typeof m.shadow.absorbed==='boolean'&&typeof m.shadow.revived==='boolean'&&
-                (!m.shadow.absorbed||(!a.active&&a.health>0&&!!owner.bonus))&&
+                (m.shadow.pendingReturn===undefined||m.shadow.pendingReturn===true&&m.shadow.absorbed&&!owner.bonus)&&
+                (!m.shadow.absorbed||(!a.active&&a.health>0&&(!!owner.bonus||m.shadow.pendingReturn===true)))&&
                 [...owner.guard,...owner.candidates].some(d=>d.id===m.shadow?.id&&d.species===a.name))
             slots.add(key)
         }

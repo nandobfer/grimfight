@@ -42,6 +42,11 @@ export class ShadowAssimilation {
     restore(b:ReturnType<typeof grants>,ms:number){
         this.sequence++
         this.bonus=b
+        // Older checkpoints and direct activations may still have a nonempty bar.
+        if(this.owner.mana!==0){
+            this.owner.mana=0
+            this.owner.hud?.showResource(0,this.owner.maxMana)
+        }
         this.until=combatNow(this.owner.scene)+ms
         this.rebuild()
         this.paint()

@@ -8,10 +8,11 @@ import type {Creature} from '../../Creature'
 import type {RoyalShadow} from './RoyalGuard'
 import type {Quality} from './ShadowRules'
 import type {Serginho} from '../Serginho'
-import {resolveSpawn} from '../../../systems/Movement/Spawn'
+import {findSpawnPoint,resolveSpawn} from '../../../systems/Movement/Spawn'
 import {shadowFx,shadowMark} from '../../../fx/SerginhoFx'
 
 const magicWeight=.5
+type ShadowSuspension=Readonly<{x:number;y:number;health:number}>
 export function capture(v:Creature,boss:boolean,quality:Quality,order:number):RoyalShadow{
     const source=boss?MonsterRegistry.definition(v.name).profile:v
     const base={} as CreatureBaseStats
@@ -21,10 +22,12 @@ export function capture(v:Creature,boss:boolean,quality:Quality,order:number):Ro
 }
 export class ShadowBinding {
     readonly unit
-    absorbed=false
-    returnCast?:number
+    private suspended?:ShadowSuspension
+    get suspension(){return this.suspended}
+    get absorbed(){return !!this.suspended}
+    returnEffect?:{cast:number;x:number;y:number;depth:number}
     revived=false
-    constructor(readonly owner:Serginho,readonly data:RoyalShadow,point:{x:number;y:number},victimItems?:Creature['items']){
+    constructor(readonly owner:Serginho,readonly data:RoyalShadow,point:{x:number;y:number},victimItems?:Creature['items'],suspended?:ShadowSuspension){
         const u=this.unit=MonsterRegistry.create(data.species,owner.scene)
         u.master=owner
         owner.team.minions.add(u)
@@ -64,34 +67,56 @@ export class ShadowBinding {
             }
         }
         if(owner.control)owner.scene.events.emit('adventure-summon',u)
-        this.move(point)
+        if(suspended){
+            this.restoreSuspension(suspended)
+            if(!owner.army.form.bonus)this.deferReturn()
+        }else this.move(point)
+        if(!u.scene)return
+        const events=u.scene.events
         if(u.scene?.textures?.exists?.('fx-serginho-mark')){
             if(data.boss)u.addGlow(0xaa33ff,1.5)
             const mark=shadowMark(u.scene,data)
-            const events=u.scene.events
             const follow=()=>mark.setVisible(u.active&&u.visible).setPosition(u.x,u.y+5).setDepth(u.depth+2)
             events.on('postupdate',follow)
             u.once('destroy',()=>{events.off('postupdate',follow);mark.destroy()})
         }
         u.on('died',()=>owner.army.changed())
+        u.once('destroy',()=>{
+            this.suspended=undefined
+            this.returnEffect=undefined
+            events.off('preupdate',this.retryReturn)
+        })
     }
     get walkingSpeed(){return Math.max(this.unit.speed,this.owner.speed)}
     move(point:{x:number;y:number}){
         const p=resolveSpawn(this.unit,point)
         if(p)this.unit.teleportTo(p.x,p.y)
     }
+    private restoreSuspension({x,y,health}:ShadowSuspension){
+        this.suspended={x,y,health}
+        const u=this.unit
+        u.active=u.visible=u.canBeTargeted=u.body.enable=false
+        u.hud?.setVisible(false)
+        u.markMovedOutsidePhysics()
+    }
     suspend(){
         const u=this.unit
-        this.returnCast=undefined
+        if(this.absorbed||!u.active||u.health<=0)return
+        const {x,y,health}=u
+        this.returnEffect=undefined
         shadowFx(u,'absorb',this.owner)
-        this.absorbed=true
         u.stopMoving()
         u.animator.stop()
         u.target=undefined
         u.attacking=u.casting=false
-        u.active=u.visible=u.canBeTargeted=u.body.enable=false
-        u.hud?.setVisible(false)
-        u.markMovedOutsidePhysics()
+        this.restoreSuspension({x,y,health})
+    }
+    private readonly retryReturn=()=>{
+        this.returnToField()
+        if(!this.absorbed)this.owner.army.changed()
+    }
+    private deferReturn(){
+        this.unit.scene.events.once('preupdate',this.retryReturn)
     }
     returnToField(revive=false){
         const u=this.unit
@@ -101,18 +126,29 @@ export class ShadowBinding {
             this.revived=true
             u.revive(true)
             u.health=u.maxHealth*.5
-        }else if(!this.absorbed)return
-        this.absorbed=false
+            this.move(this.owner)
+        }else{
+            const saved=this.suspended
+            if(!saved)return
+            u.scene.events.off('preupdate',this.retryReturn)
+            const point=findSpawnPoint(u,saved)
+            if(!point){
+                this.deferReturn()
+                return
+            }
+            this.suspended=undefined
+            u.health=Math.min(saved.health,u.maxHealth)
+            u.teleportTo(point.x,point.y,true)
+        }
         u.active=u.visible=u.canBeTargeted=u.body.enable=true
-        this.move(this.owner)
+        u.markMovedOutsidePhysics()
         u.hud?.setVisible(true)
         u.hud?.showHealth()
         u.idle()
         const clip=shadowFx(u,revive?'revive':'return')
         if(!revive&&clip){
-            const cast=this.owner.army.form.occurrence
-            this.returnCast=cast
-            clip.once('destroy',()=>{if(this.returnCast===cast)this.returnCast=undefined})
+            const effect=this.returnEffect={cast:this.owner.army.form.occurrence,x:u.x,y:u.y,depth:u.depth}
+            clip.once('destroy',()=>{if(this.returnEffect===effect)this.returnEffect=undefined})
         }
     }
 }

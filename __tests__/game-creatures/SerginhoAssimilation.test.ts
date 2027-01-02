@@ -1,4 +1,4 @@
-import {it,expect} from 'vitest'
+import {it,expect,vi} from 'vitest'
 import {court} from '../support/serginho'
 import {ItemRegistry} from '../../src/game/systems/Items/ItemRegistry'
 import {Slime} from '../../src/game/creature/monsters/Slime'
@@ -23,6 +23,7 @@ it('counts only living guards and candidates of this owner across a stat rebuild
     m.loseShield(1)
     const before=[m.attackDamage,m.abilityPower,m.shield]
     m.refreshStats()
+    expect(m.mana).toBe(0)
     expect([m.attackDamage,m.abilityPower,m.shield]).toEqual(before)
     expect(m.attackSpeed).toBeCloseTo(speed*(1+3*contribution.speed))
     playAnimation(m)
@@ -106,18 +107,95 @@ it('uses current owner subtotals once, respects locks and repeats without stacki
         expect(m.army.limit).toBe(limit)
         expect(m.shield).toBe(m.shieldLimit)
         playAnimation(m)
-        if(i===1)m.gainMana(m.maxMana)
+        m.gainMana(m.maxMana)
+        expect(m.mana).toBe(0)
         scene.combatClock.advance(duration-1)
         m.selfUpdate(0)
         expect(m.army.form.occurrence).toBe(i)
         scene.combatClock.advance(1)
-        m.selfUpdate(0)
+        m.selfUpdate(1)
+        expect(m.mana).toBe(0)
+        expect(m.army.form.bonus).toBeUndefined()
+        if(i===1)m.gainMana(m.maxMana)
     }
     expect(m.shield).toBe(m.shieldLimit-1)
     expect(m.attackDamage).toBeCloseTo(ad)
     expect(m.abilityPower).toBeCloseTo(ap)
     expect(m.attackSpeed).toBeCloseTo(speed)
     expect(roll).not.toHaveBeenCalled()
+})
+it('discards attack, contact and Manazane mana through the expiry frame',()=>{
+    const {m,enemy,scene,playAnimation}=court()
+    m.equipment.attach(ItemRegistry.create('manazane',scene))
+    const initial=m.mana
+    m.refreshStats()
+    const regen=m.manaPerSecond
+    m.gainMana(m.maxMana)
+    playAnimation(m)
+    expect(m.manaPerSecond).toBeGreaterThan(regen)
+    m.selfUpdate(0)
+    expect(m.army.form.remaining).toBe(duration)
+    m.onHit(enemy)
+    enemy.onHit(m)
+    expect(m.mana).toBe(0)
+    scene.combatClock.setSpeed(2)
+    m.selfUpdate(scene.combatClock.advance((duration-1)/2))
+    expect(m.mana).toBe(0)
+    expect(m.army.form.remaining).toBe(1)
+    m.selfUpdate(scene.combatClock.advance(1))
+    expect(m.army.form.bonus).toBeUndefined()
+    expect(m.mana).toBe(0)
+    m.onHit(enemy)
+    expect(m.mana).toBe(m.manaPerAttack)
+    m.gainMana(m.maxMana)
+    playAnimation(m)
+    m.manaLocked=true
+    scene.combatClock.advance(duration)
+    m.selfUpdate(1)
+    m.gainMana(m.maxMana)
+    expect(m.mana).toBe(0)
+    expect(m.manaLocked).toBe(true)
+    m.manaLocked=false
+    m.regenMana(100)
+    expect(m.mana).toBeGreaterThan(0)
+    scene.state='idle'
+    scene.playerTeam.reset()
+    expect(m.mana).toBe(initial)
+})
+it('restores each combat position and absolute life once per cast, even after a rebuild',()=>{
+    const {m,raise,playAnimation,scene}=court()
+    const a=raise().unit
+    m.army.select()
+    const b=raise().unit
+    const c=raise().unit
+    const reset=vi.fn()
+    a.body.reset=reset
+    for(const x of [80,130]){
+        a.teleportTo(x,60)
+        a.health=x/10
+        b.teleportTo(220,140)
+        b.health=1
+        c.teleportTo(210,110)
+        m.gainMana(m.maxMana)
+        playAnimation(m)
+        m.teleportTo(420,320)
+        a.setPosition(0,0)
+        a.health=a.maxHealth
+        a.frozen=true
+        b.heal(50)
+        expect(b.health).toBe(1)
+        reset.mockClear()
+        scene.combatClock.advance(duration)
+        m.selfUpdate(1)
+        m.army.form.end()
+        expect([a.x,a.y,a.health]).toEqual([x,60,x/10])
+        expect(reset).toHaveBeenCalledExactlyOnceWith(x,60)
+        expect(a.frozen).toBe(true)
+        a.frozen=false
+        expect([b.x,b.y,b.health]).toEqual([220,140,1])
+        expect([c.x,c.y,c.health]).toEqual([210,110,c.maxHealth])
+        expect(m.army.live.map(s=>s.unit)).toEqual([a,b,c])
+    }
 })
 it('absorbs live units once, and restores health and external shield',()=>{
     const {m,raise}=court()
@@ -137,4 +215,38 @@ it('absorbs live units once, and restores health and external shield',()=>{
     expect(s.unit.health).toBe(12)
     expect(s.unit.active).toBe(true)
     expect(m.attackDamage).toBe(ad)
+})
+
+it('projects only blocked returns and retries an impossible placement without losing the guard',()=>{
+    const {m,scene,raise}=court()
+    const s=raise()
+    m.army.select()
+    const u=s.unit
+    u.setScale(1)
+    Object.assign(u,{originX:.5,originY:.5,width:20,height:20})
+    Object.assign(u.body,{sourceWidth:20,sourceHeight:20,offset:{x:0,y:0}})
+    const wall={left:80,right:140,top:50,bottom:170}
+    const bounds={left:0,top:0,right:400,bottom:400}
+    u.teleportTo(82,100)
+    m.gainMana(m.maxMana)
+    Object.assign(scene,{arenaBounds:bounds,walls:{getChildren:()=>[{body:wall}]}})
+    u.maxHealth/=2
+    m.army.form.end()
+    expect([u.x,u.y,u.health]).toEqual([70,100,u.maxHealth])
+    s.suspend()
+    bounds.right=1
+    s.returnToField()
+    expect(s.absorbed).toBe(true)
+    expect(u.scene).toBe(scene)
+    bounds.right=400
+    scene.events.emit('preupdate')
+    expect(s.absorbed).toBe(false)
+    expect([u.x,u.y,u.active]).toEqual([70,100,true])
+    s.suspend()
+    bounds.right=1
+    s.returnToField()
+    m.army.clear()
+    scene.events.emit('preupdate')
+    expect(s.suspension).toBeUndefined()
+    expect(u.active).toBe(false)
 })

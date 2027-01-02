@@ -58,6 +58,10 @@ it.each([false,true])('casts between consecutive attacks without new kills (prev
     scene.state='fighting'
     const s=id?m.army.field.get(id):undefined
     if(guard)expect(s?.unit.active).toBe(true)
+    if(s){
+        s.unit.teleportTo(75,65)
+        s.unit.health=7
+    }
     m.teleportTo(0,0)
     m.target=enemy
     let casts=0
@@ -81,10 +85,23 @@ it.each([false,true])('casts between consecutive attacks without new kills (prev
     expect(lastPlay(m)).toBe(clip)
     expect(roll).toHaveBeenCalledTimes(Number(guard))
     playAnimation(m)
+    m.target=enemy
+    m.landAttack()
+    enemy.target=m
+    enemy.landAttack()
+    expect(m.mana).toBe(0)
+    m.teleportTo(230,120)
     scene.combatClock.advance(duration)
-    m.update(duration,0)
+    m.update(duration,16)
     expect(m.army.form.bonus).toBeUndefined()
-    if(s)expect(m.army.live).toEqual([s])
+    expect(m.mana).toBe(0)
+    expect(casts).toBe(1)
+    if(s){
+        expect(m.army.live).toEqual([s])
+        expect([s.unit.x,s.unit.y,s.unit.health]).toEqual([75,65,7])
+    }
+    m.onHit(enemy)
+    expect(m.mana).toBe(m.manaPerAttack)
 })
 it('keeps mana through preparation and never starts a cast from a lethal hit',()=>{
     const {m,scene,enemy}=court()

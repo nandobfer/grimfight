@@ -19,16 +19,23 @@ it('restores a pre-update aggregate verbatim even with no physical actors',()=>{
 it('rebuilds the same absorbed shadow and resumes the remaining combat time',()=>{
     const {m,raise,scene}=court()
     const u=raise().unit
-    m.castAbility()
+    u.teleportTo(190,140)
+    u.health=7
+    m.gainMana(m.maxMana)
     scene.combatClock.advance(500)
     const state=structuredClone(m.army.snapshot())
     const summon=summonState(u,new Map([[m,m.id]]),500)
     const next=court().m
     next.army.resume(state)
-    restoreSummon({summon,id:'summon:1',name:u.name,x:u.x,y:u.y} as ActorState,new Map([[next.id,next]]))
+    restoreSummon({summon,id:'summon:1',name:u.name,x:u.x,y:u.y,health:u.health} as ActorState,new Map([[next.id,next]]))
     expect(next.army.form.remaining).toBe(duration-500)
     next.speed=u.speed+100
     expect(next.army.field.get(state.candidates[0].id)?.unit.movementSpeed).toBe(next.speed)
     expect(next.army.field.get(state.candidates[0].id)?.absorbed).toBe(true)
     expect(next.attackDamage).toBeCloseTo(m.attackDamage)
+    next.teleportTo(310,120)
+    next.army.form.end()
+    const restored=next.army.live[0].unit
+    expect([restored.x,restored.y,restored.health]).toEqual([190,140,7])
+    expect(restored.movementSpeed).toBe(next.speed)
 })

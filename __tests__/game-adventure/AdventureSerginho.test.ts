@@ -33,7 +33,7 @@ import {AdventureEncounter} from '../../src/game/systems/Adventure/AdventureEnco
 import type {DungeonNavigation} from '../../src/game/systems/Adventure/Dungeon/DungeonNavigation'
 
 it.each([false,true])('waits for combat then spends full mana (companion: %s)',npc=>{
-    const {m,enemy,raise}=court()
+    const {m,enemy,raise,playAnimation,scene}=court()
     if(npc){
         raise()
         m.army.finish()
@@ -47,10 +47,19 @@ it.each([false,true])('waits for combat then spends full mana (companion: %s)',n
     m.gainMana(m.maxMana)
     expect(m.mana).toBe(m.maxMana)
     m.adventureCombat.contact(enemy)
+    const guard=m.army.live[0]?.unit
+    guard?.teleportTo(70,130)
     m.selfUpdate(0)
     expect(m.mana).toBe(0)
     expect(m.army.form.bonus).toBeDefined()
     expect(m.army.view().absorbed).toBe(Number(npc))
+    playAnimation(m)
+    m.teleportTo(300,180)
+    m.gainMana(m.maxMana)
+    m.selfUpdate(scene.combatClock.advance(m.army.form.remaining))
+    expect(m.mana).toBe(0)
+    expect(m.army.form.bonus).toBeUndefined()
+    if(npc)expect([guard.x,guard.y]).toEqual([70,130])
 })
 
 it('uses melee and keeps the confrontation until the shadow disengages',()=>{

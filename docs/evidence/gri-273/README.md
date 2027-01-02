@@ -1,5 +1,20 @@
 # GRI-273 — Serginho, o Monarca das Sombras
 
+## Plano v3 — mana e retorno individual
+
+Antes da correção, o teste com Manazane acumulou 15 de mana por ataque e contato, e o recálculo concedeu 20. A transformação agora termina com a barra zerada. A sombra congelada e deslocada durante a suspensão recupera `(80, 60)` com 8 de vida e, na conjuração seguinte, `(130, 60)` com 13. No cooperativo, o efeito permanece em `(90, 130)` mesmo quando o primeiro quadro já mostra a sombra em `(97, 132)` com 8 de vida.
+
+Arquivos Vitest desta rodada (Phaser simulado):
+
+- `__tests__/game-creatures/SerginhoAssimilation.test.ts`: recursos, controles, repetição, vida, geometria, tentativas e descarte.
+- `__tests__/game-creatures/SerginhoDeathEater.test.ts`: interrupção, sobreviventes e morte definitiva.
+- `__tests__/game-scene/SerginhoTower.test.ts`: ataques com e sem Guarda anterior.
+- `__tests__/game-adventure/AdventureSerginho.test.ts`: controlador e companheiro.
+- `__tests__/game-adventure/AdventureSerginhoResume.test.ts` e `__tests__/game-adventure/AdventureBossResume.test.ts`: suspensão, checkpoint de chefe e mana de saves anteriores.
+- `__tests__/game-adventure/AdventureSerginhoMultiplayer.test.ts`: captura, retorno e sincronização silenciosa.
+
+Conferência visual pendente: na Torre, repetir sozinho, com Guarda ferida e com itens de mana. Na Aventura, afastar Serginho durante a transformação. Observar a barra zerada até o fim e o retorno das sombras às posições e vidas registradas. Uma candidata extraída durante o efeito deve continuar em campo. Conferir também em partida cooperativa real. Suíte completa, TypeScript e build ficam para o GitHub Actions.
+
 ## Plano v2 — 74 testes aprovados em 10 arquivos
 
 Na reprodução da Torre, o ataque completava a mana e a atualização seguinte emitia zero eventos `cast`, com ou sem Guarda anterior. Agora emite um, sem novo abate. O teste de caminhada reproduziu velocidade de 50 para uma sombra com dono a 100. O corpo agora acompanha o dono e conserva velocidades próprias superiores. O recálculo de atributos durante a forma preserva o saldo do escudo.

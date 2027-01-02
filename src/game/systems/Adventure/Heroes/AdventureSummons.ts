@@ -14,7 +14,8 @@ export function summonState(u: Creature, ids: Map<Creature, string>, now: number
     return {
         owner,
         summoner:u.shadowSummoner&&ids.get(u.shadowSummoner),
-        shadow:u.royalShadow?{id:u.royalShadow.data.id,absorbed:u.royalShadow.absorbed,revived:u.royalShadow.revived}:undefined,
+        shadow:u.royalShadow?{id:u.royalShadow.data.id,absorbed:u.royalShadow.absorbed,revived:u.royalShadow.revived,
+            pendingReturn:u.royalShadow.absorbed&&!master.army?.form.bonus||undefined}:undefined,
         beast:u instanceof WildBeast?u.snapshot(ids):undefined,
         remaining: master instanceof Chichi ? Math.max(0, master.cloneUntil - now) : undefined,
         baseScale: u.baseScale,
@@ -37,9 +38,8 @@ export function restoreSummon(a: ActorState, units: Map<string, Creature>) {
     if(s.shadow&&owner.army){
         const data=[...owner.army.guard,...owner.army.candidates].find(d=>d.id===s.shadow?.id)
         if(!data||data.species!==a.name)return
-        const b=owner.army.create(data,a)
+        const b=owner.army.create(data,a,undefined,s.shadow.absorbed?a:undefined)
         b.unit.id=a.id
-        b.absorbed=s.shadow.absorbed
         b.revived=s.shadow.revived
         b.unit.canBeTargeted=!b.absorbed
         units.set(a.id,b.unit)

@@ -17,7 +17,8 @@ export class Serginho extends Character {
         const pct=(v:number)=>(100*v).toFixed(2).replace('.',',')+'%'
         return `[primary.main:Serginho, o Monarca das Sombras]
 [primary.main:Extração de Sombras] — Cada abate seu ou de uma sombra tenta recrutar o monstro. Destiny: melhor de ${s.destinyRolls}d20. Sucesso: ${pct(p.success)}. Comum ${pct(p.Comum)}, Elite ${pct(p.Elite)}, Soberana ${pct(p.Soberana)}. Chefes exigem 20 natural (${pct(p.Soberana)}). As mais fortes permanecem na Guarda Real. Suas sombras caminham pelo menos tão rápido quanto Serginho.
-[primary.main:Assimilação Sombria] — Mesmo sozinho, Serginho assimila a própria sombra. Também absorve todas as suas sombras vivas, incluindo a Guarda Real. Por ${duration/1000}s, cada sombra concede [error.main:${100*contribution.ad}% do seu AD], [info.main:${100*contribution.ap}% do seu AP], [success.main:${100*contribution.shield}% da sua vida máxima em escudo] e +${100*contribution.speed}% de velocidade de ataque.`
+[primary.main:Assimilação Sombria] — Mesmo sozinho, Serginho assimila a própria sombra. Também absorve todas as suas sombras vivas, incluindo a Guarda Real. Por ${duration/1000}s, cada sombra concede [error.main:${100*contribution.ad}% do seu AD], [info.main:${100*contribution.ap}% do seu AP], [success.main:${100*contribution.shield}% da sua vida máxima em escudo] e +${100*contribution.speed}% de velocidade de ataque.
+Durante a transformação, Serginho não recebe mana. Ao término, cada sombra retorna à posição que ocupava, com a mesma vida que possuía antes de ser assimilada.`
     }
     override readonly army=new ShadowArmy(this)
     private swings=0
@@ -41,8 +42,12 @@ export class Serginho extends Character {
             this.shield=Math.min(balance,this.shieldLimit)
             this.army.form.bonus.shield=Math.min(this.army.form.bonus.shield,this.shield)
         }
-        this.mana=Math.min(this.maxMana,this.mana+20)
+        this.mana=this.army?.form.bonus?0:Math.min(this.maxMana,this.mana+20)
         this.hud?.showResource(this.mana,this.maxMana)
+    }
+    override gainMana(value:number){
+        if(value>0&&this.army?.form.bonus)return
+        super.gainMana(value)
     }
     override getAttackingAnimation(){return attackVariantAt(this.swings++)}
     override canStartAbility(){
@@ -88,7 +93,8 @@ export class Serginho extends Character {
     }
     override consumePriorityShield(amount:number){return this.army.form.consume(amount)}
     override selfUpdate(delta:number){
-        if(this.army.form.bonus&&!this.army.form.remaining)this.army.form.end()
+        // Regen for this frame still belongs to the transformation that just elapsed.
         super.selfUpdate(delta)
+        if(this.army.form.bonus&&!this.army.form.remaining)this.army.form.end()
     }
 }

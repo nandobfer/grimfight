@@ -73,7 +73,8 @@ export class AdventureFloorSnapshot {
         for (const [id, u] of units) {
             // Boss summons are saved once, as `minion`; `summon` stays for the heroes' summons.
             const minion = this.flow.group.minionState(u)
-            const { name, x, y, active, health, mana, energy, rage, shield, facing, baseAttackDamage, baseAbilityPower, baseMaxHealth } = u
+            const { x, y, health } = u.royalShadow?.suspension ?? u
+            const { name, active, mana, energy, rage, shield, facing, baseAttackDamage, baseAbilityPower, baseMaxHealth } = u
             actors.push({
                 id,
                 name,
@@ -81,7 +82,7 @@ export class AdventureFloorSnapshot {
                 y,
                 active,
                 health,
-                mana,
+                mana: u.army?.form.bonus ? 0 : mana,
                 energy,
                 rage,
                 shield,
@@ -220,7 +221,7 @@ export class AdventureFloorSnapshot {
             u.teleportTo(a.x, a.y)
             u.facing = a.facing
             u.health = a.health
-            u.mana = a.mana
+            u.mana = a.army?.bonus ? 0 : a.mana
             u.rage = a.rage
             u.energy = a.energy
             u.shield = a.shield
