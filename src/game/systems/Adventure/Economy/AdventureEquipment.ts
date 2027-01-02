@@ -68,7 +68,12 @@ function make(u: Creature, i: Copy, preview: boolean, hits = 0) {
     if (i.id.includes("~")) item.temporarySource = "thiefsgloves"
     return item
 }
-// Only immutable profile values cross into a preview. No Phaser sprite, emitter or resource scope.
+import {FilomenaEvolution} from "../../../creature/classes/filomena/FilomenaEvolution"
+import {evolution} from "../../../creature/classes/filomena/FilomenaRules"
+// Use the same economy snapshot as the current stats, even if the fast frame is ahead.
+function silkPoints(u:Creature){
+    return "evolution" in u && u.evolution instanceof FilomenaEvolution ? u.evolution.points : 0
+}
 export function projectStats(u: Creature, list: Copy[], progress: Progress) {
     const sheet = Object.fromEntries(CREATURE_PROFILE_KEYS.map((k) => [k, u[k]])) as unknown as Creature
     const attributes = new CreatureAttributes(sheet)
@@ -89,6 +94,7 @@ export function projectStats(u: Creature, list: Copy[], progress: Progress) {
         (u as Character).team?.activeTraits ?? [],
         progress,
     )
+    if(u.name==="filomena")FilomenaEvolution.applyTo(sheet,evolution(progress.silkPoints??silkPoints(u)))
     if(progress.blood)sheet.addStatValue('attackDamage',progress.blood)
     sheet.addStatValue("abilityPower", progress.arcanist ?? 0)
     if(sheet.name==='reno')sheet.addStatPercent('attackDamage',100*(sheet.attackSpeed/sheet.baseAttackSpeed-1))
@@ -102,7 +108,8 @@ export function projectStats(u: Creature, list: Copy[], progress: Progress) {
 }
 export function heroProgress(u:Creature):Progress{
     const t=(u as Character).team?.activeTraits?.find(t=>t.name==='Deatheater')
-    return {blood:u.adventureCombat?.blood??0,reborn:t&&u.adventureCombat?.reborn?t.stages.get(t.activeStage)?.statsMultiplier??0:0,
+    return {...(u.name==="filomena"?{silkPoints:silkPoints(u)}:{}),
+        blood:u.adventureCombat?.blood??0,reborn:t&&u.adventureCombat?.reborn?t.stages.get(t.activeStage)?.statsMultiplier??0:0,
         protection:[...u.team?.auras??[]].reduce((sum,a)=>sum+('protectionArmor' in a?Number(a.protectionArmor):0),0)}
 }
 export function preview(u: Creature, equipped: Copy[], item: Copy, hits: Progress, gear?: AdventureEquipment) {

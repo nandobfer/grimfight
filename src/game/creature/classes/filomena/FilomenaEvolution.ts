@@ -17,7 +17,9 @@ export class FilomenaEvolution {
         }
     }
     apply(){
-        const {bonus,extra}=this.form
-        this.unit.attributes.setEvolution(bonus/100,(bonus+extra)/100)
+        FilomenaEvolution.applyTo(this.unit,this.form)
+    }
+    static applyTo(unit:Creature,{bonus,extra}:ReturnType<typeof evolution>){
+        unit.attributes.setEvolution(bonus/100,(bonus+extra)/100)
     }
 }

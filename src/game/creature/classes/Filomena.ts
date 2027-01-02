@@ -22,6 +22,7 @@ export class Filomena extends Character {
     readonly evolution=new FilomenaEvolution(this)
     web?:FilomenaWeb
     private indicator?:Phaser.GameObjects.Text
+    replicaObserved=false
     constructor(scene:Game,id:string){
         super(scene, "filomena", id)
         this.on("kill",this.killPoints)
@@ -73,7 +74,8 @@ export class Filomena extends Character {
             this.web.destroy(true)
             this.web=undefined
         }
-        if(!this.active||!this.visible||this.scene.state!=="fighting"||!this.scene.add?.text||!this.hud||this.hud.isDestroyed){
+        const presenting=this.scene.isAdventureReplica?this.replicaObserved:this.scene.state==="fighting"
+        if(!this.active||!this.visible||!presenting||!this.scene.add?.text||!this.hud||this.hud.isDestroyed){
             this.indicator?.setVisible(false)
             return
         }

@@ -4,6 +4,20 @@ import {FilomenaWeb} from "../../src/game/creature/classes/filomena/FilomenaWeb"
 import {PoisonerTrait} from "../../src/game/systems/Traits/PoisonerTrait"
 import {Dot} from "../../src/game/objects/StatusEffect/Dot"
 import {DamageLinks} from "../../src/game/creature/components/DamageLinks"
+it("compartilha o choque do veneno direto, sem retorno dos choques transmitidos",()=>{
+    const {u,enemy,add}=nest(),b=add()
+    u.setPoints(100)
+    u.castAbility()
+    const trait=new PoisonerTrait(["filomena"])
+    trait.activeStage=8
+    trait.applyModifier(u)
+    enemy.armor=b.armor=0
+    const source=vi.spyOn(enemy,"takeDamage"),other=vi.spyOn(b,"takeDamage")
+    enemy.takeDamage(100,u,"poison")
+    expect(source.mock.calls.map(([n,,type])=>[n,type])).toEqual([[100,"poison"],[80,"true"]])
+    expect(other.mock.calls.map(([n,,type])=>[n,type])).toEqual([[25,"poison"],[20,"true"],[20,"poison"],[16,"true"]])
+    trait.cleanup(u)
+})
 it("escudo, golpes simultâneos de aliado e reação tardia do item",()=>{
     const {u,enemy,add}=nest(),b=add(),c=add(80)
     u.setPoints(50)

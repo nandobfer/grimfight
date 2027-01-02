@@ -10,6 +10,7 @@ export type SilkFrame={owner:number;points:number;members:number[];remaining:num
 export class AdventureSilk {
     private readonly pulses=new Map<Creature,[Creature,Creature][]>()
     readonly pulse=(owner:Creature,from:Creature,to:Creature)=>{
+        if(!owner.visible||!from.visible||!to.visible)return
         const pending=this.pulses.get(owner)??[]
         pending.push([from,to])
         this.pulses.set(owner,pending)
@@ -37,33 +38,42 @@ export class AdventureSilk {
             if(!(u instanceof Filomena)||!u.scene.isAdventureReplica)continue
             const row=Array.isArray(rows)&&observed.has(u)?rows.find(r=>r&&actors[r.owner]===u):undefined
             if(!row||!Number.isSafeInteger(row.points)||row.points<0){
+                u.replicaObserved=false
                 u.web?.destroy()
                 u.web=undefined
                 continue
             }
             // Host supplied the actual HP and attributes; only project the form here.
+            u.replicaObserved=true
             if(row.points!==u.evolution.points){
                 u.evolution.points=row.points
                 u.evolution.form=evolution(row.points)
                 u.showEvolution()
             }
             const members=new Set<Creature>()
-            if(u.active&&Array.isArray(row.members)&&Number.isFinite(row.remaining)&&row.remaining>0&&row.remaining<=5000)
+            const active=u.active&&Array.isArray(row.members)&&Number.isFinite(row.remaining)&&row.remaining>0&&row.remaining<=5000
+            if(active)
                 for(const i of row.members){
                     const t=actors[i]
                     if(t?.active&&observed.has(t)&&t.team!==u.team)members.add(t)
                 }
             const web=u.web
-            if(web&&web.radial===row.radial&&members.size===web.members.size&&[...members].every(t=>web.members.has(t)))
+            if(active&&!full&&web&&web.radial===row.radial){
+                for(const t of web.members)if(!members.has(t)){
+                    web.members.delete(t)
+                    web.fx.remove(t)
+                }
+                for(const t of members)web.members.add(t)
                 web.syncRemaining(row.remaining)
-            else{
+            }else{
                 web?.destroy()
-                u.web=members.size?new FilomenaWeb(u,[...members],row.remaining,row.radial===true):undefined
+                u.web=active?new FilomenaWeb(u,[...members],row.remaining,row.radial===true):undefined
             }
             if(!full&&Array.isArray(row.pulses))for(const edge of row.pulses){
                 if(!Array.isArray(edge))continue
                 const from=actors[edge[0]],to=actors[edge[1]]
-                if(observed.has(from)&&members.has(to))u.web?.fx.pulse(from,to)
+                if(observed.has(from)&&observed.has(to)&&from!==to&&from.team!==u.team&&to.team!==u.team)
+                    u.web?.fx.pulse(from,to)
             }
         }
     }

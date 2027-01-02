@@ -2,7 +2,6 @@ import { Character } from "../../creature/character/Character"
 import { Creature } from "../../creature/Creature"
 import { DamageType } from "../../ui/DamageNumbers"
 import { Trait } from "./Trait"
-import { DamageLinks } from "../../creature/components/DamageLinks"
 
 type TraitBoosts = "damageMultiplier"
 
@@ -37,7 +36,8 @@ export class PoisonerTrait extends Trait {
             if (damageType !== "poison") return
 
             const extraDamage = damage * values.damageMultiplier
-            DamageLinks.reaction(()=>target.takeDamage(extraDamage, character, "true", false, false, nervousSystemShockSource))
+            // Inherit the triggering hit's context: only a transmitted poison is already derived.
+            target.takeDamage(extraDamage, character, "true", false, false, nervousSystemShockSource)
         }
 
 

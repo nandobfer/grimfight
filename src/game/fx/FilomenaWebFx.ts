@@ -19,7 +19,9 @@ export class FilomenaWebFx {
         this.draw()
     }
     pulse(from:Creature,to:Creature){
-        if(this.lines)this.pulses.push({from,to,start:combatNow(this.owner.scene)})
+        const replica=this.owner.scene.isAdventureReplica
+        if(this.lines&&(from.visible||replica&&!from.active)&&(to.visible||replica&&!to.active))
+            this.pulses.push({from,to,start:combatNow(this.owner.scene)})
     }
     remove(t:Creature){
         this.marks.get(t)?.destroy()
@@ -53,7 +55,7 @@ export class FilomenaWebFx {
         }
         for(let i=this.pulses.length-1;i>=0;i--){
             const {from,to,start}=this.pulses[i],p=(now-start)/220
-            if(p>=1||!from.visible||!to.visible){this.pulses.splice(i,1);continue}
+            if(p>=1||(from.active&&!from.visible)||(to.active&&!to.visible)){this.pulses.splice(i,1);continue}
             const x=from.x+(to.x-from.x)*p,h=y(from)+(y(to)-y(from))*p
             g.lineStyle(1,0xcdff82,.75).lineBetween(from.x,y(from),to.x,y(to))
             g.fillStyle(0xf4ffad).fillCircle(x,h,3*to.scaleY)

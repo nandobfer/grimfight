@@ -103,4 +103,4 @@ Kirido integra Swift e Destiny. `Character.rollDestiny` compara tentativas compl
 
 ### Filomena (GRI-275)
 
-Filomena pertence a Destiny e Poisoner. Destiny compara tentativas completas, inclusive somas de dados; a composição conta espécies distintas. O choque de Poisoner é uma reação derivada para DamageLinks, inclusive quando a origem é uma transmissão.
+Filomena pertence a Destiny e Poisoner. Destiny compara tentativas completas, inclusive somas de dados; a composição conta espécies distintas. O choque de Poisoner herda a origem do veneno: o choque direto alimenta a teia e o de uma transmissão permanece bloqueado por `DamageLinks`.

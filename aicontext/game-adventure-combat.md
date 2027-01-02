@@ -52,4 +52,4 @@ A ordem da Legião fixa origem e direção e impede novos ataques. Imobilizaçã
 
 ### Filomena (GRI-275)
 
-A evolução de Filomena acompanha o relógio individual de combate. O desengajamento encerra rede e seda, remove as contribuições e preserva a fração de vida. O estado opcional `actions.silk` guarda pontos e rede; raízes, pulsos e voos voltam pelas ações pendentes. A Catedral usa `groupOf` do alvo principal e respeita cobertura.
+A evolução de Filomena acompanha o relógio individual de combate. O desengajamento encerra rede e seda, remove as contribuições e preserva a fração de vida. O estado opcional `actions.silk` guarda pontos e rede; raízes, pulsos e voos voltam pelas ações pendentes. A Catedral valida a cobertura do alvo principal e alcança os demais inimigos vulneráveis do mesmo `groupOf`, inclusive atrás de obstáculos.

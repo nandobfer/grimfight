@@ -1,6 +1,69 @@
 import {it,expect,vi} from "vitest"
 import {nest} from "../support/filomena"
 const {AdventureSilk}=await import("../../src/game/systems/Adventure/Multiplayer/AdventureSilk")
+const {preview,heroProgress,stats}=await import("../../src/game/systems/Adventure/Economy/AdventureEquipment")
+it("exibe o indicador do convidado em idle somente com dados observados",()=>{
+    const a=nest(),b=nest(),wire=new AdventureSilk()
+    Object.defineProperty(b.scene,"isAdventureReplica",{value:true})
+    b.scene.state="idle"
+    const label={setText:vi.fn().mockReturnThis(),setOrigin:vi.fn().mockReturnThis(),setPosition:vi.fn().mockReturnThis(),
+        setDepth:vi.fn().mockReturnThis(),setVisible:vi.fn().mockReturnThis()}
+    const text=vi.fn((_x:number,_y:number,_label:string)=>label)
+    Object.assign(b.scene.add,{text})
+    const observed=new Set([b.u])
+    for(const p of [19,25]){
+        a.u.setPoints(p)
+        wire.apply([b.u],observed,wire.capture([a.u],[0],p===19),p===19)
+        b.scene.events.emit("postupdate")
+        expect(label.setVisible).toHaveBeenLastCalledWith(true)
+    }
+    expect(text.mock.calls[0][2]).toBe("I · 19/20")
+    expect(label.setText).toHaveBeenLastCalledWith("II · 25/50")
+    wire.apply([b.u],observed,undefined,false)
+    b.scene.events.emit("postupdate")
+    expect(label.setVisible).toHaveBeenLastCalledWith(false)
+})
+it("colete preserva bônus da Rainha e AP excedente na mochila local e remota",()=>{
+    const a=nest(),b=nest(),vest={id:"i1",key:"vest"}
+    Object.defineProperty(b.scene,"isAdventureReplica",{value:true})
+    a.u.setPoints(115)
+    const current=stats(a.u),progress=structuredClone(heroProgress(a.u))
+    for(const u of [a.u,b.u]){
+        const projected=preview(u,[],vest,progress).stats!
+        expect(projected.armor).toBeGreaterThan(current.armor)
+        for(const k of ["attackDamage","abilityPower","maxHealth"] as const)expect(projected[k]).toBe(current[k])
+    }
+    expect(b.u.evolution.points).toBe(0)
+})
+it("apresenta o pulso letal observado mesmo após remover a vítima da rede",()=>{
+    const a=nest(),b=nest(),wire=new AdventureSilk()
+    const actors=[a.u,a.enemy,a.add()],guests=[b.u,b.enemy,b.add()]
+    Object.defineProperty(b.scene,"isAdventureReplica",{value:true})
+    const graphics={clear:vi.fn().mockReturnThis(),setDepth:vi.fn().mockReturnThis(),lineStyle:vi.fn().mockReturnThis(),
+        lineBetween:vi.fn(),fillStyle:vi.fn().mockReturnThis(),fillCircle:vi.fn(),destroy:vi.fn()}
+    Object.assign(b.scene,{textures:{exists:()=>true}})
+    Object.assign(b.scene.add,{graphics:()=>graphics})
+    a.u.setPoints(100)
+    a.u.castAbility()
+    const apply=(full:boolean)=>wire.apply(guests,new Set(guests),wire.capture(actors,[0,1,2],full),full)
+    apply(true)
+    const fx=b.u.web!.fx,pulse=vi.spyOn(fx,"pulse")
+    a.scene.events.on("silk-pulse",wire.pulse)
+    actors[2].health=1
+    a.enemy.takeDamage(100,a.u,"true")
+    a.scene.events.off("silk-pulse",wire.pulse)
+    expect(actors[2].active).toBe(false)
+    guests[2].active=guests[2].visible=false
+    apply(false)
+    expect(b.u.web!.members.has(guests[2])).toBe(false)
+    expect(pulse).toHaveBeenCalledWith(b.enemy,guests[2])
+    b.scene.events.emit("postupdate")
+    expect(graphics.fillCircle).toHaveBeenCalledOnce()
+    apply(true)
+    b.scene.events.emit("postupdate")
+    expect(graphics.fillCircle).toHaveBeenCalledOnce()
+    expect(pulse).toHaveBeenCalledOnce()
+})
 it("filtra membros e pulsos; reconexão só reconstrói estado",()=>{
     const a=nest(),b=nest(),wire=new AdventureSilk()
     const actors=[a.u,a.enemy,a.add(),a.add(70)],guests=[b.u,b.enemy,b.add(),b.add(70)]

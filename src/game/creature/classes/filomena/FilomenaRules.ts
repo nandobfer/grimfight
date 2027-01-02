@@ -1,5 +1,5 @@
 import type {Creature} from "../../Creature"
-import {eligibleVictim,groupOf} from "../LastRites"
+import {eligibleVictim,groupOf,vulnerable} from "../LastRites"
 
 export const forms=[
     {key:"filomena",name:"Aranhinha",spell:"Cuspe Venenoso",threshold:0,bonus:0,root:0,web:0},
@@ -22,8 +22,11 @@ export const radius=128
 export function victims(owner:Creature,primary:Creature,index:number){
     const distance=(t:Creature)=>Math.hypot(t.x-primary.x,t.y-primary.y)
     const group=groupOf(primary)
-    const others=owner.getEnemyTeam().getChildren(true,true).filter(t=>t!==primary&&eligibleVictim(owner,t)&&
-        (index===3 ? owner.scene.usesBoard!==false || !!group && groupOf(t)===group : distance(t)<=radius))
+    const others=owner.getEnemyTeam().getChildren(true,true).filter(t=>{
+        if(t===primary)return false
+        if(index===3)return vulnerable(t)&&(owner.scene.usesBoard!==false || !!group && groupOf(t)===group)
+        return eligibleVictim(owner,t)&&distance(t)<=radius
+    })
     if(index===2)others.sort((a,b)=>{
         const left=a.control?.encounterId??a.id,right=b.control?.encounterId??b.id
         return distance(a)-distance(b)||(left<right?-1:left>right?1:0)
