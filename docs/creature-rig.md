@@ -366,3 +366,7 @@ Maximus mantém o rig humanoide armado e os ataques originais. No clipe `casting
 ### Filomena (GRI-275)
 
 As formas de Filomena usam o esqueleto articulado de aranha e peças próprias em `assets-src/creatures/filomena/`. O desenho da Rainha tem torso e cabelo direcionais. As formas usam a mesma sequência de nomes de quadro para preservar a fase na troca de textura. Apenas a forma inicial gera portrait.
+
+## Serginho
+
+As formas `serginho` e `serginho_assimilated` compartilham poses, nomes dos quadros e impactos. A troca de textura acompanha a animação atual. Veja a comparação com Godric em [GRI-273](evidence/gri-273/README.md).

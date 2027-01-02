@@ -101,3 +101,19 @@ O protocolo que inclui Filomena no catálogo e replica a seda exige versões com
 A réplica reconstrói a trama a partir da origem e do tempo restante, mesmo em duelo. A geometria é local e respeita a visão do piso. Uma mudança de origem substitui a estrutura anterior. Os pulsos pendentes têm uma camada independente.
 
 `AdventureSilk` projeta os pontos e o tempo da conexão para os atores do quadro. O indicador segue a observação da réplica mesmo com a cena em `idle`. A mochila compara equipamentos com os pontos da mesma atualização econômica dos atributos. Pulsos visíveis no impacto exigem ambas as pontas observadas, inclusive quando uma delas acabou de morrer. A réplica anima esses pulsos até o fim mesmo quando os fios expiram antes da captura. A sincronização completa descarta pulsos anteriores. Os sprites dos projéteis e metamorfoses usam o fluxo de efeitos de combate.
+
+## Serginho e a Guarda Real (GRI-273)
+
+O anfitrião transmite a mana vigente e a vida e posição atuais de cada sombra. Durante o clipe de retorno, `returnPoint` preserva o ponto do efeito mesmo quando a sombra já caminhou antes da captura. Quadros antigos sem o campo continuam usando a posição do sprite.
+
+O resultado da extração referencia o índice da vítima e o quadro. Dentro da janela de replicação, o convidado aguarda o cadastro da criatura (inclusive metades do Slime) e confirma o time inimigo e a visibilidade antes de apresentar a extração e o surgimento. A sincronização completa descarta pendências. O retorno é identificado por dono, conjuração e sombra durante o clipe, inclusive se Deatheater interromper a Assimilação antes da primeira captura. A transição de absorvida para ativa cobre a perda do quadro do clipe. Esses efeitos ficam fora da captura genérica. A coroa persistente usa a contagem enviada para cada dono visível, inclusive na sincronização completa, sem criar combatentes no convidado.
+
+`transformations` registra cada conjuração mesmo quando `absorbed` está vazio. A réplica só apresenta uma sucção vinculada à ocorrência do mesmo dono e sequência. Se o dono morrer antes da captura, a posição do clipe ainda ativo permite concluir a apresentação sem recriar unidades.
+
+`AdventureA10Events` é a única fonte da sucção e da transformação no convidado. `AdventureCombatEvents` exclui esses sprites da captura e da aplicação genéricas, inclusive em sincronizações completas.
+
+Se a forma terminar antes do clipe de transformação, a captura continua enviando a ocorrência com as posições originais até a destruição do sprite. A réplica usa `visualOnly` para desenhar os efeitos sem manter sombras suspensas nem bloquear seu retorno.
+
+O anfitrião resolve a extração. A réplica recebe o resultado associado à vítima e ao andar, a forma no quadro de combate, as sombras visíveis em AdventureA10Events e a composição na ficha. As mudanças de rolagens de Destiny invalidam a ficha dos personagens afetados.
+
+Cada quadro da Assimilação identifica a conjuração por dono e sequência. Para cada sombra absorvida, envia ID de invocação, ID permanente, posição e profundidade. O convidado apresenta uma transformação por conjuração e uma sucção por sombra mesmo que tenha perdido o quadro da unidade viva. A sincronização completa registra a ocorrência silenciosamente. O retorno usa o vínculo da sombra com o dono.

@@ -42,3 +42,7 @@ Herói e companheiro corpo a corpo. Penitência exige alvo elegível e respeita 
 ### Kirido — GRI-272
 
 Kirido (Duas espadas) participa como herói ou companheiro corpo a corpo. Cada impacto consulta a elegibilidade do controlador; Aurora conserva a vítima inicial. `AdventurePendingCombat` salva a duração restante e a referência da segunda lâmina enquanto pendente, junto do progresso da animação. A ausência de `dual` representa a forma normal em saves antigos. O anfitrião replica a forma nos frames e os gestos e percentuais como resultados transitórios. O convidado só apresenta esses resultados.
+
+## Serginho e a Guarda Real (GRI-273)
+
+Serginho usa o ataque básico corpo a corpo e a mesma regra de extração como herói e companheiro. A ficha publica capacidade, integrantes, candidatas, atributos, itens e estado de cada sombra.

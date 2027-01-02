@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "serginho-aura-0": {
+      "frame": {
+        "x": 77,
+        "y": 269,
+        "w": 31,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 31,
+        "w": 31,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-aura-1": {
+      "frame": {
+        "x": 42,
+        "y": 269,
+        "w": 33,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 30,
+        "w": 33,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-aura-2": {
+      "frame": {
+        "x": 2,
+        "y": 269,
+        "w": 38,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 27,
+        "y": 28,
+        "w": 38,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-aura-3": {
+      "frame": {
+        "x": 105,
+        "y": 214,
+        "w": 42,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 26,
+        "w": 42,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-aura-4": {
+      "frame": {
+        "x": 56,
+        "y": 214,
+        "w": 47,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 22,
+        "w": 47,
+        "h": 47
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-aura-5": {
+      "frame": {
+        "x": 2,
+        "y": 214,
+        "w": 52,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 19,
+        "w": 52,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-aura-6": {
+      "frame": {
+        "x": 69,
+        "y": 151,
+        "w": 59,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 16,
+        "w": 59,
+        "h": 58
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-aura-7": {
+      "frame": {
+        "x": 2,
+        "y": 151,
+        "w": 65,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 14,
+        "w": 65,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-aura-8": {
+      "frame": {
+        "x": 77,
+        "y": 82,
+        "w": 69,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 12,
+        "w": 69,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-aura-9": {
+      "frame": {
+        "x": 2,
+        "y": 82,
+        "w": 73,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 11,
+        "w": 73,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-aura-10": {
+      "frame": {
+        "x": 83,
+        "y": 2,
+        "w": 75,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 8,
+        "w": 75,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-aura-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 79,
+        "h": 78
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 79,
+        "h": 78
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "serginho-aura-0",
+      "serginho-aura-1",
+      "serginho-aura-2",
+      "serginho-aura-3",
+      "serginho-aura-4",
+      "serginho-aura-5",
+      "serginho-aura-6",
+      "serginho-aura-7",
+      "serginho-aura-8",
+      "serginho-aura-9",
+      "serginho-aura-10",
+      "serginho-aura-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 24,
+      "loop": false,
+      "phases": [
+        [
+          "flash",
+          0
+        ]
+      ],
+      "duration": 500
+    }
+  },
+  "meta": {
+    "id": "serginho-aura",
+    "version": 1,
+    "seed": 282,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 160,
+      "h": 309
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 12
+  }
+}

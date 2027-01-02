@@ -18,12 +18,16 @@ import { EnemyTeam } from "../../src/game/creature/monsters/EnemyTeam"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { skeletonSummons } from "../../src/game/creature/monsters/MonsterRoster"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
+import { Lich } from "../../src/game/creature/monsters/Lich"
 import type { SkeletonCryomancer } from "../../src/game/creature/monsters/SkeletonCryomancer"
 import type { SkeletonPyromancer } from "../../src/game/creature/monsters/SkeletonPyromancer"
 import { Slime, slimeSplitHealthThreshold } from "../../src/game/creature/monsters/Slime"
 import type { Creature } from "../../src/game/creature/Creature"
 import type { Game } from "../../src/game/scenes/Game"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
+import {AdventureCompanion} from '../../src/game/systems/Adventure/Party/AdventureCompanion'
+import {AdventureCombatState} from '../../src/game/systems/Adventure/AdventureCombatState'
+import {guardsRaised,reinforcementLimits} from '../../src/game/systems/MonsterAttacks/EnemyGuards'
 import { AdventureSpeciesAbility } from '../../src/game/systems/Adventure/AdventureSpeciesAbility'
 import { hit } from '../../src/game/systems/MonsterAttacks/StrikeGeometry'
 import { bodiesOverlap, placedBody } from '../../src/game/systems/MonsterAttacks/TowerStrikePlacement'
@@ -46,6 +50,8 @@ import { AdventureExperience } from "../../src/game/systems/Adventure/Expedition
 import { CombatClock } from "../../src/game/systems/CombatClock"
 import { AdventureWarningRelay } from "../../src/game/systems/Adventure/Expedition/AdventureWarningRelay"
 import type { Strike } from "../../src/game/systems/Adventure/Expedition/AdventureStrike"
+import {Serginho} from '../../src/game/creature/classes/Serginho'
+import {capture} from '../../src/game/creature/classes/serginho/ShadowBinding'
 
 const config = { theme: "dark-dungeon", size: "small", seed: 4, floor: 2 } as const
 const catalog = { components: () => ["bow"], completed: () => ["armor"], combinationResultFor: () => null }
@@ -155,6 +161,223 @@ function nevascaDrops(target: Creature) {
 }
 
 describe("retomada do chefe procedural", () => {
+    it.each(['lich','slime','forest_spider'])('retoma a habilidade real da sombra de %s e seus efeitos',species=>{
+        const store=storage()
+        onTestFinished(()=>vi.unstubAllGlobals())
+        const plan=planFor('skeleton_necromancer')
+        const setup=()=>{
+            const a=floor(plan,store)
+            const m=new Serginho(a.scene,'hero2')
+            m.stance='middle'
+            a.scene.playerTeam.add(m)
+            m.refreshStats()
+            m.setPosition(center.x+60,center.y)
+            a.authority.players.set('guest',a.roster.seat('serginho').wallet)
+            Object.assign(a.party,{humans:[{seat:'serginho',unit:m,encounter:{playerId:'guest'}}]})
+            Object.assign(a.scene.time,{delayedCall:(ms:number)=>({remove(){},getRemaining:()=>ms})})
+            let serial=0
+            Object.assign(a.scene,{events:new Phaser.Events.EventEmitter(),arenaBounds:{left:0,top:0,right:4096,bottom:4096}})
+            const encounter=new AdventureEncounter('test','guest')
+            m.control=new AdventureCompanion(m,encounter,nav,0)
+            a.scene.events.on('adventure-summon',(u:Creature)=>{
+                u.id=`summon:${++serial}`
+                const ai=new AdventureCompanion(u,encounter,nav,1)
+                ai.leader=m
+                u.control=ai
+                u.adventureCombat=new AdventureCombatState(u,()=>{})
+            })
+            return {...a,m}
+        }
+        let a=setup()
+        a.group.begin()
+        const data=capture(MonsterRegistry.create(species,a.scene),species!=='forest_spider','Soberana',1)
+        a.m.army.load([data])
+        let caster=a.m.army.create(data,a.m).unit
+        if(species==='forest_spider')caster.teleportTo(a.king.x+24,a.king.y)
+        caster.target=a.king
+        caster.health*=.6
+        expect(caster.maxMana).toBeGreaterThan(0)
+        caster.gainMana(caster.maxMana)
+        expect(caster.mana).toBe(0)
+        if(species==='lich'||species==='forest_spider'){
+            a.scene.combatClock.advance(100)
+            caster.update(100,100)
+            if(species==='forest_spider'){
+                caster.adventureCombat!.engage()
+                a.m.gainMana(a.m.maxMana)
+                expect(caster.active).toBe(false)
+            }
+            a.snapshot.save()
+            const mid=read(store).floor!
+            const warning=mid.actors.find(u=>u.id===caster.id)?.actions.shadowCast?.strike
+            if(!warning)throw Error('Aviso da sombra perdido')
+            expect(warning.remaining).toBe(warning.duration-100)
+            const resumed=setup()
+            resumed.snapshot.resume(mid,()=>{})
+            resumed.snapshot.resumeActions(mid)
+            const shadow=resumed.m.army.field.get(data.id)!.unit
+            if(species==='forest_spider'){
+                expect(shadow.active).toBe(false)
+                expect(shadow.casting).toBe(false)
+                resumed.snapshot.save()
+                expect(read(store).floor!.actors.find(u=>u.id===caster.id)?.actions.shadowCast?.strike).toEqual(warning)
+                for(const game of [a,resumed]){
+                    const spider=game.m.army.field.get(data.id)!.unit
+                    Object.assign(game.scene,{combatProximity:permissive({queryCircle:()=>[game.king],queryAvoidanceNeighbors:()=>[]})})
+                    game.m.army.form.end()
+                    expect(Math.hypot(spider.x-game.king.x,spider.y-game.king.y)).toBeLessThan(spider.calculateAttackRange())
+                    const attack=vi.spyOn(spider,'startAttack')
+                    const velocity=vi.spyOn(spider,'setVelocity')
+                    const damage=vi.spyOn(game.king,'takeDamage')
+                    const advance=(ms:number)=>{
+                        game.scene.combatClock.advance(ms)
+                        spider.update(0,ms)
+                    }
+                    advance(warning.remaining-1)
+                    expect(attack).not.toHaveBeenCalled()
+                    expect(velocity.mock.calls.some(([x,y])=>!!x||!!y)).toBe(false)
+                    expect(spider.casting).toBe(true)
+                    expect(spider.mana).toBe(0)
+                    expect(damage).not.toHaveBeenCalled()
+                    advance(1)
+                    expect(attack).not.toHaveBeenCalled()
+                    expect(velocity.mock.calls.some(([x,y])=>!!x||!!y)).toBe(false)
+                    expect(game.king.webbed).toBe(true)
+                    expect(spider.casting).toBe(false)
+                    advance(1)
+                    expect(damage).toHaveBeenCalledOnce()
+                }
+                return
+            }
+            Object.assign(resumed.scene,{combatProximity:permissive({queryCircle:()=>[resumed.king],queryAvoidanceNeighbors:()=>[]})})
+            expect(shadow.casting).toBe(true)
+            expect(shadow.mana).toBe(0)
+            if(!(shadow instanceof Lich))throw Error('Lich ausente')
+            const impact=vi.spyOn(shadow,'onBossStrike')
+            const step=(ms:number)=>{
+                resumed.scene.combatClock.advance(ms)
+                shadow.update(0,ms)
+            }
+            step(warning.remaining-1)
+            expect(impact).not.toHaveBeenCalled()
+            step(1)
+            expect(impact).toHaveBeenCalledOnce()
+            step(1)
+            expect(impact).toHaveBeenCalledOnce()
+            expect(guardsRaised.get(shadow)).toBe(1)
+            a=resumed
+            caster=shadow
+        }
+        const child=a.scene.playerTeam.minions.getChildren().find(u=>u!==caster)!
+        expect(child.active).toBe(true)
+        a.snapshot.save()
+        const saved=read(store).floor!
+        expect(saved.actors.find(u=>u.id===caster.id)?.actions.shadowCast).toBeUndefined()
+        expect(saved.actors.find(u=>u.id===child.id)?.summon?.summoner).toBe(caster.id)
+        const b=setup()
+        b.snapshot.resume(saved,()=>{})
+        b.snapshot.resumeActions(saved)
+        const back=b.m.army.field.get(data.id)!.unit
+        const restored=b.scene.playerTeam.minions.getChildren().find(u=>u.id===child.id)!
+        expect(restored.shadowSummoner).toBe(back)
+        if(species==='lich'){
+            expect(guardsRaised.get(back)).toBe(1)
+            expect(restored.name).toBe('skeleton')
+            b.snapshot.save()
+            guardsRaised.set(back,reinforcementLimits.lich.total+1)
+            expect(()=>b.snapshot.save()).toThrow()
+            expect(read(store).floor!.actors.find(u=>u.id===caster.id)?.raised).toBe(1)
+        }else{
+            for(const [old,unit] of [[caster,back],[child,restored]]){
+                if(!(old instanceof Slime&&unit instanceof Slime))throw Error('Slime ausente')
+                expect(old.splitGeneration).toBeGreaterThan(0)
+                expect(old.splitRemaining).toBeGreaterThan(0)
+                for(const key of ['baseScale','scaleX','maxHealth','health','splitGeneration','splitRemaining','isClone'] as const)
+                    expect(unit[key]).toBe(old[key])
+                expect(unit.isInvulnerable).toBe(true)
+            }
+        }
+        back.destroy(true)
+        expect(restored.active).toBe(false)
+    })
+    it.each([false,true])('retoma Assimilação no chefe (Guarda com auxiliar: %s)',withGuard=>{
+        const store=storage()
+        onTestFinished(()=>{vi.unstubAllGlobals()})
+        const plan=planFor('skeleton_necromancer')
+        const setup=()=>{
+            const a=floor(plan,store)
+            const m=new Serginho(a.scene,'hero2')
+            m.stance='middle'
+            a.scene.playerTeam.add(m)
+            m.refreshStats()
+            m.setPosition(center.x+60,center.y)
+            a.authority.players.set('guest',a.roster.seat('serginho').wallet)
+            Object.assign(a.party,{humans:[{seat:'serginho',unit:m,encounter:{playerId:'guest'}}]})
+            return {...a,m}
+        }
+        const a=setup()
+        a.group.begin()
+        if(!withGuard){
+            a.m.gainMana(a.m.maxMana)
+            expect(a.m.army.form.bonus).toBeDefined()
+            a.scene.combatClock.advance(300)
+            a.snapshot.save()
+            const saved=read(store).floor!
+            const legacy=saved.actors.find(u=>u.army)!
+            expect(legacy.mana).toBe(0)
+            legacy.mana=a.m.maxMana
+            const b=setup()
+            b.snapshot.resume(saved,()=>{})
+            expect(b.m.mana).toBe(0)
+            b.m.gainMana(b.m.maxMana)
+            expect(b.m.mana).toBe(0)
+            expect(b.m.army.field.size).toBe(0)
+            expect(b.m.army.form.remaining).toBe(a.m.army.form.remaining)
+            expect(b.m.army.form.bonus).toEqual(a.m.army.form.bonus)
+            for(const k of ['attackDamage','abilityPower','attackSpeed','shield'] as const)
+                expect(b.m[k]).toBeCloseTo(a.m[k])
+            b.m.army.form.end()
+            b.m.mana=b.m.maxMana/2
+            b.snapshot.save()
+            const c=setup()
+            c.snapshot.resume(read(store).floor!,()=>{})
+            expect(c.m.mana).toBe(b.m.mana)
+            expect(c.m.army.form.bonus).toBeUndefined()
+            return
+        }
+        const data=capture(a.king,true,'Soberana',1)
+        a.m.army.load([data])
+        const caster=a.m.army.create(data,a.m).unit
+        caster.id='summon:1'
+        caster.target=a.king
+        caster.gainMana(caster.maxMana)
+        const child=a.scene.playerTeam.minions.getChildren().find(u=>u.shadowSummoner===caster)!
+        child.id='summon:2'
+        caster.health=9
+        const original=[caster.x,caster.y,caster.health]
+        a.m.gainMana(a.m.maxMana)
+        a.m.teleportTo(center.x-90,center.y)
+        caster.setPosition(center.x,center.y)
+        caster.health=caster.maxHealth
+        expect(caster.active).toBe(false)
+        expect(child.active).toBe(true)
+        a.snapshot.save()
+        const saved=read(store).floor!
+        const suspended=saved.actors.find(u=>u.id===caster.id)!
+        expect([suspended.x,suspended.y,suspended.health]).toEqual(original)
+        expect(saved.actors.find(u=>u.id===child.id)?.summon?.summoner).toBe(caster.id)
+        const b=setup()
+        b.snapshot.resume(saved,()=>{})
+        const back=b.m.army.field.get(data.id)!
+        expect(back.absorbed).toBe(true)
+        const restored=b.scene.playerTeam.minions.getChildren().find(u=>u.id===child.id)!
+        expect(restored.active).toBe(true)
+        expect(restored.shadowSummoner).toBe(back.unit)
+        b.m.army.form.end()
+        expect(back.unit.active).toBe(true)
+        expect([back.unit.x,back.unit.y,back.unit.health]).toEqual(original)
+        expect(restored.active).toBe(true)
+    })
     it("salva a Aljava da convidada ausente após a remoção da invocação", () => {
         const store = storage()
         try {

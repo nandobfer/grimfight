@@ -36,7 +36,7 @@ export class CreatureCombat {
     /** Starts the attack animation; its impact frame lands the attack exactly once. */
     startAttack() {
         const owner = this.owner
-        if (owner.attacking || owner.casting || !owner.target?.active || owner.attackLocked || owner.frozen) {
+        if (owner.royalShadow?.absorbed || owner.attacking || owner.casting || !owner.target?.active || owner.attackLocked || owner.frozen) {
             return
         }
 
@@ -131,6 +131,7 @@ export class CreatureCombat {
     }
 
     takeDamage(damage: number, attacker: Creature, incomingType: DamageType, crit = false, emit: DamageEvents = true, source = "Attack", origin?: DamageOrigin) {
+        if(this.owner.royalShadow?.absorbed||attacker.royalShadow?.absorbed)return 0
         if (this.isOutOfBattle()) return 0
 
         const owner = this.owner
@@ -192,6 +193,7 @@ export class CreatureCombat {
         }
 
         if (owner.health <= 0) {
+            if(owner.active)(attacker.army??attacker.royalShadow?.owner.army)?.extract(owner)
             owner.die()
             attacker.emit("kill", owner)
             return finalDamage

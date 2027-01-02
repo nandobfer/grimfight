@@ -74,7 +74,8 @@ export class AdventureFloorSnapshot {
         for (const [id, u] of units) {
             // Boss summons are saved once, as `minion`; `summon` stays for the heroes' summons.
             const minion = this.flow.group.minionState(u)
-            const { name, x, y, active, health, mana, energy, rage, shield, facing, baseAttackDamage, baseAbilityPower, baseMaxHealth } = u
+            const { x, y, health } = u.royalShadow?.suspension ?? u
+            const { name, active, mana, energy, rage, shield, facing, baseAttackDamage, baseAbilityPower, baseMaxHealth } = u
             actors.push({
                 id,
                 name,
@@ -82,12 +83,13 @@ export class AdventureFloorSnapshot {
                 y,
                 active,
                 health,
-                mana,
+                mana: u.army?.form.bonus ? 0 : mana,
                 energy,
                 rage,
                 shield,
                 facing,
                 target: u.target && ids.get(u.target),
+                army:u.army?.snapshot(),
                 actions: pendingCombat(u, ids, now),
                 raised: guardsRaised.get(u),
                 summon: minion || agents.has(u) ? undefined : summonState(u, ids, now),
@@ -97,13 +99,14 @@ export class AdventureFloorSnapshot {
                 combat: u.adventureCombat?.snapshot(now),
                 bases: agents.has(u) || id === "king" || id.startsWith("king:") ? { baseAttackDamage, baseAbilityPower, baseMaxHealth } : undefined,
                 lineage: this.flow.group.lineageState(u),
-                brood: agents.has(u) && u instanceof Slime ? {
+                brood: u instanceof Slime && (agents.has(u) || (u.royalShadow||u.shadowSummoner)&&u.splitGeneration>0) ? {
                     generation: u.splitGeneration, scale: u.baseScale, maxHealth: u.maxHealth,
                     remaining: u.splitRemaining || undefined,
                 } : undefined,
                 minion,
                 items: [...u.items].flatMap((i) =>
-                    i.expedition ? [{ id: i.id, hits: i.expedition.hits, elapsed: i.expedition.elapsed,armed:u.pendingAttackBonuses.has(i.scopeKey)||undefined }] : [],
+                    i.expedition ? [{ id: i.id, hits: i.expedition.hits, elapsed: i.expedition.elapsed,armed:u.pendingAttackBonuses.has(i.scopeKey)||undefined,
+                        ...(u.royalShadow?{spent:!!i.expedition.spent}:{}) }] : [],
                 ),
             })
         }
@@ -192,12 +195,12 @@ export class AdventureFloorSnapshot {
         this.sight.resume(s.memory)
         party.resumeSelection(s.selection)
         const agents = new Map(this.groups.flatMap((g) => g.agents.map((a) => [a.spawn.id, a] as const)))
-        for (const a of s.actors) {
+        // A restored auxiliary needs its shadow caster, which in turn needs the owner's army.
+        const rank=(a:ActorState)=>a.summon?.summoner?2:a.summon?1:0
+        for (const a of [...s.actors].sort((a,b)=>rank(a)-rank(b))) {
             if (a.summon) restoreSummon(a, units)
             const u = units.get(a.id)
             if (!u) continue
-            if (a.raised !== undefined) guardsRaised.set(u,a.raised)
-            if(u instanceof Filomena)u.setPoints(a.actions.silk?.points??0)
             if (a.bases) {
                 u.baseMaxHealth = a.bases.baseMaxHealth
                 u.baseAbilityPower = a.bases.baseAbilityPower
@@ -205,17 +208,27 @@ export class AdventureFloorSnapshot {
                 u.refreshStats()
             }
             if (battle && a.id === "king") this.flow.group.restoreOriginal(a.lineage)
-            if (a.brood && u instanceof Slime) u.restoreSplit(a.brood.generation,a.brood.scale,a.brood.maxHealth,a.id.startsWith('half:'))
+            if (a.brood && !a.summon && u instanceof Slime) u.restoreSplit(a.brood.generation,a.brood.scale,a.brood.maxHealth,a.id.startsWith('half:'))
             if(a.summon?.beast && !u.adventureCombat)this.economy.gear.rebuild(u)
             if (a.combat && u.adventureCombat) {
                 u.adventureCombat.resume(a.combat, now)
                 restoreItemProgress(u, a.items)
+                if(a.summon?.shadow){
+                    u.refreshStats()
+                    for(const i of u.items)i.restoreEquipmentStacks?.(u)
+                }
                 if (!a.summon||a.summon.beast) this.economy.gear.rebuild(u)
             }
+            // The species reset during equipment reconstruction clears these combat values.
+            if (a.raised !== undefined) guardsRaised.set(u,a.raised)
+            if(u instanceof Filomena)u.setPoints(a.actions.silk?.points??0)
+            if (a.brood && a.summon && u instanceof Slime)
+                u.restoreSplit(a.brood.generation,a.brood.scale,a.brood.maxHealth,!!a.summon.summoner)
+            if(a.army)u.army?.resume(a.army)
             u.teleportTo(a.x, a.y)
             u.facing = a.facing
             u.health = a.health
-            u.mana = a.mana
+            u.mana = a.army?.bonus ? 0 : a.mana
             u.rage = a.rage
             u.energy = a.energy
             u.shield = a.shield
@@ -254,7 +267,7 @@ export class AdventureFloorSnapshot {
                 u.health = actor.health
                 u.hud?.showHealth()
             }
-            if (u instanceof Slime && u.active && actor.brood?.remaining) {
+            if (u instanceof Slime && (u.active||u.royalShadow?.absorbed) && actor.brood?.remaining) {
                 // The division owns its targeting lock; don't schedule a second release.
                 u.resumeDivision(actor.brood.remaining)
                 resumeCombat(u, { ...actor.actions, hidden: 0 }, units)
@@ -272,5 +285,6 @@ export function restoreItemProgress(u: Creature, items: ActorState["items"]) {
         if (p.armed && i instanceof LichBane) i.arm(u)
         i.expedition.hits = p.hits
         i.expedition.elapsed = p.elapsed
+        if(u.royalShadow)i.expedition.spent='spent' in p&&p.spent===true
     }
 }

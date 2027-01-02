@@ -14,16 +14,18 @@ it("recusa o convite anterior à Filomena antes de admitir o convidado",async()=
     expect(admit).not.toHaveBeenCalled()
     expect(trigger).toHaveBeenCalledWith("client-grim",{id,epoch,v:version,error:messages.version})
 })
-it("o convidado da mesma versão recebe a escolha de Filomena pelo anfitrião",()=>{
+it("o lobby da mesma versão preserva as escolhas de Filomena e Serginho",()=>{
     const id="a".repeat(24),lobby=new AdventureLobby()
     lobby.add(id)
     lobby.choose("host","filomena")
+    lobby.choose(id,"serginho")
     const guest=new AdventureProtocol(),host=new AdventureProtocol()
-    let hero:string|undefined
+    const heroes: (string|undefined)[]=[]
     host.encode({kind:"lobby",data:lobby,v:version,attempt:"",room:"F".repeat(16)},false,text=>{
-        hero=readLobby(guest.decode(text,false)?.data,"",id)?.find("host")?.hero
+        const room=readLobby(guest.decode(text,false)?.data,"",id)
+        if(room)heroes.push(room.find("host")?.hero,room.find(id)?.hero)
     })
-    expect(hero).toBe("filomena")
+    expect(heroes).toEqual(["filomena","serginho"])
 })
 const {AdventureSilk}=await import("../../src/game/systems/Adventure/Multiplayer/AdventureSilk")
 const {FilomenaWebFx}=await import("../../src/game/fx/FilomenaWebFx")

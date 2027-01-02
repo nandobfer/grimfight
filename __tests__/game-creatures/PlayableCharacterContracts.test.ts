@@ -101,6 +101,7 @@ const characterContracts: CharacterContract[] = [
     { file: "Saulo.ts", className: "Saulo", registryName: "saulo" },
     { file: "Silvia.ts", className: "Silvia", registryName: "silvia" },
     { file: "Silvano.ts", className: "Silvano", registryName: "silvano" },
+    { file: "Serginho.ts", className: "Serginho", registryName: "serginho" },
     { file: "Sorita.ts", className: "Sorita", registryName: "sorita" },
     { file: "Sorcerer.ts", className: "Sorcerer", registryName: "jadis" },
     { file: "Statikk.ts", className: "Statikk", registryName: "statikk", baseClass: "AlternatingAttackCharacter" },
@@ -132,7 +133,7 @@ describe("playable character class contracts", () => {
             expect(baseSource).toMatch(new RegExp(`export abstract class ${contract.baseClass} extends Character\\b`))
         }
         expect(source).toMatch(/abilityName\??\s*(?::[^=]+)?=/)
-        expect(source).toContain(`super(scene, "${contract.registryName}", id)`)
+        expect(source).toMatch(new RegExp(`super\\(scene,\\s*(["'])${contract.registryName}\\1,\\s*id\\s*[,)]`))
     })
 
     it.each(characterContracts)("$className is registered in CharacterRegistry", (contract) => {

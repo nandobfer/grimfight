@@ -346,6 +346,10 @@ export class AdventureScene extends Game {
                     if (actor instanceof SkeletonCryomancer) actor.mana = actor.maxMana
                 }
             }
+            if(saved?.guards&&!saved.floor){
+                for(const p of this.formation.humans)p.unit.army?.load(saved.guards[p.seat]??[])
+                for(const [i,n] of this.formation.npc)n.unit.army?.load(saved.guards[`npc:${i}`]??[])
+            }
             if(saved?.floor){
                 const floor=saved.floor
                 state.resume(floor,this.release)
@@ -830,7 +834,10 @@ export class AdventureScene extends Game {
     }
     private advanceCombat = () => {
         if (this.state !== 'fighting') return
-        if(!this.isAdventureReplica)for(const hero of this.playerTeam.getChildren())hero.bond?.explore(this.expedition.phase==="battle",this.economy.gear)
+        if(!this.isAdventureReplica)for(const hero of this.playerTeam.getChildren()){
+            hero.bond?.explore(this.expedition.phase==="battle",this.economy.gear)
+            hero.army?.explore(this.expedition.phase==="battle")
+        }
         for (const u of this.playerTeam.getChildren(true)) {
             const state = u.adventureCombat
             if (!state) continue

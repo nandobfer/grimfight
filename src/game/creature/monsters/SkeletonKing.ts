@@ -17,7 +17,7 @@ export class SkeletonKing extends Skeleton {
         baseArmor: 20,
         abilityName: "Decreto do Rei",
     }
-    private dungeon?: DungeonAbility
+    readonly dungeon: DungeonAbility
 
     constructor(game: Game) {
         super(game, "skeleton_king")

@@ -56,6 +56,7 @@ export class PlayerTeam extends CreatureGroup {
         super.reset()
         this.normalizeBoardPlacements()
         this.resetTraits()
+        for(const u of this.getChildren())u.army?.deploy()
         this.emitArray()
         // Units come back to life (active) and levels may have changed.
         this.boardChanged()
@@ -67,6 +68,7 @@ export class PlayerTeam extends CreatureGroup {
      */
     override remove(child: Character, removeFromScene?: boolean, destroyChild?: boolean): this {
         child.bond?.clear()
+        child.army?.clear()
         super.remove(child, removeFromScene, destroyChild)
         this.boardChanged()
         return this
@@ -125,7 +127,7 @@ export class PlayerTeam extends CreatureGroup {
         if (!grid) return true
 
         const geometry = grid.geometry()
-        const units = this.getChildren(true)
+        const units = this.getChildren(true).filter(u=>!u.royalShadow)
         const occupied = occupiedCells(geometry, units, child)
 
         const current = confirmedCell(geometry, child.boardX, child.boardY)
@@ -230,6 +232,7 @@ export class PlayerTeam extends CreatureGroup {
                     ease: "Sine.easeOut",
                     onComplete: () => {
                         runBatch(scene, () => {
+                            const guards=donors.flatMap(u=>u.army?.remember()??[])
                             for (const donor of donors) {
                                 for (const item of Array.from(donor.items)) {
                                     donor.unequipItem(item)
@@ -245,6 +248,12 @@ export class PlayerTeam extends CreatureGroup {
                             enable(keep)
                             this.resetTraits()
                             this.refreshAllStats()
+                            if(keep.army){
+                                keep.army.clear()
+                                keep.army.candidates=guards
+                                keep.army.select()
+                                keep.army.deploy()
+                            }
                             this.saveAndEmit()
                             onComplete?.()
                         })

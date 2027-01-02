@@ -2,6 +2,8 @@
 
 ### Cássio · Últimos Ritos
 
+No impacto, a marca tem prioridade enquanto a vítima permanecer elegível. Só a perda de elegibilidade permite nova seleção. A chegada tenta as costas e depois o entorno, calculando o contato direcional com as extensões atuais de ambos os corpos Arcade. Se o espaço estiver ocupado, Cássio reaparece onde está e aplica a mesma adaga, com a cruz na vítima. A exposição e o retorno seguro seguem o ciclo normal. O medidor contabiliza a adaga e o disparo de Echo Tempest na conjuração por fontes independentes.
+
 O sumiço oculta também os ícones equipados. Ao reaparecer, Cássio libera o bloqueio de mira do ritual. Se Night Edge ativar em seguida, a proteção do item segue seu próprio prazo, inclusive após retorno e retomada da Aventura. A preferência pela vítima sobrevivente acompanha o encontro enquanto o controlador verifica alcance e mira a cada decisão.
 
 O congelamento preserva o retorno ao sincronizar o corpo físico. Na Torre, se a adaga encerrar a batalha, o retorno acontece na transição para preparação. A fragmentação da cruz pode terminar durante a preparação e é descartada ao iniciar outra rodada.
@@ -448,3 +450,11 @@ Evolução Adaptativa usa o melhor dado de Destiny por lançamento físico e pre
 ### Kirido
 
 O Espadachim Negro combina Swift e Destiny. Instinto de Combate tenta esquivar de cada básico individual antes de qualquer contato e, se falhar, apara seu dano principal. Empunhadura Dupla desembainha Aurora, suspende o ganho de mana e acrescenta um golpe físico independente contra a vítima de Eclipse. Morte, fim de combate e expiração encerram a postura. Congelamento interrompe a sequência.
+
+### Serginho e a Guarda Real
+
+A Assimilação mantém a mana zerada até o término da forma, inclusive após o clipe de conjuração e durante recálculos de atributos. O ganho recusado é descartado. A regeneração volta no quadro seguinte, respeitando os bloqueios externos e a duração original dos itens.
+
+Com a mana cheia, Serginho termina o golpe atual e prioriza a Assimilação antes de iniciar outro. Sua própria sombra sempre contribui, inclusive quando ele luta sozinho. Cada integrante viva da Guarda e cada candidata viva em campo acrescentam seus atributos no início da conjuração. A ficha distingue a contribuição própria das unidades suspensas.
+
+Serginho é um duelista corpo a corpo de Destiny e Deatheater. `ShadowArmy` trata cada eliminação elegível pelo próprio herói ou por uma de suas sombras. A melhor rolagem define a qualidade. Chefes exigem o resultado máximo e usam o perfil normal da espécie. `ShadowAssimilation` suspende as sombras vivas e controla os bônus, o saldo do escudo e o retorno pelo relógio de combate.

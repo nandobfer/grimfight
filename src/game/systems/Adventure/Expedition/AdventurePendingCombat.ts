@@ -30,6 +30,8 @@ import {NatureBolt} from "../../../objects/Projectile/NatureBolt"
 import { Deathbolt } from "../../../objects/Projectile/Deathbolt"
 import { IceShard } from "../../../objects/Projectile/IceShard"
 import { SkeletonCryomancer } from "../../../creature/monsters/SkeletonCryomancer"
+import { DungeonMonster } from "../../../creature/monsters/DungeonMonster"
+import { SkeletonKing } from "../../../creature/monsters/SkeletonKing"
 import { SkeletonDrainer } from "../../../creature/monsters/SkeletonDrainer"
 import { SkeletonPyromancer } from "../../../creature/monsters/SkeletonPyromancer"
 import { Fireball } from "../../../objects/Projectile/Fireball"
@@ -436,6 +438,8 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         aegis: u instanceof Edno ? u.protection() : undefined,
         novaCast: u instanceof Ymir ? u.novaCastSnapshot() : undefined,
         // Summoned and boss Cryomancers keep their Nevasca here; the enemy AI (the only controller with a `behavior`) saves it with its own state.
+        shadowCast: u instanceof DungeonMonster || u instanceof SkeletonKing ?
+            u.royalShadow?.pendingCast?.saved ?? u.dungeon.runner.shadowCheckpoint() : undefined,
         blizzard:
             u instanceof SkeletonCryomancer && u.blizzard.warning && !(control && "behavior" in control && "warning" in control)
                 ? structuredClone(u.blizzard.warning)
@@ -547,6 +551,8 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
         for (const area of s.frost ?? []) FrostStrike.resume(u, area, units)
         if (s.follow) Arthas.prepareFollowUp(u, s.follow.remaining, s.follow.damage)
     }
+    // An absorbed shadow holds its announced attack until it returns to the field.
+    if (s.shadowCast && (u instanceof DungeonMonster || u instanceof SkeletonKing)) u.dungeon.resumeShadow(s.shadowCast)
     if (!u.active) return
     if (s.companion && u.control instanceof AdventureCompanion) {
         u.control.state = s.companion.state

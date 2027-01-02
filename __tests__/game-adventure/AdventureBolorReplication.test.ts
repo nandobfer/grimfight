@@ -38,7 +38,7 @@ it("só decodifica os pacotes do catálogo e das ações atuais", async () => {
     const receive = (v: string) => decoder.decode(JSON.stringify({ kind: "hello", room: "r", attempt: "a", v, data: "bolor" }), false)
     for (const previous of ["pilots-8", "pilots-7", "pilots-6", "pilots-5", "pilots-4"])
         expect(receive(version.replace(/pilots-\d+/, previous))).toBeUndefined()
-    for (const previous of ["actions-20", "actions-19", "actions-18", "actions-17", "actions-16", "actions-15", "actions-14", "actions-13", "actions-12"])
+    for (const previous of ["actions-26", "actions-21", "actions-20", "actions-19", "actions-18", "actions-17", "actions-16", "actions-15", "actions-14", "actions-13", "actions-12"])
         expect(receive(version.replace(/actions-\d+$/, previous))).toBeUndefined()
     expect(receive(version)?.data).toBe("bolor")
 })

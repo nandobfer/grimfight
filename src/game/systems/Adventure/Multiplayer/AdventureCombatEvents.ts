@@ -56,8 +56,10 @@ import { showDamageText } from "../../../ui/DamageNumbers"
 import { SoritaDiceFx } from "../../../fx/SoritaDiceFx"
 import { ChainLightningFx } from "../../../fx/ChainLightningFx"
 import type { Point } from "../AdventureTypes"
+import {shadowFx} from "../../../fx/SerginhoFx"
 import {isBladeSprite,playBlade,validBlade,type BladeCue} from "../../../fx/KiridoFx"
 type Outcome =
+    | {kind:"extraction";victim:number;result:string;floor:number}
     | BladeCue
     | { kind: "dice"; roll: number; x: number; y: number }
     | { kind: "fate" | "reward" | "summon"; roll?: number; face?: number; variant?: string }
@@ -73,6 +75,8 @@ const flightTextures:Partial<Record<PhysicalCue,string>>={
     kiFlight:chichiVisuals.razor.textureKey,
     tempestWind:iagoWhirlwindVisual.textureKey,
 }
+// Extraction results and the army snapshot already present these effects on the peer.
+const shadowEventFx = new Set(["absorb","transform","extract","rise","return"].map(name=>`fx-serginho-${name}`))
 // These are ordinary sprites owned by the parent effect, outside perRoundFx.
 const companionParts = new Set([
     ...[
@@ -205,6 +209,8 @@ export class AdventureCombatEvents {
         for (const arrow of this.lunarFlight) if (arrow.active) syncLunarTrail(arrow)
     }
     private pending = new Map<number, { event: CombatEvent; expires: number }>()
+    private extractions=new Map<number,{world:number;floor:number;rise:boolean;expires:number}>()
+    private extractionFrame=new WeakMap<Creature,number>()
     private world = 0
     private readonly recentFrames = new Map<number,number>()
     private expiredThrough=0
@@ -367,6 +373,7 @@ export class AdventureCombatEvents {
         if(!this.session.host) this.game.audioDirector?.stopPrime?.()
         if(clearLayers) this.resetLayers()
         this.pending.clear()
+        this.extractions.clear()
         this.stopped.clear()
         this.presented.clear()
         this.recovering.clear()
@@ -413,6 +420,7 @@ export class AdventureCombatEvents {
         if(seq>this.world && !this.recentFrames.has(seq)) this.noteAudioFrame(seq)
         this.world = seq
         this.observed = observed
+        for(const index of this.extractions.keys())this.presentExtraction(index)
         this.poison.reveal(observed)
         this.game.audioDirector?.revealedFlights?.()
         for(const [occurrence,{index,point}] of this.recovering){
@@ -588,10 +596,34 @@ export class AdventureCombatEvents {
         const route = points.map(({ x, y }, i) => ({ x, y, actor: this.actors.indexOf(follow[i]) }))
         this.send({ action: "lightning", index: route[0].actor, route })
     }
+    // Reliable results and fast world frames can arrive in either order. Use the same
+    // frame deadline and post-reveal visibility as the other replicated combat cues.
+    private presentExtraction(index:number){
+        const {world,floor,rise,expires}=this.extractions.get(index)!
+        if(floor!==this.game.floor||world<=this.resync||performance.now()>=expires||
+            (world<=this.world&&!this.recentAction(world))){
+            this.extractions.delete(index)
+            return
+        }
+        // A Slime half may only be registered when a later frame reconciles extras.
+        const victim=this.actors[index]
+        if(world>this.world||!victim||!this.observed?.has(victim)||!victim.visible)return
+        this.extractions.delete(index)
+        if(victim.team!==this.game.enemyTeam||world<=(this.extractionFrame.get(victim)??0))return
+        this.extractionFrame.set(victim,world)
+        shadowFx(victim,'extract')
+        if(rise)shadowFx(victim,'rise')
+    }
     private result = (u: Creature, outcome: Outcome, victim?:Creature, occurrence?:number) => {
         if(outcome.kind==="dice"){
             const {x,y,roll}=outcome
             if(victim && occurrence) this.action(u,faces[roll-1],{x,y},false,victim,occurrence,undefined,undefined,undefined,outcome)
+            return
+        }
+        if(outcome.kind==='extraction'){
+            if(!victim||u.name!=='serginho'||!victim.visible||!this.actors.includes(victim))return
+            outcome={...outcome,victim:this.actors.indexOf(victim)}
+            this.send({action:'result',index:this.actors.indexOf(u),outcome,world:this.nextWorld()})
             return
         }
         this.send({ action: "result", index: this.actors.indexOf(u), outcome })
@@ -723,6 +755,16 @@ export class AdventureCombatEvents {
         }
         if (e.action === "result" && e.outcome) {
             const o = e.outcome
+            if(o.kind==='extraction'){
+                const index=o.victim
+                if(u.name==='serginho'&&o.floor===this.game.floor&&Number.isSafeInteger(index)&&index>=0&&
+                    e.world!==undefined&&Number.isSafeInteger(e.world)&&e.world>this.resync&&
+                    ['Falha','Comum','Elite','Soberana'].includes(o.result)&&e.world>(this.extractions.get(index)?.world??0)){
+                    this.extractions.set(index,{world:e.world,floor:o.floor,rise:o.result!=='Falha',expires:performance.now()+replicaAudioWindowMs})
+                    this.presentExtraction(index)
+                }
+                return
+            }
             if(o.kind==='blade'){
                 if(u.name==='kirido' && u.visible && u.active && validBlade(o))playBlade(u,o)
                 return
@@ -798,7 +840,8 @@ export class AdventureCombatEvents {
         this.flushQuiver()
         const shots: Shot[] = full ? [] : this.brief.splice(0)
         for (const o of this.game.perRoundFx.getChildren())
-            if (o instanceof Phaser.GameObjects.Sprite && !this.tracked.has(o) && !isBladeSprite(o)) this.tracked.set(o, ++this.next)
+            if (o instanceof Phaser.GameObjects.Sprite && !this.tracked.has(o) && !isBladeSprite(o) && !shadowEventFx.has(o.texture?.key))
+                this.tracked.set(o, ++this.next)
         for (const [o, id] of this.tracked) {
             if (o instanceof LifeTideImpactFx && !o.visibleToPeers) continue
             if (o.active && o.visible && !(o.cameraFilter & this.game.camera.id) && o.texture && o.frame) {
@@ -846,6 +889,7 @@ export class AdventureCombatEvents {
             const [id, key, frame, x, y, rotation, sx, sy, fx, fy, depth, ox, oy, alpha] = shot
             if (
                 typeof key !== "string" ||
+                shadowEventFx.has(key) ||
                 !this.game.textures.exists(key) ||
                 !this.game.textures.get(key).has(frame) ||
                 ![id, x, y, rotation, sx, sy, depth, ox, oy, alpha].every(Number.isFinite)

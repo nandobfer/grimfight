@@ -48,6 +48,12 @@ describe("character definitions match fully built units", () => {
         for (const name of names) expect(CharacterRegistry.definition(name).name).toBe(name)
     })
 
+    it.each([5,6])("reports Serginho's live probabilities for %i rolls independently of the shop", n=>{
+        const m=buildUnit('serginho',1)
+        m.destinyRolls=n
+        expect(m.getAbilityDescription()).toContain(n===5?'92,22%':'95,33%')
+        expect(CharacterRegistry.definition('serginho').describe(1)).toContain('40,00%')
+    })
     it("reports Kirido's current Destiny attempts without changing his store offer", () => {
         const unit = buildUnit("kirido", 1)
         const offer = CharacterRegistry.definition("kirido").offerDto("offer-id", 1)

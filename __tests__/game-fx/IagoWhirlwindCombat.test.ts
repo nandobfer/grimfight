@@ -3,10 +3,10 @@ import { expect, it, vi } from "vitest"
 import { CharacterRegistry } from "../../src/game/creature/CharacterRegistry"
 import { IAGO_WHIRLWIND_DIE_FACES as faces, iagoWhirlwindDamage } from "../../src/game/creature/classes/IagoDice"
 
-it("rolls Destiny only after a surviving basic attack and keeps the best die", () => {
+it.each([3,5,6])("rolls Destiny only after a surviving basic attack and keeps the best of %i dice", n => {
     const { hero, target, sprites, roll } = iagoArena()
-    hero.destinyRolls = 3
-    const dice = [1, 2, faces - 1, 1, faces, 2]
+    hero.destinyRolls = n
+    const dice = [...Array(n-1).fill(1),faces-1,1,faces,...Array(n-2).fill(2)]
     roll.mockImplementation((min, max) => (min === 1 && max === faces ? dice.shift()! : min))
     hero.landAttack()
     expect(sprites).toHaveLength(0)

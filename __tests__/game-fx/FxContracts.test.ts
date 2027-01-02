@@ -14,6 +14,7 @@ import { Preloader } from "../../src/game/scenes/Preloader"
 import { iagoWhirlwindVisual } from "../../src/game/fx/visual/EffectVisualRegistry"
 import { silviaVisuals } from '../../src/game/fx/visual/EffectVisualRegistry'
 import { paladinVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
+import { shadowVisuals, silkVisuals } from "../../src/game/fx/visual/EffectVisualRegistry"
 
 vi.mock("phaser", async () => (await import("../support/fakePhaser")).fakePhaserModule)
 vi.mock("../../src/game/creature/CharacterRegistry", () => ({ CharacterRegistry: { preloadVisuals() {} } }))
@@ -147,6 +148,7 @@ it("preloads registered atlases once through the scene, never the retired sheets
         [feralThreatVisual.textureKey, feralThreatVisual.id],
         ...Object.values(artifactVisuals).map(v => [v.textureKey, v.id]),
         ...Object.values(adventureLootVisuals).map(v => [v.textureKey, v.id]),
+        ...[...shadowVisuals.values(), ...Object.values(silkVisuals)].map(v => [v.textureKey, v.id]),
     ]) {
         expect(requests().filter(([, name]) => name === key)).toEqual([
             ["atlas", key, `particles/rig/${id}.png?v=dev`, `particles/rig/${id}.json?v=dev`],

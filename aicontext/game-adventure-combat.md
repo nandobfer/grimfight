@@ -57,3 +57,11 @@ A raiz de seda interrompe a velocidade no impacto. `AdventureEnemy` bloqueia des
 A trama da Catedral ocupa a sala ou o trecho conectado do corredor da conjuração. `AdventureFilomenaCathedral` recorta a arte pela visão atual do piso, excluindo portas fechadas. A origem opcional em `actions.silk.web` preserva a ancoragem após caminhar; saves anteriores usam a posição restaurada da Rainha.
 
 A evolução de Filomena acompanha o relógio individual de combate. O desengajamento encerra rede e seda, remove as contribuições e preserva a fração de vida. O estado opcional `actions.silk` guarda pontos e rede; raízes, pulsos e voos voltam pelas ações pendentes. A Catedral valida a cobertura do alvo principal e alcança os demais inimigos vulneráveis do mesmo `groupOf`, inclusive atrás de obstáculos.
+
+## Serginho e a Guarda Real (GRI-273)
+
+Durante a forma assimilada, herói e companheiro descartam os ganhos de mana. As sombras retomam a navegação a partir de suas posições de combate anteriores, com a vida que tinham na absorção, mesmo que o dono tenha se deslocado.
+
+Herói e companheiro podem assimilar a sombra própria assim que houver combate. A navegação e a evasão das sombras usam o mínimo de caminhada do vínculo com Serginho, preservando a compensação de distância, a teia e os bloqueios de movimento.
+
+A autoridade acompanha os contatos hostis do dono e das sombras. A seleção da Guarda aguarda a saída de combate do conjunto, inclusive durante Assimilação, espera de ressurreição e batalha de chefe. As sombras seguem o dono por AdventureCompanion.

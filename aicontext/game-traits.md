@@ -104,3 +104,7 @@ Kirido integra Swift e Destiny. `Character.rollDestiny` compara tentativas compl
 ### Filomena
 
 Filomena pertence a Destiny e Poisoner. Destiny compara tentativas completas, inclusive somas de dados; a composição conta espécies distintas. O choque de Poisoner herda a origem do veneno: o choque direto alimenta a teia e o de uma transmissão permanece bloqueado por `DamageLinks`.
+
+## Serginho e a Guarda Real
+
+Destiny inclui Rodolfo, Sorita, Iago, Edno, Kirido, Serginho e Filomena. Cada etapa compara tentativas completas, incluindo a soma de cada par de dados de Kirido. Deatheater informa a espera ao exército de Serginho e recupera as sombras caídas no retorno confirmado do herói. Uma morte definitiva dissipa as unidades em campo.

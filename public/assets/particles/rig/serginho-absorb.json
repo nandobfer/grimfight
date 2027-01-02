@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "serginho-absorb-0": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 74,
+        "h": 90
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 4,
+        "w": 74,
+        "h": 90
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-absorb-1": {
+      "frame": {
+        "x": 2,
+        "y": 94,
+        "w": 73,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 7,
+        "w": 73,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-absorb-2": {
+      "frame": {
+        "x": 2,
+        "y": 180,
+        "w": 72,
+        "h": 77
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 10,
+        "w": 72,
+        "h": 77
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-absorb-3": {
+      "frame": {
+        "x": 2,
+        "y": 259,
+        "w": 72,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 15,
+        "w": 72,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-absorb-4": {
+      "frame": {
+        "x": 2,
+        "y": 329,
+        "w": 69,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 19,
+        "w": 69,
+        "h": 61
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-absorb-5": {
+      "frame": {
+        "x": 2,
+        "y": 392,
+        "w": 66,
+        "h": 55
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 23,
+        "w": 66,
+        "h": 55
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-absorb-6": {
+      "frame": {
+        "x": 2,
+        "y": 449,
+        "w": 62,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 26,
+        "w": 62,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-absorb-7": {
+      "frame": {
+        "x": 2,
+        "y": 501,
+        "w": 55,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 28,
+        "w": 55,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-absorb-8": {
+      "frame": {
+        "x": 2,
+        "y": 549,
+        "w": 51,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 31,
+        "w": 51,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-absorb-9": {
+      "frame": {
+        "x": 2,
+        "y": 591,
+        "w": 47,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 31,
+        "w": 47,
+        "h": 37
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-absorb-10": {
+      "frame": {
+        "x": 2,
+        "y": 630,
+        "w": 43,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 31,
+        "w": 43,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-absorb-11": {
+      "frame": {
+        "x": 2,
+        "y": 666,
+        "w": 39,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 31,
+        "w": 39,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "serginho-absorb-0",
+      "serginho-absorb-1",
+      "serginho-absorb-2",
+      "serginho-absorb-3",
+      "serginho-absorb-4",
+      "serginho-absorb-5",
+      "serginho-absorb-6",
+      "serginho-absorb-7",
+      "serginho-absorb-8",
+      "serginho-absorb-9",
+      "serginho-absorb-10",
+      "serginho-absorb-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 24,
+      "loop": false,
+      "phases": [
+        [
+          "flash",
+          0
+        ]
+      ],
+      "duration": 500
+    }
+  },
+  "meta": {
+    "id": "serginho-absorb",
+    "version": 1,
+    "seed": 275,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 78,
+      "h": 700
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 12
+  }
+}
