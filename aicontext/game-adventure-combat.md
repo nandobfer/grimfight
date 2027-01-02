@@ -52,6 +52,8 @@ A ordem da Legião fixa origem e direção e impede novos ataques. Imobilizaçã
 
 ### Filomena (GRI-275)
 
+A raiz de seda interrompe a velocidade no impacto. `AdventureEnemy` bloqueia deslocamentos durante o enraizamento, inclusive recuo e perseguição, mantendo ataques em alcance.
+
 A trama da Catedral ocupa a sala ou o trecho conectado do corredor da conjuração. `AdventureFilomenaCathedral` recorta a arte pela visão atual do piso, excluindo portas fechadas. A origem opcional em `actions.silk.web` preserva a ancoragem após caminhar; saves anteriores usam a posição restaurada da Rainha.
 
 A evolução de Filomena acompanha o relógio individual de combate. O desengajamento encerra rede e seda, remove as contribuições e preserva a fração de vida. O estado opcional `actions.silk` guarda pontos e rede; raízes, pulsos e voos voltam pelas ações pendentes. A Catedral valida a cobertura do alvo principal e alcança os demais inimigos vulneráveis do mesmo `groupOf`, inclusive atrás de obstáculos.

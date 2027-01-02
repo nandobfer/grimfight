@@ -4,6 +4,27 @@ import {configureSilk} from "../../src/game/fx/FilomenaCombatGeometry"
 import {nest} from "../support/filomena"
 import {EventBus} from "../../src/game/tools/EventBus"
 import {FilomenaCathedralFx} from "../../src/game/fx/FilomenaCathedralFx"
+it("o último abate da Torre completa a abertura em idle e descarta a trama",()=>{
+    const {u,enemy,scene}=nest()
+    const draw=vi.spyOn(FilomenaCathedralFx.prototype,"draw")
+    const destroy=vi.spyOn(FilomenaCathedralFx.prototype,"destroy")
+    const before=scene.events.listenerCount("postupdate")
+    enemy.health=1
+    u.setPoints(100)
+    expect(u.castAbility()).toBe(true)
+    expect(scene.state).toBe("idle")
+    expect(u.web).toBeUndefined()
+    EventBus.emit("gamestate","idle")
+    draw.mockClear()
+    scene.combatClock.advance(500)
+    scene.events.emit("postupdate")
+    expect(draw).toHaveBeenCalledWith(expect.any(Number),true)
+    expect(destroy).not.toHaveBeenCalled()
+    scene.combatClock.advance(1000)
+    scene.events.emit("postupdate")
+    expect(destroy).toHaveBeenCalledOnce()
+    expect(scene.events.listenerCount("postupdate")).toBe(before)
+})
 it("o golpe inicial letal abre a teia sem deixar uma rede vazia",()=>{
     const {u,enemy,scene,add}=nest()
     // An untargetable enemy keeps the round alive after the only eligible victim dies.

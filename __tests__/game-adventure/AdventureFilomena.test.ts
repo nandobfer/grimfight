@@ -7,6 +7,48 @@ const {DungeonLayout,tile,world}=await import("../../src/game/systems/Adventure/
 const {DungeonGeometry}=await import("../../src/game/systems/Adventure/Dungeon/DungeonGeometry")
 const {DungeonVisibility,fogSize}=await import("../../src/game/systems/Adventure/Dungeon/DungeonVisibility")
 const {AdventureFilomenaCathedral}=await import("../../src/game/systems/Adventure/Heroes/AdventureFilomenaCathedral")
+const {AdventureEnemy}=await import("../../src/game/systems/Adventure/AdventureEnemy")
+const {AdventureEnemySimulation}=await import("../../src/game/systems/Adventure/AdventureEnemySimulation")
+const {AdventureEncounter}=await import("../../src/game/systems/Adventure/AdventureEncounter")
+const {DungeonNavigation}=await import("../../src/game/systems/Adventure/Dungeon/DungeonNavigation")
+const {SilkRoot}=await import("../../src/game/objects/StatusEffect/SilkRoot")
+
+it.each(["recuo","perseguição"])("raiz da Caçadora interrompe %s até expirar",mode=>{
+    const {scene,u,enemy,add}=nest(),archer=add()
+    const map=new DungeonLayout(14,9,0)
+    map.carve(1,1,12,7)
+    const group=new AdventureEnemySimulation(),nav=new DungeonNavigation(new DungeonGeometry(map))
+    const origin={x:360,y:256}
+    Object.assign(scene,{combatProximity:{queryAvoidanceNeighbors:()=>[]}})
+    u.setPosition(260,256)
+    enemy.setPosition(320,256)
+    archer.setPosition(origin.x,origin.y)
+    archer.attackRange=mode==="recuo"?5:1
+    const ctrl=new AdventureEnemy(archer,new AdventureEncounter("room","caster"),u,nav,
+        {id:"guard",name:archer.name,origin,patrol:[origin],seed:1},group)
+    archer.control=ctrl
+    group.update(u)
+    ctrl.decide()
+    expect(archer.body.velocity.x*(mode==="recuo"?1:-1)).toBeGreaterThan(0)
+    u.setPoints(20)
+    expect(u.castAbility()).toBe(true)
+    const root=[...archer.statusEffects].find(e=>e instanceof SilkRoot)!
+    expect(archer.body.velocity.x).toBe(0)
+    const attack=vi.spyOn(archer,"startAttack").mockImplementation(()=>{})
+    const dt=root.duration/20
+    for(let i=0;i<20;i++){
+        ctrl.decide()
+        const v=archer.body.velocity
+        archer.setPosition(archer.x+v.x*dt/1000,archer.y+v.y*dt/1000)
+        expect([archer.x,archer.y]).toEqual([origin.x,origin.y])
+        scene.combatClock.advance(dt)
+        root.update(dt)
+    }
+    expect(attack.mock.calls.length>0).toBe(mode==="recuo")
+    expect(archer.rooted).toBe(false)
+    ctrl.decide()
+    expect(archer.body.velocity.x*(mode==="recuo"?1:-1)).toBeGreaterThan(0)
+})
 
 it("recorta sala e corredor pelo piso observado, sem memória, porta ou sala vizinha",()=>{
     const map=new DungeonLayout(10,6,0)

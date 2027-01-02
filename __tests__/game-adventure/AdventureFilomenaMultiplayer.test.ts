@@ -1,5 +1,30 @@
 import {it,expect,vi} from "vitest"
 import {nest} from "../support/filomena"
+const {AdventureLobby,messages,version}=await import("../../src/game/systems/Adventure/Multiplayer/AdventureLobby")
+const {AdventureProtocol,readLobby}=await import("../../src/game/systems/Adventure/Multiplayer/AdventureProtocol")
+const {WebRtcTransport}=await import("../../src/game/systems/Adventure/Multiplayer/WebRtcTransport")
+it("recusa o convite anterior à Filomena antes de admitir o convidado",async()=>{
+    const id="a".repeat(24),epoch="F".repeat(16),admit=vi.fn(),trigger=vi.fn()
+    const host=new WebRtcTransport(epoch,true,{identity:vi.fn(),open:vi.fn(),receive:vi.fn(),lost:vi.fn(),error:vi.fn(),admit})
+    const channel={subscribed:true,trigger,unbind_all:vi.fn(),bind:(event:string,ready:()=>void)=>{
+        if(event==="pusher:subscription_succeeded")ready()
+    }}
+    Object.assign(host,{access:{prefix:"room"},pusher:{subscribe:()=>channel,unsubscribe:vi.fn()}})
+    await host["offer"]({id,epoch,v:"adventure-4:dark-2:pilots-8:economy-9:party-7:expedition-12:surfaces-1:lights-1:themes-4:aim-1:actions-20"})
+    expect(admit).not.toHaveBeenCalled()
+    expect(trigger).toHaveBeenCalledWith("client-grim",{id,epoch,v:version,error:messages.version})
+})
+it("o convidado da mesma versão recebe a escolha de Filomena pelo anfitrião",()=>{
+    const id="a".repeat(24),lobby=new AdventureLobby()
+    lobby.add(id)
+    lobby.choose("host","filomena")
+    const guest=new AdventureProtocol(),host=new AdventureProtocol()
+    let hero:string|undefined
+    host.encode({kind:"lobby",data:lobby,v:version,attempt:"",room:"F".repeat(16)},false,text=>{
+        hero=readLobby(guest.decode(text,false)?.data,"",id)?.find("host")?.hero
+    })
+    expect(hero).toBe("filomena")
+})
 const {AdventureSilk}=await import("../../src/game/systems/Adventure/Multiplayer/AdventureSilk")
 const {FilomenaWebFx}=await import("../../src/game/fx/FilomenaWebFx")
 const {preview,heroProgress,stats}=await import("../../src/game/systems/Adventure/Economy/AdventureEquipment")

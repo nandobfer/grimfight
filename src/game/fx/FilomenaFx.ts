@@ -4,6 +4,26 @@ import {silkVisuals} from "./visual/EffectVisualRegistry"
 import {FilomenaCathedralFx} from "./FilomenaCathedralFx"
 import {forms} from "../creature/classes/filomena/FilomenaRules"
 import {combatNow} from "../systems/CombatClock"
+import type {Game} from "../scenes/Game"
+
+/** The last Tower kill synchronously clears round sprites. Only the floor survives briefly. */
+export function finalCathedralOpening(scene:Game,origin:{x:number;y:number}){
+    const floor=new FilomenaCathedralFx(scene,origin)
+    const start=combatNow(scene)
+    const dispose=()=>{
+        scene.events.off("postupdate",draw)
+        scene.events.off("shutdown",dispose)
+        floor.destroy()
+    }
+    const draw=()=>{
+        const elapsed=combatNow(scene)-start
+        if(scene.state!=="idle"||elapsed>=850)return dispose()
+        floor.draw(elapsed<500?forms[3].web-elapsed:850-elapsed,true)
+    }
+    scene.events.on("postupdate",draw)
+    scene.events.once("shutdown",dispose)
+    draw()
+}
 
 /** A lethal cast has only the opening sprite's lifetime; never register an empty damage link. */
 export function finishCathedralOpening(unit:Creature,opening:FxSprite){

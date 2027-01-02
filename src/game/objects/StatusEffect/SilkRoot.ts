@@ -9,6 +9,7 @@ export class SilkRoot extends Condition {
     }
     override onApply(){
         super.onApply()
+        this.target.stopMoving()
         trackSilk(this)
         this.fxSprite=silkFx(this.target,"root")
     }

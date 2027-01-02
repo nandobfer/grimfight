@@ -8,7 +8,7 @@ import {FilomenaProjectile} from "../../objects/Projectile/FilomenaProjectile"
 import {SilkRoot} from "../../objects/StatusEffect/SilkRoot"
 import {expireSilk} from "../../objects/StatusEffect/SilkEffects"
 import {FilomenaPoison} from "../../objects/StatusEffect/FilomenaPoison"
-import {silkFx,finishCathedralOpening} from "../../fx/FilomenaFx"
+import {silkFx,finishCathedralOpening,finalCathedralOpening} from "../../fx/FilomenaFx"
 import {FilomenaWebFx} from "../../fx/FilomenaWebFx"
 import {eligibleVictim} from "./LastRites"
 import {FilomenaWeb} from "./filomena/FilomenaWeb"
@@ -131,10 +131,15 @@ export class Filomena extends Character {
         }
         const targets=victims(this,target,index)
         const {initial,tick,duration}=venom(index,power)
+        const finale=index===3&&this.scene.usesBoard&&this.visible?{scene:this.scene,x:this.x,y:this.y}:undefined
         const opening=index===3?silkFx(this,"cathedral"):undefined
         if(index!==3)silkFx(target,"spread")
         for(const t of targets)if(t.active&&t.health>0)t.takeDamage(initial,this,"poison",false,true,this.abilityName)
-        if(this.scene.state!=="fighting")return true
+        if(this.scene.state!=="fighting"){
+            if(finale&&this.scene.state==="idle"&&targets.every(t=>!t.active||t.health<=0))
+                finalCathedralOpening(finale.scene,{x:finale.x,y:finale.y})
+            return true
+        }
         const alive=targets.filter(t=>t.active&&t.health>0)
         if(!alive.length&&opening&&this.active)finishCathedralOpening(this,opening)
         for(const t of alive){
