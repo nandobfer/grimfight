@@ -26,6 +26,10 @@ Os corvos podem perseguir a mesma presa. Se o primeiro a eliminar, o segundo red
 
 ## Serginho e a Guarda Real (GRI-273)
 
+Na Aventura, as sombras com `DungeonAbility` escolhem alvos pela visibilidade do companheiro e verificam novamente a linha de visão no impacto. Saltos e puxões respeitam a passagem do corpo. O checkpoint guarda o golpe anunciado, sua geometria, o tempo restante e o dano quando definido na preparação. A retomada não escolhe outro alvo nem consome mana. Se a sombra estiver assimilada, o aviso aguarda seu retorno.
+
+Na Torre, os clipes de extração e surgimento usam posições fixas e terminam pela própria animação ou pelo encerramento da cena. A limpeza do andar pode avançar sem interrompê-los. Na Aventura continuam no grupo de efeitos da rodada.
+
 Cada vínculo guarda a posição de combate e a vida absoluta da sombra ao suspendê-la. O retorno consome esse registro, limita a vida ao máximo vigente e sincroniza o corpo no ponto original ou no ponto válido mais próximo. Sem espaço, a unidade aguarda uma nova tentativa; a destruição cancela a espera. A formação de preparação é independente. Deatheater antecipa o retorno das sobreviventes e só ressuscita as caídas.
 
 Uma personagem que entra da taverna tem prioridade sobre a célula da Guarda Real. Após a entrada, a formação redistribui as sombras nas células permitidas. A integrante sem espaço conserva identidade e itens na Guarda e entra no início do combate.

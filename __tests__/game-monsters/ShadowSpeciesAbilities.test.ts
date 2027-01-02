@@ -1,6 +1,37 @@
 import {court} from '../support/serginho'
 import {expect,it,vi} from 'vitest'
 import {TowerBossPattern,TowerMonsterAbility} from '../../src/game/systems/MonsterAttacks/TowerMonsterAbility'
+import {AdventureCompanion} from '../../src/game/systems/Adventure/Party/AdventureCompanion'
+import {AdventureEncounter} from '../../src/game/systems/Adventure/AdventureEncounter'
+import type {DungeonNavigation} from '../../src/game/systems/Adventure/Dungeon/DungeonNavigation'
+
+it('checks the door before selecting a web target and again on impact',()=>{
+    const {scene,m,raise,enemy}=court()
+    const spider=raise('forest_spider').unit
+    spider.setPosition(0,0)
+    enemy.setPosition(32,0)
+    const door={x:14,y:-20,width:4,height:40}
+    const geo=[door]
+    const ai=new AdventureCompanion(spider,new AdventureEncounter('test','guest'),{geo} as unknown as DungeonNavigation,1)
+    ai.leader=m
+    spider.control=ai
+    // Exercise the spell's own checks, even when the controller authorizes a cast.
+    vi.spyOn(ai,'canCast').mockReturnValue(true)
+    spider.target=enemy
+    spider.gainMana(spider.maxMana)
+    expect(spider.mana).toBe(spider.maxMana)
+    const health=enemy.health
+    for(const closed of [true,false]){
+        geo.length=0
+        spider.gainMana(spider.maxMana)
+        expect(spider.casting).toBe(true)
+        if(closed)geo.push(door)
+        scene.combatClock.advance(2000)
+        spider.update(0,2000)
+        expect(enemy.health<health).toBe(!closed)
+        expect(!!enemy.webbed).toBe(!closed)
+    }
+})
 
 it.each(['lich','glacial_guardian'])('%s casts its named spell without a boss rotation in either mode',species=>{
     const prepare=vi.spyOn(TowerBossPattern.prototype,'prepare')

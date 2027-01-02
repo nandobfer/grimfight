@@ -42,11 +42,16 @@ export function shadowFx(u:Creature,name:string,destination?:Creature){
     return shadowFxAt(u.scene,u,name,destination)
 }
 
-export function shadowFxAt(scene:Creature['scene'],u:Pick<Creature,'x'|'y'|'depth'|'visible'>,name:string,destination?:Pick<Creature,'x'|'y'>){
+export function shadowFxAt(scene:Creature['scene'],u:Pick<Creature,'x'|'y'|'depth'|'visible'>,name:string,destination?:Pick<Creature,'x'|'y'>,lifetime:'round'|'scene'='round'){
     const v=shadowVisuals.get(name)
     if(!v||!scene?.textures?.exists?.(v.textureKey)||!u.visible)return
     const sprite=scene.add.sprite(u.x,u.y-16,v.textureKey,v.firstFrame).setDepth(u.depth+3)
-    scene.perRoundFx.add(sprite)
+    if(lifetime==='round')scene.perRoundFx.add(sprite)
+    else {
+        const stop=()=>sprite.destroy()
+        scene.events.once('shutdown',stop)
+        sprite.once('destroy',()=>scene.events.off('shutdown',stop))
+    }
     if(destination){
         const tween=scene.tweens.add({targets:sprite,x:destination.x,y:destination.y-16,duration:440})
         sprite.once('destroy',()=>tween.remove())

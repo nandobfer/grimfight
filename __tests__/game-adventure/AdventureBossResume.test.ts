@@ -18,6 +18,7 @@ import { EnemyTeam } from "../../src/game/creature/monsters/EnemyTeam"
 import { MonsterRegistry } from "../../src/game/creature/monsters/MonsterRegistry"
 import { skeletonSummons } from "../../src/game/creature/monsters/MonsterRoster"
 import { Skeleton } from "../../src/game/creature/monsters/Skeleton"
+import { Lich } from "../../src/game/creature/monsters/Lich"
 import type { SkeletonCryomancer } from "../../src/game/creature/monsters/SkeletonCryomancer"
 import type { SkeletonPyromancer } from "../../src/game/creature/monsters/SkeletonPyromancer"
 import { Slime, slimeSplitHealthThreshold } from "../../src/game/creature/monsters/Slime"
@@ -160,7 +161,7 @@ function nevascaDrops(target: Creature) {
 }
 
 describe("retomada do chefe procedural", () => {
-    it.each(['lich','slime'])('retoma a habilidade real da sombra de %s e o auxiliar',species=>{
+    it.each(['lich','slime','forest_spider'])('retoma a habilidade real da sombra de %s e seus efeitos',species=>{
         const store=storage()
         onTestFinished(()=>vi.unstubAllGlobals())
         const plan=planFor('skeleton_necromancer')
@@ -187,25 +188,67 @@ describe("retomada do chefe procedural", () => {
             })
             return {...a,m}
         }
-        const a=setup()
+        let a=setup()
         a.group.begin()
-        const data=capture(MonsterRegistry.create(species,a.scene),true,'Soberana',1)
+        const data=capture(MonsterRegistry.create(species,a.scene),species!=='forest_spider','Soberana',1)
         a.m.army.load([data])
-        const caster=a.m.army.create(data,a.m).unit
+        let caster=a.m.army.create(data,a.m).unit
         caster.target=a.king
         caster.health*=.6
         expect(caster.maxMana).toBeGreaterThan(0)
         caster.gainMana(caster.maxMana)
         expect(caster.mana).toBe(0)
-        if(species==='lich'){
-            a.scene.combatClock.advance(5000)
-            caster.update(5000,5000)
-            expect(guardsRaised.get(caster)).toBe(1)
+        if(species==='lich'||species==='forest_spider'){
+            a.scene.combatClock.advance(100)
+            caster.update(100,100)
+            if(species==='forest_spider'){
+                caster.adventureCombat!.engage()
+                a.m.gainMana(a.m.maxMana)
+                expect(caster.active).toBe(false)
+            }
+            a.snapshot.save()
+            const mid=read(store).floor!
+            const warning=mid.actors.find(u=>u.id===caster.id)?.actions.shadowCast?.strike
+            if(!warning)throw Error('Aviso da sombra perdido')
+            expect(warning.remaining).toBe(warning.duration-100)
+            const resumed=setup()
+            resumed.snapshot.resume(mid,()=>{})
+            resumed.snapshot.resumeActions(mid)
+            const shadow=resumed.m.army.field.get(data.id)!.unit
+            Object.assign(resumed.scene,{combatProximity:permissive({queryCircle:()=>[resumed.king],queryAvoidanceNeighbors:()=>[]})})
+            if(species==='forest_spider'){
+                expect(shadow.active).toBe(false)
+                expect(shadow.casting).toBe(false)
+                resumed.snapshot.save()
+                expect(read(store).floor!.actors.find(u=>u.id===caster.id)?.actions.shadowCast?.strike).toEqual(warning)
+                resumed.m.army.form.end()
+            }
+            expect(shadow.casting).toBe(true)
+            expect(shadow.mana).toBe(0)
+            const impact=shadow instanceof Lich ? vi.spyOn(shadow,'onBossStrike') : vi.spyOn(resumed.king,'takeDamage')
+            const step=(ms:number)=>{
+                resumed.scene.combatClock.advance(ms)
+                shadow.update(0,ms)
+            }
+            step(warning.remaining-1)
+            expect(impact).not.toHaveBeenCalled()
+            step(1)
+            expect(impact).toHaveBeenCalledOnce()
+            step(1)
+            expect(impact).toHaveBeenCalledOnce()
+            if(species==='forest_spider'){
+                expect(resumed.king.webbed).toBe(true)
+                return
+            }
+            expect(guardsRaised.get(shadow)).toBe(1)
+            a=resumed
+            caster=shadow
         }
         const child=a.scene.playerTeam.minions.getChildren().find(u=>u!==caster)!
         expect(child.active).toBe(true)
         a.snapshot.save()
         const saved=read(store).floor!
+        expect(saved.actors.find(u=>u.id===caster.id)?.actions.shadowCast).toBeUndefined()
         expect(saved.actors.find(u=>u.id===child.id)?.summon?.summoner).toBe(caster.id)
         const b=setup()
         b.snapshot.resume(saved,()=>{})

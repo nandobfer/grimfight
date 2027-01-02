@@ -1,16 +1,16 @@
 import { lairCommon } from '../../systems/MonsterAttacks/DragonStrike'
 import { BOSS_SPECIES, type BossSpecies } from "../../systems/MonsterAttacks/MonsterAttackPatterns"
-import { prepareCommonCast, prepareShadowSpell, TowerBossPattern, TowerMonsterAbility, type TowerCast } from "../../systems/MonsterAttacks/TowerMonsterAbility"
+import { commonCast, prepareCommonCast, prepareShadowSpell, shadowSpell, TowerBossPattern, TowerMonsterAbility, type TowerCast } from "../../systems/MonsterAttacks/TowerMonsterAbility"
 import type { CommonAbilityName } from "../../systems/MonsterAttacks/TowerMonsterBalance"
 import { towerBossBalance } from "../../systems/MonsterAttacks/TowerMonsterBalance"
 import type { Monster } from "./Monster"
 
 export type DungeonSpecies = { common: CommonAbilityName } | { boss: BossSpecies }
+export type ShadowCast = NonNullable<ReturnType<TowerMonsterAbility['shadowCheckpoint']>>
 
 /**
  * Tower ability of a dungeon species. The Adventure drives these monsters through its own
- * controllers (`control`), so with a controller nothing here runs and the original empty cast
- * is kept; in the Tower the ability is planned before the mana is spent and announced on cast.
+ * controllers except for allied shadows, which use the same native spell in both modes.
  */
 export class DungeonAbility {
     readonly runner: TowerMonsterAbility
@@ -49,6 +49,24 @@ export class DungeonAbility {
     /** The caster holds still while its warning is up. */
     get holding() {
         return this.runner.active
+    }
+
+    resumeShadow(saved: ShadowCast) {
+        const shadow = this.owner.royalShadow
+        if (!shadow || this.owner.frozen || this.owner.health <= 0) return
+        if (shadow.absorbed) {
+            shadow.pendingCast = { ability: this, saved }
+            return
+        }
+        if (!this.owner.active) return
+        const {strike,raw} = saved
+        if ('common' in this.species) {
+            this.runner.start(commonCast(this.owner, this.species.common, strike, raw), strike.remaining, true)
+        } else {
+            const attack = this.pattern?.pattern[strike.kind]
+            if (attack && attack.name === this.owner.abilityName)
+                this.runner.start(shadowSpell(this.owner, attack, strike), strike.remaining, true)
+        }
     }
 
     tick(delta: number) {

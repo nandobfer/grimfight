@@ -27,6 +27,8 @@ export type StrikeAnimation = BossAttack["animation"]
 /** An announced Tower ability: its warning, its animation and what happens on impact. */
 export interface TowerCast {
     readonly strike: Strike
+    /** Damage fixed at announcement for the original common species. */
+    readonly raw?: number
     readonly animation: StrikeAnimation
     /** Runs once, at the end of the warning, only if the execution is still valid. */
     readonly impact: (strike: Strike) => void | false
@@ -71,6 +73,11 @@ export class TowerMonsterAbility {
     /** The pending warning with its current remaining time (the same object while it lasts). */
     get warning(): Strike | undefined {
         return this.pending?.view
+    }
+
+    shadowCheckpoint() {
+        if (!this.owner.royalShadow || !this.pending) return
+        return { strike: structuredClone(this.pending.view), raw: this.pending.cast.raw }
     }
 
     /**
@@ -156,7 +163,8 @@ export class TowerMonsterAbility {
         }
         const pending = this.pending
         if (pending) {
-            if (pending.view.preparation === 'gravity') this.preparation?.tick(delta, enemiesOf(owner), () => true)
+            if (pending.view.preparation === 'gravity') this.preparation?.tick(delta, enemiesOf(owner), (u,p) =>
+                !owner.royalShadow || owner.control?.canPull?.(u,p) !== false)
             pending.remaining -= delta
             if (pending.remaining > 0) return this.draw(delta)
             this.pending = undefined
@@ -215,8 +223,16 @@ export class TowerMonsterAbility {
 
 // ---- shared helpers -------------------------------------------------------------------------
 
-function enemiesOf(owner: Creature): Creature[] {
-    return owner.getEnemyTeam().getChildren(true, true) as Creature[]
+function enemiesOf(owner: Creature, selecting = false): Creature[] {
+    const enemies = owner.getEnemyTeam().getChildren(true, true) as Creature[]
+    const control = owner.royalShadow && owner.control
+    if (!control) return enemies
+    // Local targeting includes the companion leash. On impact only sight and cover constrain the area.
+    return enemies.filter(t => t.visible && (selecting && control.local ? control.local(t) : control.clearLine?.(owner,t) !== false))
+}
+
+function reachableLanding(owner: Creature, point: {x:number;y:number}) {
+    return !owner.royalShadow || owner.control?.canPull?.(owner,point) !== false
 }
 
 function hitAll(owner: Creature, strike: Strike, type: DamageType, raw: number, after?: (target: Creature) => void, origin?: "basic-attack") {
@@ -237,7 +253,7 @@ function hitAll(owner: Creature, strike: Strike, type: DamageType, raw: number, 
 /** Ruptura, Bote and Teia: the Tower version of the dungeon commons' abilities. */
 export function prepareCommonCast(owner: Creature, species: CommonAbilityName): TowerCast | undefined {
     const balance = towerCommonAbilities[species]
-    const enemies = enemiesOf(owner)
+    const enemies = enemiesOf(owner, true)
     const raw = owner.attackDamage * balance.attackDamageRatio
     const base = { kind: 0, name: owner.abilityName, duration: balance.warning, remaining: balance.warning, length: 0, radius: balance.radius }
     if (species === 'abyssal_crawler') {
@@ -245,54 +261,57 @@ export function prepareCommonCast(owner: Creature, species: CommonAbilityName): 
         if (!target) return
         const strike = underworldStrike(owner,target,false)
         if (!strike) return
-        const landing = freeLanding(placedBody(target), owner, bodyExtentsOf(owner), landingWorld(owner))
+        const landing = freeLanding(placedBody(target), owner, bodyExtentsOf(owner), landingWorld(owner), p => reachableLanding(owner,p))
         if (!landing) return
-        return { strike, animation:'attacking1', impact: s => {
-            if (owner.rooted || !isFreeLanding(landing,bodyExtentsOf(owner),landingWorld(owner))) return false as const
-            owner.teleportTo(landing.x,landing.y)
-            resolveUnderworld(owner,s,enemiesOf(owner),()=>true)
-        } }
+        return commonCast(owner,species,{...strike,landing})
     }
     if (usesAreaStrike(species)) {
         const target = nearestTargets(owner, enemies)[0]
         if (!target || Math.hypot(owner.x-target.x,owner.y-target.y) > (species !== 'celestial_sentinel' && species !== 'infernal_brute' ? owner.calculateAttackRange() : balance.radius)) return
         const strike = underworldStrike(owner, target, false)
-        if (strike) return {strike, animation:"casting", impact:s=>resolveUnderworld(owner,s,enemiesOf(owner),()=>true)}
+        if (strike) return commonCast(owner,species,strike)
         return
     }
     if (species === "ice_elemental") {
         const origin = { x: owner.x, y: owner.y }
         const strike: Strike = { ...base, shape: "circles", origin, points: [origin], angle: 0 }
         if (!nearestTargets(origin, enemies).some((t) => Math.hypot(t.x - origin.x, t.y - origin.y) <= balance.radius)) return undefined
-        return { strike, animation: "casting", impact: (s) => hitAll(owner, s, "cold", raw, (t) => bind(owner, t)) }
+        return commonCast(owner,species,strike,raw)
     }
     if (species === "forest_spider") {
-        const current = owner.target && nearestTargets(owner, [owner.target])[0]
+        const current = owner.target && (!owner.royalShadow || !owner.control || enemies.includes(owner.target)) && nearestTargets(owner, [owner.target])[0]
         const target = current ?? nearestTargets(owner, enemies)[0]
         if (!target) return undefined
         const center = { x: target.x, y: target.y }
         const strike: Strike = { ...base, shape: "circles", origin: { x: owner.x, y: owner.y }, points: [center], angle: Math.atan2(center.y - owner.y, center.x - owner.x) }
-        return { strike, animation: "casting", impact: (s) => hitAll(owner, s, "normal", raw, (t) => bind(owner, t)) }
+        return commonCast(owner,species,strike,raw)
     }
     // Bote: leap at the farthest valid enemy, along a path fixed at the announcement.
     const target = farthest(owner, nearestTargets(owner, enemies))
     if (!target) return undefined
     const extents = bodyExtentsOf(owner)
-    const landing = freeLanding(placedBody(target), owner, extents, landingWorld(owner))
+    const landing = freeLanding(placedBody(target), owner, extents, landingWorld(owner), p => reachableLanding(owner,p))
     if (!landing) return undefined
     const origin = { x: owner.x, y: owner.y }
     const end = { x: target.x, y: target.y }
     const length = Math.hypot(end.x - origin.x, end.y - origin.y)
     const strike: Strike = { ...base, shape: "strip", origin, points: [end], angle: Math.atan2(end.y - origin.y, end.x - origin.x), length }
-    return {
-        strike,
-        animation: "attacking1",
-        impact: (s) => {
-            if (owner.rooted || !isFreeLanding(landing, bodyExtentsOf(owner), landingWorld(owner))) return
-            owner.teleportTo(landing.x, landing.y)
-            hitAll(owner, s, "normal", raw)
-        },
-    }
+    return commonCast(owner,species,{...strike,landing},raw)
+}
+
+/** Bind the impact to the announced geometry. Resuming never queries a new target or landing. */
+export function commonCast(owner: Creature, species: CommonAbilityName, strike: Strike, raw?: number): TowerCast {
+    const leaps = species === 'forest_wolf' || species === 'abyssal_crawler'
+    return { strike, raw, animation: leaps ? 'attacking1' : 'casting', impact: s => {
+        if (leaps) {
+            const p = s.landing
+            if (!p || owner.rooted || !reachableLanding(owner,p) || !isFreeLanding(p,bodyExtentsOf(owner),landingWorld(owner))) return false as const
+            owner.teleportTo(p.x,p.y)
+        }
+        if (usesAreaStrike(species)) return resolveUnderworld(owner,s,enemiesOf(owner),()=>true)
+        if (raw === undefined) return false as const
+        hitAll(owner,s,species === 'ice_elemental' ? 'cold' : 'normal',raw,leaps ? undefined : t => bind(owner,t))
+    }}
 }
 
 // ---- bosses ---------------------------------------------------------------------------------
@@ -302,10 +321,14 @@ export function prepareShadowSpell(owner: Creature, pattern: BossPattern): Tower
     const kind = pattern.findIndex(attack => attack.name === owner.abilityName)
     if (kind < 0) return
     const attack = pattern[kind]
-    const targets = nearestTargets(owner, enemiesOf(owner))
+    const targets = nearestTargets(owner, enemiesOf(owner, true))
     if (!targets.length) return
     const strike = buildTowerStrike(attack, kind, placedBody(owner), targets, arenaOf(owner), 0)
-    if (strike) return { strike, animation: attack.animation, impact: s => resolveSpeciesStrike(owner, attack, s) }
+    if (strike) return shadowSpell(owner,attack,strike)
+}
+
+export function shadowSpell(owner: Creature, attack: BossAttack, strike: Strike): TowerCast {
+    return { strike, animation: attack.animation, impact: s => resolveSpeciesStrike(owner, attack, s) }
 }
 
 /**
@@ -371,7 +394,7 @@ function resolveSpeciesStrike(owner: Creature, attack: BossAttack, strike: Strik
     owner.onBossStrike?.()
     if (attack.shape === "strip" && attack.charge && !owner.rooted) {
         const end = strike.points[0]
-        if (isFreeLanding(end, bodyExtentsOf(owner), attack.freeDestination ? landingWorld(owner) : { ...landingWorld(owner), occupied: [] })) owner.teleportTo(end.x, end.y)
+        if (reachableLanding(owner,end) && isFreeLanding(end, bodyExtentsOf(owner), attack.freeDestination ? landingWorld(owner) : { ...landingWorld(owner), occupied: [] })) owner.teleportTo(end.x, end.y)
     }
     const raw = owner[attack.attribute] * towerStrikeFactor(attack)
     const kind = attack.shape === "circles" ? attack.control : undefined

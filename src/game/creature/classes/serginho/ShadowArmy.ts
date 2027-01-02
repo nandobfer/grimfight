@@ -2,7 +2,7 @@ import type {Serginho} from '../Serginho'
 import type {Creature} from '../../Creature'
 import {MonsterRegistry} from '../../monsters/MonsterRegistry'
 import {EventBus} from '../../../tools/EventBus'
-import {shadowFx} from '../../../fx/SerginhoFx'
+import {shadowFx,shadowFxAt} from '../../../fx/SerginhoFx'
 import {capacity,quality} from './ShadowRules'
 import {capture,ShadowBinding} from './ShadowBinding'
 import {selectGuard,type RoyalShadow} from './RoyalGuard'
@@ -49,12 +49,14 @@ export class ShadowArmy {
         this.engaged=true
         const result=quality(m.rollDestiny(20),boss)
         if(m.control)m.scene.events.emit('adventure-result',m,{kind:'extraction',floor:m.scene.floor,result:result??'Falha'},v)
-        shadowFx(v,'extract')
+        // Tower victory clears the round on the next frame. These clips only use fixed positions.
+        const lifetime=m.control?'round':'scene'
+        shadowFxAt(m.scene,v,'extract',undefined,lifetime)
         if(!result)return
         const data=capture(v,boss,result,++this.order)
         this.candidates.push(data)
         const shadow=this.create(data,v,v.items)
-        shadowFx(shadow.unit,'rise')
+        shadowFxAt(m.scene,shadow.unit,'rise',undefined,lifetime)
         shadowFx(shadow.unit,boss?'aura':'mark')
         shadowFx(m,'crown')
     }

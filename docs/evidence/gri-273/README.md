@@ -113,3 +113,11 @@ __tests__/game-adventure/AdventureA10Destiny.test.ts
 4. No cooperativo, comparar a visão do anfitrião e do convidado antes e depois de reconectar. Conferir a transformação, a ficha, as marcas e a ausência de rolagens repetidas.
 
 As imagens vieram dos atlas. Os testes usam Phaser simulado. A conferência em navegador e a partida em rede permanecem pendentes. Suíte completa, TypeScript e build ficam para o GitHub Actions.
+
+### Revisão da v3 — rodada 1
+
+55 testes passaram nos três arquivos abaixo com Phaser simulado. Os três cenários de regressão falharam antes das correções.
+
+- `__tests__/game-monsters/ShadowSpeciesAbilities.test.ts`: porta fechada impede a seleção da Teia; fechar durante o aviso impede dano e controle; com passagem aberta ambos funcionam.
+- `__tests__/game-adventure/AdventureBossResume.test.ts`: o Lich retoma o aviso pelo tempo restante, sem recarga de mana, resolve uma vez e mantém o auxiliar no checkpoint seguinte. A Teia atravessa a gravação e a retomada durante a Assimilação sem disparar enquanto a sombra está suspensa.
+- `__tests__/game-scene/SerginhoTower.test.ts`: o último abate resolve a Guarda e avança o andar pelo fluxo da cena. Os dois sprites sobrevivem à limpeza e são destruídos ao receber o evento de fim de animação.

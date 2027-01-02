@@ -10,6 +10,7 @@ import type {Quality} from './ShadowRules'
 import type {Serginho} from '../Serginho'
 import {findSpawnPoint,resolveSpawn} from '../../../systems/Movement/Spawn'
 import {shadowFx,shadowMark} from '../../../fx/SerginhoFx'
+import type {DungeonAbility,ShadowCast} from '../../monsters/DungeonAbility'
 
 const magicWeight=.5
 type ShadowSuspension=Readonly<{x:number;y:number;health:number}>
@@ -23,6 +24,8 @@ export function capture(v:Creature,boss:boolean,quality:Quality,order:number):Ro
 export class ShadowBinding {
     readonly unit
     private suspended?:ShadowSuspension
+    /** A checkpoint loaded during suspension must not start an invisible cast. */
+    pendingCast?:{ability:DungeonAbility;saved:ShadowCast}
     get suspension(){return this.suspended}
     get absorbed(){return !!this.suspended}
     returnEffect?:{cast:number;x:number;y:number;depth:number}
@@ -83,6 +86,7 @@ export class ShadowBinding {
         u.on('died',()=>owner.army.changed())
         u.once('destroy',()=>{
             this.suspended=undefined
+            this.pendingCast=undefined
             this.returnEffect=undefined
             events.off('preupdate',this.retryReturn)
         })
@@ -145,6 +149,9 @@ export class ShadowBinding {
         u.hud?.setVisible(true)
         u.hud?.showHealth()
         u.idle()
+        const pending=this.pendingCast
+        this.pendingCast=undefined
+        if(!revive&&pending)pending.ability.resumeShadow(pending.saved)
         const clip=shadowFx(u,revive?'revive':'return')
         if(!revive&&clip){
             const effect=this.returnEffect={cast:this.owner.army.form.occurrence,x:u.x,y:u.y,depth:u.depth}

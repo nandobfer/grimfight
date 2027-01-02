@@ -6,6 +6,38 @@ import {CharacterRegistry} from '../../src/game/creature/CharacterRegistry'
 import {ItemRegistry} from '../../src/game/systems/Items/ItemRegistry'
 import {cellToCenter,worldToCell} from '../../src/game/creature/character/BoardPlacement'
 import {duration} from '../../src/game/creature/classes/serginho/ShadowRules'
+import {Game} from '../../src/game/scenes/Game'
+
+it('keeps the last extraction and rise playing through deferred victory and floor cleanup',()=>{
+    const {scene,m,enemy,flushTimers}=court()
+    const before=scene.floor
+    const clips:Phaser.GameObjects.Sprite[]=[]
+    const round=new Set<Phaser.GameObjects.Sprite>()
+    Object.assign(scene,{
+        onFloorDefeated:Game.prototype.onFloorDefeated,
+        isDebugSessionActive:()=>true,buildFloor:vi.fn(),saveProgress:vi.fn(),
+        perRoundFx:{add:(s:Phaser.GameObjects.Sprite)=>round.add(s),clear:()=>round.forEach(s=>s.destroy())},
+    })
+    Object.assign(scene.playerTeam,{grantFloorReward:vi.fn()})
+    const exists=scene.textures.exists.bind(scene.textures)
+    Object.assign(scene.textures,{exists:(key:string)=>/^fx-serginho-(extract|rise)$/.test(key)||exists(key)})
+    const sprite=scene.add.sprite.bind(scene.add)
+    Object.assign(scene.add,{sprite:(x:number,y:number,key:string,frame:string)=>{
+        const s=sprite(x,y,key,frame)
+        if(/^fx-serginho-(extract|rise)$/.test(key))clips.push(s)
+        return s
+    }})
+    enemy.takeDamage(1e6,m,'normal')
+    expect(clips).toHaveLength(2)
+    const destroyed=vi.fn()
+    for(const s of clips)s.once('destroy',destroyed)
+    flushTimers()
+    expect(scene.floor).toBe(before+1)
+    expect(m.army.guard).toHaveLength(1)
+    expect(destroyed).not.toHaveBeenCalled()
+    for(const s of clips)s.emit('animationcomplete')
+    expect(destroyed).toHaveBeenCalledTimes(2)
+})
 
 it.each([2,3])('drops a tavern hero on a guard with %i preparation cells',cols=>{
     const {scene,foe,m}=court()
