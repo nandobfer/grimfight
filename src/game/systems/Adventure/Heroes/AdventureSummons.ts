@@ -2,6 +2,7 @@ import type { Creature } from "../../../creature/Creature"
 import { Chichi } from "../../../creature/classes/Chichi"
 import { Necromancer } from "../../../creature/classes/Necromancer"
 import { Summon } from "../../Summon"
+import { Slime } from "../../../creature/monsters/Slime"
 import type { ActorState } from "../Expedition/AdventureFloorState"
 import {WildBeast} from "../../../creature/classes/silvano/WildBeast"
 import type {Character} from "../../../creature/character/Character"
@@ -53,6 +54,14 @@ export function restoreSummon(a: ActorState, units: Map<string, Creature>) {
     }
     const master=s.summoner?units.get(s.summoner):owner
     if(!master||s.summoner&&master.royalShadow?.owner!==owner)return
+    if(master instanceof Slime && a.name==='slime' && a.brood){
+        const half=new Slime(master.scene)
+        master.bindHalf(half)
+        if(owner.control)owner.scene.events.emit('adventure-summon',half)
+        half.id=a.id
+        units.set(a.id,half)
+        return
+    }
     const u =
         owner instanceof Chichi ? owner.invoke(s.remaining, a) : Summon.summon(a.name, master, { scale: s.baseScale, speed: s.baseSpeed }, a)
     if (!u) return

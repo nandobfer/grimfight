@@ -75,8 +75,8 @@ const flightTextures:Partial<Record<PhysicalCue,string>>={
     kiFlight:chichiVisuals.razor.textureKey,
     tempestWind:iagoWhirlwindVisual.textureKey,
 }
-// AdventureA10Events reconstructs these from the confirmed cast, even without a prior live frame.
-const assimilationFx = new Set(["fx-serginho-absorb", "fx-serginho-transform"])
+// Extraction results and the army snapshot already present these effects on the peer.
+const shadowEventFx = new Set(["absorb","transform","extract","rise","return"].map(name=>`fx-serginho-${name}`))
 // These are ordinary sprites owned by the parent effect, outside perRoundFx.
 const companionParts = new Set([
     ...[
@@ -813,7 +813,7 @@ export class AdventureCombatEvents {
         this.flushQuiver()
         const shots: Shot[] = full ? [] : this.brief.splice(0)
         for (const o of this.game.perRoundFx.getChildren())
-            if (o instanceof Phaser.GameObjects.Sprite && !this.tracked.has(o) && !isBladeSprite(o) && !assimilationFx.has(o.texture?.key))
+            if (o instanceof Phaser.GameObjects.Sprite && !this.tracked.has(o) && !isBladeSprite(o) && !shadowEventFx.has(o.texture?.key))
                 this.tracked.set(o, ++this.next)
         for (const [o, id] of this.tracked) {
             if (o instanceof LifeTideImpactFx && !o.visibleToPeers) continue
@@ -862,7 +862,7 @@ export class AdventureCombatEvents {
             const [id, key, frame, x, y, rotation, sx, sy, fx, fy, depth, ox, oy, alpha] = shot
             if (
                 typeof key !== "string" ||
-                assimilationFx.has(key) ||
+                shadowEventFx.has(key) ||
                 !this.game.textures.exists(key) ||
                 !this.game.textures.get(key).has(frame) ||
                 ![id, x, y, rotation, sx, sy, depth, ox, oy, alpha].every(Number.isFinite)

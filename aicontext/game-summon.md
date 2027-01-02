@@ -26,6 +26,8 @@ Os corvos podem perseguir a mesma presa. Se o primeiro a eliminar, o segundo red
 
 ## Serginho e a Guarda Real (GRI-273)
 
+Uma personagem que entra da taverna tem prioridade sobre a célula da Guarda Real. Após a entrada, a formação redistribui as sombras nas células permitidas. A integrante sem espaço conserva identidade e itens na Guarda e entra no início do combate.
+
 A sombra própria só participa do cálculo da habilidade. Para as sombras físicas, `ShadowBinding.walkingSpeed` usa a maior velocidade atual entre a unidade e Serginho antes dos impedimentos individuais. A classificação e a ficha permanente conservam os atributos da espécie equipada. Auxiliares invocados pelas sombras mantêm a própria mobilidade.
 
 `ShadowBinding` instancia a espécie pelo MonsterRegistry no grupo de minions do jogador. A referência `master` aponta sempre para Serginho. Cada integrante tem identidade e equipamento próprios; cópias herdadas ficam fora das trocas manuais. `RoyalGuard` ordena candidatas e integrantes por força permanente e critérios estáveis de desempate. A capacidade acompanha o poder permanente do dono em relação à base do nível.

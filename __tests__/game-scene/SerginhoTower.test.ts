@@ -1,6 +1,50 @@
 import {court} from '../support/serginho'
-import {expect,it} from 'vitest'
+import {expect,it,vi} from 'vitest'
+import {Grid} from '../../src/game/tools/Grid'
+import {PlayerTeam} from '../../src/game/creature/character/PlayerTeam'
+import {CharacterRegistry} from '../../src/game/creature/CharacterRegistry'
+import {ItemRegistry} from '../../src/game/systems/Items/ItemRegistry'
+import {cellToCenter,worldToCell} from '../../src/game/creature/character/BoardPlacement'
 import {duration} from '../../src/game/creature/classes/serginho/ShadowRules'
+
+it.each([2,3])('drops a tavern hero on a guard with %i preparation cells',cols=>{
+    const {scene,foe,m}=court()
+    const victim=foe()
+    victim.equipItem(ItemRegistry.create('deathblade',scene))
+    victim.takeDamage(1e6,m,'normal',false,true,'basic')
+    const guard=m.army.live[0].data
+    m.army.finish()
+    scene.state='idle'
+    const g={left:0,top:0,cellW:32,cellH:32,cols,rows:2,allowedRowStart:1}
+    Object.assign(scene.grid,{scene,geometry:()=>g,worldToCell:(x:number,y:number)=>worldToCell(g,x,y)})
+    const team=new PlayerTeam(scene,true)
+    Object.assign(scene,{playerTeam:team})
+    vi.spyOn(team,'saveAndEmit').mockImplementation(()=>{})
+    vi.spyOn(team.bench,'save').mockImplementation(()=>{})
+    vi.spyOn(team,'maxBoardWith').mockReturnValue(2)
+    m.boardX=16;m.boardY=48
+    team.add(m)
+    const shadow=m.army.field.get(guard.id)!.unit
+    const p={x:shadow.boardX,y:shadow.boardY}
+    const dto=CharacterRegistry.create('arthas',scene,'guest').getDto()
+    team.bench.characters.push(dto)
+    expect(Grid.prototype.planCharacterDrop.call(scene.grid,dto,p.x,p.y,true).plan.kind).not.toBe('reject')
+    expect(team.settleBenchGhost(dto.id,{
+        cancelled:false,overShopkeeper:()=>false,
+        plan:()=>Grid.prototype.planCharacterDrop.call(scene.grid,dto,p.x,p.y,true),
+        cellCenter:c=>cellToCenter(g,c),
+    })).toBe('entered')
+    expect(team.getById(dto.id)).toMatchObject({boardX:p.x,boardY:p.y})
+    expect(team.bench.characters).toHaveLength(0)
+    expect(m.army.guard[0]).toBe(guard)
+    if(cols===2){
+        expect(m.army.field.size).toBe(0)
+        m.army.deploy(true)
+    }else expect(guard.position).toEqual({col:2,row:1})
+    const moved=m.army.field.get(guard.id)!.unit
+    expect(moved.active).toBe(true)
+    expect([...moved.items].map(i=>i.key)).toEqual(['deathblade'])
+})
 
 it.each([false,true])('casts between consecutive attacks without new kills (previous guard: %s)',guard=>{
     const {m,scene,enemy,raise,playAnimation,lastPlay,roll}=court()

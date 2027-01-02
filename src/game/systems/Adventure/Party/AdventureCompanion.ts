@@ -61,6 +61,9 @@ export class AdventureCompanion extends AdventureCombat {
     ) {
         super(unit, encounter, nav.geo)
     }
+    guardClear(guard: Creature, point: Point) {
+        return !!this.unit.royalShadow && this.nav.clear(this.unit,point,bodyExtentsOf(guard))
+    }
     warn(strike?: Strike) {
         if (strike === this.evasion?.strike) return
         this.evasion = strike && new AdventureCompanionEvasion(strike)

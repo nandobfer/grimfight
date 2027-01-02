@@ -162,9 +162,10 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         const monarch=owners.get(m.owner)==="serginho"
         if(m.summoner!==undefined){
             const caster=s.actors.find(t=>t.id===m.summoner)
-            requireValid(monarch&&!m.shadow&&!!caster&&caster.health>0&&caster.summon?.owner===m.owner&&!!caster.summon.shadow&&
-                (caster.active||caster.summon.shadow.absorbed)&&
-                (caster.name==='skeleton_necromancer'&&skeletonSummons.includes(a.name)||caster.name==='lich'&&a.name==='skeleton'))
+            const half=caster?.name==='slime'&&a.name==='slime'&&!!a.brood&&a.brood.generation>0&&!!caster.brood
+            requireValid(monarch&&!m.shadow&&!!caster&&caster.summon?.owner===m.owner&&!!caster.summon.shadow&&
+                (half||caster.health>0&&(caster.active||caster.summon.shadow.absorbed)&&
+                (caster.name==='skeleton_necromancer'&&skeletonSummons.includes(a.name)||caster.name==='lich'&&a.name==='skeleton')))
         }
         if(m.shadow){
             const owner=s.actors.find(o=>o.id===m.owner)?.army
@@ -235,8 +236,10 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             requireValid(!!state && count(state.generation) && state.generation <= SLIME_MAX_SPLIT_GENERATIONS &&
                 (state.remaining === undefined || (state.generation > 0 && Number.isFinite(state.remaining) && state.remaining > 0)) &&
                 [state.scale,state.maxHealth].every(v => Number.isFinite(v) && v > 0) &&
-                enemies.some(e=>e.name==='slime' && e.id===(half?.[1] ?? a.id)) && a.name==='slime' &&
-                !a.lineage && !a.minion && !a.summon && !!a.ai && !!a.bases)
+                a.name==='slime' && !a.lineage && !a.minion &&
+                (a.summon ? (!!a.summon.shadow||!!a.summon.summoner)&&state.generation>0&&
+                    state.scale===a.summon.baseScale&&state.maxHealth===a.summon.maxHealth&&!a.ai&&!a.bases :
+                    enemies.some(e=>e.name==='slime' && e.id===(half?.[1] ?? a.id)) && !!a.ai && !!a.bases))
             if (half) {
                 requireValid(!!state && state.generation > 0 && Number(half[2]) < 2**SLIME_MAX_SPLIT_GENERATIONS)
                 validIds.add(a.id)
@@ -246,7 +249,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         if (a.raised !== undefined) {
             const limits = guardLimits(a.name)
             requireValid(!!limits && count(a.raised) && a.raised <= limits.total &&
-                (a.name === 'lich' ? a.id === 'king' : enemies.some(e=>e.id===a.id && e.name===a.name)))
+                (a.name === 'lich' ? a.id === 'king'||!!a.summon?.shadow&&owners.get(a.summon.owner)==='serginho'
+                    : enemies.some(e=>e.id===a.id && e.name===a.name)))
         }
         const guard = /^guard:(\d+:\d+):([1-9]\d*)$/.exec(a.id)
         if (guard) {

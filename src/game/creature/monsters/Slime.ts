@@ -196,18 +196,17 @@ export class Slime extends Monster {
         return count
     }
 
-    private split(nextGeneration: number): void {
-        const splitHealth = Math.max(1, this.health)
-        const splitScale = this.baseScale / 2
-        const clone = new Slime(this.scene)
-        const position = this.randomPointAround()
+    /** Allied halves stay bound to the conquered Slime even when a clone splits again. */
+    bindHalf(clone: Slime): void {
         clone.isClone = true
         clone.bossRoot=this.boss?this:this.bossRoot
         if(this.master)clone.master=this.master
         if(this.master?.army){
+            const root=this.shadowSummoner??this
+            clone.shadowSummoner=root
             const remove=()=>clone.destroy(true)
-            this.once('destroy',remove)
-            clone.once('destroy',()=>this.off('destroy',remove))
+            root.once('destroy',remove)
+            clone.once('destroy',()=>root.off('destroy',remove))
         }
         clone.inheritEncounterStatsFrom(this)
         this.team.add(clone)
@@ -215,6 +214,14 @@ export class Slime extends Monster {
         this.copyItemsTo(clone)
         // same stat pipeline the parent went through at round start: base, items, augments, auras
         clone.refreshStats()
+    }
+
+    private split(nextGeneration: number): void {
+        const splitHealth = Math.max(1, this.health)
+        const splitScale = this.baseScale / 2
+        const clone = new Slime(this.scene)
+        const position = this.randomPointAround()
+        this.bindHalf(clone)
         clone.splitGeneration = nextGeneration
         clone.applySplitStats(splitHealth, splitScale)
         const spawn=resolveSpawn(clone,position)

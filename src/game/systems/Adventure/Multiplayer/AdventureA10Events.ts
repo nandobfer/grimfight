@@ -14,7 +14,7 @@ import { drawStrike } from "../../MonsterAttacks/StrikeEffects"
 import type { Strike } from "../../MonsterAttacks/StrikeGeometry"
 
 import {monsterNames} from '../../../creature/monsters/MonsterRoster'
-import {shadowFxAt,shadowMark} from '../../../fx/SerginhoFx'
+import {peerCrownSize,shadowFxAt,shadowMark} from '../../../fx/SerginhoFx'
 type Minion = {
     shadow?:{id:string;quality:string;boss:boolean}
     tint?:number
@@ -56,7 +56,7 @@ type Chain = { id: string; depth: number; left: Strand; right: Strand; end: Poin
 type TideFrame = Point & {owner:number; id:number; angle:number; offensive:boolean}
 type Absorbed = {id:string; owner:number; shadow:string; cast:number; x:number; y:number; depth:number}
 type Transformation = {owner:number;cast:number;visualOnly?:{x:number;y:number;depth:number}}
-type Effects = { minions: Minion[]; beams: Beam[]; chains: Chain[]; tides?:TideFrame[]; absorbed?:Absorbed[]; transformations?:Transformation[] }
+type Effects = { minions: Minion[]; beams: Beam[]; chains: Chain[]; tides?:TideFrame[]; absorbed?:Absorbed[]; transformations?:Transformation[]; crowns?:[number,number][] }
 
 /** Only presentation objects live on the peer. No secondary combat groups or physics. */
 export class AdventureA10Events {
@@ -96,6 +96,7 @@ export class AdventureA10Events {
             chains: Chain[] = []
         const absorbed:Absorbed[]=[]
         const transformations:Transformation[]=[]
+        const crowns:[number,number][]=[]
         for (const u of this.game.playerTeam.minions.getChildren()) {
             if(u.royalShadow?.absorbed && u.master?.visible && u.royalShadow.owner.army.form.bonus){
                 absorbed.push({id:u.id,owner:this.actors.indexOf(u.master),shadow:u.royalShadow.data.id,
@@ -132,6 +133,7 @@ export class AdventureA10Events {
         }
         this.actors.forEach((u, owner) => {
             const form=u.army?.form
+            if(u.army&&u.visible&&u.active&&!form?.bonus&&u.army.field.size)crowns.push([owner,u.army.field.size])
             if(form?.bonus&&u.visible){
                 transformations.push({owner,cast:form.occurrence})
             }else if(form?.visual&&!form.bonus){
@@ -155,10 +157,16 @@ export class AdventureA10Events {
             }
             if (u.name === "silvia") for (const chain of (u as Silvia).visualChains()) chains.push({ ...chain, id: `${owner}:${chain.id}` })
         })
-        return { minions, beams, chains, tides, absorbed, transformations }
+        return { minions, beams, chains, tides, absorbed, transformations, crowns }
     }
     apply(state: Effects, sync=false) {
         if (!state || !Array.isArray(state.minions) || !Array.isArray(state.beams) || !Array.isArray(state.chains)) return
+        for(const u of this.actors)if(u?.army)peerCrownSize.delete(u)
+        if(Array.isArray(state.crowns))for(const row of state.crowns){
+            if(!Array.isArray(row)||!Number.isSafeInteger(row[0])||!Number.isSafeInteger(row[1])||row[1]<=0)continue
+            const u=this.actors[row[0]]
+            if(u?.name==='serginho'&&u.active&&u.visible)peerCrownSize.set(u,row[1])
+        }
         // A fast frame can be the first sight of a shadow. Remember the cast across visibility gaps.
         const absorbed=new Map<string,Absorbed>()
         const casts=new Map<number,{target:Pick<Creature,'x'|'y'|'depth'|'visible'>;visualOnly:boolean;fresh:boolean}>()

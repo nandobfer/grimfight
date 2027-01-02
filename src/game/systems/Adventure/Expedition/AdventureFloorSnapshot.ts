@@ -97,7 +97,7 @@ export class AdventureFloorSnapshot {
                 combat: u.adventureCombat?.snapshot(now),
                 bases: agents.has(u) || id === "king" || id.startsWith("king:") ? { baseAttackDamage, baseAbilityPower, baseMaxHealth } : undefined,
                 lineage: this.flow.group.lineageState(u),
-                brood: agents.has(u) && u instanceof Slime ? {
+                brood: u instanceof Slime && (agents.has(u) || (u.royalShadow||u.shadowSummoner)&&u.splitGeneration>0) ? {
                     generation: u.splitGeneration, scale: u.baseScale, maxHealth: u.maxHealth,
                     remaining: u.splitRemaining || undefined,
                 } : undefined,
@@ -194,7 +194,6 @@ export class AdventureFloorSnapshot {
             if (a.summon) restoreSummon(a, units)
             const u = units.get(a.id)
             if (!u) continue
-            if (a.raised !== undefined) guardsRaised.set(u,a.raised)
             if (a.bases) {
                 u.baseMaxHealth = a.bases.baseMaxHealth
                 u.baseAbilityPower = a.bases.baseAbilityPower
@@ -202,7 +201,7 @@ export class AdventureFloorSnapshot {
                 u.refreshStats()
             }
             if (battle && a.id === "king") this.flow.group.restoreOriginal(a.lineage)
-            if (a.brood && u instanceof Slime) u.restoreSplit(a.brood.generation,a.brood.scale,a.brood.maxHealth,a.id.startsWith('half:'))
+            if (a.brood && !a.summon && u instanceof Slime) u.restoreSplit(a.brood.generation,a.brood.scale,a.brood.maxHealth,a.id.startsWith('half:'))
             if(a.summon?.beast && !u.adventureCombat)this.economy.gear.rebuild(u)
             if (a.combat && u.adventureCombat) {
                 u.adventureCombat.resume(a.combat, now)
@@ -213,6 +212,10 @@ export class AdventureFloorSnapshot {
                 }
                 if (!a.summon||a.summon.beast) this.economy.gear.rebuild(u)
             }
+            // The species reset during equipment reconstruction clears these combat values.
+            if (a.raised !== undefined) guardsRaised.set(u,a.raised)
+            if (a.brood && a.summon && u instanceof Slime)
+                u.restoreSplit(a.brood.generation,a.brood.scale,a.brood.maxHealth,!!a.summon.summoner)
             if(a.army)u.army?.resume(a.army)
             u.teleportTo(a.x, a.y)
             u.facing = a.facing
@@ -256,7 +259,7 @@ export class AdventureFloorSnapshot {
                 u.health = actor.health
                 u.hud?.showHealth()
             }
-            if (u instanceof Slime && u.active && actor.brood?.remaining) {
+            if (u instanceof Slime && (u.active||u.royalShadow?.absorbed) && actor.brood?.remaining) {
                 // The division owns its targeting lock; don't schedule a second release.
                 u.resumeDivision(actor.brood.remaining)
                 resumeCombat(u, { ...actor.actions, hidden: 0 }, units)

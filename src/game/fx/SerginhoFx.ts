@@ -6,6 +6,9 @@ export function shadowMark(scene:Phaser.Scene,data:{boss:boolean;quality:string}
         {fontSize:data.boss?'18px':'12px',color:'#e3b1ff',stroke:'#2d0649',strokeThickness:3}).setOrigin(.5)
 }
 
+/** Presentation only: the peer never materializes a combat army. */
+export const peerCrownSize=new WeakMap<Creature,number>()
+
 /** Drawn in both renderers. Only redraw when the number of bound shadows changes. */
 export function monarchCrown(u:Creature){
     const scene=u.scene
@@ -13,7 +16,7 @@ export function monarchCrown(u:Creature){
     const crown=scene.add.graphics()
     let previous=-1
     const follow=()=>{
-        const count=u.army?.field.size??0
+        const count=peerCrownSize.get(u)??u.army?.field.size??0
         crown.setVisible(!!count&&u.visible&&u.active&&!u.army?.form.bonus)
         if(!crown.visible)return
         crown.setPosition(u.x,u.y-45*u.scaleY).setDepth(u.depth+3)

@@ -96,7 +96,12 @@ export class ShadowArmy {
         shadowPlacement(g,m.team.getChildren(true).filter(u=>u.master!==m),m,this.guard)
         let overflow=0
         for(const s of this.guard){
-            if(!s.position&&!battle)continue
+            if(!s.position&&!battle){
+                const displaced=this.field.get(s.id)
+                if(displaced?.unit.scene)displaced.unit.destroy(true)
+                this.field.delete(s.id)
+                continue
+            }
             const angle=overflow*2.399963
             const radius=s.position?0:32*Math.sqrt(++overflow)
             const p=s.position?cellToCenter(g,s.position):{x:m.x+radius*Math.cos(angle),y:m.y+radius*Math.sin(angle)}

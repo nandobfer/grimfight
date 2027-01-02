@@ -6,10 +6,7 @@ import * as fx from '../../src/game/fx/SerginhoFx'
 import {AdventureCombatEvents} from '../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents'
 import {shadowVisuals} from '../../src/game/fx/visual/EffectVisualRegistry'
 
-it.each([[false,2],[true,2],[false,0],[true,0]] as const)('draws once across both paths (death before capture: %s, physical shadows: %i)',(fatal,count)=>{
-    const host=court(), guest=court()
-    for(let i=1;i<=count;i++)host.raise().unit.id=`summon:${i}`
-    const setup=({scene,m}:ReturnType<typeof court>,authority:boolean)=>{
+function setup({scene,m,enemy}:ReturnType<typeof court>,authority:boolean){
         const active:Phaser.GameObjects.Sprite[]=[]
         const created:string[]=[]
         Object.assign(scene,{
@@ -17,16 +14,75 @@ it.each([[false,2],[true,2],[false,0],[true,0]] as const)('draws once across bot
             perRoundFx:{add:(s:Phaser.GameObjects.Sprite)=>active.push(s),getChildren:()=>active},
             textures:{exists:()=>true,get:()=>({has:()=>true})},
             tweens:{add:()=>({remove(){}})},
-            add:{sprite:(x:number,y:number,key:string,frame:string)=>{
+            add:{text:()=>new Phaser.GameObjects.Sprite(scene,0,0,'label'),
+                rectangle:()=>new Phaser.GameObjects.Sprite(scene,0,0,'bar'),sprite:(x:number,y:number,key:string,frame:string)=>{
                 created.push(key)
                 const sprite=new Phaser.GameObjects.Sprite(scene,x,y,key,frame)
                 return Object.assign(sprite,{texture:{key},frame:{name:frame},rotation:0,
                     originX:.5,originY:.5,alpha:1,active:true,visible:true,play:()=>sprite,setFrame:()=>sprite,setFlip:()=>sprite})
             }},
         })
-        const combat=new AdventureCombatEvents(scene,{host:authority,send:vi.fn()} as never,[m],new Map(),vi.fn())
-        return {combat,special:new AdventureA10Events(scene,[m]),created,active}
+        const combat=new AdventureCombatEvents(scene,{host:authority,send:vi.fn()} as never,[m,enemy],new Map(),vi.fn())
+        return {combat,special:new AdventureA10Events(scene,[m,enemy]),created,active}
+}
+
+it('presents extraction and return only through their events and restores the persistent crown silently',()=>{
+    const host=court(), guest=court()
+    const shadow=host.raise().unit
+    shadow.id='summon:1'
+    const sender=setup(host,true),receiver=setup(guest,false)
+    const crown={
+        visible:false,setVisible(value:boolean){this.visible=value},
+        setPosition:vi.fn().mockReturnThis(),setDepth:vi.fn(),clear:vi.fn(),
+        lineStyle:vi.fn(),beginPath:vi.fn(),moveTo:vi.fn(),lineTo:vi.fn(),strokePath:vi.fn(),destroy:vi.fn(),
     }
+    Object.assign(guest.scene.add,{graphics:()=>crown})
+    fx.monarchCrown(guest.m)
+    const names=['extract','rise','absorb','transform','return']
+    const clips=names.map(k=>vi.spyOn(shadowVisuals.get(k)!,'createAnimation').mockReturnValue(k))
+    const present=(full=false)=>{
+        receiver.combat.apply(sender.combat.capture(full))
+        receiver.special.apply(sender.special.capture(),full)
+        guest.scene.events.emit('postupdate')
+    }
+    const drawn=()=>receiver.created.filter(k=>k.startsWith('fx-serginho-'))
+    try{
+        fx.shadowFx(host.enemy,'extract')
+        fx.shadowFx(shadow,'rise')
+        const result={seq:1,index:0,action:'result',outcome:{kind:'extraction',victim:1,result:'Soberana',floor:guest.scene.floor}}
+        receiver.combat.receive(result)
+        receiver.combat.receive(result)
+        present()
+        expect(drawn()).toEqual(['fx-serginho-extract','fx-serginho-rise'])
+        expect(fx.peerCrownSize.get(guest.m)).toBe(1)
+        expect(crown.visible).toBe(true)
+        expect(crown.strokePath).toHaveBeenCalled()
+        host.m.castAbility()
+        present()
+        expect(crown.visible).toBe(false)
+        host.m.army.form.end()
+        present()
+        present()
+        expect(drawn()).toEqual(names.map(k=>`fx-serginho-${k}`))
+        receiver.special.dispose()
+        guest.scene.events.emit('postupdate')
+        expect(crown.visible).toBe(false)
+        present(true)
+        expect(drawn()).toEqual(names.map(k=>`fx-serginho-${k}`))
+        expect(crown.visible).toBe(true)
+        expect(guest.m.army.field.size).toBe(0)
+        host.m.active=false
+        present()
+        expect(crown.visible).toBe(false)
+    }finally{
+        for(const clip of clips)clip.mockRestore()
+        for(const side of [sender,receiver]){side.special.dispose();side.combat.dispose()}
+    }
+})
+
+it.each([[false,2],[true,2],[false,0],[true,0]] as const)('draws once across both paths (death before capture: %s, physical shadows: %i)',(fatal,count)=>{
+    const host=court(), guest=court()
+    for(let i=1;i<=count;i++)host.raise().unit.id=`summon:${i}`
     const sender=setup(host,true),receiver=setup(guest,false)
     const effects=['absorb','transform','crown'].map(name=>shadowVisuals.get(name)!)
     const clips=effects.map(v=>vi.spyOn(v,'createAnimation').mockReturnValue(v.textureKey))

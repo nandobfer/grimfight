@@ -96,6 +96,8 @@ Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e 
 
 ## Serginho e a Guarda Real (GRI-273)
 
+O resultado da extração apresenta a extração e o surgimento. A transição de sombra absorvida para ativa apresenta o retorno. Esses clipes ficam fora da captura genérica. A coroa persistente usa a contagem enviada para cada dono visível, inclusive na sincronização completa, sem criar combatentes no convidado.
+
 `transformations` registra cada conjuração mesmo quando `absorbed` está vazio. A réplica só apresenta uma sucção vinculada à ocorrência do mesmo dono e sequência. Se o dono morrer antes da captura, a posição do clipe ainda ativo permite concluir a apresentação sem recriar unidades.
 
 `AdventureA10Events` é a única fonte da sucção e da transformação no convidado. `AdventureCombatEvents` exclui esses sprites da captura e da aplicação genéricas, inclusive em sincronizações completas.

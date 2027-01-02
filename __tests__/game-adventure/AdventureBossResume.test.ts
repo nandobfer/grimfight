@@ -24,6 +24,9 @@ import { Slime, slimeSplitHealthThreshold } from "../../src/game/creature/monste
 import type { Creature } from "../../src/game/creature/Creature"
 import type { Game } from "../../src/game/scenes/Game"
 import { AdventureEncounter } from "../../src/game/systems/Adventure/AdventureEncounter"
+import {AdventureCompanion} from '../../src/game/systems/Adventure/Party/AdventureCompanion'
+import {AdventureCombatState} from '../../src/game/systems/Adventure/AdventureCombatState'
+import {guardsRaised,reinforcementLimits} from '../../src/game/systems/MonsterAttacks/EnemyGuards'
 import { AdventureSpeciesAbility } from '../../src/game/systems/Adventure/AdventureSpeciesAbility'
 import { hit } from '../../src/game/systems/MonsterAttacks/StrikeGeometry'
 import { bodiesOverlap, placedBody } from '../../src/game/systems/MonsterAttacks/TowerStrikePlacement'
@@ -157,6 +160,79 @@ function nevascaDrops(target: Creature) {
 }
 
 describe("retomada do chefe procedural", () => {
+    it.each(['lich','slime'])('retoma a habilidade real da sombra de %s e o auxiliar',species=>{
+        const store=storage()
+        onTestFinished(()=>vi.unstubAllGlobals())
+        const plan=planFor('skeleton_necromancer')
+        const setup=()=>{
+            const a=floor(plan,store)
+            const m=new Serginho(a.scene,'hero2')
+            m.stance='middle'
+            a.scene.playerTeam.add(m)
+            m.refreshStats()
+            m.setPosition(center.x+60,center.y)
+            a.authority.players.set('guest',a.roster.seat('serginho').wallet)
+            Object.assign(a.party,{humans:[{seat:'serginho',unit:m,encounter:{playerId:'guest'}}]})
+            Object.assign(a.scene.time,{delayedCall:(ms:number)=>({remove(){},getRemaining:()=>ms})})
+            let serial=0
+            Object.assign(a.scene,{events:new Phaser.Events.EventEmitter(),arenaBounds:{left:0,top:0,right:4096,bottom:4096}})
+            const encounter=new AdventureEncounter('test','guest')
+            m.control=new AdventureCompanion(m,encounter,nav,0)
+            a.scene.events.on('adventure-summon',(u:Creature)=>{
+                u.id=`summon:${++serial}`
+                const ai=new AdventureCompanion(u,encounter,nav,1)
+                ai.leader=m
+                u.control=ai
+                u.adventureCombat=new AdventureCombatState(u,()=>{})
+            })
+            return {...a,m}
+        }
+        const a=setup()
+        a.group.begin()
+        const data=capture(MonsterRegistry.create(species,a.scene),true,'Soberana',1)
+        a.m.army.load([data])
+        const caster=a.m.army.create(data,a.m).unit
+        caster.target=a.king
+        caster.health*=.6
+        expect(caster.maxMana).toBeGreaterThan(0)
+        caster.gainMana(caster.maxMana)
+        expect(caster.mana).toBe(0)
+        if(species==='lich'){
+            a.scene.combatClock.advance(5000)
+            caster.update(5000,5000)
+            expect(guardsRaised.get(caster)).toBe(1)
+        }
+        const child=a.scene.playerTeam.minions.getChildren().find(u=>u!==caster)!
+        expect(child.active).toBe(true)
+        a.snapshot.save()
+        const saved=read(store).floor!
+        expect(saved.actors.find(u=>u.id===child.id)?.summon?.summoner).toBe(caster.id)
+        const b=setup()
+        b.snapshot.resume(saved,()=>{})
+        b.snapshot.resumeActions(saved)
+        const back=b.m.army.field.get(data.id)!.unit
+        const restored=b.scene.playerTeam.minions.getChildren().find(u=>u.id===child.id)!
+        expect(restored.shadowSummoner).toBe(back)
+        if(species==='lich'){
+            expect(guardsRaised.get(back)).toBe(1)
+            expect(restored.name).toBe('skeleton')
+            b.snapshot.save()
+            guardsRaised.set(back,reinforcementLimits.lich.total+1)
+            expect(()=>b.snapshot.save()).toThrow()
+            expect(read(store).floor!.actors.find(u=>u.id===caster.id)?.raised).toBe(1)
+        }else{
+            for(const [old,unit] of [[caster,back],[child,restored]]){
+                if(!(old instanceof Slime&&unit instanceof Slime))throw Error('Slime ausente')
+                expect(old.splitGeneration).toBeGreaterThan(0)
+                expect(old.splitRemaining).toBeGreaterThan(0)
+                for(const key of ['baseScale','scaleX','maxHealth','health','splitGeneration','splitRemaining','isClone'] as const)
+                    expect(unit[key]).toBe(old[key])
+                expect(unit.isInvulnerable).toBe(true)
+            }
+        }
+        back.destroy(true)
+        expect(restored.active).toBe(false)
+    })
     it.each([false,true])('retoma Assimilação no chefe (Guarda com auxiliar: %s)',withGuard=>{
         const store=storage()
         onTestFinished(()=>{vi.unstubAllGlobals()})
