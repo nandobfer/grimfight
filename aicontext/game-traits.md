@@ -101,6 +101,10 @@ Neryssa integra Druid, Sorcerer e Winter. O eco de Sorcerer lança uma corrente 
 
 Kirido integra Swift e Destiny. `Character.rollDestiny` compara tentativas completas. Na defesa com ambas as armas cada tentativa soma seus próprios dados antes de disputar o melhor resultado. A esquiva tem rolagem independente e dispensa aparar quando bem-sucedida.
 
+### Filomena
+
+Filomena pertence a Destiny e Poisoner. Destiny compara tentativas completas, inclusive somas de dados; a composição conta espécies distintas. O choque de Poisoner herda a origem do veneno: o choque direto alimenta a teia e o de uma transmissão permanece bloqueado por `DamageLinks`.
+
 ## Serginho e a Guarda Real
 
-Destiny inclui Rodolfo, Sorita, Iago, Edno, Kirido e Serginho. Cada etapa compara tentativas completas, incluindo a soma de cada par de dados de Kirido. Deatheater informa a espera ao exército de Serginho e recupera as sombras caídas no retorno confirmado do herói. Uma morte definitiva dissipa as unidades em campo.
+Destiny inclui Rodolfo, Sorita, Iago, Edno, Kirido, Serginho e Filomena. Cada etapa compara tentativas completas, incluindo a soma de cada par de dados de Kirido. Deatheater informa a espera ao exército de Serginho e recupera as sombras caídas no retorno confirmado do herói. Uma morte definitiva dissipa as unidades em campo.

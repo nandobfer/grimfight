@@ -363,3 +363,8 @@ export const shadowVisuals=new Map(['extract','rise','absorb','transform','retur
     EffectVisualRegistry.register(v.textureKey,v)
     return [name,v] as const
 }))
+
+const silk=(id:string)=>new JsonAtlasEffectVisualDefinition(`filomena-${id}`,`fx-filomena-${id}`,"silk")
+export const silkVisuals={dart:silk("dart"),spit:silk("spit"),impact:silk("impact"),root:silk("root"),
+    mark:silk("mark"),molt:silk("molt"),spread:silk("spread"),cathedral:silk("cathedral"),close:silk("close")}
+for(const effect of Object.values(silkVisuals)) EffectVisualRegistry.register(effect.textureKey,effect)

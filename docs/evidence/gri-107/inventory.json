@@ -651,6 +651,69 @@
       "w": 160,
       "h": 309
     },
+    "filomena-dart": {
+      "rgba": 11968,
+      "png": 803,
+      "json": 4198,
+      "w": 68,
+      "h": 44
+    },
+    "filomena-spit": {
+      "rgba": 59904,
+      "png": 5156,
+      "json": 4197,
+      "w": 78,
+      "h": 192
+    },
+    "filomena-impact": {
+      "rgba": 255712,
+      "png": 39935,
+      "json": 4259,
+      "w": 262,
+      "h": 244
+    },
+    "filomena-root": {
+      "rgba": 31648,
+      "png": 8902,
+      "json": 4213,
+      "w": 86,
+      "h": 92
+    },
+    "filomena-mark": {
+      "rgba": 10304,
+      "png": 2167,
+      "json": 4210,
+      "w": 56,
+      "h": 46
+    },
+    "filomena-molt": {
+      "rgba": 205920,
+      "png": 69892,
+      "json": 4217,
+      "w": 330,
+      "h": 156
+    },
+    "filomena-spread": {
+      "rgba": 255712,
+      "png": 39935,
+      "json": 4259,
+      "w": 262,
+      "h": 244
+    },
+    "filomena-cathedral": {
+      "rgba": 255712,
+      "png": 39935,
+      "json": 4322,
+      "w": 262,
+      "h": 244
+    },
+    "filomena-close": {
+      "rgba": 220416,
+      "png": 33927,
+      "json": 4238,
+      "w": 336,
+      "h": 164
+    },
     "ki-clone-arrival": {
       "rgba": 258420,
       "png": 72135,
@@ -1520,5 +1583,5 @@
       "h": 164
     }
   },
-  "runtimeRgba": 117833300
+  "runtimeRgba": 119140596
 }

@@ -5,7 +5,7 @@ import { fogSize as size, type DungeonVisibility } from "./DungeonVisibility"
 import type { DungeonRig } from "./DungeonRig"
 
 // Append contiguous runs at either fog or minimap scale. Full tiles need just one rectangle.
-export function floorPath(ctx: CanvasRenderingContext2D, mask: Int32Array, k: number, x: number, y: number, scale: number) {
+export function floorPath(ctx: Pick<CanvasRenderingContext2D,"rect">, mask: Int32Array, k: number, x: number, y: number, scale: number) {
     const unit = scale / size
     for (let row = 0; row < size;) {
         const start = row

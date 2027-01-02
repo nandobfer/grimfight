@@ -363,6 +363,10 @@ Maximus mantém o rig humanoide armado e os ataques originais. No clipe `casting
 
 `assets-src/creatures/kirido/kirido.skin.ts` compartilha articulações, pés, chaves de quadro e cadência entre `kirido` e `kirido_dual`. Eclipse e Aurora têm articulações próprias. A troca preserva a fase do ataque; a transição e a defesa usam uma camada independente. Somente a forma principal gera o portrait. Veja a [comparação com Godric](evidence/gri-272/rig/comparison.png).
 
+### Filomena (GRI-275)
+
+As formas de Filomena usam o esqueleto articulado de aranha e peças próprias em `assets-src/creatures/filomena/`. O desenho da Rainha tem torso e cabelo direcionais. As formas usam a mesma sequência de nomes de quadro para preservar a fase na troca de textura. Apenas a forma inicial gera portrait.
+
 ## Serginho
 
 As formas `serginho` e `serginho_assimilated` compartilham poses, nomes dos quadros e impactos. A troca de textura acompanha a animação atual. Veja a comparação com Godric em [GRI-273](evidence/gri-273/README.md).

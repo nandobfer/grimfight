@@ -48,6 +48,7 @@ import { AdventureAutosave } from '../systems/Adventure/Expedition/AdventureAuto
 import { AdventureFloorSnapshot } from '../systems/Adventure/Expedition/AdventureFloorSnapshot'
 import { DungeonNavigation } from "../systems/Adventure/Dungeon/DungeonNavigation"
 import { DungeonVisibility } from "../systems/Adventure/Dungeon/DungeonVisibility"
+import { AdventureFilomenaCathedral } from "../systems/Adventure/Heroes/AdventureFilomenaCathedral"
 import { DungeonLighting } from "../systems/Adventure/Dungeon/DungeonLighting"
 import { DungeonFog } from "../systems/Adventure/Dungeon/DungeonFog"
 import { DungeonMinimap } from "../systems/Adventure/Dungeon/DungeonMinimap"
@@ -186,6 +187,7 @@ export class AdventureScene extends Game {
         })
         this.nav = new DungeonNavigation(this.geometry)
         this.sight = new DungeonVisibility(this.geometry, session?.host ?? true)
+        this.cathedralFloor=origin=>new AdventureFilomenaCathedral(this.sight,origin)
         this.legionSight=p=>this.living.some(u=>u.active&&this.sight.sees(u,p))
         this.geometry.interaction.visible = (hero, b) => this.sight.door(hero, b)
         const entry = world(map.room("entrada"))
@@ -873,6 +875,7 @@ export class AdventureScene extends Game {
         this.groups.length = 0
         this.lighting.dispose()
         this.fog.dispose()
+        this.cathedralFloor=undefined
         this.minimap.dispose()
         this.marker.destroy()
         this.rig.dispose()

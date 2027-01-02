@@ -27,3 +27,7 @@ O snapshot de Cássio separa o sumiço anterior ao golpe da exposição posterio
 O anfitrião restaura atores e portas antes das ações. `AdventurePendingCombat` guarda a velocidade física separada da rotação visual para conservar o desvio gravitacional. Saves anteriores usam a velocidade de lançamento. `AdventureA09Snapshot` reúne serpentes, constelações, gravidade e alquimia. A réplica recebe inclusive a constelação de Rokmora sem criar uma figura local. A geometria recebida vale também para convites sem a query de prévia. Na descida o novo andar inicia sem as ações do anterior.
 
 Na prévia `/?preview=a09`, use **Prévia · Grupo**. A troca humana em solo inicia outra tentativa; no cooperativo escolha os humanos no lobby. O botão de porta ignora o portão do chefe e recusa fechar sobre um corpo ativo. [Resultados e limitações](../docs/evidence/gri-184/README.md).
+
+### Filomena (GRI-275)
+
+Filomena integra o catálogo de heróis à distância. A mira humana e a IA da companheira entregam o alvo ao mesmo `landAttack`. É o lançamento autorizado que concede evolução; impactos e retomada de voos não repetem a rolagem.

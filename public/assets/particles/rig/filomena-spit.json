@@ -1,0 +1,252 @@
+{
+  "frames": {
+    "filomena-spit-0": {
+      "frame": {
+        "x": 2,
+        "y": 116,
+        "w": 36,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 36,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-spit-1": {
+      "frame": {
+        "x": 2,
+        "y": 154,
+        "w": 36,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 36,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-spit-2": {
+      "frame": {
+        "x": 40,
+        "y": 116,
+        "w": 36,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 36,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-spit-3": {
+      "frame": {
+        "x": 40,
+        "y": 154,
+        "w": 36,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 36,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-spit-4": {
+      "frame": {
+        "x": 2,
+        "y": 78,
+        "w": 36,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 36,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-spit-5": {
+      "frame": {
+        "x": 2,
+        "y": 40,
+        "w": 36,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 36,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-spit-6": {
+      "frame": {
+        "x": 40,
+        "y": 2,
+        "w": 36,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 36,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-spit-7": {
+      "frame": {
+        "x": 40,
+        "y": 78,
+        "w": 36,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 36,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-spit-8": {
+      "frame": {
+        "x": 40,
+        "y": 40,
+        "w": 36,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 36,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-spit-9": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 36,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 36,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "filomena-spit-0",
+      "filomena-spit-1",
+      "filomena-spit-2",
+      "filomena-spit-3",
+      "filomena-spit-4",
+      "filomena-spit-5",
+      "filomena-spit-6",
+      "filomena-spit-7",
+      "filomena-spit-8",
+      "filomena-spit-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 24,
+      "loop": true,
+      "phases": [
+        [
+          "flash",
+          0
+        ]
+      ],
+      "duration": 416.6666666666667
+    }
+  },
+  "meta": {
+    "id": "filomena-spit",
+    "version": 1,
+    "seed": 275,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "right",
+    "size": {
+      "w": 78,
+      "h": 192
+    },
+    "logical": {
+      "w": 48,
+      "h": 48
+    },
+    "uniqueFrames": 10
+  }
+}

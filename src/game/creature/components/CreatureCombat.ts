@@ -4,6 +4,7 @@ import { confirmRecovery } from "../../systems/Audio/ArtifactAudio"
 import { attackFrame, confirm, confirmHealing } from "../../systems/Audio/CombatAudio"
 import { damageMeterType } from '../../tools/RecountLedger'
 import { DamageType, showDamageText } from "../../ui/DamageNumbers"
+import { DamageLinks } from "./DamageLinks"
 import { RNG } from "../../tools/RNG"
 import { calculateRageFromDamageTaken } from "../CreatureResources"
 import { minionSourceName } from "../CharacterDisplayName"
@@ -172,6 +173,8 @@ export class CreatureCombat {
         }
 
         owner.health -= resolved.healthDamage
+        if(finalDamage>0 && hit.healthBefore>0 && owner.active)
+            DamageLinks.resolve(owner,attacker,finalDamage)
         owner.hud?.showHealth()
         owner.hud?.showShield()
 

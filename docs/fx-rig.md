@@ -318,6 +318,10 @@ A família luna em assets-src/fx/parts/luna.ts produz os disparos, o impacto, o 
 
 A família em `assets-src/fx/kirido/` contém `awakening`, `eclipse-slash`, `aurora-slash`, `dodge`, `parry` e `dual-parry` com prefixo `kirido-`. `KiridoFx` orienta os efeitos pelo contato, desenha a reação em uma camada independente e usa deslocamento fixo nos textos defensivos para preservar a sequência aleatória de combate.
 
+### Filomena (GRI-275)
+
+As camadas de seda ficam em `assets-src/fx/filomena/filomena.fx.ts`. O dardo e o cuspe apontam à direita. Os fios dependem das posições da cena e são desenhados após a física em `FilomenaWebFx`; marcas e raízes acompanham os corpos pelo atualizador compartilhado de `FilomenaFx`.
+
 ## Serginho
 
 Os efeitos em `assets-src/fx/serginho/` são reproduzidos por `SerginhoFx`. A sucção acompanha o destino visual por tween; `ShadowAssimilation` controla a duração do efeito de jogo independentemente da animação.

@@ -1,0 +1,252 @@
+{
+  "frames": {
+    "filomena-molt-0": {
+      "frame": {
+        "x": 268,
+        "y": 90,
+        "w": 34,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 17,
+        "w": 34,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-molt-1": {
+      "frame": {
+        "x": 228,
+        "y": 90,
+        "w": 38,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 17,
+        "w": 38,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-molt-2": {
+      "frame": {
+        "x": 182,
+        "y": 90,
+        "w": 44,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 17,
+        "w": 44,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-molt-3": {
+      "frame": {
+        "x": 128,
+        "y": 90,
+        "w": 52,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 17,
+        "w": 52,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-molt-4": {
+      "frame": {
+        "x": 68,
+        "y": 90,
+        "w": 58,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 17,
+        "w": 58,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-molt-5": {
+      "frame": {
+        "x": 2,
+        "y": 90,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 16,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-molt-6": {
+      "frame": {
+        "x": 256,
+        "y": 2,
+        "w": 72,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 12,
+        "w": 72,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-molt-7": {
+      "frame": {
+        "x": 176,
+        "y": 2,
+        "w": 78,
+        "h": 78
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 9,
+        "w": 78,
+        "h": 78
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-molt-8": {
+      "frame": {
+        "x": 90,
+        "y": 2,
+        "w": 84,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 84,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-molt-9": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 86,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 5,
+        "w": 86,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "filomena-molt-0",
+      "filomena-molt-1",
+      "filomena-molt-2",
+      "filomena-molt-3",
+      "filomena-molt-4",
+      "filomena-molt-5",
+      "filomena-molt-6",
+      "filomena-molt-7",
+      "filomena-molt-8",
+      "filomena-molt-9"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 10,
+      "fps": 24,
+      "loop": false,
+      "phases": [
+        [
+          "flash",
+          0
+        ]
+      ],
+      "duration": 416.6666666666667
+    }
+  },
+  "meta": {
+    "id": "filomena-molt",
+    "version": 1,
+    "seed": 275,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 330,
+      "h": 156
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 10
+  }
+}

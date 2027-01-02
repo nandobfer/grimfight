@@ -18,6 +18,7 @@ export class PoisonerTrait extends Trait {
         [2, { damageMultiplier: 0.2, descriptionParams: ["20%"] }],
         [4, { damageMultiplier: 0.4, descriptionParams: ["40%"] }],
         [6, { damageMultiplier: 0.6, descriptionParams: ["60%"] }],
+        [8, { damageMultiplier: 0.8, descriptionParams: ["80%"] }],
     ])
 
     constructor(comp: string[]) {
@@ -35,6 +36,7 @@ export class PoisonerTrait extends Trait {
             if (damageType !== "poison") return
 
             const extraDamage = damage * values.damageMultiplier
+            // Inherit the triggering hit's context: only a transmitted poison is already derived.
             target.takeDamage(extraDamage, character, "true", false, false, nervousSystemShockSource)
         }
 

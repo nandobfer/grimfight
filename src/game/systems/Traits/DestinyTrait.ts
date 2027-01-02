@@ -15,6 +15,8 @@ export class DestinyTrait extends Trait {
         [4, { rolls: 4, descriptionParams: ["4"] }],
         [5, { rolls: 5, descriptionParams: ["5"] }],
         [6, { rolls: 6, descriptionParams: ["6"] }],
+        [7, { rolls: 7, descriptionParams: ["7"] }],
+        [8, { rolls: 8, descriptionParams: ["8"] }],
     ])
 
     constructor(comp: string[]) {

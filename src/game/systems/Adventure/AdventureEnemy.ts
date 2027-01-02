@@ -206,6 +206,7 @@ export class AdventureEnemy extends AdventureCombat {
     private provoked?:Creature
     provoke(source:Creature){this.provoked=source}
     override decide() {
+        if (this.unit.rooted) this.unit.stopMoving()
         if(this.provoked&&this.local(this.provoked)&&this.party?.includes(this.provoked))this.hero=this.provoked
         else this.provoked=undefined
         if (!this.provoked&&this.party && this.group.band !== "far" && (this.party.length>1||!this.party.includes(this.hero)||!reachable(this.unit, this.hero, training.detection, this.walls))) {
@@ -238,6 +239,7 @@ export class AdventureEnemy extends AdventureCombat {
             now < this.next &&
             this.revision === nav.geo.revision &&
             !u.moveLocked &&
+            !u.rooted &&
             !u.attacking &&
             this.waypoint &&
             distance(u, this.waypoint) > 36
@@ -288,7 +290,7 @@ export class AdventureEnemy extends AdventureCombat {
             closing = !(arrived || u.moveLocked || u.rooted)
         }
         if (!u.attacking) this.closingStrike = false
-        if (u.moveLocked || (u.attacking && !closing)) {
+        if (u.rooted || u.moveLocked || (u.attacking && !closing)) {
             u.stopMoving()
             if (u.target) {
                 // A strike that ran while closing keeps the facing it started with until it ends.
