@@ -251,7 +251,8 @@ export class AdventureCharacterSheet extends AdventurePanel {
             const yy = wide ? y + h - 118 : top
             this.label(ability, left, yy + 6, 15, gold, wide ? w - side - 44 : width)
             const guard=d.guard
-            const lines=guard?['',`Guarda Real: ${guard.count}/${guard.limit}`,...guard.units.map(s=>
+            const lines=guard?['',`Guarda Real: ${guard.count}/${guard.limit} · Absorvidas: ${guard.absorbed}`,
+                ...(guard.assimilation?[guard.assimilation]:[]),...guard.units.map(s=>
                 `#${s.order} ${s.species} · ${s.quality}${s.boss?' (Chefe)':''} · ${s.state} · ${s.ability} · PV ${Math.round(s.hp)} · AD ${Math.round(s.ad)} · AP ${Math.round(s.ap)} · ${s.equipment.map(i=>typeof i==='string'?i:i.trait).join(', ')}`
             )]:[]
             this.textBox([localizeCharacterText(d.description),...lines].join('\n'), rect(left, yy + 24, wide ? w - side - 44 : width, bottom - yy - 24), "abilityPage")

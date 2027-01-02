@@ -157,7 +157,7 @@ function nevascaDrops(target: Creature) {
 }
 
 describe("retomada do chefe procedural", () => {
-    it('retoma o auxiliar vivo do necromante absorvido pelo mesmo Serginho',()=>{
+    it.each([false,true])('retoma Assimilação no chefe (Guarda com auxiliar: %s)',withGuard=>{
         const store=storage()
         onTestFinished(()=>{vi.unstubAllGlobals()})
         const plan=planFor('skeleton_necromancer')
@@ -174,6 +174,21 @@ describe("retomada do chefe procedural", () => {
         }
         const a=setup()
         a.group.begin()
+        if(!withGuard){
+            a.m.gainMana(a.m.maxMana)
+            expect(a.m.army.form.bonus).toBeDefined()
+            a.scene.combatClock.advance(300)
+            a.snapshot.save()
+            const saved=read(store).floor!
+            const b=setup()
+            b.snapshot.resume(saved,()=>{})
+            expect(b.m.army.field.size).toBe(0)
+            expect(b.m.army.form.remaining).toBe(a.m.army.form.remaining)
+            expect(b.m.army.form.bonus).toEqual(a.m.army.form.bonus)
+            for(const k of ['attackDamage','abilityPower','attackSpeed','shield'] as const)
+                expect(b.m[k]).toBeCloseTo(a.m[k])
+            return
+        }
         const data=capture(a.king,true,'Soberana',1)
         a.m.army.load([data])
         const caster=a.m.army.create(data,a.m).unit

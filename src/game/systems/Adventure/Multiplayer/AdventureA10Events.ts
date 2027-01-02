@@ -54,9 +54,9 @@ type Beam = { owner: number; target: number; sources: number[] }
 type Strand = { start: Point; lateralOffset: number; progress: number }
 type Chain = { id: string; depth: number; left: Strand; right: Strand; end: Point; pull?: number }
 type TideFrame = Point & {owner:number; id:number; angle:number; offensive:boolean}
-type Absorbed = {id:string; owner:number; shadow:string; cast:number; x:number; y:number; depth:number;
-    visualOnly?:{x:number;y:number;depth:number}}
-type Effects = { minions: Minion[]; beams: Beam[]; chains: Chain[]; tides?:TideFrame[]; absorbed?:Absorbed[] }
+type Absorbed = {id:string; owner:number; shadow:string; cast:number; x:number; y:number; depth:number}
+type Transformation = {owner:number;cast:number;visualOnly?:{x:number;y:number;depth:number}}
+type Effects = { minions: Minion[]; beams: Beam[]; chains: Chain[]; tides?:TideFrame[]; absorbed?:Absorbed[]; transformations?:Transformation[] }
 
 /** Only presentation objects live on the peer. No secondary combat groups or physics. */
 export class AdventureA10Events {
@@ -95,6 +95,7 @@ export class AdventureA10Events {
             beams: Beam[] = [],
             chains: Chain[] = []
         const absorbed:Absorbed[]=[]
+        const transformations:Transformation[]=[]
         for (const u of this.game.playerTeam.minions.getChildren()) {
             if(u.royalShadow?.absorbed && u.master?.visible && u.royalShadow.owner.army.form.bonus){
                 absorbed.push({id:u.id,owner:this.actors.indexOf(u.master),shadow:u.royalShadow.data.id,
@@ -131,9 +132,12 @@ export class AdventureA10Events {
         }
         this.actors.forEach((u, owner) => {
             const form=u.army?.form
-            if(form?.visual&&!form.bonus){
+            if(form?.bonus&&u.visible){
+                transformations.push({owner,cast:form.occurrence})
+            }else if(form?.visual&&!form.bonus){
                 const {cast,target,sources}=form.visual
-                for(const source of sources)absorbed.push({...source,owner,cast,visualOnly:target})
+                transformations.push({owner,cast,visualOnly:target})
+                for(const source of sources)absorbed.push({...source,owner,cast})
             }
             if (u.name === 'neryssa') {
                 for (const {state,offensive,target} of (u as Neryssa).currents) {
@@ -151,35 +155,40 @@ export class AdventureA10Events {
             }
             if (u.name === "silvia") for (const chain of (u as Silvia).visualChains()) chains.push({ ...chain, id: `${owner}:${chain.id}` })
         })
-        return { minions, beams, chains, tides, absorbed }
+        return { minions, beams, chains, tides, absorbed, transformations }
     }
     apply(state: Effects, sync=false) {
         if (!state || !Array.isArray(state.minions) || !Array.isArray(state.beams) || !Array.isArray(state.chains)) return
         // A fast frame can be the first sight of a shadow. Remember the cast across visibility gaps.
         const absorbed=new Map<string,Absorbed>()
-        const transforming=new Map<Creature,Pick<Creature,'x'|'y'|'depth'|'visible'>>()
-        if(Array.isArray(state.absorbed))for(const a of state.absorbed){
-            if(!a||!Number.isSafeInteger(a.owner)||!/^summon:\d+$/.test(a.id)||!Number.isFinite(a.x)||!Number.isFinite(a.y)||
-                !Number.isSafeInteger(a.cast)||a.cast<=0||!Number.isFinite(a.depth)||
-                typeof a.shadow!=='string'||!a.shadow||absorbed.has(a.id))continue
-            const owner=this.actors[a.owner], prior=this.minions.get(a.id)
+        const casts=new Map<number,{target:Pick<Creature,'x'|'y'|'depth'|'visible'>;visualOnly:boolean;fresh:boolean}>()
+        if(Array.isArray(state.transformations))for(const a of state.transformations){
+            if(!a||!Number.isSafeInteger(a.owner)||casts.has(a.owner)||!Number.isSafeInteger(a.cast)||a.cast<=0)continue
+            const owner=this.actors[a.owner]
             const point=a.visualOnly
             if(point!==undefined&&(!point||![point.x,point.y,point.depth].every(Number.isFinite)))continue
             if(owner?.name!=='serginho'||(!owner.visible&&(!point||owner.active)))continue
             const target=point?{...point,visible:true}:owner
-            if(prior&&(prior.unit.owner!==a.owner||prior.unit.shadow?.id!==a.shadow))continue
-            let seen=this.presented.get(owner)
+            const seen=this.presented.get(owner)
             if(seen&&seen.cast>a.cast)continue
-            if(!seen||seen.cast!==a.cast){
-                seen={cast:a.cast,shadows:new Set()}
-                this.presented.set(owner,seen)
-                if(!sync)transforming.set(owner,target)
-            }
-            if(!point)absorbed.set(a.id,a)
-            if(!sync&&!seen.shadows.has(a.shadow))shadowFxAt(this.game,{...a,visible:true},'absorb',target)
+            const fresh=seen?.cast!==a.cast
+            if(fresh)this.presented.set(owner,{cast:a.cast,shadows:new Set()})
+            casts.set(a.owner,{target,visualOnly:!!point,fresh})
+        }
+        if(Array.isArray(state.absorbed))for(const a of state.absorbed){
+            if(!a||!/^summon:\d+$/.test(a.id)||!Number.isFinite(a.x)||!Number.isFinite(a.y)||
+                !Number.isFinite(a.depth)||typeof a.shadow!=='string'||!a.shadow||absorbed.has(a.id))continue
+            const cast=casts.get(a.owner)
+            if(!cast)continue
+            const seen=this.presented.get(this.actors[a.owner])
+            if(!seen||seen.cast!==a.cast)continue
+            const prior=this.minions.get(a.id)
+            if(prior&&(prior.unit.owner!==a.owner||prior.unit.shadow?.id!==a.shadow))continue
+            if(!cast.visualOnly)absorbed.set(a.id,a)
+            if(!sync&&!seen.shadows.has(a.shadow))shadowFxAt(this.game,{...a,visible:true},'absorb',cast.target)
             seen.shadows.add(a.shadow)
         }
-        for(const target of transforming.values())shadowFxAt(this.game,target,'transform')
+        if(!sync)for(const {target,fresh} of casts.values())if(fresh)shadowFxAt(this.game,target,'transform')
         const live = new Set<string>()
         if(Array.isArray(state.tides))for(const t of state.tides){
             if(!t || this.actors[t.owner]?.name!=='neryssa'||!Number.isSafeInteger(t.id)||

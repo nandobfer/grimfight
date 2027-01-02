@@ -185,4 +185,6 @@ CreatureCombat consulta shieldGrant e shieldLimit do destinatário antes de noti
 
 ## Serginho e a Guarda Real (GRI-273)
 
+A Assimilação captura os subtotais de AD e AP do dono antes da amplificação final e os atributos efetivos das sombras físicas. A reconstrução de atributos reaplica o bônus capturado, sem calcular outra contribuição ou renovar o escudo.
+
 No dano letal, `CreatureCombat` comunica a vítima ao exército do agressor antes de `die` e `kill`. Durante a Assimilação as sombras ficam inativas, sem colisão, e não causam nem recebem dano. O retorno por Deatheater só ocorre na confirmação do revive do dono.

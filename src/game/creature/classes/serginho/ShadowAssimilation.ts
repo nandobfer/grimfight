@@ -18,8 +18,11 @@ export class ShadowAssimilation {
     get remaining(){return this.bonus?Math.max(0,this.until-combatNow(this.owner.scene)):0}
     start(live:ShadowBinding[]){
         const m=this.owner
-        if(!m.active||m.health<=0||!live.length||this.bonus||m.scene.state!=='fighting')return false
-        const b=grants(live.map(s=>s.unit))
+        if(!m.canStartAbility())return false
+        // Own flats will pass through the owner's final multipliers once, in rebuild().
+        const b=grants({
+            attackDamage:m.unamplifiedAttackDamage,abilityPower:m.attributes.power.subtotal,maxHealth:m.maxHealth
+        },live.map(s=>s.unit))
         for(const s of live)s.suspend()
         const before=m.shield
         m.gainShield(b.shield,{healer:m,source:m.abilityName})

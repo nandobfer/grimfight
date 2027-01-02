@@ -1,5 +1,31 @@
 # GRI-273 — Serginho, o Monarca das Sombras
 
+## Plano v2 — 74 testes aprovados em 10 arquivos
+
+Na reprodução da Torre, o ataque completava a mana e a atualização seguinte emitia zero eventos `cast`, com ou sem Guarda anterior. Agora emite um, sem novo abate. O teste de caminhada reproduziu velocidade de 50 para uma sombra com dono a 100. O corpo agora acompanha o dono e conserva velocidades próprias superiores. O recálculo de atributos durante a forma preserva o saldo do escudo.
+
+Na Aventura, o checkpoint de chefe foi gravado e retomado com a sombra própria e também com uma integrante da Guarda e seu auxiliar. A réplica recebeu uma transformação tanto com zero quanto com duas sombras físicas e uma sucção por unidade, inclusive após morte antes da captura. Repetir o quadro e sincronizar novamente não repetiu os efeitos. Protocolo `actions-25`.
+
+Arquivos executados por caminho explícito com `pnpm test`:
+
+- `__tests__/game-creatures/SerginhoRules.test.ts`
+- `__tests__/game-creatures/SerginhoAssimilation.test.ts`
+- `__tests__/game-creatures/SerginhoDeathEater.test.ts`
+- `__tests__/game-creatures/ShadowMovement.test.ts`
+- `__tests__/game-scene/SerginhoTower.test.ts`
+- `__tests__/game-adventure/AdventureSerginho.test.ts`
+- `__tests__/game-adventure/AdventureSerginhoResume.test.ts`
+- `__tests__/game-adventure/AdventureSerginhoMultiplayer.test.ts`
+- `__tests__/game-adventure/AdventureShadowMovement.test.ts`
+- `__tests__/game-adventure/AdventureBossResume.test.ts`
+
+Phaser simulado. Suíte completa, TypeScript e build reservados ao GitHub Actions. Aceite visual pendente na prévia atualizada:
+
+1. Sem Guarda, observar mana, transformação, escudo, ficha e retorno à forma normal.
+2. Na rodada seguinte à extração, observar a sucção da Guarda antes de outro abate e a devolução com a mesma vida.
+3. Misturar Guarda e candidatas. Uma sombra extraída durante a forma permanece em campo até a próxima conjuração.
+4. Na Aventura, comparar sombras lentas e rápidas ao alterar a velocidade do dono, cruzar corredores e teias e desviar do chefe. Conferir a transformação também como convidado.
+
 ## Revisão 4 — morte antes da primeira captura
 
 `__tests__/game-adventure/AdventureSerginhoMultiplayer.test.ts`: com Phaser simulado, um golpe letal após a conjuração dissolve o exército enquanto um aliado continua vivo. Antes, o convidado recebia apenas a coroa. Agora vê também duas sucções e uma transformação, uma única vez. A reconexão é silenciosa e o registro visual expira com o clipe.

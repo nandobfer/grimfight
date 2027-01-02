@@ -52,4 +52,6 @@ A ordem da Legião fixa origem e direção e impede novos ataques. Imobilizaçã
 
 ## Serginho e a Guarda Real (GRI-273)
 
+Herói e companheiro podem assimilar a sombra própria assim que houver combate. A navegação e a evasão das sombras usam o mínimo de caminhada do vínculo com Serginho, preservando a compensação de distância, a teia e os bloqueios de movimento.
+
 A autoridade acompanha os contatos hostis do dono e das sombras. A seleção da Guarda aguarda a saída de combate do conjunto, inclusive durante Assimilação, espera de ressurreição e batalha de chefe. As sombras seguem o dono por AdventureCompanion.

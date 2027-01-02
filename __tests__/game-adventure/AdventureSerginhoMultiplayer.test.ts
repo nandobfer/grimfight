@@ -1,14 +1,14 @@
 import {court} from '../support/serginho'
+import {Serginho} from '../../src/game/creature/classes/Serginho'
 import {expect,it,vi} from 'vitest'
 import {AdventureA10Events} from '../../src/game/systems/Adventure/Multiplayer/AdventureA10Events'
 import * as fx from '../../src/game/fx/SerginhoFx'
 import {AdventureCombatEvents} from '../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents'
 import {shadowVisuals} from '../../src/game/fx/visual/EffectVisualRegistry'
 
-it.each([false,true])('draws suction and transformation once across both paths (death before capture: %s)',fatal=>{
+it.each([[false,2],[true,2],[false,0],[true,0]] as const)('draws once across both paths (death before capture: %s, physical shadows: %i)',(fatal,count)=>{
     const host=court(), guest=court()
-    host.raise().unit.id='summon:1'
-    host.raise().unit.id='summon:2'
+    for(let i=1;i<=count;i++)host.raise().unit.id=`summon:${i}`
     const setup=({scene,m}:ReturnType<typeof court>,authority:boolean)=>{
         const active:Phaser.GameObjects.Sprite[]=[]
         const created:string[]=[]
@@ -31,10 +31,12 @@ it.each([false,true])('draws suction and transformation once across both paths (
     const effects=['absorb','transform','crown'].map(name=>shadowVisuals.get(name)!)
     const clips=effects.map(v=>vi.spyOn(v,'createAnimation').mockReturnValue(v.textureKey))
     try{
-        expect(host.m.castAbility()).toBe(true)
+        host.m.gainMana(host.m.maxMana)
+        expect(host.m.army.form.bonus).toBeDefined()
         fx.shadowFx(host.m,'crown')
         const [absorb,transform,crown]=effects.map(v=>v.textureKey)
-        expect(sender.created).toEqual([absorb,absorb,transform,crown])
+        const expected=[...Array(count).fill(absorb),transform,crown]
+        expect(sender.created).toEqual(expected)
         if(fatal){
             vi.spyOn(host.m,'onDieFx').mockImplementation(()=>{})
             host.m.takeDamage(1e6,host.enemy,'normal')
@@ -49,17 +51,23 @@ it.each([false,true])('draws suction and transformation once across both paths (
             receiver.combat.apply(frame.shots)
             receiver.special.apply(frame.special)
         }
-        expect(receiver.created.sort()).toEqual([absorb,absorb,transform,crown].sort())
+        expect(receiver.created.sort()).toEqual(expected.sort())
+        const synced=new AdventureA10Events(guest.scene,[guest.m])
+        synced.apply(frame.special,true)
+        synced.apply(sender.special.capture())
+        expect(receiver.created).toHaveLength(expected.length)
+        synced.dispose()
         expect(sender.combat.capture(true).map(s=>s[1])).toEqual([crown])
         if(fatal){
             expect(receiver.special.minions.size).toBe(0)
             const reconnect=new AdventureA10Events(guest.scene,[guest.m])
             reconnect.apply(frame.special,true)
             reconnect.apply(sender.special.capture())
-            expect(receiver.created).toHaveLength(4)
+            expect(receiver.created).toHaveLength(expected.length)
             reconnect.dispose()
             for(const sprite of sender.active)sprite.emit('animationcomplete')
             expect(sender.special.capture().absorbed).toEqual([])
+            expect(sender.special.capture().transformations).toEqual([])
         }
     }finally{
         for(const clip of clips)clip.mockRestore()
@@ -142,12 +150,16 @@ it('presents suction and return once per shadow and silently restores a full fra
 import {characterDetails} from '../../src/game/systems/Adventure/AdventureCharacterPresentation'
 
 it('sends serializable guard state and forbids replica rerolls',()=>{
-    const {m,raise,foe,scene,roll}=court()
+    const {m,raise,foe,scene,roll,addPlayer}=court()
     const a=raise()
     m.castAbility()
     const view=structuredClone(characterDetails(m))
     expect(view.guard?.units[0]).toMatchObject({id:a.data.id,state:'Absorvida'})
     Object.defineProperty(scene,'isAdventureReplica',{value:true})
+    const local=addPlayer(new Serginho(scene,'replica'))
+    local.gainMana(local.maxMana)
+    expect(local.mana).toBe(local.maxMana)
+    expect(local.army.form.bonus).toBeUndefined()
     const v=foe()
     v.health=0
     m.army.extract(v)

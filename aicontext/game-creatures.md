@@ -441,4 +441,6 @@ O Espadachim Negro combina Swift e Destiny. Instinto de Combate tenta esquivar d
 
 ## Serginho e a Guarda Real (GRI-273)
 
+Com a mana cheia, Serginho termina o golpe atual e prioriza a Assimilação antes de iniciar outro. Sua própria sombra sempre contribui, inclusive quando ele luta sozinho. Cada integrante viva da Guarda e cada candidata viva em campo acrescentam seus atributos no início da conjuração. A ficha distingue a contribuição própria das unidades suspensas.
+
 Serginho é um duelista corpo a corpo de Destiny e Deatheater. `ShadowArmy` trata cada eliminação elegível pelo próprio herói ou por uma de suas sombras. A melhor rolagem define a qualidade. Chefes exigem o resultado máximo e usam o perfil normal da espécie. `ShadowAssimilation` suspende as sombras vivas e controla os bônus, o saldo do escudo e o retorno pelo relógio de combate.

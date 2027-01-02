@@ -71,4 +71,6 @@ Arquidemônio e Lich são espécies próprias dos novos temas. Os golpes entram 
 
 ## Serginho e a Guarda Real (GRI-273)
 
+O checkpoint pode conter Assimilação ativa sem invocações. A retomada usa os bônus e o tempo restante salvos, inclusive para conjurações anteriores à contribuição própria. A velocidade de caminhada das sombras volta a acompanhar o dono assim que o vínculo é restaurado.
+
 O snapshot do dono inclui Guarda, candidatas, tentativas e transformação com o tempo restante. Cada invocação identifica a sombra correspondente e seu estado de suspensão e revive. O checkpoint da descida transporta a seleção por assento ou serial de companheiro. A ausência desses campos continua válida em partidas antigas.

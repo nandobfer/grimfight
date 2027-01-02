@@ -74,6 +74,7 @@ export class ShadowBinding {
         }
         u.on('died',()=>owner.army.changed())
     }
+    get walkingSpeed(){return Math.max(this.unit.speed,this.owner.speed)}
     move(point:{x:number;y:number}){
         const p=resolveSpawn(this.unit,point)
         if(p)this.unit.teleportTo(p.x,p.y)

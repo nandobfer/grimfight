@@ -10,9 +10,12 @@ export function chances(n:number){
 }
 export const capacity=(power:number,base:number)=>base>0?Math.max(0,Math.floor(power/base)):0
 export const duration=5000
-export function grants(units:readonly {attackDamage:number;abilityPower:number;maxHealth:number}[]){
+type Source={attackDamage:number;abilityPower:number;maxHealth:number}
+export const contribution={ad:.2,ap:.2,shield:.15,speed:.1}
+export function grants(owner:Source,units:readonly Source[]){
+    const {ad,ap,shield,speed}=contribution
     return units.reduce((b,u)=>({
-        ad:b.ad+u.attackDamage*.2,ap:b.ap+u.abilityPower*.2,
-        shield:b.shield+u.maxHealth*.15,speed:b.speed+.1
-    }),{ad:0,ap:0,shield:0,speed:0})
+        ad:b.ad+u.attackDamage*ad,ap:b.ap+u.abilityPower*ap,
+        shield:b.shield+u.maxHealth*shield,speed:b.speed+speed
+    }),{ad:owner.attackDamage*ad,ap:owner.abilityPower*ap,shield:owner.maxHealth*shield,speed})
 }

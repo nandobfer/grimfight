@@ -172,7 +172,11 @@ export class ShadowArmy {
         if(m.active&&this.field.size<this.guard.length)for(const s of this.guard)if(!this.field.has(s.id))this.create(s,m)
     }
     view(){
-        return {revision:this.revision,limit:this.limit,count:this.guard.length,units:[...this.guard,...this.candidates].map(s=>{
+        let absorbed=0
+        for(const b of this.field.values())if(b.absorbed)absorbed++
+        const assimilation=this.form.bonus?'Assimilação: Sombra própria'+
+            (absorbed?` + ${absorbed} sombra${absorbed===1?'':'s'}`:''):undefined
+        return {revision:this.revision,limit:this.limit,count:this.guard.length,absorbed,assimilation,units:[...this.guard,...this.candidates].map(s=>{
             const b=this.field.get(s.id)
             const {id,order,species,quality,boss,ability,hp,ad,ap,equipment}=s
             return {id,order,species,quality,boss,ability,hp,ad,ap,equipment,state:!b?'Aguardando':b.absorbed?'Absorvida':b.unit.active?'Em campo':'Caída'}

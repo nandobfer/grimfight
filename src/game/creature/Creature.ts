@@ -831,7 +831,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     /** Walking speed under the current conditions: a web slows the unit, a root holds it in place. */
     get movementSpeed(): number {
         if (this.rooted) return 0
-        return this.webbed ? this.speed * WEB_SPEED_FACTOR : this.speed
+        const pace=this.royalShadow?.walkingSpeed??this.speed
+        return this.webbed ? pace * WEB_SPEED_FACTOR : pace
     }
 
     moveToTarget() {
@@ -908,7 +909,7 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         const field = [...this.scene.playerTeam.getChildren(true), ...this.scene.enemyTeam.getChildren(true)]
         return legacyAvoidance(
             this,
-            { x: this.x, y: this.y, targetX: target.x, targetY: target.y, speed: this.speed, velocityAngle: heading },
+            { x: this.x, y: this.y, targetX: target.x, targetY: target.y, speed: this.royalShadow?this.movementSpeed:this.speed, velocityAngle: heading },
             field,
             this.scene.legacyMovementCounters
         )

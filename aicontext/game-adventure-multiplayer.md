@@ -96,6 +96,8 @@ Na guarda, a posição prevista ou interpolada de Maximus orienta a posição e 
 
 ## Serginho e a Guarda Real (GRI-273)
 
+`transformations` registra cada conjuração mesmo quando `absorbed` está vazio. A réplica só apresenta uma sucção vinculada à ocorrência do mesmo dono e sequência. Se o dono morrer antes da captura, a posição do clipe ainda ativo permite concluir a apresentação sem recriar unidades.
+
 `AdventureA10Events` é a única fonte da sucção e da transformação no convidado. `AdventureCombatEvents` exclui esses sprites da captura e da aplicação genéricas, inclusive em sincronizações completas.
 
 Se a forma terminar antes do clipe de transformação, a captura continua enviando a ocorrência com as posições originais até a destruição do sprite. A réplica usa `visualOnly` para desenhar os efeitos sem manter sombras suspensas nem bloquear seu retorno.

@@ -27,6 +27,31 @@ it('resolves the NPC guard on the boss kill during assimilation',()=>{
 import {expect,it} from 'vitest'
 import {melee} from '../../src/game/systems/Adventure/Heroes/AdventureA08'
 import {AdventureCombatState} from '../../src/game/systems/Adventure/AdventureCombatState'
+import {AdventureController} from '../../src/game/systems/Adventure/AdventureController'
+import {AdventureCompanion} from '../../src/game/systems/Adventure/Party/AdventureCompanion'
+import {AdventureEncounter} from '../../src/game/systems/Adventure/AdventureEncounter'
+import type {DungeonNavigation} from '../../src/game/systems/Adventure/Dungeon/DungeonNavigation'
+
+it.each([false,true])('waits for combat then spends full mana (companion: %s)',npc=>{
+    const {m,enemy,raise}=court()
+    if(npc){
+        raise()
+        m.army.finish()
+        m.army.explore(false)
+        expect(m.army.live).toHaveLength(1)
+    }
+    const encounter=new AdventureEncounter('run','p')
+    m.control=npc?new AdventureCompanion(m,encounter,{geo:[]} as unknown as DungeonNavigation,0):
+        new AdventureController(m,encounter,[])
+    m.adventureCombat=new AdventureCombatState(m,()=>{})
+    m.gainMana(m.maxMana)
+    expect(m.mana).toBe(m.maxMana)
+    m.adventureCombat.contact(enemy)
+    m.selfUpdate(0)
+    expect(m.mana).toBe(0)
+    expect(m.army.form.bonus).toBeDefined()
+    expect(m.army.view().absorbed).toBe(Number(npc))
+})
 
 it('uses melee and keeps the confrontation until the shadow disengages',()=>{
     const {m,raise,enemy,scene}=court()
