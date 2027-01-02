@@ -90,6 +90,7 @@ export class CreatureCombat {
         const dealt = afterParry(damage, defense)
         victim.takeDamage(dealt, owner, damagetype, isCrit, true, "Attack", "basic-attack")
         owner.onHit(victim)
+        owner.onBasicAttackLanded?.(victim)
         return dealt + bonusDamage
     }
 

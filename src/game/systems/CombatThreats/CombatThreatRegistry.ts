@@ -3,11 +3,17 @@ import type { Creature } from "../../creature/Creature"
 type Point = { x:number; y:number }
 type Threat = { source:Creature; origin:Point; cancel:()=>void }
 export const vortexMs = 2000
+function selectedEnemy(owner:Creature){
+    const target=owner.target
+    if(!target?.active||target.health<=0||target.scene!==owner.scene)return
+    const enemy=target.master??target
+    if(enemy.team===owner.scene.enemyTeam)return enemy
+}
 export function participant(owner:Creature, source:Creature) {
     const enemy = source.master ?? source
     if (owner.scene !== source.scene || enemy.team !== owner.scene.enemyTeam) return false
     if (owner.scene.usesBoard !== false) return true
-    const selected = owner.target?.master ?? owner.target
+    const selected = selectedEnemy(owner)
     const group = enemy.control?.encounterGroup
     if (!group || (!enemy.control?.engaged && enemy !== selected && group!=="boss")) return false
     return selected?.control?.encounterGroup ? selected.control.encounterGroup===group :
@@ -30,14 +36,20 @@ export class CombatThreatRegistry {
     }
     private encounter(owner:Creature){
         if(owner.scene.usesBoard!==false)return undefined
-        const selected=owner.target?.master??owner.target
-        if(selected?.team===owner.scene.enemyTeam&&selected.control?.encounterGroup)return selected.control.encounterGroup
+        const selected=selectedEnemy(owner)
+        if(selected?.control?.encounterGroup)return selected.control.encounterGroup
         const contact=owner.adventureCombat?.contactGroup
-        if(contact)return contact
-        // Before first contact, prefer an attacker targeting this hero. Pending
-        // attacks are filtered only after binding the vortex to the encounter.
-        const nearest=owner.scene.enemyTeam.getChildren(true,true).filter(t=>participant(owner,t))
-            .sort((a,b)=>Number(b.target===owner)-Number(a.target===owner)||
+        const participants=owner.scene.enemyTeam.getChildren(true,true).filter(t=>t.health>0&&participant(owner,t))
+        if(contact){
+            if(participants.some(t=>(t.master??t).control?.encounterGroup===contact))return contact
+            // A dead caster can still have a live projectile. Only the previous
+            // group may retain priority this way, regardless of launch order.
+            for(const {source} of this.pending){
+                const enemy=source.master??source
+                if(source.scene===owner.scene&&enemy.team===owner.scene.enemyTeam&&enemy.control?.encounterGroup===contact)return contact
+            }
+        }
+        const nearest=participants.sort((a,b)=>Number(b.target===owner)-Number(a.target===owner)||
                 Math.hypot(a.x-owner.x,a.y-owner.y)-Math.hypot(b.x-owner.x,b.y-owner.y))[0]
         return (nearest?.master??nearest)?.control?.encounterGroup??null
     }

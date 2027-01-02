@@ -172,8 +172,7 @@ export class Remulo extends Character {
         this.showVortex(vortexMs)
         return true
     }
-    override onHit(target=this.target){
-        super.onHit(target)
+    override onBasicAttackLanded(target:Creature){
         if(!this.active||this.health<=0||!target?.active||target.health<=0||this.scene.state!=="fighting")return
         const enemies=this.getEnemyTeam()
         if(target.scene!==this.scene||(target.team!==enemies&&target.team!==enemies.minions))return

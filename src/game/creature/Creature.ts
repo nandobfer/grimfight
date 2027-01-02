@@ -1089,6 +1089,9 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
     /** A confirmed primary contact, including blocked and lethal blows, before mana reactions. */
     onBasicContact(_opponent: Creature) {}
 
+    /** Attacker only, after the primary basic hit has resolved. */
+    onBasicAttackLanded?(victim: Creature): void
+
     onHit(target = this.target) {
         this.combat.onHit(target)
     }

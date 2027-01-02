@@ -101,6 +101,27 @@ it.each(["B","BA","AB"])("sem mira, usa o contato de Remulo independentemente da
     expect(registry.intercept(a,a)).toBe(true)
     expect(registry.intercept(b,b)).toBe(false)
 })
+it.each([false,true])("reavalia o grupo derrotado antes do desengajamento, ameaça pendente de A: %s",pending=>{
+    const {r,scene,combat,enemy:a,addEnemy}=setup()
+    const b=addEnemy(new Skeleton(scene),20,0)
+    Object.assign(a,{control:{encounterGroup:"A",engaged:true}})
+    Object.assign(b,{control:{encounterGroup:"B",engaged:true},target:r})
+    Object.assign(r,{control:{local:()=>true}})
+    const registry=CombatThreatRegistry.of(scene)
+    const cancelA=vi.fn(),cancelB=vi.fn()
+    combat.contact(a)
+    if(pending)registry.track(a,a,cancelA)
+    a.active=false
+    a.health=0
+    r.target=undefined
+    registry.track(b,b,cancelB)
+    expect(combat.contactGroup).toBe("A")
+    expect(r.castAbility()).toBe(true)
+    expect(registry.group(r)).toBe(pending?"A":"B")
+    expect(cancelB).toHaveBeenCalledTimes(pending?0:1)
+    expect(cancelA).toHaveBeenCalledTimes(pending?1:0)
+    expect(registry.intercept(b,b)).toBe(!pending)
+})
 it("retoma o grupo do mestre antes de abrir Belzebu e descarta o vínculo ao desengajar",()=>{
     const a=setup()
     Object.assign(a.enemy,{control:{encounterGroup:"A",engaged:true}})
@@ -109,6 +130,8 @@ it("retoma o grupo do mestre antes de abrir Belzebu e descarta o vínculo ao des
     a.combat.contact(guard)
     const b=setup()
     b.combat.resume(JSON.parse(JSON.stringify(a.combat.snapshot(a.clock.nowMs))),b.clock.nowMs)
+    const survivor=b.addEnemy(new Skeleton(b.scene),120,0)
+    Object.assign(survivor,{control:{encounterGroup:"A",engaged:true}})
     Object.assign(b.enemy,{control:{encounterGroup:"B",engaged:true}})
     Object.assign(b.r,{control:{local:()=>true}})
     b.r.target=undefined

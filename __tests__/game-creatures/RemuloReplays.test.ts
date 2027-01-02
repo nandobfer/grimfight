@@ -85,6 +85,31 @@ it.each(["freeze","range","control","valid"])("revalida Aurora no quadro seguint
     expect(hits).toHaveBeenCalledTimes(mode==="valid"?2:1)
     r.emit("disengaged")
 })
+it("os cortes reproduzidos de Rukia e os básicos recebidos não plantam esporos",()=>{
+    const {r,enemy,scene,cast,advance}=single("bolor")
+    const memory=r.memory.entries[0]
+    memory.spores=[]
+    r.memory.entries.push({...memory,id:"rukia",name:"rukia",visual:"rukia",spores:undefined})
+    const cuts:{onComplete():void}[]=[]
+    Object.assign(scene.tweens,{chain:(config:{onStart():void;onStop():void})=>({
+        add:(list:typeof cuts)=>cuts.push(...list),play:config.onStart,stop:config.onStop,
+    })})
+    enemy.onAttackLand("normal",r)
+    expect(memory.spores).toEqual([])
+    const before=enemy.health
+    const hit=vi.spyOn(r,"onHit")
+    cast()
+    advance()
+    expect(cuts.length).toBeGreaterThan(0)
+    cuts[0].onComplete()
+    expect(hit).toHaveBeenCalledWith(enemy)
+    expect(enemy.health).toBeLessThan(before)
+    expect(enemy.health).toBeGreaterThan(0)
+    expect(memory.spores).toEqual([])
+    scene.events.emit("gamestate","idle")
+    r.emit("disengaged")
+    EventBus.emit("gamestate","idle")
+})
 it("assimila Bolor sem colônias e planta o primeiro esporo no impacto do orbe",()=>{
     const {add,scene,enemy,resolveProjectiles}=battle()
     const clock={nowMs:1,frameDeltaMs:0}
