@@ -80,6 +80,16 @@ export class TowerMonsterAbility {
         return { strike: structuredClone(this.pending.view), raw: this.pending.cast.raw }
     }
 
+    /** CombatAudio tracks threatened targets by the original Strike throughout a live suspension. */
+    suspendShadow() {
+        if (!this.owner.royalShadow || !this.pending) return
+        const { cast, view } = this.pending
+        // Capture remaining time and preparation state before cancellation clears the warning.
+        const strike = Object.assign(cast.strike, view)
+        this.cancel()
+        return { strike, raw: cast.raw }
+    }
+
     /**
      * Announces a cast. `remaining` resumes a saved warning: the same strike, only the time left,
      * with the animation continued from the matching frame.

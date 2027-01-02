@@ -125,3 +125,7 @@ As imagens vieram dos atlas. Os testes usam Phaser simulado. A conferência em n
 ### Revisão da v3 — rodada 2
 
 `__tests__/game-adventure/AdventureBossResume.test.ts` (43 testes aprovados): antes da correção, a aranha iniciava um ataque básico antes do impacto da Teia na partida contínua. Com o inimigo ao alcance, tanto na partida contínua quanto após carregar o checkpoint, a aranha agora aguarda imóvel, sem iniciar ataque básico, e aplica a Teia uma única vez ao fim do tempo restante.
+
+### Revisão da v3 — rodada 3
+
+`__tests__/game-monsters/ShadowSpeciesAbilities.test.ts` (6 testes aprovados): na Torre, o alvo da Teia sai da área enquanto a aranha está assimilada. Antes da correção, a resolução emitia zero eventos de esquiva. O teste registra agora uma preparação e um único `evade` após a retomada, com a aranha como autora e o alvo original como vítima.

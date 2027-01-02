@@ -115,12 +115,9 @@ export class ShadowBinding {
         u.attacking=u.casting=false
         this.restoreSuspension({x,y,health})
         if('dungeon' in u && u.dungeon instanceof DungeonAbility){
-            const saved=u.dungeon.runner.shadowCheckpoint()
-            if(saved){
-                // Release the live warning while inactive, preserving any preparation shield.
-                u.dungeon.runner.cancel()
-                u.dungeon.resumeShadow(saved)
-            }
+            // Release the live warning while inactive, preserving any preparation shield.
+            const saved=u.dungeon.runner.suspendShadow()
+            if(saved)u.dungeon.resumeShadow(saved)
         }
     }
     private readonly retryReturn=()=>{

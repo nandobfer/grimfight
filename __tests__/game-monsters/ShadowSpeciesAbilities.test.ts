@@ -4,6 +4,36 @@ import {TowerBossPattern,TowerMonsterAbility} from '../../src/game/systems/Monst
 import {AdventureCompanion} from '../../src/game/systems/Adventure/Party/AdventureCompanion'
 import {AdventureEncounter} from '../../src/game/systems/Adventure/AdventureEncounter'
 import type {DungeonNavigation} from '../../src/game/systems/Adventure/Dungeon/DungeonNavigation'
+import {ForestSpider} from '../../src/game/creature/monsters/ForestSpider'
+
+it('emits one evade for the original web target after Assimilation without replaying the warning',()=>{
+    const {scene,m,raise,enemy}=court()
+    const spider=raise('forest_spider').unit
+    if(!(spider instanceof ForestSpider))throw Error('Aranha ausente')
+    const emit=vi.fn()
+    Object.assign(scene,{audioDirector:{emit, cancelCue:vi.fn()}})
+    spider.target=enemy
+    spider.gainMana(spider.maxMana)
+    const warning=spider.dungeon.runner.warning!
+    const advance=(ms:number)=>{
+        scene.combatClock.advance(ms)
+        spider.update(0,ms)
+    }
+    advance(warning.duration/2)
+    m.gainMana(m.maxMana)
+    expect(spider.active).toBe(false)
+    enemy.setPosition(warning.points[0].x+warning.radius+10,warning.points[0].y)
+    m.army.form.end()
+    expect(spider.casting).toBe(true)
+    expect(emit.mock.calls.some(([cue])=>cue==='evade')).toBe(false)
+    advance(warning.remaining)
+    advance(1)
+    expect(emit.mock.calls.filter(([cue])=>cue==='warn-forest_spider')).toHaveLength(1)
+    const dodges=emit.mock.calls.filter(([cue])=>cue==='evade')
+    expect(dodges).toHaveLength(1)
+    expect(dodges[0][2]).toBe(spider)
+    expect(dodges[0][4]).toBe(enemy)
+})
 
 it('checks the door before selecting a web target and again on impact',()=>{
     const {scene,m,raise,enemy}=court()
