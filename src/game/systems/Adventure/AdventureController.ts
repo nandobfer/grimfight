@@ -72,6 +72,7 @@ export abstract class AdventureCombat {
         if (!this.ready || u.manaLocked) return false
         if(u.name==='remulo')return u.canStartAbility()
         if(u.name==='silvano')return u.getEnemyTeam().getChildren(true,true).some(t=>this.local(t))
+        if(u.name==='serginho')return u.canStartAbility()
         if(u.name==='uriel')return u.canStartAbility()
         if (u.name === "luna" || u.name === "bolor") return u.canStartAbility()
         if (u.name === "cassio") return !u.rooted && !u.moveLocked && !this.motion.step
@@ -115,7 +116,7 @@ export abstract class AdventureCombat {
     }
     validFollowUp(target: Creature) { return this.ready && this.eligible(target) }
     beginAttack(target: Creature) {
-        if (this.unit.name === "silvano" || this.unit.master?.name === "silvano") this.unit.adventureCombat?.contact(target)
+        if (this.unit.name === "silvano" || this.unit.master?.name === "silvano" || this.unit.royalShadow || this.unit.army) this.unit.adventureCombat?.contact(target)
         this.pendingTarget = target
         const id = ++this.action
         return () => {

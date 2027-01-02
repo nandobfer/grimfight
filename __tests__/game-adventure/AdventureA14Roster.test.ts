@@ -15,6 +15,7 @@ it('cada herói sai numa oferta real por afinidade com um humano',()=>{
     }
     expect(new Set(recruitable)).toEqual(new Set(pilots))
     expect(seen.has("remulo")).toBe(true)
+    expect(seen.has("serginho")).toBe(true)
     expect(recruitable).toContain("kirido")
     expect(seen.has("luna")).toBe(true)
     expect(seen.has("abel")).toBe(true)

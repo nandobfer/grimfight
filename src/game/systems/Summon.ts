@@ -16,9 +16,9 @@ export interface SummonOpts {
 
 export class Summon {
     static guard(master: Creature, name = 'skeleton') {
-        if (!master.active || master.health <= 0 || master.master || master.team !== master.scene.enemyTeam) return
+        if (!master.active || master.health <= 0 || (!master.royalShadow && (master.master || master.team !== master.scene.enemyTeam))) return
         const raised = guardsRaised.get(master) ?? 0
-        const living = master.team.minions.getChildren().filter(u => u.master === master && u.active).length
+        const living = (master.royalShadow?.owner??master).team.minions.getChildren().filter(u => (u.shadowSummoner??u.master) === master && u.active).length
         if (!permittedGuard(master.name,name,raised,living) || !MonsterRegistry.names().includes(name)) return
         const guard = this.summon(name,master,{scale:0.65,place:u=>guardPosition(master,u)})
         if (!guard?.scene) return
@@ -34,8 +34,15 @@ export class Summon {
     }
     static summon(monster: string, master: Creature, opts?: Partial<SummonOpts>,resume?:{x:number;y:number}) {
         const summon = MonsterRegistry.create(monster, master.scene)
-        summon.master = master
-        master.team.minions.add(summon)
+        const side=master.royalShadow?.owner??master
+        summon.master = side
+        side.team.minions.add(summon)
+        if(side!==master){
+            summon.shadowSummoner=master
+            const remove=()=>summon.destroy(true)
+            master.once('destroy',remove).once('died',remove)
+            summon.once('destroy',()=>master.off('destroy',remove).off('died',remove))
+        }
         summon.boardX = master.boardX
         summon.boardY = master.boardY
 

@@ -74,7 +74,7 @@ export class AdventureCombatState {
 
     contact(other: Creature) {
         const u = this.unit
-        if (!u.active || u.health <= 0 || u.scene?.state !== "fighting" || (u.master && u.master.name!=="silvano") || u.isClone || other === u) return
+        if (!u.active || u.health <= 0 || u.scene?.state !== "fighting" || (u.master && u.master.name!=="silvano"&&!u.royalShadow) || u.isClone || other === u) return
         const enemies = u.scene.enemyTeam
         if (!enemies || !other.team || (other.team !== enemies && other.team !== enemies.minions)) return
         if(u.master?.name==="silvano")u.master.adventureCombat?.contact(other)

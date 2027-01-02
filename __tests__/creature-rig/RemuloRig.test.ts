@@ -1,12 +1,13 @@
 import {expect,it} from "vitest"
 import {readFileSync} from "node:fs"
-import {active,passive} from "../../src/game/creature/classes/remulo/GeneticMemory"
+import {active,passive,attributesOnly} from "../../src/game/creature/classes/remulo/GeneticMemory"
 
 it("inclui os gestos de todos os doadores nas quatro direções",()=>{
     const {frames}=JSON.parse(readFileSync("public/assets/spritesheets/characters/remulo-rig.json","utf8"))
     for(const facing of ["up","right","down","left"]){
         expect(frames[`idle_${facing}_0`].sourceSize).toEqual({w:64,h:64})
-        for(const donor of [...active,...passive.filter(n=>n!=="remulo"),"druid_bear","druid_cat","luna_warrior","luna_huntress"]){
+        for(const donor of [...active,...passive.filter(n=>n!=="remulo"),...attributesOnly,
+            "druid_bear","druid_cat","luna_warrior","luna_huntress","serginho_assimilated"]){
             for(let phase=0;phase<3;phase++){
                 const key=`gel_${donor}_${facing}_${phase}`
                 expect(frames[key],key).toBeDefined()

@@ -35,7 +35,7 @@ function abilityActive(u:Creature){
         const r=u as import("../../creature/classes/Remulo").Remulo
         return r.devouring||r.memory.busy
     }
-    return u.casting || (u.name==="maximus" && u.manaLocked) ||
+    return u.casting || !!u.army?.form.bonus || (u.name==="maximus" && u.manaLocked) ||
         (u.name==="kirido" && u.texture?.key==="kirido_dual") || (u.name==="godric" && u.texture?.key==="godric_fervor")
 }
 
@@ -48,13 +48,14 @@ function legionCount(u:Creature){
 const legionPreview = new WeakMap<Details, number>()
 export function characterDetails(u: Creature) {
     const details = {
+        ...(u.army?{guard:u.army.view()}:{}),
         range: u.calculateAttackRange(),
         speed: u.speed * training.speedFactor,
         ability: formerCharacterText(u.abilityName),
         description: formerCharacterText((u as Character).getAbilityDescription()),
         ...(u.name === "abel" && { empowered: "empowered" in u && u.empowered === true }),
         ...(u.name==="uriel"?{sizeRatio:u.scale/u.baseScale}:{}),
-        ...(u.name==="kirido"||u.name==="remulo" ? {destinyRolls:(u as Character).destinyRolls}:{}),
+        ...("destinyRolls" in u ? {destinyRolls:(u as Character).destinyRolls}:{}),
         passive: passiveAbility(u),
         stance: u.stance,
         legionCount:legionCount(u),
@@ -68,10 +69,11 @@ export function characterChanged(last: { stats: Stats; hits: Progress; details: 
     if (!last) return true
     const d = last.details
     return (
+        d.guard?.revision!==u.army?.revision || d.guard?.limit!==u.army?.limit ||
         d.legionCount!==legionCount(u)||
         (u.name==="remulo"&&d.description!==formerCharacterText((u as Character).getAbilityDescription()))||
         (u.name === "maximus" && d.legionCount === undefined && !Object.is(legionPreview.get(d), shieldGrant(u))) ||
-        (u.name==="kirido" && d.destinyRolls!==(u as Character).destinyRolls) ||
+        ("destinyRolls" in u && d.destinyRolls!==(u as Character).destinyRolls) ||
         d.stance!==u.stance ||
         (u.name === "abel" && "empowered" in u && d.empowered !== u.empowered) ||
         (u.name==="uriel" && d.sizeRatio!==u.scale/u.baseScale) ||

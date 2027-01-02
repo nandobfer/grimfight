@@ -125,6 +125,7 @@ const registryCatalog: RunCatalog = {
     hasItem: (key) => ItemRegistry.has(key),
     hasTrait: (name) => TraitsRegistry.names().includes(name),
     hasAugment: (name) => AugmentsRegistry.has(name),
+    hasMonster: (name)=>MonsterRegistry.names().includes(name),
     hasCharacter: (name) => CharacterRegistry.has(name),
 }
 
@@ -419,6 +420,7 @@ export class Game extends Scene {
             prepareBattle: () => {
                 this.enemyTeam.reset()
                 this.playerTeam.reset()
+                for(const u of this.playerTeam.getChildren())u.army?.deploy(true)
                 this.playerTeam.damageChart.reset()
             },
             defer: (callback) => {
@@ -428,6 +430,7 @@ export class Game extends Scene {
             isEnemyWiped: () => this.enemyTeam.isWiped(),
             isPlayerWiped: () => this.playerTeam.isWiped(),
             roundResolved: (outcome) => {
+                for(const u of this.playerTeam.getChildren())u.army?.finish()
                 this.events.emit(ROUND_RESOLVED_EVENT, outcome)
             },
             onVictory: (fastVictory) => {

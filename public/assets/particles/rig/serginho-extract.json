@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "serginho-extract-0": {
+      "frame": {
+        "x": 84,
+        "y": 269,
+        "w": 32,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 33,
+        "y": 31,
+        "w": 32,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-extract-1": {
+      "frame": {
+        "x": 45,
+        "y": 269,
+        "w": 37,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 31,
+        "w": 37,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-extract-2": {
+      "frame": {
+        "x": 2,
+        "y": 269,
+        "w": 41,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 29,
+        "y": 31,
+        "w": 41,
+        "h": 38
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-extract-3": {
+      "frame": {
+        "x": 109,
+        "y": 216,
+        "w": 44,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 31,
+        "w": 44,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-extract-4": {
+      "frame": {
+        "x": 58,
+        "y": 216,
+        "w": 49,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 29,
+        "w": 49,
+        "h": 45
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-extract-5": {
+      "frame": {
+        "x": 2,
+        "y": 216,
+        "w": 54,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 26,
+        "w": 54,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-extract-6": {
+      "frame": {
+        "x": 67,
+        "y": 152,
+        "w": 59,
+        "h": 57
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 23,
+        "w": 59,
+        "h": 57
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-extract-7": {
+      "frame": {
+        "x": 2,
+        "y": 152,
+        "w": 63,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 20,
+        "w": 63,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-extract-8": {
+      "frame": {
+        "x": 72,
+        "y": 81,
+        "w": 66,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 18,
+        "w": 66,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-extract-9": {
+      "frame": {
+        "x": 2,
+        "y": 81,
+        "w": 68,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 16,
+        "w": 68,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-extract-10": {
+      "frame": {
+        "x": 77,
+        "y": 2,
+        "w": 71,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 15,
+        "w": 71,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-extract-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 73,
+        "h": 77
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 13,
+        "w": 73,
+        "h": 77
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "serginho-extract-0",
+      "serginho-extract-1",
+      "serginho-extract-2",
+      "serginho-extract-3",
+      "serginho-extract-4",
+      "serginho-extract-5",
+      "serginho-extract-6",
+      "serginho-extract-7",
+      "serginho-extract-8",
+      "serginho-extract-9",
+      "serginho-extract-10",
+      "serginho-extract-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 24,
+      "loop": false,
+      "phases": [
+        [
+          "flash",
+          0
+        ]
+      ],
+      "duration": 500
+    }
+  },
+  "meta": {
+    "id": "serginho-extract",
+    "version": 1,
+    "seed": 273,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 155,
+      "h": 309
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 12
+  }
+}

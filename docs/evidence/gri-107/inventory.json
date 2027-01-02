@@ -602,6 +602,76 @@
       "w": 112,
       "h": 111
     },
+    "serginho-extract": {
+      "rgba": 191580,
+      "png": 30486,
+      "json": 5018,
+      "w": 155,
+      "h": 309
+    },
+    "serginho-rise": {
+      "rgba": 187544,
+      "png": 32221,
+      "json": 4945,
+      "w": 238,
+      "h": 197
+    },
+    "serginho-absorb": {
+      "rgba": 218400,
+      "png": 36892,
+      "json": 4985,
+      "w": 78,
+      "h": 700
+    },
+    "serginho-transform": {
+      "rgba": 198352,
+      "png": 31594,
+      "json": 5064,
+      "w": 161,
+      "h": 308
+    },
+    "serginho-return": {
+      "rgba": 206304,
+      "png": 31986,
+      "json": 4991,
+      "w": 168,
+      "h": 307
+    },
+    "serginho-dissolve": {
+      "rgba": 167200,
+      "png": 31973,
+      "json": 5043,
+      "w": 220,
+      "h": 190
+    },
+    "serginho-revive": {
+      "rgba": 161280,
+      "png": 29315,
+      "json": 4995,
+      "w": 224,
+      "h": 180
+    },
+    "serginho-mark": {
+      "rgba": 170408,
+      "png": 29620,
+      "json": 4942,
+      "w": 238,
+      "h": 179
+    },
+    "serginho-crown": {
+      "rgba": 177184,
+      "png": 30920,
+      "json": 4969,
+      "w": 226,
+      "h": 196
+    },
+    "serginho-aura": {
+      "rgba": 197760,
+      "png": 29584,
+      "json": 4938,
+      "w": 160,
+      "h": 309
+    },
     "ki-clone-arrival": {
       "rgba": 258420,
       "png": 72135,
@@ -1471,5 +1541,5 @@
       "h": 164
     }
   },
-  "runtimeRgba": 116103532
+  "runtimeRgba": 117979544
 }

@@ -92,6 +92,36 @@
       }
     },
     {
+      "creature": "serginho",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/serginho-rig.png",
+        "page": "1547x301x4",
+        "rgbaBytes": 1862588,
+        "rgbaKiB": 1818.9,
+        "fileBytes": 381363,
+        "pngBytes": 322732,
+        "playedFrames": 144,
+        "namedFrames": 144,
+        "uniqueFrames": 132
+      }
+    },
+    {
+      "creature": "serginho_assimilated",
+      "kind": "character",
+      "after": {
+        "visual": "spritesheets/characters/serginho_assimilated-rig.png",
+        "page": "1625x301x4",
+        "rgbaBytes": 1956500,
+        "rgbaKiB": 1910.6,
+        "fileBytes": 413031,
+        "pngBytes": 354346,
+        "playedFrames": 144,
+        "namedFrames": 144,
+        "uniqueFrames": 132
+      }
+    },
+    {
       "creature": "godric",
       "kind": "character",
       "after": {
@@ -1221,14 +1251,14 @@
       "kind": "character",
       "after": {
         "visual": "spritesheets/characters/remulo-rig.png",
-        "page": "1324x1318x4",
-        "rgbaBytes": 6980128,
-        "rgbaKiB": 6816.5,
-        "fileBytes": 2326503,
-        "pngBytes": 2031994,
+        "page": "1366x1325x4",
+        "rgbaBytes": 7239800,
+        "rgbaKiB": 7070.1,
+        "fileBytes": 2381839,
+        "pngBytes": 2078918,
         "playedFrames": 128,
-        "namedFrames": 836,
-        "uniqueFrames": 749
+        "namedFrames": 860,
+        "uniqueFrames": 765
       }
     },
     {

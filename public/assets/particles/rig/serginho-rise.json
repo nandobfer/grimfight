@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "serginho-rise-0": {
+      "frame": {
+        "x": 180,
+        "y": 143,
+        "w": 32,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 32,
+        "y": 31,
+        "w": 32,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-rise-1": {
+      "frame": {
+        "x": 142,
+        "y": 143,
+        "w": 36,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 30,
+        "y": 28,
+        "w": 36,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-rise-2": {
+      "frame": {
+        "x": 100,
+        "y": 143,
+        "w": 40,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 26,
+        "w": 40,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-rise-3": {
+      "frame": {
+        "x": 53,
+        "y": 143,
+        "w": 45,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 24,
+        "w": 45,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-rise-4": {
+      "frame": {
+        "x": 2,
+        "y": 143,
+        "w": 49,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 22,
+        "w": 49,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-rise-5": {
+      "frame": {
+        "x": 176,
+        "y": 78,
+        "w": 52,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 22,
+        "w": 52,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-rise-6": {
+      "frame": {
+        "x": 121,
+        "y": 78,
+        "w": 53,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 21,
+        "w": 53,
+        "h": 54
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-rise-7": {
+      "frame": {
+        "x": 64,
+        "y": 78,
+        "w": 55,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 19,
+        "w": 55,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-rise-8": {
+      "frame": {
+        "x": 2,
+        "y": 78,
+        "w": 60,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 18,
+        "w": 60,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-rise-9": {
+      "frame": {
+        "x": 167,
+        "y": 2,
+        "w": 69,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 17,
+        "w": 69,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-rise-10": {
+      "frame": {
+        "x": 88,
+        "y": 2,
+        "w": 77,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 15,
+        "w": 77,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-rise-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 84,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 12,
+        "w": 84,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "serginho-rise-0",
+      "serginho-rise-1",
+      "serginho-rise-2",
+      "serginho-rise-3",
+      "serginho-rise-4",
+      "serginho-rise-5",
+      "serginho-rise-6",
+      "serginho-rise-7",
+      "serginho-rise-8",
+      "serginho-rise-9",
+      "serginho-rise-10",
+      "serginho-rise-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 24,
+      "loop": false,
+      "phases": [
+        [
+          "flash",
+          0
+        ]
+      ],
+      "duration": 500
+    }
+  },
+  "meta": {
+    "id": "serginho-rise",
+    "version": 1,
+    "seed": 274,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 238,
+      "h": 197
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 12
+  }
+}

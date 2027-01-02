@@ -32,7 +32,7 @@ export class Demonic extends Monster {
         this.casting = true
 
         const targets = 5
-        const enemies = this.scene.playerTeam.getChildren(true, true)
+        const enemies = this.getEnemyTeam().getChildren(true, true)
 
         for (let i = 1; i <= targets; i++) {
             prepareStrike(this, i * 200, () => {

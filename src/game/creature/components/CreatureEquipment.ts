@@ -55,6 +55,7 @@ export class CreatureEquipment {
     equip(item: Item, fromThiefsGloves = false): Item | undefined {
         const owner = this.owner
         const source = item.user
+        if(source?.royalShadow || (owner.royalShadow&&!fromThiefsGloves))return
         const plan = planItemTransfer<Item>(item, source, owner, this.transferRules(fromThiefsGloves))
 
         const owned = applyItemTransfer<Item>(item, source, owner, plan, {

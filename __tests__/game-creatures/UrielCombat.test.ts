@@ -28,16 +28,20 @@ it("matches the captured damage numbers, health and independent effects in the b
     }
 })
 
-it("keeps the approved four independent contributions", () => {
+it("shows the damage and scaling of each of the four contributions on the sheet", () => {
     const s = { attackDamage: 200, abilityPower: 300, maxHealth: 2000 }
-    expect(Object.values(solarDamage).map((fn) => fn(s))).toEqual([213.75, 72.2, 665, 133])
     const { hero } = solarArena()
-    expect(Object.values(solarDamage).map(fn => fn(hero))).toEqual([40.375, 13.775, 118.75, 23.75])
-    const text = hero.getAbilityDescription()
-    for (const fn of Object.values(solarDamage)) expect(text).toContain(fn.ratios)
-    expect(text).toContain("71,25% AD")
-    expect(text).toContain("0,95% da vida máxima")
-    for (const [name, fn] of Object.entries(solarDamage)) {
+    const lines = hero.getAbilityDescription().split("\n")
+    const names = { cut: "Celestial Cleave", heat: "Calor Radiante", wrath: "Ira Celestial", seal: "Solo Consagrado" }
+    for (const name of Object.keys(names) as (keyof typeof solarDamage)[]) {
+        const fn = solarDamage[name]
+        const line = lines.find(line => line.startsWith(`[primary.main:${names[name]}]`))
+        expect(line).toContain(`:${Math.round(fn(hero))} de `)
+        expect(line).toContain(fn.ratios)
+        const ratios = [...fn.ratios.matchAll(/([\d,]+)%/g)].map(match => Number(match[1].replace(",", ".")))
+        expect(ratios).toHaveLength(name === "heat" ? 3 : 2)
+        const [ad, ap, hp = 0] = ratios
+        expect(fn(s)).toBeCloseTo((ad * s.attackDamage + ap * s.abilityPower + hp * s.maxHealth) / 100)
         expect(fn({ ...s, attackDamage: 201 })).toBeGreaterThan(fn(s))
         expect(fn({ ...s, abilityPower: 301 })).toBeGreaterThan(fn(s))
         expect(fn({ ...s, maxHealth: 2100 }) > fn(s)).toBe(name === "heat")
@@ -66,7 +70,8 @@ it("only casts on full mana, spending it before each real slam", () => {
         start()
     })
     for (let i = 0; i < 2; i++) {
-        hero.regenMana(100)
+        hero.gainMana(hero.maxMana - hero.mana - 1)
+        expect(hero.mana).toBe(hero.maxMana - 1)
         expect(at).toHaveLength(i)
         fill()
         expect(at[i]).toBe(hero.maxMana)

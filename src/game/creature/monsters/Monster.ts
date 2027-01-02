@@ -1,5 +1,6 @@
 // src/game/characters/monsters/Monster.ts
 
+import {inheritance} from "../classes/serginho/ShadowRules"
 import { Game } from "../../scenes/Game"
 import { Item } from "../../systems/Items/Item"
 import { computeCR } from "../../tools/ChallengeRating"
@@ -28,6 +29,17 @@ export class Monster extends Creature {
     constructor(scene: Game, texture: string) {
         super(scene, texture, Phaser.Utils.String.UUID())
         this.challengeRating = this.calculateCR()
+    }
+
+    override refreshStats(){
+        super.refreshStats()
+        if(!this.royalShadow)return
+        const factor=inheritance[this.royalShadow.data.quality]
+        this.maxHealth*=factor
+        this.health=this.maxHealth
+        this.attributes.damage.subtotal*=factor
+        this.attributes.power.subtotal*=factor
+        this.hud?.showHealth()
     }
 
     calculateCR(): number {
@@ -86,6 +98,7 @@ export class Monster extends Creature {
     }
 
     override equipItem(item: Item, fromThiefsGloves = false): Item | undefined {
+        if(this.royalShadow&&!fromThiefsGloves)return
         const equipped = super.equipItem(item, fromThiefsGloves)
         if (!equipped) {
             // Monster items are always created for the monster itself: a refused one
@@ -108,6 +121,7 @@ export class Monster extends Creature {
     }
 
     override unequipItem(item: Item, fromThiefsGloves = false): void {
+        if(this.royalShadow&&!fromThiefsGloves)return
         super.unequipItem(item, fromThiefsGloves)
         item.sprite.destroy(true)
     }

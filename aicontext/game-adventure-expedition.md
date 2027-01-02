@@ -68,3 +68,13 @@ As prévias usam chaves distintas da partida comum. As chaves da Torre não part
 ## Trono Infernal e Necrópole
 
 Arquidemônio e Lich são espécies próprias dos novos temas. Os golpes entram no catálogo global e a promoção conserva a referência dos chefes anteriores. O checkpoint registra `raised` por mestre e restaura os guardas antes de associar alvos e projéteis. A validação confere o mestre e os limites de cada espécie.
+
+## Serginho e a Guarda Real (GRI-273)
+
+Para sombras suspensas, os campos de posição e vida do ator guardam o instante da absorção. A retomada reconstrói esse registro por vínculo, sem conjurar novamente. Somente a forma ativa zera a mana acumulada em saves antigos. O campo opcional `pendingReturn` identifica uma sombra que aguarda espaço após o fim da forma.
+
+O checkpoint preserva o contador de invocações do Lich aliado dentro do limite da espécie e o reaplica após reconstruir os atributos. A divisão de uma sombra de Slime usa `brood` para registrar geração, tamanho, vida máxima e tempo restante de cada corpo. As metades auxiliares voltam como clones ligados à sombra de origem por `summoner`, sem ocupar vagas na Guarda.
+
+O checkpoint pode conter Assimilação ativa sem invocações. A retomada usa os bônus e o tempo restante salvos, inclusive para conjurações anteriores à contribuição própria. A velocidade de caminhada das sombras volta a acompanhar o dono assim que o vínculo é restaurado.
+
+O snapshot do dono inclui Guarda, candidatas, tentativas e transformação com o tempo restante. Cada invocação identifica a sombra correspondente e seu estado de suspensão e revive. O checkpoint da descida transporta a seleção por assento ou serial de companheiro. A ausência desses campos continua válida em partidas antigas.

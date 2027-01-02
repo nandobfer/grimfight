@@ -174,9 +174,10 @@ export class Grid {
         const geometry = this.geometry()
         const target = allowedCellAt(geometry, wx, wy)
         const found = target ? ((team.getCreatureInCell(target.col, target.row) ?? team.minions?.getCreatureInCell(target.col,target.row)) as Character | undefined) : undefined
-        const occupant = found && found !== character ? found : undefined
+        // PlayerTeam.reset redeploys the guard after confirmed character placements.
+        const occupant = found && found !== character && !(fromBench && found.royalShadow) ? found : undefined
         if(fromBench && target && (occupant?.master || ("name" in character && character.name==="silvano" &&
-            !formationFor(geometry,team.getChildren(true).filter(u=>u!==occupant&&(!occupant||u.master!==occupant)),target))))
+            !formationFor(geometry,team.getChildren(true).filter(u=>!u.royalShadow&&u!==occupant&&(!occupant||u.master!==occupant)),target))))
             return {plan:{kind:"reject",reason:"board-full"}}
 
         const plan = planDrop({

@@ -53,3 +53,11 @@ Bolor usa o básico corpo a corpo também como companheiro. Enquanto houver hosp
 ## Legião dos Caídos (GRI-266)
 
 A ordem da Legião fixa origem e direção e impede novos ataques. Imobilização antes da saída suspende a ordem. Depois da saída a marcha é autônoma. A varredura consulta os obstáculos atuais e todos os grupos hostis. O empurrão é atômico no contato: não existe deslocamento pendente entre quadros. Portas fechadas e canais de abismo bloqueiam sem esmagamento.
+
+## Serginho e a Guarda Real (GRI-273)
+
+Durante a forma assimilada, herói e companheiro descartam os ganhos de mana. As sombras retomam a navegação a partir de suas posições de combate anteriores, com a vida que tinham na absorção, mesmo que o dono tenha se deslocado.
+
+Herói e companheiro podem assimilar a sombra própria assim que houver combate. A navegação e a evasão das sombras usam o mínimo de caminhada do vínculo com Serginho, preservando a compensação de distância, a teia e os bloqueios de movimento.
+
+A autoridade acompanha os contatos hostis do dono e das sombras. A seleção da Guarda aguarda a saída de combate do conjunto, inclusive durante Assimilação, espera de ressurreição e batalha de chefe. As sombras seguem o dono por AdventureCompanion.

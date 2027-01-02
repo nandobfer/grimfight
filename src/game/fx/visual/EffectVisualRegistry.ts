@@ -361,3 +361,9 @@ for(const effect of Object.values(kiridoVisuals)) EffectVisualRegistry.register(
 const gel = (name:string)=>new JsonAtlasEffectVisualDefinition(`remulo-${name}`,`fx-remulo-${name}`,'flow')
 export const remuloVisuals={orb:gel('orb'),splash:gel('splash'),vortex:gel('vortex')}
 for(const effect of Object.values(remuloVisuals)) EffectVisualRegistry.register(effect.textureKey,effect)
+
+export const shadowVisuals=new Map(['extract','rise','absorb','transform','return','dissolve','revive','mark','crown','aura'].map(name=>{
+    const v=new JsonAtlasEffectVisualDefinition(`serginho-${name}`,`fx-serginho-${name}`,'mist')
+    EffectVisualRegistry.register(v.textureKey,v)
+    return [name,v] as const
+}))

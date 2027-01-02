@@ -27,6 +27,8 @@ import {NatureBolt} from "../../../objects/Projectile/NatureBolt"
 import { Deathbolt } from "../../../objects/Projectile/Deathbolt"
 import { IceShard } from "../../../objects/Projectile/IceShard"
 import { SkeletonCryomancer } from "../../../creature/monsters/SkeletonCryomancer"
+import { DungeonMonster } from "../../../creature/monsters/DungeonMonster"
+import { SkeletonKing } from "../../../creature/monsters/SkeletonKing"
 import { SkeletonDrainer } from "../../../creature/monsters/SkeletonDrainer"
 import { SkeletonPyromancer } from "../../../creature/monsters/SkeletonPyromancer"
 import { Fireball } from "../../../objects/Projectile/Fireball"
@@ -414,6 +416,8 @@ function pendingActor(u: Creature, ids: Map<Creature, string>, now: number) {
         aegis: u instanceof Edno ? u.protection() : undefined,
         novaCast: u instanceof Ymir ? u.novaCastSnapshot() : undefined,
         // Summoned and boss Cryomancers keep their Nevasca here; the enemy AI (the only controller with a `behavior`) saves it with its own state.
+        shadowCast: u instanceof DungeonMonster || u instanceof SkeletonKing ?
+            u.royalShadow?.pendingCast?.saved ?? u.dungeon.runner.shadowCheckpoint() : undefined,
         blizzard:
             u instanceof SkeletonCryomancer && u.blizzard.warning && !(control && "behavior" in control && "warning" in control)
                 ? structuredClone(u.blizzard.warning)
@@ -558,6 +562,8 @@ function resumeActor(u: Creature, s: ReturnType<typeof pendingActor>, units: Map
         for (const area of s.frost ?? []) FrostStrike.resume(source, area, units)
         if (s.follow) Arthas.prepareFollowUp(u, s.follow.remaining, s.follow.damage)
     }
+    // An absorbed shadow holds its announced attack until it returns to the field.
+    if (s.shadowCast && (u instanceof DungeonMonster || u instanceof SkeletonKing)) u.dungeon.resumeShadow(s.shadowCast)
     if (!u.active) return
     if (!replay && s.companion && u.control instanceof AdventureCompanion) {
         u.control.state = s.companion.state

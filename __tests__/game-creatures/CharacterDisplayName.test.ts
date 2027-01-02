@@ -31,7 +31,7 @@ const REGISTERED_KEYS = [
     "mordred", "maximus", "laherce", "megumin", "jadis", "lizwan", "zairon", "grok", "statikk", "helyna", "arthas",
     "vania", "banguela", "frank", "reno", "remulo", "dracula", "rukia", "ymir", "chichi", "lalatina", "melo", "freud", "fandral",
     "rokmora", "ragnaros", "yue", "jacrost", "melisandre", "dranho", "robilton", "silvia", "clover", "saulo", "lucio",
-    "abel", "bolor", "nala", "antonio", "maricuri", "rodolfo", "sorita", "iago", "edno", "neryssa", "godric", "cassio", "silvano", "uriel", "luna", "kirido",
+    "abel", "bolor", "nala", "antonio", "maricuri", "rodolfo", "sorita", "iago", "edno", "neryssa", "godric", "cassio", "silvano", "uriel", "luna", "kirido", "serginho",
 ]
 
 /** Franchise names the player must no longer see. */
@@ -55,6 +55,10 @@ describe("nome exibido dos personagens", () => {
         expect(description).toContain("[primary.main:Abel, o Flagelante]")
         expect(localizeCharacterText(description)).toBe(description)
         expect(localizeCharacterText("Bolor, o Decompositor")).toBe("Bolor, o Decompositor")
+        const serginho = CharacterRegistry.definition("serginho").describe(1)
+        expect(serginho).toContain("[primary.main:Serginho, o Monarca das Sombras]")
+        expect(localizeCharacterText(serginho)).toBe(serginho)
+        expect(localizeCharacterText("Serginho assimila a própria sombra.")).toBe("Serginho assimila a própria sombra.")
     })
 
     it("preserva as chaves dos jogáveis e os nomes das feras invocadas", () => {
@@ -79,6 +83,7 @@ describe("nome exibido dos personagens", () => {
             expect(CharacterRegistry.definition(key).sheet(1).displayName).toBe(shown)
         }
         expect(characterDisplayName("megumin")).toBe("Megamin")
+        expect(characterDisplayName("serginho")).toBe("Serginho")
         expect(characterDisplayName("rokmora")).toBe("Rokmora")
         expect(characterDisplayName("luna")).toBe("Luna")
         expect(renamedCharacter("skeleton")).toBeUndefined()

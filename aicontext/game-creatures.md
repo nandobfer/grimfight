@@ -12,7 +12,11 @@ Cada acerto básico de Remulo em um inimigo sobrevivente planta esporos por mem�
 
 `Remulo` guarda uma entrada por aliado real derrotado. `GeneticMemory` classifica as ativas e fixa o fim da fila no início da conjuração. Uma morte posterior concede atributos imediatamente e entra na próxima fila. `Replay` mantém o estado particular de cada doador e delega a execução à habilidade original quando possível. O contexto usa um proxy sobre o combatente, com campos locais explícitos; ao mudar uma ativa, confira seus inicializadores de instância, pré-requisitos e ações pendentes em `Replay` e `AdventurePendingCombat`. Passivas e a própria sequência de Remulo ficam fora da fila.
 
+Serginho concede atributos e sua silhueta ao Grande Assimilador. Sua Guarda Real e a transformação vinculada a ela pertencem ao Monarca das Sombras.
+
 ### Cássio · Últimos Ritos
+
+No impacto, a marca tem prioridade enquanto a vítima permanecer elegível. Só a perda de elegibilidade permite nova seleção. A chegada tenta as costas e depois o entorno, calculando o contato direcional com as extensões atuais de ambos os corpos Arcade. Se o espaço estiver ocupado, Cássio reaparece onde está e aplica a mesma adaga, com a cruz na vítima. A exposição e o retorno seguro seguem o ciclo normal. O medidor contabiliza a adaga e o disparo de Echo Tempest na conjuração por fontes independentes.
 
 O sumiço oculta também os ícones equipados. Ao reaparecer, Cássio libera o bloqueio de mira do ritual. Se Night Edge ativar em seguida, a proteção do item segue seu próprio prazo, inclusive após retorno e retomada da Aventura. A preferência pela vítima sobrevivente acompanha o encontro enquanto o controlador verifica alcance e mira a cada decisão.
 
@@ -407,6 +411,8 @@ Os escudos são desenhados com `Phaser.GameObjects.Graphics` com mistura aditiva
 
 ### Uriel
 
+Na Torre e na Aventura, o perfil de Uriel define a mana máxima de Ira Celestial. A mana inicial é fixa e independe desse limite. Aumentar o limite espaça as conjurações e aumenta a queimadura de Incendiary por conjuração. O dano do corte é independente dos danos da aura, do impacto e do solo.
+
 Nos dois cortes, a entrada na pose de impacto aplica o dano e posiciona o rastro no contato. O tween anima apenas a dissipação. A Aventura salva a orientação e o tempo de contato de cada varredura separadamente. Saves antigos com golpes pendentes conservam a temporização anterior. O anfitrião inclui a posição, o raio, a identidade e a idade de cada dissolução enquanto ela está visível. O convidado entra no quadro correspondente uma única vez, mesmo se perder as últimas atualizações do selo.
 
 As proporções exibidas na ficha e o dano nascem da mesma definição em `UrielRules`. Ao continuar uma partida, a conjuração pendente e os solos já criados conservam os danos salvos. A luz pessoal acompanha a ocupação da aura e a preparação; cada solo ilumina sua posição original até a dissolução. `UrielLighting` respeita o orçamento gráfico e reutiliza a luz de exploração do herói na Aventura, preservando a visão do grupo.
@@ -452,3 +458,11 @@ O corvo mantém a presa enquanto ela estiver válida. Se ela morrer antes do imp
 ### Kirido
 
 O Espadachim Negro combina Swift e Destiny. Instinto de Combate tenta esquivar de cada básico individual antes de qualquer contato e, se falhar, apara seu dano principal. Empunhadura Dupla desembainha Aurora, suspende o ganho de mana e acrescenta um golpe físico independente contra a vítima de Eclipse. Morte, fim de combate e expiração encerram a postura. Congelamento interrompe a sequência.
+
+### Serginho e a Guarda Real
+
+A Assimilação mantém a mana zerada até o término da forma, inclusive após o clipe de conjuração e durante recálculos de atributos. O ganho recusado é descartado. A regeneração volta no quadro seguinte, respeitando os bloqueios externos e a duração original dos itens.
+
+Com a mana cheia, Serginho termina o golpe atual e prioriza a Assimilação antes de iniciar outro. Sua própria sombra sempre contribui, inclusive quando ele luta sozinho. Cada integrante viva da Guarda e cada candidata viva em campo acrescentam seus atributos no início da conjuração. A ficha distingue a contribuição própria das unidades suspensas.
+
+Serginho é um duelista corpo a corpo de Destiny e Deatheater. `ShadowArmy` trata cada eliminação elegível pelo próprio herói ou por uma de suas sombras. A melhor rolagem define a qualidade. Chefes exigem o resultado máximo e usam o perfil normal da espécie. `ShadowAssimilation` suspende as sombras vivas e controla os bônus, o saldo do escudo e o retorno pelo relógio de combate.

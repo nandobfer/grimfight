@@ -23,6 +23,7 @@ import { isPreparing } from "../../systems/Run/Preparation"
 import { duringTrade } from "../../systems/Audio/CommerceAudio"
 
 export interface CharacterDto {
+    guard?: import("../classes/serginho/RoyalGuard").RoyalShadow[]
     formation?: import("./BeastPlacement").Formation
     level: number
     name: string
@@ -150,6 +151,7 @@ export class Character extends Creature {
 
     loadFromDto(dto: CharacterDto) {
         this.levelUpTo(dto.level)
+        if(dto.guard)this.army?.load(dto.guard)
         this.boardX = dto.boardX
         this.boardY = dto.boardY
         this.baseCritDamageMultiplier = dto.baseCritDamageMultiplier || this.baseCritDamageMultiplier
@@ -483,6 +485,7 @@ export class Character extends Creature {
             boardY: placed ? this.boardY : 0,
             id: this.id,
             name: this.name,
+            ...(this.army?.guard.length?{guard:this.army.remember()}:{}),
             abilityDescription: this.getAbilityDescription(),
             baseCritDamageMultiplier: this.baseCritDamageMultiplier,
             items: Array.from(this.items.values())

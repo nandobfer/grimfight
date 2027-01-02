@@ -3,7 +3,7 @@ import {EventEmitter} from "node:events"
 import {battle} from "../support/godric"
 import {CharacterRegistry} from "../../src/game/creature/CharacterRegistry"
 import {Remulo} from "../../src/game/creature/classes/Remulo"
-import {active,passive,GeneticMemory,fraction,validMemory} from "../../src/game/creature/classes/remulo/GeneticMemory"
+import {active,passive,attributesOnly,GeneticMemory,fraction,validMemory} from "../../src/game/creature/classes/remulo/GeneticMemory"
 import {CombatThreatRegistry,vortexMs} from "../../src/game/systems/CombatThreats/CombatThreatRegistry"
 import {gelGeometry,GelatinOrb} from "../../src/game/objects/Projectile/GelatinOrb"
 import {ClericTrait} from "../../src/game/systems/Traits/ClericTrait"
@@ -97,7 +97,22 @@ it("não suga a ruptura após a detonação da abóbora",()=>{
 })
 
 it("classifica o elenco inteiro uma vez",()=>{
-    expect([...active,...passive].sort()).toEqual(CharacterRegistry.getAllRegistered().sort())
+    expect([...active,...passive,...attributesOnly].sort()).toEqual(CharacterRegistry.getAllRegistered().sort())
+})
+it("assimila e salva os atributos de Serginho sem copiar sua Guarda Real",()=>{
+    const {scene,add}=battle()
+    Object.assign(scene,{combatClock:{nowMs:1}})
+    const remulo=add("remulo") as Remulo
+    const serginho=add("serginho")
+    vi.spyOn(remulo,"rollDestiny").mockReturnValue(20)
+    const before=remulo.maxHealth
+    serginho.health=0
+    serginho.die()
+    expect(remulo.maxHealth).toBeCloseTo(before+serginho.maxHealth)
+    expect(validMemory(remulo.captureMemory())).toBe(true)
+    expect(remulo.castAbility()).toBe(true)
+    expect(remulo.memory.busy).toBe(false)
+    remulo.emit("disengaged")
 })
 it("registra três mortes simultâneas mesmo congelado e separa passivas na ficha",()=>{
     const {scene,add,u}=battle()

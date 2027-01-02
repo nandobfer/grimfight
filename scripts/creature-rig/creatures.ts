@@ -1,5 +1,6 @@
 import {remuloSkin,remuloPoses,remuloRig} from "../../assets-src/creatures/remulo/remulo.skin.ts"
 import { swordsman } from "../../assets-src/creatures/kirido/kirido.skin.ts"
+import { monarch } from "../../assets-src/creatures/serginho/serginho.skin.ts"
 import { lunarRig } from "../../assets-src/creatures/luna/luna.skin.ts"
 import { tideRig, tideSkin, tidePoses } from "../../assets-src/creatures/neryssa/neryssa.skin.ts"
 import { dragonRig } from '../../assets-src/creatures/rig/lair.ts'
@@ -149,6 +150,13 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
         feet:HUMANOID_FEET, origin:CREATURE_ORIGIN, initialFrame:INITIAL_FRAME,
         drawMargins:{attacking1:ATTACK_OVERFLOW, attacking2:ATTACK_OVERFLOW, casting:ATTACK_OVERFLOW},
         ...output(name,RIG_TIMING.kirido),
+    })),
+    ...["serginho","serginho_assimilated"].map((name): CreatureRigEntry => ({
+        name, kind:"character", ...monarch(name), skinDir:"assets-src/creatures/serginho",
+        ...(name==="serginho"?{forms:["serginho_assimilated"]}:{formOf:"serginho"}),
+        feet:HUMANOID_FEET, origin:CREATURE_ORIGIN, initialFrame:INITIAL_FRAME,
+        drawMargins:{attacking1:ATTACK_OVERFLOW, attacking2:ATTACK_OVERFLOW, casting:ATTACK_OVERFLOW},
+        ...output(name,RIG_TIMING.serginho),
     })),
     ...["godric","godric_fervor"].map((name): CreatureRigEntry => ({
         name, kind:"character", ...bishop(name), skinDir:"assets-src/creatures/godric",

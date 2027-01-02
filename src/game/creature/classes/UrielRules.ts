@@ -6,10 +6,10 @@ function damage(ad: number, ap: number, life = 0) {
     return Object.assign((s: Stats) => (ad * s.attackDamage + ap * s.abilityPower + life * s.maxHealth) / 100, { ratios })
 }
 export const solarDamage = {
-    cut: damage(71.25, 23.75),
-    heat: damage(9.5, 11.4, 0.95),
-    wrath: damage(118.75, 142.5),
-    seal: damage(23.75, 28.5),
+    cut: damage(60, 20),
+    heat: damage(9, 10.8, 0.9),
+    wrath: damage(112.5, 135),
+    seal: damage(22.5, 27),
 }
 export const heatRadius = (ratio = 1) => 1.5 * ratio
 export const heatPeriod = 500,

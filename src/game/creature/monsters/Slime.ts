@@ -196,18 +196,32 @@ export class Slime extends Monster {
         return count
     }
 
-    private split(nextGeneration: number): void {
-        const splitHealth = Math.max(1, this.health)
-        const splitScale = this.baseScale / 2
-        const clone = new Slime(this.scene)
-        const position = this.randomPointAround()
+    /** Allied halves stay bound to the conquered Slime even when a clone splits again. */
+    bindHalf(clone: Slime): void {
         clone.isClone = true
+        clone.bossRoot=this.boss?this:this.bossRoot
+        if(this.master)clone.master=this.master
+        if(this.master?.army){
+            const root=this.shadowSummoner??this
+            clone.shadowSummoner=root
+            const remove=()=>clone.destroy(true)
+            root.once('destroy',remove)
+            clone.once('destroy',()=>root.off('destroy',remove))
+        }
         clone.inheritEncounterStatsFrom(this)
         this.team.add(clone)
 
         this.copyItemsTo(clone)
         // same stat pipeline the parent went through at round start: base, items, augments, auras
         clone.refreshStats()
+    }
+
+    private split(nextGeneration: number): void {
+        const splitHealth = Math.max(1, this.health)
+        const splitScale = this.baseScale / 2
+        const clone = new Slime(this.scene)
+        const position = this.randomPointAround()
+        this.bindHalf(clone)
         clone.splitGeneration = nextGeneration
         clone.applySplitStats(splitHealth, splitScale)
         const spawn=resolveSpawn(clone,position)
@@ -218,6 +232,7 @@ export class Slime extends Monster {
         clone.boardX = this.boardX
         clone.boardY = this.boardY
         clone.target = this.target?.active ? this.target : undefined
+        if(clone.master?.control)this.scene.events.emit("adventure-summon",clone)
         clone.idle()
 
         this.enterSplitSplashState()
@@ -280,12 +295,13 @@ export class Slime extends Monster {
 
         this.splitSplashTimer = this.scene.time.delayedCall(duration, () => {
             this.splitSplashTimer = undefined
-            if (!this.active) return
+            if (!this.active && !this.royalShadow?.absorbed) return
 
             this.isSplitting = false
             this.attackLocked = false
             this.moveLocked = false
             this.manaLocked = false
+            if (this.royalShadow?.absorbed) return
             this.canBeTargeted = true
             if (!this.frozen) this.idle()
         })

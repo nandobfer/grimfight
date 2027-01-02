@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "serginho-transform-0": {
+      "frame": {
+        "x": 86,
+        "y": 267,
+        "w": 33,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 31,
+        "y": 31,
+        "w": 33,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-transform-1": {
+      "frame": {
+        "x": 46,
+        "y": 267,
+        "w": 38,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 28,
+        "y": 31,
+        "w": 38,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-transform-2": {
+      "frame": {
+        "x": 2,
+        "y": 267,
+        "w": 42,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 26,
+        "y": 29,
+        "w": 42,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-transform-3": {
+      "frame": {
+        "x": 112,
+        "y": 212,
+        "w": 47,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 26,
+        "w": 47,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-transform-4": {
+      "frame": {
+        "x": 59,
+        "y": 212,
+        "w": 51,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 22,
+        "w": 51,
+        "h": 49
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-transform-5": {
+      "frame": {
+        "x": 2,
+        "y": 212,
+        "w": 55,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 21,
+        "y": 19,
+        "w": 55,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-transform-6": {
+      "frame": {
+        "x": 69,
+        "y": 151,
+        "w": 60,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 16,
+        "w": 60,
+        "h": 56
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-transform-7": {
+      "frame": {
+        "x": 2,
+        "y": 151,
+        "w": 65,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 14,
+        "w": 65,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-transform-8": {
+      "frame": {
+        "x": 78,
+        "y": 82,
+        "w": 71,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 12,
+        "w": 71,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-transform-9": {
+      "frame": {
+        "x": 2,
+        "y": 82,
+        "w": 74,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 11,
+        "w": 74,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-transform-10": {
+      "frame": {
+        "x": 81,
+        "y": 2,
+        "w": 76,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 10,
+        "w": 76,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "serginho-transform-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 77,
+        "h": 78
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 77,
+        "h": 78
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "serginho-transform-0",
+      "serginho-transform-1",
+      "serginho-transform-2",
+      "serginho-transform-3",
+      "serginho-transform-4",
+      "serginho-transform-5",
+      "serginho-transform-6",
+      "serginho-transform-7",
+      "serginho-transform-8",
+      "serginho-transform-9",
+      "serginho-transform-10",
+      "serginho-transform-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 24,
+      "loop": false,
+      "phases": [
+        [
+          "flash",
+          0
+        ]
+      ],
+      "duration": 500
+    }
+  },
+  "meta": {
+    "id": "serginho-transform",
+    "version": 1,
+    "seed": 276,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 161,
+      "h": 308
+    },
+    "logical": {
+      "w": 96,
+      "h": 96
+    },
+    "uniqueFrames": 12
+  }
+}

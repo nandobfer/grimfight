@@ -2,6 +2,8 @@ import type {Creature} from "../../Creature"
 import type {Character} from "../../character/Character"
 
 export const passive = ["grok","statikk","vania","frank","reno","freud","rokmora","ragnaros","dranho","iago","remulo"]
+// Assimilação Sombria depends on Serginho's own royal guard and shadow state.
+export const attributesOnly = ["serginho"]
 export const active = [
     "laherce","megumin","jadis","banguela","clover","lucio","nala","maricuri","ymir","uriel",
     "mordred","dracula","rukia","fandral","cassio","arthas","silvia","melo","jacrost","melisandre",
@@ -74,7 +76,7 @@ export class GeneticMemory{
 export function validMemory(s:ReturnType<GeneticMemory["snapshot"]>){
     return !!s && Array.isArray(s.entries) && Number.isInteger(s.cursor)&&Number.isInteger(s.limit)&&
         s.cursor>=0&&s.cursor<=s.limit&&s.limit<=s.entries.length&&Number.isFinite(s.wait)&&s.wait>=0&&s.wait<=600&&
-        s.entries.every(m=>m && typeof m.id==="string"&&typeof m.visual==="string"&&[...active,...passive].includes(m.name)&&
+        s.entries.every(m=>m && typeof m.id==="string"&&typeof m.visual==="string"&&[...active,...passive,...attributesOnly].includes(m.name)&&
             (m.placement===null||["front","middle","back"].includes(m.placement))&&
             (m.armed===undefined||(["abel","dracula"].includes(m.name)&&typeof m.armed==="boolean"))&&
             (m.dual===undefined||m.name==="kirido")&&
