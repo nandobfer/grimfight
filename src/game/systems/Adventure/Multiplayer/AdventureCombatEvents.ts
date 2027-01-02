@@ -208,6 +208,8 @@ export class AdventureCombatEvents {
         for (const arrow of this.lunarFlight) if (arrow.active) syncLunarTrail(arrow)
     }
     private pending = new Map<number, { event: CombatEvent; expires: number }>()
+    private extractions=new Map<Creature,{world:number;floor:number;rise:boolean;expires:number}>()
+    private extractionFrame=new WeakMap<Creature,number>()
     private world = 0
     private readonly recentFrames = new Map<number,number>()
     private expiredThrough=0
@@ -370,6 +372,7 @@ export class AdventureCombatEvents {
         if(!this.session.host) this.game.audioDirector?.stopPrime?.()
         if(clearLayers) this.resetLayers()
         this.pending.clear()
+        this.extractions.clear()
         this.stopped.clear()
         this.presented.clear()
         this.recovering.clear()
@@ -416,6 +419,7 @@ export class AdventureCombatEvents {
         if(seq>this.world && !this.recentFrames.has(seq)) this.noteAudioFrame(seq)
         this.world = seq
         this.observed = observed
+        for(const victim of this.extractions.keys())this.presentExtraction(victim)
         this.poison.reveal(observed)
         this.game.audioDirector?.revealedFlights?.()
         for(const [occurrence,{index,point}] of this.recovering){
@@ -591,6 +595,20 @@ export class AdventureCombatEvents {
         const route = points.map(({ x, y }, i) => ({ x, y, actor: this.actors.indexOf(follow[i]) }))
         this.send({ action: "lightning", index: route[0].actor, route })
     }
+    // Reliable results and fast world frames can arrive in either order. Use the same
+    // frame deadline and post-reveal visibility as the other replicated combat cues.
+    private presentExtraction(victim:Creature){
+        const {world,floor,rise,expires}=this.extractions.get(victim)!
+        if(floor!==this.game.floor||world<=this.resync||performance.now()>=expires||
+            (world<=this.world&&!this.recentAction(world))){
+            this.extractions.delete(victim)
+            return
+        }
+        if(world>this.world||!this.observed?.has(victim)||!victim.visible)return
+        this.extractions.delete(victim)
+        shadowFx(victim,'extract')
+        if(rise)shadowFx(victim,'rise')
+    }
     private result = (u: Creature, outcome: Outcome, victim?:Creature, occurrence?:number) => {
         if(outcome.kind==="dice"){
             const {x,y,roll}=outcome
@@ -600,6 +618,8 @@ export class AdventureCombatEvents {
         if(outcome.kind==='extraction'){
             if(!victim||u.name!=='serginho'||!victim.visible||!this.actors.includes(victim))return
             outcome={...outcome,victim:this.actors.indexOf(victim)}
+            this.send({action:'result',index:this.actors.indexOf(u),outcome,world:this.nextWorld()})
+            return
         }
         this.send({ action: "result", index: this.actors.indexOf(u), outcome })
     }
@@ -732,9 +752,12 @@ export class AdventureCombatEvents {
             const o = e.outcome
             if(o.kind==='extraction'){
                 const v=this.actors[o.victim]
-                if(u.name==='serginho'&&o.floor===this.game.floor&&v?.visible&&v.team===this.game.enemyTeam&&['Falha','Comum','Elite','Soberana'].includes(o.result)){
-                    shadowFx(v,'extract')
-                    if(o.result!=='Falha')shadowFx(v,'rise')
+                if(u.name==='serginho'&&o.floor===this.game.floor&&Number.isSafeInteger(o.victim)&&v&&v.team===this.game.enemyTeam&&
+                    e.world!==undefined&&Number.isSafeInteger(e.world)&&e.world>this.resync&&
+                    ['Falha','Comum','Elite','Soberana'].includes(o.result)&&e.world>(this.extractionFrame.get(v)??0)){
+                    this.extractionFrame.set(v,e.world)
+                    this.extractions.set(v,{world:e.world,floor:o.floor,rise:o.result!=='Falha',expires:performance.now()+replicaAudioWindowMs})
+                    this.presentExtraction(v)
                 }
                 return
             }

@@ -22,6 +22,7 @@ export function capture(v:Creature,boss:boolean,quality:Quality,order:number):Ro
 export class ShadowBinding {
     readonly unit
     absorbed=false
+    returnCast?:number
     revived=false
     constructor(readonly owner:Serginho,readonly data:RoyalShadow,point:{x:number;y:number},victimItems?:Creature['items']){
         const u=this.unit=MonsterRegistry.create(data.species,owner.scene)
@@ -81,6 +82,7 @@ export class ShadowBinding {
     }
     suspend(){
         const u=this.unit
+        this.returnCast=undefined
         shadowFx(u,'absorb',this.owner)
         this.absorbed=true
         u.stopMoving()
@@ -106,6 +108,11 @@ export class ShadowBinding {
         u.hud?.setVisible(true)
         u.hud?.showHealth()
         u.idle()
-        shadowFx(u,revive?'revive':'return')
+        const clip=shadowFx(u,revive?'revive':'return')
+        if(!revive&&clip){
+            const cast=this.owner.army.form.occurrence
+            this.returnCast=cast
+            clip.once('destroy',()=>{if(this.returnCast===cast)this.returnCast=undefined})
+        }
     }
 }

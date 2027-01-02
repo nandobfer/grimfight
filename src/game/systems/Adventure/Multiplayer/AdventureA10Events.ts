@@ -16,7 +16,7 @@ import type { Strike } from "../../MonsterAttacks/StrikeGeometry"
 import {monsterNames} from '../../../creature/monsters/MonsterRoster'
 import {peerCrownSize,shadowFxAt,shadowMark} from '../../../fx/SerginhoFx'
 type Minion = {
-    shadow?:{id:string;quality:string;boss:boolean}
+    shadow?:{id:string;quality:string;boss:boolean;returnCast?:number}
     tint?:number
     id: string
     owner: number
@@ -83,6 +83,7 @@ export class AdventureA10Events {
     private chains = new Map<string, { fx: SilviaChainsFx; strands: Strand[] }>()
     private waves=new Map<string,LifeTideFx>()
     private absorbed=new Map<string,Absorbed>()
+    private returned=new WeakMap<Creature,{cast:number;shadows:Set<string>}>()
     private presented=new WeakMap<Creature,{cast:number; shadows:Set<string>}>()
     constructor(
         private game: Game,
@@ -109,7 +110,8 @@ export class AdventureA10Events {
             minions.push({
                 mist: mist?.master ? mist.id : mist && this.actors.indexOf(mist),
                 id: u.id,
-                shadow:u.royalShadow?{id:u.royalShadow.data.id,quality:u.royalShadow.data.quality,boss:u.royalShadow.data.boss}:undefined,
+                shadow:u.royalShadow?{id:u.royalShadow.data.id,quality:u.royalShadow.data.quality,boss:u.royalShadow.data.boss,
+                    returnCast:u.royalShadow.returnCast}:undefined,
                 tint:u.master.name==="silvano"||u.royalShadow?u.tintTopLeft:undefined,
                 name: u.name,
                 owner: this.actors.indexOf(u.master),
@@ -161,6 +163,7 @@ export class AdventureA10Events {
     }
     apply(state: Effects, sync=false) {
         if (!state || !Array.isArray(state.minions) || !Array.isArray(state.beams) || !Array.isArray(state.chains)) return
+        if(sync)this.returned=new WeakMap()
         for(const u of this.actors)if(u?.army)peerCrownSize.delete(u)
         if(Array.isArray(state.crowns))for(const row of state.crowns){
             if(!Array.isArray(row)||!Number.isSafeInteger(row[0])||!Number.isSafeInteger(row[1])||row[1]<=0)continue
@@ -243,8 +246,20 @@ export class AdventureA10Events {
             }
             entry.sprite.setPosition(m.x, m.y).setFrame(m.frame).setScale(m.scale).setDepth(m.depth).setAlpha(m.alpha)
             const suspended=this.absorbed.get(m.id)
-            if(!sync&&suspended&&suspended.owner===m.owner&&suspended.shadow===m.shadow?.id)
-                shadowFxAt(this.game,entry.sprite,'return')
+            // The return clip can be the first frame received, or already over after a lost frame.
+            const cast=m.shadow?.returnCast??(suspended?.owner===m.owner&&suspended.shadow===m.shadow?.id?suspended.cast:undefined)
+            if(m.shadow&&cast!==undefined&&Number.isSafeInteger(cast)&&cast>0){
+                const owner=this.actors[m.owner]
+                let seen=this.returned.get(owner)
+                if(!seen||seen.cast<cast){
+                    seen={cast,shadows:new Set()}
+                    this.returned.set(owner,seen)
+                }
+                if(seen.cast===cast&&!seen.shadows.has(m.shadow.id)){
+                    seen.shadows.add(m.shadow.id)
+                    if(!sync)shadowFxAt(this.game,entry.sprite,'return')
+                }
+            }
             if(m.shadow||this.actors[m.owner].name==="silvano")entry.sprite.setTint(m.tint??0xffffff)
             else if (m.name !== "chichi") entry.sprite.setTint(0x6645aa)
             if (validWarning(m.warning)) {

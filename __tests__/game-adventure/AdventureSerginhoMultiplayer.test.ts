@@ -4,7 +4,9 @@ import {expect,it,vi} from 'vitest'
 import {AdventureA10Events} from '../../src/game/systems/Adventure/Multiplayer/AdventureA10Events'
 import * as fx from '../../src/game/fx/SerginhoFx'
 import {AdventureCombatEvents} from '../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents'
-import {shadowVisuals} from '../../src/game/fx/visual/EffectVisualRegistry'
+import {necromancyVisuals,shadowVisuals} from '../../src/game/fx/visual/EffectVisualRegistry'
+import {DeathEaterTrait} from '../../src/game/systems/Traits/DeathEaterTrait'
+import {replicaAudioWindowMs} from '../../src/game/systems/Audio/AudioDirector'
 
 function setup({scene,m,enemy}:ReturnType<typeof court>,authority:boolean){
         const active:Phaser.GameObjects.Sprite[]=[]
@@ -14,7 +16,7 @@ function setup({scene,m,enemy}:ReturnType<typeof court>,authority:boolean){
             perRoundFx:{add:(s:Phaser.GameObjects.Sprite)=>active.push(s),getChildren:()=>active},
             textures:{exists:()=>true,get:()=>({has:()=>true})},
             tweens:{add:()=>({remove(){}})},
-            add:{text:()=>new Phaser.GameObjects.Sprite(scene,0,0,'label'),
+            add:{existing:vi.fn(),text:()=>new Phaser.GameObjects.Sprite(scene,0,0,'label'),
                 rectangle:()=>new Phaser.GameObjects.Sprite(scene,0,0,'bar'),sprite:(x:number,y:number,key:string,frame:string)=>{
                 created.push(key)
                 const sprite=new Phaser.GameObjects.Sprite(scene,x,y,key,frame)
@@ -22,9 +24,80 @@ function setup({scene,m,enemy}:ReturnType<typeof court>,authority:boolean){
                     originX:.5,originY:.5,alpha:1,active:true,visible:true,play:()=>sprite,setFrame:()=>sprite,setFlip:()=>sprite})
             }},
         })
-        const combat=new AdventureCombatEvents(scene,{host:authority,send:vi.fn()} as never,[m,enemy],new Map(),vi.fn())
-        return {combat,special:new AdventureA10Events(scene,[m,enemy]),created,active}
+        const send=vi.fn()
+        const combat=new AdventureCombatEvents(scene,{host:authority,send} as never,[m,enemy],new Map(),vi.fn())
+        return {combat,special:new AdventureA10Events(scene,[m,enemy]),created,active,send}
 }
+
+it('returns a shadow once when Deatheater interrupts the cast before the first snapshot',()=>{
+    const host=court(),guest=court()
+    const trait=new DeathEaterTrait(['serginho'])
+    trait.activeStage=2
+    trait.applyModifier(host.m)
+    const shadow=host.raise().unit
+    shadow.id='summon:1'
+    const sender=setup(host,true),receiver=setup(guest,false)
+    const names=['absorb','transform','return']
+    const clips=names.map(k=>vi.spyOn(shadowVisuals.get(k)!,'createAnimation').mockReturnValue(k))
+    const skull=vi.spyOn(necromancyVisuals.skull,'createAnimation').mockReturnValue('skull')
+    try{
+        host.m.gainMana(host.m.maxMana)
+        expect(shadow.active).toBe(false)
+        vi.spyOn(host.m,'onDieFx').mockImplementation(()=>{})
+        host.m.takeDamage(1e6,host.enemy,'normal')
+        expect(host.m.army.waiting).toBe(true)
+        expect(shadow.active).toBe(true)
+        guest.m.active=guest.m.visible=false
+        const frame=sender.special.capture()
+        receiver.combat.apply(sender.combat.capture())
+        receiver.special.apply(frame)
+        receiver.special.apply(sender.special.capture())
+        const synced=new AdventureA10Events(guest.scene,[guest.m,guest.enemy])
+        synced.apply(frame,true)
+        synced.apply(sender.special.capture())
+        synced.dispose()
+        expect(receiver.created.filter(k=>k.startsWith('fx-serginho-'))).toEqual(names.map(k=>`fx-serginho-${k}`))
+    }finally{
+        skull.mockRestore()
+        for(const clip of clips)clip.mockRestore()
+        for(const side of [sender,receiver]){side.special.dispose();side.combat.dispose()}
+    }
+})
+
+it.each(['before','after','hidden','resync','delayed sight'])('waits for confirmed extraction visibility: %s',order=>{
+    const host=court(),guest=court()
+    const sender=setup(host,true),receiver=setup(guest,false)
+    const show=vi.spyOn(fx,'shadowFx').mockReturnValue(undefined)
+    const clock=vi.spyOn(performance,'now').mockReturnValue(100)
+    try{
+        host.scene.events.emit('adventure-result',host.m,{kind:'extraction',result:'Elite',floor:host.scene.floor},host.enemy)
+        const result=sender.send.mock.calls.at(-1)![1]
+        const reveal=(seq:number)=>receiver.combat.revealAudio(seq,new Set([guest.enemy]))
+        guest.enemy.visible=order==='after'
+        if(order==='after')reveal(1)
+        receiver.combat.receive(result)
+        if(order!=='after'){
+            expect(show).not.toHaveBeenCalled()
+            if(order==='resync')receiver.combat.resetAudio(1)
+            if(order==='hidden'||order==='delayed sight'){
+                reveal(1)
+                expect(show).not.toHaveBeenCalled()
+                if(order==='hidden')clock.mockReturnValue(101+replicaAudioWindowMs)
+            }
+            guest.enemy.visible=true
+            reveal(2)
+        }
+        receiver.combat.receive(result)
+        receiver.combat.receive({...result,seq:result.seq+1})
+        reveal(3)
+        expect(show.mock.calls.map(c=>c[1])).toEqual(['hidden','resync'].includes(order)?[]:['extract','rise'])
+        expect(result.world).toBe(1)
+    }finally{
+        show.mockRestore()
+        clock.mockRestore()
+        for(const side of [sender,receiver]){side.special.dispose();side.combat.dispose()}
+    }
+})
 
 it('presents extraction and return only through their events and restores the persistent crown silently',()=>{
     const host=court(), guest=court()
@@ -49,7 +122,8 @@ it('presents extraction and return only through their events and restores the pe
     try{
         fx.shadowFx(host.enemy,'extract')
         fx.shadowFx(shadow,'rise')
-        const result={seq:1,index:0,action:'result',outcome:{kind:'extraction',victim:1,result:'Soberana',floor:guest.scene.floor}}
+        const result={seq:1,world:1,index:0,action:'result',outcome:{kind:'extraction',victim:1,result:'Soberana',floor:guest.scene.floor}}
+        receiver.combat.revealAudio(1,new Set([guest.enemy]))
         receiver.combat.receive(result)
         receiver.combat.receive(result)
         present()
