@@ -5,7 +5,7 @@ import {FilomenaWebFx} from "../../../fx/FilomenaWebFx"
 import {evolution} from "../../../creature/classes/filomena/FilomenaRules"
 
 type Thread=[number,number]
-export type SilkFrame={owner:number;points:number;members:number[];remaining:number;radial:boolean;pulses:Thread[]}
+export type SilkFrame={owner:number;points:number;members:number[];remaining:number;radial:boolean;pulses:Thread[];origin?:{x:number;y:number}}
 
 /** The same actor projection as the regular frame bounds every reference. */
 export class AdventureSilk {
@@ -22,13 +22,14 @@ export class AdventureSilk {
         for(const owner of visible){
             const u=actors[owner]
             if(!(u instanceof Filomena))continue
-            const web=u.web
+            const web=u.web?.members.size?u.web:undefined
             const pulses:Thread[]=[]
             if(!full)for(const [from,to] of this.pulses.get(u)??[]){
                 const a=index(from),b=index(to)
                 if(a!==undefined&&b!==undefined)pulses.push([a,b])
             }
             rows.push({owner,points:u.evolution.points,remaining:web?.remaining??0,radial:!!web?.radial,
+                origin:web?.radial?web.origin:undefined,
                 members:web?[...web.members].flatMap(t=>index(t)??[]):[],pulses})
         }
         if(!full)this.pulses.clear()
@@ -60,7 +61,8 @@ export class AdventureSilk {
                     if(t?.active&&observed.has(t)&&t.team!==u.team)members.add(t)
                 }
             const web=u.web
-            if(active&&!full&&web&&web.radial===row.radial){
+            const origin=row.origin&&Number.isFinite(row.origin.x)&&Number.isFinite(row.origin.y)?row.origin:undefined
+            if(active&&!full&&web&&web.radial===row.radial&&(!origin||origin.x===web.origin.x&&origin.y===web.origin.y)){
                 for(const t of web.members)if(!members.has(t)){
                     web.members.delete(t)
                     web.fx.remove(t)
@@ -69,7 +71,7 @@ export class AdventureSilk {
                 web.syncRemaining(row.remaining)
             }else{
                 web?.destroy()
-                u.web=active?new FilomenaWeb(u,[...members],row.remaining,row.radial===true):undefined
+                u.web=active?new FilomenaWeb(u,[...members],row.remaining,row.radial===true,origin):undefined
             }
             // A hit can arrive after the web has expired. Keep only its visual until it finishes.
             if(full)u.clearReplicaPulses()

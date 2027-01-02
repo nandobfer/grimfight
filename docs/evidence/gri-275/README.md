@@ -1,5 +1,13 @@
 # GRI-275 — Filomena, a Tecelã do Destino
 
+## Revisão visual da Catedral (plano 2)
+
+O teste de duelo falhou antes da correção por ausência de vínculo. Agora a Rainha sustenta a teia com uma vítima, sem retorno de dano. A Predadora continua exigindo múltiplos sobreviventes. O teste de abertura letal mantém um inimigo inelegível para que a rodada não encerre imediatamente.
+
+Foram aprovados 34 testes individuais em oito arquivos: FilomenaAbility, FilomenaWeb, FilomenaFx, FilomenaCathedralGeometry, FilomenaCathedralFx, AdventureFilomena, AdventureFilomenaResume e AdventureFilomenaMultiplayer. A infraestrutura `nest` inicializa Phaser e `Game` antes da replicação. A geometria alcançou os cantos em quatro formatos de piso, inclusive no Econômico. Os testes de desenho com objetos simulados verificaram ancoragem, dissolução e descarte. O recorte excluiu a memória, a porta fechada e a sala vizinha. A retomada e a réplica conservaram a origem após movimento.
+
+Sem navegador instalado, permanece pendente conferir na prévia a abertura, a leitura contra chefe isolado e grupo, a dissolução, o contraste em pisos claros e escuros, os avisos de perigo, o Econômico e o recorte em Aventura, em Canvas e WebGL. Falta também validar o cooperativo real.
+
 ## Arte
 
 [Prancha 1×](formas.png) · [Prancha 4×](formas-4x.png)

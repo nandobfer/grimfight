@@ -137,6 +137,7 @@ const encounterCatalogCheck: EncounterCatalogCheck = {
 
 export class Game extends Scene {
     legionSight?: (point:{x:number;y:number})=>boolean
+    cathedralFloor?: (origin:{x:number;y:number})=>import("../systems/Adventure/Heroes/AdventureFilomenaCathedral").AdventureFilomenaCathedral
     audioDirector?: AudioDirector
     dungeonAudio?: DungeonAudio
     version = "v1.1.0"

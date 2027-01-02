@@ -3,6 +3,41 @@ import {readFileSync} from "node:fs"
 import {configureSilk} from "../../src/game/fx/FilomenaCombatGeometry"
 import {nest} from "../support/filomena"
 import {EventBus} from "../../src/game/tools/EventBus"
+import {FilomenaCathedralFx} from "../../src/game/fx/FilomenaCathedralFx"
+it("o golpe inicial letal abre a teia sem deixar uma rede vazia",()=>{
+    const {u,enemy,scene,add}=nest()
+    // An untargetable enemy keeps the round alive after the only eligible victim dies.
+    add().canBeTargeted=false
+    const draw=vi.spyOn(FilomenaCathedralFx.prototype,"draw")
+    const destroy=vi.spyOn(FilomenaCathedralFx.prototype,"destroy")
+    enemy.health=1
+    u.setPoints(100)
+    u.castAbility()
+    expect(enemy.active).toBe(false)
+    expect(!!u.web).toBe(false)
+    expect(scene.state).toBe("fighting")
+    expect(u.active&&u.visible).toBe(true)
+    expect(draw).toHaveBeenCalled()
+    scene.events.emit("gamestate","idle")
+    EventBus.emit("gamestate","idle")
+    expect(destroy).toHaveBeenCalledOnce()
+})
+it("limpa a Catedral individual na reconjuração e ao morrer",()=>{
+    const {u,scene}=nest()
+    const before=scene.events.listenerCount("postupdate")
+    u.setPoints(100)
+    u.castAbility()
+    const old=vi.spyOn(u.web!.fx,"destroy")
+    u.castAbility()
+    expect(old).toHaveBeenCalledOnce()
+    const current=vi.spyOn(u.web!.fx,"destroy")
+    u.emit("died")
+    expect(current).toHaveBeenCalledOnce()
+    expect(u.web).toBeUndefined()
+    // The local opening and root sprites have their own lifetime.
+    EventBus.emit("gamestate","idle")
+    expect(scene.events.listenerCount("postupdate")).toBe(before)
+})
 it("remove fios, marcas, raízes e todos os ouvintes da rodada",()=>{
     const {u,scene,add}=nest()
     add()

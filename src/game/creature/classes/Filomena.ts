@@ -8,7 +8,7 @@ import {FilomenaProjectile} from "../../objects/Projectile/FilomenaProjectile"
 import {SilkRoot} from "../../objects/StatusEffect/SilkRoot"
 import {expireSilk} from "../../objects/StatusEffect/SilkEffects"
 import {FilomenaPoison} from "../../objects/StatusEffect/FilomenaPoison"
-import {silkFx} from "../../fx/FilomenaFx"
+import {silkFx,finishCathedralOpening} from "../../fx/FilomenaFx"
 import {FilomenaWebFx} from "../../fx/FilomenaWebFx"
 import {eligibleVictim} from "./LastRites"
 import {FilomenaWeb} from "./filomena/FilomenaWeb"
@@ -78,7 +78,7 @@ export class Filomena extends Character {
     }
     private readonly display=()=>{
         if(this.replicaPulses&&!this.replicaPulses.hasPendingPulses)this.clearReplicaPulses()
-        if(this.web&&!this.web.remaining){
+        if(this.web&&(!this.web.remaining||this.web.radial&&!this.scene.isAdventureReplica&&!this.web.members.size&&!this.web.fx.hasPendingPulses)){
             this.web.destroy(true)
             this.web=undefined
         }
@@ -131,16 +131,17 @@ export class Filomena extends Character {
         }
         const targets=victims(this,target,index)
         const {initial,tick,duration}=venom(index,power)
-        if(index===3)silkFx(this,"cathedral")
-        else silkFx(target,"spread")
+        const opening=index===3?silkFx(this,"cathedral"):undefined
+        if(index!==3)silkFx(target,"spread")
         for(const t of targets)if(t.active&&t.health>0)t.takeDamage(initial,this,"poison",false,true,this.abilityName)
         if(this.scene.state!=="fighting")return true
         const alive=targets.filter(t=>t.active&&t.health>0)
+        if(!alive.length&&opening&&this.active)finishCathedralOpening(this,opening)
         for(const t of alive){
             new SilkRoot(this,t,root).start()
             new FilomenaPoison(this,t,tick,duration).start()
         }
-        if(web&&this.active&&alive.length>1)this.web=new FilomenaWeb(this,alive,web,index===3)
+        if(web&&this.active&&alive.length>=(index===3?1:2))this.web=new FilomenaWeb(this,alive,web,index===3)
         return true
     }
     override abilitySheet(){return {...super.abilitySheet(),evolution:this.evolution?.points??0}}

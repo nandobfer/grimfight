@@ -1,6 +1,19 @@
 import type {Creature} from "../creature/Creature"
 import {FxSprite} from "./FxSprite"
 import {silkVisuals} from "./visual/EffectVisualRegistry"
+import {FilomenaCathedralFx} from "./FilomenaCathedralFx"
+import {forms} from "../creature/classes/filomena/FilomenaRules"
+import {combatNow} from "../systems/CombatClock"
+
+/** A lethal cast has only the opening sprite's lifetime; never register an empty damage link. */
+export function finishCathedralOpening(unit:Creature,opening:FxSprite){
+    const scene=unit.scene
+    if(opening.lifecycle.isReleased||scene.usesBoard===false&&!scene.cathedralFloor)return
+    const floor=new FilomenaCathedralFx(scene,{x:unit.x,y:unit.y})
+    const start=combatNow(scene)
+    opening.lifecycle.addDisposer(()=>floor.destroy())
+    follow(unit,opening,()=>floor.draw(forms[3].web-(combatNow(scene)-start),unit.active&&unit.visible))
+}
 
 type Batch={callbacks:Set<()=>void>;release:()=>void}
 const followers=new WeakMap<Creature["scene"],Batch>()

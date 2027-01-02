@@ -10,10 +10,11 @@ export class FilomenaWeb {
     readonly fx:FilomenaWebFx
     private until:number
     private readonly removals=new Map<Creature,()=>void>()
-    constructor(private owner:Creature,targets:Creature[],duration:number,readonly radial:boolean){
+    constructor(private owner:Creature,targets:Creature[],duration:number,readonly radial:boolean,
+        readonly origin={x:owner.x,y:owner.y}){
         this.until=combatNow(owner.scene)+duration
         this.members=new Set(targets)
-        this.fx=new FilomenaWebFx(owner,this.members,radial)
+        this.fx=new FilomenaWebFx(owner,this.members,radial,this)
         if(owner.scene.isAdventureReplica)return
         for(const t of this.members){
             DamageLinks.bind(t,this)

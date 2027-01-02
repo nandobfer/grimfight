@@ -394,6 +394,7 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
             requireValid(a.name==="filomena"&&!!silk&&count(silk.points))
             const web=silk.web
             if(web!==undefined)requireValid(!!web&&a.active&&typeof web.radial==="boolean"&&
+                (web.origin===undefined||web.radial&&!!web.origin&&inside(web.origin))&&
                 (web.radial?typeof web.group==="string"&&!!web.group:web.group===undefined||typeof web.group==="string")&&Number.isFinite(web.remaining)&&
                 web.remaining>0&&web.remaining<=(web.radial?5000:4000)&&Array.isArray(web.members)&&
                 (web.radial||web.members.length<=4)&&unique(web.members)&&web.members.every(id=>id!==a.id&&validIds.has(id)))

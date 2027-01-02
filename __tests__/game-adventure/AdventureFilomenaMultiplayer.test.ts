@@ -43,7 +43,14 @@ it.each([false,true])("apresenta o pulso letal observado; Catedral expirou antes
     const graphics={clear:vi.fn().mockReturnThis(),setDepth:vi.fn().mockReturnThis(),lineStyle:vi.fn().mockReturnThis(),
         lineBetween:vi.fn(),fillStyle:vi.fn().mockReturnThis(),fillCircle:vi.fn(),destroy:vi.fn()}
     Object.assign(b.scene,{textures:{exists:()=>true}})
-    Object.assign(b.scene.add,{graphics:()=>graphics})
+    // The replica's standalone pulse layer is the only one that draws a green core.
+    const floor={...graphics,fillCircle:vi.fn(),strokePoints:vi.fn(),setAlpha:vi.fn()}
+    Object.assign(b.scene.add,{graphics:()=>floor})
+    const circle=vi.fn().mockReturnThis()
+    floor.fillStyle.mockImplementation(function(this:typeof floor,color:number){
+        this.fillCircle=color===0xf4ffad?graphics.fillCircle:circle
+        return this
+    })
     a.u.setPoints(100)
     a.u.castAbility()
     const baseline=b.scene.events.listenerCount("postupdate")
@@ -85,6 +92,25 @@ it.each([false,true])("apresenta o pulso letal observado; Catedral expirou antes
     b.scene.events.emit("postupdate")
     expect(graphics.fillCircle).toHaveBeenCalledTimes(expired?2:1)
     expect(pulse).toHaveBeenCalledOnce()
+})
+it("reconstrói a trama individual na origem mesmo com a Rainha em movimento",()=>{
+    const a=nest(),b=nest(),wire=new AdventureSilk()
+    Object.defineProperty(b.scene,"isAdventureReplica",{value:true})
+    b.scene.state="idle"
+    a.u.setPoints(100)
+    a.u.castAbility()
+    const origin={x:a.u.x,y:a.u.y}
+    a.u.x+=90
+    a.scene.combatClock.advance(850)
+    const guests=[b.u,b.enemy]
+    const apply=(full:boolean)=>wire.apply(guests,new Set(guests),wire.capture([a.u,a.enemy],[0,1],full),full)
+    apply(true)
+    expect(b.u.web?.members.size).toBe(1)
+    expect(b.u.web?.origin).toEqual(origin)
+    expect(b.u.web?.remaining).toBe(a.u.web?.remaining)
+    a.u.castAbility()
+    apply(false)
+    expect(b.u.web?.origin.x).toBe(a.u.x)
 })
 it("filtra membros e pulsos; reconexão só reconstrói estado",()=>{
     const a=nest(),b=nest(),wire=new AdventureSilk()

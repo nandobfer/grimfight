@@ -441,6 +441,8 @@ O corvo mantém a presa enquanto ela estiver válida. Se ela morrer antes do imp
 
 ### Filomena
 
+A Catedral mantém o vínculo até em duelo. A seda ambiental se fixa ao piso na conjuração e usa a duração restante para abrir e dissolver. O perfil gráfico regula os detalhes. Apenas os vínculos entre vítimas distintas transmitem dano. Se o impacto eliminar todo o grupo, o efeito de abertura controla o descarte da trama.
+
 Evolução Adaptativa usa o melhor dado de Destiny por lançamento físico e premia abates próprios. A transformação troca a textura no quadro corrente e recompõe contribuições sobre o perfil permanente. Tear da Perdição passa de projétil a área e rede. Cada impacto original distribui veneno entre sobreviventes distintos, inclusive quando a vítima original morre. A morte da autora encerra os fios; a rodada ou o desengajamento individual remove a evolução.
 
 ### Kirido

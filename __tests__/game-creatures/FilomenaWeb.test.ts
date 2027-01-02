@@ -4,6 +4,22 @@ import {FilomenaWeb} from "../../src/game/creature/classes/filomena/FilomenaWeb"
 import {PoisonerTrait} from "../../src/game/systems/Traits/PoisonerTrait"
 import {Dot} from "../../src/game/objects/StatusEffect/Dot"
 import {DamageLinks} from "../../src/game/creature/components/DamageLinks"
+it("a última vítima continua conectada sem receber a própria transmissão",()=>{
+    const {u,enemy,scene,add}=nest(),other=add()
+    u.setPoints(100)
+    u.castAbility()
+    other.takeDamage(other.health+1,u,"true")
+    expect(u.web?.members.size).toBe(1)
+    const hit=vi.spyOn(enemy,"takeDamage"),pulse=vi.fn()
+    scene.events.on("silk-pulse",pulse)
+    enemy.takeDamage(100,u,"true")
+    expect(hit).toHaveBeenCalledOnce()
+    expect(pulse).not.toHaveBeenCalled()
+    scene.events.off("silk-pulse",pulse)
+    enemy.takeDamage(enemy.health+1,u,"true")
+    scene.events.emit("postupdate")
+    expect(u.web).toBeUndefined()
+})
 it("compartilha o choque do veneno direto, sem retorno dos choques transmitidos",()=>{
     const {u,enemy,add}=nest(),b=add()
     u.setPoints(100)

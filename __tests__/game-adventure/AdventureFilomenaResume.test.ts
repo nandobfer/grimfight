@@ -27,6 +27,28 @@ it("retoma rede, raiz e veneno parcial sem novo impacto",()=>{
     dot.update(1)
     expect(hit).toHaveBeenCalledOnce()
 })
+it("restaura a Catedral de uma vítima no piso original mesmo após caminhar",()=>{
+    const a=nest(),b=nest()
+    const ids=new Map<Creature,string>([[a.u,"f"],[a.enemy,"a"]])
+    const units=new Map<string,Creature>([["f",b.u],["a",b.enemy]])
+    Object.assign(a.enemy,{control:{encounterGroup:"boss"}})
+    Object.assign(b.enemy,{control:{encounterGroup:"boss"}})
+    a.u.setPoints(100)
+    a.u.castAbility()
+    const origin={x:a.u.x,y:a.u.y}
+    b.u.x=a.u.x+=180
+    a.scene.combatClock.advance(1200)
+    const saved=structuredClone(pendingCombat(a.u,ids,1200))
+    const hit=vi.spyOn(b.enemy,"takeDamage")
+    resumeCombat(b.u,saved,units)
+    expect(b.u.web?.origin).toEqual(origin)
+    expect(b.u.web?.remaining).toBe(a.u.web?.remaining)
+    expect(b.u.web?.members.has(b.enemy)).toBe(true)
+    delete saved.silk!.web!.origin
+    resumeCombat(b.u,saved,units)
+    expect(b.u.web?.origin.x).toBe(b.u.x)
+    expect(hit).not.toHaveBeenCalled()
+})
 it("restaura o projétil sem rolar novamente",()=>{
     const {u,scene,enemy}=nest()
     const ids=new Map<Creature,string>([[u,"f"],[enemy,"a"]])

@@ -1,6 +1,8 @@
 import type {Creature} from "../creature/Creature"
 import {combatNow} from "../systems/CombatClock"
 import {silkFx} from "./FilomenaFx"
+import {FilomenaCathedralFx} from "./FilomenaCathedralFx"
+import type {FilomenaWeb} from "../creature/classes/filomena/FilomenaWeb"
 
 const pulseDuration=220
 
@@ -11,11 +13,14 @@ export class FilomenaWebFx {
     private dirty=true
     private positions=new Map<Creature,number[]>()
     private readonly events
-    constructor(private owner:Creature,private members:Set<Creature>,private radial:boolean){
+    private cathedral?:FilomenaCathedralFx
+    constructor(private owner:Creature,private members:Set<Creature>,private radial:boolean,private web?:FilomenaWeb){
         const scene=owner.scene
         this.events=scene.events
         if(!scene.textures?.exists?.("fx-filomena-mark"))return
         this.lines=scene.add.graphics()
+        if(radial&&web&&(scene.usesBoard!==false||scene.cathedralFloor))
+            this.cathedral=new FilomenaCathedralFx(scene,web.origin)
         if(!scene.isAdventureReplica)for(const t of members)this.marks.set(t,silkFx(t,"mark"))
         this.events.on("postupdate",this.draw)
         this.draw()
@@ -44,6 +49,7 @@ export class FilomenaWebFx {
     private draw=()=>{
         const g=this.lines,u=this.owner
         if(!g||!u.scene)return
+        this.cathedral?.draw(this.web!.remaining,u.visible&&this.members.size>0)
         this.track(u)
         this.members.forEach(this.track)
         if(!this.dirty&&!this.pulses.length)return
@@ -55,7 +61,11 @@ export class FilomenaWebFx {
         let previous:Creature|undefined
         for(const t of this.members){
             if(!t.visible)continue
-            if(this.radial)g.lineStyle(1.5,0xe796ff,.78).lineBetween(u.x,y(u),t.x,y(t))
+            if(this.radial){
+                g.lineStyle(5,0x400758,.68).lineBetween(u.x,y(u),t.x,y(t))
+                g.lineStyle(3,0xd779ff,.96).lineBetween(u.x,y(u),t.x,y(t))
+                g.lineStyle(1.4,0xfff6ff,1).lineBetween(u.x,y(u),t.x,y(t))
+            }
             if(previous)g.lineStyle(1.3,0xffd8ff,this.radial?.35:.9).lineBetween(previous.x,y(previous),t.x,y(t))
             previous=t
         }
@@ -68,6 +78,8 @@ export class FilomenaWebFx {
         }
     }
     destroy(){
+        this.cathedral?.destroy()
+        this.cathedral=undefined
         this.events.off("postupdate",this.draw)
         this.lines?.destroy()
         this.lines=undefined

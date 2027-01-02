@@ -399,6 +399,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
             points:u.evolution.points,
             web:u.web?.remaining&&u.web.members.size?{
                 remaining:u.web.remaining,radial:u.web.radial,
+                ...(u.web.radial?{origin:u.web.origin}:{}),
                 group:groupOf([...u.web.members][0]),
                 members:[...u.web.members].flatMap(t=>ids.get(t)??[]),
             }:undefined,
@@ -582,7 +583,8 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
                 (!radial||groupOf(t)===group)?[t]:[]
         })
         u.web?.destroy()
-        u.web=new FilomenaWeb(u,targets,remaining,radial)
+        if(targets.length)u.web=new FilomenaWeb(u,targets,remaining,radial,s.silk.web.origin)
+        else u.web=undefined
     }
     for (const b of s.burns) {
         const user = units.get(b.user)

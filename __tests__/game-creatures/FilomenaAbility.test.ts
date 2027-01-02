@@ -2,6 +2,18 @@ import {it,expect,vi} from "vitest"
 import {nest} from "../support/filomena"
 import {FilomenaPoison} from "../../src/game/objects/StatusEffect/FilomenaPoison"
 import {SilkRoot} from "../../src/game/objects/StatusEffect/SilkRoot"
+it("no duelo só a Catedral mantém o vínculo até o fim",()=>{
+    const {u,enemy,scene}=nest()
+    u.setPoints(50)
+    u.castAbility()
+    expect(u.web).toBeUndefined()
+    u.setPoints(100)
+    u.castAbility()
+    expect(u.web?.members.has(enemy)).toBe(true)
+    scene.combatClock.advance(u.web!.remaining)
+    scene.events.emit("postupdate")
+    expect(u.web).toBeUndefined()
+})
 it.each([20,50,100])("limites, pulsos e renovação na forma %i",points=>{
     const {u,enemy,add}=nest()
     const edge=add(160),far=add(161)
