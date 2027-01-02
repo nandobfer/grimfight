@@ -45,7 +45,7 @@ export class AdventureCombatState {
         const recasts = this.recasts.map(({ due, multiplier }) => ({ remaining: Math.max(0, due - now), multiplier }))
         return {
             generation: this.generation,
-            ...(this.contactGroup ? {contactGroup:this.contactGroup} : {}),
+            ...(this.unit.name==="remulo" && this.contactGroup ? {contactGroup:this.contactGroup} : {}),
             remaining: Math.max(0, this.deadline - now),
             arcane: { ...this.arcane },
             blood: this.blood,
@@ -79,10 +79,8 @@ export class AdventureCombatState {
         if (!enemies || !other.team || (other.team !== enemies && other.team !== enemies.minions)) return
         if(u.master?.name==="silvano")u.master.adventureCombat?.contact(other)
         this.engage()
-        if(u.name==="remulo"){
-            const group=other.master?.control?.encounterGroup??other.control?.encounterGroup
-            if(group)this.lastHostileGroup=group
-        }
+        const group=other.master?.control?.encounterGroup??other.control?.encounterGroup
+        if(group)this.lastHostileGroup=group
     }
 
     /** A committed action can precede the first damage event. */

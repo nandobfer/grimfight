@@ -1,4 +1,5 @@
 import {validMemory,hasActive,replayFields} from "../../../creature/classes/remulo/GeneticMemory"
+import {validEssence} from "../../../fx/RemuloAssimilationFx"
 import {vortexMs} from "../../CombatThreats/CombatThreatRegistry"
 import {dualDuration} from "../../../creature/classes/KiridoCombat"
 import { validSolar } from "../../../creature/classes/UrielRules"
@@ -350,6 +351,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
     for (const a of s.actors) {
         if(a.actions.memory!==undefined){
             const {cleric,vortex,vortexGroup,pulls}=a.actions.memory
+            const souls=a.actions.memory.essences
+            if(souls!==undefined)requireValid(Array.isArray(souls)&&souls.every(validEssence))
             requireValid(vortexGroup==null||typeof vortexGroup==="string"&&vortexGroup.length>0)
             if(pulls!==undefined)requireValid(Array.isArray(pulls)&&pulls.every(p=>p&&count(p.id)&&[p.x,p.y,p.elapsed,p.duration].every(Number.isFinite)&&p.elapsed>=0&&p.duration>=200&&p.duration<=450))
             requireValid(a.name==="remulo"&&validMemory(a.actions.memory)&&Number.isFinite(vortex)&&vortex>=0&&vortex<=vortexMs&&

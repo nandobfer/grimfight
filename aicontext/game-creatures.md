@@ -2,6 +2,10 @@
 
 ## Remulo
 
+`startAttack` reserva a vez de uma conjuração válida com mana cheia e da sequência inteira, incluindo a preparação e os intervalos. Um básico iniciado termina com seu impacto. `selfUpdate` avança a fila no relógio de combate e tenta usar a mana acumulada assim que termina a última memória. Canalizações e deslocamentos próprios de `Replay` participam da espera. Uma condição ausente consome só a vez daquela entrada. A ficha mostra o d20, a parcela de cada aliado, os totais e a fase derivada do cursor, do limite e da execução atual.
+
+`RemuloAssimilationFx` usa os quadros gelatinosos do atlas em sprites independentes. Todas as essências partem na morte; somente as silhuetas e legendas aguardam sua vez. O mesmo ouvinte de pós-física acompanha as essências e o vórtice e é removido no fim dos efeitos ou na interrupção.
+
 Belzebu fixa o grupo hostil ao abrir na Aventura e salva esse vínculo com o prazo. Sem mira válida, usa o último grupo com contato direto no combate individual, inclusive pelo mestre de uma invocação, enquanto houver um participante válido ou uma ameaça pendente desse grupo. Caso contrário, prioriza quem mira Remulo entre os participantes locais e usa a distância para desempatar. A ordem de lançamento não influencia a seleção. Slam é interceptável antes do dano; a abóbora sai do registro ao detonar, mesmo enquanto a ruptura ainda aparece.
 
 Cada acerto básico de Remulo em um inimigo sobrevivente planta esporos por memória de Bolor, mesmo quando a assimilação começou sem colônias. O plantio usa `onBasicAttackLanded`, exclusivo do atacante; golpes recebidos e chamadas de `onHit` por habilidades como Frozen Blades não plantam. A Colheita consome os esporos disponíveis. O clone de Chichi usa a postura da memória. Aurora usa o segundo contato da animação longa, revalida a vítima original e salva a referência entre golpes. Eclipse consome sua camada ao expirar. Fervor termina com o confronto individual.

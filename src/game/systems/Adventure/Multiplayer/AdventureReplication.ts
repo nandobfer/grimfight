@@ -80,6 +80,7 @@ type Frame = {
     fervor?:[number,FervorState][]
     vortices?:number[]
     suction?:Record<number,ReturnType<Remulo["suctionState"]>>
+    essences?:Record<number,ReturnType<Remulo["assimilationState"]>>
     sentAt?:number
     floor?:number
     fire?:unknown
@@ -477,6 +478,7 @@ export class AdventureReplication {
             fervor:fervor.length?fervor:undefined,
             vortices:this.actors.flatMap((u,i)=>u instanceof Remulo&&u.devouring&&u.visible?[i]:[]),
             suction:Object.fromEntries(this.actors.flatMap((u,i)=>u instanceof Remulo&&u.visible?[[i,u.suctionState()] as const]:[])),
+            essences:Object.fromEntries(this.actors.flatMap((u,i)=>u instanceof Remulo&&u.visible?[[i,u.assimilationState()] as const]:[])),
             special:this.special.capture(),
             solar:this.solar.capture(),
             extras: [...this.extras.values()],
@@ -654,6 +656,7 @@ export class AdventureReplication {
             if(u instanceof Remulo){
                 u.replicaVortex(alive&&hp>0&&Array.isArray(f.vortices)&&f.vortices.includes(i))
                 if(alive&&hp>0)u.replicaSuction(f.suction?.[i]??[])
+                if(alive&&hp>0)u.replicaAssimilation(f.essences?.[i]??[])
             }
             u.setFrame(frame).setRotation(rotation)
             u.hud?.showHealth()

@@ -56,6 +56,15 @@ it("retoma vida máxima, rolagem, cursor, intervalo e vórtice sem sortear novam
     const next=setup()
     const roll=vi.spyOn(next.r,"rollDestiny")
     next.r.restoreMemory(save)
+    expect(next.r.assimilationState()).toEqual(r.assimilationState())
+    const guest=setup()
+    Object.defineProperty(guest.scene,"isAdventureReplica",{value:true})
+    guest.r.replicaAssimilation(r.assimilationState())
+    guest.clock.nowMs+=20
+    guest.r.replicaAssimilation(r.assimilationState())
+    expect(guest.r.assimilationState()).toEqual([{...save.essences[0],elapsed:220}])
+    expect(guest.r.memory.entries).toEqual([])
+    guest.r.emit("disengaged")
     next.u.adventureSeat="godric"
     next.u.id="second:player"
     next.combat.deadline=500
@@ -206,7 +215,8 @@ it("fixa o grupo de abertura mesmo com a morte do alvo, troca de mira e retomada
     verify(b)
 })
 it("a IA do clone de retaguarda trata Remulo como último sobrevivente",()=>{
-    const {scene,r,u,clock,combat}=setup()
+    const {scene,r,u,clock,combat,enemy}=setup()
+    Object.assign(enemy,{control:{engaged:true,encounterGroup:"A"}})
     combat.deadline=1000
     u.active=false
     Object.assign(scene,{nav:{geo:[]},summonSerial:0,audioDirector:undefined})

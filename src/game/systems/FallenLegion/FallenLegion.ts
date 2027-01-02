@@ -261,7 +261,7 @@ export class FallenLegion {
         const guardPose = Math.min(3, Math.floor(s.age / FallenLegion.poseMs))
         if (!u.attacking || guardPose === 3) this.showDuringRecovery = false
         const posing = s.phase === "order" || (s.phase === "guard" && (!u.moving || s.age < 200))
-        if (!u.frozen && (!u.attacking || this.showDuringRecovery) && posing) {
+        if (u.name!=="remulo" && !u.frozen && (!u.attacking || this.showDuringRecovery) && posing) {
             if (!u.attacking) u.facing = facingFromAngle(s.angle)
             const key = u.animator.keyFor("casting"),
                 frames = u.animator.get(key)?.frames

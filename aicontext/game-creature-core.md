@@ -2,6 +2,8 @@
 
 Na morte de um personagem real em combate, `prepareAssimilation` captura os atributos e a postura antes da remoção de status. A confirmação ocorre após `team.emit("died")`. `AbilityCaster` associa contextos de reprodução ao combatente físico para contabilizar os resultados. A morte de Remulo suspende as contribuições e interrompe a fila; reviver recupera o repertório sem repetir rolagens.
 
+O segundo argumento de `team.emit("died")` consulta a elegibilidade de cada Remulo calculada antes da limpeza. Cleric usa essa decisão na Aventura. Ao retornar de `die()`, a memória e seus atributos já estão aplicados, inclusive durante congelamento ou outra reprodução. A animação não participa da concessão.
+
 `Creature.control` é opcional. Na [Aventura](game-adventure.md) decide o movimento e o alvo, fornece o callback de impacto e autoriza conjuração antes de consumir mana. A Torre continua usando `newTarget`, `withTargetUpdate` e `landAttack` diretamente. Os dois modos passam por `selfUpdate` e pelo relógio de combate.
 
 ## Interrupção por congelamento

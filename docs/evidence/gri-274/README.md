@@ -12,6 +12,26 @@ O exportador produziu um atlas de 1324 × 1318 para Remulo, com cerca de 6,7 MiB
 
 ## Verificações no servidor
 
+### Correção v2 — combate automático
+
+Antes da correção, com o alvo sempre ao alcance, houve uma abertura de Belzebu e nenhuma reprodução. A morte local antes do primeiro contato individual deixou o repertório vazio. Os dois casos passaram após as correções.
+
+Em `RemuloAutoCast`, o relógio de combate marcou a morte de Abel e o registro aos **50 ms**, durante o primeiro básico. Com d20 controlado em 20, vida máxima/AD/AP passaram de **400/25/50** para **950/60/100**. A regeneração foi acelerada durante um quadro para encher a primeira barra durante o ataque. O simulador entregou os quadros da animação e o impacto antes da primeira conjuração, no mesmo instante do relógio. Cada abertura zerou a mana e publicou um `cast` e um `creature-cast`.
+
+| Ciclo | Mana cheia (ms) | Belzebu (ms) | Início de Penitência (ms) | Fila liberada (ms) |
+|---|---:|---:|---:|---:|
+| 1 | 100 | 100 | 450 | 1.050 |
+| 2 | 1.500 | 2.100 | 2.450 | 3.050 |
+| 3 | 3.500 | 4.100 | 4.450 | 5.050 |
+
+Resultados individuais: `RemuloAssimilation` 16, `RemuloAutoCast` 1, `RemuloMemorySequence` 2, `RemuloReplays` 130, `AdventureRemuloCombat` 4, `AdventureRemuloResume` 15, `RemuloAssimilationFx` 1, `RemuloRig` 2. Total: 171 aprovados. Os testes de Aventura usam `support/godric`, que inicializa `Game` com Phaser simulado antes dos módulos dependentes.
+
+O catálogo das 40 ativas passou por morte, duas conjurações e liberação dos bloqueios, com alvo mantido e com perda de alvo na segunda sequência. A simulação usa temporizadores e tweens controlados. Os casos condicionais podem avançar sem efeito. Há verificações de resultados específicos, mas a matriz não mede a equivalência de cada efeito em todas as posturas. O Node avisou sobre ouvintes simultâneos em `RemuloReplays`. As verificações de limpeza do EventBus passaram.
+
+Ao remover a sincronização de escala da silhueta, o teste falhou (escala 1 em vez de 2). Restaurada a sincronização, passou com os mesmos sprites e a contagem inicial de ouvintes após o descarte. Faltam a inspeção renderizada dos cenários acima, incluindo alvo resistente e morte da linha de frente antes do primeiro ataque na Aventura, e o cooperativo real. Sem navegador local. Suíte completa, tipos e build ficam para o GitHub Actions.
+
+### Entrega inicial e revisões anteriores
+
 Cada arquivo foi executado isoladamente com `pnpm exec vitest run`:
 
 | Arquivo | Casos aprovados |

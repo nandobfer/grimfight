@@ -34,7 +34,7 @@ export class CombatThreatRegistry {
         }
         return r
     }
-    private encounter(owner:Creature){
+    encounter(owner:Creature){
         if(owner.scene.usesBoard!==false)return undefined
         const selected=selectedEnemy(owner)
         if(selected?.control?.encounterGroup)return selected.control.encounterGroup
@@ -52,6 +52,20 @@ export class CombatThreatRegistry {
         const nearest=participants.sort((a,b)=>Number(b.target===owner)-Number(a.target===owner)||
                 Math.hypot(a.x-owner.x,a.y-owner.y)-Math.hypot(b.x-owner.x,b.y-owner.y))[0]
         return (nearest?.master??nearest)?.control?.encounterGroup??null
+    }
+    /** Resolve before death cleanup, while the victim still has a local position. */
+    joinAllyFight(owner:Creature,ally:Creature){
+        const combat=owner.adventureCombat
+        if(!combat)return false
+        const group=ally.adventureCombat?.contactGroup
+        if(!group)return combat.fighting && (!owner.control?.local || owner.control.local(ally))
+        const current=this.group(owner)??this.encounter(owner)
+        if(current && current!==group && (combat.contactGroup===current || selectedEnemy(owner) || this.remaining(owner)))return false
+        const source=owner.scene.enemyTeam.getChildren(true,true).find(t=>
+            (t.master??t).control?.encounterGroup===group && participant(owner,t))
+        if(!source && !(current===group && combat.fighting))return false
+        if(source)combat.contact(source)
+        return combat.fighting
     }
     open(owner:Creature, duration=vortexMs, group=this.encounter(owner)){
         this.mouths.set(owner,{end:owner.scene.combatClock.nowMs+duration,group})

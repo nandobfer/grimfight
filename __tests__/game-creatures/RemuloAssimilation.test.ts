@@ -55,6 +55,23 @@ it("não suga a ruptura após a detonação da abóbora",()=>{
 it("classifica o elenco inteiro uma vez",()=>{
     expect([...active,...passive].sort()).toEqual(CharacterRegistry.getAllRegistered().sort())
 })
+it("registra três mortes simultâneas mesmo congelado e separa passivas na ficha",()=>{
+    const {scene,add,u}=battle()
+    Object.assign(scene,{combatClock:{nowMs:1}})
+    const r=add("remulo") as Remulo
+    r.frozen=true
+    vi.spyOn(r,"rollDestiny").mockReturnValue(17)
+    const before=r.maxHealth
+    for(const donor of [u,add("vania"),add("abel")]){
+        donor.health=0
+        donor.die()
+    }
+    expect(r.memory.entries.map(m=>m.name)).toEqual(["godric","vania","abel"])
+    expect(r.maxHealth).toBeCloseTo(before+r.memory.entries.reduce((total,m)=>total+m.hp,0))
+    expect(r.getAbilityDescription()).toContain("Vania · d20: 17 (50%) · Somente atributos")
+    expect(r.assimilationState().map(s=>s.elapsed)).toEqual([0,0,0])
+    r.emit("disengaged")
+})
 it("Cleric mantém os patamares e ganha o sexto",()=>{
     const trait=new ClericTrait([])
     expect([...trait.stages].map(([n,s])=>[n,s.hpMultiplier,s.statsMultiplier])).toEqual([[2,10,20],[4,15,30],[6,20,40]])

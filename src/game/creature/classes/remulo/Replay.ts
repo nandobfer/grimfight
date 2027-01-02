@@ -23,6 +23,8 @@ export class Replay {
     private readonly motion?:AdventureDisplacement
     private revert?:()=>void
     private disposed=false
+    channeling=false
+    get moving(){return !!this.motion?.step}
     get clone(){return this.state.clone as Chichi|undefined}
     get cloneUntil(){return Number(this.state.cloneUntil??0)}
     get hidden(){return this.memory.name==="cassio"&&(this.state.execution as {phase:string}|undefined)?.phase==="hidden"}
@@ -56,6 +58,22 @@ export class Replay {
                 Reflect.set(state,k,v):Reflect.set(u,k,v,u),
         })
         abilityCasters.set(this.actor,owner)
+        const acquired=new Set<"attackLocked"|"manaLocked"|"moveLocked">()
+        state.startChanneling=()=>{
+            if(this.disposed||this.channeling)return
+            this.channeling=true
+            for(const lock of ["attackLocked","manaLocked","moveLocked"] as const){
+                if(owner[lock])continue
+                acquired.add(lock)
+                owner[lock]=true
+            }
+        }
+        state.stopChanneling=()=>{
+            if(!this.channeling)return
+            this.channeling=false
+            for(const lock of acquired)owner[lock]=false
+            acquired.clear()
+        }
         replayIds.set(this.actor,memory.id)
         switch(memory.name){
             case "lalatina":state.aura=undefined;break
@@ -64,7 +82,7 @@ export class Replay {
                 state.loseShield=prototype.loseShield
                 break
             case "bolor":Object.assign(state,{colonies:new Map(),clear:()=>this.call("releaseSpores")});break
-            case "maximus":state.legion=this.legion=new FallenLegion(owner);break
+            case "maximus":state.legion=this.legion=new FallenLegion(this.actor);break
             case "helyna":state.cleaves=new Map();break
             case "uriel":Object.assign(state,{cleaves:new Map(),effects:undefined,solar:{sequence:0,attacks:0,heat:0,seals:[]},occupants:0,
                 interrupt:()=>this.call("interruptWrath")});break
@@ -74,7 +92,7 @@ export class Replay {
             case "maricuri":Object.assign(state,{flasks:new Map(),clouds:new Map(),effectCleanups:new Set()});break
             case "nala":Object.assign(state,{flying:new Set(),serpentCleanups:new Set()});break
             case "silvia":Object.assign(state,{actions:new Set(),activeFxCleanups:new Set(),recentChainTargets:new Set()});break
-            case "robilton":Object.assign(state,{holes:new Set(),flying:new Map(),gravityOrbs:new Map(),activeFxCleanups:new Set(),detonations:new WeakMap()});break
+            case "robilton":Object.assign(state,{clearOnRoundEnd:()=>this.call("clearGravityOrbs"),holes:new Set(),flying:new Map(),gravityOrbs:new Map(),activeFxCleanups:new Set(),detonations:new WeakMap()});break
             case "antonio":Object.assign(state,{eggs:new Map(),antlings:[],suspend:()=>this.call("clearAnts"),
                 clearBrood:()=>this.call("releaseBrood"),resumeBrood:()=>this.call("restoreBrood")});break
             case "zairon":state.mapXtoY=this.call("createLinearMapping",50,.7,500,1.4);break
@@ -136,6 +154,8 @@ export class Replay {
             m.spores=[]
         }
         if(m.name==="chichi"&&this.state.clone)return
+        // Remulo's gel frames replace Ymir's exclusive casting clip. The wave owns its lifespan.
+        if(m.name==="ymir")return this.call("releaseNova")
         if(m.name==="kirido"){m.dual=dualDuration;return}
         if(m.name==="abel"){
             const cost=sacrifice(u.health,u.maxHealth)
@@ -237,6 +257,7 @@ export class Replay {
         }
     }
     dispose(){
+        if(this.channeling)this.actor.stopChanneling()
         const execution=this.state.execution as {life:{dispose():void}}|undefined
         execution?.life.dispose()
         this.motion?.stop()

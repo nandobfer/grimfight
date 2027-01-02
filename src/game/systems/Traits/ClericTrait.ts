@@ -24,10 +24,10 @@ export class ClericTrait extends Trait {
 
         const scope = this.modifierScope(creature)
 
-        const diedHandler = (dead: Creature) => {
+        const diedHandler = (dead: Creature, eligible?:(unit:Creature)=>boolean) => {
             if (dead.master || dead.isClone) return
             if(creature.name==="remulo"&&(!creature.active||creature.health<=0||creature.scene.isAdventureReplica||
-                (creature.adventureCombat&&!creature.adventureCombat.fighting)))return
+                (creature.adventureCombat&&(!creature.adventureCombat.fighting||eligible?.(creature)===false))))return
             creature.scene?.audioDirector?.traits?.absorb(creature,dead)
 
             new SoulParticles(creature.scene, creature.x, creature.y, 0.75)

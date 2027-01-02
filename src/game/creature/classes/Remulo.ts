@@ -4,9 +4,10 @@ import type {CharacterSheet} from "../character/CharacterSheet"
 import type {Creature} from "../Creature"
 import {GelatinOrb} from "../../objects/Projectile/GelatinOrb"
 import {CombatThreatRegistry,vortexMs} from "../../systems/CombatThreats/CombatThreatRegistry"
-import {GeneticMemory,hasActive,type Memory} from "./remulo/GeneticMemory"
+import {GeneticMemory,hasActive,fraction,type Memory} from "./remulo/GeneticMemory"
 import {Replay} from "./remulo/Replay"
 import {remuloVisuals} from "../../fx/visual/EffectVisualRegistry"
+import {RemuloAssimilationFx,validEssence,type Essence} from "../../fx/RemuloAssimilationFx"
 import {combatDelta} from "../../systems/CombatClock"
 import {CharacterRegistry} from "../CharacterRegistry"
 import {DivineFervor} from "../../objects/StatusEffect/DivineFervor"
@@ -32,13 +33,24 @@ export class Remulo extends Character {
         const base=super.getAbilityDescription()
         if(!this.memory?.entries.length)return base
         let hp=0,ad=0,ap=0
-        const names=this.memory.entries.map(m=>{
+        const {entries,limit,cursor,current,busy}=this.memory
+        const names:string[]=[]
+        const details=entries.map((m,i)=>{
             hp+=m.hp;ad+=m.ad;ap+=m.ap
-            if(!hasActive(m))return
             const name=CharacterRegistry.definition(m.name).displayName
-            return m===this.memory.current?`[primary.main:▶ ${name}]`:name
+            if(hasActive(m))names.push(m===current?`[primary.main:▶ ${name}]`:name)
+            const note=!hasActive(m)?" · Somente atributos":busy&&i>=limit?" · Próxima conjuração":""
+            return `${name} · d20: ${m.roll} (${Math.round(fraction(m.roll)*100)}%)${note}`
         })
-        return `${base}\nAssimilação: [success.main:+${Math.round(hp)} vida] · [error.main:+${Math.round(ad)} AD] · [info.main:+${Math.round(ap)} AP]\n${names.filter(Boolean).join(" → ")}`
+        const phase=this.memory.phase(this.replaying)
+        const progress=current?` · ${CharacterRegistry.definition(current.name).profile.abilityName} (${entries.slice(0,cursor).filter(hasActive).length}/${entries.slice(0,limit).filter(hasActive).length})`:""
+        return `${base}\nAssimilação: [success.main:+${Math.round(hp)} vida] · [error.main:+${Math.round(ad)} AD] · [info.main:+${Math.round(ap)} AP]\n${details.join("\n")}\nMemória Genética: ${names.join(" → ")||"Sem ativas"}\nEstado: ${phase}${progress}`
+    }
+    private get replaying(){
+        const current=this.memory.current
+        if(!current)return false
+        const effect=this.effects.get(current)
+        return this.casting||!!this.control?.motion?.step||!!effect?.moving||!!effect?.channeling
     }
     private readonly effects=new Map<Memory,Replay>()
     override get isInvulnerable(){
@@ -47,6 +59,20 @@ export class Remulo extends Character {
     }
     private vortex?:Phaser.GameObjects.Sprite
     private serial=0
+    private essenceId=0
+    private readonly essences=new Set<RemuloAssimilationFx>()
+    assimilationState(){
+        return Array.from(this.essences,e=>e.snapshot()).filter(validEssence)
+    }
+    private addEssence(row:Essence){
+        this.essenceId=Math.max(this.essenceId,row.id)
+        this.essences.add(new RemuloAssimilationFx(this,row))
+        this.follow()
+    }
+    replicaAssimilation(rows:Essence[]){
+        if(!this.scene.isAdventureReplica||!Array.isArray(rows))return
+        for(const p of rows)if(validEssence(p)&&p.id>this.essenceId)this.addEssence(p)
+    }
     private pulls=new Map<Phaser.GameObjects.Sprite,{id:number;x:number;y:number;start:number;duration:number}>()
     suctionState(){
         const now=this.scene.combatClock.nowMs
@@ -147,7 +173,7 @@ export class Remulo extends Character {
     override prepareAssimilation(ally:Creature){
         if(!(ally instanceof Character)||ally===this||ally.master||ally.isClone||ally.team!==this.team||
             this.scene.state!=="fighting"||!this.active||this.health<=0||this.scene.isAdventureReplica||
-            (this.scene.usesBoard===false&&!this.adventureCombat?.fighting))return
+            (this.scene.usesBoard===false&&!this.threats.joinAllyFight(this,ally)))return
         const m:Memory={id:ally.adventureSeat??ally.id,name:ally.name,visual:ally.getAnimationTextureName(),placement:ally.stance??ally.getPlacement(),
             roll:0,hp:ally.maxHealth,ad:ally.attackDamage,ap:ally.abilityPower,casts:0}
         if("spores" in ally&&typeof ally.spores==="function")
@@ -158,13 +184,22 @@ export class Remulo extends Character {
             this.applyMemory(m,1)
             this.health=Math.min(this.maxHealth,this.health+m.hp)
             this.updateHealthUi()
-            this.pull(ally.x,ally.y)
+            let delay=0
+            for(const fx of this.essences)delay=Math.max(delay,fx.nextDelay)
+            this.addEssence({id:++this.essenceId,name:m.name,visual:m.visual,x:ally.x,y:ally.y,elapsed:0,delay})
         }
     }
+    override startAttack(){
+        if(this.memory.busy)return
+        if(this.maxMana>0&&this.mana===this.maxMana&&this.canStartAbility()&&this.control?.canCast()!==false)return
+        super.startAttack()
+    }
     override canStartAbility(){
-        return !this.memory.busy&&!this.threats.remaining(this)&&!this.casting&&!this.frozen&&this.active&&this.health>0&&
+        return !this.attacking&&!this.manaLocked&&!this.control?.motion?.step&&
+            !this.memory.busy&&!this.threats.remaining(this)&&!this.casting&&!this.frozen&&this.active&&this.health>0&&
             this.scene.state==="fighting"&&!this.scene.isAdventureReplica&&
-            (this.scene.usesBoard!==false||!!this.adventureCombat?.fighting)
+            (this.scene.usesBoard!==false?this.scene.enemyTeam.getChildren(true,true).length>0:
+                !!this.adventureCombat?.fighting&&(!this.control||!!this.threats.encounter(this)))
     }
     override castAbility(){
         if(!this.canStartAbility()||!this.memory.begin())return false
@@ -226,25 +261,33 @@ export class Remulo extends Character {
         if(m)return this.replay(m).resumeClone(remaining,point)
     }
     override selfUpdate(delta:number){
+        const pending=this.memory.busy
         super.selfUpdate(delta)
         if(!this.active||this.scene.isAdventureReplica||this.scene.state!=="fighting")return
         const dt=combatDelta(this.scene,delta)
         for(const r of this.effects.values())r.tick(dt)
-        const m=this.memory.advance(dt,this.casting||this.frozen||this.attacking||!!this.control?.motion?.step)
+        const m=this.memory.advance(pending&&!this.frozen?dt:0,this.casting||this.frozen||this.attacking||!!this.control?.motion?.step||this.replaying)
         if(m)this.replay(m).cast()
-        if(this.following&&!this.memory.busy&&!this.vortex&&!this.pulls.size)this.stopFollowing()
+        if(pending&&!this.memory.busy){
+            if(String(this.frame?.name).startsWith("gel_"))this.idle()
+            if(this.mana===this.maxMana&&this.canStartAbility())this.startCastingAbility()
+        }
+        if(this.following&&!this.memory.busy&&!this.vortex&&!this.pulls.size&&!this.essences.size)this.stopFollowing()
     }
     captureMemory(){
-        return {...this.memory.snapshot(),cleric:{...this.cleric},vortex:this.threats.remaining(this),vortexGroup:this.threats.group(this),pulls:this.suctionState()}
+        const essences=this.assimilationState()
+        return {...this.memory.snapshot(),cleric:{...this.cleric},vortex:this.threats.remaining(this),vortexGroup:this.threats.group(this),pulls:this.suctionState(),
+            ...(essences.length?{essences}:{})}
     }
     restoreMemory(s:ReturnType<Remulo["captureMemory"]>){
         const health=this.health
         if(this.memory.entries.length||this.devouring||this.pulls.size||this.cleric.hp)this.clearMemory()
-        const {vortex,vortexGroup,cleric,pulls,...state}=s
+        const {vortex,vortexGroup,cleric,pulls,essences,...state}=s
         this.cleric={...cleric}
         Object.assign(this.memory,structuredClone(state))
         this.suspended=!this.active
         if(this.suspended)return
+        for(const row of essences??[])if(validEssence(row))this.addEssence(row)
         this.applyMemory(this.cleric,1)
         for(const m of this.memory.entries){
             this.applyMemory(m,1)
@@ -276,7 +319,7 @@ export class Remulo extends Character {
         else {
             this.vortex?.destroy()
             this.vortex=undefined
-            if(!this.pulls.size)this.stopFollowing()
+            if(!this.pulls.size&&!this.essences.size)this.stopFollowing()
         }
     }
     private showVortex(duration:number,group?:string|null){
@@ -287,6 +330,8 @@ export class Remulo extends Character {
         if(duration)this.threats.open(this,duration,group)
     }
     private hideVortex(){
+        for(const fx of this.essences)fx.destroy()
+        this.essences.clear()
         this.vortex?.destroy()
         this.vortex=undefined
         for(const s of this.pulls.keys())s.destroy()
@@ -316,12 +361,13 @@ export class Remulo extends Character {
             if(t>=1){sprite.destroy();this.pulls.delete(sprite);continue}
             sprite.setPosition(p.x+(this.x-p.x)*t,p.y+(this.y-p.y)*t).setScale(this.scale*(1-t)).setDepth(this.depth+2)
         }
+        for(const fx of this.essences)if(!fx.paint()){fx.destroy();this.essences.delete(fx)}
         const m=this.memory.current
-        if(!this.memory.busy&&!this.vortex&&!this.pulls.size)this.stopFollowing()
+        if(!this.memory.busy&&!this.vortex&&!this.pulls.size&&!this.essences.size)this.stopFollowing()
         if(m){
             const phase=Math.min(2,Math.floor((600-this.memory.wait)/200))
             const frame=`gel_${m.visual}_${this.facing}_${phase}`
-            if(this.texture.has(frame))this.setFrame(frame,false,false)
+            if(this.texture.has?.(frame))this.setFrame(frame,false,false)
         }
     }
 }

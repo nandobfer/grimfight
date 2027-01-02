@@ -47,6 +47,7 @@ export const StatGroup: React.FC<{ children: React.ReactNode; color: string }> =
 )
 
 type Snap = {
+    memory?:string
     level: number
     name: string
     shield: number
@@ -69,6 +70,7 @@ type Snap = {
 }
 
 const makeSnap = (character: Character | Preview): Snap => ({
+    memory: character.name==="remulo"?character.getAbilityDescription():undefined,
     level: character.level,
     name: character.name,
     shield: Math.round(character.shield),

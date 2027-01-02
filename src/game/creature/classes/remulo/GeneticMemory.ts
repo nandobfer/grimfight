@@ -33,6 +33,13 @@ export class GeneticMemory{
     limit=0
     wait=0
     get busy(){return this.limit>0}
+    phase(executing:boolean){
+        if(!this.busy)return "Inativa"
+        if(executing)return "Executando"
+        if(!this.cursor)return this.wait?"Preparação":"Pronta"
+        if(!this.entries.slice(this.cursor,this.limit).some(hasActive))return "Finalização"
+        return this.wait?"Intervalo":"Pronta"
+    }
     get current(){return this.busy?this.entries[this.cursor-1]:undefined}
     remember(owner:Pick<Character,"rollDestiny">,m:Memory){
         if(this.entries.some(e=>e.id===m.id))return false
