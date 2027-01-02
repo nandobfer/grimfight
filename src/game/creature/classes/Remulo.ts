@@ -9,6 +9,8 @@ import {Replay} from "./remulo/Replay"
 import {remuloVisuals} from "../../fx/visual/EffectVisualRegistry"
 import {combatDelta} from "../../systems/CombatClock"
 import {CharacterRegistry} from "../CharacterRegistry"
+import {DivineFervor} from "../../objects/StatusEffect/DivineFervor"
+import {auroraDamage,auroraFrame,canStrikeAurora} from "./KiridoCombat"
 
 export class Remulo extends Character {
     static override readonly profile={
@@ -94,6 +96,8 @@ export class Remulo extends Character {
         this.rebuildPassive()
     }
     private interrupt=()=>{
+        this.auroraTarget=undefined
+        DivineFervor.current(this)?.expire()
         this.memory.stop()
         for(const m of this.memory.entries){
             m.armed=undefined
@@ -168,6 +172,30 @@ export class Remulo extends Character {
         this.showVortex(vortexMs)
         return true
     }
+    override onHit(target=this.target){
+        super.onHit(target)
+        if(!this.active||this.health<=0||!target?.active||target.health<=0||this.scene.state!=="fighting")return
+        // Only a new successful basic hit can reseed a harvested host.
+        for(const m of this.memory.entries)if(m.hosts?.includes(target.id)){
+            const spores=m.spores??=[]
+            const colony=spores.find(e=>e.target===target.id)
+            if(colony)colony.count++
+            else spores.push({target:target.id,count:1})
+        }
+    }
+    auroraTarget?:Creature
+    override getAttackingAnimation(){
+        this.auroraTarget=undefined
+        // Only the first slime clip reaches Aurora's seventh frame.
+        return this.followUpFrame()?"attacking1":super.getAttackingAnimation()
+    }
+    override followUpFrame(){return this.memory.entries.some(m=>m.dual)?auroraFrame:undefined}
+    override followUpHit(){
+        const t=this.auroraTarget
+        this.auroraTarget=undefined
+        if(t)for(const m of this.memory.entries)if(m.dual&&canStrikeAurora(this,t))
+            this.onAttackLand("normal",t,auroraDamage(this.attackDamage,this.abilityPower))
+    }
     override landAttack(){
         if(!this.target?.active)return
         let replaced=false
@@ -207,12 +235,12 @@ export class Remulo extends Character {
         if(this.following&&!this.memory.busy&&!this.vortex&&!this.pulls.size)this.stopFollowing()
     }
     captureMemory(){
-        return {...this.memory.snapshot(),cleric:{...this.cleric},vortex:this.threats.remaining(this),pulls:this.suctionState()}
+        return {...this.memory.snapshot(),cleric:{...this.cleric},vortex:this.threats.remaining(this),vortexGroup:this.threats.group(this),pulls:this.suctionState()}
     }
     restoreMemory(s:ReturnType<Remulo["captureMemory"]>){
         const health=this.health
         if(this.memory.entries.length||this.devouring||this.pulls.size||this.cleric.hp)this.clearMemory()
-        const {vortex,cleric,pulls,...state}=s
+        const {vortex,vortexGroup,cleric,pulls,...state}=s
         this.cleric={...cleric}
         Object.assign(this.memory,structuredClone(state))
         this.suspended=!this.active
@@ -227,7 +255,7 @@ export class Remulo extends Character {
             this.serial=Math.max(this.serial+1,p.id)
             this.spawnPull(p.x,p.y,p.duration,p.elapsed)
         }
-        if(vortex)this.showVortex(vortex)
+        if(vortex)this.showVortex(vortex,vortexGroup)
         else if(this.memory.busy)this.follow()
         this.health=Math.min(health,this.maxHealth)
     }
@@ -251,12 +279,12 @@ export class Remulo extends Character {
             if(!this.pulls.size)this.stopFollowing()
         }
     }
-    private showVortex(duration:number){
+    private showVortex(duration:number,group?:string|null){
         const v=remuloVisuals.vortex
         this.vortex??=this.scene.add.sprite(this.x,this.y,v.textureKey,v.firstFrame)
         this.vortex.play(v.createAnimation(this.vortex))
         this.follow()
-        if(duration)this.threats.open(this,duration)
+        if(duration)this.threats.open(this,duration,group)
     }
     private hideVortex(){
         this.vortex?.destroy()

@@ -349,7 +349,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
     )
     for (const a of s.actors) {
         if(a.actions.memory!==undefined){
-            const {cleric,vortex,pulls}=a.actions.memory
+            const {cleric,vortex,vortexGroup,pulls}=a.actions.memory
+            requireValid(vortexGroup==null||typeof vortexGroup==="string"&&vortexGroup.length>0)
             if(pulls!==undefined)requireValid(Array.isArray(pulls)&&pulls.every(p=>p&&count(p.id)&&[p.x,p.y,p.elapsed,p.duration].every(Number.isFinite)&&p.elapsed>=0&&p.duration>=200&&p.duration<=450))
             requireValid(a.name==="remulo"&&validMemory(a.actions.memory)&&Number.isFinite(vortex)&&vortex>=0&&vortex<=vortexMs&&
                 !!cleric&&[cleric.hp,cleric.ad,cleric.ap].every(v=>Number.isFinite(v)&&v>=0))
@@ -494,6 +495,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
                     a.actions.orbs.every((o) => inside(o) && Number.isFinite(o.remaining) && (a.name === "banguela" ? o.remaining > 0 : o.remaining >= 0)),
             )
         const { chains, channel, fire, nukes } = a.actions
+        if(a.actions.aurora!==undefined)requireValid(a.name==="remulo"&&!!attack&&attack.startFrame>=attack.impact-1&&attack.startFrame<6&&
+            a.actions.aurora!==a.id&&validIds.has(a.actions.aurora)&&!!a.actions.memory?.entries.some(m=>m.dual))
         if(a.actions.dual!==undefined){
             const d=a.actions.dual
             requireValid(a.name==='kirido' && a.active && a.health>0 && !!d && Number.isFinite(d.remaining) && d.remaining>0 && d.remaining<=dualDuration &&

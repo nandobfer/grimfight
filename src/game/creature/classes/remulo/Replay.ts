@@ -4,7 +4,7 @@ import type {Character} from "../../character/Character"
 import type {Memory} from "./GeneticMemory"
 import {FallenLegion} from "../../../systems/FallenLegion/FallenLegion"
 import {AdventureDisplacement,landing} from "../../../systems/Adventure/Heroes/AdventureDisplacement"
-import {auroraDamage,dualDuration} from "../KiridoCombat"
+import {dualDuration} from "../KiridoCombat"
 import {absolution,absolutionRadius,sacrifice} from "../AbelFormulas"
 import * as forms from "../HelynaForms"
 import {LunaEclipseShield} from "../luna/LunaEclipseShield"
@@ -59,7 +59,10 @@ export class Replay {
         replayIds.set(this.actor,memory.id)
         switch(memory.name){
             case "lalatina":state.aura=undefined;break
-            case "luna":state.eclipseShield=new LunaEclipseShield(this.actor as Luna);break
+            case "luna":
+                state.eclipseShield=new LunaEclipseShield(this.actor as Luna)
+                state.loseShield=prototype.loseShield
+                break
             case "bolor":Object.assign(state,{colonies:new Map(),clear:()=>this.call("releaseSpores")});break
             case "maximus":state.legion=this.legion=new FallenLegion(owner);break
             case "helyna":state.cleaves=new Map();break
@@ -75,7 +78,7 @@ export class Replay {
             case "antonio":Object.assign(state,{eggs:new Map(),antlings:[],suspend:()=>this.call("clearAnts"),
                 clearBrood:()=>this.call("releaseBrood"),resumeBrood:()=>this.call("restoreBrood")});break
             case "zairon":state.mapXtoY=this.call("createLinearMapping",50,.7,500,1.4);break
-            case "chichi":state.orbs=new Map();break
+            case "chichi":state.orbs=new Map();state.stance=memory.placement;break
             case "saulo":Object.assign(state,{gasAudio:new WeakMap(),gasClouds:[],gasEmitElapsed:0,gasDamageElapsed:0});break
         }
         const control=owner.control
@@ -126,9 +129,11 @@ export class Replay {
             if(!master?.bond?.beasts.some(t=>t.active&&t.health>0))return
             this.state.bond=master.bond
         }
-        if(m.name==="bolor"&&!m.spores?.length)return
         if(m.name==="bolor"){
-            this.call("resumeSpores",m.spores,new Map(u.getEnemyTeam().getChildren(true,true).map(t=>[t.id,t])))
+            if(!m.spores?.length)return
+            const enemies=new Map(u.getEnemyTeam().getChildren(true,true).map(t=>[t.id,t]))
+            m.hosts??=m.spores.map(e=>e.target).filter(id=>enemies.has(id))
+            this.call("resumeSpores",m.spores,enemies)
             m.spores=[]
         }
         if(m.name==="chichi"&&this.state.clone)return
@@ -201,8 +206,9 @@ export class Replay {
         const u=this.owner,m=this.memory,t=u.target
         if(!t)return false
         if(m.dual){
+            if(!u.combat.canLandAttack(t))return true
+            u.auroraTarget=t
             u.onAttackLand("normal",t)
-            if(t.active)u.onAttackLand("normal",t,auroraDamage(u.attackDamage,u.abilityPower))
             return true
         }
         if(m.armed||this.state.empowered){

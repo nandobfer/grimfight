@@ -6,15 +6,21 @@ import {AdventureCombatState} from "../../src/game/systems/Adventure/AdventureCo
 import {pendingCombat,resumeCombat} from "../../src/game/systems/Adventure/Expedition/AdventurePendingCombat"
 import {validMemory} from "../../src/game/creature/classes/remulo/GeneticMemory"
 import {CombatThreatRegistry} from "../../src/game/systems/CombatThreats/CombatThreatRegistry"
+import {AdventureScene} from "../../src/game/scenes/AdventureScene"
+import {Skeleton} from "../../src/game/creature/monsters/Skeleton"
+import type {Chichi} from "../../src/game/creature/classes/Chichi"
+import type {AdventureCompanion} from "../../src/game/systems/Adventure/Party/AdventureCompanion"
+import {auroraFrame,dualDuration} from "../../src/game/creature/classes/KiridoCombat"
+import type {Creature} from "../../src/game/creature/Creature"
 
 function setup(){
-    const {add,u,scene,enemy}=battle()
+    const {add,u,scene,enemy,addEnemy}=battle()
     const clock={nowMs:1}
     Object.assign(scene,{combatClock:clock,events:new EventEmitter()})
     Object.defineProperty(scene,"usesBoard",{value:false})
     const r=add("remulo") as Remulo
     r.adventureCombat=new AdventureCombatState(r,()=>{})
-    return {u,r,scene,clock,enemy,combat:r.adventureCombat}
+    return {u,r,scene,clock,enemy,addEnemy,combat:r.adventureCombat}
 }
 it("não reinicia uma sucção repetida na réplica e não abre interceptação local",()=>{
     const host=setup(),guest=setup()
@@ -69,10 +75,89 @@ it("mantém outro encontro independente e não permite conjuração da réplica"
     r.castAbility()
     expect(CombatThreatRegistry.of(scene).intercept(enemy,enemy)).toBe(false)
     r.target=enemy
-    expect(CombatThreatRegistry.of(scene).intercept(enemy,enemy)).toBe(true)
+    expect(CombatThreatRegistry.of(scene).intercept(enemy,enemy)).toBe(false)
     Object.defineProperty(scene,"isAdventureReplica",{value:true})
     expect(r.castAbility()).toBe(false)
     r.emit("disengaged")
+})
+it("fixa o grupo de abertura mesmo com a morte do alvo, troca de mira e retomada",()=>{
+    const a=setup()
+    a.combat.deadline=1000
+    Object.assign(a.enemy,{control:{encounterGroup:"A",engaged:true}})
+    a.r.target=a.enemy
+    a.r.castAbility()
+    a.enemy.active=false
+    const verify=(s:ReturnType<typeof setup>)=>{
+        const other=s.addEnemy(new Skeleton(s.scene),50,0)
+        const same=s.addEnemy(new Skeleton(s.scene),60,0)
+        Object.assign(other,{control:{encounterGroup:"B",engaged:true}})
+        Object.assign(same,{control:{encounterGroup:"A",engaged:true}})
+        s.r.target=other
+        const registry=CombatThreatRegistry.of(s.scene)
+        expect(registry.intercept(other,other)).toBe(false)
+        expect(registry.intercept(same,same)).toBe(true)
+    }
+    verify(a)
+    a.clock.nowMs+=100
+    const b=setup()
+    Object.assign(b.enemy,{control:{encounterGroup:"B",engaged:true}})
+    b.r.target=b.enemy
+    b.r.restoreMemory(JSON.parse(JSON.stringify(a.r.captureMemory())))
+    expect(b.r.captureMemory().vortex).toBe(a.r.captureMemory().vortex)
+    verify(b)
+})
+it("a IA do clone de retaguarda trata Remulo como último sobrevivente",()=>{
+    const {scene,r,u,clock,combat}=setup()
+    combat.deadline=1000
+    u.active=false
+    Object.assign(scene,{nav:{geo:[]},summonSerial:0,audioDirector:undefined})
+    Object.assign(scene.playerTeam.minions,{activeTraits:[]})
+    Object.assign(r,{control:{local:()=>true,destination:{x:1,y:1}},stance:"front"})
+    let clone:Chichi|undefined
+    scene.events.once("adventure-summon",(unit:Chichi)=>{
+        clone=unit
+        Reflect.apply(AdventureScene.prototype["bindSummon"],scene,[unit])
+    })
+    r.health/=2
+    r.memory.entries.push({id:"npc:1",name:"chichi",visual:"chichi",placement:"back",hp:0,ad:0,ap:0,roll:1,casts:0})
+    r.castAbility()
+    Object.assign(clock,{frameDeltaMs:r.memory.wait})
+    r.selfUpdate(1)
+    expect(clone?.master?.stance).toBe("back")
+    expect(r.stance).toBe("front")
+    const ai=clone!.control as AdventureCompanion
+    ai.decide()
+    const mist=clone!.renewingMist!
+    expect(mist.target).toBe(r)
+    const health=r.health
+    mist.update(mist.tickRate)
+    expect(r.health).toBeGreaterThan(health)
+    r.emit("disengaged")
+})
+it("retoma entre Eclipse e Aurora sem repetir o primeiro contato",()=>{
+    const a=setup()
+    a.r.memory.entries.push({id:"npc:1",name:"kirido",visual:"kirido",placement:"front",hp:0,ad:0,ap:0,roll:1,casts:0,dual:dualDuration})
+    a.r.restoreReplay("npc:1")
+    a.r.target=a.enemy
+    a.r.startAttack()
+    const key=a.r.animator.keyFor("attacking1")
+    const index=a.r.animator.impactFrame("attacking1")
+    Object.assign(a.r,{anims:{currentAnim:{key},currentFrame:{index},accumulator:0,nextTick:1}})
+    a.r.emit("animationupdate",{key},{index})
+    const ids=new Map<Creature,string>([[a.r,"player"],[a.enemy,"enemy"]])
+    const save=JSON.parse(JSON.stringify(pendingCombat(a.r,ids,1)))
+    expect(save.aurora).toBe("enemy")
+    const b=setup()
+    Object.assign(b.r,{anims:{get:()=>undefined},control:{validFollowUp:()=>true}})
+    b.r.restoreMemory(save.memory)
+    const hits=vi.spyOn(b.r,"onAttackLand")
+    resumeCombat(b.r,save,new Map<string,Creature>([["player",b.r],["enemy",b.enemy]]))
+    b.r.emit("animationupdate",{key},{index})
+    expect(hits).not.toHaveBeenCalled()
+    b.r.emit("animationupdate",{key},{index:auroraFrame})
+    b.r.emit("animationupdate",{key},{index:auroraFrame+1})
+    expect(hits).toHaveBeenCalledTimes(1)
+    expect(hits.mock.calls[0][1]).toBe(b.enemy)
 })
 it("restaura uma conjuração de Jacrost durante a sequência, sem relançá-la",()=>{
     const a=setup()

@@ -5,8 +5,7 @@ import type {CharacterSheet} from '../character/CharacterSheet'
 import {Character} from '../character/Character'
 import {attackVariantAt} from '../AttackVariant'
 import {combatNow} from '../../systems/CombatClock'
-import {isWithinRange} from '../TargetDistance'
-import {auroraAD, auroraAP, auroraDamage, dualDuration, initialMana, instinct, reductionPerPoint} from './KiridoCombat'
+import {auroraAD, auroraAP, auroraDamage, dualDuration, initialMana, instinct, reductionPerPoint, canStrikeAurora, auroraFrame} from './KiridoCombat'
 import {kiridoCue} from '../../fx/KiridoFx'
 
 export class Kirido extends Character {
@@ -110,7 +109,7 @@ export class Kirido extends Character {
         this.secondTarget=this.remaining?this.target:undefined
         return attackVariantAt(this.swings++)
     }
-    override followUpFrame(){return this.secondTarget?7:undefined}
+    override followUpFrame(){return this.secondTarget?auroraFrame:undefined}
     override landAttack(){
         const t=this.secondTarget??this.target
         if(!t || !this.combat.canLandAttack(t))return
@@ -120,10 +119,7 @@ export class Kirido extends Character {
     override followUpHit(){
         const t=this.secondTarget
         this.secondTarget=undefined
-        if(!t||!this.active||this.health<=0||!this.attacking||this.frozen||this.attackLocked||!this.remaining||!t.canBeTargeted||!this.combat.canLandAttack(t))return
-        const team=this.getEnemyTeam()
-        if(!team.contains(t)&&!team.minions?.contains(t))return
-        if(this.control ? !this.control.validFollowUp?.(t) : !isWithinRange(this.x,this.y,t.x,t.y,this.calculateAttackRange()))return
+        if(!t||!this.remaining||!canStrikeAurora(this,t))return
         kiridoCue(this,'aurora-slash',t)
         this.onAttackLand('normal',t,auroraDamage(this.attackDamage,this.abilityPower))
     }

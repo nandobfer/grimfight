@@ -11,6 +11,46 @@ import {remuloVisuals} from "../../src/game/fx/visual/EffectVisualRegistry"
 import {Deathbolt} from "../../src/game/objects/Projectile/Deathbolt"
 import {SkeletonCryomancer} from "../../src/game/creature/monsters/SkeletonCryomancer"
 import {SkeletonPyromancer} from "../../src/game/creature/monsters/SkeletonPyromancer"
+import {ExplosivePumpkinFx} from "../../src/game/fx/ExplosivePumpkinFx"
+import {ExplosivePumpkinTiming} from "../../src/game/fx/ExplosivePumpkinTiming"
+
+it("absorve Slam contra outro aliado, preserva o básico e libera o próximo Slam",()=>{
+    const {u,scene,enemy,add}=battle()
+    const clock={nowMs:1}
+    Object.assign(scene,{combatClock:clock})
+    const r=add("remulo") as Remulo
+    enemy.target=u
+    const damage=vi.spyOn(u,"takeDamage")
+    r.castAbility()
+    enemy.castAbility()
+    expect(damage).not.toHaveBeenCalled()
+    expect(r.suctionState()).toHaveLength(1)
+    enemy.landAttack()
+    expect(damage).toHaveBeenCalledTimes(1)
+    clock.nowMs+=vortexMs
+    enemy.castAbility()
+    expect(damage).toHaveBeenCalledTimes(2)
+})
+it("não suga a ruptura após a detonação da abóbora",()=>{
+    const {u,scene,add,addEnemy,flushTimers}=battle()
+    Object.assign(scene,{combatClock:{nowMs:1,frameDeltaMs:0},audioDirector:undefined,events:new EventEmitter()})
+    const r=add("remulo") as Remulo
+    const fire=addEnemy(new SkeletonPyromancer(scene),40,0)
+    const fuse=vi.spyOn(ExplosivePumpkinFx.prototype,"advanceFuse")
+    const damage=vi.spyOn(u,"takeDamage")
+    const timing=new ExplosivePumpkinTiming()
+    while(timing.advance(16)==="waiting")continue
+    fire.plant(u.x,u.y,timing.elapsedMs)
+    const pumpkin=fuse.mock.instances[0] as unknown as ExplosivePumpkinFx
+    fuse.mockRestore()
+    flushTimers()
+    expect(damage).toHaveBeenCalled()
+    expect(pumpkin.pendingMs).toBeUndefined()
+    r.castAbility()
+    expect(pumpkin.active).toBe(true)
+    expect(r.suctionState()).toEqual([])
+    scene.events.emit("shutdown")
+})
 
 it("classifica o elenco inteiro uma vez",()=>{
     expect([...active,...passive].sort()).toEqual(CharacterRegistry.getAllRegistered().sort())

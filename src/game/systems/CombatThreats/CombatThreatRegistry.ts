@@ -18,7 +18,7 @@ export function participant(owner:Creature, source:Creature) {
 export class CombatThreatRegistry {
     private static readonly scenes = new WeakMap<object,CombatThreatRegistry>()
     private readonly pending=new Set<Threat>()
-    private readonly mouths=new Map<Creature,number>()
+    private readonly mouths=new Map<Creature,{end:number;group?:string|null}>()
     static of(scene:Creature['scene']){
         let r=this.scenes.get(scene)
         if(!r){
@@ -28,19 +28,31 @@ export class CombatThreatRegistry {
         }
         return r
     }
-    open(owner:Creature, duration=vortexMs){
-        this.mouths.set(owner,owner.scene.combatClock.nowMs+duration)
+    private encounter(owner:Creature){
+        if(owner.scene.usesBoard!==false)return undefined
+        const selected=owner.target?.master??owner.target
+        if(selected?.team===owner.scene.enemyTeam&&selected.control?.encounterGroup)return selected.control.encounterGroup
+        for(const {source} of this.pending)if(participant(owner,source))return (source.master??source).control?.encounterGroup
+        const nearest=owner.scene.enemyTeam.getChildren(true,true).filter(t=>participant(owner,t))
+            .sort((a,b)=>Math.hypot(a.x-owner.x,a.y-owner.y)-Math.hypot(b.x-owner.x,b.y-owner.y))[0]
+        return (nearest?.master??nearest)?.control?.encounterGroup??null
+    }
+    open(owner:Creature, duration=vortexMs, group=this.encounter(owner)){
+        this.mouths.set(owner,{end:owner.scene.combatClock.nowMs+duration,group})
         for(const t of this.pending)this.capture(t)
     }
+    group(owner:Creature){return this.remaining(owner)?this.mouths.get(owner)?.group:undefined}
     close(owner:Creature){this.mouths.delete(owner)}
-    remaining(owner:Creature){return Math.max(0,(this.mouths.get(owner)??0)-owner.scene.combatClock.nowMs)}
+    remaining(owner:Creature){return Math.max(0,(this.mouths.get(owner)?.end??0)-owner.scene.combatClock.nowMs)}
     intercept(source:Creature,origin:Point){
-        for(const [owner,end] of this.mouths){
+        for(const [owner,{end,group}] of this.mouths){
             if(!owner.active || owner.health<=0 || source.scene.combatClock.nowMs>=end){
                 this.close(owner)
                 continue
             }
-            if(!participant(owner,source))continue
+            const enemy=source.master??source
+            if(owner.scene!==source.scene||enemy.team!==owner.scene.enemyTeam)continue
+            if(owner.scene.usesBoard===false&&(!group||group!==enemy.control?.encounterGroup))continue
             owner.emit("suction",origin.x,origin.y)
             return true
         }

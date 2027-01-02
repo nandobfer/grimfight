@@ -422,6 +422,7 @@ function pendingActor(u: Creature, ids: Map<Creature, string>, now: number) {
         waves: u instanceof Ymir ? [...u.waves].map((w) => ({ ...w, hit: [...w.hit].flatMap((t) => ids.get(t) ?? []) })) : undefined,
         winds: u.name === "iago" ? [...(IagoWhirlwindFx.active.get(u) ?? [])].map((w) => w.snapshot(ids)) : undefined,
         attack,
+        aurora:attack&&u instanceof Remulo&&u.auroraTarget&&u.followUpFrame()?ids.get(u.auroraTarget):undefined,
         pending: attack && control instanceof AdventureCombat && control.pendingTarget ? ids.get(control.pendingTarget) : undefined,
         burns,
         freezes, binds, recovery: Math.max(0, (u.recoverUntil ?? 0) - now),
@@ -615,6 +616,7 @@ function resumeActor(u: Creature, s: ReturnType<typeof pendingActor>, units: Map
     if (u instanceof Bolor && s.harvestPose) u.resumeHarvest(s.harvestPose)
     if (u instanceof Kirido && s.dual && u.active) u.restoreDual(s.dual.remaining,s.dual.second ? units.get(s.dual.second):undefined)
     if (!replay && s.attack && u.control && !u.frozen && !u.casting) {
+        if(u instanceof Remulo&&s.aurora)u.auroraTarget=units.get(s.aurora)
         const victim = s.pending && units.get(s.pending)
         u.animator.resumeAttack(s.attack, victim ? u.control.beginAttack(victim) : () => {})
     }
