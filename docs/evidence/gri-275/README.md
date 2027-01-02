@@ -1,5 +1,11 @@
 # GRI-275 — Filomena, a Tecelã do Destino
 
+## Correção dos atlas no CI
+
+As quatro metamorfoses mantêm o apoio na linha 56 em repouso e conjuração. Um dos pés fica plantado durante a elevação do outro; no ataque frontal das três primeiras formas, o ajuste do torso evita ultrapassar o chão no quadro de impacto. Considerando todas as ações e direções, o último pixel opaco chegou à linha 57 nas três primeiras formas e à 56 na Rainha.
+
+Os FX de dardo, cuspe e marca variam detalhes pela seed do compositor offline, sem consumir RNG de combate. O teste `FirePilotVisuals` conferiu o round-trip dos recortes, a âncora e a variação determinística. Nos efeitos transitórios corrigidos, a soma do alfa cai do primeiro ao último quadro: impacto, expansão e Catedral, de 100.980 para 46.745; encerramento, de 175.178 para 6.339. A duração dos clipes e as regras de combate foram preservadas.
+
 ## Revisão visual da Catedral (plano 2)
 
 O teste de duelo falhou antes da correção por ausência de vínculo. Agora a Rainha sustenta a teia com uma vítima, sem retorno de dano. A Predadora continua exigindo múltiplos sobreviventes. O teste de abertura letal mantém um inimigo inelegível para que a rodada não encerre imediatamente.

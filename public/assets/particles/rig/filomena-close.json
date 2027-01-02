@@ -2,6 +2,46 @@
   "frames": {
     "filomena-close-0": {
       "frame": {
+        "x": 260,
+        "y": 2,
+        "w": 74,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 11,
+        "w": 74,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-close-1": {
+      "frame": {
+        "x": 92,
+        "y": 2,
+        "w": 84,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 6,
+        "w": 84,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-close-2": {
+      "frame": {
         "x": 2,
         "y": 2,
         "w": 88,
@@ -20,10 +60,10 @@
       "rotated": false,
       "trimmed": true
     },
-    "filomena-close-1": {
+    "filomena-close-3": {
       "frame": {
-        "x": 2,
-        "y": 92,
+        "x": 178,
+        "y": 2,
         "w": 80,
         "h": 80
       },
@@ -40,50 +80,50 @@
       "rotated": false,
       "trimmed": true
     },
-    "filomena-close-2": {
-      "frame": {
-        "x": 2,
-        "y": 174,
-        "w": 72,
-        "h": 72
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "spriteSourceSize": {
-        "x": 12,
-        "y": 12,
-        "w": 72,
-        "h": 72
-      },
-      "rotated": false,
-      "trimmed": true
-    },
-    "filomena-close-3": {
-      "frame": {
-        "x": 2,
-        "y": 248,
-        "w": 64,
-        "h": 64
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "spriteSourceSize": {
-        "x": 16,
-        "y": 16,
-        "w": 64,
-        "h": 64
-      },
-      "rotated": false,
-      "trimmed": true
-    },
     "filomena-close-4": {
       "frame": {
         "x": 2,
-        "y": 314,
+        "y": 92,
+        "w": 70,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 13,
+        "w": 70,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-close-5": {
+      "frame": {
+        "x": 74,
+        "y": 92,
+        "w": 62,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 17,
+        "w": 62,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "filomena-close-6": {
+      "frame": {
+        "x": 138,
+        "y": 92,
         "w": 56,
         "h": 56
       },
@@ -100,10 +140,10 @@
       "rotated": false,
       "trimmed": true
     },
-    "filomena-close-5": {
+    "filomena-close-7": {
       "frame": {
-        "x": 2,
-        "y": 372,
+        "x": 196,
+        "y": 92,
         "w": 48,
         "h": 48
       },
@@ -120,10 +160,10 @@
       "rotated": false,
       "trimmed": true
     },
-    "filomena-close-6": {
+    "filomena-close-8": {
       "frame": {
-        "x": 52,
-        "y": 372,
+        "x": 246,
+        "y": 92,
         "w": 40,
         "h": 40
       },
@@ -140,62 +180,22 @@
       "rotated": false,
       "trimmed": true
     },
-    "filomena-close-7": {
-      "frame": {
-        "x": 2,
-        "y": 422,
-        "w": 34,
-        "h": 34
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "spriteSourceSize": {
-        "x": 31,
-        "y": 31,
-        "w": 34,
-        "h": 34
-      },
-      "rotated": false,
-      "trimmed": true
-    },
-    "filomena-close-8": {
-      "frame": {
-        "x": 38,
-        "y": 422,
-        "w": 26,
-        "h": 26
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "spriteSourceSize": {
-        "x": 35,
-        "y": 35,
-        "w": 26,
-        "h": 26
-      },
-      "rotated": false,
-      "trimmed": true
-    },
     "filomena-close-9": {
       "frame": {
-        "x": 66,
-        "y": 422,
-        "w": 18,
-        "h": 18
+        "x": 288,
+        "y": 92,
+        "w": 32,
+        "h": 32
       },
       "sourceSize": {
         "w": 96,
         "h": 96
       },
       "spriteSourceSize": {
-        "x": 39,
-        "y": 39,
-        "w": 18,
-        "h": 18
+        "x": 32,
+        "y": 32,
+        "w": 32,
+        "h": 32
       },
       "rotated": false,
       "trimmed": true
@@ -240,8 +240,8 @@
     },
     "orientation": "radial",
     "size": {
-      "w": 94,
-      "h": 458
+      "w": 336,
+      "h": 164
     },
     "logical": {
       "w": 96,

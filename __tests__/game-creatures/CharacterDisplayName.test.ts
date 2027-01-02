@@ -113,7 +113,7 @@ describe("nome exibido dos personagens", () => {
         for (const key of REGISTERED_KEYS) {
             const definition = CharacterRegistry.definition(key)
             const current = [definition.profile.abilityName, definition.describe(1)]
-            const unit = { name: key, abilityName: current[0], getAbilityDescription: () => current[1], baseMaxMana: 1, speed: 1, calculateAttackRange: () => 1 } as unknown as Creature
+            const unit = { name: key, abilityName: current[0], getAbilityDescription: () => current[1], abilitySheet: () => ({ evolution: 0 }), baseMaxMana: 1, speed: 1, calculateAttackRange: () => 1 } as unknown as Creature
             // host on this version: details as this version replicates them
             const fromCurrentHost = characterDetails(unit)
             // host on the previous version: it sent its own text as is

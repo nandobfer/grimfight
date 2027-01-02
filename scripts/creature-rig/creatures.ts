@@ -158,7 +158,10 @@ export const CREATURE_RIGS: readonly CreatureRigEntry[] = [
             const rise=action.startsWith('casting')?Math.sin(beat*Math.PI/7):0
             if(pose.bones){
                 pose.bones.torso.sx=1+.045*Math.sin(beat*Math.PI/2)
-                for(const j of [6,7])pose.bones['limb'+j].rot=(pose.bones['limb'+j].rot??0)+(j===6?1:-1)*rise*24
+                // One of the low feet stays planted while the other raises during casting.
+                pose.bones.limb6.rot=(pose.bones.limb6.rot??0)+rise*24
+                if(i<3&&action.startsWith('attacking')&&beat===4)
+                    pose.views={...pose.views,front:{torso:{y:-2}}}
             }
         }
         return {name,kind:'character',rig,skin,poses,skinDir:'assets-src/creatures/filomena',
