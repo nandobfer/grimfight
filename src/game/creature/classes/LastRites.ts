@@ -82,4 +82,38 @@ export function destination(u: Creature, centre: Point, victim?: Creature) {
             if (safe(p)) return p
         }
     }
+    if (!goal) return
+
+    // Narrow gaps can lie entirely between rays. Intersect the edges of the
+    // occupied rectangles expanded by the caster's footprint, near the victim.
+    const left = centre.x-goal.left-ext.right-limit
+    const right = centre.x+goal.right+ext.left+limit
+    const top = centre.y-goal.top-ext.bottom-limit
+    const bottom = centre.y+goal.bottom+ext.top+limit
+    const xs = new Set([centre.x]), ys = new Set([centre.y])
+    if (bounds) {
+        xs.add(bounds.left+ext.left).add(bounds.right-ext.right)
+        ys.add(bounds.top+ext.top).add(bounds.bottom-ext.bottom)
+    }
+    for (const {t,e} of occupied) {
+        const x1=t.x-e.left-ext.right, x2=t.x+e.right+ext.left
+        const y1=t.y-e.top-ext.bottom, y2=t.y+e.bottom+ext.top
+        if (x2<left || x1>right || y2<top || y1>bottom) continue
+        xs.add(x1).add(x2)
+        ys.add(y1).add(y2)
+    }
+    let best: Point | undefined
+    let bestTurn = Infinity
+    for (const x of xs) for (const y of ys) {
+        if (x<left || x>right || y<top || y>bottom) continue
+        const dx=x-centre.x, dy=y-centre.y
+        const a=Math.atan2(dy,dx)
+        const turn=Math.abs(Math.atan2(Math.sin(a-angle),Math.cos(a-angle)))
+        if (turn>=bestTurn || Math.hypot(dx,dy)>contactDistance(a,ext,goal,0)+limit) continue
+        if (safe({x,y})) {
+            best={x,y}
+            bestTurn=turn
+        }
+    }
+    return best
 }

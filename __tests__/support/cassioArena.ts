@@ -95,6 +95,30 @@ export function observeRites(a: ReturnType<typeof setup>, echo: boolean) {
 
 /** Same natural mana cycle and damage pipeline in both modes. */
 export function riteCases(create: typeof setup) {
+    it("finds the narrow landing between rays along the boss's left edge",()=>{
+        const {u,t,scene,addPlayer,charge,frame}=create()
+        scene.arenaBounds={left:0,top:0,right:262,bottom:192}
+        atlasBody(u)
+        u.teleportTo(32,48)
+        t.setScale(3)
+        atlasBody(t)
+        t.teleportTo(166,144)
+        const blocker=addPlayer(MonsterRegistry.create("skeleton",scene),32,116)
+        atlasBody(blocker)
+        blocker.moveLocked=blocker.attackLocked=blocker.manaLocked=true
+        charge()
+        t.facing="right"
+        const move=vi.spyOn(u,"teleportTo")
+        frame(rites.hidden)
+        expect(move).toHaveBeenCalledOnce()
+        expect(position(u)).not.toEqual({x:32,y:48})
+        expect(u.x).toBeGreaterThanOrEqual(32)
+        expect(u.x).toBeLessThanOrEqual(38)
+        expect(u.y).toBeGreaterThanOrEqual(48)
+        expect(u.y).toBeLessThanOrEqual(52)
+        expect(t.health).toBeLessThan(t.maxHealth)
+        frame(rites.exposed)
+    })
     for(const echo of [false,true]) it.each(["boss","common","larger","blocked","surrounded","corner","return"])(
         `two rites: %s, Echo Tempest=${echo}`, scenario=>{
         const a=create()
@@ -205,12 +229,16 @@ export function riteCases(create: typeof setup) {
                     expect(u.y).toBe(t.y)
                 }
             }
+            const impact=position(u)
             const obstacle=scenario==="return"?block(origin.x,origin.y):undefined
             frame(rites.exposed)
             expect(a.now()-start).toBe(rites.hidden+rites.exposed)
             expect(fx.filter(f=>!old.has(f) && f.sprite==="fx-last-rites-shatter")).toMatchObject([{x:t.x,y:t.y-14}])
             checkSafe()
             if(obstacle) {
+                expect(position(u)).not.toEqual(impact)
+                const nearestGap=bodyExtentsOf(obstacle).right+bodyExtentsOf(u).left
+                expect(Math.hypot(u.x-origin.x,u.y-origin.y)).toBeCloseTo(nearestGap)
                 obstacle.setActive(false)
                 u.teleportTo(origin.x,origin.y)
             } else expect(u).toMatchObject(origin)
