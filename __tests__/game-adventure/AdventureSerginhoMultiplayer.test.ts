@@ -5,7 +5,7 @@ import * as fx from '../../src/game/fx/SerginhoFx'
 import {AdventureCombatEvents} from '../../src/game/systems/Adventure/Multiplayer/AdventureCombatEvents'
 import {shadowVisuals} from '../../src/game/fx/visual/EffectVisualRegistry'
 
-it('draws suction and transformation only once across generic and summon replication',()=>{
+it.each([false,true])('draws suction and transformation once across both paths (death before capture: %s)',fatal=>{
     const host=court(), guest=court()
     host.raise().unit.id='summon:1'
     host.raise().unit.id='summon:2'
@@ -25,7 +25,7 @@ it('draws suction and transformation only once across generic and summon replica
             }},
         })
         const combat=new AdventureCombatEvents(scene,{host:authority,send:vi.fn()} as never,[m],new Map(),vi.fn())
-        return {combat,special:new AdventureA10Events(scene,[m]),created}
+        return {combat,special:new AdventureA10Events(scene,[m]),created,active}
     }
     const sender=setup(host,true),receiver=setup(guest,false)
     const effects=['absorb','transform','crown'].map(name=>shadowVisuals.get(name)!)
@@ -35,6 +35,15 @@ it('draws suction and transformation only once across generic and summon replica
         fx.shadowFx(host.m,'crown')
         const [absorb,transform,crown]=effects.map(v=>v.textureKey)
         expect(sender.created).toEqual([absorb,absorb,transform,crown])
+        if(fatal){
+            vi.spyOn(host.m,'onDieFx').mockImplementation(()=>{})
+            host.m.takeDamage(1e6,host.enemy,'normal')
+            expect(host.m.active).toBe(false)
+            expect(host.u.active).toBe(true)
+            expect(host.m.army.field.size).toBe(0)
+            expect(host.m.army.form.bonus).toBeUndefined()
+            guest.m.active=guest.m.visible=false
+        }
         const frame={shots:sender.combat.capture(),special:sender.special.capture()}
         for(let i=0;i<2;i++){
             receiver.combat.apply(frame.shots)
@@ -42,6 +51,16 @@ it('draws suction and transformation only once across generic and summon replica
         }
         expect(receiver.created.sort()).toEqual([absorb,absorb,transform,crown].sort())
         expect(sender.combat.capture(true).map(s=>s[1])).toEqual([crown])
+        if(fatal){
+            expect(receiver.special.minions.size).toBe(0)
+            const reconnect=new AdventureA10Events(guest.scene,[guest.m])
+            reconnect.apply(frame.special,true)
+            reconnect.apply(sender.special.capture())
+            expect(receiver.created).toHaveLength(4)
+            reconnect.dispose()
+            for(const sprite of sender.active)sprite.emit('animationcomplete')
+            expect(sender.special.capture().absorbed).toEqual([])
+        }
     }finally{
         for(const clip of clips)clip.mockRestore()
         for(const side of [sender,receiver]){side.special.dispose();side.combat.dispose()}
@@ -57,7 +76,7 @@ it('shows each cast once when the live and return frames are lost',()=>{
     const a=raise().unit
     a.id='summon:1'
     m.castAbility()
-    const show=vi.spyOn(fx,'shadowFxAt').mockImplementation(()=>{})
+    const show=vi.spyOn(fx,'shadowFxAt').mockReturnValue(undefined)
     try{
         const frame=host.capture()
         peer.apply(frame)
@@ -99,7 +118,7 @@ it('presents suction and return once per shadow and silently restores a full fra
     const suspended=host.capture()
     m.army.form.end()
     const returned=host.capture()
-    const show=vi.spyOn(fx,'shadowFxAt').mockImplementation(()=>{})
+    const show=vi.spyOn(fx,'shadowFxAt').mockReturnValue(undefined)
     try{
         peer.apply(live,true)
         expect(peer.minions.has(a.id)).toBe(true)

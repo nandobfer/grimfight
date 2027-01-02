@@ -54,7 +54,8 @@ type Beam = { owner: number; target: number; sources: number[] }
 type Strand = { start: Point; lateralOffset: number; progress: number }
 type Chain = { id: string; depth: number; left: Strand; right: Strand; end: Point; pull?: number }
 type TideFrame = Point & {owner:number; id:number; angle:number; offensive:boolean}
-type Absorbed = {id:string; owner:number; shadow:string; cast:number; x:number; y:number; depth:number}
+type Absorbed = {id:string; owner:number; shadow:string; cast:number; x:number; y:number; depth:number;
+    visualOnly?:{x:number;y:number;depth:number}}
 type Effects = { minions: Minion[]; beams: Beam[]; chains: Chain[]; tides?:TideFrame[]; absorbed?:Absorbed[] }
 
 /** Only presentation objects live on the peer. No secondary combat groups or physics. */
@@ -95,7 +96,7 @@ export class AdventureA10Events {
             chains: Chain[] = []
         const absorbed:Absorbed[]=[]
         for (const u of this.game.playerTeam.minions.getChildren()) {
-            if(u.royalShadow?.absorbed && u.master?.visible){
+            if(u.royalShadow?.absorbed && u.master?.visible && u.royalShadow.owner.army.form.bonus){
                 absorbed.push({id:u.id,owner:this.actors.indexOf(u.master),shadow:u.royalShadow.data.id,
                     cast:u.royalShadow.owner.army.form.occurrence,x:u.x,y:u.y,depth:u.depth})
             }
@@ -129,6 +130,11 @@ export class AdventureA10Events {
             })
         }
         this.actors.forEach((u, owner) => {
+            const form=u.army?.form
+            if(form?.visual&&!form.bonus){
+                const {cast,target,sources}=form.visual
+                for(const source of sources)absorbed.push({...source,owner,cast,visualOnly:target})
+            }
             if (u.name === 'neryssa') {
                 for (const {state,offensive,target} of (u as Neryssa).currents) {
                     if (!(this.seesTide?.(state) ?? target?.visible)) continue
@@ -151,26 +157,29 @@ export class AdventureA10Events {
         if (!state || !Array.isArray(state.minions) || !Array.isArray(state.beams) || !Array.isArray(state.chains)) return
         // A fast frame can be the first sight of a shadow. Remember the cast across visibility gaps.
         const absorbed=new Map<string,Absorbed>()
-        const transforming=new Set<Creature>()
+        const transforming=new Map<Creature,Pick<Creature,'x'|'y'|'depth'|'visible'>>()
         if(Array.isArray(state.absorbed))for(const a of state.absorbed){
             if(!a||!Number.isSafeInteger(a.owner)||!/^summon:\d+$/.test(a.id)||!Number.isFinite(a.x)||!Number.isFinite(a.y)||
                 !Number.isSafeInteger(a.cast)||a.cast<=0||!Number.isFinite(a.depth)||
                 typeof a.shadow!=='string'||!a.shadow||absorbed.has(a.id))continue
             const owner=this.actors[a.owner], prior=this.minions.get(a.id)
-            if(owner?.name!=='serginho'||!owner.visible)continue
+            const point=a.visualOnly
+            if(point!==undefined&&(!point||![point.x,point.y,point.depth].every(Number.isFinite)))continue
+            if(owner?.name!=='serginho'||(!owner.visible&&(!point||owner.active)))continue
+            const target=point?{...point,visible:true}:owner
             if(prior&&(prior.unit.owner!==a.owner||prior.unit.shadow?.id!==a.shadow))continue
             let seen=this.presented.get(owner)
             if(seen&&seen.cast>a.cast)continue
             if(!seen||seen.cast!==a.cast){
                 seen={cast:a.cast,shadows:new Set()}
                 this.presented.set(owner,seen)
-                if(!sync)transforming.add(owner)
+                if(!sync)transforming.set(owner,target)
             }
-            absorbed.set(a.id,a)
-            if(!sync&&!seen.shadows.has(a.shadow))shadowFxAt(this.game,{...a,visible:true},'absorb',owner)
+            if(!point)absorbed.set(a.id,a)
+            if(!sync&&!seen.shadows.has(a.shadow))shadowFxAt(this.game,{...a,visible:true},'absorb',target)
             seen.shadows.add(a.shadow)
         }
-        for(const owner of transforming)shadowFxAt(this.game,owner,'transform')
+        for(const target of transforming.values())shadowFxAt(this.game,target,'transform')
         const live = new Set<string>()
         if(Array.isArray(state.tides))for(const t of state.tides){
             if(!t || this.actors[t.owner]?.name!=='neryssa'||!Number.isSafeInteger(t.id)||

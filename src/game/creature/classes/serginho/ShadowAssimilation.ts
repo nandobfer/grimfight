@@ -8,6 +8,11 @@ export class ShadowAssimilation {
     bonus?:ReturnType<typeof grants>
     private until=0
     private sequence=0
+    visual?:{
+        cast:number
+        target:{x:number;y:number;depth:number}
+        sources:{id:string;shadow:string;x:number;y:number;depth:number}[]
+    }
     get occurrence(){return this.sequence}
     constructor(private readonly owner:Serginho){}
     get remaining(){return this.bonus?Math.max(0,this.until-combatNow(this.owner.scene)):0}
@@ -20,7 +25,15 @@ export class ShadowAssimilation {
         m.gainShield(b.shield,{healer:m,source:m.abilityName})
         b.shield=m.shield-before
         this.restore(b,duration)
-        shadowFx(m,'transform')
+        const sprite=shadowFx(m,'transform')
+        if(sprite){
+            // The clip can outlive the army. Keep coordinates only, never the suspended units.
+            const visual=this.visual={
+                cast:this.sequence,target:{x:m.x,y:m.y,depth:m.depth},
+                sources:live.map(({unit:u,data})=>({id:u.id,shadow:data.id,x:u.x,y:u.y,depth:u.depth})),
+            }
+            sprite.once('destroy',()=>{if(this.visual===visual)this.visual=undefined})
+        }
         return true
     }
     restore(b:ReturnType<typeof grants>,ms:number){

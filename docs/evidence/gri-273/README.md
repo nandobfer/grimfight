@@ -1,5 +1,9 @@
 # GRI-273 — Serginho, o Monarca das Sombras
 
+## Revisão 4 — morte antes da primeira captura
+
+`__tests__/game-adventure/AdventureSerginhoMultiplayer.test.ts`: com Phaser simulado, um golpe letal após a conjuração dissolve o exército enquanto um aliado continua vivo. Antes, o convidado recebia apenas a coroa. Agora vê também duas sucções e uma transformação, uma única vez. A reconexão é silenciosa e o registro visual expira com o clipe.
+
 ## Revisão 3 — 4 testes aprovados
 
 `__tests__/game-adventure/AdventureSerginhoMultiplayer.test.ts` aplica a captura genérica e o estado das sombras no mesmo quadro, com Phaser simulado. Para duas sombras já absorvidas, o convidado criava quatro sucções e duas transformações. Agora cria duas sucções e uma transformação mesmo com repetição do quadro. A coroa continua na captura genérica, inclusive na sincronização completa.
