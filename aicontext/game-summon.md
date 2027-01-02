@@ -24,7 +24,7 @@ Cada corvo usa a velocidade de ataque de suas próprias réplicas e efeitos ativ
 
 Os corvos podem perseguir a mesma presa. Se o primeiro a eliminar, o segundo redireciona a partir da posição atual, mantendo fase, vulnerabilidade e energia regenerada. Trocas sucessivas não repetem gasto, eventos de conjuração nem som inicial. O som das garras e o efeito de impacto pertencem apenas à vítima atingida.
 
-## Serginho e a Guarda Real (GRI-273)
+## Serginho e a Guarda Real
 
 Na Aventura, as sombras com `DungeonAbility` escolhem alvos pela visibilidade do companheiro e verificam novamente a linha de visão no impacto. Saltos e puxões respeitam a passagem do corpo. O checkpoint guarda o golpe anunciado, sua geometria, o tempo restante e o dano quando definido na preparação. A retomada não escolhe outro alvo nem consome mana. Se a sombra estiver assimilada, o aviso aguarda seu retorno.
 

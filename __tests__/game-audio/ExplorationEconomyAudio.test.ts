@@ -60,7 +60,7 @@ vi.doMock("../../src/game/systems/Adventure/Expedition/ExpeditionRuntime",()=>({
         constructor(game:unknown,config:unknown,_nav:unknown,_party:unknown,_economy:unknown,_session:unknown,_roster:unknown,reload:unknown){
             return Object.assign(Object.create(ExpeditionRuntime.prototype),{
                 config,flow:new AdventureExpedition(),game,composition:()=>"a",reload,
-                party:{humans:[],flushExperience:vi.fn(),snapshot:()=>({members:[]}),experience:{snapshot:vi.fn()}},
+                party:{humans:[],npc:new Map(),flushExperience:vi.fn(),snapshot:()=>({members:[]}),experience:{snapshot:vi.fn()}},
                 roster:{snapshot:()=>({})},plan:{monster:"slime",attacks:[]},economy:{authority:{pendingReturns:()=>[]}},
                 sync:vi.fn(),afterReveal:vi.fn(),dispose:vi.fn(),
             })
@@ -141,7 +141,7 @@ it.each(["voto","debug","erro"])("grava o checkpoint antes de confirmar a descid
     try{
         const runtime=Object.assign(Object.create(ExpeditionRuntime.prototype),{
             config:{floor:1,theme:"dark-dungeon",seed:42,size:"small"},flow:{phase:"won"},
-            party:{humans:[],flushExperience:vi.fn(),snapshot:()=>({members:[]}),experience:{snapshot:vi.fn()}},
+            party:{humans:[],npc:new Map(),flushExperience:vi.fn(),snapshot:()=>({members:[]}),experience:{snapshot:vi.fn()}},
             roster:{snapshot:()=>({})},plan:{monster:"slime"},economy:{authority:{pendingReturns:()=>[]}},
             sync:vi.fn(),reload:vi.fn(),
         })

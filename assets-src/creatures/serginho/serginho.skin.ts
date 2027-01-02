@@ -36,7 +36,7 @@ export function monarch(name:string){
                 const rx=side?[-36,-20,15,20,0,-40,-96,-63][i]:[-30,-42,-48,-26,0,38,90,54][i]
                 const a=cast?[-30,-50,-65,-80,-60,-45,-30][i]:attack?(side?rx:-rx):-30
                 maps[view]={left:{x:step*(side?6:2),y:-Math.max(0,step)*4,rot:step*10},right:{x:-step*(side?6:2),y:Math.min(0,step)*4,rot:-step*10},
-                    coat:{sx:ascended?1.06:1,y:bob,rot:step*2},head:{y:bob,rot:attack?s*3:0},arm:sleeve(x,y,41,bob),off:sleeve(hx,hy,23,bob),
+                    coat:{sx:ascended?1.06:1,y:bob-3,rot:step*2},head:{y:bob,rot:attack?s*3:0},arm:sleeve(x,y,41,bob),off:sleeve(hx,hy,23,bob),
                     eclipse:{x:x-32,y:y-38,sx:size,sy:size,rot:s*r},hand:{x:hx-32,y:hy-38},
                     crown:{y:3+bob*.6},aurora:{x:hx-32,y:hy-38,sx:size,sy:size,rot:a}}
             }

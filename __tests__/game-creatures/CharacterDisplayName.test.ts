@@ -20,7 +20,7 @@ import type { Creature } from "../../src/game/creature/Creature"
 
 /** The text the previous version built: the same sentence with the former names. */
 const previousVersionText = (text: string) =>
-    Object.entries(CHARACTER_DISPLAY_NAMES).reduce((t, [k, name]) => k === "abel" ? t : t.replaceAll(name, k[0].toUpperCase() + k.slice(1)), text.replace("Gnu's Rage", "Guinsoo's Rage"))
+    Object.entries(CHARACTER_DISPLAY_NAMES).reduce((t, [k, name]) => name.includes(", ") ? t : t.replaceAll(name, k[0].toUpperCase() + k.slice(1)), text.replace("Gnu's Rage", "Guinsoo's Rage"))
 
 /** What the character sheet shows of the replicated ability: as received (previous version) or localized (this version). */
 const sheetText = (version: "previous" | "current", details: { ability: string; description: string }) =>
@@ -31,7 +31,7 @@ const REGISTERED_KEYS = [
     "mordred", "maximus", "laherce", "megumin", "jadis", "lizwan", "zairon", "grok", "statikk", "helyna", "arthas",
     "vania", "banguela", "frank", "reno", "dracula", "rukia", "ymir", "chichi", "lalatina", "melo", "freud", "fandral",
     "rokmora", "ragnaros", "yue", "jacrost", "melisandre", "dranho", "robilton", "silvia", "clover", "saulo", "lucio",
-    "abel", "bolor", "nala", "antonio", "maricuri", "rodolfo", "sorita", "iago", "edno", "neryssa", "godric", "cassio", "silvano", "uriel", "luna", "kirido",
+    "abel", "bolor", "nala", "antonio", "maricuri", "rodolfo", "sorita", "iago", "edno", "neryssa", "godric", "cassio", "silvano", "uriel", "luna", "kirido", "serginho",
 ]
 
 /** Franchise names the player must no longer see. */
@@ -70,6 +70,9 @@ describe("nome exibido dos personagens", () => {
         expect(characterDisplayName("megumin")).toBe("Megamin")
         expect(characterDisplayName("abel")).toBe("Abel, o Flagelante")
         expect(localizeCharacterText("Abel, o Flagelante")).toBe("Abel, o Flagelante")
+        expect(characterDisplayName("serginho")).toBe("Serginho, o Monarca das Sombras")
+        expect(localizeCharacterText("Serginho, o Monarca das Sombras")).toBe("Serginho, o Monarca das Sombras")
+        expect(localizeCharacterText("Serginho assimila a própria sombra.")).toBe("Serginho assimila a própria sombra.")
         expect(characterDisplayName("rokmora")).toBe("Rokmora")
         expect(characterDisplayName("luna")).toBe("Luna")
         expect(renamedCharacter("skeleton")).toBeUndefined()

@@ -439,7 +439,7 @@ O corvo mantém a presa enquanto ela estiver válida. Se ela morrer antes do imp
 
 O Espadachim Negro combina Swift e Destiny. Instinto de Combate tenta esquivar de cada básico individual antes de qualquer contato e, se falhar, apara seu dano principal. Empunhadura Dupla desembainha Aurora, suspende o ganho de mana e acrescenta um golpe físico independente contra a vítima de Eclipse. Morte, fim de combate e expiração encerram a postura. Congelamento interrompe a sequência.
 
-## Serginho e a Guarda Real (GRI-273)
+### Serginho e a Guarda Real
 
 A Assimilação mantém a mana zerada até o término da forma, inclusive após o clipe de conjuração e durante recálculos de atributos. O ganho recusado é descartado. A regeneração volta no quadro seguinte, respeitando os bloqueios externos e a duração original dos itens.
 

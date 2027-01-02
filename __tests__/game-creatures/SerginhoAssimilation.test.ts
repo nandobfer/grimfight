@@ -48,7 +48,12 @@ it('keeps exactly the same Guinsoo stacks after repeated transformations',()=>{
         expect(m.attackSpeed).toBeGreaterThan(base)
         return m.attackSpeed
     }
-    expect(run(true)).toBeCloseTo(run(false),10)
+    vi.stubGlobal('localStorage',{getItem:()=>null,setItem:vi.fn(),removeItem:vi.fn()})
+    try{
+        expect(run(true)).toBeCloseTo(run(false),10)
+    }finally{
+        vi.unstubAllGlobals()
+    }
 })
 
 it('releases division locks when the splash expires while absorbed',()=>{
