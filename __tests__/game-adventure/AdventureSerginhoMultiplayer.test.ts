@@ -1,5 +1,6 @@
 import {court} from '../support/serginho'
 import {Serginho} from '../../src/game/creature/classes/Serginho'
+import type {Creature} from '../../src/game/creature/Creature'
 import {expect,it,vi} from 'vitest'
 import {AdventureA10Events} from '../../src/game/systems/Adventure/Multiplayer/AdventureA10Events'
 import * as fx from '../../src/game/fx/SerginhoFx'
@@ -25,9 +26,45 @@ function setup({scene,m,enemy}:ReturnType<typeof court>,authority:boolean){
             }},
         })
         const send=vi.fn()
-        const combat=new AdventureCombatEvents(scene,{host:authority,send} as never,[m,enemy],new Map(),vi.fn())
-        return {combat,special:new AdventureA10Events(scene,[m,enemy]),created,active,send}
+        const actors:Creature[]=[m,enemy]
+        const combat=new AdventureCombatEvents(scene,{host:authority,send} as never,actors,new Map(),vi.fn())
+        return {combat,special:new AdventureA10Events(scene,actors),created,active,send,actors}
 }
+
+it.each(['enemy','ally','expired'])('resolves a missing Slime half index after the extraction arrives: %s',kind=>{
+    const host=court(),guest=court()
+    const half=host.foe('slime')
+    const replica=kind==='ally'?guest.m:guest.foe('slime')
+    const sender=setup(host,true),receiver=setup(guest,false)
+    const show=vi.spyOn(fx,'shadowFx').mockReturnValue(undefined)
+    const clock=vi.spyOn(performance,'now').mockReturnValue(100)
+    try{
+        const index=100003
+        half.id='king:slime:1'
+        sender.actors[index]=half
+        host.scene.events.emit('adventure-result',host.m,{kind:'extraction',result:'Soberana',floor:host.scene.floor},half)
+        const result=sender.send.mock.calls.at(-1)![1]
+        expect(result.outcome.victim).toBe(index)
+        expect(receiver.actors[index]).toBeUndefined()
+        receiver.combat.receive(result)
+        receiver.combat.revealAudio(1,new Set([guest.enemy]))
+        expect(show).not.toHaveBeenCalled()
+        if(kind==='expired')clock.mockReturnValue(101+replicaAudioWindowMs)
+        if(kind!=='ally')replica.id=half.id
+        receiver.actors[index]=replica
+        receiver.combat.revealAudio(2,new Set([replica]))
+        const expected=kind==='enemy'?['extract','rise']:[]
+        expect(show.mock.calls.map(c=>c[1])).toEqual(expected)
+        receiver.combat.receive({...result,seq:result.seq+1})
+        receiver.combat.revealAudio(3,new Set([replica]))
+        expect(show.mock.calls.map(c=>c[1])).toEqual(expected)
+        for(const [victim] of show.mock.calls)expect(victim).toBe(replica)
+    }finally{
+        show.mockRestore()
+        clock.mockRestore()
+        for(const side of [sender,receiver]){side.special.dispose();side.combat.dispose()}
+    }
+})
 
 it('returns a shadow once when Deatheater interrupts the cast before the first snapshot',()=>{
     const host=court(),guest=court()

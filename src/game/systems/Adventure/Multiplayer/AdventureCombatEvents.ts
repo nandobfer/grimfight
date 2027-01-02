@@ -208,7 +208,7 @@ export class AdventureCombatEvents {
         for (const arrow of this.lunarFlight) if (arrow.active) syncLunarTrail(arrow)
     }
     private pending = new Map<number, { event: CombatEvent; expires: number }>()
-    private extractions=new Map<Creature,{world:number;floor:number;rise:boolean;expires:number}>()
+    private extractions=new Map<number,{world:number;floor:number;rise:boolean;expires:number}>()
     private extractionFrame=new WeakMap<Creature,number>()
     private world = 0
     private readonly recentFrames = new Map<number,number>()
@@ -419,7 +419,7 @@ export class AdventureCombatEvents {
         if(seq>this.world && !this.recentFrames.has(seq)) this.noteAudioFrame(seq)
         this.world = seq
         this.observed = observed
-        for(const victim of this.extractions.keys())this.presentExtraction(victim)
+        for(const index of this.extractions.keys())this.presentExtraction(index)
         this.poison.reveal(observed)
         this.game.audioDirector?.revealedFlights?.()
         for(const [occurrence,{index,point}] of this.recovering){
@@ -597,15 +597,19 @@ export class AdventureCombatEvents {
     }
     // Reliable results and fast world frames can arrive in either order. Use the same
     // frame deadline and post-reveal visibility as the other replicated combat cues.
-    private presentExtraction(victim:Creature){
-        const {world,floor,rise,expires}=this.extractions.get(victim)!
+    private presentExtraction(index:number){
+        const {world,floor,rise,expires}=this.extractions.get(index)!
         if(floor!==this.game.floor||world<=this.resync||performance.now()>=expires||
             (world<=this.world&&!this.recentAction(world))){
-            this.extractions.delete(victim)
+            this.extractions.delete(index)
             return
         }
-        if(world>this.world||!this.observed?.has(victim)||!victim.visible)return
-        this.extractions.delete(victim)
+        // A Slime half may only be registered when a later frame reconciles extras.
+        const victim=this.actors[index]
+        if(world>this.world||!victim||!this.observed?.has(victim)||!victim.visible)return
+        this.extractions.delete(index)
+        if(victim.team!==this.game.enemyTeam||world<=(this.extractionFrame.get(victim)??0))return
+        this.extractionFrame.set(victim,world)
         shadowFx(victim,'extract')
         if(rise)shadowFx(victim,'rise')
     }
@@ -751,13 +755,12 @@ export class AdventureCombatEvents {
         if (e.action === "result" && e.outcome) {
             const o = e.outcome
             if(o.kind==='extraction'){
-                const v=this.actors[o.victim]
-                if(u.name==='serginho'&&o.floor===this.game.floor&&Number.isSafeInteger(o.victim)&&v&&v.team===this.game.enemyTeam&&
+                const index=o.victim
+                if(u.name==='serginho'&&o.floor===this.game.floor&&Number.isSafeInteger(index)&&index>=0&&
                     e.world!==undefined&&Number.isSafeInteger(e.world)&&e.world>this.resync&&
-                    ['Falha','Comum','Elite','Soberana'].includes(o.result)&&e.world>(this.extractionFrame.get(v)??0)){
-                    this.extractionFrame.set(v,e.world)
-                    this.extractions.set(v,{world:e.world,floor:o.floor,rise:o.result!=='Falha',expires:performance.now()+replicaAudioWindowMs})
-                    this.presentExtraction(v)
+                    ['Falha','Comum','Elite','Soberana'].includes(o.result)&&e.world>(this.extractions.get(index)?.world??0)){
+                    this.extractions.set(index,{world:e.world,floor:o.floor,rise:o.result!=='Falha',expires:performance.now()+replicaAudioWindowMs})
+                    this.presentExtraction(index)
                 }
                 return
             }
