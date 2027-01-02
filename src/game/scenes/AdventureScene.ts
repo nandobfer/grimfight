@@ -227,6 +227,7 @@ export class AdventureScene extends Game {
             this.spawn(u, point.x, point.y)
             if (!freeSpawn(u.body, this.geometry.floor, this.party.map(p => p.unit.body))) throw Error('Entrada ocupada')
             const p = new Participant(u, name as Pilot, encounter, this.sight, m.hero!)
+            u.adventureSeat=p.seat
             if (u.bond) u.bond.seat = p.seat
             this.party.push(p)
             this.living.push(u)

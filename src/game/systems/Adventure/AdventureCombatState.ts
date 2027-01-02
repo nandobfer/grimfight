@@ -17,7 +17,7 @@ export class AdventureCombatState {
         while (this.recasts.length && this.recasts[0].due <= now) {
             const { multiplier, prepared } = this.recasts.shift()!
             const u = this.unit
-            if (!u.active || u.frozen || u.health <= 0 || u.scene?.state !== "fighting") continue
+            if (u.name==="remulo" || !u.active || u.frozen || u.health <= 0 || u.scene?.state !== "fighting") continue
             const release = prepared?.()
             try {
                 if (u.castAbility(multiplier) !== false) u.emit("sorcerer-recast")
@@ -96,7 +96,7 @@ export class AdventureCombatState {
         if (expiring) {
             this.deadline = 0
             this.arcane.bonus = this.arcane.hits = this.arcane.elapsed = 0
-            if(this.unit.name==="maximus" || this.unit.name==="kirido")this.unit.emit("disengaged")
+            if(this.unit.name==="maximus" || this.unit.name==="kirido" || this.unit.name==="remulo")this.unit.emit("disengaged")
             this.expire()
         }
     }

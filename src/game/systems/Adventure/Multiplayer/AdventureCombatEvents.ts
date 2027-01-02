@@ -1,4 +1,5 @@
 import { technique, type PhysicalCue } from "../../Audio/PhysicalHeroAudioCatalog"
+import {abilityCasters} from "../../../creature/components/AbilityCaster"
 import type { AdventureA10Events } from "./AdventureA10Events"
 import { AdventurePoisonAudio,type Attribution } from "./AdventurePoisonAudio"
 import { replicaAudioWindowMs } from "../../Audio/AudioDirector"
@@ -319,8 +320,10 @@ export class AdventureCombatEvents {
     private action = (actor: Creature, event:Cue, point:Point, volley:boolean, target?: Creature, occurrence?:number,step?:number,allies?:Creature[],decision?:Resolution,outcome?:Outcome) => {
         const summon=actor.master && /^summon:\d+$/.test(actor.id)?actor.id:undefined
         const victimSummon=target?.master && /^summon:\d+$/.test(target.id)?target.id:undefined
-        const index = this.actors.indexOf(summon?actor.master!:actor)
-        const victim = target?.visible ? this.actors.indexOf(victimSummon?target.master!:target) : -1
+        const source=summon?actor.master!:actor
+        const recipient=victimSummon?target!.master!:target
+        const index = this.actors.indexOf(abilityCasters.get(source)??source)
+        const victim = target?.visible && recipient ? this.actors.indexOf(abilityCasters.get(recipient)??recipient) : -1
         if(target && victim<0) return
         if (index<0 || !actor.visible) return
         if(event==="aegisHum" && occurrence)this.barriers.set(occurrence,{index,point})

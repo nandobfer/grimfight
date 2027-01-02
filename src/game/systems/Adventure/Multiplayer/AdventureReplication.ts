@@ -16,6 +16,7 @@ import { AdventureUrielEffects } from "./AdventureUrielEffects"
 import type { Game } from "../../../scenes/Game"
 import type { Creature } from "../../../creature/Creature"
 import { Character } from "../../../creature/character/Character"
+import { Remulo } from "../../../creature/classes/Remulo"
 import { characterDisplayName } from "../../../creature/CharacterDisplayName"
 import { AdventureCombatEvents, stateFrequency, type Shot } from "./AdventureCombatEvents"
 import type { AdventureSession } from "./AdventureSession"
@@ -77,6 +78,8 @@ type Frame = {
     dual?:number[]
     blades?:[number,BladeSnapshot][]
     fervor?:[number,FervorState][]
+    vortices?:number[]
+    suction?:Record<number,ReturnType<Remulo["suctionState"]>>
     sentAt?:number
     floor?:number
     fire?:unknown
@@ -472,6 +475,8 @@ export class AdventureReplication {
             blades:full && !this.ended ? actors.filter(([i])=>this.actors[i].name==="kirido" && this.actors[i].active)
                 .map(([i])=>[i,captureBlades(this.actors[i])]) : undefined,
             fervor:fervor.length?fervor:undefined,
+            vortices:this.actors.flatMap((u,i)=>u instanceof Remulo&&u.devouring&&u.visible?[i]:[]),
+            suction:Object.fromEntries(this.actors.flatMap((u,i)=>u instanceof Remulo&&u.visible?[[i,u.suctionState()] as const]:[])),
             special:this.special.capture(),
             solar:this.solar.capture(),
             extras: [...this.extras.values()],
@@ -645,6 +650,10 @@ export class AdventureReplication {
                 u.casting=phase==="prayer"
                 const texture=phase==="active"?"godric_fervor":"godric"
                 if(u.texture.key!==texture)u.setTexture(texture,frame)
+            }
+            if(u instanceof Remulo){
+                u.replicaVortex(alive&&hp>0&&Array.isArray(f.vortices)&&f.vortices.includes(i))
+                if(alive&&hp>0)u.replicaSuction(f.suction?.[i]??[])
             }
             u.setFrame(frame).setRotation(rotation)
             u.hud?.showHealth()

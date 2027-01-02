@@ -1,3 +1,4 @@
+import {CombatThreatRegistry} from "../../systems/CombatThreats/CombatThreatRegistry"
 import { SoulParticles } from "../../fx/SoulParticles"
 import { VitalDrainChannel } from "../../fx/VitalDrainChannel"
 import { drainReturn, occurrenceId } from "../../systems/Audio/CombatAudio"
@@ -159,7 +160,10 @@ export class SkeletonDrainer extends Skeleton {
             },
         })
         this.once("frozen", interrupt)
+        const threats=CombatThreatRegistry.of(this.scene)
         drain.start()
+        if(threats.intercept(this,target)){interrupt();return}
+        lifeDrain.once("destroy",threats.track(this,target,interrupt))
         if (!saved && audible) director?.emit("soulLink",target,this,false,target,id)
         if (saved) {
             drain.totalTimePassed = saved.totalTimePassed

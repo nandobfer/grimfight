@@ -24,9 +24,9 @@ export function clearPath(u: Creature, p: Point, walls: Obstacles) {
             : walls
     return !nearby.some((w) => entryFraction(from, to, w, e.left + e.right - 0.002, e.top + e.bottom - 0.002) !== Infinity)
 }
-export function landing(u: Creature, t: Creature, walls: Obstacles) {
+export function landing(u: Creature, t: Creature, walls: Obstacles, abilityOwner=u.name) {
     const angle =
-        u.name === "mordred" ? { up: Math.PI / 2, down: -Math.PI / 2, left: 0, right: Math.PI }[t.facing] : Math.atan2(u.y - t.y, u.x - t.x)
+        abilityOwner === "mordred" ? { up: Math.PI / 2, down: -Math.PI / 2, left: 0, right: Math.PI }[t.facing] : Math.atan2(u.y - t.y, u.x - t.x)
     for (const offset of [0, 1, -1, 2, -2, 3, -3, 4]) {
         const a = angle + (offset * Math.PI) / 4
         const p = { x: t.x + Math.cos(a) * 42, y: t.y + Math.sin(a) * 42 }
@@ -45,6 +45,7 @@ export class AdventureDisplacement {
     constructor(
         private u: Creature,
         private walls: Obstacles,
+        private readonly bodyOwner: Creature = u,
     ) {}
     start(target: Creature, end: Point, count = 1, original = target, catLeap = false, restored = false) {
         const u = this.u
@@ -100,7 +101,7 @@ export class AdventureDisplacement {
             this.stop()
             return true
         }
-        if (k === 1 && u.scene.combatProximity.queryCircle(p.x, p.y, 32, []).some((v) => v !== u && v.active)) {
+        if (k === 1 && u.scene.combatProximity.queryCircle(p.x, p.y, 32, []).some((v) => v !== this.bodyOwner && v.active)) {
             this.stop()
             return true
         }
@@ -136,7 +137,7 @@ export class AdventureDisplacement {
                           .filter((t) => u.control?.local?.(t))
                     : []
             const next = options.length ? Phaser.Math.RND.pick(options) : original
-            const pos = u.control.local?.(next) && landing(u, next, this.walls)
+            const pos = u.control.local?.(next) && landing(this.bodyOwner, next, this.walls,u.name)
             if (pos) this.start(next, pos, options.length ? count - 1 : 0, original)
         }
         if (this.step === s) this.stop()

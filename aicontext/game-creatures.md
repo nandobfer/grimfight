@@ -1,5 +1,9 @@
 # Game Creatures
 
+## Remulo
+
+`Remulo` guarda uma entrada por aliado real derrotado. `GeneticMemory` classifica as ativas e fixa o fim da fila no início da conjuração. Uma morte posterior concede atributos imediatamente e entra na próxima fila. `Replay` mantém o estado particular de cada doador e delega a execução à habilidade original quando possível. O contexto usa um proxy sobre o combatente, com campos locais explícitos; ao mudar uma ativa, confira seus inicializadores de instância, pré-requisitos e ações pendentes em `Replay` e `AdventurePendingCombat`. Passivas e a própria sequência de Remulo ficam fora da fila.
+
 ### Cássio · Últimos Ritos
 
 O sumiço oculta também os ícones equipados. Ao reaparecer, Cássio libera o bloqueio de mira do ritual. Se Night Edge ativar em seguida, a proteção do item segue seu próprio prazo, inclusive após retorno e retomada da Aventura. A preferência pela vítima sobrevivente acompanha o encontro enquanto o controlador verifica alcance e mira a cada decisão.

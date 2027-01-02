@@ -191,7 +191,8 @@ export class Antonio extends Character {
         for (const ant of this.antlings) ant.visual.setVisible(false)
     }
 
-    private readonly resumeBrood = () => {
+    private readonly resumeBrood = () => this.restoreBrood()
+    private restoreBrood(){
         for (const [target, state] of this.eggs) this.showEggs(target, state.eggs)
         for (const ant of this.antlings) ant.visual.setVisible(true)
     }
@@ -202,7 +203,8 @@ export class Antonio extends Character {
         this.infestation.show(target, count)
     }
 
-    private readonly clearBrood = () => {
+    private readonly clearBrood = () => this.releaseBrood()
+    private releaseBrood(){
         this.round?.dispose()
         this.round = undefined
         this.clearAnts()

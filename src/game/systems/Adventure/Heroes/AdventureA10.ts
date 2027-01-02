@@ -1,4 +1,5 @@
 export const a10 = {
+    remulo: "Belzebu e Memória Genética",
     zairon: "Invocação de esqueletos",
     luna: "Sacerdotisa da Lua · três aspectos",
     helyna: "Cura e transformação",

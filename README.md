@@ -1,5 +1,7 @@
 # Grim Fight
 
+**Remulo · Destiny / Cleric** está disponível na Torre e na Aventura. Belzebu protege o grupo e a Memória Genética repete as ativas dos aliados assimilados. Veja [cenários de teste, retrato e animações](docs/evidence/gri-274/README.md).
+
 **Uriel, o Arcanjo da Purificação**, está disponível na Torre e na Aventura. A alabarda atinge vários alvos à frente, a aura cresce com o portador e o fogo da conjuração permanece no chão. [Capturas, medições e roteiro de avaliação](docs/evidence/gri-270/README.md).
 
 **Cássio, o Devoto Velado** — [roteiro e capturas de Últimos Ritos na Torre Infinita e na Aventura](docs/evidence/gri-269/README.md).

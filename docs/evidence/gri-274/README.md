@@ -1,0 +1,29 @@
+# GRI-274 · Remulo
+
+[Retrato ampliado](remulo-portrait-4x.png) · [Tamanhos](remulo-portrait-sizes.png) · [Quadros em 1×](remulo-sheet-1x.png) · [Quadros em 4×](remulo-sheet-4x.png)
+
+O exportador produziu um atlas de 1324 × 1318 para Remulo, com cerca de 6,7 MiB em RGBA. Os gestos de metamorfose são três amostras de conjuração por direção de cada visual. A essência usa o orbe do disparo. No quadro lógico de 64 px, o núcleo está em (32, 32), com raio de colisão 5 e deslocamento (27, 27). Unidades adjacentes, invocações e outros alvos que cruzem o voo não substituem o alvo registrado.
+
+## Cenários de conferência
+
+1. Na preparação da Torre, selecione `remulo` no debug de personagens. Com vagas disponíveis, use **Memória Genética** para incluir Abel, Kirido e Jacrost. Deixe os aliados na frente e confira na ficha a ordem das baixas. Observe duas conjurações e compare os ataques preparados. Use **Cleric 6** em uma formação com espaço suficiente para conferir a sinergia.
+2. Contra arqueiros, piromantes e criomantes, observe o disparo contra outro aliado, a abóbora e o aviso antes e durante Belzebu. Verifique também a recuperação do chefe após absorver um especial e a continuidade dos ataques básicos.
+3. Na Aventura, selecione Remulo ou recrute-o por afinidade. Salve durante uma metamorfose, continue, confira a vida e o cursor da fila e saia do combate. No convidado, confira a trajetória de sucção após reconectar.
+
+## Verificações no servidor
+
+Cada arquivo foi executado isoladamente com `pnpm exec vitest run`:
+
+| Arquivo | Casos aprovados |
+| --- | ---: |
+| `__tests__/game-creatures/RemuloAssimilation.test.ts` | 13 |
+| `__tests__/game-creatures/RemuloReplays.test.ts` | 41 |
+| `__tests__/game-adventure/AdventureRemuloResume.test.ts` | 4 |
+| `__tests__/game-adventure/AdventureA14Roster.test.ts` | 1 |
+| `__tests__/creature-rig/RemuloRig.test.ts` | 2 |
+
+O suporte `godric` inicializa a cena com Phaser simulado antes dos registries dependentes. Os 40 casos parametrizados verificam entrada na sequência, captura de estado, identidade e descarte. O aviso de listeners simultâneos aparece na salva de Lucio; a contagem do EventBus volta ao valor inicial em cada caso. Abel e Kirido foram exercitados juntos em duas conjurações. A retomada de Jacrost preservou a fase anterior ao impacto sem nova conjuração.
+
+Ao remover em conjunto a restrição de alvo, a conversão do raio, a sincronização de escala e profundidade e o cancelamento lógico, seis testes falharam. Após restaurar o código, os 13 passaram. `pnpm atlas:creatures --check`, `pnpm atlas:fx --check` e `pnpm check:assets` passaram.
+
+Ainda falta comparar os resultados finais de cada ativa com o doador em todas as posturas, verificar todas as famílias de ameaça e testar os cenários acima em jogo renderizado e em cooperativo real. As folhas são saídas do exportador. Não houve captura de navegador. Suíte completa, TypeScript e build ficam para o GitHub Actions.

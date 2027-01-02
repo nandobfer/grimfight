@@ -17,6 +17,7 @@ import type { ExpeditionRuntime } from "./ExpeditionRuntime"
 import type { ActorState, FloorState } from "./AdventureFloorState"
 import { AdventurePersistence, checkpointSources } from "./AdventurePersistence"
 import { flights, launch, pendingCombat, resumeCombat } from "./AdventurePendingCombat"
+import {Remulo} from "../../../creature/classes/Remulo"
 
 export class AdventureFloorSnapshot {
     private db?: AdventurePersistence
@@ -52,6 +53,7 @@ export class AdventureFloorSnapshot {
             ids = new Map([...units].map(([id, u]) => [u, id])),
             actors: ActorState[] = []
         const now = this.flow.ruler.scene.combatClock.nowMs
+        for(const [id,u] of units)if(u instanceof Remulo)u.bindReplayIds(ids,id)
         for (const p of party.humans) {
             const wallet = authority.players.get(p.encounter.playerId)!
             roster.seat(p.seat).wallet = { ...wallet, playerId: p.seat }
@@ -215,6 +217,7 @@ export class AdventureFloorSnapshot {
             u.revivalProtectionUntil = a.protection ? now + a.protection : 0
             if (battle && a.id === "king" && !s.expedition.group) this.flow.group.begin()
             u.setActive(a.active).setVisible(a.active)
+            if(u instanceof Remulo&&a.actions.memory)u.restoreMemory(a.actions.memory)
             u.body.enable = a.active
             u.hud?.setVisible(a.active)
             if (a.active) {

@@ -1,0 +1,299 @@
+import type {Game} from "../../scenes/Game"
+import {Character} from "../character/Character"
+import type {CharacterSheet} from "../character/CharacterSheet"
+import type {Creature} from "../Creature"
+import {GelatinOrb} from "../../objects/Projectile/GelatinOrb"
+import {CombatThreatRegistry,vortexMs} from "../../systems/CombatThreats/CombatThreatRegistry"
+import {GeneticMemory,hasActive,type Memory} from "./remulo/GeneticMemory"
+import {Replay} from "./remulo/Replay"
+import {remuloVisuals} from "../../fx/visual/EffectVisualRegistry"
+import {combatDelta} from "../../systems/CombatClock"
+import {CharacterRegistry} from "../CharacterRegistry"
+
+export class Remulo extends Character {
+    static override readonly profile={
+        baseMaxHealth:400,baseAttackDamage:25,baseAbilityPower:50,baseArmor:10,
+        baseAttackSpeed:.8,baseAttackRange:3,baseMaxMana:90,abilityName:"Belzebu e Memória Genética",
+    }
+    static override describeAbility(s:CharacterSheet){
+        return `[primary.main:Grande Assimilador] — Na primeira morte de cada aliado, guarda a habilidade ativa e absorve parte da [success.main:vida máxima], do [error.main:AD] e do [info.main:AP] até o fim do combate. Melhor d20 de [primary.main:Destiny] (${s.destinyRolls} tentativas): 1–5: 10%, 6–10: 20%, 11–15: 30%, 16–19: 50%, 20: 100%.\n[primary.main:Belzebu] — Devora projéteis e magias inimigas por ${vortexMs/1000}s, protegendo toda a equipe.\n[primary.main:Memória Genética] — Assume a forma de cada aliado assimilado e usa suas ativas em ordem, com os próprios atributos.`
+    }
+    readonly memory=new GeneticMemory()
+    private cleric={hp:0,ad:0,ap:0}
+    private prepared=false
+    private recordCleric=(hp:number,ad:number,ap:number)=>{
+        this.cleric.hp+=hp
+        this.cleric.ad+=ad
+        this.cleric.ap+=ap
+    }
+    override getAbilityDescription(){
+        const base=super.getAbilityDescription()
+        if(!this.memory?.entries.length)return base
+        let hp=0,ad=0,ap=0
+        const names=this.memory.entries.map(m=>{
+            hp+=m.hp;ad+=m.ad;ap+=m.ap
+            if(!hasActive(m))return
+            const name=CharacterRegistry.definition(m.name).displayName
+            return m===this.memory.current?`[primary.main:▶ ${name}]`:name
+        })
+        return `${base}\nAssimilação: [success.main:+${Math.round(hp)} vida] · [error.main:+${Math.round(ad)} AD] · [info.main:+${Math.round(ap)} AP]\n${names.filter(Boolean).join(" → ")}`
+    }
+    private readonly effects=new Map<Memory,Replay>()
+    override get isInvulnerable(){
+        if(this.effects)for(const effect of this.effects.values())if(effect.hidden)return true
+        return super.isInvulnerable
+    }
+    private vortex?:Phaser.GameObjects.Sprite
+    private serial=0
+    private pulls=new Map<Phaser.GameObjects.Sprite,{id:number;x:number;y:number;start:number;duration:number}>()
+    suctionState(){
+        const now=this.scene.combatClock.nowMs
+        return Array.from(this.pulls.values(),({id,x,y,start,duration})=>({id,x,y,elapsed:now-start,duration}))
+            .filter(p=>p.elapsed<p.duration)
+    }
+    replicaSuction(rows:ReturnType<Remulo["suctionState"]>){
+        if(!this.scene.isAdventureReplica||!Array.isArray(rows))return
+        for(const p of rows){
+            if(!p||!Number.isSafeInteger(p.id)||p.id<=this.serial||![p.x,p.y,p.duration,p.elapsed].every(Number.isFinite)||
+                p.duration<200||p.duration>450||p.elapsed<0||p.elapsed>=p.duration)continue
+            this.serial=p.id
+            this.spawnPull(p.x,p.y,p.duration,p.elapsed)
+        }
+    }
+    private get threats(){return CombatThreatRegistry.of(this.scene)}
+    constructor(scene:Game,id:string){
+        super(scene,"remulo",id)
+        this.mana=20
+        this.on("died",this.suspend)
+        this.on("revived",this.resume)
+        this.on("disengaged",this.clearMemory)
+        this.on("suction",this.pull)
+        this.on("cleric-grant",this.recordCleric)
+        scene.events.on("gamestate",this.change)
+        scene.events.once("shutdown",this.clearMemory)
+        this.once("destroy",()=>{
+            this.clearMemory()
+            this.off("cleric-grant",this.recordCleric)
+            scene.events.off("gamestate",this.change)
+            scene.events.off("shutdown",this.clearMemory)
+            this.off("suction",this.pull).off("died",this.suspend).off("revived",this.resume).off("disengaged",this.clearMemory)
+        })
+    }
+    private change=(state:string)=>{if(state==="idle")this.clearMemory()}
+    private suspended=false
+    private suspend=()=>{
+        this.interrupt()
+        if(this.suspended)return
+        this.suspended=true
+        for(const m of this.memory.entries)this.applyMemory(m,-1)
+        this.applyMemory(this.cleric,-1)
+    }
+    private resume=()=>{
+        if(!this.suspended)return
+        this.suspended=false
+        this.rebuildPassive()
+    }
+    private interrupt=()=>{
+        this.memory.stop()
+        for(const m of this.memory.entries){
+            m.armed=undefined
+            m.dual=undefined
+            m.form=undefined
+        }
+        this.threats.close(this)
+        this.hideVortex()
+        for(const r of this.effects.values())r.dispose()
+        this.effects.clear()
+        this.casting=false
+    }
+    private clearMemory=()=>{
+        this.suspend()
+        this.suspended=false
+        this.cleric={hp:0,ad:0,ap:0}
+        this.memory.entries=[]
+        this.health=Math.min(this.health,this.maxHealth)
+    }
+    override reset(){
+        super.reset()
+        this.mana=Math.min(20,this.maxMana)
+        this.rebuildPassive()
+    }
+    override refreshStats(){
+        const mana=this.mana,health=this.health,live=this.prepared&&this.scene.state==="fighting"
+        super.refreshStats()
+        this.prepared=true
+        this.mana=Math.min(this.maxMana,live?mana:this.mana+20)
+        this.rebuildPassive()
+        if(live&&this.memory.entries.length)this.health=Math.min(health,this.maxHealth)
+        this.resetUi()
+    }
+    rebuildPassive(){
+        if(this.suspended)return
+        if(this.cleric)this.applyMemory(this.cleric,1)
+        for(const m of this.memory?.entries??[]){
+            this.applyMemory(m,1)
+            if(m.form)this.replay(m).rebuildForm()
+        }
+    }
+    private applyMemory(m:Pick<Memory,"hp"|"ad"|"ap">,sign:number){
+        this.maxHealth+=sign*m.hp
+        this.addStatValue("attackDamage",m.ad*sign)
+        this.addStatValue("abilityPower",m.ap*sign)
+    }
+    override prepareAssimilation(ally:Creature){
+        if(!(ally instanceof Character)||ally===this||ally.master||ally.isClone||ally.team!==this.team||
+            this.scene.state!=="fighting"||!this.active||this.health<=0||this.scene.isAdventureReplica||
+            (this.scene.usesBoard===false&&!this.adventureCombat?.fighting))return
+        const m:Memory={id:ally.adventureSeat??ally.id,name:ally.name,visual:ally.getAnimationTextureName(),placement:ally.stance??ally.getPlacement(),
+            roll:0,hp:ally.maxHealth,ad:ally.attackDamage,ap:ally.abilityPower,casts:0}
+        if("spores" in ally&&typeof ally.spores==="function")
+            m.spores=ally.spores(new Map(this.getEnemyTeam().getChildren(true,true).map(t=>[t,t.id])))
+        return ()=>{
+            if(!this.active||this.health<=0||!this.memory.remember(this,m))return
+            this.adventureCombat?.engage()
+            this.applyMemory(m,1)
+            this.health=Math.min(this.maxHealth,this.health+m.hp)
+            this.updateHealthUi()
+            this.pull(ally.x,ally.y)
+        }
+    }
+    override canStartAbility(){
+        return !this.memory.busy&&!this.threats.remaining(this)&&!this.casting&&!this.frozen&&this.active&&this.health>0&&
+            this.scene.state==="fighting"&&!this.scene.isAdventureReplica&&
+            (this.scene.usesBoard!==false||!!this.adventureCombat?.fighting)
+    }
+    override castAbility(){
+        if(!this.canStartAbility()||!this.memory.begin())return false
+        this.adventureCombat?.engage()
+        this.showVortex(vortexMs)
+        return true
+    }
+    override landAttack(){
+        if(!this.target?.active)return
+        let replaced=false
+        for(const r of this.effects.values())if(r.attack())replaced=true
+        if(!replaced)new GelatinOrb(this,this.target).fire(this.target)
+    }
+    private replay(m:Memory){
+        let replay=this.effects.get(m)
+        if(!replay)this.effects.set(m,replay=new Replay(this,m))
+        return replay
+    }
+    bindReplayIds(ids:Map<Creature,string>,id:string){
+        for(const replay of this.effects.values())replay.bindIds(ids,id)
+    }
+    *pendingReplays(){
+        for(const [m,replay] of this.effects)yield {id:m.id,actor:replay.codecActor()}
+    }
+    *visibleReplays(){
+        for(const [m,replay] of this.effects)if(m.name==="neryssa"||m.name==="silvia")
+            yield {slot:this.memory.entries.indexOf(m),name:m.name,actor:replay.actor}
+    }
+    restoreReplay(id:string){
+        const m=this.memory.entries.find(e=>e.id===id)
+        return m&&this.replay(m).codecActor()
+    }
+    resumeClone(remaining:number,point:{x:number;y:number},id?:string){
+        const m=this.memory.entries.find(e=>e.name==="chichi"&&(!id||e.id===id))
+        if(m)return this.replay(m).resumeClone(remaining,point)
+    }
+    override selfUpdate(delta:number){
+        super.selfUpdate(delta)
+        if(!this.active||this.scene.isAdventureReplica||this.scene.state!=="fighting")return
+        const dt=combatDelta(this.scene,delta)
+        for(const r of this.effects.values())r.tick(dt)
+        const m=this.memory.advance(dt,this.casting||this.frozen||this.attacking||!!this.control?.motion?.step)
+        if(m)this.replay(m).cast()
+        if(this.following&&!this.memory.busy&&!this.vortex&&!this.pulls.size)this.stopFollowing()
+    }
+    captureMemory(){
+        return {...this.memory.snapshot(),cleric:{...this.cleric},vortex:this.threats.remaining(this),pulls:this.suctionState()}
+    }
+    restoreMemory(s:ReturnType<Remulo["captureMemory"]>){
+        const health=this.health
+        if(this.memory.entries.length||this.devouring||this.pulls.size||this.cleric.hp)this.clearMemory()
+        const {vortex,cleric,pulls,...state}=s
+        this.cleric={...cleric}
+        Object.assign(this.memory,structuredClone(state))
+        this.suspended=!this.active
+        if(this.suspended)return
+        this.applyMemory(this.cleric,1)
+        for(const m of this.memory.entries){
+            this.applyMemory(m,1)
+            if(m.armed||m.dual)this.replay(m)
+            if(m.form)this.replay(m).rebuildForm()
+        }
+        for(const p of pulls??[])if(p.elapsed<p.duration){
+            this.serial=Math.max(this.serial+1,p.id)
+            this.spawnPull(p.x,p.y,p.duration,p.elapsed)
+        }
+        if(vortex)this.showVortex(vortex)
+        else if(this.memory.busy)this.follow()
+        this.health=Math.min(health,this.maxHealth)
+    }
+    private following=false
+    private follow(){
+        if(!this.following)this.scene.events.on("postupdate",this.paint)
+        this.following=true
+    }
+    private stopFollowing(){
+        this.scene.events.off("postupdate",this.paint)
+        this.following=false
+        if(String(this.frame?.name).startsWith("gel_"))this.idle()
+    }
+    get devouring(){return !!this.vortex}
+    replicaVortex(active:boolean){
+        if(!this.scene.isAdventureReplica||this.devouring===active)return
+        if(active)this.showVortex(0)
+        else {
+            this.vortex?.destroy()
+            this.vortex=undefined
+            if(!this.pulls.size)this.stopFollowing()
+        }
+    }
+    private showVortex(duration:number){
+        const v=remuloVisuals.vortex
+        this.vortex??=this.scene.add.sprite(this.x,this.y,v.textureKey,v.firstFrame)
+        this.vortex.play(v.createAnimation(this.vortex))
+        this.follow()
+        if(duration)this.threats.open(this,duration)
+    }
+    private hideVortex(){
+        this.vortex?.destroy()
+        this.vortex=undefined
+        for(const s of this.pulls.keys())s.destroy()
+        this.pulls.clear()
+        this.stopFollowing()
+    }
+    private pull=(x:number,y:number)=>{
+        this.serial++
+        this.spawnPull(x,y,Math.min(450,200+Math.hypot(this.x-x,this.y-y)/2),0)
+    }
+    private spawnPull(x:number,y:number,duration:number,elapsed:number){
+        const v=remuloVisuals.orb
+        const sprite=this.scene.add.sprite(x,y,v.textureKey,v.firstFrame)
+        sprite.play(v.createAnimation(sprite))
+        this.pulls.set(sprite,{id:this.serial,x,y,start:this.scene.combatClock.nowMs-elapsed,duration})
+        this.follow()
+    }
+    private paint=()=>{
+        if(this.vortex&&!this.scene.isAdventureReplica&&!this.threats.remaining(this)){
+            this.vortex.destroy()
+            this.vortex=undefined
+            this.threats.close(this)
+        }
+        this.vortex?.setPosition(this.x,this.y).setScale(this.scale).setDepth(this.depth+1)
+        for(const [sprite,p] of this.pulls){
+            const t=(this.scene.combatClock.nowMs-p.start)/p.duration
+            if(t>=1){sprite.destroy();this.pulls.delete(sprite);continue}
+            sprite.setPosition(p.x+(this.x-p.x)*t,p.y+(this.y-p.y)*t).setScale(this.scale*(1-t)).setDepth(this.depth+2)
+        }
+        const m=this.memory.current
+        if(!this.memory.busy&&!this.vortex&&!this.pulls.size)this.stopFollowing()
+        if(m){
+            const phase=Math.min(2,Math.floor((600-this.memory.wait)/200))
+            const frame=`gel_${m.visual}_${this.facing}_${phase}`
+            if(this.texture.has(frame))this.setFrame(frame,false,false)
+        }
+    }
+}

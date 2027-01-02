@@ -1,3 +1,4 @@
+import {CombatThreatRegistry} from "../../CombatThreats/CombatThreatRegistry"
 import { lanes } from "./SanctuaryAttacks"
 import { announcedAttack } from "../../Audio/InfernoNecropolisAudio"
 import { bossCatalog } from "./AdventureBossCatalog"
@@ -253,6 +254,13 @@ export class AdventureBoss extends AdventureCombat {
         }
         const s = rotation.strike
         if (s) {
+            if(!this.pattern[s.kind].basic&&CombatThreatRegistry.of(u.scene).intercept(u,s.points[0]??u)){
+                rotation.strike=undefined
+                rotation.cooldown=(rotation.enraged?bossBalance.furiousInterval:bossBalance.interval)+(this.pattern[s.kind].recovery??0)
+                if(!this.native && u.maxMana>0 && u.mana>=u.maxMana)u.gainMana(-u.maxMana)
+                u.idle()
+                return
+            }
             if (s.preparation === 'gravity') rotation.preparation?.tick(delta, targets ?? this.targets(),
                 (v,p) => this.valid(v) && (!this.nav || this.nav.clear(v,p,bodyExtentsOf(v))))
             if ((s.remaining -= delta) > 0) return

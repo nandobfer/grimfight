@@ -358,3 +358,6 @@ for (const id of ['legion-guard','legion-spear','legion-dust','legion-stun'])
 const blade = (name:string)=>new JsonAtlasEffectVisualDefinition(`kirido-${name}`,`fx-kirido-${name}`,'blade')
 export const kiridoVisuals={awakening:blade('awakening'),'eclipse-slash':blade('eclipse-slash'),'aurora-slash':blade('aurora-slash'),parry:blade('parry'),'dual-parry':blade('dual-parry'),dodge:blade('dodge')}
 for(const effect of Object.values(kiridoVisuals)) EffectVisualRegistry.register(effect.textureKey,effect)
+const gel = (name:string)=>new JsonAtlasEffectVisualDefinition(`remulo-${name}`,`fx-remulo-${name}`,'flow')
+export const remuloVisuals={orb:gel('orb'),splash:gel('splash'),vortex:gel('vortex')}
+for(const effect of Object.values(remuloVisuals)) EffectVisualRegistry.register(effect.textureKey,effect)

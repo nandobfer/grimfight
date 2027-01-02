@@ -1,3 +1,4 @@
+import {CombatThreatRegistry} from "../CombatThreats/CombatThreatRegistry"
 import { clipIce } from "./Expedition/IceVisibility"
 import { markNative, wireWarning } from "../Audio/TempleAbyssAudio"
 import { nativeStrike } from "../Audio/TempleAbyssAudioCatalog"
@@ -85,6 +86,9 @@ export class AdventureSpeciesAbility {
         if (!AdventureSpeciesAbility.supports(u.name)) return false
         if (this.warning) {
             const s = this.warning
+            if(CombatThreatRegistry.of(u.scene).intercept(u,s.points[0]??u)){
+                this.cancel(); this.readyAt=now+3900; u.idle();return true
+            }
             u.stopMoving()
             s.remaining = s.duration - (now - this.announcedAt)
             if (s.remaining > 0) {

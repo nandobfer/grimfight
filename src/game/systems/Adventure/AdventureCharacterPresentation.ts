@@ -31,6 +31,10 @@ export function resourceLabel(current: number, max: number) {
 // Ability name and description keep the former character names: older guests render them
 // as received, and this version shows them through `localizeCharacterText`.
 function abilityActive(u:Creature){
+    if(u.name==="remulo"){
+        const r=u as import("../../creature/classes/Remulo").Remulo
+        return r.devouring||r.memory.busy
+    }
     return u.casting || (u.name==="maximus" && u.manaLocked) ||
         (u.name==="kirido" && u.texture?.key==="kirido_dual") || (u.name==="godric" && u.texture?.key==="godric_fervor")
 }
@@ -50,7 +54,7 @@ export function characterDetails(u: Creature) {
         description: formerCharacterText((u as Character).getAbilityDescription()),
         ...(u.name === "abel" && { empowered: "empowered" in u && u.empowered === true }),
         ...(u.name==="uriel"?{sizeRatio:u.scale/u.baseScale}:{}),
-        ...(u.name==="kirido" ? {destinyRolls:(u as Character).destinyRolls}:{}),
+        ...(u.name==="kirido"||u.name==="remulo" ? {destinyRolls:(u as Character).destinyRolls}:{}),
         passive: passiveAbility(u),
         stance: u.stance,
         legionCount:legionCount(u),
@@ -65,6 +69,7 @@ export function characterChanged(last: { stats: Stats; hits: Progress; details: 
     const d = last.details
     return (
         d.legionCount!==legionCount(u)||
+        (u.name==="remulo"&&d.description!==formerCharacterText((u as Character).getAbilityDescription()))||
         (u.name === "maximus" && d.legionCount === undefined && !Object.is(legionPreview.get(d), shieldGrant(u))) ||
         (u.name==="kirido" && d.destinyRolls!==(u as Character).destinyRolls) ||
         d.stance!==u.stance ||

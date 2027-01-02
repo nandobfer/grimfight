@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "remulo-splash-0": {
+      "frame": {
+        "x": 112,
+        "y": 100,
+        "w": 18,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 23,
+        "w": 18,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-splash-1": {
+      "frame": {
+        "x": 89,
+        "y": 100,
+        "w": 21,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 22,
+        "y": 21,
+        "w": 21,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-splash-2": {
+      "frame": {
+        "x": 63,
+        "y": 100,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 20,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-splash-3": {
+      "frame": {
+        "x": 34,
+        "y": 100,
+        "w": 27,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 19,
+        "y": 18,
+        "w": 27,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-splash-4": {
+      "frame": {
+        "x": 2,
+        "y": 100,
+        "w": 30,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 17,
+        "w": 30,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-splash-5": {
+      "frame": {
+        "x": 123,
+        "y": 56,
+        "w": 33,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 15,
+        "w": 33,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-splash-6": {
+      "frame": {
+        "x": 86,
+        "y": 56,
+        "w": 35,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 14,
+        "w": 35,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-splash-7": {
+      "frame": {
+        "x": 45,
+        "y": 56,
+        "w": 39,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 12,
+        "w": 39,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-splash-8": {
+      "frame": {
+        "x": 2,
+        "y": 56,
+        "w": 41,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 12,
+        "y": 11,
+        "w": 41,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-splash-9": {
+      "frame": {
+        "x": 103,
+        "y": 2,
+        "w": 45,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 10,
+        "y": 9,
+        "w": 45,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-splash-10": {
+      "frame": {
+        "x": 54,
+        "y": 2,
+        "w": 47,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 8,
+        "w": 47,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-splash-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 50,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 6,
+        "w": 50,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "remulo-splash-0",
+      "remulo-splash-1",
+      "remulo-splash-2",
+      "remulo-splash-3",
+      "remulo-splash-4",
+      "remulo-splash-5",
+      "remulo-splash-6",
+      "remulo-splash-7",
+      "remulo-splash-8",
+      "remulo-splash-9",
+      "remulo-splash-10",
+      "remulo-splash-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 40,
+      "loop": false,
+      "phases": [
+        [
+          "flow",
+          0
+        ]
+      ],
+      "duration": 300
+    }
+  },
+  "meta": {
+    "id": "remulo-splash",
+    "version": 1,
+    "seed": 274,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 158,
+      "h": 132
+    },
+    "logical": {
+      "w": 64,
+      "h": 64
+    },
+    "uniqueFrames": 12
+  }
+}

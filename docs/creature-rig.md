@@ -1,5 +1,7 @@
 # 2D creature rig and atlas export
 
+Remulo's atlas includes `gel_<visual>_<direction>_<phase>` frames sampled from playable casting clips, including form variants. The exporter converts the donor pixels to translucent turquoise while preserving the frame geometry. These extra frames do not change the original clips. A donor rig change can require regenerating Remulo as well.
+
 `assets-src/creatures/uriel/uriel.skin.ts` extends the humanoid rig with six wing joints and a shared two-handed weapon. The same front resting pose supplies the portrait. Regenerate with `pnpm atlas:creatures --only uriel` and compare with `--check`.
 
 **Godric (GRI-268).** `godric` and `godric_fervor` share the same pose library, frame names, pivot and attack timings. Export both after editing the two-handed grip. The lit sword and trails follow the blade bone. Runtime swaps textures on animation start and frame changes without restarting the attack. [Sheets and recordings](evidence/gri-268/README.md).

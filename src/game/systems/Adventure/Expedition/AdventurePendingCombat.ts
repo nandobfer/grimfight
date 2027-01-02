@@ -1,3 +1,4 @@
+import {GelatinOrb} from "../../../objects/Projectile/GelatinOrb"
 import {Kirido} from "../../../creature/classes/Kirido"
 import { Knight } from '../../../creature/classes/Maximus'
 import { Stun } from '../../../objects/StatusEffect/Stun'
@@ -12,6 +13,8 @@ import { iceVisuals } from "../../../fx/visual/EffectVisualRegistry"
 import { PoisonBubble } from "../../../objects/Projectile/PoisonBubble"
 import { SoulKnife } from "../../../objects/Projectile/SoulKnife"
 import type { Creature } from "../../../creature/Creature"
+import {Remulo} from "../../../creature/classes/Remulo"
+import {replayActors,replayIds} from "../../../creature/components/AbilityCaster"
 import { Archer } from "../../../creature/classes/Archer"
 import { Vania } from "../../../creature/classes/Vania"
 import { Yue } from "../../../creature/classes/Yue"
@@ -67,6 +70,7 @@ import { LifeTide } from "../../LifeTide/LifeTide"
 
 export type Flight = {
     owner: string
+    memoryId?:string
     x: number
     y: number
     angle: number
@@ -84,6 +88,7 @@ export type Flight = {
         | "lance"
         | "holy"
         | "cassio"
+        | "gel"
         | "snow"
         | "water"
         | "drill"
@@ -115,19 +120,19 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
                 })
             continue
         }
-        if (shot instanceof WindRazor && shot.owner.master instanceof Chichi) {
+        if (shot instanceof WindRazor && shot.owner.master && (shot.owner.master instanceof Chichi||replayIds.has(shot.owner.master))) {
             const owner = ids.get(shot.owner.master),
                 { x, y } = shot.body.velocity
-            if (owner && (x || y)) shots.push({ owner, x: shot.x, y: shot.y, angle: Math.atan2(y, x), kind: "orb" })
+            if (owner && (x || y)) shots.push({ owner,memoryId:replayIds.get(shot.owner.master), x: shot.x, y: shot.y, angle: Math.atan2(y, x), kind: "orb" })
             continue
         }
-        if (shot instanceof CassioBolt || shot instanceof Holybolt || shot instanceof Snowball || shot instanceof WaterOrb || shot instanceof EarthDrill) {
+        if (shot instanceof GelatinOrb || shot instanceof CassioBolt || shot instanceof Holybolt || shot instanceof Snowball || shot instanceof WaterOrb || shot instanceof EarthDrill) {
             const owner = ids.get(shot.owner)
             if (!owner) continue
             const point = { owner, x: shot.x, y: shot.y, angle: Math.atan2(shot.body.velocity.y, shot.body.velocity.x) }
-            if (shot instanceof CassioBolt) {
+            if (shot instanceof GelatinOrb || shot instanceof CassioBolt) {
                 const intended = ids.get(shot.intendedTarget)
-                if (intended) shots.push({...point, kind:"cassio", intended, remaining:shot.flightRemaining})
+                if (intended) shots.push({...point, kind:shot instanceof GelatinOrb?"gel":"cassio", intended, remaining:shot.flightRemaining})
             } else if (shot instanceof Holybolt)
                 shots.push({ ...point, kind: "holy", intended: shot.intendedTarget && ids.get(shot.intendedTarget) })
             else if (shot instanceof Snowball) shots.push({ ...point, kind: "snow" })
@@ -163,7 +168,7 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
             shot instanceof IceShard ||
             shot instanceof PoisonBubble ||
             shot instanceof SoulKnife ||
-            (shot instanceof Fireball && shot.owner instanceof Banguela)
+            (shot instanceof Fireball && (shot.owner instanceof Banguela||replayIds.has(shot.owner)))
         ) {
             const owner = ids.get(shot.owner)
             if (!owner) continue
@@ -178,7 +183,7 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
             else if (shot instanceof PoisonBubble)
                 shots.push({ ...base, kind: shot.triggerOnHit ? "bubble" : "nova", multiplier: shot.multiplier })
             else if (shot instanceof SoulKnife) shots.push({ ...base, kind: "knife" })
-            else shots.push({ ...base, kind: shot.damageType === "normal" ? "fireball" : "orb" })
+            else shots.push({ ...base,memoryId:replayIds.get(shot.owner), kind: shot.damageType === "normal" ? "fireball" : "orb" })
             continue
         }
         if (!(shot instanceof Arrow || shot instanceof Fireball)) continue
@@ -198,8 +203,9 @@ export function flights(ids: Map<Creature, string>, game: Creature["scene"]) {
 }
 export function launch(shots: Flight[], units: Map<string, Creature>) {
     const novas=new Map<string,object>()
-    for (const { owner, x, y, angle, velocity, kind, hit, multiplier, bounces, smite, consumed, remaining, intended, orb, damage } of shots) {
-        const u = units.get(owner)
+    for (const { owner,memoryId, x, y, angle, velocity, kind, hit, multiplier, bounces, smite, consumed, remaining, intended, orb, damage } of shots) {
+        const caster=units.get(owner)
+        const u = memoryId&&caster instanceof Remulo?caster.restoreReplay(memoryId):caster
         if (!u) continue
         let projectile: import('../../../objects/Projectile/Projectile').Projectile
         if (kind === "deathbolt") {
@@ -209,6 +215,10 @@ export function launch(shots: Flight[], units: Map<string, Creature>) {
             const shot = new WindRazor(u.scene, x, y, u)
             u.armOrb(shot)
             shot.resumeFlight(angle, x, y)
+            continue
+        } else if(kind === "gel") {
+            const t=intended && units.get(intended)
+            if(t && t.active && t.team!==u.team && u.name==="remulo")new GelatinOrb(u,t).resumeFlight(angle,x,y,remaining)
             continue
         } else if (kind === "cassio") {
             const t = intended && units.get(intended)
@@ -306,7 +316,8 @@ type Burn = Pick<
     Dot,
     "duration" | "tickDamage" | "tickRate" | "abilityName" | "damageType" | "emitDamageEvents" | "timeSinceLastTick" | "totalTimePassed"
 > & { user: string; item?: string }
-export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: number) {
+function pendingActor(u: Creature, ids: Map<Creature, string>, now: number) {
+    const source=replayActors.get(u)??u
     const eclipseShields = u instanceof Luna ? u.eclipseShield.snapshot(now) : undefined
     const lunarShield = Math.min(u.shield, Math.max(
         LunaProtection.live.get(u)?.amount ?? 0,
@@ -378,7 +389,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         fervorIndex,
         fervor: DivineFervor.current(u)?.snapshot(),
         chains: u instanceof Silvia ? u.chains(ids) : undefined,
-        nukes: u.name === "rodolfo" ? RodolfoNukeFx.snapshot(u) : undefined,
+        nukes: u.name === "rodolfo" ? RodolfoNukeFx.snapshot(source) : undefined,
         channel: channel && ids.has(channel.target) ? { target: ids.get(channel.target)!, elapsed: channel.elapsed } : undefined,
         heals,
         gas: u instanceof Saulo ? u.gasState() : undefined,
@@ -414,6 +425,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         pending: attack && control instanceof AdventureCombat && control.pendingTarget ? ids.get(control.pendingTarget) : undefined,
         burns,
         freezes, binds, recovery: Math.max(0, (u.recoverUntil ?? 0) - now),
+        memory:u instanceof Remulo?u.captureMemory():undefined,
         stuns, legion:u instanceof Knight?u.legion.snapshot(ids):undefined,
         shieldLock: !(u instanceof Knight&&u.legion.active)&&u.manaLocked && u.shield > 0 && (u.name === "maximus" || u.name === "armored_skeleton"),
         hidden: !u.canBeTargeted ? Math.max(0, u.targeting.untargetableUntil - now) : 0,
@@ -421,7 +433,7 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
             control instanceof AdventureCompanion
                 ? { state: control.state, leader: control.leader && ids.get(control.leader), crossing: control.crossing && { ...control.crossing, end: { ...control.crossing.end } } }
                 : undefined,
-        storms: [...(Blizzard.storms.get(u) ?? [])].map((b) => ({
+        storms: [...(Blizzard.storms.get(source) ?? [])].map((b) => ({
             x: b.x,
             y: b.y,
             elapsed: b.elapsed,
@@ -432,13 +444,44 @@ export function pendingCombat(u: Creature, ids: Map<Creature, string>, now: numb
         })),
         attacks: u instanceof Vania || u instanceof Frank || u instanceof Reno || u instanceof Statikk ? u.attacksCount : undefined,
         casts: u instanceof Arthas ? u.castsCount : undefined,
-        ...(u instanceof Arthas && { frost: FrostStrike.snapshot(u, ids) }),
+        ...(u instanceof Arthas && { frost: FrostStrike.snapshot(source, ids) }),
         follow: follow ? { remaining: Math.max(1, follow.until - now), damage: follow.damage } : undefined,
         ray: ray ? { remaining: Math.max(1, ray.until - now), target: ids.get(ray.target), multiplier: ray.multiplier } : undefined,
     }
 }
-export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, units: Map<string, Creature>) {
-    LunaProtection.live.get(u)?.destroy()
+// Only the action belongs to the replay. The body, status effects, attack,
+// control, and regeneration are serialized once with the physical actor.
+function replayAction(actor:Creature,ids:Map<Creature,string>,now:number,current:boolean){
+    const a=pendingActor(actor,ids,now)
+    return {
+        ranged:a.ranged, chains:a.chains, tides:a.tides, storm:a.storm, solar:a.solar,
+        brood:a.brood, orbs:a.orbs, aegis:a.aegis, waves:a.waves, ray:a.ray, gas:a.gas,
+        legion:a.legion, slash:a.slash, novaCast:current?a.novaCast:undefined,
+        step:current&&["fandral","rukia","dracula"].includes(actor.name)?a.step:undefined,
+        empowered:actor.name==="dracula"?a.empowered:undefined, frost:a.frost,
+        follow:a.follow, casts:a.casts,
+        storms:a.storms.length?a.storms:undefined,nukes:a.nukes,
+        lunarShield:a.lunarShield,eclipseShields:a.eclipseShields,
+    }
+}
+export function pendingCombat(u:Creature,ids:Map<Creature,string>,now:number){
+    const replays=u instanceof Remulo?Array.from(u.pendingReplays(),({id,actor})=>{
+        const action=replayAction(actor,ids,now,id===u.memory.current?.id)
+        for(const key of Object.keys(action) as (keyof typeof action)[])if(action[key]===undefined)Reflect.deleteProperty(action,key)
+        return {id,action}
+    }).filter(row=>Object.keys(row.action).length):undefined
+    return {...pendingActor(u,ids,now),replays}
+}
+export function resumeCombat(u:Creature,s:ReturnType<typeof pendingCombat>,units:Map<string,Creature>){
+    resumeActor(u,s,units)
+    if(u instanceof Remulo&&u.active)for(const {id,action} of s.replays??[]){
+        const actor=u.restoreReplay(id)
+        if(actor)resumeActor(actor,{...s,...action,storms:action.storms??[]},units,true)
+    }
+}
+function resumeActor(u: Creature, s: ReturnType<typeof pendingActor>, units: Map<string, Creature>, replay=false) {
+    const source=replayActors.get(u)??u
+    if(!replay)LunaProtection.live.get(u)?.destroy()
     if (u instanceof Luna) u.eclipseShield.restore(s.eclipseShields, s.lunarShield)
     if (u.active && s.lunarShield) LunaProtection.show(u, s.lunarShield)
     if (u instanceof Luna && s.lunarShots?.length) {
@@ -455,7 +498,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
     if (u instanceof Banguela && u.active) for (const orb of s.orbs ?? []) u.prepareFlamingOrb(orb, orb.remaining)
     for (const storm of s.storms ?? []) {
         u.startChanneling()
-        const b = new Blizzard(u, u, storm.damage, 2, storm.duration, storm.freeze)
+        const b = new Blizzard(source, source, storm.damage, 2, storm.duration, storm.freeze)
         b.setPosition(storm.x, storm.y)
         b.elapsed = storm.elapsed
         for (const id of storm.hit) {
@@ -464,17 +507,17 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
         }
     }
     if (s.ranged) restoreRanged(u, s.ranged, units)
-    for (const n of s.nukes ?? []) new RodolfoNukeFx(u, n.x, n.y, n.baseDamage, n.radius, n.source, n)
+    for (const n of s.nukes ?? []) new RodolfoNukeFx(source, n.x, n.y, n.baseDamage, n.radius, n.source, n)
     if (s.chains && u instanceof Silvia) u.resumeChains(s.chains, units)
     if (s.channel && u instanceof Dranho) {
         const t = units.get(s.channel.target)
         if (t?.active) u.channel.resume(t, s.channel.elapsed)
     }
-    const fire = s.fire ?? []
+    const fire = replay?[]:s.fire ?? []
     // Older snapshots restored every fire effect first.
     const fervorIndex = s.fervorIndex ?? fire.length
     for (let i = 0; i <= fire.length; i++) {
-        if (i === fervorIndex && u.name === "godric" && u.active && s.fervor) DivineFervor.apply(u, s.fervor)
+        if (i === fervorIndex && (u.name === "godric"||u.name==="remulo") && u.active && s.fervor) DivineFervor.apply(u, s.fervor)
         if (i === fire.length) break
         const f = fire[i]
         const user = units.get(f.user)
@@ -485,14 +528,14 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
     }
     if (u instanceof Saulo && s.gas) u.restoreGas(s.gas)
     if (u instanceof Antonio && s.brood) u.resumeBroodState(s.brood, units)
-    if (u instanceof Bolor) u.resumeSpores(s.spores ?? [],units)
+    if (!replay && u instanceof Bolor) u.resumeSpores(s.spores ?? [],units)
     if (u instanceof SkeletonPyromancer) for (const p of s.pumpkins ?? []) u.plant(p.x, p.y, p.elapsed)
     if (u instanceof Chichi) for (const orb of s.orbs ?? []) u.prepareOrb(orb)
     if (u instanceof Jacrost && u.active && s.storm) u.resumeStorm({ ...s.storm })
     if (u instanceof Uriel && s.solar) u.restoreSolar(s.solar)
     if ((u instanceof Helyna || u instanceof Uriel) && u.active && !u.frozen)
         for (const { target, ...state } of s.cleaves ?? []) u.resumeCleave(state, target ? units.get(target) : undefined)
-    for (const h of s.heals ?? []) {
+    for (const h of replay?[]:s.heals ?? []) {
         const user = units.get(h.user)
         if (!user || !u.active) continue
         const effect = new Hot({ ...h, user, target: u, duration: h.duration - 100 })
@@ -511,18 +554,18 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
             new IagoWhirlwindFx(u, w.angle, w.damage, u.abilityName, { ...w, hit: w.hit.flatMap((k) => units.get(k) ?? []) })
     if (u instanceof Arthas) {
         u.castsCount = s.casts ?? 0
-        for (const area of s.frost ?? []) FrostStrike.resume(u, area, units)
+        for (const area of s.frost ?? []) FrostStrike.resume(source, area, units)
         if (s.follow) Arthas.prepareFollowUp(u, s.follow.remaining, s.follow.damage)
     }
     if (!u.active) return
-    if (s.companion && u.control instanceof AdventureCompanion) {
+    if (!replay && s.companion && u.control instanceof AdventureCompanion) {
         u.control.state = s.companion.state
         u.control.crossing = s.companion.crossing
         if (s.companion.leader) u.control.leader = units.get(s.companion.leader)
     }
-    for(const stun of s.stuns??[]){
+    for(const stun of replay?[]:s.stuns??[]){
         const actor=units.get(stun.user)
-        if(actor instanceof Knight)new Stun(u,actor,stun.remaining,true).start()
+        if(actor instanceof Knight||actor instanceof Remulo)new Stun(u,actor,stun.remaining,true).start()
     }
     if(u instanceof Knight&&s.legion)u.legion.restore(s.legion,units)
     else if (s.shieldLock) {
@@ -531,6 +574,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
             u.manaLocked = false
         })
     }
+    if(!replay){
     if (s.hidden) u.removeFromEnemyTarget(s.hidden)
     u.recoverUntil=s.recovery?u.scene.combatClock.nowMs+s.recovery:0
     for(const f of s.binds??[]){const user=units.get(f.user);if(user)new WoodlandBind(u,user,f.kind,f.remaining,true).start()}
@@ -552,6 +596,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
         effect.totalTimePassed = b.totalTimePassed
         effect.timeSinceLastTick = b.timeSinceLastTick
     }
+    }
     if (s.ray?.target && u instanceof Yue) {
         const target = units.get(s.ray.target)
         if (target?.active) u.continueRay(target, s.ray.multiplier, s.ray.remaining)
@@ -569,7 +614,7 @@ export function resumeCombat(u: Creature, s: ReturnType<typeof pendingCombat>, u
     if (u instanceof Abel && s.penance) u.playPenance(s.penance)
     if (u instanceof Bolor && s.harvestPose) u.resumeHarvest(s.harvestPose)
     if (u instanceof Kirido && s.dual && u.active) u.restoreDual(s.dual.remaining,s.dual.second ? units.get(s.dual.second):undefined)
-    if (s.attack && u.control && !u.frozen && !u.casting) {
+    if (!replay && s.attack && u.control && !u.frozen && !u.casting) {
         const victim = s.pending && units.get(s.pending)
         u.animator.resumeAttack(s.attack, victim ? u.control.beginAttack(victim) : () => {})
     }

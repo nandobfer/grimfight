@@ -1,3 +1,4 @@
+import {CombatThreatRegistry} from "../../systems/CombatThreats/CombatThreatRegistry"
 import { attackVariantAt } from "../AttackVariant"
 import { ExplosivePumpkinFx } from "../../fx/ExplosivePumpkinFx"
 import { during, occurrenceId } from "../../systems/Audio/CombatAudio"
@@ -84,6 +85,7 @@ export class SkeletonPyromancer extends Skeleton {
             }
         }
 
-        if (elapsed) pumpkin.advanceFuse(elapsed)
+        pumpkin.once("destroy",CombatThreatRegistry.of(this.scene).track(this,pumpkin,()=>pumpkin.cleanup()))
+        if (elapsed && pumpkin.active) pumpkin.advanceFuse(elapsed)
     }
 }

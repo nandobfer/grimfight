@@ -1,0 +1,294 @@
+{
+  "frames": {
+    "remulo-orb-0": {
+      "frame": {
+        "x": 18,
+        "y": 18,
+        "w": 14,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 25,
+        "w": 14,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-orb-1": {
+      "frame": {
+        "x": 18,
+        "y": 34,
+        "w": 14,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 25,
+        "w": 14,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-orb-2": {
+      "frame": {
+        "x": 18,
+        "y": 2,
+        "w": 14,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 25,
+        "w": 14,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-orb-3": {
+      "frame": {
+        "x": 18,
+        "y": 50,
+        "w": 14,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 25,
+        "w": 14,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-orb-4": {
+      "frame": {
+        "x": 34,
+        "y": 18,
+        "w": 14,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 25,
+        "w": 14,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-orb-5": {
+      "frame": {
+        "x": 34,
+        "y": 2,
+        "w": 14,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 25,
+        "w": 14,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-orb-6": {
+      "frame": {
+        "x": 2,
+        "y": 18,
+        "w": 14,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 25,
+        "w": 14,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-orb-7": {
+      "frame": {
+        "x": 2,
+        "y": 50,
+        "w": 14,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 25,
+        "w": 14,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-orb-8": {
+      "frame": {
+        "x": 34,
+        "y": 34,
+        "w": 14,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 25,
+        "w": 14,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-orb-9": {
+      "frame": {
+        "x": 34,
+        "y": 50,
+        "w": 14,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 25,
+        "w": 14,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-orb-10": {
+      "frame": {
+        "x": 2,
+        "y": 34,
+        "w": 14,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 25,
+        "w": 14,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    },
+    "remulo-orb-11": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 14,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 25,
+        "y": 25,
+        "w": 14,
+        "h": 14
+      },
+      "rotated": false,
+      "trimmed": true
+    }
+  },
+  "animations": {
+    "play": [
+      "remulo-orb-0",
+      "remulo-orb-1",
+      "remulo-orb-2",
+      "remulo-orb-3",
+      "remulo-orb-4",
+      "remulo-orb-5",
+      "remulo-orb-6",
+      "remulo-orb-7",
+      "remulo-orb-8",
+      "remulo-orb-9",
+      "remulo-orb-10",
+      "remulo-orb-11"
+    ]
+  },
+  "clips": {
+    "play": {
+      "count": 12,
+      "fps": 24,
+      "loop": true,
+      "phases": [
+        [
+          "flow",
+          0
+        ]
+      ],
+      "duration": 500
+    }
+  },
+  "meta": {
+    "id": "remulo-orb",
+    "version": 1,
+    "seed": 274,
+    "resolution": 1,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "orientation": "radial",
+    "size": {
+      "w": 50,
+      "h": 66
+    },
+    "logical": {
+      "w": 64,
+      "h": 64
+    },
+    "uniqueFrames": 12
+  }
+}

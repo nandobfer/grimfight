@@ -1,5 +1,7 @@
 # FX Rig 2D
 
+`assets-src/fx/remulo/` define o orbe, o impacto e o vórtice. O orbe também representa a essência em trânsito. A duração da captura pertence ao relógio do combate; o clipe do atlas só determina a aparência.
+
 `assets-src/fx/uriel/uriel.fx.ts` define os sete atlas solares. `UrielEffects` amostra a fase da simulação após a física. O rastro usa o progresso da varredura compartilhada com Helyna. Veja [as capturas da Torre](evidence/gri-270/README.md).
 
 `UrielLighting` compartilha a luz pessoal entre asas, aura e preparação. A luz do corte acompanha o sprite da varredura. A cravada cria uma fonte fixa por selo; o mesmo sprite toca a dissolução e libera a fonte ao terminar. Os atlas preservam os reflexos, as estrelas e as chamas mesmo sem orçamento de luz. A Aventura usa a luz de exploração existente para o herói e delega corte e solo ao `DungeonLighting` com oclusão. O evento `adventure-postphysics` ocorre em `syncIndicators`, depois da física e antes da coleta de luzes.

@@ -1,3 +1,4 @@
+import {CombatThreatRegistry} from "../CombatThreats/CombatThreatRegistry"
 import { usesAreaStrike, underworldStrike, resolveUnderworld } from "./UnderworldStrike"
 import { facingFromAngle } from "../../creature/components/CreatureFacing"
 import type { Creature } from "../../creature/Creature"
@@ -26,6 +27,7 @@ export type StrikeAnimation = BossAttack["animation"]
 
 /** An announced Tower ability: its warning, its animation and what happens on impact. */
 export interface TowerCast {
+    readonly basic?:boolean
     readonly strike: Strike
     readonly animation: StrikeAnimation
     /** Runs once, at the end of the warning, only if the execution is still valid. */
@@ -143,6 +145,7 @@ export class TowerMonsterAbility {
             owner.play(startFrame ? { key, duration: strike.duration, repeat: 0, startFrame } : { key, duration: strike.duration, repeat: 0 })
         }
         this.draw(0)
+        if(!cast.basic)life.add(CombatThreatRegistry.of(scene).track(owner,strike.points[0]??owner,()=>this.cancel()))
     }
 
     /** Advances the warning by the combat time of this frame (`Monster.update`). */
@@ -334,7 +337,7 @@ export class TowerBossPattern {
             const cycle = Math.floor((this.index + attempt) / this.pattern.length)
             const strike = buildTowerStrike(attack, kind, { x: owner.x, y: owner.y, extents: bodyExtentsOf(owner) }, targets, arenaOf(owner), cycle)
             if (!strike) continue
-            const cast: TowerCast = { strike, animation: attack.animation, impact: (s) => this.resolve(attack, s) }
+            const cast: TowerCast = { strike, basic:attack.basic, animation: attack.animation, impact: (s) => this.resolve(attack, s) }
             this.planned = { cast, next: this.index + attempt + 1 }
             return cast
         }

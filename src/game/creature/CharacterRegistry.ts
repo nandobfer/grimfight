@@ -1,3 +1,4 @@
+import {Remulo} from "./classes/Remulo"
 import { Neryssa } from "./classes/Neryssa"
 import { Game } from "../scenes/Game"
 import { RNG } from "../tools/RNG"
@@ -170,3 +171,4 @@ CharacterRegistry.register("godric", Godric)
 CharacterRegistry.register("cassio", Cassio)
 
 CharacterRegistry.register("kirido", Kirido)
+CharacterRegistry.register("remulo", Remulo)

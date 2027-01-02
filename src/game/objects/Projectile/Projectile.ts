@@ -28,6 +28,7 @@ export interface ProjectileVisualOptions {
     frame?: string
 }
 
+import {CombatThreatRegistry} from "../../systems/CombatThreats/CombatThreatRegistry"
 export class Projectile extends Phaser.Physics.Arcade.Sprite {
     protected launchCue?: "arrow" | "fireball" | "darkBolt" | "iceCast"
     protected get specialLaunch(): "hellVolley" | "piercingShot" | undefined { return undefined }
@@ -214,6 +215,10 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
 
         this.scene.physics.velocityFromRotation(angle, this.speed, this.body.velocity)
         this.lifecycle.armFlight(projectileFlightLimitMs(this.speed, this.maxFlightDistance()))
+        if(this.scene.enemyTeam && (this.owner.master??this.owner).team===this.scene.enemyTeam){
+            this.lifecycle.track(CombatThreatRegistry.of(this.scene).track(this.owner,this,()=>this.destroy()))
+            if(!this.active)return this
+        }
         this.audioWeapon=this.launchCue==="arrow" && this.owner.name!=="vania"?"bow":profile(this.owner).weapon??"staff"
         const shot=this.techniqueShot
         if(shot){

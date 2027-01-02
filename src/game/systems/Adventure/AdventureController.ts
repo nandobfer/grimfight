@@ -70,6 +70,7 @@ export abstract class AdventureCombat {
         const u = this.unit
         if (u.rooted && ["mordred","dracula","rukia","fandral"].includes(u.name))return false
         if (!this.ready || u.manaLocked) return false
+        if(u.name==='remulo')return u.canStartAbility()
         if(u.name==='silvano')return u.getEnemyTeam().getChildren(true,true).some(t=>this.local(t))
         if(u.name==='uriel')return u.canStartAbility()
         if (u.name === "luna" || u.name === "bolor") return u.canStartAbility()

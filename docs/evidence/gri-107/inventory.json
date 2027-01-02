@@ -581,6 +581,27 @@
       "w": 59,
       "h": 394
     },
+    "remulo-orb": {
+      "rgba": 13200,
+      "png": 1579,
+      "json": 4855,
+      "w": 50,
+      "h": 66
+    },
+    "remulo-splash": {
+      "rgba": 83424,
+      "png": 8337,
+      "json": 4937,
+      "w": 158,
+      "h": 132
+    },
+    "remulo-vortex": {
+      "rgba": 49280,
+      "png": 9987,
+      "json": 4905,
+      "w": 112,
+      "h": 110
+    },
     "ki-clone-arrival": {
       "rgba": 258420,
       "png": 72135,
@@ -1450,5 +1471,5 @@
       "h": 164
     }
   },
-  "runtimeRgba": 115957288
+  "runtimeRgba": 116103192
 }
