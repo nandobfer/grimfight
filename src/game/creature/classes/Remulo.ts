@@ -175,8 +175,9 @@ export class Remulo extends Character {
     override onHit(target=this.target){
         super.onHit(target)
         if(!this.active||this.health<=0||!target?.active||target.health<=0||this.scene.state!=="fighting")return
-        // Only a new successful basic hit can reseed a harvested host.
-        for(const m of this.memory.entries)if(m.hosts?.includes(target.id)){
+        const enemies=this.getEnemyTeam()
+        if(target.scene!==this.scene||(target.team!==enemies&&target.team!==enemies.minions))return
+        for(const m of this.memory.entries)if(m.name==="bolor"){
             const spores=m.spores??=[]
             const colony=spores.find(e=>e.target===target.id)
             if(colony)colony.count++

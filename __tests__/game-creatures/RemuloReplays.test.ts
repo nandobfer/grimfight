@@ -85,6 +85,35 @@ it.each(["freeze","range","control","valid"])("revalida Aurora no quadro seguint
     expect(hits).toHaveBeenCalledTimes(mode==="valid"?2:1)
     r.emit("disengaged")
 })
+it("assimila Bolor sem colônias e planta o primeiro esporo no impacto do orbe",()=>{
+    const {add,scene,enemy,resolveProjectiles}=battle()
+    const clock={nowMs:1,frameDeltaMs:0}
+    Object.assign(scene,{combatClock:clock,events:new EventEmitter(),audioDirector:undefined})
+    const r=add("remulo") as Remulo
+    Object.assign(r,{anims:{isPlaying:false}})
+    const donor=add("bolor")
+    donor.health=0
+    donor.die()
+    const memory=r.memory.entries[0]
+    expect(memory.name).toBe("bolor")
+    expect(memory.spores).toEqual([])
+    r.health/=2
+    r.target=enemy
+    r.landAttack()
+    expect(memory.spores).toEqual([])
+    resolveProjectiles()
+    expect(memory.spores).toEqual([{target:enemy.id,count:1}])
+    const before=r.health,victim=enemy.health
+    expect(r.castAbility()).toBe(true)
+    clock.frameDeltaMs=r.memory.wait
+    clock.nowMs+=clock.frameDeltaMs
+    r.selfUpdate(clock.frameDeltaMs)
+    expect(enemy.health).toBeLessThan(victim)
+    expect(r.health).toBeGreaterThan(before)
+    expect(memory.spores).toEqual([])
+    r.emit("disengaged")
+    EventBus.emit("gamestate","idle")
+})
 it("Colheita usa um novo contato no mesmo hospedeiro no próximo ciclo",()=>{
     const {r,enemy,cast,advance,clock,resolveProjectiles}=single("bolor")
     r.health/=2

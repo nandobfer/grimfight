@@ -80,6 +80,46 @@ it("mantém outro encontro independente e não permite conjuração da réplica"
     expect(r.castAbility()).toBe(false)
     r.emit("disengaged")
 })
+it.each(["B","BA","AB"])("sem mira, usa o contato de Remulo independentemente da ordem dos disparos (%s)",order=>{
+    const {r,u,scene,combat,enemy:a,addEnemy}=setup()
+    const b=addEnemy(new Skeleton(scene),10,0)
+    Object.assign(a,{control:{encounterGroup:"A",engaged:true}})
+    Object.assign(b,{control:{encounterGroup:"B",engaged:true},target:u})
+    Object.assign(r,{control:{local:()=>true}})
+    combat.contact(a)
+    r.target=undefined
+    const registry=CombatThreatRegistry.of(scene)
+    const cancelA=vi.fn(),cancelB=vi.fn()
+    for(const group of order){
+        if(group==="A")registry.track(a,a,cancelA)
+        else registry.track(b,b,cancelB)
+    }
+    expect(r.castAbility()).toBe(true)
+    expect(registry.group(r)).toBe("A")
+    expect(cancelA).toHaveBeenCalledTimes(order.includes("A")?1:0)
+    expect(cancelB).not.toHaveBeenCalled()
+    expect(registry.intercept(a,a)).toBe(true)
+    expect(registry.intercept(b,b)).toBe(false)
+})
+it("retoma o grupo do mestre antes de abrir Belzebu e descarta o vínculo ao desengajar",()=>{
+    const a=setup()
+    Object.assign(a.enemy,{control:{encounterGroup:"A",engaged:true}})
+    const guard=a.addEnemy(new Skeleton(a.scene),15,0)
+    guard.master=a.enemy
+    a.combat.contact(guard)
+    const b=setup()
+    b.combat.resume(JSON.parse(JSON.stringify(a.combat.snapshot(a.clock.nowMs))),b.clock.nowMs)
+    Object.assign(b.enemy,{control:{encounterGroup:"B",engaged:true}})
+    Object.assign(b.r,{control:{local:()=>true}})
+    b.r.target=undefined
+    expect(b.r.castAbility()).toBe(true)
+    expect(b.r.captureMemory().vortexGroup).toBe("A")
+    b.clock.nowMs=b.combat.deadline
+    b.combat.advance()
+    b.combat.engage()
+    expect(b.r.castAbility()).toBe(true)
+    expect(b.r.captureMemory().vortexGroup).toBe("B")
+})
 it("fixa o grupo de abertura mesmo com a morte do alvo, troca de mira e retomada",()=>{
     const a=setup()
     a.combat.deadline=1000

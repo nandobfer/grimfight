@@ -15,7 +15,6 @@ export type Memory={
     armed?:boolean; dual?:number
     form?:{remaining:number;ad:number;hp:number;crit:number}
     spores?:{target:string;count:number}[]
-    hosts?:string[]
 }
 export function hasActive(m:Pick<Memory,"name"|"placement">){
     return active.includes(m.name)&&!(m.name==="luna"&&m.placement==="middle")
@@ -72,7 +71,6 @@ export function validMemory(s:ReturnType<GeneticMemory["snapshot"]>){
             (m.placement===null||["front","middle","back"].includes(m.placement))&&
             (m.armed===undefined||(["abel","dracula"].includes(m.name)&&typeof m.armed==="boolean"))&&
             (m.dual===undefined||m.name==="kirido")&&
-            (m.hosts===undefined||(m.name==="bolor"&&Array.isArray(m.hosts)&&m.hosts.every(id=>typeof id==="string")))&&
             (m.form===undefined||(m.name==="helyna"&&m.form&&[m.form.remaining,m.form.ad,m.form.hp,m.form.crit].every(n=>Number.isFinite(n)&&n>=0)))&&
             (m.spores===undefined||(m.name==="bolor"&&Array.isArray(m.spores)&&m.spores.every(e=>e&&typeof e.target==="string"&&Number.isInteger(e.count)&&e.count>0)))&&
             Number.isInteger(m.roll)&&m.roll>=1&&m.roll<=20&&[m.hp,m.ad,m.ap,m.casts,m.dual??0].every(n=>Number.isFinite(n)&&n>=0))&&

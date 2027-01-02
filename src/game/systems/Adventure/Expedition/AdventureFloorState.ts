@@ -359,6 +359,8 @@ export function validateFloor(save: Save, catalog: Catalog, seen: Set<string>) {
         if(a.actions.stuns!==undefined)requireValid(Array.isArray(a.actions.stuns)&&a.actions.stuns.every(v=>v&&Number.isFinite(v.remaining)&&v.remaining>0&&s.actors.some(actor=>actor.id===v.user&&(actor.name==='maximus'||actor.actions.memory?.entries.some(m=>m.name==="maximus")))))
         if (a.actions.attacks !== undefined) requireValid(count(a.actions.attacks))
         if (a.combat?.sniperSpent !== undefined) requireValid(typeof a.combat.sniperSpent === "boolean")
+        if (a.combat?.contactGroup !== undefined)
+            requireValid(a.name==="remulo" && typeof a.combat.contactGroup==="string" && a.combat.contactGroup.length>0)
         requireValid(walkable(a) && a.protection >= 0 && Number.isFinite(a.actions.hidden) && a.actions.hidden >= 0)
         if(a.id==='king') {
             requireValid(a.name===plan.monster)

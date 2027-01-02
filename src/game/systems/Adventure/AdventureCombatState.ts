@@ -27,6 +27,8 @@ export class AdventureCombatState {
         }
     }
     lastActivity?: number
+    private lastHostileGroup?:string
+    get contactGroup(){return this.fighting?this.lastHostileGroup:undefined}
     deadline = 0
     private previous = 0
     readonly arcane = { hits: 0, elapsed: 0, period: 0, bonus: 0 }
@@ -43,6 +45,7 @@ export class AdventureCombatState {
         const recasts = this.recasts.map(({ due, multiplier }) => ({ remaining: Math.max(0, due - now), multiplier }))
         return {
             generation: this.generation,
+            ...(this.contactGroup ? {contactGroup:this.contactGroup} : {}),
             remaining: Math.max(0, this.deadline - now),
             arcane: { ...this.arcane },
             blood: this.blood,
@@ -64,6 +67,7 @@ export class AdventureCombatState {
         this.revival = s.revival ? now + s.revival : 0
         this.generation = s.generation
         this.deadline = s.remaining ? now + s.remaining : 0
+        this.lastHostileGroup = this.deadline ? s.contactGroup : undefined
         this.lastActivity = this.deadline ? this.deadline - DISENGAGE_MS : undefined
         Object.assign(this.arcane, s.arcane)
     }
@@ -75,6 +79,10 @@ export class AdventureCombatState {
         if (!enemies || !other.team || (other.team !== enemies && other.team !== enemies.minions)) return
         if(u.master?.name==="silvano")u.master.adventureCombat?.contact(other)
         this.engage()
+        if(u.name==="remulo"){
+            const group=other.master?.control?.encounterGroup??other.control?.encounterGroup
+            if(group)this.lastHostileGroup=group
+        }
     }
 
     /** A committed action can precede the first damage event. */
@@ -95,6 +103,7 @@ export class AdventureCombatState {
         if (dt > 0 && this.unit.active && this.unit.health > 0) this.unit.emit("adventure-combat-time", dt, expiring)
         if (expiring) {
             this.deadline = 0
+            this.lastHostileGroup=undefined
             this.arcane.bonus = this.arcane.hits = this.arcane.elapsed = 0
             if(this.unit.name==="maximus" || this.unit.name==="kirido" || this.unit.name==="remulo")this.unit.emit("disengaged")
             this.expire()

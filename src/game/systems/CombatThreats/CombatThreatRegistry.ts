@@ -32,9 +32,13 @@ export class CombatThreatRegistry {
         if(owner.scene.usesBoard!==false)return undefined
         const selected=owner.target?.master??owner.target
         if(selected?.team===owner.scene.enemyTeam&&selected.control?.encounterGroup)return selected.control.encounterGroup
-        for(const {source} of this.pending)if(participant(owner,source))return (source.master??source).control?.encounterGroup
+        const contact=owner.adventureCombat?.contactGroup
+        if(contact)return contact
+        // Before first contact, prefer an attacker targeting this hero. Pending
+        // attacks are filtered only after binding the vortex to the encounter.
         const nearest=owner.scene.enemyTeam.getChildren(true,true).filter(t=>participant(owner,t))
-            .sort((a,b)=>Math.hypot(a.x-owner.x,a.y-owner.y)-Math.hypot(b.x-owner.x,b.y-owner.y))[0]
+            .sort((a,b)=>Number(b.target===owner)-Number(a.target===owner)||
+                Math.hypot(a.x-owner.x,a.y-owner.y)-Math.hypot(b.x-owner.x,b.y-owner.y))[0]
         return (nearest?.master??nearest)?.control?.encounterGroup??null
     }
     open(owner:Creature, duration=vortexMs, group=this.encounter(owner)){

@@ -132,7 +132,6 @@ export class Replay {
         if(m.name==="bolor"){
             if(!m.spores?.length)return
             const enemies=new Map(u.getEnemyTeam().getChildren(true,true).map(t=>[t.id,t]))
-            m.hosts??=m.spores.map(e=>e.target).filter(id=>enemies.has(id))
             this.call("resumeSpores",m.spores,enemies)
             m.spores=[]
         }
