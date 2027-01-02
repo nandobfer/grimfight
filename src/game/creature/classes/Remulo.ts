@@ -90,7 +90,7 @@ export class Remulo extends Character {
     }
     private get threats(){return CombatThreatRegistry.of(this.scene)}
     constructor(scene:Game,id:string){
-        super(scene,"remulo",id)
+        super(scene, "remulo", id)
         this.mana=20
         this.on("died",this.suspend)
         this.on("revived",this.resume)

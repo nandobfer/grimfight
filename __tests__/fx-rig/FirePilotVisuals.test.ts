@@ -74,6 +74,10 @@ it.each(effects)("round trips every $id crop, with deterministic variation and a
     expect(compose(rig, index)).toBe(svg)
     expect(() => compose({ ...rig, anchor: { x: -1, y: 0 } }, 0)).toThrow()
     const { rows, json, rgba, raw } = await render(rig)
+    if (rig.id.startsWith("remulo-")) {
+        const variation = await render({ ...rig, seed: rig.seed + 1 })
+        expect(variation.rows[index].rgba).not.toEqual(rows[index].rgba)
+    }
     const energies = rows.map(({ name, rgba: pixels, rect }) => {
         const { frame, sourceSize, spriteSourceSize } = json.frames[name]
         expect([spriteSourceSize.x, spriteSourceSize.y]).toEqual([rect.x, rect.y])

@@ -92,6 +92,7 @@ const characterContracts: CharacterContract[] = [
     { file: "Necromancer.ts", className: "Necromancer", registryName: "zairon" },
     { file: "Neryssa.ts", className: "Neryssa", registryName: "neryssa", baseClass: "AlternatingAttackCharacter" },
     { file: "Reno.ts", className: "Reno", registryName: "reno" },
+    { file: "Remulo.ts", className: "Remulo", registryName: "remulo" },
     { file: "Rokmora.ts", className: "Rokmora", registryName: "rokmora" },
     { file: "Ragnaros.ts", className: "Ragnaros", registryName: "ragnaros" },
     { file: "Rukia.ts", className: "Rukia", registryName: "rukia" },

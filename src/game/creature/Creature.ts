@@ -1187,7 +1187,8 @@ export class Creature extends Phaser.Physics.Arcade.Sprite {
         this.onDieFx()
         this.hud?.fadeOut()
 
-        this.team.emit("died", this, (unit:Creature)=>!!grants[recipients.indexOf(unit)])
+        if (recipients.length) this.team.emit("died", this, (unit:Creature)=>!!grants[recipients.indexOf(unit)])
+        else this.team.emit("died", this)
         for(const grant of grants)grant?.()
         this.emit("died")
         this.wipeCheck()

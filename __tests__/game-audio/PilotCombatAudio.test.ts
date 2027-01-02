@@ -219,6 +219,7 @@ it("classifica todo o elenco e as formas sem consultar armadura",()=>{
     expect(profile({name:"zombie"},"attacking1").weapon).toBe("claw")
     expect(profile({name:"armored_skeleton"}).death).toBe("fallPlate")
     expect(profile({name:"slime"}).death).toBe("fallGel")
+    expect(profile({name:"remulo"})).toMatchObject({weapon:"spirit",flight:true,death:"fallGel"})
 })
 
 it("separa preparação, execução e contato no quadro real, inclusive com interrupção",()=>{
